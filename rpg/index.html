@@ -1,0 +1,694 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:,">
+<title>초등 4학년 영어 RPG 모험</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--ink:#2b2140;--paper:#fff8ec;--gold:#ffb703;--red:#ef476f;--blue:#118ab2;--green:#06d6a0;--purple:#7b2cbf}
+html,body{margin:0;padding:0}
+body{font-family:'Jua','Nunito',system-ui,sans-serif;color:var(--ink);background:linear-gradient(180deg,#8ed8ff 0%,#c9f2ff 45%,#a7e8a0 100%);min-height:100dvh;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+button{font-family:inherit;cursor:pointer;border:none}
+button:active{transform:translateY(2px)}
+#app{max-width:1100px;margin:0 auto;padding:10px 12px 24px}
+/* HUD */
+#hud{display:none;align-items:center;gap:8px;flex-wrap:wrap;background:rgba(43,33,64,.88);color:#fff;border-radius:18px;padding:8px 12px;position:sticky;top:8px;z-index:30;box-shadow:0 6px 0 rgba(0,0,0,.18)}
+#hud .ava{font-size:34px;line-height:1;background:#fff;border-radius:50%;width:52px;height:52px;display:grid;place-items:center;border:3px solid var(--gold)}
+#hud .who{min-width:96px}
+#hud .who b{font-size:19px;display:block;line-height:1.1}
+#hud .who span{font-size:14px;color:#ffd166}
+.bar{height:16px;background:rgba(255,255,255,.25);border-radius:99px;overflow:hidden;min-width:110px;flex:1}
+.bar>i{display:block;height:100%;border-radius:99px;transition:width .45s}
+#hpFill{background:linear-gradient(90deg,#ef476f,#ff8fa3)}
+#xpFill{background:linear-gradient(90deg,#06d6a0,#80ffdb)}
+.hudlab{font-size:13px;white-space:nowrap}
+.pill{background:#fff;color:var(--ink);border-radius:99px;padding:6px 12px;font-size:16px;min-height:40px}
+.pill.gold{background:#ffe9a8}
+/* screens */
+.screen{display:none}
+.screen.on{display:block;animation:pop .3s ease}
+@keyframes pop{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+h1.title{font-size:clamp(38px,7vw,64px);text-align:center;margin:14px 0 2px;color:#fff;text-shadow:0 4px 0 #118ab2,0 8px 18px rgba(0,0,0,.25);letter-spacing:1px}
+.sub{text-align:center;font-size:clamp(17px,3vw,22px);margin:0 0 14px;color:#16425b}
+.card{background:var(--paper);border:4px solid #fff;border-radius:26px;box-shadow:0 10px 0 rgba(43,33,64,.15);padding:18px;margin:12px auto;max-width:860px}
+.card h2{margin:0 0 10px;font-size:26px}
+.jobs{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.job{background:#fff;border:4px solid #e8ddc8;border-radius:22px;padding:14px 8px;text-align:center;min-height:150px;transition:.15s}
+.job .face{font-size:58px;line-height:1.15}
+.job b{font-size:24px;display:block}
+.job small{font-size:15px;color:#6b5d7a;display:block;line-height:1.35}
+.job.sel{border-color:var(--gold);background:#fff3d6;box-shadow:0 6px 0 #e0a100;transform:translateY(-3px)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+input[type=text],input[type=tel]{font-family:inherit;font-size:22px;padding:12px 16px;border:3px solid #e8ddc8;border-radius:16px;min-height:56px;background:#fff;color:var(--ink)}
+#nameInput{flex:1;min-width:180px}
+#codeInput{width:170px;text-align:center;letter-spacing:8px;font-size:30px}
+.sw{width:52px;height:52px;border-radius:50%;border:4px solid #fff;box-shadow:0 3px 0 rgba(0,0,0,.2)}
+.sw.sel{outline:4px solid var(--ink)}
+.hat{font-size:32px;background:#fff;border:3px solid #e8ddc8;border-radius:16px;width:60px;height:60px}
+.hat.sel{border-color:var(--gold);background:#fff3d6}
+.big{display:block;width:100%;font-size:clamp(22px,4vw,30px);padding:18px;border-radius:22px;color:#fff;margin:10px 0;box-shadow:0 7px 0 rgba(0,0,0,.25);min-height:72px}
+.big.solo{background:linear-gradient(180deg,#06d6a0,#049e76)}
+.big.room{background:linear-gradient(180deg,#118ab2,#0b5f7a)}
+.big.coop{background:linear-gradient(180deg,#ef476f,#c9184a)}
+.big.join{background:linear-gradient(180deg,#7b2cbf,#5a189a)}
+.big:disabled{opacity:.45;box-shadow:none}
+.diff button{flex:1;font-size:20px;padding:13px;border-radius:16px;background:#fff;border:3px solid #e8ddc8;min-height:56px}
+.diff button.sel{border-color:var(--blue);background:#dff4ff}
+.note{font-size:15px;color:#6b5d7a;text-align:center;line-height:1.5}
+/* lobby */
+#roomCode{font-size:clamp(56px,12vw,92px);text-align:center;letter-spacing:14px;color:var(--purple);margin:4px 0;line-height:1.1}
+#playerList{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:12px 0}
+.pcard{background:#fff;border:3px solid #e8ddc8;border-radius:16px;padding:10px;text-align:center;font-size:18px}
+.pcard .pf{font-size:36px;display:block}
+.pcard.me{border-color:var(--gold);background:#fff3d6}
+.pcard.off{opacity:.45}
+/* map */
+#mapWrap{position:relative;background:linear-gradient(180deg,#7ed6ff,#b8f1cc 55%,#8fe388);border:5px solid #fff;border-radius:28px;box-shadow:0 10px 0 rgba(43,33,64,.18);padding:22px 14px 30px;overflow:hidden}
+#mapWrap:before{content:"☁️      ☁️         ☁️";position:absolute;top:6px;left:16px;font-size:34px;opacity:.9;letter-spacing:40px}
+#path{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;position:relative;margin-top:36px}
+.node{width:118px;min-height:128px;background:rgba(255,255,255,.92);border:4px solid #fff;border-radius:24px;padding:10px 6px;text-align:center;box-shadow:0 6px 0 rgba(43,33,64,.2);position:relative}
+.node .ni{font-size:46px;display:block;line-height:1.2}
+.node b{font-size:17px;display:block;line-height:1.25}
+.node small{font-size:13px;color:#6b5d7a}
+.node.locked{filter:grayscale(.85);opacity:.55}
+.node.done{border-color:var(--green)}
+.node.now{border-color:var(--gold);animation:bob 1s infinite alternate}
+@keyframes bob{from{transform:translateY(0)}to{transform:translateY(-6px)}}
+.node .badge{position:absolute;top:-12px;right:-8px;background:var(--green);color:#fff;border-radius:99px;padding:2px 10px;font-size:14px}
+#heroOnMap{text-align:center;font-size:20px;margin-top:16px;background:rgba(255,255,255,.85);border-radius:16px;padding:10px}
+#rankStrip{display:none;background:rgba(43,33,64,.88);color:#fff;border-radius:16px;padding:10px 14px;margin:10px 0;font-size:17px;line-height:1.6}
+/* battle */
+#arena{border:5px solid #fff;border-radius:28px;box-shadow:0 10px 0 rgba(43,33,64,.18);padding:16px 14px 20px;position:relative;overflow:hidden;transition:background .4s}
+#arena.village{background:linear-gradient(180deg,#ffe8a3,#ffd6a5 60%,#b8f1cc)}
+#arena.forest{background:linear-gradient(180deg,#95d5b2,#40916c 65%,#1b4332)}
+#arena.market{background:linear-gradient(180deg,#ffc8dd,#ffafcc 55%,#ffe5d9)}
+#arena.school{background:linear-gradient(180deg,#a2d2ff,#bde0fe 60%,#fefae0)}
+#arena.sky{background:linear-gradient(180deg,#48cae4,#ade8f4 60%,#caf0f8)}
+#arena.cave{background:linear-gradient(180deg,#5a189a,#3c096c 60%,#10002b)}
+#arena.castle{background:linear-gradient(180deg,#f4a261,#e76f51 60%,#9d4edd)}
+#arena.boss{background:linear-gradient(180deg,#370617,#6a040f 55%,#370617)}
+#stageTitle{color:#fff;text-align:center;font-size:clamp(24px,5vw,36px);margin:2px 0 8px;text-shadow:0 3px 0 rgba(0,0,0,.3)}
+#fighters{display:flex;justify-content:space-between;align-items:flex-end;gap:8px;max-width:760px;margin:0 auto}
+.fighter{text-align:center;width:42%}
+.fighter .sprite{font-size:clamp(74px,16vw,124px);line-height:1.15;display:block;filter:drop-shadow(0 10px 6px rgba(0,0,0,.3))}
+.fighter .fname{background:rgba(255,255,255,.92);border-radius:99px;padding:3px 12px;font-size:17px;display:inline-block}
+.fighter .mbar{height:18px;background:rgba(0,0,0,.35);border:2px solid #fff;border-radius:99px;overflow:hidden;margin-top:6px}
+.fighter .mbar>i{display:block;height:100%;background:linear-gradient(90deg,#ef476f,#ffd166);transition:width .45s}
+.shake{animation:shake .45s}
+@keyframes shake{0%,100%{transform:none}20%{transform:translateX(-12px) rotate(-4deg)}50%{transform:translateX(10px) rotate(3deg)}80%{transform:translateX(-6px)}}
+.lunge{animation:lunge .45s}
+@keyframes lunge{40%{transform:translateX(26px) scale(1.12)}}
+#vs{font-size:34px;color:#fff;text-shadow:0 3px 0 rgba(0,0,0,.35);padding-bottom:56px}
+#dmgPop{position:absolute;right:16%;top:110px;font-size:44px;color:#ffd166;text-shadow:0 3px 0 #c9184a;opacity:0;pointer-events:none;font-family:'Nunito',sans-serif;font-weight:900}
+#dmgPop.go{animation:dmg 1s ease}
+@keyframes dmg{0%{opacity:0;transform:translateY(16px) scale(.7)}25%{opacity:1;transform:scale(1.25)}100%{opacity:0;transform:translateY(-46px)}}
+#qCard{background:var(--paper);border-radius:24px;padding:18px;margin:14px auto 0;max-width:820px;box-shadow:0 8px 0 rgba(0,0,0,.18)}
+#qType{font-size:16px;color:var(--purple)}
+#qPrompt{font-size:clamp(26px,5.5vw,40px);margin:4px 0;line-height:1.3;white-space:pre-line;font-family:'Nunito','Jua',sans-serif;font-weight:900}
+#qSub{font-size:19px;color:#6b5d7a;margin:0 0 6px}
+#listenBtn{background:var(--blue);color:#fff;font-size:21px;padding:12px 22px;border-radius:99px;min-height:56px;box-shadow:0 5px 0 #0b5f7a;margin:6px 0}
+#choices{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.choice{background:#fff;border:4px solid #e8ddc8;border-radius:20px;font-size:clamp(21px,4.5vw,29px);padding:18px 10px;min-height:78px;font-family:'Nunito','Jua',sans-serif;font-weight:800;color:var(--ink);transition:.15s}
+.choice:hover{border-color:var(--blue)}
+.choice.right{background:#d3f9d8;border-color:var(--green)}
+.choice.wrong{background:#ffe3e3;border-color:var(--red);animation:shake .4s}
+.choice:disabled{cursor:default;opacity:.92}
+#feedback{display:none;margin-top:14px;font-size:21px;line-height:1.5;background:#fff;border-radius:16px;padding:14px}
+#nextBtn{display:none;width:100%;margin-top:12px;background:linear-gradient(180deg,#ffb703,#fb8500);color:#fff;font-size:26px;padding:16px;border-radius:20px;min-height:68px;box-shadow:0 6px 0 #b25f00}
+/* overlays */
+.overlay{display:none;position:fixed;inset:0;background:rgba(20,12,40,.62);z-index:60;place-items:center;padding:16px;overflow:auto}
+.overlay.on{display:grid}
+.sheet{background:var(--paper);border-radius:28px;border:5px solid #fff;max-width:640px;width:100%;padding:24px;text-align:center;box-shadow:0 14px 40px rgba(0,0,0,.35)}
+.sheet .big-emoji{font-size:84px;line-height:1.2}
+.sheet h2{font-size:34px;margin:6px 0}
+.sheet p{font-size:21px;line-height:1.55;margin:8px 0}
+.shopItem{display:flex;align-items:center;gap:12px;background:#fff;border:3px solid #e8ddc8;border-radius:18px;padding:12px;margin:10px 0;text-align:left}
+.shopItem .si{font-size:42px}
+.shopItem div{flex:1}
+.shopItem b{font-size:21px;display:block}
+.shopItem small{font-size:15px;color:#6b5d7a}
+.buyBtn{background:var(--gold);font-size:19px;padding:12px 18px;border-radius:14px;min-height:56px;box-shadow:0 4px 0 #b27d00}
+.buyBtn:disabled{opacity:.4;box-shadow:none}
+#rankList{text-align:left;font-size:21px;line-height:1.9}
+#toast{position:fixed;left:50%;bottom:calc(22px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));transform:translateX(-50%) translateY(90px);background:var(--ink);color:#fff;font-size:20px;padding:14px 26px;border-radius:99px;z-index:90;transition:.3s;max-width:92vw;text-align:center}
+#toast.on{transform:translateX(-50%)}
+#connBar{display:none;background:#c9184a;color:#fff;text-align:center;font-size:19px;padding:10px;border-radius:14px;margin:10px 0}
+#connBar button{background:#fff;color:#c9184a;font-size:18px;padding:8px 18px;border-radius:99px;margin-left:10px;min-height:44px}
+@media(max-width:640px){.jobs{grid-template-columns:1fr 1fr 1fr}.job .face{font-size:42px}.job b{font-size:19px}.job small{font-size:13px}#choices{grid-template-columns:1fr}.choice{min-height:64px}.node{width:31%;min-width:100px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="hud">
+    <div class="ava" id="hudAva">🛡️</div>
+    <div class="who"><b id="hudName">용사</b><span id="hudLv">Lv.1</span></div>
+    <span class="hudlab">❤️</span><div class="bar"><i id="hpFill"></i></div><span class="hudlab" id="hpText"></span>
+    <span class="hudlab">⭐</span><div class="bar" style="flex:.7"><i id="xpFill"></i></div>
+    <button class="pill gold" id="goldPill">🪙 0</button>
+    <button class="pill" id="potionBtn">🧪 포션 <span id="potionN">2</span></button>
+    <button class="pill" id="rankBtn" style="display:none">🏆 순위</button>
+    <button class="pill" id="soundBtn" aria-label="소리 켜기 끄기">🔊</button>
+  </div>
+  <div id="connBar">📡 연결이 끊겼어요!<button id="rejoinBtn">다시 연결하기</button></div>
+
+  <!-- HOME -->
+  <section class="screen on" id="home">
+    <h1 class="title">⚔️ 영어 RPG 모험 🏰</h1>
+    <p class="sub">영어 문제를 풀어 몬스터를 물리치고, 마을을 구해요!</p>
+    <div class="card">
+      <h2>1️⃣ 내 캐릭터 만들기</h2>
+      <div class="row"><input type="text" id="nameInput" maxlength="10" placeholder="이름을 써요 (예: 민준)" aria-label="이름"></div>
+      <div class="jobs" id="jobs" style="margin-top:14px"></div>
+      <div class="row" style="margin-top:16px"><b style="font-size:20px">망토 색깔</b><span id="colors" class="row"></span></div>
+      <div class="row" style="margin-top:10px"><b style="font-size:20px">모자·장식</b><span id="hats" class="row"></span></div>
+      <div id="preview" style="text-align:center;font-size:26px;margin-top:14px"></div>
+    </div>
+    <div class="card">
+      <h2>2️⃣ 난이도</h2>
+      <div class="row diff" id="diffRow">
+        <button data-d="0">🌱 쉬움</button><button data-d="1" class="sel">🔥 보통</button><button data-d="2">💀 어려움</button>
+      </div>
+    </div>
+    <div class="card">
+      <h2>3️⃣ 모험 시작!</h2>
+      <button class="big solo" id="soloBtn">🗺️ 혼자 모험하기</button>
+      <button class="big room" id="createBtn">👑 온라인 방 만들기 (친구들과 같은 퀘스트!)</button>
+      <button class="big coop" id="coopBtn">🐲 모둠 협동 보스전 방 만들기</button>
+      <div class="row" style="margin-top:14px;justify-content:center">
+        <input type="tel" id="codeInput" maxlength="4" inputmode="numeric" placeholder="방 코드" aria-label="방 코드 4자리">
+        <button class="big join" id="joinBtn" style="width:auto;flex:1;min-width:200px;margin:0">🚪 코드로 입장하기</button>
+      </div>
+      <p class="note">온라인 방은 최대 30명까지! 선생님이 방을 만들면, 친구들은 4자리 코드를 넣고 들어와요.<br>각자 태블릿으로 접속해도 실시간 순위가 보여요.</p>
+    </div>
+  </section>
+
+  <!-- LOBBY -->
+  <section class="screen" id="lobby">
+    <div class="card" style="text-align:center">
+      <h2 id="lobbyTitle">👑 온라인 방</h2>
+      <p style="font-size:20px;margin:0">친구들에게 이 코드를 알려줘요!</p>
+      <div id="roomCode">----</div>
+      <p class="note" id="lobbyHint">모두 들어오면 방장이 시작 버튼을 눌러요.</p>
+      <div id="playerList"></div>
+      <button class="big solo" id="startBtn" style="display:none">🚀 모험 시작!</button>
+      <button class="big join" id="leaveBtn" style="background:linear-gradient(180deg,#adb5bd,#6c757d)">⬅️ 나가기</button>
+    </div>
+  </section>
+
+  <!-- MAP -->
+  <section class="screen" id="mapScr">
+    <div id="rankStrip"></div>
+    <div id="mapWrap">
+      <div id="path"></div>
+      <div id="heroOnMap"></div>
+    </div>
+    <div class="row" style="margin-top:14px">
+      <button class="big room" id="shopBtn" style="flex:1;margin:0">🛒 상점 (장비·포션)</button>
+      <button class="big join" id="restBtn" style="flex:1;margin:0;background:linear-gradient(180deg,#06d6a0,#049e76)">🏨 여관에서 쉬기 (🪙20)</button>
+    </div>
+  </section>
+
+  <!-- BATTLE -->
+  <section class="screen" id="battleScr">
+    <div id="arena" class="village">
+      <div id="stageTitle"></div>
+      <div id="dmgPop"></div>
+      <div id="fighters">
+        <div class="fighter"><span class="sprite" id="heroSprite">🛡️</span><span class="fname" id="heroNameTag"></span>
+          <div class="mbar"><i id="heroBar"></i></div></div>
+        <div id="vs">VS</div>
+        <div class="fighter"><span class="sprite" id="foeSprite">🐺</span><span class="fname" id="foeNameTag"></span>
+          <div class="mbar"><i id="foeBar"></i></div></div>
+      </div>
+      <div id="qCard">
+        <div id="qType"></div>
+        <div id="qPrompt"></div>
+        <p id="qSub"></p>
+        <button id="listenBtn" style="display:none">🔊 듣기</button>
+        <div id="choices"></div>
+        <div id="feedback"></div>
+        <button id="nextBtn">다음 ▶</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- RESULT -->
+  <section class="screen" id="resultScr">
+    <div class="card" style="text-align:center">
+      <div style="font-size:96px" id="resultEmoji">🏆</div>
+      <h2 id="resultTitle" style="font-size:40px"></h2>
+      <p id="resultText" style="font-size:23px;line-height:1.7"></p>
+      <div id="finalRank" style="text-align:left;font-size:22px;line-height:1.9;max-width:420px;margin:10px auto"></div>
+      <button class="big solo" id="againBtn">🔄 처음부터 다시 모험하기</button>
+    </div>
+  </section>
+</div>
+
+<!-- story / win / lose overlay -->
+<div class="overlay" id="storyOv"><div class="sheet">
+  <div class="big-emoji" id="storyEmoji">🏡</div>
+  <h2 id="storyTitle"></h2><p id="storyText"></p>
+  <button class="big solo" id="storyBtn">⚔️ 시작!</button>
+</div></div>
+
+<!-- shop -->
+<div class="overlay" id="shopOv"><div class="sheet">
+  <h2>🛒 마을 상점</h2><p id="shopGold"></p><div id="shopItems"></div>
+  <button class="big join" id="shopClose" style="background:linear-gradient(180deg,#adb5bd,#6c757d)">닫기</button>
+</div></div>
+
+<!-- ranking -->
+<div class="overlay" id="rankOv"><div class="sheet">
+  <h2>🏆 실시간 순위</h2><div id="rankList"></div>
+  <button class="big join" id="rankClose" style="background:linear-gradient(180deg,#adb5bd,#6c757d)">닫기</button>
+</div></div>
+
+<div id="toast"></div>
+
+<script>
+"use strict";
+var $=function(id){return document.getElementById(id)};
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function clampInt(v,lo,hi){v=parseInt(v,10);if(isNaN(v))return lo;return Math.max(lo,Math.min(hi,v))}
+function cleanName(s){return String(s||"").replace(/[<>&"']/g,"").trim().slice(0,10)||"용사"}
+
+/* ---------- sound & TTS ---------- */
+var soundOn=true, AC=null;
+function beep(freq,dur,type,vol){if(!soundOn)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();var o=AC.createOscillator(),g=AC.createGain();o.type=type||"sine";o.frequency.value=freq;g.gain.setValueAtTime(vol||.15,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+(dur||.15));o.connect(g);g.connect(AC.destination);o.start();o.stop(AC.currentTime+(dur||.15))}catch(e){}}
+function sfx(kind){if(kind==="hit"){beep(660,.12,"square",.12);setTimeout(function(){beep(990,.18,"square",.12)},90)}
+ else if(kind==="hurt"){beep(180,.25,"sawtooth",.12)}
+ else if(kind==="win"){[523,659,784,1046].forEach(function(f,i){setTimeout(function(){beep(f,.22,"triangle",.16)},i*130)})}
+ else if(kind==="level"){[392,523,659,784,1046,1318].forEach(function(f,i){setTimeout(function(){beep(f,.2,"triangle",.16)},i*100)})}
+ else if(kind==="coin"){beep(1318,.1,"square",.1);setTimeout(function(){beep(1760,.16,"square",.1)},80)}
+ else beep(520,.08,"sine",.08)}
+function speak(text){try{var u=new SpeechSynthesisUtterance(text);u.lang="en-US";u.rate=.85;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+$("soundBtn").onclick=function(){soundOn=!soundOn;$("soundBtn").textContent=soundOn?"🔊":"🔇";if(!soundOn&&window.speechSynthesis)speechSynthesis.cancel()};
+var toastT=null;
+function toast(msg){var t=$("toast");t.textContent=msg;t.classList.add("on");clearTimeout(toastT);toastT=setTimeout(function(){t.classList.remove("on")},2600)}
+
+/* ---------- data ---------- */
+var JOBS=[
+ {id:"knight",name:"기사",face:"🛡️",desc:"튼튼해요! HP 많음",hp:120,atk:12},
+ {id:"mage",name:"마법사",face:"🧙",desc:"마법 공격이 세요!",hp:90,atk:16},
+ {id:"archer",name:"궁수",face:"🏹",desc:"치명타가 잘 터져요!",hp:100,atk:13}];
+var COLORS=["#ef476f","#118ab2","#06d6a0","#ffb703","#7b2cbf","#fb8500"];
+var HATS=["🎩","👑","🧢","🌸","⭐","🦄"];
+var VOCAB={
+ animals:[["dog","강아지","🐶"],["cat","고양이","🐱"],["pig","돼지","🐷"],["cow","소","🐮"],["duck","오리","🦆"],["fish","물고기","🐟"],["bird","새","🐦"],["bear","곰","🐻"],["lion","사자","🦁"],["tiger","호랑이","🐯"],["monkey","원숭이","🐵"],["rabbit","토끼","🐰"],["elephant","코끼리","🐘"],["frog","개구리","🐸"],["horse","말","🐴"],["sheep","양","🐑"]],
+ food:[["apple","사과","🍎"],["banana","바나나","🍌"],["bread","빵","🍞"],["milk","우유","🥛"],["egg","달걀","🥚"],["rice","밥","🍚"],["cake","케이크","🍰"],["pizza","피자","🍕"],["grape","포도","🍇"],["orange","오렌지","🍊"],["cheese","치즈","🧀"],["water","물","💧"],["chicken","치킨","🍗"],["strawberry","딸기","🍓"]],
+ school:[["book","책","📚"],["pencil","연필","✏️"],["bag","가방","🎒"],["desk","책상","🪑"],["chair","의자","💺"],["teacher","선생님","👩‍🏫"],["friend","친구","🧑‍🤝‍🧑"],["school","학교","🏫"],["ruler","자","📏"],["eraser","지우개","🧽"],["clock","시계","🕐"],["window","창문","🪟"]],
+ weather:[["sunny","맑은","☀️"],["rainy","비 오는","🌧️"],["cloudy","흐린","☁️"],["snowy","눈 오는","🌨️"],["windy","바람 부는","💨"],["hot","더운","🥵"],["cold","추운","🥶"],["warm","따뜻한","🌤️"],["cool","시원한","🍃"]],
+ family:[["mother","어머니","👩"],["father","아버지","👨"],["sister","자매","👧"],["brother","형제","👦"],["baby","아기","👶"],["grandmother","할머니","👵"],["grandfather","할아버지","👴"],["family","가족","👨‍👩‍👧"]],
+ colors:[["red","빨강","🔴"],["blue","파랑","🔵"],["green","초록","🟢"],["yellow","노랑","🟡"],["black","검정","⚫"],["white","흰색","⚪"],["pink","분홍","🩷"],["purple","보라","🟣"],["brown","갈색","🟤"],["orange","주황","🟠"]],
+ numbers:[["one","1","1️⃣"],["two","2","2️⃣"],["three","3","3️⃣"],["four","4","4️⃣"],["five","5","5️⃣"],["six","6","6️⃣"],["seven","7","7️⃣"],["eight","8","8️⃣"],["nine","9","9️⃣"],["ten","10","🔟"],["eleven","11","🔢"],["twelve","12","🔢"]],
+ days:[["Monday","월요일","🌙"],["Tuesday","화요일","🔥"],["Wednesday","수요일","💧"],["Thursday","목요일","🌳"],["Friday","금요일","⭐"],["Saturday","토요일","🪐"],["Sunday","일요일","☀️"]],
+ places:[["park","공원","🌳"],["hospital","병원","🏥"],["library","도서관","📖"],["market","시장","🛒"],["zoo","동물원","🦁"],["beach","해변","🏖️"],["home","집","🏠"],["farm","농장","🚜"],["museum","박물관","🏛️"],["station","역","🚉"]]};
+var SENTENCES=[
+ ["I ___ a student.","am",["am","is","are","be"],"나는 학생이에요."],
+ ["She ___ my friend.","is",["is","am","are","do"],"그녀는 내 친구예요."],
+ ["They ___ happy.","are",["are","is","am","be"],"그들은 행복해요."],
+ ["I like ___.","apples",["apples","applees","an applee","appless"],"나는 사과를 좋아해요."],
+ ["He ___ soccer every day.","plays",["plays","play","playing","played"],"그는 매일 축구를 해요."],
+ ["We ___ to school by bus.","go",["go","goes","going","gone"],"우리는 버스로 학교에 가요."],
+ ["It is ___ today. Take an umbrella!","rainy",["rainy","sunny","snowy","windy"],"오늘은 비가 와요. 우산을 챙겨요!"],
+ ["How ___ are you? — I am ten.","old",["old","many","much","long"],"몇 살이에요? — 열 살이에요."],
+ ["___ is your name?","What",["What","Where","When","Who"],"이름이 뭐예요?"],
+ ["I can ___ very fast.","run",["run","runs","ran","running"],"나는 아주 빨리 달릴 수 있어요."],
+ ["This is ___ book.","my",["my","me","I","mine"],"이것은 내 책이에요."],
+ ["Look at the ___. It is big and gray.","elephant",["elephant","ant","mouse","bee"],"코끼리를 봐요. 크고 회색이에요."],
+ ["I eat ___ for breakfast.","bread",["bread","book","desk","shoe"],"나는 아침으로 빵을 먹어요."],
+ ["The cat is ___ the box.","in",["in","on of","at to","under of"],"고양이가 상자 안에 있어요."],
+ ["___ you like pizza? — Yes, I do.","Do",["Do","Does","Is","Are"],"피자를 좋아해요? — 네, 좋아해요."]];
+var DIALOGUES=[
+ ["A: Hello! How are you?\nB: ___","I am fine, thank you.",["I am fine, thank you.","I am ten.","It is Monday.","Good night."],"안녕! 어떻게 지내? — 잘 지내, 고마워."],
+ ["A: What day is it today?\nB: ___","It is Friday.",["It is Friday.","It is red.","I am happy.","She is my mom."],"오늘은 무슨 요일이야? — 금요일이야."],
+ ["A: How is the weather?\nB: ___","It is sunny.",["It is sunny.","It is a dog.","I am nine.","Open the book."],"날씨가 어때? — 맑아."],
+ ["A: What is this?\nB: ___","It is a pencil.",["It is a pencil.","I am fine.","Yes, please.","See you later."],"이게 뭐야? — 연필이야."],
+ ["A: Can you swim?\nB: ___","Yes, I can.",["Yes, I can.","Yes, I am swim.","I swim yesterday.","No, it is not."],"수영할 수 있어? — 응, 할 수 있어."],
+ ["A: Where is the library?\nB: ___","Go straight and turn left.",["Go straight and turn left.","I like books.","It is three o'clock.","Thank you very much."],"도서관이 어디야? — 곧장 가서 왼쪽으로 돌아."],
+ ["A: What do you want?\nB: ___","I want some water.",["I want some water.","I am water.","It is water day.","Water is blue."],"뭐가 필요해? — 물이 필요해."],
+ ["A: Nice to meet you!\nB: ___","Nice to meet you, too.",["Nice to meet you, too.","Good morning, teacher.","I am hungry.","Let's go home."],"만나서 반가워! — 나도 반가워."],
+ ["A: What color do you like?\nB: ___","I like blue.",["I like blue.","I am blue.","Blue is a day.","It is on Monday."],"무슨 색을 좋아해? — 파란색을 좋아해."],
+ ["A: How many apples?\nB: ___","Five apples.",["Five apples.","Apple is red.","I eat apple.","Yes, please."],"사과가 몇 개야? — 다섯 개야."]];
+var STAGES=[
+ {name:"마을 입구",icon:"🏡",theme:"village",npc:true,foe:"👵",foeName:"할머니",topic:"family",hp:45,xp:40,gold:30,story:"마을 할머니가 가족 사진을 잃어버렸어요! 영어 단어를 맞혀서 사진을 찾아드려요."},
+ {name:"속삭이는 숲",icon:"🌲",theme:"forest",foe:"🐺",foeName:"늑대",topic:"animals",hp:60,xp:50,gold:40,story:"숲속 늑대가 길을 막았어요! 동물 영어 문제로 늑대를 물리쳐요."},
+ {name:"맛있는 시장",icon:"🍎",theme:"market",npc:true,foe:"🧑‍🍳",foeName:"요리사",topic:"food",hp:55,xp:50,gold:45,story:"요리사 아저씨가 음식 이름표를 잃어버렸어요. 영어로 음식 이름을 알려줘요!"},
+ {name:"마법 학교",icon:"🏫",theme:"school",foe:"🦉",foeName:"부엉이 선생님",topic:"school",hp:75,xp:60,gold:50,story:"부엉이 선생님의 시험! 학교 영어와 문장을 맞혀야 통과해요."},
+ {name:"날씨 언덕",icon:"🌦️",theme:"sky",foe:"🌪️",foeName:"회오리바람",topic:"weather",hp:85,xp:65,gold:55,story:"날씨 요정이 화가 났어요! 날씨 영어 문제로 마음을 달래요."},
+ {name:"반짝 동굴",icon:"💎",theme:"cave",foe:"🦇",foeName:"박쥐 무리",topic:"colors",hp:95,xp:70,gold:70,story:"어두운 동굴! 색깔·숫자·요일 문제의 빛으로 길을 밝혀요."},
+ {name:"기사 성문",icon:"🏰",theme:"castle",foe:"🤖",foeName:"로봇 기사",topic:"places",hp:115,xp:85,gold:85,story:"성문을 지키는 로봇 기사! 장소 영어와 대화를 맞혀야 문이 열려요."},
+ {name:"최종 보스",icon:"🐲",theme:"boss",foe:"🐲",foeName:"어둠의 드래곤",topic:"mix",hp:170,xp:150,gold:200,story:"드디어 최종 보스! 모든 영어 실력을 모아 드래곤을 물리치고 마을을 구해요!"}];
+var SHOP=[
+ {id:"potion",icon:"🧪",name:"회복 포션",desc:"HP를 40 회복해요",price:30},
+ {id:"sword",icon:"⚔️",name:"강한 무기",desc:"공격력 +4 (계속 강해져요)",price:90},
+ {id:"shield",icon:"🛡️",name:"튼튼한 방패",desc:"최대 HP +25, HP도 회복",price:90},
+ {id:"boots",icon:"👢",name:"바람의 장화",desc:"치명타 확률 +15%",price:80}];
+
+/* ---------- state ---------- */
+var S={name:"용사",job:JOBS[0],color:COLORS[1],hat:HATS[4],diff:1,mode:"solo",isHost:false,code:"",
+ hp:120,maxhp:120,xp:0,level:1,gold:50,potions:2,atkBonus:0,crit:.1,cleared:0,score:0,correct:0,total:0,stage:-1};
+var battle=null; // {stage, foeHp, foeMax, rng, q, answered, coop}
+function heroFace(){return S.hat+S.job.face}
+
+/* seeded rng so online friends get the same questions */
+function hashSeed(str){var h=2166136261;for(var i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
+function makeRng(seed){var a=seed>>>0;return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function pick(rng,arr){return arr[Math.floor(rng()*arr.length)]}
+function shuffle(rng,arr){arr=arr.slice();for(var i=arr.length-1;i>0;i--){var j=Math.floor(rng()*(i+1));var t=arr[i];arr[i]=arr[j];arr[j]=t}return arr}
+function choices4(rng,answer,pool){var set=[answer],guard=0;while(set.length<4&&guard++<80){var c=pick(rng,pool);if(set.indexOf(c)<0)set.push(c)}return shuffle(rng,set)}
+
+/* ---------- question factory ---------- */
+function makeQuestion(rng,topic){
+ var topics=Object.keys(VOCAB);
+ var t=(topic==="mix"||!VOCAB[topic])?pick(rng,topics):topic;
+ var words=VOCAB[t], w=pick(rng,words);
+ var roll=rng();
+ if(roll<.30){ // word meaning
+   if(rng()<.5)return{type:"📖 단어 뜻 맞히기",prompt:w[2]+"  "+w[0],sub:"이 영어 단어의 뜻은?",choices:choices4(rng,w[1],words.map(function(x){return x[1]})),answer:w[1],speak:w[0],explain:"'"+w[0]+"'은(는) '"+w[1]+"'이에요."};
+   return{type:"📖 영어 단어 맞히기",prompt:w[2]+"  "+w[1],sub:"영어로 어떻게 말할까요?",choices:choices4(rng,w[0],words.map(function(x){return x[0]})),answer:w[0],speak:w[0],explain:"'"+w[1]+"'은(는) 영어로 '"+w[0]+"'이에요."};
+ }
+ if(roll<.50){ // listening
+   return{type:"🎧 듣고 고르기",prompt:"🔊 소리를 듣고 알맞은 단어를 골라요",sub:"듣기 버튼을 눌러요. 몇 번이고 들을 수 있어요!",choices:choices4(rng,w[0],words.map(function(x){return x[0]})),answer:w[0],speak:w[0],listen:true,explain:"들은 단어는 '"+w[0]+"' ("+w[1]+") 이에요."};
+ }
+ if(roll<.68){ // sentence
+   var s=pick(rng,SENTENCES);
+   return{type:"✏️ 문장 완성하기",prompt:s[0],sub:"빈칸에 알맞은 말을 골라요",choices:shuffle(rng,s[2]),answer:s[1],speak:s[0].replace("___",s[1]),explain:s[3]+" 정답은 '"+s[1]+"'이에요."};
+ }
+ if(roll<.85){ // dialogue
+   var d=pick(rng,DIALOGUES);
+   return{type:"💬 대화 빈칸 채우기",prompt:d[0],sub:"B가 할 알맞은 말을 골라요",choices:shuffle(rng,d[2]),answer:d[1],speak:d[1],explain:d[3]};
+ }
+ // spelling: missing letters
+ var word=w[0].replace(/ /g,"");
+ if(word.length>=4){var idx=1+Math.floor(rng()*(word.length-2));var blanked=word.slice(0,idx)+"_"+word.slice(idx+1);
+   var letters="abcdefghijklmnopqrstuvwxyz".split("");
+   return{type:"🔤 철자 맞히기",prompt:w[2]+"  "+blanked,sub:"빈칸에 들어갈 알파벳은? ("+w[1]+")",choices:choices4(rng,word[idx],letters),answer:word[idx],speak:w[0],explain:"'"+w[0]+"'의 빈칸은 '"+word[idx]+"'예요."};}
+ return{type:"🔤 바른 철자 고르기",prompt:w[2]+"  "+w[1],sub:"바르게 쓴 영어 단어는?",choices:choices4(rng,w[0],words.map(function(x){return x[0]})),answer:w[0],speak:w[0],explain:"바른 철자는 '"+w[0]+"'이에요."};
+}
+
+/* ---------- UI helpers ---------- */
+function show(id){["home","lobby","mapScr","battleScr","resultScr"].forEach(function(s){$(s).classList.toggle("on",s===id)});
+ $("hud").style.display=(id==="home")?"none":"flex";window.scrollTo(0,0)}
+function updateHud(){$("hudAva").textContent=S.job.face;$("hudAva").style.background=S.color;
+ $("hudName").textContent=S.name;$("hudLv").textContent="Lv."+S.level+" "+S.job.name;
+ $("hpFill").style.width=Math.max(0,S.hp/S.maxhp*100)+"%";$("hpText").textContent=Math.max(0,S.hp)+"/"+S.maxhp;
+ var need=S.level*60;$("xpFill").style.width=Math.min(100,S.xp/need*100)+"%";
+ $("goldPill").textContent="🪙 "+S.gold;$("potionN").textContent=S.potions;
+ $("rankBtn").style.display=(S.mode==="solo")?"none":""}
+function gainXp(n){S.xp+=n;var need=S.level*60;while(S.xp>=need){S.xp-=need;S.level++;S.maxhp+=12;S.hp=S.maxhp;sfx("level");toast("🎉 레벨 업! Lv."+S.level+" HP가 가득 찼어요!");need=S.level*60}}
+
+/* ---------- home setup ---------- */
+JOBS.forEach(function(j,i){var b=document.createElement("button");b.className="job"+(i===0?" sel":"");
+ b.innerHTML='<span class="face">'+j.face+'</span><b>'+j.name+'</b><small>'+j.desc+'<br>HP '+j.hp+' · 공격 '+j.atk+'</small>';
+ b.onclick=function(){S.job=j;document.querySelectorAll(".job").forEach(function(x){x.classList.remove("sel")});b.classList.add("sel");sfx("tap");preview()};
+ $("jobs").appendChild(b)});
+COLORS.forEach(function(c,i){var b=document.createElement("button");b.className="sw"+(i===1?" sel":"");b.style.background=c;b.setAttribute("aria-label","망토 색깔");
+ b.onclick=function(){S.color=c;document.querySelectorAll(".sw").forEach(function(x){x.classList.remove("sel")});b.classList.add("sel");preview()};
+ $("colors").appendChild(b)});
+HATS.forEach(function(h,i){var b=document.createElement("button");b.className="hat"+(i===4?" sel":"");b.textContent=h;
+ b.onclick=function(){S.hat=h;document.querySelectorAll(".hat").forEach(function(x){x.classList.remove("sel")});b.classList.add("sel");preview()};
+ $("hats").appendChild(b)});
+function preview(){$("preview").innerHTML="내 캐릭터: <span style='font-size:44px;background:"+S.color+";border-radius:50%;padding:6px 12px'>"+esc(heroFace())+"</span> <b>"+esc(S.job.name)+"</b>"}
+preview();
+document.querySelectorAll("#diffRow button").forEach(function(b){b.onclick=function(){S.diff=parseInt(b.dataset.d,10);
+ document.querySelectorAll("#diffRow button").forEach(function(x){x.classList.remove("sel")});b.classList.add("sel");sfx("tap")}});
+function readName(){S.name=cleanName($("nameInput").value);if(!$("nameInput").value.trim())toast("이름을 안 쓰면 '용사'로 시작해요!");return S.name}
+function resetHero(){S.hp=S.job.hp;S.maxhp=S.job.hp;S.xp=0;S.level=1;S.gold=50;S.potions=2;S.atkBonus=0;
+ S.crit=(S.job.id==="archer")?.3:.1;S.cleared=0;S.score=0;S.correct=0;S.total=0;S.stage=-1;updateHud()}
+
+/* ---------- map ---------- */
+function renderMap(){show("mapScr");updateHud();
+ var path=$("path");path.innerHTML="";
+ STAGES.forEach(function(st,i){var b=document.createElement("button");
+  var state=i<S.cleared?"done":(i===S.cleared?"now":"locked");
+  b.className="node "+state;
+  b.innerHTML=(i<S.cleared?'<span class="badge">✔ 완료</span>':"")+'<span class="ni">'+st.icon+'</span><b>'+(i+1)+'. '+esc(st.name)+'</b><small>'+(st.npc?"NPC 퀘스트":esc(st.foeName))+'</small>';
+  b.onclick=function(){if(i>S.cleared){toast("🔒 앞 단계를 먼저 깨야 열려요!");return}startStage(i)};
+  path.appendChild(b)});
+ $("heroOnMap").innerHTML="<span style='font-size:40px'>"+esc(heroFace())+"</span> <b>"+esc(S.name)+"</b> · Lv."+S.level+
+  " · 다음 목표: <b>"+(S.cleared<STAGES.length?esc(STAGES[S.cleared].name):"모험 완료!")+"</b> 를 눌러서 출발해요! 👆";
+ renderRankStrip()}
+$("restBtn").onclick=function(){if(S.hp>=S.maxhp){toast("HP가 이미 가득해요!");return}
+ if(S.gold<20){toast("골드가 부족해요! (🪙20 필요)");return}S.gold-=20;S.hp=S.maxhp;sfx("win");toast("🏨 푹 쉬었어요! HP 회복 완료");updateHud()};
+$("shopBtn").onclick=openShop;
+function openShop(){$("shopGold").textContent="내 골드: 🪙 "+S.gold;var box=$("shopItems");box.innerHTML="";
+ SHOP.forEach(function(it){var d=document.createElement("div");d.className="shopItem";
+  d.innerHTML='<span class="si">'+it.icon+'</span><div><b>'+it.name+'</b><small>'+it.desc+'</small></div>';
+  var b=document.createElement("button");b.className="buyBtn";b.textContent="🪙 "+it.price;b.disabled=S.gold<it.price;
+  b.onclick=function(){if(S.gold<it.price)return;S.gold-=it.price;
+   if(it.id==="potion")S.potions++;if(it.id==="sword")S.atkBonus+=4;
+   if(it.id==="shield"){S.maxhp+=25;S.hp+=25}if(it.id==="boots")S.crit=Math.min(.8,S.crit+.15);
+   sfx("coin");toast(it.icon+" "+it.name+" 구매 완료!");updateHud();openShop()};
+  d.appendChild(b);box.appendChild(d)});
+ $("shopOv").classList.add("on")}
+$("shopClose").onclick=function(){$("shopOv").classList.remove("on")};
+$("potionBtn").onclick=function(){if(S.potions<=0){toast("포션이 없어요! 상점에서 사요 🛒");return}
+ if(S.hp>=S.maxhp){toast("HP가 이미 가득해요!");return}
+ S.potions--;S.hp=Math.min(S.maxhp,S.hp+40);sfx("win");toast("🧪 포션 사용! HP +40");updateHud();if(battle)drawFighters()};
+
+/* ---------- battle ---------- */
+function stageSeed(i){return hashSeed((S.mode==="solo"?("solo"+Date.now()):("room"+S.code))+"-stage"+i)}
+function startStage(i){var st=STAGES[i];S.stage=i;
+ var scale=[0.8,1,1.35][S.diff];
+ battle={stage:i,foeMax:Math.round(st.hp*scale),foeHp:Math.round(st.hp*scale),rng:makeRng(stageSeed(i)),q:null,answered:false,coop:false,qn:0};
+ showStory(st.icon,st.name,st.story,"⚔️ 시작!",function(){show("battleScr");drawArena();nextQuestion()})}
+function showStory(emoji,title,text,btn,cb){$("storyEmoji").textContent=emoji;$("storyTitle").textContent=title;
+ $("storyText").textContent=text;$("storyBtn").textContent=btn;$("storyOv").classList.add("on");
+ $("storyBtn").onclick=function(){$("storyOv").classList.remove("on");sfx("tap");cb()}}
+function drawArena(){var st=STAGES[battle.stage];
+ $("arena").className=battle.coop?"boss":st.theme;
+ $("stageTitle").textContent=battle.coop?"🐲 모둠 협동 보스전":(st.icon+" "+st.name);
+ $("heroSprite").textContent=heroFace();$("heroNameTag").textContent=S.name+" Lv."+S.level;
+ $("foeSprite").textContent=battle.coop?"🐲":st.foe;
+ $("foeNameTag").textContent=battle.coop?"어둠의 드래곤 (모둠 HP)":st.foeName;
+ drawFighters();updateHud()}
+function drawFighters(){if(!battle)return;
+ $("heroBar").style.width=Math.max(0,S.hp/S.maxhp*100)+"%";
+ $("foeBar").style.width=Math.max(0,battle.foeHp/battle.foeMax*100)+"%";
+ $("foeNameTag").textContent=(battle.coop?"어둠의 드래곤":STAGES[battle.stage].foeName)+"  ❤️ "+Math.max(0,battle.foeHp)+"/"+battle.foeMax}
+function nextQuestion(){var st=STAGES[battle.stage];battle.qn++;
+ battle.q=makeQuestion(battle.rng,battle.coop?"mix":st.topic);battle.answered=false;
+ var q=battle.q;
+ $("qType").textContent=q.type+"  ·  "+battle.qn+"번째 문제";
+ $("qPrompt").textContent=q.prompt;$("qSub").textContent=q.sub;
+ $("listenBtn").style.display=q.listen?"":"none";
+ $("feedback").style.display="none";$("nextBtn").style.display="none";
+ var box=$("choices");box.innerHTML="";
+ q.choices.forEach(function(c){var b=document.createElement("button");b.className="choice";b.textContent=c;
+  b.onclick=function(){answer(b,c)};box.appendChild(b)});
+ if(q.listen)setTimeout(function(){speak(q.speak)},350)}
+$("listenBtn").onclick=function(){if(battle&&battle.q)speak(battle.q.speak)};
+function popDmg(txt,color){var d=$("dmgPop");d.textContent=txt;d.style.color=color||"#ffd166";
+ d.classList.remove("go");void d.offsetWidth;d.classList.add("go")}
+function answer(btn,choice){if(!battle||battle.answered)return;battle.answered=true;S.total++;
+ var q=battle.q,correct=(choice===q.answer),st=STAGES[battle.stage];
+ document.querySelectorAll(".choice").forEach(function(b){b.disabled=true;
+  if(b.textContent===q.answer)b.classList.add("right")});
+ if(!correct)btn.classList.add("wrong");
+ var fb=$("feedback");fb.style.display="block";
+ if(correct){S.correct++;
+  var crit=Math.random()<S.crit;
+  var dmg=S.job.atk+S.atkBonus+Math.floor(Math.random()*7)+(crit?12:0);
+  if(battle.coop){sendHit(dmg)}else{battle.foeHp-=dmg}
+  sfx("hit");$("heroSprite").classList.remove("lunge");void $("heroSprite").offsetWidth;$("heroSprite").classList.add("lunge");
+  $("foeSprite").classList.remove("shake");void $("foeSprite").offsetWidth;$("foeSprite").classList.add("shake");
+  popDmg((crit?"💥 치명타 ":"")+"-"+dmg);
+  fb.innerHTML="⭕ <b>정답!</b> "+esc(q.explain)+(st.npc&&!battle.coop?" 퀘스트가 진행돼요!":" 몬스터에게 "+dmg+" 피해를 줬어요!");
+  S.score+=100+(crit?50:0);
+ }else{
+  sfx("hurt");
+  if(st.npc&&!battle.coop){fb.innerHTML="❌ <b>아쉬워요!</b> "+esc(q.explain)+" 괜찮아요, 다시 힘내요!"}
+  else{var hurt=[6,9,13][S.diff]+Math.floor(Math.random()*5);S.hp-=hurt;
+   $("heroSprite").classList.remove("shake");void $("heroSprite").offsetWidth;$("heroSprite").classList.add("shake");
+   popDmg("-"+hurt+" ❤️","#ff8fa3");
+   fb.innerHTML="❌ <b>틀렸어요!</b> "+esc(q.explain)+" 반격으로 HP가 "+hurt+" 줄었어요."}
+ }
+ if(q.speak)speak(q.speak);
+ drawFighters();updateHud();sendProgress();
+ var nb=$("nextBtn");nb.style.display="block";
+ nb.textContent=(battle.foeHp<=0&&!battle.coop)?"🎉 승리!":(S.hp<=0?"💫 쓰러졌어요…":"다음 ▶");
+ nb.onclick=function(){sfx("tap");
+   if(S.hp<=0)return defeat();
+   if(!battle.coop&&battle.foeHp<=0)return stageClear();
+   nextQuestion()}}
+function stageClear(){var st=STAGES[battle.stage];sfx("win");
+ var first=battle.stage>=S.cleared;
+ if(first){S.cleared=battle.stage+1;S.score+=500}
+ S.gold+=st.gold;gainXp(st.xp);updateHud();sendProgress();
+ if(battle.stage===STAGES.length-1)return victory(false);
+ showStory("🎉",st.name+" 클리어!",
+  (st.npc?"퀘스트 완료! 고마워요, 용사님!":"몬스터를 물리쳤어요!")+"  ⭐ 경험치 +"+st.xp+"  🪙 골드 +"+st.gold+"  (Lv."+S.level+")",
+  "🗺️ 지도로 돌아가기",function(){battle=null;renderMap()})}
+function defeat(){sfx("hurt");var lost=Math.min(S.gold,20);S.gold-=lost;S.hp=Math.round(S.maxhp/2);updateHud();
+ showStory("💫","쓰러졌어요…","마을 사람들이 구해줬어요. HP가 반쯤 회복됐고 골드 "+lost+"개를 잃었어요. 포션을 챙기고 다시 도전해요!",
+  "🗺️ 지도로 돌아가기",function(){battle=null;renderMap()})}
+function victory(coopWin){sfx("win");battle=null;
+ $("resultEmoji").textContent="🏆";
+ $("resultTitle").textContent=coopWin?"모둠 승리! 드래곤을 물리쳤어요!":"마을을 구했어요, 영웅!";
+ var acc=S.total?Math.round(S.correct/S.total*100):0;
+ $("resultText").innerHTML=esc(S.name)+" ("+esc(S.job.name)+") · Lv."+S.level+"<br>맞힌 문제 "+S.correct+" / "+S.total+" (정답률 "+acc+"%)<br>⭐ 점수 "+S.score+"점 · 🪙 골드 "+S.gold+"개";
+ renderFinalRank();show("resultScr");updateHud()}
+$("againBtn").onclick=function(){leaveRoom();resetHero();show("home")};
+
+/* ============================================================
+   ONLINE ROOM (PeerJS WebRTC, host-authoritative)
+   Security: every remote message is checked against an allowlist
+   of types, names are stripped of markup, numbers are clamped,
+   and remote text is only ever rendered via textContent/esc().
+   Questions are generated locally from the room seed, never
+   received from another device.
+   ============================================================ */
+var peer=null,hostConn=null,conns={},players=[],started=false,coopBoss=null;
+var MSG_TYPES=["hello","welcome","players","start","progress","hit","boss","victory","full","phase"];
+function peerIdFor(code){return "kr4eng-rpg-v1-"+code}
+function myRecord(){return{name:S.name,job:S.job.id,face:S.job.face,hat:S.hat,score:S.score,cleared:S.cleared,level:S.level,online:true}}
+function sanitizeRecord(r){if(!r||typeof r!=="object")return null;
+ var jobIds=["knight","mage","archer"];
+ return{name:cleanName(r.name),job:jobIds.indexOf(r.job)>=0?r.job:"knight",
+  face:["🛡️","🧙","🏹"].indexOf(r.face)>=0?r.face:"🛡️",
+  hat:HATS.indexOf(r.hat)>=0?r.hat:"⭐",
+  score:clampInt(r.score,0,999999),cleared:clampInt(r.cleared,0,STAGES.length),
+  level:clampInt(r.level,1,99),online:r.online!==false}}
+function sanitizeMsg(m){if(!m||typeof m!=="object"||MSG_TYPES.indexOf(m.t)<0)return null;return m}
+function sortedPlayers(){return players.slice().sort(function(a,b){return b.score-a.score||b.cleared-a.cleared})}
+function renderPlayers(){var box=$("playerList");box.innerHTML="";
+ players.forEach(function(p){var d=document.createElement("div");
+  d.className="pcard"+(p.name===S.name?" me":"")+(p.online?"":" off");
+  var f=document.createElement("span");f.className="pf";f.textContent=p.hat+p.face;
+  var n=document.createElement("div");n.textContent=p.name+(p.host?" 👑":"")+(p.online?"":" (연결 끊김)");
+  var s=document.createElement("small");s.textContent="Lv."+p.level+" · "+p.score+"점";
+  d.appendChild(f);d.appendChild(n);d.appendChild(s);box.appendChild(d)});
+ $("lobbyHint").textContent=players.length+"명 입장 중 (최대 30명)"+(S.isHost?" · 모두 오면 시작을 눌러요!":" · 방장이 시작하면 자동으로 출발해요!")}
+function renderRankStrip(){var strip=$("rankStrip");
+ if(S.mode==="solo"||!players.length){strip.style.display="none";return}
+ strip.style.display="block";strip.innerHTML="";
+ var title=document.createElement("b");title.textContent="🏆 실시간 순위  ";strip.appendChild(title);
+ sortedPlayers().slice(0,5).forEach(function(p,i){var s=document.createElement("span");
+  s.textContent=(i+1)+"위 "+p.name+" "+p.score+"점   ";strip.appendChild(s)})}
+function renderRankList(){var box=$("rankList");box.innerHTML="";
+ sortedPlayers().forEach(function(p,i){var d=document.createElement("div");
+  d.textContent=["🥇","🥈","🥉"][i]||(i+1)+"위";d.textContent+=" "+p.hat+p.face+" "+p.name+" — "+p.score+"점 · 단계 "+p.cleared+"/"+STAGES.length+" · Lv."+p.level+(p.online?"":" (연결 끊김)");
+  box.appendChild(d)});renderRankStrip()}
+function renderFinalRank(){var box=$("finalRank");box.innerHTML="";
+ if(S.mode==="solo"||players.length<2)return;
+ var h=document.createElement("b");h.textContent="🏆 우리 반 최종 순위";box.appendChild(h);
+ sortedPlayers().forEach(function(p,i){var d=document.createElement("div");
+  d.textContent=(["🥇","🥈","🥉"][i]||(i+1)+"위")+" "+p.name+" — "+p.score+"점";box.appendChild(d)})}
+$("rankBtn").onclick=function(){renderRankList();$("rankOv").classList.add("on")};
+$("rankClose").onclick=function(){$("rankOv").classList.remove("on")};
+
+function broadcast(msg){Object.keys(conns).forEach(function(k){try{conns[k].send(msg)}catch(e){}})}
+function sendToHost(msg){if(hostConn&&hostConn.open){try{hostConn.send(msg)}catch(e){}}}
+function upsertPlayer(rec,isHostFlag){rec=sanitizeRecord(rec);if(!rec)return;
+ var ex=null;players.forEach(function(p){if(p.name===rec.name)ex=p});
+ if(ex){var keepHost=ex.host;Object.assign(ex,rec);ex.host=keepHost||!!isHostFlag}
+ else{rec.host=!!isHostFlag;players.push(rec)}}
+function sendProgress(){if(S.mode==="solo")return;
+ var rec=myRecord();
+ if(S.isHost){upsertPlayer(rec,true);broadcast({t:"players",players:players});renderPlayers();renderRankStrip()}
+ else sendToHost({t:"progress",rec:rec})}
+function sendHit(dmg){dmg=clampInt(dmg,1,60);
+ if(S.isHost){applyBossHit(dmg,S.name)}else sendToHost({t:"hit",dmg:dmg,name:S.name})}
+function applyBossHit(dmg,who){if(!coopBoss||coopBoss.hp<=0)return;
+ coopBoss.hp=Math.max(0,coopBoss.hp-dmg);
+ broadcast({t:"boss",hp:coopBoss.hp,max:coopBoss.max,who:cleanName(who),dmg:dmg});
+ onBossUpdate(coopBoss.hp,coopBoss.max,who,dmg);
+ if(coopBoss.hp<=0){broadcast({t:"victory"});setTimeout(function(){victory(true)},900)}}
+function onBossUpdate(hp,max,who,dmg){if(battle&&battle.coop){battle.foeHp=clampInt(hp,0,999999);battle.foeMax=clampInt(max,1,999999);drawFighters();
+  if(who&&who!==S.name)toast("⚔️ "+cleanName(who)+" 님이 드래곤에게 "+clampInt(dmg,0,60)+" 피해!")}}
+
+function startCoopBattle(bossHp,bossMax){S.stage=STAGES.length-1;
+ battle={stage:STAGES.length-1,foeMax:bossMax,foeHp:bossHp,rng:makeRng(hashSeed("room"+S.code+"-coop")),q:null,answered:false,coop:true,qn:0};
+ showStory("🐲","모둠 협동 보스전!","우리 반 모두 힘을 합쳐 어둠의 드래곤(HP "+bossMax+")을 물리쳐요! 정답을 맞힐 때마다 모둠 전체가 함께 공격해요.",
+  "⚔️ 전투 시작!",function(){show("battleScr");drawArena();nextQuestion()})}
+function beginAdventure(){started=true;
+ if(S.mode==="coop"){/* boss numbers arrive via start msg / host sets them */}
+ else renderMap()}
+
+function hostHandle(conn,raw){var m=sanitizeMsg(raw);if(!m)return;
+ if(m.t==="hello"){var rec=sanitizeRecord(m.rec);if(!rec)return;
+  var known=players.some(function(p){return p.name===rec.name});
+  if(!known&&players.length>=30){try{conn.send({t:"full"})}catch(e){}return}
+  conns[rec.name]=conn;conn._pname=rec.name;upsertPlayer(rec,false);
+  var phase=started?(S.mode==="coop"?"coop":"race"):"lobby";
+  try{conn.send({t:"welcome",mode:S.mode,phase:phase,players:players,
+    boss:coopBoss?{hp:coopBoss.hp,max:coopBoss.max}:null,
+    you:players.filter(function(p){return p.name===rec.name})[0]||rec})}catch(e){}
+  broadcast({t:"players",players:players});renderPlayers();renderRankStrip();
+  toast("🎉 "+rec.name+" 님이 입장했어요! ("+players.length+"명)")}
+ else if(m.t==="progress"){var r=sanitizeRecord(m.rec);if(!r||conn._pname!==r.name)return;
+  upsertPlayer(r,false);broadcast({t:"players",players:players});renderPlayers();renderRankStrip()}
+ else if(m.t==="hit"){if(S.mode!=="coop")return;applyBossHit(clampInt(m.dmg,1,60),conn._pname||"친구")}}
+function clientHandle(raw){var m=sanitizeMsg(raw);if(!m)return;
+ if(m.t==="welcome"){S.mode=(m.mode==="coop")?"coop":"race";
+   players=(Array.isArray(m.players)?m.players:[]).map(sanitizeRecord).filter(Boolean).slice(0,30);
+   var you=sanitizeRecord(m.you);
+   if(you&&(you.score>S.score||you.cleared>S.cleared)){S.score=you.score;S.cleared=you.cleared;S.level=Math.max(S.level,you.level)}
+   $("connBar").style.display="none";updateHud();renderPlayers();
+   if(m.phase==="race"){started=true;renderMap();toast("🗺️ 모험에 다시 합류했어요!")}
+   else if(m.phase==="coop"&&m.boss){started=true;startCoopBattle(clampInt(m.boss.hp,0,999999),clampInt(m.boss.max,1,999999))}
+   else{show("lobby");toast("✅ 방에 입장했어요! 방장이 시작하면 출발해요")}}
+ else if(m.t==="players"){players=(Array.isArray(m.players)?m.players:[]).map(sanitizeRecord).filter(Boolean).slice(0,30);
+   renderPlayers();renderRankStrip()}
+ else if(m.t==="start"){started=true;
+   if(S.mode==="coop"&&m.boss)startCoopBattle(clampInt(m.boss.hp,1,999999),clampInt(m.boss.max,1,999999));
+   else{renderMap();toast("🚀 모험 시작! 같은 퀘스트를 풀어요!")}}
+ else if(m.t==="boss"){onBossUpdate(m.hp,m.max,m.who,m.dmg)}
+ else if(m.t==="victory"){sfx("win");setTimeout(function(){victory(true)},600)}
+ else if(m.t==="full"){toast("😢 방이 가득 찼어요 (30명)");leaveRoom();show("home")}}
+
+function makePeer(id){if(typeof Peer==="undefined"){toast("📡 온라인 연결 도구를 못 불러왔어요. 인터넷을 확인해요");return null}
+ return id?new Peer(id):new Peer()}
+function createRoom(mode){readName();resetHero();S.mode=mode;S.isHost=true;started=false;coopBoss=null;
+ var code=String(Math.floor(1000+Math.random()*9000));S.code=code;
+ peer=makePeer(peerIdFor(code));if(!peer){S.mode="solo";return}
+ players=[Object.assign(myRecord(),{host:true})];conns={};
+ $("lobbyTitle").textContent=mode==="coop"?"🐲 모둠 협동 보스전 방":"👑 온라인 방 (같은 퀘스트 대결)";
+ $("roomCode").textContent=code;$("startBtn").style.display="";show("lobby");renderPlayers();updateHud();
+ peer.on("open",function(){toast("👑 방을 만들었어요! 코드 "+code+" 를 친구들에게 알려줘요")});
+ peer.on("connection",function(conn){conn.on("data",function(d){hostHandle(conn,d)});
+  conn.on("close",function(){if(conn._pname){players.forEach(function(p){if(p.name===conn._pname)p.online=false});
+   delete conns[conn._pname];broadcast({t:"players",players:players});renderPlayers();
+   toast("👋 "+conn._pname+" 님 연결이 끊겼어요 (같은 이름으로 다시 들어올 수 있어요)")}})});
+ peer.on("error",function(err){if(err&&err.type==="unavailable-id"){toast("코드가 겹쳤어요. 새 코드로 다시 만들어요…");try{peer.destroy()}catch(e){}setTimeout(function(){createRoom(mode)},400)}
+  else toast("📡 연결 오류가 났어요. 인터넷을 확인하고 다시 시도해요")})}
+function joinRoom(isRejoin){readName();if(!isRejoin)resetHero();
+ var code=($("codeInput").value||"").replace(/\D/g,"").slice(0,4);
+ if(code.length!==4){toast("4자리 방 코드를 넣어요!");return}
+ S.code=code;S.isHost=false;if(S.mode==="solo")S.mode="race";
+ try{if(peer)peer.destroy()}catch(e){}
+ peer=makePeer();if(!peer)return;
+ toast("🚪 방에 들어가는 중…");
+ peer.on("open",function(){hostConn=peer.connect(peerIdFor(code),{reliable:true});
+  hostConn.on("open",function(){sendToHost({t:"hello",rec:myRecord()})});
+  hostConn.on("data",clientHandle);
+  hostConn.on("close",function(){$("connBar").style.display="block";toast("📡 방장과의 연결이 끊겼어요")});
+  hostConn.on("error",function(){$("connBar").style.display="block"})});
+ peer.on("error",function(err){if(err&&err.type==="peer-unavailable")toast("😢 그 코드의 방을 찾을 수 없어요. 코드를 확인해요!");
+  else toast("📡 연결 오류가 났어요. 다시 시도해요")})}
+function leaveRoom(){try{if(peer)peer.destroy()}catch(e){}peer=null;hostConn=null;conns={};players=[];started=false;coopBoss=null;
+ S.mode="solo";S.isHost=false;$("connBar").style.display="none";updateHud()}
+$("createBtn").onclick=function(){sfx("tap");createRoom("race")};
+$("coopBtn").onclick=function(){sfx("tap");createRoom("coop")};
+$("joinBtn").onclick=function(){sfx("tap");joinRoom(false)};
+$("rejoinBtn").onclick=function(){joinRoom(true)};
+$("leaveBtn").onclick=function(){leaveRoom();show("home")};
+$("startBtn").onclick=function(){if(!S.isHost)return;started=true;sfx("win");
+ if(S.mode==="coop"){var max=250+players.length*160;coopBoss={hp:max,max:max};
+  broadcast({t:"start",boss:{hp:max,max:max}});startCoopBattle(max,max)}
+ else{broadcast({t:"start"});renderMap();toast("🚀 모험 시작! 친구들과 같은 퀘스트예요")}};
+$("soloBtn").onclick=function(){readName();resetHero();S.mode="solo";sfx("win");
+ showStory("🏰","영어 마을에 어둠이…","어둠의 드래곤이 마을의 영어 보물을 훔쳐 갔어요! "+S.name+" 용사여, 영어 문제로 몬스터를 물리치고 보물을 되찾아와요!",
+  "🗺️ 모험 출발!",function(){renderMap()})};
+updateHud();
+</script>
+</body>
+</html>
