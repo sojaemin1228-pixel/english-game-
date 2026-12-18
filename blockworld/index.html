@@ -67,8 +67,8 @@
   .badge-chip{display:flex;align-items:center;gap:6px;background:#fff8dd;border:2.5px solid #22304a;border-radius:999px;padding:4px 12px;font-size:15px}
   .badge-chip.locked{opacity:.45;filter:grayscale(1)}
   /* ---------- avatar (blocky) ---------- */
-  .avatar{position:relative;width:120px;height:196px;animation:bob 1.6s ease-in-out infinite}
-  @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+  .avatar{position:relative;width:120px;height:196px;animation:bob 3.4s ease-in-out infinite}
+  @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
   .avatar.jump{animation:jump .55s ease}
   @keyframes jump{0%{transform:translateY(0)}40%{transform:translateY(-42px) rotate(-4deg)}100%{transform:translateY(0)}}
   .avatar .head{position:absolute;left:50%;top:14px;transform:translateX(-50%);width:74px;height:68px;background:#ffd93b;
@@ -138,7 +138,7 @@
   @media(max-width:700px){.map-grid{grid-template-columns:1fr}}
   .zone{position:relative;border:3.5px solid #22304a;border-radius:24px;overflow:hidden;box-shadow:0 7px 0 rgba(34,48,74,.85);text-align:left;padding:0;width:100%;min-height:196px}
   .zone .scene{position:absolute;inset:0}
-  .zone .scene .big{position:absolute;right:8px;bottom:2px;font-size:104px;filter:drop-shadow(0 6px 4px rgba(0,0,0,.25));animation:bob 2.2s ease-in-out infinite}
+  .zone .scene .big{position:absolute;right:8px;bottom:2px;font-size:104px;filter:drop-shadow(0 6px 4px rgba(0,0,0,.25));animation:bob 3.6s ease-in-out infinite}
   .zone .scene .sm{position:absolute;font-size:36px;opacity:.95}
   .zone .info{position:relative;z-index:2;padding:16px 16px 74px;max-width:78%}
   .zone h3{margin:0;font-size:29px;color:#fff;text-shadow:0 3px 0 rgba(20,40,80,.55)}
@@ -164,7 +164,7 @@
   .pcard .sc{font-family:"Baloo 2";font-weight:800;font-size:19px;line-height:1.05}
   .pcard.active{background:#ffe45e;transform:translateY(-4px) scale(1.05)}
   .pcard.active::after{content:"⭐ 내 차례!";position:absolute;top:-17px;left:50%;transform:translateX(-50%);background:#ff4757;color:#fff;
-    font-size:13px;padding:1px 10px;border-radius:999px;border:2px solid #22304a;white-space:nowrap;animation:bob 1s ease-in-out infinite}
+    font-size:13px;padding:1px 10px;border-radius:999px;border:2px solid #22304a;white-space:nowrap;animation:bob 2.6s ease-in-out infinite}
   .combo{font-size:19px;color:#e8590c}
   .game-stage{position:relative;background:rgba(255,255,255,.95);border:3.5px solid #22304a;border-radius:26px;box-shadow:0 7px 0 rgba(34,48,74,.85);
     padding:18px 16px 22px;min-height:430px}
@@ -173,7 +173,7 @@
   .qsub{text-align:center;color:#5a6b8a;font-size:17px;margin:0 0 8px}
   .timerbar{height:13px;background:#ffe3e3;border:2.5px solid #22304a;border-radius:99px;overflow:hidden;margin:8px auto 0;max-width:520px;display:none}
   .timerbar i{display:block;height:100%;background:#ff6b6b;width:100%}
-  .big-emoji{font-size:clamp(96px,20vw,150px);text-align:center;line-height:1.15;animation:bob 1.8s ease-in-out infinite;
+  .big-emoji{font-size:clamp(96px,20vw,150px);text-align:center;line-height:1.15;animation:bob 3.2s ease-in-out infinite;
     filter:drop-shadow(0 10px 8px rgba(0,0,0,.18))}
   .choices{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:640px;margin:14px auto 0}
   @media(max-width:520px){.choices{grid-template-columns:1fr 1fr;gap:9px}}
@@ -188,7 +188,7 @@
   @keyframes wiggle{0%,100%{transform:rotate(0)}30%{transform:rotate(-3deg) scale(1.06)}70%{transform:rotate(3deg) scale(1.06)}}
   .speaker{display:block;margin:8px auto;width:118px;height:118px;border-radius:50%;border:4px solid #22304a;font-size:56px;
     background:radial-gradient(circle at 35% 30%,#ffe066,#ffa94d);box-shadow:0 8px 0 #22304a}
-  .speaker.pulse{animation:pulse 1s ease-in-out infinite}
+  .speaker.pulse{animation:pulse 1.9s ease-in-out infinite}
   @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
   /* memory */
   .mem-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:11px;max-width:640px;margin:14px auto 0}
@@ -341,16 +341,16 @@
   .choice:hover:not(:disabled),.tile:hover:not(.used),.quick-tile:hover:not(.miss){transform:translateY(-3px)}
   .bigbtn{position:relative;overflow:hidden}
   .bigbtn::after{content:"";position:absolute;top:0;left:-60%;width:45%;height:100%;
-    background:linear-gradient(100deg,transparent,rgba(255,255,255,.45),transparent);animation:shine 2.8s ease-in-out infinite}
+    background:linear-gradient(100deg,transparent,rgba(255,255,255,.45),transparent);animation:shine 5.5s ease-in-out infinite}
   @keyframes shine{0%,55%{left:-60%}85%,100%{left:120%}}
   .stage{background:linear-gradient(180deg,#7fd4ff 0%,#bdefff 42%,#a8ec9a 42.2%,#6fce62 72%,#4caf50 100%)}
   .stage::before{content:"";position:absolute;left:-12%;right:38%;bottom:26%;height:34%;background:#8fe388;
     border-radius:50% 50% 0 0;opacity:.75}
   .stage::after{content:"";position:absolute;left:42%;right:-14%;bottom:24%;height:30%;background:#79d96f;
     border-radius:50% 50% 0 0;opacity:.7}
-  .avatar .eye{animation:blink 3.6s infinite;transform-origin:center}
+  .avatar .eye{animation:blink 4.8s infinite;transform-origin:center}
   @keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.12)}}
-  .avatar .arm.r{animation:wave 2.2s ease-in-out infinite}
+  .avatar .arm.r{animation:wave 3.8s ease-in-out infinite}
   @keyframes wave{0%,100%{transform:rotate(-24deg)}50%{transform:rotate(-52deg)}}
   .avatar.mini .arm.r{animation:none}
   .speech{position:absolute;left:10px;bottom:72px;z-index:6;max-width:46%;background:#fff;border:3px solid #22304a;
@@ -421,7 +421,7 @@
   /* online answered bar + urgency */
   .answered-bar{height:16px;background:#e6eef7;border:2.5px solid #22304a;border-radius:99px;overflow:hidden;margin:8px auto 0;max-width:560px}
   .answered-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#51cf66,#20c997);transition:width .4s}
-  .pill.urgent{background:#ff4757;color:#fff;animation:pulse .6s ease-in-out infinite}
+  .pill.urgent{background:#ff4757;color:#fff;animation:pulse 1.2s ease-in-out infinite}
   .teacher-steps{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:10px}
   .teacher-steps span{background:#eef6ff;border:2.5px solid #22304a;border-radius:999px;padding:5px 14px;font-size:16px}
   /* bot race */
@@ -434,19 +434,19 @@
   .timerbar.bot{display:block;max-width:640px}
   .timerbar.bot i{background:linear-gradient(90deg,#ff922b,#ff4757);transition:width .2s linear}
   /* ===== home screen fix: title contrast, compact topbar/banners, avatar ===== */
-  .cloud{opacity:.78}
+  .cloud{opacity:.6}
   .logo{white-space:nowrap}
   .logo .rest{display:inline-block;background:#1971c2;color:#fff;border-radius:9px;padding:0 10px;
     box-shadow:0 4px 0 #0f4c82;transform:rotate(1.5deg);text-shadow:none}
   /* hat sits on top of the head instead of covering the eyes */
   .avatar .hat{font-size:46px;top:-33px}
   /* arms overlap the torso at the shoulder; gentler wave so they stay attached */
-  .avatar .arm.l{left:5px;transform:rotate(7deg)}
-  .avatar .arm.r{right:5px;transform:rotate(-18deg)}
-  @keyframes wave{0%,100%{transform:rotate(-18deg)}50%{transform:rotate(-40deg)}}
+  .avatar .arm.l{left:11px;transform:rotate(6deg)}
+  .avatar .arm.r{right:11px;transform:rotate(-14deg)}
+  @keyframes wave{0%,100%{transform:rotate(-14deg)}50%{transform:rotate(-28deg)}}
   .avatar .leg.l{left:31px}.avatar .leg.r{right:31px}
   /* held item floats clear of the waving arm instead of merging with it */
-  .avatar .item{right:-34px;top:66px;font-size:38px}
+  .avatar .item{right:-30px;top:44px;font-size:36px}
   /* character right of centre, speech bubble clear of the body on the left */
   .stage .hero{left:57%}
   .speech{bottom:104px;max-width:42%}
@@ -479,7 +479,7 @@
     .speech{left:8px;bottom:92px;max-width:42%;font-size:14.5px;padding:6px 10px}
     .stage .customize-btn{font-size:16px;min-height:46px;padding:6px 14px}
   }
-  @media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition-duration:.01s!important}}
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
@@ -1143,8 +1143,8 @@ $("btn-map-home").addEventListener("click",function(){sfx("click");renderHero();
   var w=70+Math.random()*110;
   c.style.width=w+"px";c.style.height=(w*0.32)+"px";
   c.style.top=(2+Math.random()*30)+"%";
-  c.style.animationDuration=(46+Math.random()*50)+"s";
-  c.style.animationDelay=(-Math.random()*60)+"s";
+  c.style.animationDuration=(80+Math.random()*70)+"s";
+  c.style.animationDelay=(-Math.random()*120)+"s";
   sky.appendChild(c);
  }
 })();
