@@ -433,6 +433,52 @@
   .racer.done .st{color:#2b8a3e}
   .timerbar.bot{display:block;max-width:640px}
   .timerbar.bot i{background:linear-gradient(90deg,#ff922b,#ff4757);transition:width .2s linear}
+  /* ===== home screen fix: title contrast, compact topbar/banners, avatar ===== */
+  .cloud{opacity:.78}
+  .logo{white-space:nowrap}
+  .logo .rest{display:inline-block;background:#1971c2;color:#fff;border-radius:9px;padding:0 10px;
+    box-shadow:0 4px 0 #0f4c82;transform:rotate(1.5deg);text-shadow:none}
+  /* hat sits on top of the head instead of covering the eyes */
+  .avatar .hat{font-size:46px;top:-33px}
+  /* arms overlap the torso at the shoulder; gentler wave so they stay attached */
+  .avatar .arm.l{left:5px;transform:rotate(7deg)}
+  .avatar .arm.r{right:5px;transform:rotate(-18deg)}
+  @keyframes wave{0%,100%{transform:rotate(-18deg)}50%{transform:rotate(-40deg)}}
+  .avatar .leg.l{left:31px}.avatar .leg.r{right:31px}
+  /* held item floats clear of the waving arm instead of merging with it */
+  .avatar .item{right:-34px;top:66px;font-size:38px}
+  /* character right of centre, speech bubble clear of the body on the left */
+  .stage .hero{left:57%}
+  .speech{bottom:104px;max-width:42%}
+  .online-banner .t,.online-banner .d,.bot-banner .t,.bot-banner .d,.speech small{word-break:keep-all}
+  @media(max-width:640px){
+    /* two tidy rows: logo + mute, then the four status chips evenly */
+    .topbar{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;
+      grid-template-areas:"logo logo logo mute" "coin gem level book"}
+    .topbar>:nth-child(1){grid-area:logo;align-self:center;font-size:24px;margin-right:0}
+    .topbar>:nth-child(2){grid-area:coin}
+    .topbar>:nth-child(3){grid-area:gem}
+    .topbar>:nth-child(4){grid-area:level}
+    .topbar>:nth-child(5){grid-area:book}
+    .topbar>:nth-child(6){grid-area:mute;justify-self:end}
+    .topbar .pill{justify-content:center;padding:4px 6px;font-size:16px;min-height:40px}
+    .topbar .lvlbar{display:none}
+    .topbar .iconbtn{width:42px;height:42px;font-size:20px}
+    #btn-wordbook{width:100%!important;height:40px;justify-content:center;padding:0 6px!important;font-size:17px!important}
+    /* banners stay one row with the go button beside the text, not stacked full-width */
+    .online-banner,.bot-banner{flex-wrap:nowrap;gap:10px;padding:12px 14px;margin-bottom:10px;min-height:0}
+    .online-banner .ic,.bot-banner .ic{font-size:32px}
+    .online-banner .t,.bot-banner .t{font-size:19px;line-height:1.25}
+    .online-banner .d,.bot-banner .d{font-size:13.5px;line-height:1.35}
+    .online-banner .go,.bot-banner .go{flex:none;margin-left:0;padding:8px 12px;font-size:16px}
+    .stage{min-height:340px}
+    .stage .hero{left:59%}
+    .nameplate{bottom:calc(9% + 254px);font-size:15px;padding:3px 12px}
+    .stage .deco:nth-child(4){left:3%!important;top:3%!important;font-size:32px!important}
+    .stage .deco:nth-child(5){right:4%!important;top:9%!important;font-size:28px!important}
+    .speech{left:8px;bottom:92px;max-width:42%;font-size:14.5px;padding:6px 10px}
+    .stage .customize-btn{font-size:16px;min-height:46px;padding:6px 14px}
+  }
   @media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition-duration:.01s!important}}
 </style>
 </head>
@@ -441,7 +487,7 @@
 <div class="wrap">
   <!-- top bar -->
   <div class="topbar">
-    <div class="logo"><span class="blk">블록월드</span> 영어 대모험</div>
+    <div class="logo"><span class="blk">블록월드</span> <span class="rest">영어 대모험</span></div>
     <span class="pill" title="코인">🪙 <span class="num" id="ui-coins">0</span></span>
     <span class="pill" title="젬">💎 <span class="num" id="ui-gems">0</span></span>
     <span class="pill" title="레벨">Lv.<span class="num" id="ui-level">1</span><span class="lvlbar"><i id="ui-lvlfill"></i></span></span>
