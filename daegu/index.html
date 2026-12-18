@@ -108,6 +108,10 @@ details.guide li{margin:8px 0;font-size:16.5px;line-height:1.55;font-weight:600}
 .missionchips span{background:var(--card2);border:2px solid var(--line);border-radius:999px;padding:7px 14px;font-weight:800;font-size:15px}
 .err{background:#ffe3de;color:#a52a17;border:2px solid #ffb3a3;border-radius:16px;padding:13px 16px;font-weight:800;margin-top:14px;display:none}
 .err.on{display:block}
+.invite{display:none;background:linear-gradient(135deg,#37c978,#0fa3a3);color:#fff;border-radius:20px;padding:16px 18px;font-weight:900;font-size:18px;line-height:1.5;margin-top:18px;box-shadow:var(--shadow);text-align:center}
+.invite.on{display:block;animation:pop .35s ease}
+.joinrow.invited input{display:none}
+.joinrow.invited .btn{flex:1;font-size:27px;min-height:68px}
 
 /* ---------- LOBBY ---------- */
 .roomcode{
@@ -275,7 +279,8 @@ input[type=range]{width:min(520px,86vw);height:44px;accent-color:var(--coral)}
     <button class="mode m-host" id="btn-host"><span class="ic">👑</span><span class="big">선생님 방 만들기</span><span class="small">4자리 코드를 만들면 반 친구 최대 30명이 입장해요.</span></button>
     <button class="mode m-join" id="btn-join-focus"><span class="ic">🎟️</span><span class="big">코드로 입장하기</span><span class="small">선생님이 알려준 4자리 코드를 입력하세요.</span></button>
   </div>
-  <div class="joinrow">
+  <div class="invite" id="invite-banner"></div>
+  <div class="joinrow" id="joinrow">
     <input type="text" id="joincode" inputmode="numeric" maxlength="4" placeholder="0000" autocomplete="off">
     <button class="btn green" id="btn-join">입장!</button>
   </div>
@@ -285,7 +290,7 @@ input[type=range]{width:min(520px,86vw);height:44px;accent-color:var(--coral)}
     <summary>🧑‍🏫 선생님 안내 · 미션 소개</summary>
     <ul>
       <li><b>수업 흐름:</b> 선생님 태블릿에서 「선생님 방 만들기」 → 큰 화면에 4자리 코드를 띄우세요. 학생은 닉네임과 코드만으로 입장합니다. 전원이 같은 미션을 동시에 풀고, 모두 제출하면 자동으로 다음 미션으로 넘어갑니다.</li>
-      <li><b>QR 입장:</b> 방을 만든 뒤 게임 주소(GitHub Pages 주소)를 붙여넣으면 입장 QR이 만들어집니다. QR을 스캔하면 코드가 자동으로 채워져요.</li>
+      <li><b>QR 입장:</b> 방을 만들면 입장 QR이 자동으로 나타납니다. 학생이 QR을 스캔하면 코드 입력 없이 닉네임만 정하고 바로 입장할 수 있어요.</li>
       <li><b>네트워크가 불안하면:</b> 「혼자 탐험하기」나 「봇 대결」로 수업을 계속할 수 있습니다. 연결이 끊긴 학생은 같은 닉네임으로 다시 입장하면 점수가 복원돼요.</li>
       <li><b>학습 연결:</b> 모든 미션은 직접 조작하는 방식입니다. 각도를 돌리고, 분수 조각을 담고, 지도에서 위치를 찾고, 문장을 조립해요. 틀리면 힌트 후 한 번 더 도전하고, 마지막에 틀린 미션을 복습합니다.</li>
     </ul>
@@ -301,14 +306,7 @@ input[type=range]{width:min(520px,86vw);height:44px;accent-color:var(--coral)}
     <div class="cap">탐험대 입장 코드</div>
     <div class="code" id="lobby-code">----</div>
     <div id="qrbox"></div>
-    <div id="qr-hint" style="font-weight:800;opacity:.92">학생 태블릿에서 코드를 입력하세요</div>
-  </div>
-  <div class="panel" id="qr-panel">
-    <p class="label"><span class="dot"></span>QR로 입장하게 하기 (선생님)</p>
-    <div class="joinrow" style="margin-top:0">
-      <input type="url" id="game-url" placeholder="게임 주소 붙여넣기 (예: https://...github.io/...)" style="letter-spacing:normal;font-size:16px;text-align:left">
-      <button class="btn blue" id="btn-qr">QR 만들기</button>
-    </div>
+    <div id="qr-hint" style="font-weight:800;opacity:.92">학생 태블릿 카메라로 QR을 스캔하세요 📷</div>
   </div>
   <div class="panel">
     <p class="label"><span class="dot"></span><span id="lobby-count">탐험대 모이는 중…</span></p>
@@ -489,7 +487,16 @@ function readMe(){
   $("mission-chips").innerHTML=chips.map(c=>`<span>${c}</span>`).join("");
   const params=new URLSearchParams(location.search);
   const room=params.get("room");
-  if(room&&/^\d{4}$/.test(room)){$("joincode").value=room;$("nickname").focus();}
+  if(room&&/^\d{4}$/.test(room)){
+    // QR로 들어온 학생: 코드 입력 없이 닉네임만 정하고 바로 입장
+    $("joincode").value=room;
+    $("joinrow").classList.add("invited");
+    $("btn-join").textContent="🎟️ 탐험대 입장하기!";
+    const banner=$("invite-banner");
+    banner.textContent=`🎟️ ${room}번 탐험대에 초대받았어요! 닉네임만 정하고 아래 입장 버튼을 누르세요.`;
+    banner.classList.add("on");
+    $("nickname").focus();
+  }
 })();
 
 /* ============================================================
@@ -1244,23 +1251,23 @@ function renderLobby(){
      <div class="tag">${p.id==="me"&&mode==="host"?"👑 선생님":p.bot?"🤖 봇":p.id==="me"?"나":"탐험가"}</div></div>`).join("");
   const isHost=mode==="host";
   $("lobby-host-btns").style.display=isHost?"flex":"none";
-  $("qr-panel").style.display=isHost?"block":"none";
   if(isHost)$("btn-start").disabled=players.length<1;
 }
 function makeQR(){
-  const url=$("game-url").value.trim();
+  // 주소 입력 없이 현재 페이지 주소에 방 코드를 붙여 QR을 바로 생성
   const box=$("qrbox");box.innerHTML="";
-  if(!url){$("qr-hint").textContent="학생 태블릿에서 코드를 입력하세요";return;}
-  const sep=url.includes("?")?"&":"?";
-  const full=url+sep+"room="+roomCode;
+  if(!roomCode)return;
   try{
-    new QRCode(box,{text:full,width:190,height:190,correctLevel:QRCode.CorrectLevel.M});
-    $("qr-hint").textContent="QR을 스캔하면 코드가 자동으로 채워져요 📷";
+    const url=new URL(location.href);
+    url.searchParams.set("room",roomCode);
+    url.hash="";
+    new QRCode(box,{text:url.toString(),width:190,height:190,correctLevel:QRCode.CorrectLevel.M});
+    $("qr-hint").textContent="학생 태블릿 카메라로 QR을 스캔하면 코드 입력 없이 바로 입장해요 📷";
   }catch(e){
-    $("qr-hint").textContent="QR을 만들 수 없어요. 코드를 직접 알려 주세요.";
+    box.innerHTML="";
+    $("qr-hint").textContent="QR을 만들 수 없어요. 위 코드를 학생들에게 알려 주세요.";
   }
 }
-$("btn-qr").onclick=()=>{sndClick();makeQR();};
 
 function hostRoom(){
   readMe();mode="host";
@@ -1269,9 +1276,9 @@ function hostRoom(){
   roomCode=String(rnd(1000,9999));
   players=[{id:"me",name:me.name==="탐험가"?"선생님":me.name,avatar:me.avatar,score:0,gems:0,bot:false,done:false}];
   show("scr-lobby");renderLobby();
-  $("qrbox").innerHTML="";$("qr-hint").textContent="방을 여는 중이에요…";
+  makeQR(); // 방을 열자마자 입장 QR 자동 표시
   peer=new Peer("daegu-bomul-"+roomCode);
-  peer.on("open",()=>{$("qr-hint").textContent="방이 열렸어요! 학생들에게 코드를 알려 주세요 🎉";sndGood();});
+  peer.on("open",()=>{makeQR();sndGood();});
   peer.on("error",err=>{
     if(err.type==="unavailable-id"){hostRoom();return;}
     lobbyErr("연결에 문제가 생겼어요 ("+err.type+"). 새로고침 후 다시 방을 만들거나, 혼자/봇 모드로 수업을 이어가 주세요.");
