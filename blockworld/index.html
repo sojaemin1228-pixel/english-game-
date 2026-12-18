@@ -334,6 +334,105 @@
   .podium .step{text-align:center;width:31%;max-width:170px}
   .podium .bar{border:3.5px solid #22304a;border-radius:16px 16px 0 0;display:grid;place-items:center;font-size:40px;color:#22304a}
   .podium .who{font-size:19px;line-height:1.2;margin-bottom:5px;word-break:break-all}
+
+  /* ===== quality upgrade ===== */
+  button:focus-visible,input:focus-visible{outline:4px solid #1971c2;outline-offset:2px}
+  .choice,.tile,.quick-tile,.mode-card,.zone{transition:transform .15s,box-shadow .15s,background .2s}
+  .choice:hover:not(:disabled),.tile:hover:not(.used),.quick-tile:hover:not(.miss){transform:translateY(-3px)}
+  .bigbtn{position:relative;overflow:hidden}
+  .bigbtn::after{content:"";position:absolute;top:0;left:-60%;width:45%;height:100%;
+    background:linear-gradient(100deg,transparent,rgba(255,255,255,.45),transparent);animation:shine 2.8s ease-in-out infinite}
+  @keyframes shine{0%,55%{left:-60%}85%,100%{left:120%}}
+  .stage{background:linear-gradient(180deg,#7fd4ff 0%,#bdefff 42%,#a8ec9a 42.2%,#6fce62 72%,#4caf50 100%)}
+  .stage::before{content:"";position:absolute;left:-12%;right:38%;bottom:26%;height:34%;background:#8fe388;
+    border-radius:50% 50% 0 0;opacity:.75}
+  .stage::after{content:"";position:absolute;left:42%;right:-14%;bottom:24%;height:30%;background:#79d96f;
+    border-radius:50% 50% 0 0;opacity:.7}
+  .avatar .eye{animation:blink 3.6s infinite;transform-origin:center}
+  @keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.12)}}
+  .avatar .arm.r{animation:wave 2.2s ease-in-out infinite}
+  @keyframes wave{0%,100%{transform:rotate(-24deg)}50%{transform:rotate(-52deg)}}
+  .avatar.mini .arm.r{animation:none}
+  .speech{position:absolute;left:10px;bottom:72px;z-index:6;max-width:46%;background:#fff;border:3px solid #22304a;
+    border-radius:18px;padding:7px 12px;font-size:16.5px;box-shadow:0 4px 0 #22304a;text-align:left;line-height:1.25}
+  .speech::after{content:"";position:absolute;right:26px;bottom:-13px;width:18px;height:18px;background:#fff;
+    border-right:3px solid #22304a;border-bottom:3px solid #22304a;transform:rotate(45deg)}
+  .speech small{display:block;color:#5a6b8a;font-size:12.5px}
+  .bot-banner{display:flex;align-items:center;gap:14px;width:100%;text-align:left;margin-bottom:14px;
+    background:linear-gradient(120deg,#ff922b,#f06595);color:#fff;border:3.5px solid #22304a;border-radius:24px;
+    box-shadow:0 7px 0 rgba(34,48,74,.85);padding:14px 20px;min-height:80px}
+  .bot-banner .ic{font-size:44px;line-height:1}
+  .bot-banner .t{font-size:clamp(21px,3.2vw,28px);display:block;text-shadow:0 2px 0 rgba(0,0,0,.3)}
+  .bot-banner .d{font-size:16px;opacity:.96;display:block}
+  .bot-banner .go{margin-left:auto;background:#fff;color:#22304a;border:3px solid #22304a;border-radius:14px;
+    padding:9px 20px;font-size:20px;box-shadow:0 5px 0 #22304a;white-space:nowrap}
+  .bot-banner>span:nth-child(2){flex:1;min-width:0}
+  @media(max-width:600px){.bot-banner{flex-wrap:wrap}.bot-banner .go{flex:1 1 100%;margin-left:0;text-align:center}}
+  .zone .scene::after{content:"";position:absolute;left:0;right:0;bottom:0;height:26%;
+    background:radial-gradient(ellipse at 78% 100%,rgba(255,255,255,.35),transparent 55%),linear-gradient(180deg,transparent,rgba(0,0,0,.18))}
+  .zone:hover{transform:translateY(-3px)}
+  .zone .preview{margin-top:7px;display:flex;gap:5px;flex-wrap:wrap}
+  .zone .preview span{background:rgba(34,48,74,.55);color:#fff;border-radius:999px;font-size:13.5px;padding:2px 10px}
+  .mascot-row{display:flex;align-items:center;gap:10px;margin-bottom:4px}
+  .mascot-row .bubble{flex:1;background:#fff8dd;border:3px solid #22304a;border-radius:16px;padding:8px 14px;
+    font-size:18px;line-height:1.35;box-shadow:0 4px 0 rgba(34,48,74,.7);position:relative}
+  .mascot-row .bubble::before{content:"";position:absolute;left:-11px;top:50%;width:16px;height:16px;background:#fff8dd;
+    border-left:3px solid #22304a;border-bottom:3px solid #22304a;transform:translateY(-50%) rotate(45deg)}
+  .hint-btn{flex:none;background:#b197fc;color:#fff;border:3px solid #22304a;border-radius:14px;
+    min-height:52px;padding:6px 16px;font-size:18px;box-shadow:0 4px 0 #22304a}
+  .path-stones{display:flex;gap:6px;align-items:center;margin:0 2px 10px}
+  .stone{flex:1;height:26px;border:3px solid #22304a;border-radius:50%;background:rgba(255,255,255,.75);
+    display:grid;place-items:center;font-size:14px;position:relative}
+  .stone.done{background:#ffd32a}
+  .stone.now{background:#ff6b9d;color:#fff;transform:scale(1.12)}
+  .feedback .ex{display:block;margin-top:6px;font-size:17px;color:#1971c2;font-family:"Baloo 2";font-weight:700}
+  .review-grid{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:10px 0}
+  .review-chip{background:#eef6ff;border:2.5px solid #22304a;border-radius:999px;padding:6px 14px;font-size:17px;box-shadow:0 3px 0 #22304a}
+  .wb-zone{margin:14px 0 6px;font-size:20px}
+  .wb-grid{display:flex;flex-wrap:wrap;gap:8px}
+  .wb-chip{background:#e6fcf5;border:2.5px solid #22304a;border-radius:14px;padding:7px 12px;font-size:17px;min-height:48px}
+  .wb-chip.locked{background:#eef1f6;color:#93a3ba;border-style:dashed}
+  /* pack mission */
+  .basket{margin:14px auto 4px;max-width:520px;min-height:96px;border:4px solid #8a5a33;border-radius:18px 18px 34px 34px;
+    background:repeating-linear-gradient(0deg,#e8b06a 0 16px,#d99a4e 16px 32px);display:flex;align-items:center;justify-content:center;
+    gap:12px;font-size:52px;box-shadow:0 6px 0 rgba(90,55,20,.7);padding:8px;position:relative}
+  .basket .empty{font-size:18px;color:#6b4218}
+  .basket .in{animation:dropin .45s ease}
+  @keyframes dropin{0%{transform:translateY(-46px) scale(1.25)}60%{transform:translateY(4px)}100%{transform:none}}
+  .pack-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:11px;max-width:620px;margin:14px auto 0}
+  @media(max-width:520px){.pack-grid{grid-template-columns:repeat(4,1fr);gap:8px}}
+  .pack-item{min-height:92px;border-radius:18px;border:3.5px solid #22304a;background:#fff;font-size:50px;box-shadow:0 5px 0 #22304a}
+  .pack-item small{display:block;font-size:14px;color:#5a6b8a;font-family:"Jua"}
+  .pack-item.taken{opacity:.22;pointer-events:none;transform:scale(.9)}
+  .pack-item.nope{animation:shake .4s;background:#ffe3e3}
+  /* place (preposition) mission */
+  .place-scene{position:relative;max-width:560px;height:320px;margin:12px auto 0;border:3.5px solid #22304a;border-radius:22px;
+    background:linear-gradient(180deg,#d8f3ff 0 68%,#ffe3b3 68.2% 100%);overflow:hidden}
+  .place-furn{position:absolute;left:50%;bottom:52px;transform:translateX(-50%);font-size:128px;line-height:1;z-index:2;
+    filter:drop-shadow(0 8px 5px rgba(0,0,0,.2))}
+  .place-obj{position:absolute;font-size:64px;line-height:1;z-index:4;transition:left .55s ease,top .55s ease,transform .55s ease;
+    filter:drop-shadow(0 5px 4px rgba(0,0,0,.25));pointer-events:none}
+  .place-zone{position:absolute;width:104px;height:84px;border:3.5px dashed #7aa7d9;border-radius:18px;background:rgba(255,255,255,.45);
+    z-index:3;font-size:15px;color:#3c5a80;padding:2px}
+  .place-zone:hover{background:rgba(255,227,94,.65)}
+  .place-zone.hit{border-style:solid;border-color:#2b8a3e;background:rgba(81,207,102,.4)}
+  .place-zone.miss{border-color:#e03131;background:rgba(255,135,135,.45);animation:shake .4s}
+  .prep-chip{display:inline-block;background:#5f3dc4;color:#fff;border-radius:10px;padding:0 14px;font-family:"Baloo 2";font-weight:800}
+  /* online answered bar + urgency */
+  .answered-bar{height:16px;background:#e6eef7;border:2.5px solid #22304a;border-radius:99px;overflow:hidden;margin:8px auto 0;max-width:560px}
+  .answered-bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#51cf66,#20c997);transition:width .4s}
+  .pill.urgent{background:#ff4757;color:#fff;animation:pulse .6s ease-in-out infinite}
+  .teacher-steps{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:10px}
+  .teacher-steps span{background:#eef6ff;border:2.5px solid #22304a;border-radius:999px;padding:5px 14px;font-size:16px}
+  /* bot race */
+  .bot-racers{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+  .racer{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.95);border:3px solid #22304a;border-radius:16px;
+    padding:5px 14px 5px 8px;box-shadow:0 4px 0 rgba(34,48,74,.8);font-size:17px}
+  .racer.me{background:#ffe45e}
+  .racer .st{font-size:15px;color:#5a6b8a}
+  .racer.done .st{color:#2b8a3e}
+  .timerbar.bot{display:block;max-width:640px}
+  .timerbar.bot i{background:linear-gradient(90deg,#ff922b,#ff4757);transition:width .2s linear}
   @media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition-duration:.01s!important}}
 </style>
 </head>
@@ -346,6 +445,7 @@
     <span class="pill" title="코인">🪙 <span class="num" id="ui-coins">0</span></span>
     <span class="pill" title="젬">💎 <span class="num" id="ui-gems">0</span></span>
     <span class="pill" title="레벨">Lv.<span class="num" id="ui-level">1</span><span class="lvlbar"><i id="ui-lvlfill"></i></span></span>
+    <button class="iconbtn" id="btn-wordbook" aria-label="단어장 열기" style="width:auto;padding:0 14px;font-size:19px;display:inline-flex;align-items:center;gap:5px;line-height:1;white-space:nowrap">📖 <span id="wb-count">0</span></button>
     <button class="iconbtn" id="btn-mute" aria-label="소리 켜기 끄기">🔊</button>
   </div>
 
@@ -357,9 +457,16 @@
       <span class="d">각자 태블릿으로 QR 접속 → 방 코드 4자리 입력 → 최대 30명이 동시에 같은 미션을 풀어요</span></span>
       <span class="go">방 가기 ▶</span>
     </button>
+    <button class="bot-banner" id="btn-bot">
+      <span class="ic">🤖</span>
+      <span><span class="t">봇 연습 대결 — 인터넷 없이도 바로!</span>
+      <span class="d">봇 친구 5명과 같은 문제를 동시에 풀어요. 온라인 방이 안 될 때도 수업이 이어져요</span></span>
+      <span class="go">연습 시작 ▶</span>
+    </button>
     <div class="home-grid">
       <div>
         <div class="stage">
+          <button class="speech" id="hero-speech" aria-label="영어 인사 듣기"><span class="en" id="speech-en">Hello! Let's play!</span><small id="speech-kr">안녕! 같이 놀자! · 눌러서 들어 봐요 🔊</small></button>
           <span class="deco" style="left:14px;bottom:34%">🌳</span>
           <span class="deco" style="right:16px;bottom:38%;font-size:38px">🏠</span>
           <span class="deco" style="left:8%;top:8%;font-size:40px">☀️</span>
@@ -409,11 +516,11 @@
         <details class="howto">
           <summary>❓ 게임 방법 보기</summary>
           <p>1️⃣ 월드 맵에서 존(학교·동물원·음식 마을·우주바다)을 골라요.<br>
-          2️⃣ 존마다 미션 6개! 그림 맞히기, 듣고 고르기, 카드 뒤집기, 문장 블록, 철자 채우기, 스피드 대결이 나와요.<br>
+          2️⃣ 존마다 미션 8개! 그림 맞히기, 듣고 고르기, 카드 뒤집기, 문장 블록, 철자 채우기, 바구니 담기🧺, 위치 놓기📍, 스피드 대결이 나와요. 막히면 힌트 버튼💡을 눌러요.<br>
           3️⃣ 맞히면 코인🪙과 점수! 연속으로 맞히면 콤보 보너스🔥<br>
           4️⃣ 존을 깨면 별⭐과 젬💎, 보물 룰렛🎡, 새 모자·아이템이 열려요.<br>
           👥 친구·모둠 모드는 한 태블릿에서 차례를 바꿔 가며 플레이해요. 버저 대결에서는 먼저 정답을 누른 사람이 점수를 가져가요!<br>
-          🌐 온라인 방은 각자 태블릿에서 해요. 한 명이 방을 만들어 4자리 코드를 알려 주면, 친구들이 코드를 입력해 들어와요. 방장이 시작하면 전원이 같은 문제를 동시에 풀고 실시간 순위표가 떠요!</p>
+          🌐 온라인 방은 각자 태블릿에서 해요. 한 명이 방을 만들어 4자리 코드를 알려 주면, 친구들이 코드를 입력해 들어와요. 방장이 시작하면 전원이 같은 문제를 동시에 풀고 실시간 순위표가 떠요!<br>🤖 봇 연습 대결은 인터넷이 없어도 봇 5명과 실시간 대결처럼 연습할 수 있어요. 📖 단어장에는 만난 단어가 모여요.</p>
         </details>
       </div>
     </div>
@@ -440,8 +547,14 @@
       <span class="pill">미션 <span class="num" id="hud-mission">1/6</span></span>
       <span class="pill combo" id="hud-combo" style="display:none">🔥 <span class="num" id="hud-combo-n">0</span> 콤보</span>
     </div>
+    <div class="path-stones" id="path-stones" aria-hidden="true"></div>
     <div class="scoreboard" id="game-scoreboard"></div>
     <div class="game-stage" id="game-stage">
+      <div class="mascot-row">
+        <span id="mascot-avatar"></span>
+        <div class="bubble" id="mascot-say" aria-live="polite">준비됐나요? 출발!</div>
+        <button class="hint-btn" id="btn-hint">💡 힌트</button>
+      </div>
       <div class="center"><span class="mission-tag" id="mission-tag">미션</span></div>
       <div id="mission-body"></div>
       <div class="feedback" id="feedback"><div class="big" id="fb-big"></div><div class="small" id="fb-small"></div></div>
@@ -456,6 +569,7 @@
       <div class="result-stars" id="result-stars"></div>
       <p id="result-line" style="font-size:20px;margin:6px 0"></p>
       <div id="result-ranks"></div>
+      <div id="result-review"></div>
       <div class="btn-row">
         <button class="btn pink" id="btn-roulette" style="font-size:22px;min-height:62px">🎡 보물 룰렛 돌리기</button>
       </div>
@@ -505,6 +619,7 @@
         </div>
       </div>
       <p class="status-line" id="online-status"></p>
+      <div class="btn-row"><button class="btn" id="btn-online-bot" style="font-size:20px;min-height:60px">🤖 연결이 안 되면 봇 연습 대결로 바로 가기</button></div>
     </div>
 
     <div id="online-lobby" style="display:none">
@@ -512,6 +627,16 @@
         <div style="font-size:20px;color:#5a6b8a">방 코드 — 친구들에게 알려 주세요!</div>
         <div class="room-code" id="lobby-code">0000</div>
         <div style="font-size:18px" id="lobby-count">접속한 친구 0명</div>
+        <div id="qr-box" style="margin:12px auto 0;max-width:520px">
+          <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center">
+            <input id="qr-url" placeholder="수업 링크를 붙여넣으면 QR을 만들어요" aria-label="QR 만들 수업 링크"
+              style="flex:1;min-width:220px;min-height:52px;border:3px solid #22304a;border-radius:14px;padding:6px 14px;font-family:inherit;font-size:16px">
+            <button class="btn blue" id="btn-make-qr" style="min-height:52px">📷 QR 만들기</button>
+          </div>
+          <div id="lobby-qr" style="display:none;margin:12px auto 0;width:fit-content;background:#fff;padding:14px;border:3.5px solid #22304a;border-radius:18px"></div>
+          <p style="font-size:15px;color:#5a6b8a;margin:8px 0 0">학생은 QR을 찍어 접속한 뒤 위 방 코드를 입력해요. (이미 QR 포스터가 있으면 그대로 써도 돼요)</p>
+        </div>
+        <div class="teacher-steps"><span>1️⃣ 전자칠판에 이 화면 띄우기</span><span>2️⃣ 학생은 QR 접속 → 코드 입력</span><span>3️⃣ 전원 입장하면 시작!</span></div>
         <p class="status-line" id="lobby-status"></p>
       </div>
       <div class="online-grid" style="margin-top:14px">
@@ -542,6 +667,7 @@
             <button data-d="normal" class="sel">⭐ 보통</button>
             <button data-d="hard">🔥 어려움</button>
           </div>
+          <button class="btn" id="btn-fill-bots" style="display:none;width:100%;justify-content:center;margin-top:14px;font-size:20px;min-height:58px">🤖 봇 친구 5명 채우기 (연습·인원 부족할 때)</button>
           <button class="bigbtn" id="btn-start-online" style="display:none">🚀 게임 시작하기!</button>
           <p class="status-line" id="lobby-wait">방장이 시작하면 전원이 동시에 문제를 풀어요!</p>
           <div class="btn-row"><button class="btn" id="btn-leave-room">🚪 방 나가기</button></div>
@@ -556,7 +682,7 @@
       <span class="zone-name" id="og-zone">🌐 온라인</span>
       <div class="progress"><i id="og-progress"></i></div>
       <span class="pill">문제 <span class="num" id="og-round">1/8</span></span>
-      <span class="pill">⏰ <span class="num" id="og-time">20</span></span>
+      <span class="pill" id="og-time-pill">⏰ <span class="num" id="og-time">20</span></span>
       <button class="btn" id="btn-board" style="min-height:48px">🏆 순위 보기</button>
       <button class="btn pink" id="btn-og-next" style="min-height:48px;display:none">⏭️ 다음 문제</button>
       <button class="btn" id="btn-og-quit" style="min-height:48px">🚪 나가기</button>
@@ -572,6 +698,7 @@
     <div class="game-stage" id="og-stage">
       <div class="center"><span class="mission-tag" id="og-tag">미션</span></div>
       <div id="og-body"></div>
+      <div class="answered-bar" id="og-answered-bar"><i></i></div>
       <div class="answered-line" id="og-answered"></div>
       <div class="count-overlay" id="og-count"><div class="n" id="og-count-n">3</div></div>
     </div>
@@ -593,6 +720,64 @@
       <p class="status-line" id="or-wait"></p>
     </div>
   </section>
+<!-- ============ BOT RACE ============ -->
+  <section class="screen" id="screen-bot">
+    <div class="hud">
+      <button class="btn" id="btn-bot-home" style="min-height:48px">🏠 로비</button>
+      <span class="zone-name" id="bot-zone-name">🤖 봇 연습 대결</span>
+      <div class="progress"><i id="bot-progress"></i></div>
+      <span class="pill">문제 <span class="num" id="bot-round">-</span></span>
+      <span class="pill" id="bot-time-pill">⏰ <span class="num" id="bot-time">-</span></span>
+    </div>
+    <div id="bot-setup" class="panel" style="max-width:760px;margin:0 auto">
+      <h2 class="sec center" style="font-size:28px">🤖 봇 친구들과 대결 준비!</h2>
+      <p class="center" style="font-size:18px;color:#3c4c6b;margin:4px 0 14px">봇 5명과 <b>같은 문제를 동시에</b> 풀어요. 빨리 맞힐수록 점수가 커요!<br>인터넷이 끊겨도 이 연습으로 수업을 이어 갈 수 있어요.</p>
+      <div class="opt-label">🗺️ 존 고르기</div>
+      <div class="zone-pick" id="bot-zones"></div>
+      <div class="opt-label" style="margin-top:14px">🤖 봇 실력</div>
+      <div class="seg" id="bot-level">
+        <button data-l="easy">🌱 느긋한 봇</button>
+        <button data-l="normal" class="sel">⭐ 보통 봇</button>
+        <button data-l="hard">🔥 번개 봇</button>
+      </div>
+      <div class="opt-label" style="margin-top:14px">🌡️ 문제 난이도</div>
+      <div class="seg diff" id="bot-diff">
+        <button data-d="easy">🌱 쉬움</button>
+        <button data-d="normal" class="sel">⭐ 보통</button>
+        <button data-d="hard">🔥 어려움</button>
+      </div>
+      <button class="bigbtn" id="btn-bot-start">🚀 대결 시작! (8문제)</button>
+    </div>
+    <div id="bot-play" style="display:none">
+      <div class="bot-racers" id="bot-racers"></div>
+      <div class="game-stage" id="bot-stage">
+        <div class="center"><span class="mission-tag" id="bot-tag">미션</span></div>
+        <div id="bot-body"></div>
+        <div class="answered-line" id="bot-answered"></div>
+      </div>
+    </div>
+    <div id="bot-result" class="panel center" style="display:none;max-width:760px;margin:0 auto">
+      <div style="font-size:56px">🏆</div>
+      <h2 class="sec" style="font-size:32px;margin:0">봇 대결 결과!</h2>
+      <p id="bot-result-line" style="font-size:20px;margin:6px 0"></p>
+      <div class="podium" id="bot-podium"></div>
+      <div id="bot-ranks"></div>
+      <div class="btn-row">
+        <button class="btn primary" id="btn-bot-again" style="font-size:22px;min-height:62px">🔁 다시 대결</button>
+        <button class="btn" id="btn-bot-lobby">🏠 로비</button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ============ WORDBOOK MODAL ============ -->
+<div class="modal" id="modal-wordbook" role="dialog" aria-label="단어장">
+  <div class="modal-box">
+    <h2 class="sec center" style="font-size:28px">📖 내 단어장</h2>
+    <p class="center" style="font-size:17px;color:#5a6b8a;margin:0">게임에서 만난 단어가 모여요. 단어를 누르면 발음이 나와요 🔊</p>
+    <div id="wb-body"></div>
+    <div class="btn-row"><button class="btn primary" id="btn-wb-close" style="min-width:200px;justify-content:center">✅ 닫기</button></div>
+  </div>
 </div>
 
 <!-- ============ CUSTOMIZE MODAL ============ -->
@@ -639,17 +824,17 @@
 /* ================= DATA ================= */
 var ZONES=[
  {id:"school",cls:"z-school",en:"School Town",kr:"학교 마을",big:"🏫",sm:[["✏️","6%","58%"],["📚","34%","66%"],["🚌","58%","60%"]],
-  words:[["book","책","📚"],["pencil","연필","✏️"],["bag","가방","🎒"],["ruler","자","📏"],["clock","시계","🕐"],["door","문","🚪"],["chair","의자","🪑"],["friend","친구","🧑‍🤝‍🧑"],["teacher","선생님","👩‍🏫"],["window","창문","🪟"],["desk","책상","🗄️"],["ball","공","⚽"]],
-  sentences:[["I like English.","나는 영어를 좋아해요."],["This is my book.","이것은 내 책이에요."],["Can you help me?","저를 도와줄 수 있나요?"],["What time is it?","몇 시예요?"],["Open your book.","책을 펴세요."],["I go to school.","나는 학교에 가요."]]},
+  words:[["book","책","📚"],["pencil","연필","✏️"],["bag","가방","🎒"],["ruler","자","📏"],["clock","시계","🕐"],["door","문","🚪"],["chair","의자","🪑"],["friend","친구","🧑‍🤝‍🧑"],["teacher","선생님","👩‍🏫"],["window","창문","🪟"],["desk","책상","🗄️"],["ball","공","⚽"],["notebook","공책","📓"],["crayon","크레파스","🖍️"],["scissors","가위","✂️"],["computer","컴퓨터","💻"]],
+  sentences:[["I like English.","나는 영어를 좋아해요."],["This is my book.","이것은 내 책이에요."],["Can you help me?","저를 도와줄 수 있나요?"],["What time is it?","몇 시예요?"],["Open your book.","책을 펴세요."],["I go to school.","나는 학교에 가요."],["I can read a book.","나는 책을 읽을 수 있어요."],["Let's play together.","함께 놀아요."]]},
  {id:"animal",cls:"z-animal",en:"Animal Island",kr:"동물 섬",big:"🦁",sm:[["🌴","6%","56%"],["🐵","36%","68%"],["🦋","60%","58%"]],
-  words:[["dog","강아지","🐶"],["cat","고양이","🐱"],["bird","새","🐦"],["fish","물고기","🐟"],["lion","사자","🦁"],["elephant","코끼리","🐘"],["monkey","원숭이","🐵"],["rabbit","토끼","🐰"],["bear","곰","🐻"],["frog","개구리","🐸"],["pig","돼지","🐷"],["duck","오리","🦆"]],
-  sentences:[["I like dogs.","나는 강아지를 좋아해요."],["This is a lion.","이것은 사자예요."],["It can run fast.","그것은 빨리 달릴 수 있어요."],["Do you like cats?","고양이를 좋아하나요?"],["The bird can fly.","새는 날 수 있어요."],["I see a monkey.","원숭이가 보여요."]]},
+  words:[["dog","강아지","🐶"],["cat","고양이","🐱"],["bird","새","🐦"],["fish","물고기","🐟"],["lion","사자","🦁"],["elephant","코끼리","🐘"],["monkey","원숭이","🐵"],["rabbit","토끼","🐰"],["bear","곰","🐻"],["frog","개구리","🐸"],["pig","돼지","🐷"],["duck","오리","🦆"],["tiger","호랑이","🐯"],["zebra","얼룩말","🦓"],["penguin","펭귄","🐧"],["turtle","거북이","🐢"]],
+  sentences:[["I like dogs.","나는 강아지를 좋아해요."],["This is a lion.","이것은 사자예요."],["It can run fast.","그것은 빨리 달릴 수 있어요."],["Do you like cats?","고양이를 좋아하나요?"],["The bird can fly.","새는 날 수 있어요."],["I see a monkey.","원숭이가 보여요."],["The frog can jump.","개구리는 뛸 수 있어요."],["I have a cat.","나는 고양이가 있어요."]]},
  {id:"food",cls:"z-food",en:"Food Village",kr:"음식 마을",big:"🍔",sm:[["🍦","6%","58%"],["🍩","36%","68%"],["🥤","60%","60%"]],
-  words:[["apple","사과","🍎"],["banana","바나나","🍌"],["pizza","피자","🍕"],["cake","케이크","🍰"],["milk","우유","🥛"],["juice","주스","🧃"],["bread","빵","🍞"],["egg","달걀","🥚"],["cheese","치즈","🧀"],["rice","밥","🍚"],["chicken","치킨","🍗"],["grape","포도","🍇"]],
-  sentences:[["I like pizza.","나는 피자를 좋아해요."],["Can I have some milk?","우유 좀 주시겠어요?"],["This is an apple.","이것은 사과예요."],["I am hungry.","나는 배가 고파요."],["Do you want cake?","케이크 원해요?"],["I eat bread.","나는 빵을 먹어요."]]},
+  words:[["apple","사과","🍎"],["banana","바나나","🍌"],["pizza","피자","🍕"],["cake","케이크","🍰"],["milk","우유","🥛"],["juice","주스","🧃"],["bread","빵","🍞"],["egg","달걀","🥚"],["cheese","치즈","🧀"],["rice","밥","🍚"],["chicken","치킨","🍗"],["grape","포도","🍇"],["orange","오렌지","🍊"],["strawberry","딸기","🍓"],["sandwich","샌드위치","🥪"],["cookie","쿠키","🍪"]],
+  sentences:[["I like pizza.","나는 피자를 좋아해요."],["Can I have some milk?","우유 좀 주시겠어요?"],["This is an apple.","이것은 사과예요."],["I am hungry.","나는 배가 고파요."],["Do you want cake?","케이크 원해요?"],["I eat bread.","나는 빵을 먹어요."],["I like bananas.","나는 바나나를 좋아해요."],["Can I have a cookie?","쿠키 하나 주시겠어요?"]]},
  {id:"space",cls:"z-space",en:"Space & Sea",kr:"우주바다",big:"🚀",sm:[["⭐","8%","54%"],["🌙","38%","66%"],["🐳","60%","58%"]],
-  words:[["star","별","⭐"],["moon","달","🌙"],["sun","태양","☀️"],["rocket","로켓","🚀"],["earth","지구","🌍"],["sea","바다","🌊"],["shell","조개","🐚"],["crab","게","🦀"],["whale","고래","🐳"],["boat","배","⛵"],["island","섬","🏝️"],["cloud","구름","☁️"]],
-  sentences:[["I see the moon.","달이 보여요."],["This is a star.","이것은 별이에요."],["Can you swim?","수영할 수 있나요?"],["I like the sea.","나는 바다를 좋아해요."],["Let's go to space.","우주에 가요."],["The sun is hot.","태양은 뜨거워요."]]}
+  words:[["star","별","⭐"],["moon","달","🌙"],["sun","태양","☀️"],["rocket","로켓","🚀"],["earth","지구","🌍"],["sea","바다","🌊"],["shell","조개","🐚"],["crab","게","🦀"],["whale","고래","🐳"],["boat","배","⛵"],["island","섬","🏝️"],["cloud","구름","☁️"],["planet","행성","🪐"],["octopus","문어","🐙"],["shark","상어","🦈"],["rainbow","무지개","🌈"]],
+  sentences:[["I see the moon.","달이 보여요."],["This is a star.","이것은 별이에요."],["Can you swim?","수영할 수 있나요?"],["I like the sea.","나는 바다를 좋아해요."],["Let's go to space.","우주에 가요."],["The sun is hot.","태양은 뜨거워요."],["I see a rainbow.","무지개가 보여요."],["The whale is big.","고래는 커요."]]}
 ];
 var MISSION_META={
  picture:{tag:"🖼️ 그림 보고 단어 고르기"},
@@ -658,7 +843,9 @@ var MISSION_META={
  sentence:{tag:"🧩 문장 블록 맞추기"},
  spelling:{tag:"🔤 철자 채우기"},
  quick:{tag:"⚡ 스피드 탭!"},
- buzz:{tag:"🔔 먼저 누르기 대결!"}
+ buzz:{tag:"🔔 먼저 누르기 대결!"},
+ pack:{tag:"🧺 바구니에 담기"},
+ place:{tag:"📍 위치에 놓기 (on·in·under·next to)"}
 };
 var COLORS=[["#ff4757","빨강"],["#4dabf7","파랑"],["#51cf66","초록"],["#ffd32a","노랑"],["#b197fc","보라"],["#ff922b","주황"],["#f783ac","분홍"],["#20c997","민트"]];
 var HATS=[
@@ -685,13 +872,32 @@ var BADGES=[
  {id:"allzone",e:"👑",n:"블록월드 챔피언"}
 ];
 var PRAISE=[["Great job!","멋져요!"],["Awesome!","대단해요!"],["Perfect!","완벽해요!"],["You did it!","해냈어요!"],["Super!","최고예요!"],["Wonderful!","훌륭해요!"]];
+var EX={
+ book:"I read a book.",pencil:"This is my pencil.",bag:"I have a bag.",ruler:"I draw with a ruler.",
+ clock:"Look at the clock.",door:"Open the door.",chair:"Sit on the chair.",friend:"You are my friend.",
+ teacher:"My teacher is kind.",window:"Look out the window.",desk:"My book is on the desk.",ball:"Kick the ball!",
+ notebook:"Write in your notebook.",crayon:"I draw with a crayon.",scissors:"Cut with scissors.",computer:"I use a computer.",
+ dog:"The dog can run.",cat:"The cat is cute.",bird:"The bird can fly.",fish:"The fish can swim.",
+ lion:"The lion is strong.",elephant:"The elephant is big.",monkey:"The monkey can climb.",rabbit:"The rabbit can jump.",
+ bear:"The bear is big.",frog:"The frog can jump.",pig:"The pig is pink.",duck:"The duck can swim.",
+ tiger:"The tiger is fast.",zebra:"The zebra has stripes.",penguin:"The penguin is cute.",turtle:"The turtle is slow.",
+ apple:"I eat an apple.",banana:"I like bananas.",pizza:"I like pizza.",cake:"Happy birthday cake!",
+ milk:"I drink milk.",juice:"I want some juice.",bread:"I eat bread.",egg:"I eat an egg.",
+ cheese:"I like cheese.",rice:"I eat rice.",chicken:"I like chicken.",grape:"I eat grapes.",
+ orange:"I eat an orange.",strawberry:"The strawberry is red.",sandwich:"I eat a sandwich.",cookie:"I want a cookie.",
+ star:"I see a star.",moon:"I see the moon.",sun:"The sun is hot.",rocket:"The rocket goes up!",
+ earth:"We live on Earth.",sea:"I like the sea.",shell:"I found a shell.",crab:"The crab can walk.",
+ whale:"The whale is big.",boat:"The boat is on the sea.",island:"We go to an island.",cloud:"The cloud is white.",
+ planet:"Earth is a planet.",octopus:"The octopus has eight legs.",shark:"The shark can swim fast.",rainbow:"I see a rainbow."
+};
+function exampleFor(w){return EX[w]||""}
 var PLAYER_COLORS=["#ff4757","#4dabf7","#51cf66","#ffa94d"];
 
 /* ================= STATE ================= */
 var S={
  mode:"solo",diff:"normal",teamSize:3,teamStyle:"coop",
  coins:0,gems:0,badges:[],zonesCleared:0,bestCombo:0,totalCorrect:0,
- zoneStars:{},clearedZones:{},
+ zoneStars:{},clearedZones:{},wordbook:{},runWords:[],
  avatar:{color:COLORS[0][0],hat:"🧢",item:"🎈"},
  players:[],muted:false,
  run:null
@@ -743,6 +949,7 @@ function avatarHTML(color,hat,item,mini){
 }
 function renderHero(){
  $("hero-avatar").innerHTML=avatarHTML(S.avatar.color,S.avatar.hat,S.avatar.item,false);
+ var ma=$("mascot-avatar");if(ma)ma.innerHTML=avatarHTML(S.avatar.color,S.avatar.hat,"",true);
  var nm=playerName(0);$("hero-name").textContent=nm;
 }
 function playerName(i){
@@ -771,8 +978,27 @@ function buildPlayers(){
 }
 
 /* ================= HUD / BADGES / TOAST ================= */
+function markWord(w){
+ if(!w)return;
+ if(!S.wordbook[w]){S.wordbook[w]=1;var c=$("wb-count");if(c)c.textContent=Object.keys(S.wordbook).length}
+ if(S.runWords.indexOf(w)<0)S.runWords.push(w);
+}
+function wordInfo(w){
+ for(var i=0;i<ZONES.length;i++){
+  var f=ZONES[i].words.filter(function(x){return x[0]===w})[0];
+  if(f)return{zone:ZONES[i],word:f};
+ }
+ return null;
+}
+function explainHTML(item){
+ var ex=exampleFor(item[0]);
+ return item[2]+' <span class="en"><b>'+item[0]+"</b></span> = "+item[1]
+  +(ex?'<span class="ex">💬 '+esc(ex)+"</span>":"");
+}
+function mascotSay(msg){var b=$("mascot-say");if(b)b.innerHTML=msg}
 function renderTop(){
  $("ui-coins").textContent=S.coins;
+ $("wb-count").textContent=Object.keys(S.wordbook).length;
  $("ui-gems").textContent=S.gems;
  var lvl=Math.floor(S.coins/120)+1;
  $("ui-level").textContent=lvl;
@@ -943,8 +1169,9 @@ function renderMap(){
    +'<span class="scene"><span class="big">'+z.big+'</span>'
    +z.sm.map(function(s){return '<span class="sm" style="left:'+s[1]+';bottom:'+s[2]+'">'+s[0]+"</span>"}).join("")
    +'</span><span class="stars">'+stars+'</span>'
-   +'<span class="info"><h3 class="en">'+z.en+'</h3><div class="kr">'+z.kr+' · 미션 6개</div>'
-   +'<div class="types"><span>🖼️ 그림</span><span>🎧 듣기</span><span>🃏 카드</span><span>🧩 문장</span><span>🔤 철자</span><span>'+(S.mode==="friend"?"🔔 대결":"⚡ 스피드")+'</span></div></span>'
+   +'<span class="info"><h3 class="en">'+z.en+'</h3><div class="kr">'+z.kr+' · 미션 8개 · 단어 '+z.words.length+'개</div>'
+   +'<div class="types"><span>🖼️ 그림</span><span>🎧 듣기</span><span>🃏 카드</span><span>🧩 문장</span><span>🔤 철자</span><span>🧺 담기</span><span>📍 위치</span><span>'+(S.mode==="friend"?"🔔 대결":"⚡ 스피드")+'</span></div>'
+   +'<div class="preview">'+z.words.slice(0,4).map(function(w){return "<span>"+w[2]+" "+w[0]+"</span>"}).join("")+'<span>+'+(z.words.length-4)+'개</span></div></span>'
    +'<span class="go">'+(st>0?"다시 도전 ▶":"플레이 ▶")+'</span></button>';
  }).join("");
  renderScoreboards();
@@ -963,19 +1190,24 @@ function startZone(zoneId){
  var zone=zoneById(zoneId);
  S.players.forEach(function(p){p.score=0});
  var finale=S.mode==="friend"?"buzz":"quick";
- var missions=shuffle(["picture","listen","memory","sentence","spelling"]).concat([finale]);
+ var missions=shuffle(["picture","listen","memory","sentence","spelling","pack","place"]).concat([finale]);
+ S.runWords=[];
  S.run={zone:zone,missions:missions,idx:0,turn:0,combo:0,attempts:0,correct:0,
         coinsEarned:0,locked:false,timerId:null,rouletteUsed:false,usedWords:[]};
  show("screen-game");
  renderMission();
- toast("🎮 "+zone.kr+" 탐험 시작! "+(S.players.length>1?S.players[0].name+"부터 시작해요!":"미션 6개를 깨 보세요!"));
+ mascotSay("🎮 <b>"+zone.kr+"</b> 탐험 시작! 미션 8개를 깨 보세요!");
+ toast("🎮 "+zone.kr+" 탐험 시작! "+(S.players.length>1?S.players[0].name+"부터 시작해요!":"미션 8개를 깨 보세요!"));
 }
 function clearTimer(){if(S.run&&S.run.timerId){clearInterval(S.run.timerId);S.run.timerId=null}}
 function updateHUD(){
  var r=S.run;
  $("hud-zone").textContent=r.zone.big+" "+r.zone.kr;
- $("hud-mission").textContent=Math.min(r.idx+1,6)+"/6";
- $("hud-progress").style.width=(r.idx/6*100)+"%";
+ $("hud-mission").textContent=Math.min(r.idx+1,r.missions.length)+"/"+r.missions.length;
+ $("hud-progress").style.width=(r.idx/r.missions.length*100)+"%";
+ $("path-stones").innerHTML=r.missions.map(function(m,i){
+  return '<span class="stone'+(i<r.idx?" done":i===r.idx?" now":"")+'">'+(i<r.idx?"⭐":i===r.idx?"🚩":(i+1))+"</span>";
+ }).join("");
  $("hud-combo").style.display=r.combo>=2?"inline-flex":"none";
  $("hud-combo-n").textContent=r.combo;
  renderScoreboards();
@@ -983,7 +1215,7 @@ function updateHUD(){
 function pickWord(){
  var r=S.run,pool=r.zone.words.filter(function(w){return r.usedWords.indexOf(w[0])<0});
  if(!pool.length){r.usedWords=[];pool=r.zone.words}
- var w=pick(pool);r.usedWords.push(w[0]);return w;
+ var w=pick(pool);r.usedWords.push(w[0]);markWord(w[0]);S.run.currentWord=w;return w;
 }
 function distractors(item,n){
  return shuffle(S.run.zone.words.filter(function(w){return w[0]!==item[0]})).slice(0,n);
@@ -1001,6 +1233,7 @@ function record(correct,basePts,ev){
   r.correct++;r.combo++;S.totalCorrect++;
   if(r.combo>S.bestCombo)S.bestCombo=r.combo;
   var pts=(basePts||100)+(r.combo>=2?(r.combo-1)*20:0);
+  if(r.hintUsed)pts=Math.max(40,pts-30);
   p.score+=pts;
   var coins=10+(r.combo>=3?5:0);
   r.coinsEarned+=coins;addCoins(coins,ev);
@@ -1009,9 +1242,12 @@ function record(correct,basePts,ev){
   if(r.combo===5)awardBadge("combo5");
   if(S.totalCorrect>=20)awardBadge("word");
   sfx("correct");confetti(16);
+  mascotSay(r.combo>=3?"🔥 <b>"+r.combo+" 콤보!</b> 대단해요!":"🎉 정답! 잘했어요!");
   return pts;
  }else{
-  r.combo=0;sfx("wrong");return 0;
+  r.combo=0;sfx("wrong");
+  mascotSay("💪 괜찮아요! 정답을 기억하고 다음에 맞혀 봐요.");
+  return 0;
  }
 }
 function advance(){
@@ -1035,12 +1271,20 @@ function startTimer(sec,onTimeout){
  },100);
 }
 function timerHTML(){return '<div class="timerbar"><i></i></div>'}
+var MISSION_INTRO={
+ picture:"🖼️ 그림을 보고 영어 단어를 골라요!",listen:"🎧 발음을 잘 듣고 그림을 골라요!",
+ memory:"🃏 그림 카드와 단어 카드를 맞춰요!",sentence:"🧩 단어 블록을 순서대로 눌러 문장을 만들어요!",
+ spelling:"🔤 빈칸에 알맞은 알파벳을 넣어요!",quick:"⚡ 단어를 보고 그림을 빨리 눌러요!",
+ buzz:"🔔 그림의 단어를 먼저 누르는 사람이 승리!",pack:"🧺 말하는 물건을 바구니에 담아요!",
+ place:"📍 말하는 위치에 물건을 놓아요!"
+};
 function renderMission(){
- var r=S.run;r.locked=false;
+ var r=S.run;r.locked=false;r.hintUsed=false;r.hint="";
  updateHUD();
  var type=r.missions[r.idx];
  $("mission-tag").textContent="미션 "+(r.idx+1)+" · "+MISSION_META[type].tag;
  $("feedback").classList.remove("show");
+ mascotSay((S.players.length>1?"⭐ <b>"+esc(S.players[Math.max(0,r.turn)].name)+"</b> 차례! ":"")+(MISSION_INTRO[type]||""));
  if(type==="picture")missionPicture();
  else if(type==="listen")missionListen();
  else if(type==="memory")missionMemory();
@@ -1048,7 +1292,15 @@ function renderMission(){
  else if(type==="spelling")missionSpelling();
  else if(type==="quick")missionQuick();
  else if(type==="buzz")missionBuzz();
+ else if(type==="pack")missionPack();
+ else if(type==="place")missionPlace();
 }
+$("btn-hint").addEventListener("click",function(){
+ if(!S.run)return;
+ sfx("click");
+ if(!S.run.hintUsed){S.run.hintUsed=true;toast("💡 힌트 사용! 이번 미션 점수가 조금 줄어요")}
+ mascotSay("💡 힌트: "+(S.run.hint||"천천히 다시 봐요. 할 수 있어요!"));
+});
 $("btn-quit").addEventListener("click",function(){
  clearTimer();if(window.speechSynthesis)window.speechSynthesis.cancel();
  sfx("click");renderMap();show("screen-map");
@@ -1057,6 +1309,7 @@ $("btn-quit").addEventListener("click",function(){
 /* ---------- 1. picture pick ---------- */
 function missionPicture(){
  var item=pickWord();
+ S.run.hint="한국어 뜻은 「"+item[1]+"」, 첫 글자는 <b>"+item[0][0]+"</b> 이에요.";
  var opts=shuffle([item].concat(distractors(item,choiceCount()-1)));
  $("mission-body").innerHTML=
   '<p class="qtext en">What is this?</p><p class="qsub">그림에 맞는 영어 단어를 골라요!</p>'+timerHTML()
@@ -1077,7 +1330,7 @@ function missionPicture(){
   speak(item[0]);
   var pr=pick(PRAISE);
   feedback(ok,ok?"🎉 "+pr[0]:"💪 아쉬워요!",
-   '<span class="en"><b>'+item[0]+"</b></span> = "+item[1]+(ok?" · +"+pts+"점":" · 정답을 기억해요!"),
+   explainHTML(item)+(ok?" · +"+pts+"점":" · 정답을 기억해요!"),
    advance,1600);
  }
  document.querySelectorAll(".choice").forEach(function(c){
@@ -1089,6 +1342,7 @@ function missionPicture(){
 /* ---------- 2. listen pick ---------- */
 function missionListen(){
  var item=pickWord();
+ S.run.hint="첫 글자는 <b>"+item[0][0]+"</b> 이에요. 스피커를 다시 눌러 들어 봐요!";
  var opts=shuffle([item].concat(distractors(item,choiceCount()-1)));
  $("mission-body").innerHTML=
   '<p class="qtext">🎧 잘 듣고 골라요!</p><p class="qsub">스피커를 누르면 영어 발음이 나와요. 몇 번이고 들어도 돼요!</p>'+timerHTML()
@@ -1110,7 +1364,7 @@ function missionListen(){
   var pts=record(ok,100);
   var pr=pick(PRAISE);
   feedback(ok,ok?"🎉 "+pr[0]:"💪 아쉬워요!",
-   item[2]+' <span class="en"><b>'+item[0]+"</b></span> = "+item[1]+(ok?" · +"+pts+"점":""),
+   explainHTML(item)+(ok?" · +"+pts+"점":""),
    advance,1600);
  }
  document.querySelectorAll(".choice").forEach(function(c){
@@ -1122,6 +1376,8 @@ function missionListen(){
 /* ---------- 3. memory match ---------- */
 function missionMemory(){
  var items=shuffle(S.run.zone.words).slice(0,4);
+ S.run.hint="카드 위치를 잘 기억해요! 단어: "+items.map(function(w){return "<b>"+w[0]+"</b>"}).join(", ");
+ items.forEach(function(w){markWord(w[0])});
  items.forEach(function(w){if(S.run.usedWords.indexOf(w[0])<0)S.run.usedWords.push(w[0])});
  var cards=[];
  items.forEach(function(w){
@@ -1176,6 +1432,7 @@ function missionMemory(){
 /* ---------- 4. sentence builder ---------- */
 function missionSentence(){
  var s=pick(S.run.zone.sentences);
+ S.run.hint="첫 단어는 「<b>"+s[0].split(" ")[0]+"</b>」 이에요.";
  var words=s[0].split(" ");
  var tiles=shuffle(words);
  if(tiles.join(" ")===words.join(" ")&&words.length>2)tiles=shuffle(words);
@@ -1235,6 +1492,8 @@ function missionSpelling(){
  var pool=S.run.zone.words.filter(function(w){return w[0].length>=4});
  var item=pick(pool);
  if(S.run.usedWords.indexOf(item[0])<0)S.run.usedWords.push(item[0]);
+ markWord(item[0]);S.run.currentWord=item;
+ S.run.hint="발음을 듣고, 단어 전체는 <b>"+item[0].length+"글자</b>예요. 뜻은 「"+item[1]+"」!";
  var word=item[0],letters=word.split("");
  var missCount=S.diff==="hard"?2:1;
  var positions=shuffle(letters.map(function(_,i){return i}).filter(function(i){return i>0})).slice(0,missCount).sort();
@@ -1271,7 +1530,7 @@ function missionSpelling(){
   if(ok){
    S.run.locked=true;clearTimer();
    var pts=record(true,tries===1?120:70);speak(word);
-   feedback(true,"🎉 "+pick(PRAISE)[0],item[2]+' <span class="en"><b>'+word+"</b></span> = "+item[1]+" · +"+pts+"점",advance,1800);
+   feedback(true,"🎉 "+pick(PRAISE)[0],explainHTML(item)+" · +"+pts+"점",advance,2000);
   }else if(tries===1){
    record(false,0);filled={};draw();
    feedback(false,"🤔 철자가 달라요!","발음을 듣고 다시 해 봐요!",null,1400);
@@ -1302,6 +1561,7 @@ function missionQuick(){
  var round=0,total=3;
  function renderRound(){
   var item=pickWord();
+  S.run.hint="뜻은 「"+item[1]+"」! 그 그림을 찾아요.";
   var opts=shuffle([item].concat(distractors(item,5)));
   var started=Date.now(),missed=false;
   $("mission-body").innerHTML=
@@ -1323,7 +1583,7 @@ function missionQuick(){
      var pts=record(true,80+bonus,ev);
      if(!missed&&secs<2.5)awardBadge("speed");
      round++;
-     feedback(true,"⚡ "+secs.toFixed(1)+"초!",item[2]+' <span class="en"><b>'+item[0]+"</b></span> = "+item[1]+" · +"+pts+"점",function(){
+     feedback(true,"⚡ "+secs.toFixed(1)+"초!",explainHTML(item)+" · +"+pts+"점",function(){
       S.run.locked=false;
       if(round>=total){advance()}
       else{
@@ -1347,6 +1607,7 @@ function missionBuzz(){
  S.run.turn=-1;renderScoreboards();
  function renderRound(){
   var item=pickWord();
+  S.run.hint="뜻은 「"+item[1]+"」, 첫 글자는 <b>"+item[0][0]+"</b>!";
   var base=[item].concat(distractors(item,2));
   function side(idx){
    var p=S.players[idx];
@@ -1374,7 +1635,7 @@ function missionBuzz(){
      var pts=record(true,120,ev);
      speak(item[0]);
      feedback(true,"🏆 "+esc(S.players[sideIdx].name)+" 승리!",
-      item[2]+' <span class="en"><b>'+item[0]+"</b></span> = "+item[1]+" · +"+pts+"점",next,1500);
+      explainHTML(item)+" · +"+pts+"점",next,1700);
     }else{
      lockedSides[sideIdx]=true;sfx("wrong");
      $("buzz-"+sideIdx).classList.add("locked");
@@ -1391,6 +1652,144 @@ function missionBuzz(){
    if(round>=total){S.run.turn=0;advance()}
    else{S.run.turn=-1;updateHUD();renderRound()}
   }
+ }
+ renderRound();
+}
+
+
+/* ---------- 7. pack the basket (manipulation) ---------- */
+function missionPack(){
+ var zone=S.run.zone;
+ var targets=shuffle(zone.words).slice(0,2);
+ var others=shuffle(zone.words.filter(function(w){
+  return w[0]!==targets[0][0]&&w[0]!==targets[1][0];
+ })).slice(0,6);
+ var opts=shuffle(targets.concat(others));
+ targets.forEach(function(w){markWord(w[0])});
+ S.run.currentWord=targets[0];
+ S.run.hint="담을 것은 <b>"+targets[0][0]+"</b>("+targets[0][1]+")와 <b>"+targets[1][0]+"</b>("+targets[1][1]+")예요.";
+ var instruction="Put the "+targets[0][0]+" and the "+targets[1][0]+" in the basket!";
+ $("mission-body").innerHTML=
+  '<p class="qtext">🧺 <span class="en">'+instruction+"</span></p>"
+  +'<p class="qsub">말하는 물건 2개를 눌러 바구니에 담아요! '
+  +'<button class="btn blue" id="btn-pack-speak" style="min-height:44px;padding:4px 16px;font-size:17px">🔊 문장 듣기</button></p>'
+  +timerHTML()
+  +'<div class="basket" id="basket"><span class="empty">🧺 바구니가 비어 있어요</span></div>'
+  +'<div class="pack-grid">'+opts.map(function(o){
+     return '<button class="pack-item" data-w="'+o[0]+'" aria-label="'+o[0]+' 담기">'+o[2]
+      +(S.diff==="easy"?'<small>'+o[0]+" · "+o[1]+"</small>":S.diff==="normal"?'<small>'+o[0]+"</small>":"")
+      +"</button>";
+    }).join("")+"</div>";
+ speak(instruction);
+ $("btn-pack-speak").addEventListener("click",function(){speak(instruction)});
+ var got=[],mistakes=0;
+ document.querySelectorAll(".pack-item").forEach(function(b){
+  b.addEventListener("click",function(ev){
+   if(S.run.locked||b.classList.contains("taken"))return;
+   var w=zone.words.filter(function(x){return x[0]===b.dataset.w})[0];
+   var isTarget=targets.some(function(t){return t[0]===w[0]});
+   if(isTarget){
+    b.classList.add("taken");got.push(w);sfx("coin");speak(w[0]);
+    var basket=$("basket");
+    if(got.length===1)basket.innerHTML="";
+    var span=document.createElement("span");span.className="in";span.textContent=w[2];
+    basket.appendChild(span);
+    mascotSay("🧺 <b>"+w[0]+"</b> 담았어요! ("+got.length+"/2)");
+    if(got.length===2){
+     S.run.locked=true;clearTimer();
+     var pts=record(true,mistakes===0?140:mistakes===1?100:70,ev);
+     feedback(true,"🎉 "+pick(PRAISE)[0],
+      targets.map(function(t){return explainHTML(t)}).join("<br>")+" · +"+pts+"점",advance,2100);
+    }
+   }else{
+    mistakes++;b.classList.add("nope");record(false,0);updateHUD();
+    setTimeout(function(){b.classList.remove("nope")},500);
+    toast("🤔 그건 아니에요! 문장을 다시 들어 봐요");
+    mascotSay("💡 담을 것은 <b>"+targets.map(function(t){return t[0]}).join("</b>와 <b>")+"</b>예요.");
+   }
+  });
+ });
+ startTimer(30,function(){
+  if(S.run.locked)return;S.run.locked=true;record(false,0);
+  feedback(false,"⏰ 시간 끝!",targets.map(function(t){return explainHTML(t)}).join("<br>"),advance,2200);
+ });
+}
+
+/* ---------- 8. place it (prepositions: on / in / under / next to) ---------- */
+var PLACE_FURN=[
+ {w:"chair",kr:"의자",e:"🪑"},{w:"box",kr:"상자",e:"📦"},
+ {w:"bed",kr:"침대",e:"🛏️"},{w:"sofa",kr:"소파",e:"🛋️"}
+];
+var PREPS=[
+ {p:"on",kr:"위에",pos:"left:50%;top:8px;transform:translateX(-50%)",obj:"left:50%;top:44px"},
+ {p:"in",kr:"안에",pos:"left:50%;bottom:78px;transform:translateX(-50%)",obj:"left:50%;top:158px"},
+ {p:"under",kr:"아래에",pos:"left:50%;bottom:2px;transform:translateX(-50%)",obj:"left:50%;top:238px"},
+ {p:"next to",kr:"옆에",pos:"right:8px;bottom:64px",obj:"left:82%;top:168px"}
+];
+function placeSceneHTML(objEmoji,furnEmoji,zoneAttr){
+ return '<div class="place-scene" id="place-scene">'
+  +'<div class="place-furn">'+furnEmoji+"</div>"
+  +PREPS.map(function(pr){
+     return '<button class="place-zone" style="'+pr.pos+'" data-prep="'+pr.p+'" aria-label="'+pr.p+' 위치">여기에 놓기</button>';
+    }).join("")
+  +'<div class="place-obj" id="place-obj" style="left:8%;top:26px">'+objEmoji+"</div>"
+  +"</div>";
+}
+function movePlaceObj(prep){
+ var obj=$("place-obj");if(!obj)return;
+ var pr=PREPS.filter(function(x){return x.p===prep})[0];
+ if(!pr)return;
+ var parts=pr.obj.split(";");
+ obj.style.left=parts[0].split(":")[1];
+ obj.style.top=parts[1].split(":")[1];
+ obj.style.transform="translateX(-50%)";
+}
+function missionPlace(){
+ var round=0,total=2;
+ function renderRound(){
+  var obj=pickWord();
+  var furn=pick(PLACE_FURN);
+  var prep=pick(PREPS);
+  var sentence="Put the "+obj[0]+" "+prep.p+" the "+furn.w+".";
+  S.run.hint="<b>"+prep.p+"</b> = "+furn.kr+" "+prep.kr+"! 그 자리를 눌러요.";
+  $("mission-body").innerHTML=
+   '<p class="qtext">📍 <span class="en">Put the '+obj[0]+' <span class="prep-chip">'+prep.p+"</span> the "+furn.w+".</span></p>"
+   +'<p class="qsub">'+obj[2]+" "+obj[1]+"을(를) "+furn.e+" "+furn.kr+" <b>"+prep.kr+"</b> 놓아요! ("+(round+1)+"/"+total+") "
+   +'<button class="btn blue" id="btn-place-speak" style="min-height:44px;padding:4px 16px;font-size:17px">🔊 문장 듣기</button></p>'
+   +timerHTML()
+   +placeSceneHTML(obj[2],furn.e);
+  speak(sentence);
+  $("btn-place-speak").addEventListener("click",function(){speak(sentence)});
+  var mistakes=0,done=false;
+  document.querySelectorAll(".place-zone").forEach(function(z){
+   z.addEventListener("click",function(ev){
+    if(done||S.run.locked)return;
+    if(z.dataset.prep===prep.p){
+     done=true;z.classList.add("hit");movePlaceObj(prep.p);sfx("coin");
+     var pts=record(true,mistakes===0?120:80,ev);
+     round++;
+     feedback(true,"🎉 "+pick(PRAISE)[0],
+      '<span class="en"><b>'+esc(sentence)+"</b></span> = "+obj[1]+"을(를) "+furn.kr+" "+prep.kr+" 놓았어요 · +"+pts+"점",
+      function(){
+       if(round>=total){advance()}
+       else{
+        if(S.players.length>1){S.run.turn=(S.run.turn+1)%S.players.length;updateHUD()}
+        renderRound();
+       }
+      },1900);
+    }else{
+     mistakes++;z.classList.add("miss");record(false,0);updateHUD();
+     var wrongPrep=PREPS.filter(function(x){return x.p===z.dataset.prep})[0];
+     mascotSay("🤔 거기는 <b>"+wrongPrep.p+"</b>("+prep.kr.replace(prep.kr,wrongPrep.kr)+") 자리예요. <b>"+prep.p+"</b> 자리를 찾아봐요!");
+     setTimeout(function(){z.classList.remove("miss")},700);
+    }
+   });
+  });
+  startTimer(25,function(){
+   if(done||S.run.locked)return;done=true;S.run.locked=true;record(false,0);
+   movePlaceObj(prep.p);
+   feedback(false,"⏰ 시간 끝!",'<span class="en"><b>'+esc(sentence)+"</b></span>",advance,2100);
+  });
  }
  renderRound();
 }
@@ -1437,6 +1836,18 @@ function finishZone(){
   $("result-ranks").innerHTML='<div class="rank-row first">'+avatarHTML(S.players[0].color,S.players[0].hat,"",true)
    +esc(S.players[0].name)+'<span class="pts">'+S.players[0].score+"점</span></div>";
  }
+ var reviewWords=S.runWords.slice();
+ $("result-review").innerHTML=reviewWords.length
+  ?'<h2 class="sec" style="margin-top:16px">📖 이번 탐험에서 만난 단어 '+reviewWords.length+'개</h2>'
+   +'<p style="font-size:15.5px;color:#5a6b8a;margin:0">단어를 눌러 발음을 들어 봐요 🔊</p>'
+   +'<div class="review-grid">'+reviewWords.map(function(w){
+      var info=wordInfo(w);if(!info)return "";
+      return '<button class="review-chip" data-say="'+w+'">'+info.word[2]+' <span class="en"><b>'+w+"</b></span> "+info.word[1]+" 🔊</button>";
+     }).join("")+"</div>"
+  :"";
+ $("result-review").querySelectorAll("[data-say]").forEach(function(b){
+  b.addEventListener("click",function(){speak(b.dataset.say);sfx("click")});
+ });
  var zi=ZONES.indexOf(r.zone);
  $("btn-next-zone").style.display=zi<ZONES.length-1?"inline-flex":"none";
  $("btn-roulette").style.display=r.rouletteUsed?"none":"inline-flex";
@@ -1609,7 +2020,7 @@ function assignAllTeams(){
 function publicRoster(){
  return ON.roster.map(function(p){
   return {id:p.id,name:p.name,color:p.color,hat:p.hat,team:p.team,score:p.score,
-          combo:p.combo,correct:p.correct,online:p.online,isHost:!!p.isHost};
+          combo:p.combo,correct:p.correct,online:p.online,isHost:!!p.isHost,isBot:!!p.isBot};
  });
 }
 function teamChip(p){
@@ -1623,10 +2034,15 @@ function renderLobby(){
  $("lobby-roster").innerHTML=ON.roster.map(function(p){
   return '<div class="roster-card'+(p.online?"":" offline")+(p.id===ON.me.id?" me":"")+'">'
    +avatarHTML(p.color,p.hat,"",true)
-   +'<div><div class="nm">'+(p.isHost?"👑 ":"")+esc(p.name)+(p.id===ON.me.id?" (나)":"")+"</div>"
+   +'<div><div class="nm">'+(p.isHost?"👑 ":p.isBot?"🤖 ":"")+esc(p.name)+(p.id===ON.me.id?" (나)":"")+"</div>"
    +teamChip(p)+(p.online?"":' <span style="font-size:13px">연결 끊김</span>')+"</div></div>";
  }).join("")||'<p style="color:#5a6b8a">아직 친구가 없어요. 방 코드를 알려 주세요!</p>';
  $("btn-start-online").style.display=ON.role==="host"?"block":"none";
+ $("qr-box").style.display=ON.role==="host"?"block":"none";
+ var fillBtn=$("btn-fill-bots");
+ fillBtn.style.display=ON.role==="host"?"block":"none";
+ var botCount=ON.roster.filter(function(p){return p.isBot}).length;
+ fillBtn.textContent=botCount?"🤖 봇 친구 "+botCount+"명 빼기":"🤖 봇 친구 5명 채우기 (연습·인원 부족할 때)";
  $("lobby-wait").style.display=ON.role==="host"?"none":"block";
  $("settings-who").textContent="(방장이 정해요"+(ON.role==="host"?"": " · 보기만 가능")+")";
  renderSettings();
@@ -1763,6 +2179,7 @@ function sanitizeJoin(m){
 /* ---------- sanitize peer-supplied data before rendering ---------- */
 var SAFE_EMOJI={};
 ZONES.forEach(function(z){SAFE_EMOJI[z.big]=1;z.words.forEach(function(w){SAFE_EMOJI[w[2]]=1})});
+["🪑","📦","🛏️","🛋️","🧺"].forEach(function(e){SAFE_EMOJI[e]=1});
 var SAFE_HATS=["🧢","🎩","🥳","👑","🧙","⛑️","🎓"];
 function safeEmoji(e){return SAFE_EMOJI[e]?e:"❓"}
 function safeNum(v,min,max){v=Math.round(Number(v));if(!isFinite(v))return min;return Math.max(min,Math.min(max,v))}
@@ -1778,7 +2195,7 @@ function sanitizeRoster(list){
    hat:SAFE_HATS.indexOf(p.hat)>=0?p.hat:"🧢",
    team:safeNum(p.team,-1,5),score:safeNum(p.score,0,100000),
    combo:safeNum(p.combo,0,99),correct:safeNum(p.correct,0,999),
-   online:!!p.online,isHost:!!p.isHost};
+   online:!!p.online,isHost:!!p.isHost,isBot:!!p.isBot};
  }).filter(function(p){return p.id});
 }
 function sanitizeSettings(st){
@@ -1792,7 +2209,7 @@ function sanitizeSettings(st){
 }
 function sanitizeQuestion(q){
  if(!q||typeof q!=="object")return null;
- var types=["picture","listen","quick","spelling","sentence","meaning"];
+ var types=["picture","listen","quick","spelling","sentence","meaning","pack","place"];
  if(types.indexOf(q.type)<0)return null;
  var out={type:q.type,word:q.word==null?null:safeStr(q.word,60),kr:safeStr(q.kr,60),
   emoji:safeEmoji(q.emoji),diff:["easy","normal","hard"].indexOf(q.diff)>=0?q.diff:"normal",
@@ -1806,6 +2223,10 @@ function sanitizeQuestion(q){
  }
  if(Array.isArray(q.tiles))out.tiles=q.tiles.slice(0,8).map(function(t){return safeStr(t,20)});
  if(typeof q.pattern==="string")out.pattern=q.pattern.replace(/[^a-z_]/g,"").slice(0,16);
+ if(Array.isArray(q.targets))out.targets=q.targets.slice(0,3).map(function(t){return safeStr(t,30)});
+ if(q.furn&&typeof q.furn==="object")out.furn={w:safeStr(q.furn.w,20),kr:safeStr(q.furn.kr,20),emoji:safeEmoji(q.furn.emoji)};
+ if(["on","in","under","next to"].indexOf(q.prep)>=0)out.prep=q.prep;
+ out.ex=safeStr(q.ex,140);
  return out;
 }
 function sanitizeReveal(m){
@@ -1818,7 +2239,7 @@ function sanitizeReveal(m){
  }
  return {type:"reveal",round:safeNum(m.round,1,20),total:safeNum(m.total,1,20),
   answer:safeStr(m.answer,80),correctText:safeStr(m.correctText,120),results:results,
-  roster:sanitizeRoster(m.roster),nextAt:Number(m.nextAt)||Date.now(),isLast:!!m.isLast,
+  roster:sanitizeRoster(m.roster),nextAt:Number(m.nextAt)||Date.now(),isLast:!!m.isLast,ex:safeStr(m.ex,140),
   serverNow:m.serverNow};
 }
 function hostAccept(conn){
@@ -2072,17 +2493,99 @@ function makeQuestion(type,zone,diff,used){
   q.tiles=shuffle(s[0].split(" "));
   if(q.tiles.join(" ")===s[0]&&q.tiles.length>2)q.tiles=shuffle(q.tiles);
   q.word=s[0];
+ }else if(type==="pack"){
+  var t2=others[0];
+  q.targets=[item[0],t2[0]];
+  q.options=shuffle([item,t2].concat(others.slice(1,7))).map(function(w){return{w:w[0],kr:w[1],emoji:w[2]}});
+  q.answer=q.targets.slice().sort().join(",");
+  q.word="Put the "+item[0]+" and the "+t2[0]+" in the basket!";
+  q.kr=item[1]+"와(과) "+t2[1]+" 담기";
+  q.emoji="🧺";
+  q.ex=exampleFor(item[0])+" "+exampleFor(t2[0]);
+ }else if(type==="place"){
+  var furn=pick(PLACE_FURN),prep=pick(PREPS);
+  q.furn=furn;q.prep=prep.p;
+  q.answer=prep.p;
+  q.word="Put the "+item[0]+" "+prep.p+" the "+furn.w+".";
+  q.kr=item[1]+"을(를) "+furn.kr+" "+prep.kr;
+  q.ex=q.word;
  }
  q.correctText=q.emoji+" "+q.word+" = "+q.kr;
  if(type==="sentence")q.correctText=q.word+" · "+q.kr;
+ if(type==="pack")q.correctText="🧺 "+q.targets.join(" + ")+" · "+q.kr;
+ if(type==="place")q.correctText=q.word+" · "+q.kr;
+ if(!q.ex)q.ex=exampleFor(item[0]);
  var base=diff==="easy"?25:diff==="hard"?14:20;
- q.seconds=base+(type==="sentence"?10:type==="spelling"?5:0);
+ q.seconds=base+(type==="sentence"?10:type==="spelling"||type==="place"?5:type==="pack"?8:0);
  return q;
 }
 function publicQuestion(q){
  return {type:q.type,word:q.type==="picture"||q.type==="spelling"?null:q.word,
          kr:q.kr,emoji:q.emoji,options:q.options,tiles:q.tiles,pattern:q.pattern,
+         targets:q.targets,furn:q.furn,prep:q.prep,ex:q.ex,
          diff:q.diff,seconds:q.seconds};
+}
+
+/* ---------- lobby bots (fill / practice) ---------- */
+var BOT_DEFS=[
+ {name:"로봇토끼",color:"#4dabf7",hat:"🧢"},{name:"번개봇",color:"#ffd32a",hat:"🥳"},
+ {name:"펭귄봇",color:"#51cf66",hat:"🎩"},{name:"우주봇",color:"#b197fc",hat:"⛑️"},
+ {name:"딸기봇",color:"#f783ac",hat:"👑"}
+];
+$("btn-fill-bots").addEventListener("click",function(){
+ if(ON.role!=="host"||ON.phase!=="lobby")return;
+ sfx("click");
+ var hasBots=ON.roster.some(function(p){return p.isBot});
+ if(hasBots){
+  ON.roster=ON.roster.filter(function(p){return !p.isBot});
+  toast("🤖 봇 친구를 뺐어요");
+ }else{
+  var room=30-onlinePlayers().length;
+  BOT_DEFS.slice(0,Math.min(5,room)).forEach(function(d,i){
+   ON.roster.push({id:"bot"+(i+1),name:d.name,color:d.color,hat:d.hat,team:0,
+                   score:0,combo:0,correct:0,online:true,isHost:false,isBot:true});
+  });
+  toast("🤖 봇 친구가 입장했어요! 함께 대결해요");
+ }
+ assignAllTeams();renderLobby();
+ hostBroadcast({type:"roster",roster:publicRoster(),settings:ON.settings});
+});
+function botWrongValue(q){
+ if(q.type==="sentence"){
+  var t=shuffle(q.tiles||[]).join(" ");
+  return t===q.answer?t+" !":t;
+ }
+ if(q.type==="pack"){
+  var others=(q.options||[]).map(function(o){return o.w}).filter(function(w){return q.targets.indexOf(w)<0});
+  return shuffle(others).slice(0,2).sort().join(",");
+ }
+ if(q.type==="place"){
+  return pick(PREPS.filter(function(x){return x.p!==q.answer})).p;
+ }
+ var vals=(q.options||[]).map(function(o){return typeof o==="string"?o:o.w})
+   .filter(function(v){return v!==q.answer});
+ return vals.length?pick(vals):"wrong";
+}
+function scheduleBotAnswers(){
+ var g=ON.game;if(!g)return;
+ g.botTimers=g.botTimers||[];
+ var diff=ON.settings.diff;
+ var acc=diff==="easy"?0.55:diff==="hard"?0.88:0.75;
+ var lo=diff==="easy"?4000:diff==="hard"?1200:2500;
+ var hi=diff==="easy"?11000:diff==="hard"?5000:8000;
+ ON.roster.filter(function(p){return p.isBot&&p.online}).forEach(function(bot){
+  var delay=lo+Math.random()*(hi-lo);
+  delay=Math.min(delay,g.current.seconds*1000-600);
+  var round=g.round;
+  g.botTimers.push(setTimeout(function(){
+   if(ON.role!=="host"||ON.phase!=="question"||!ON.game||ON.game.round!==round)return;
+   var ok=Math.random()<acc;
+   hostHandleAnswer(bot.id,{round:round,value:ok?g.current.answer:botWrongValue(g.current)});
+  },Math.max(700,delay)));
+ });
+}
+function clearBotTimers(){
+ if(ON.game&&ON.game.botTimers){ON.game.botTimers.forEach(clearTimeout);ON.game.botTimers=[]}
 }
 
 /* ---------- game flow (host) ---------- */
@@ -2092,7 +2595,7 @@ $("btn-start-online").addEventListener("click",function(){
  audio();sfx("fanfare");
  ON.roster.forEach(function(p){p.score=0;p.combo=0;p.correct=0});
  var zone=zoneById(ON.settings.zone);
- var pattern=shuffle(["picture","listen","quick","spelling","sentence","meaning"]);
+ var pattern=shuffle(["picture","listen","quick","spelling","sentence","meaning","pack","place"]);
  var types=[];
  for(var i=0;i<ON.settings.rounds;i++)types.push(pattern[i%pattern.length]);
  ON.game={zone:zone,types:types,round:0,total:ON.settings.rounds,used:[],answers:{},eligible:[],timer:null,revealTimer:null,payload:null,current:null,endsAt:0};
@@ -2130,6 +2633,7 @@ function hostNextQuestion(){
  enterOnlineGame();
  renderOnlineQuestion(g.payload,g.round,g.total,g.endsAt);
  updateAnswered(0,g.eligible.length);
+ scheduleBotAnswers();
  clearTimeout(g.timer);
  g.timer=setTimeout(function(){hostReveal()},q.seconds*1000+400);
 }
@@ -2158,7 +2662,7 @@ function hostMaybeReveal(){
 function hostReveal(){
  var g=ON.game;
  if(ON.role!=="host"||ON.phase!=="question"||!g)return;
- clearTimeout(g.timer);
+ clearTimeout(g.timer);clearBotTimers();
  ON.phase="reveal";
  var q=g.current,results={};
  g.eligible.forEach(function(id){
@@ -2175,7 +2679,7 @@ function hostReveal(){
  });
  var isLast=g.round>=g.total;
  var nextAt=Date.now()+(isLast?5200:4600);
- var msg={type:"reveal",round:g.round,total:g.total,answer:q.answer,correctText:q.correctText,
+ var msg={type:"reveal",round:g.round,total:g.total,answer:q.answer,correctText:q.correctText,ex:q.ex,
           results:results,roster:publicRoster(),nextAt:nextAt,isLast:isLast};
  hostBroadcast(msg);
  renderReveal(msg);
@@ -2221,8 +2725,10 @@ function startTick(){
  ON.tickId=setInterval(function(){
   var now=Date.now();
   if(ON.phase==="question"&&ON.phaseEndsAt){
-   $("og-time").textContent=Math.max(0,Math.ceil((ON.phaseEndsAt-now)/1000));
-  }
+   var leftSec=Math.max(0,Math.ceil((ON.phaseEndsAt-now)/1000));
+   $("og-time").textContent=leftSec;
+   $("og-time-pill").classList.toggle("urgent",leftSec<=5&&leftSec>0);
+  }else $("og-time-pill").classList.remove("urgent");
   var overlay=$("og-count");
   if((ON.phase==="countdown"||ON.phase==="reveal")&&ON.phaseEndsAt){
    var left=ON.phaseEndsAt-now;
@@ -2237,11 +2743,14 @@ function startTick(){
 }
 function updateAnswered(count,total){
  if(ON.phase!=="question")return;
+ var bar=document.querySelector("#og-answered-bar i");
+ if(bar)bar.style.width=(total?Math.round(count/total*100):0)+"%";
  $("og-answered").textContent="답한 친구 "+count+" / "+total+"명"
   +(ON.myAnswer!=null?" · 내 답을 보냈어요! 기다려요…":"");
 }
 var OG_TAGS={picture:"🖼️ 그림 보고 단어 고르기",listen:"🎧 듣고 고르기",quick:"⚡ 스피드 탭!",
-             spelling:"🔤 철자 채우기",sentence:"🧩 문장 블록 맞추기",meaning:"📖 뜻 고르기"};
+             spelling:"🔤 철자 채우기",sentence:"🧩 문장 블록 맞추기",meaning:"📖 뜻 고르기",
+             pack:"🧺 바구니에 담기",place:"📍 위치에 놓기"};
 function renderOnlineQuestion(q,round,total,endsAt){
  ON.phase="question";
  ON.myAnswer=null;ON.myResult=null;
@@ -2290,6 +2799,19 @@ function renderOnlineQuestion(q,round,total,endsAt){
    +'<div class="tiles">'+q.options.map(function(c){
       return '<button class="tile letter" data-v="'+esc(c)+'">'+esc(c)+"</button>";
      }).join("")+"</div>";
+ }else if(q.type==="pack"){
+  html+='<p class="qtext">🧺 <span class="en">'+esc(q.word)+"</span></p>"
+   +'<p class="qsub">말하는 물건 2개를 눌러 바구니에 담아요! (2개를 고르면 자동 제출)</p>'
+   +'<div class="basket" id="og-basket"><span class="empty">🧺 바구니가 비어 있어요</span></div>'
+   +'<div class="pack-grid">'+q.options.map(function(o){
+      return '<button class="pack-item" data-pack="'+esc(o.w)+'" data-emoji="'+esc(o.emoji)+'" aria-label="'+esc(o.w)+' 담기">'+esc(o.emoji)
+       +(q.diff==="easy"?'<small>'+esc(o.w)+" · "+esc(o.kr)+"</small>":q.diff==="normal"?'<small>'+esc(o.w)+"</small>":"")
+       +"</button>";
+     }).join("")+"</div>";
+ }else if(q.type==="place"){
+  html+='<p class="qtext">📍 <span class="en">'+esc(q.word)+"</span></p>"
+   +'<p class="qsub">말하는 위치의 점선 자리를 눌러요!</p>'
+   +placeSceneHTML(q.emoji,q.furn?q.furn.emoji:"📦");
  }else if(q.type==="sentence"){
   html+='<p class="qtext">🧩 단어 블록을 순서대로 눌러요!</p>'
    +'<p class="qsub">뜻: '+esc(q.kr)+"</p>"
@@ -2300,6 +2822,7 @@ function renderOnlineQuestion(q,round,total,endsAt){
  }
  $("og-body").innerHTML=html;
  $("og-answered").textContent="";
+ var abar=document.querySelector("#og-answered-bar i");if(abar)abar.style.width="0%";
  renderBoard();
  var speakBtn=$("og-speak");
  if(speakBtn){
@@ -2312,7 +2835,20 @@ function renderOnlineQuestion(q,round,total,endsAt){
   });
   return;
  }
- if(q.type==="sentence"){
+ if(q.type==="pack"){
+  var chosen=[];
+  $("og-body").querySelectorAll("[data-pack]").forEach(function(b){
+   b.addEventListener("click",function(){
+    if(ON.myAnswer!=null||b.classList.contains("taken"))return;
+    b.classList.add("taken");chosen.push(b.dataset.pack);sfx("coin");speak(b.dataset.pack);
+    var basket=$("og-basket");
+    if(chosen.length===1)basket.innerHTML="";
+    var span=document.createElement("span");span.className="in";span.textContent=b.dataset.emoji;
+    basket.appendChild(span);
+    if(chosen.length===2)submitOnlineAnswer(chosen.slice().sort().join(","));
+   });
+  });
+ }else if(q.type==="sentence"){
   var placed=[];
   function drawSlots(){
    var slots=$("og-slots").children;
@@ -2341,6 +2877,7 @@ function renderOnlineQuestion(q,round,total,endsAt){
   $("og-body").querySelectorAll("[data-v]").forEach(function(b){
    b.addEventListener("click",function(){
     b.style.outline="5px solid #5f3dc4";
+    if(b.classList.contains("place-zone"))movePlaceObj(b.dataset.v);
     submitOnlineAnswer(b.dataset.v);
    });
   });
@@ -2350,7 +2887,7 @@ function submitOnlineAnswer(value){
  if(ON.myAnswer!=null||ON.phase!=="question")return;
  ON.myAnswer=value;
  sfx("click");
- $("og-body").querySelectorAll("[data-v],.tile,.slot").forEach(function(b){b.disabled=true});
+ $("og-body").querySelectorAll("[data-v],.tile,.slot,.pack-item,.place-zone").forEach(function(b){b.disabled=true});
  $("og-answered").textContent="✅ 답을 보냈어요! 친구들을 기다려요…";
  if(ON.role==="host")hostHandleAnswer(ON.me.id,{round:ON.currentRound,value:value});
  else guestSend({type:"answer",round:ON.currentRound,value:value});
@@ -2374,15 +2911,25 @@ function renderReveal(m){
  else if(mine)sfx("wrong");
  $("og-body").querySelectorAll("[data-v]").forEach(function(b){
   b.disabled=true;
-  if(b.dataset.v===m.answer)b.classList.add("correct");
-  else if(ON.myAnswer!=null&&b.dataset.v===ON.myAnswer)b.classList.add("wrong");
+  if(b.dataset.v===m.answer)b.classList.add(b.classList.contains("place-zone")?"hit":"correct");
+  else if(ON.myAnswer!=null&&b.dataset.v===ON.myAnswer)b.classList.add(b.classList.contains("place-zone")?"miss":"wrong");
  });
+ if(ON.currentQ&&ON.currentQ.type==="place")movePlaceObj(m.answer);
+ if(ON.currentQ&&ON.currentQ.type==="pack"){
+  var ansSet=String(m.answer).split(",");
+  $("og-body").querySelectorAll("[data-pack]").forEach(function(b){
+   b.disabled=true;
+   if(ansSet.indexOf(b.dataset.pack)>=0)b.style.outline="5px solid #2b8a3e";
+   else if(b.classList.contains("taken"))b.style.outline="5px solid #e03131";
+  });
+ }
  var me=playerById(ON.me.id);
  var comboLine=me&&me.combo>=2?' · 🔥 '+me.combo+" 콤보!":"";
  var div=document.createElement("div");
  div.className="reveal-box";
  div.innerHTML="<div style='font-size:34px'>"+head+"</div>"
   +"<div>정답: <b>"+esc(m.correctText)+"</b></div>"
+  +(m.ex?"<div style='font-size:18px;color:#1971c2'>💬 "+esc(m.ex)+"</div>":"")
   +"<div style='color:#e8590c'>"+esc(sub)+comboLine+"</div>"
   +"<div style='font-size:17px;color:#5a6b8a'>"+(m.isLast?"곧 최종 결과가 나와요!":"다음 문제가 곧 나와요…")+"</div>";
  $("og-body").appendChild(div);
@@ -2486,6 +3033,408 @@ function showOnlineResult(){
  }
 }
 renderOnlinePickers();
+</script>
+
+<script>
+"use strict";
+/* ================= WORDBOOK ================= */
+function renderWordbook(){
+ var total=0,got=0;
+ $("wb-body").innerHTML=ZONES.map(function(z){
+  var chips=z.words.map(function(w){
+   total++;
+   if(S.wordbook[w[0]]){got++;
+    return '<button class="wb-chip" data-say="'+w[0]+'">'+w[2]+' <span class="en"><b>'+w[0]+"</b></span> "+w[1]+" 🔊</button>";
+   }
+   return '<span class="wb-chip locked">❓ ???</span>';
+  }).join("");
+  var zGot=z.words.filter(function(w){return S.wordbook[w[0]]}).length;
+  return '<div class="wb-zone">'+z.big+" "+z.kr+" <span style='color:#5a6b8a;font-size:16px'>"+zGot+" / "+z.words.length+"개</span></div>"
+   +'<div class="wb-grid">'+chips+"</div>";
+ }).join("")
+ +'<p class="center" style="font-size:19px;margin:16px 0 0">⭐ 모은 단어 <b>'+got+" / "+total+"개</b>"
+ +(got===total?" · 전부 모았어요! 챔피언! 👑":" · 게임을 하며 더 모아 봐요!")+"</p>";
+ $("wb-body").querySelectorAll("[data-say]").forEach(function(b){
+  b.addEventListener("click",function(){speak(b.dataset.say);sfx("click")});
+ });
+}
+$("btn-wordbook").addEventListener("click",function(){
+ sfx("click");renderWordbook();$("modal-wordbook").classList.add("on");
+});
+$("btn-wb-close").addEventListener("click",function(){
+ $("modal-wordbook").classList.remove("on");sfx("correct");
+});
+
+/* ================= HERO SPEECH ================= */
+var PHRASES=[
+ ["Hello! Let's play!","안녕! 같이 놀자!"],
+ ["I can do it!","나는 할 수 있어!"],
+ ["Great job, friend!","잘했어, 친구야!"],
+ ["Let's learn English!","영어를 배워 보자!"],
+ ["You are a star!","너는 별이야!"],
+ ["Ready? Go go go!","준비됐어? 출발!"]
+];
+var phraseIdx=0;
+function showPhrase(){
+ $("speech-en").textContent=PHRASES[phraseIdx][0];
+ $("speech-kr").textContent=PHRASES[phraseIdx][1]+" · 눌러서 들어 봐요 🔊";
+}
+$("hero-speech").addEventListener("click",function(){
+ audio();speak(PHRASES[phraseIdx][0]);sfx("click");
+ var av=document.querySelector("#hero-avatar .avatar");
+ if(av){av.classList.remove("jump");void av.offsetWidth;av.classList.add("jump")}
+ phraseIdx=(phraseIdx+1)%PHRASES.length;
+ setTimeout(showPhrase,900);
+});
+setInterval(function(){
+ if($("screen-home").classList.contains("on")){
+  phraseIdx=(phraseIdx+1)%PHRASES.length;showPhrase();
+ }
+},7000);
+showPhrase();
+
+/* ================= BOT RACE (offline practice) ================= */
+var BOT={zone:"school",level:"normal",diff:"normal",racers:[],round:0,total:8,
+ types:[],used:[],current:null,myAnswer:null,answers:{},endsAt:0,
+ tickId:null,timeoutId:null,revealId:null,botTimers:[],playing:false};
+function botSegWire(id,attr,fn){
+ $(id).addEventListener("click",function(e){
+  var b=e.target.closest("button");if(!b)return;sfx("click");
+  $(id).querySelectorAll("button").forEach(function(x){x.classList.toggle("sel",x===b)});
+  fn(b.dataset[attr]);
+ });
+}
+botSegWire("bot-level","l",function(v){BOT.level=v});
+botSegWire("bot-diff","d",function(v){BOT.diff=v});
+function renderBotSetup(){
+ $("bot-zones").innerHTML=ZONES.map(function(z){
+  return '<button data-bzone="'+z.id+'" class="'+(BOT.zone===z.id?"sel":"")+'">'+z.big+" "+z.kr+"</button>";
+ }).join("");
+}
+$("bot-zones").addEventListener("click",function(e){
+ var b=e.target.closest("[data-bzone]");if(!b)return;sfx("click");
+ BOT.zone=b.dataset.bzone;renderBotSetup();
+});
+function openBot(){
+ audio();sfx("click");stopBotTimers();BOT.playing=false;
+ $("bot-setup").style.display="block";
+ $("bot-play").style.display="none";
+ $("bot-result").style.display="none";
+ $("bot-zone-name").textContent="🤖 봇 연습 대결";
+ $("bot-round").textContent="-";$("bot-time").textContent="-";
+ $("bot-progress").style.width="0%";
+ renderBotSetup();show("screen-bot");
+}
+$("btn-bot").addEventListener("click",openBot);
+$("btn-online-bot").addEventListener("click",openBot);
+function stopBotTimers(){
+ clearInterval(BOT.tickId);clearTimeout(BOT.timeoutId);clearTimeout(BOT.revealId);
+ BOT.botTimers.forEach(clearTimeout);BOT.botTimers=[];
+}
+$("btn-bot-home").addEventListener("click",function(){
+ stopBotTimers();BOT.playing=false;sfx("click");show("screen-home");
+});
+$("btn-bot-lobby").addEventListener("click",function(){sfx("click");show("screen-home")});
+$("btn-bot-again").addEventListener("click",function(){sfx("click");startBotRace()});
+$("btn-bot-start").addEventListener("click",function(){audio();sfx("fanfare");startBotRace()});
+
+function startBotRace(){
+ stopBotTimers();
+ var myName=cleanNick($("online-nick").value)||playerName(0);
+ BOT.racers=[{id:"me",name:myName,color:S.avatar.color,hat:S.avatar.hat,score:0,correct:0,combo:0,isMe:true}]
+  .concat(BOT_DEFS.map(function(d,i){
+   return {id:"bot"+(i+1),name:d.name,color:d.color,hat:d.hat,score:0,correct:0,combo:0,isMe:false};
+  }));
+ BOT.types=shuffle(["picture","listen","quick","spelling","sentence","meaning","pack","place"]);
+ BOT.round=0;BOT.used=[];BOT.playing=true;
+ $("bot-setup").style.display="none";
+ $("bot-result").style.display="none";
+ $("bot-play").style.display="block";
+ var zone=zoneById(BOT.zone);
+ $("bot-zone-name").textContent="🤖 "+zone.big+" "+zone.kr+" 봇 대결";
+ renderRacers();
+ var n=3;
+ $("bot-tag").textContent="준비하세요!";
+ $("bot-body").innerHTML='<p class="qtext">봇 친구들과 같은 문제를 동시에 풀어요!</p>'
+  +'<div class="center" style="font-family:\'Baloo 2\';font-weight:800;font-size:110px;color:#ff4757" id="bot-count">3</div>';
+ $("bot-answered").textContent="";
+ var cd=setInterval(function(){
+  n--;
+  if(n<=0){clearInterval(cd);botNextQuestion()}
+  else{$("bot-count").textContent=n;sfx("click")}
+ },650);
+ BOT.botTimers.push(cd);
+}
+function renderRacers(){
+ $("bot-racers").innerHTML=BOT.racers.map(function(r){
+  var answered=!!BOT.answers[r.id];
+  return '<div class="racer'+(r.isMe?" me":"")+(answered?" done":"")+'">'
+   +avatarHTML(r.color,r.hat,"",true)
+   +'<div><div>'+(r.isMe?"⭐ ":"🤖 ")+esc(r.name)+(r.combo>=2?' <span style="color:#e8590c">🔥'+r.combo+"</span>":"")+"</div>"
+   +'<div class="st">'+r.score+"점 · "+(BOT.playing?(answered?"답했어요 ✅":"생각 중… 💭"):"대기 중")+"</div></div></div>";
+ }).join("");
+ var done=Object.keys(BOT.answers).length;
+ $("bot-answered").textContent=BOT.playing&&BOT.current
+  ?"답한 친구 "+done+" / "+BOT.racers.length+"명"+(BOT.myAnswer!=null?" · 내 답을 보냈어요!":""):"";
+}
+function botNextQuestion(){
+ if(!BOT.playing)return;
+ if(BOT.round>=BOT.total){botFinal();return}
+ BOT.round++;
+ var zone=zoneById(BOT.zone);
+ var q=makeQuestion(BOT.types[BOT.round-1],zone,BOT.diff,BOT.used);
+ BOT.current=q;BOT.answers={};BOT.myAnswer=null;
+ if(q.type==="pack")q.targets.forEach(markWord);
+ else if(q.word&&wordInfo(q.word))markWord(q.word);
+ $("bot-round").textContent=BOT.round+"/"+BOT.total;
+ $("bot-progress").style.width=((BOT.round-1)/BOT.total*100)+"%";
+ $("bot-tag").textContent="문제 "+BOT.round+" · "+(OG_TAGS[q.type]||"미션");
+ renderBotQuestion(q);
+ renderRacers();
+ BOT.endsAt=Date.now()+q.seconds*1000;
+ clearInterval(BOT.tickId);
+ BOT.tickId=setInterval(function(){
+  var left=Math.max(0,BOT.endsAt-Date.now());
+  $("bot-time").textContent=Math.ceil(left/1000);
+  $("bot-time-pill").classList.toggle("urgent",left<=5000&&left>0);
+  var bar=document.querySelector("#bot-timerbar i");
+  if(bar)bar.style.width=(left/(q.seconds*1000)*100)+"%";
+ },150);
+ clearTimeout(BOT.timeoutId);
+ BOT.timeoutId=setTimeout(botReveal,q.seconds*1000+300);
+ scheduleBotRaceAnswers(q);
+}
+function scheduleBotRaceAnswers(q){
+ var acc=BOT.level==="easy"?0.5:BOT.level==="hard"?0.88:0.72;
+ var lo=BOT.level==="easy"?3500:BOT.level==="hard"?1000:2000;
+ var hi=BOT.level==="easy"?9000:BOT.level==="hard"?4500:7000;
+ BOT.racers.filter(function(r){return !r.isMe}).forEach(function(bot){
+  var delay=Math.min(lo+Math.random()*(hi-lo),q.seconds*1000-500);
+  var round=BOT.round;
+  BOT.botTimers.push(setTimeout(function(){
+   if(!BOT.playing||BOT.round!==round||BOT.answers[bot.id])return;
+   var ok=Math.random()<acc;
+   BOT.answers[bot.id]={value:ok?q.answer:botWrongValue(q),at:Date.now()};
+   renderRacers();botMaybeReveal();
+  },Math.max(600,delay)));
+ });
+}
+function botMaybeReveal(){
+ if(Object.keys(BOT.answers).length>=BOT.racers.length){
+  clearTimeout(BOT.timeoutId);
+  BOT.timeoutId=setTimeout(botReveal,650);
+ }
+}
+function botSubmit(value){
+ if(BOT.myAnswer!=null||!BOT.current)return;
+ BOT.myAnswer=value;
+ BOT.answers.me={value:value,at:Date.now()};
+ sfx("click");
+ $("bot-body").querySelectorAll("[data-v],.tile,.slot,.pack-item,.place-zone").forEach(function(b){b.disabled=true});
+ renderRacers();botMaybeReveal();
+}
+function renderBotQuestion(q){
+ var html='<div class="timerbar bot" id="bot-timerbar"><i></i></div>';
+ if(q.type==="picture"){
+  html+='<p class="qtext en">What is this?</p><div class="big-emoji">'+esc(q.emoji)+"</div>"
+   +'<div class="choices">'+q.options.map(function(o){
+      return '<button class="choice en" data-v="'+esc(o.w)+'">'+esc(o.w)
+       +(q.diff==="easy"?'<small>'+esc(o.kr)+"</small>":"")+"</button>";
+     }).join("")+"</div>";
+ }else if(q.type==="listen"){
+  html+='<p class="qtext">🎧 잘 듣고 골라요!</p>'
+   +'<button class="speaker pulse" id="bot-speak" aria-label="영어 발음 듣기">🔊</button>'
+   +'<div class="choices">'+q.options.map(function(o){
+      return '<button class="choice" data-v="'+esc(o.w)+'"><span style="font-size:44px">'+esc(o.emoji)+"</span>"
+       +(q.diff!=="hard"?'<small>'+esc(o.kr)+"</small>":"")+"</button>";
+     }).join("")+"</div>";
+ }else if(q.type==="quick"){
+  html+='<p class="qtext">⚡ <span class="en" style="color:#e8590c">'+esc(q.word)+'</span> 그림을 빨리 눌러요!</p>'
+   +'<div class="quick-grid">'+q.options.map(function(o){
+      return '<button class="quick-tile" data-v="'+esc(o.w)+'" aria-label="그림 선택">'+esc(o.emoji)+"</button>";
+     }).join("")+"</div>";
+ }else if(q.type==="meaning"){
+  html+='<p class="qtext">'+esc(q.emoji)+' <span class="en" style="color:#5f3dc4">'+esc(q.word)+"</span></p>"
+   +'<p class="qsub">이 단어의 뜻은 무엇일까요?</p>'
+   +'<div class="choices">'+q.options.map(function(o){
+      return '<button class="choice" data-v="'+esc(o.w)+'">'+esc(o.kr)+"</button>";
+     }).join("")+"</div>";
+ }else if(q.type==="spelling"){
+  html+='<p class="qtext">🔤 빈칸에 알맞은 알파벳은?</p><p class="qsub">'+esc(q.emoji)+" "+esc(q.kr)+"</p>"
+   +'<div class="slots">'+q.pattern.split("").map(function(c){
+      return '<span class="slot letter'+(c==="_"?"":" filled")+'">'+c+"</span>";
+     }).join("")+"</div>"
+   +'<div class="tiles">'+q.options.map(function(c){
+      return '<button class="tile letter" data-v="'+esc(c)+'">'+esc(c)+"</button>";
+     }).join("")+"</div>";
+ }else if(q.type==="pack"){
+  html+='<p class="qtext">🧺 <span class="en">'+esc(q.word)+"</span></p>"
+   +'<p class="qsub">말하는 물건 2개를 눌러 담아요! (2개를 고르면 자동 제출)</p>'
+   +'<div class="basket" id="bot-basket"><span class="empty">🧺 바구니가 비어 있어요</span></div>'
+   +'<div class="pack-grid">'+q.options.map(function(o){
+      return '<button class="pack-item" data-pack="'+esc(o.w)+'" data-emoji="'+esc(o.emoji)+'" aria-label="'+esc(o.w)+' 담기">'+esc(o.emoji)
+       +(q.diff==="easy"?'<small>'+esc(o.w)+" · "+esc(o.kr)+"</small>":q.diff==="normal"?'<small>'+esc(o.w)+"</small>":"")
+       +"</button>";
+     }).join("")+"</div>";
+ }else if(q.type==="place"){
+  html+='<p class="qtext">📍 <span class="en">'+esc(q.word)+"</span></p>"
+   +'<p class="qsub">말하는 위치의 점선 자리를 눌러요!</p>'
+   +placeSceneHTML(q.emoji,q.furn?q.furn.emoji:"📦");
+ }else if(q.type==="sentence"){
+  html+='<p class="qtext">🧩 단어 블록을 순서대로 눌러요!</p><p class="qsub">뜻: '+esc(q.kr)+"</p>"
+   +'<div class="slots" id="bot-slots">'+q.tiles.map(function(){return '<button class="slot" aria-label="빈칸"></button>'}).join("")+"</div>"
+   +'<div class="tiles" id="bot-tiles">'+q.tiles.map(function(w,i){
+      return '<button class="tile" data-i="'+i+'" data-w="'+esc(w)+'">'+esc(w)+"</button>";
+     }).join("")+"</div>";
+ }
+ $("bot-body").innerHTML=html;
+ var speakBtn=$("bot-speak");
+ if(speakBtn){
+  speakBtn.addEventListener("click",function(){speak(q.word);this.classList.remove("pulse")});
+  setTimeout(function(){speak(q.word)},450);
+ }
+ if(q.type==="pack"){
+  speak(q.word);
+  var chosen=[];
+  $("bot-body").querySelectorAll("[data-pack]").forEach(function(b){
+   b.addEventListener("click",function(){
+    if(BOT.myAnswer!=null||b.classList.contains("taken"))return;
+    b.classList.add("taken");chosen.push(b.dataset.pack);sfx("coin");speak(b.dataset.pack);
+    var basket=$("bot-basket");
+    if(chosen.length===1)basket.innerHTML="";
+    var span=document.createElement("span");span.className="in";span.textContent=b.dataset.emoji;
+    basket.appendChild(span);
+    if(chosen.length===2)botSubmit(chosen.slice().sort().join(","));
+   });
+  });
+ }else if(q.type==="sentence"){
+  var placed=[];
+  function drawSlots(){
+   var slots=$("bot-slots").children;
+   for(var i=0;i<slots.length;i++){
+    slots[i].textContent=placed[i]?placed[i].w:"";
+    slots[i].className="slot"+(placed[i]?" filled":"");
+   }
+   $("bot-tiles").querySelectorAll(".tile").forEach(function(t){
+    t.classList.toggle("used",placed.some(function(p){return +t.dataset.i===p.i}));
+   });
+  }
+  $("bot-tiles").addEventListener("click",function(e){
+   var t=e.target.closest(".tile");if(!t||BOT.myAnswer!=null)return;
+   if(placed.length>=q.tiles.length)return;
+   sfx("click");placed.push({i:+t.dataset.i,w:t.dataset.w});drawSlots();
+   if(placed.length===q.tiles.length)botSubmit(placed.map(function(p){return p.w}).join(" "));
+  });
+  $("bot-slots").addEventListener("click",function(e){
+   var sl=e.target.closest(".slot");if(!sl||BOT.myAnswer!=null)return;
+   var idx=Array.prototype.indexOf.call($("bot-slots").children,sl);
+   if(placed[idx]){placed.splice(idx,1);sfx("click");drawSlots()}
+  });
+ }else{
+  if(q.type==="place")speak(q.word);
+  $("bot-body").querySelectorAll("[data-v]").forEach(function(b){
+   b.addEventListener("click",function(){
+    b.style.outline="5px solid #5f3dc4";
+    if(b.classList.contains("place-zone")){
+     var obj=document.querySelector("#bot-body .place-obj");
+     var pr=PREPS.filter(function(x){return x.p===b.dataset.v})[0];
+     if(obj&&pr){var parts=pr.obj.split(";");
+      obj.style.left=parts[0].split(":")[1];obj.style.top=parts[1].split(":")[1];
+      obj.style.transform="translateX(-50%)";}
+    }
+    botSubmit(b.dataset.v);
+   });
+  });
+ }
+}
+function botReveal(){
+ if(!BOT.playing||!BOT.current)return;
+ clearInterval(BOT.tickId);clearTimeout(BOT.timeoutId);
+ BOT.botTimers.forEach(clearTimeout);BOT.botTimers=[];
+ var q=BOT.current,myPts=0,myOk=false;
+ BOT.racers.forEach(function(r){
+  var a=BOT.answers[r.id];
+  var ok=!!a&&a.value===q.answer;
+  if(ok){
+   var remain=Math.max(0,(BOT.endsAt-a.at)/1000);
+   var pts=100+Math.round(50*Math.min(1,remain/q.seconds))+Math.min(r.combo,5)*10;
+   r.combo++;r.correct++;r.score+=pts;
+   if(r.isMe){myPts=pts;myOk=true}
+  }else r.combo=0;
+ });
+ $("bot-progress").style.width=(BOT.round/BOT.total*100)+"%";
+ $("bot-time").textContent="-";
+ $("bot-time-pill").classList.remove("urgent");
+ $("bot-body").querySelectorAll("[data-v]").forEach(function(b){
+  b.disabled=true;
+  if(b.dataset.v===q.answer)b.classList.add(b.classList.contains("place-zone")?"hit":"correct");
+  else if(BOT.myAnswer!=null&&b.dataset.v===BOT.myAnswer)b.classList.add(b.classList.contains("place-zone")?"miss":"wrong");
+ });
+ if(q.type==="place"){
+  var obj=document.querySelector("#bot-body .place-obj");
+  var pr=PREPS.filter(function(x){return x.p===q.answer})[0];
+  if(obj&&pr){var parts=pr.obj.split(";");
+   obj.style.left=parts[0].split(":")[1];obj.style.top=parts[1].split(":")[1];
+   obj.style.transform="translateX(-50%)";}
+ }
+ if(q.type==="pack"){
+  var ansSet=String(q.answer).split(",");
+  $("bot-body").querySelectorAll("[data-pack]").forEach(function(b){
+   b.disabled=true;
+   if(ansSet.indexOf(b.dataset.pack)>=0)b.style.outline="5px solid #2b8a3e";
+   else if(b.classList.contains("taken"))b.style.outline="5px solid #e03131";
+  });
+ }
+ var head=myOk?"🎉 "+pick(PRAISE)[0]+" +"+myPts+"점!":BOT.myAnswer!=null?"💪 아쉬워요! 정답을 기억해요":"⏰ 시간 안에 못 풀었어요";
+ if(myOk){sfx("correct");confetti(16)}else sfx("wrong");
+ var div=document.createElement("div");
+ div.className="reveal-box";
+ div.innerHTML="<div style='font-size:32px'>"+head+"</div>"
+  +"<div>정답: <b>"+esc(q.correctText)+"</b></div>"
+  +(q.ex?"<div style='font-size:18px;color:#1971c2'>💬 "+esc(q.ex)+"</div>":"")
+  +"<div style='font-size:16px;color:#5a6b8a'>"+(BOT.round>=BOT.total?"곧 최종 결과가 나와요!":"다음 문제가 곧 나와요…")+"</div>";
+ $("bot-body").appendChild(div);
+ renderRacers();
+ var say=q.type==="pack"?q.targets.join(" and "):q.word;
+ if(say)speak(say);
+ BOT.current=null;
+ BOT.revealId=setTimeout(botNextQuestion,3200);
+}
+function botFinal(){
+ BOT.playing=false;stopBotTimers();
+ var sorted=BOT.racers.slice().sort(function(a,b){return b.score-a.score||b.correct-a.correct});
+ var me=BOT.racers[0],myRank=sorted.indexOf(me);
+ $("bot-play").style.display="none";
+ $("bot-result").style.display="block";
+ $("bot-result-line").innerHTML="⭐ <b>"+esc(me.name)+"</b> · "+(myRank+1)+"위 / "+sorted.length+"명 · "+me.score+"점 · 정답 "+me.correct+"개"
+  +(myRank===0?" · 봇들을 이겼어요! 👑":" · 다시 도전해 봐요!");
+ var order=[1,0,2],heights=[86,124,64],medals=["🥇","🥈","🥉"];
+ $("bot-podium").innerHTML=order.filter(function(i){return sorted[i]}).map(function(i){
+  var r=sorted[i];
+  return '<div class="step"><div class="who">'+avatarHTML(r.color,r.hat,"",true)+"<br>"+esc(r.name)+"<br>"+r.score+'점</div>'
+   +'<div class="bar" style="height:'+heights[i]+'px;background:'+["#ffd32a","#e7f5ff","#ffe8cc"][i]+'">'+medals[i]+"</div></div>";
+ }).join("");
+ $("bot-ranks").innerHTML=sorted.map(function(r,i){
+  return '<div class="rank-row'+(i===0?" first":"")+(r.isMe?" me":"")+'">'
+   +(medals[i]||(i+1)+"위")+" "+avatarHTML(r.color,r.hat,"",true)+esc(r.name)+(r.isMe?" (나)":" 🤖")
+   +'<span class="pts">'+r.score+"점</span></div>";
+ }).join("");
+ sfx("fanfare");confetti(60);
+ var coins=Math.min(60,Math.round(me.score/20));
+ if(coins>0){addCoins(coins);toast("🪙 봇 대결 보상 코인 +"+coins)}
+}
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+"use strict";
+$("btn-make-qr").addEventListener("click",function(){
+ var url=$("qr-url").value.trim();
+ if(!/^https?:\/\/.+/.test(url)){toast("🔗 http로 시작하는 수업 링크를 붙여넣어 주세요");return}
+ if(typeof QRCode==="undefined"){toast("📷 QR 기능을 불러오지 못했어요. 인터넷을 확인해 주세요");return}
+ var box=$("lobby-qr");box.innerHTML="";box.style.display="block";
+ new QRCode(box,{text:url,width:220,height:220,correctLevel:QRCode.CorrectLevel.M});
+ sfx("correct");toast("📷 QR 완성! 학생들이 찍어 접속해요");
+});
 </script>
 </body>
 </html>
