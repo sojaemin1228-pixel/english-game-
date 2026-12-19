@@ -51,6 +51,38 @@ input{font-size:24px;padding:14px 18px;border:3px solid #81d4fa;border-radius:16
 #levelUp .box{background:linear-gradient(135deg,#ffb300,#fb8c00);color:#fff;border-radius:30px;padding:30px 54px;font-size:44px;font-weight:900;box-shadow:0 20px 60px rgba(0,0,0,.4);animation:pop .5s}
 #levelUp .box small{display:block;font-size:22px;margin-top:6px}
 @keyframes pop{0%{transform:scale(.4) rotate(-6deg)}60%{transform:scale(1.15) rotate(2deg)}100%{transform:scale(1)}}
+
+/* ===== v11 풀스크린 아레나 레이아웃 ===== */
+body.playing{padding:0;height:100dvh;overflow:hidden;background:linear-gradient(180deg,#274b8f,#5b9bd5 55%,#9fd0f7)}
+body.playing>h1,body.playing>.sub{display:none}
+body.playing .toggle{top:8px;right:auto;left:50%;transform:translateX(-50%);font-size:18px;padding:6px 12px;opacity:.85}
+#game{position:relative;width:100vw;height:100dvh;overflow:hidden}
+#game.hidden{display:none}
+.arenaWrap{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+body.playing #arena{max-width:none;border-radius:0;box-shadow:none;display:block}
+#hud{position:absolute;top:8px;left:8px;z-index:20;justify-content:flex-start;max-width:min(58vw,640px);margin:0;font-size:15px;gap:6px;pointer-events:none}
+#hud span{background:rgba(255,255,255,.78);padding:5px 11px;backdrop-filter:blur(3px)}
+#hudXp{width:90px;height:12px}
+#itemBar{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);z-index:20;margin:0;max-width:min(52vw,560px);flex-wrap:nowrap;overflow-x:auto;gap:6px;padding:2px}
+.itemBtn{font-size:14px;padding:8px 10px;border-radius:12px;min-width:0;white-space:nowrap;background:rgba(255,255,255,.85);border-width:2px}
+.controls{position:absolute;left:0;right:0;bottom:0;z-index:20;max-width:none;margin:0;padding:0 14px calc(12px + env(safe-area-inset-bottom));pointer-events:none;align-items:flex-end}
+.controls .ctlLabel{display:none}
+#joy{--ctl:clamp(112px,23vmin,164px);width:var(--ctl);height:var(--ctl);background:rgba(255,255,255,.45);border-color:rgba(129,212,250,.9);pointer-events:auto;backdrop-filter:blur(2px)}
+#joyKnob{width:42%;height:42%;left:29%;top:29%;background:rgba(2,136,209,.92)}
+#throwBtn{--ctl:clamp(112px,23vmin,164px);width:var(--ctl);height:var(--ctl);font-size:clamp(20px,4vmin,28px);background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.95),rgba(179,229,252,.82) 70%);pointer-events:auto}
+#rankCard{position:absolute;top:8px;right:8px;z-index:20;width:min(238px,34vw);max-height:52dvh;overflow-y:auto;margin:0;padding:10px 12px;border-radius:16px;background:rgba(255,255,255,.72);backdrop-filter:blur(4px);box-shadow:0 4px 16px rgba(0,0,0,.18);pointer-events:none;text-align:left}
+#rankCard .rankTitle{font-size:16px;font-weight:900;margin-bottom:5px}
+#rankCard .rank{font-size:14px;padding:5px 8px;margin:4px 0;border-radius:9px;background:rgba(225,245,254,.8);gap:8px}
+#rankCard .rank small{font-size:11px}
+@media (max-width:700px){
+ #hud{max-width:52vw;font-size:13px}
+ #hud span{padding:4px 8px}
+ #itemBar{max-width:44vw;bottom:6px}
+ .itemBtn{font-size:12px;padding:7px 8px}
+ #rankCard{width:min(190px,38vw);padding:8px 9px}
+ #rankCard .rank{font-size:12px}
+ .controls{padding:0 8px calc(8px + env(safe-area-inset-bottom))}
+}
 #toast{position:fixed;left:50%;top:70px;transform:translateX(-50%);background:rgba(38,50,56,.93);color:#fff;font-size:21px;font-weight:900;padding:13px 26px;border-radius:999px;z-index:70;display:none;max-width:94vw}
 </style><style id="no-double-tap-zoom">/* 수업용: 더블탭 확대·연타 오작동 방지 */
 html,body{touch-action:manipulation;-webkit-tap-highlight-color:transparent;overscroll-behavior-y:none}
@@ -104,13 +136,13 @@ document.addEventListener("gesturestart",function(e){e.preventDefault()},{passiv
 <section id="game" class="hidden">
  <div id="hud"></div>
  <div id="itemBar"></div>
- <canvas id="arena" width="980" height="580"></canvas>
+ <div class="arenaWrap" id="arenaWrap"><canvas id="arena" width="980" height="580"></canvas></div>
  <div class="controls">
   <div id="joy"><div id="joyKnob"></div></div>
-  <div style="font-size:19px;font-weight:800;color:#455a64">움직이기 ⟵ ⟶ 눈덩이 던지기</div>
+  <div class="ctlLabel">움직이기 ⟵ ⟶ 눈덩이 던지기</div>
   <button id="throwBtn">❄️<br>던지기</button>
  </div>
- <div class="card" style="margin-top:16px"><div style="font-size:24px;font-weight:900;margin-bottom:8px">🏆 실시간 순위</div><div id="ranks"></div></div>
+ <div class="card" id="rankCard"><div class="rankTitle">🏆 실시간 순위</div><div id="ranks"></div></div>
 </section>
 
 <section id="result" class="card hidden"></section>
@@ -262,7 +294,7 @@ $("createBtn").onclick=()=>{mode="multi";isHost=true;profile.nick=myName();saveP
  roomCode=String(1000+Math.floor(Math.random()*9000));
  S=baseState([mkPlayer(myId,myName(),selEmoji,false,0,myCos(),profile.lv)]);showLobby();
  peer=new Peer("cs4-snowball-v2-"+roomCode);
- peer.on("open",()=>{window.__roomTries=0;const url=new URL(location.href);url.search="?room="+roomCode+"&v=10";$("qrBox").innerHTML="";new QRCode($("qrBox"),{text:url.toString(),width:210,height:210});renderLobby()});
+ peer.on("open",()=>{window.__roomTries=0;const url=new URL(location.href);url.search="?room="+roomCode+"&v=11";$("qrBox").innerHTML="";new QRCode($("qrBox"),{text:url.toString(),width:210,height:210});renderLobby()});
  peer.on("connection",c=>{c.on("data",d=>hostData(c,d))});
  peer.on("error",e=>{if(e&&e.type==="unavailable-id"&&(window.__roomTries=(window.__roomTries||0)+1)<10){$("lobbyNote").textContent="방 코드가 겹쳤어요. 새 코드로 다시 만들어요…";try{peer.destroy()}catch(_){}setTimeout(()=>$("createBtn").click(),300);return}$("lobbyNote").textContent="방 만들기에 문제가 생겼어요. 새로고침 후 다시 눌러 주세요."})};
 $("joinBtn").onclick=()=>{const code=$("joinCode").value.trim();if(code.length!==4){alert("4자리 코드를 넣어 주세요");return}
@@ -288,7 +320,7 @@ $("startBtn").onclick=()=>{if(!isHost)return;
  ensureUniqueEyeColors(S.players);
  S.players.forEach((p,i)=>{const s=spawnPos(i%12);p.x=s.x;p.y=s.y;p.hp=p.maxHp;p.score=0;p.hits=0;p.kos=0;p.frozen=0;p.combo=0;p.power=0;p.shieldT=0;p.shieldHp=0;p.boostT=0;p.inv={golden:1,shield:0,boost:0,heal:1}});
  startMatch()};
-function showGame(){$("home").classList.add("hidden");$("lobby").classList.add("hidden");$("result").classList.add("hidden");$("game").classList.remove("hidden");
+function showGame(){$("home").classList.add("hidden");$("lobby").classList.add("hidden");$("result").classList.add("hidden");$("game").classList.remove("hidden");document.body.classList.add("playing");fitArena();requestAnimationFrame(fitArena);
  if(!raf){lastTick=performance.now();raf=requestAnimationFrame(loop)}}
 function startMatch(){S.phase="playing";S.timeLeft=gameSec;S.balls=[];S.items=[];S.itemTimer=4;
  matchExp=0;seenHits=0;seenKos=0;resultAwarded=false;
@@ -303,6 +335,14 @@ function hostData(c,d){
   ensureUniqueEyeColors(S.players);renderLobby();c.send({t:"state",S});broadcast();return}
  if(d.t==="input")inputs[d.pid]=d.input;
 }
+
+/* 아레나를 화면에 꽉 차게 (비율 유지, 오버레이 버튼/순위가 위에 뜸) */
+function fitArena(){const wrap=$("arenaWrap"),cvEl=$("arena");if(!wrap||!cvEl)return;
+ const aw=wrap.clientWidth||innerWidth,ah=wrap.clientHeight||innerHeight;
+ const sc=Math.min(aw/W,ah/H);
+ cvEl.style.width=Math.floor(W*sc)+"px";cvEl.style.height=Math.floor(H*sc)+"px"}
+addEventListener("resize",fitArena);
+addEventListener("orientationchange",()=>setTimeout(fitArena,120));
 /* 입력 */
 const keys={};
 addEventListener("keydown",e=>{keys[e.key.toLowerCase()]=true;
@@ -316,10 +356,10 @@ let joyVec={x:0,y:0},joyActive=false;
 const joy=$("joy"),knob=$("joyKnob");
 function joyMove(e){const r=joy.getBoundingClientRect();let dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2);
  const d=Math.hypot(dx,dy),max=r.width/2-10;if(d>max){dx*=max/d;dy*=max/d}
- knob.style.left=(39+dx)+"px";knob.style.top=(39+dy)+"px";joyVec={x:dx/max,y:dy/max}}
+ const cx=(joy.clientWidth-knob.offsetWidth)/2,cy=(joy.clientHeight-knob.offsetHeight)/2;knob.style.left=(cx+dx)+"px";knob.style.top=(cy+dy)+"px";joyVec={x:dx/max,y:dy/max}}
 joy.addEventListener("pointerdown",e=>{joyActive=true;joy.setPointerCapture(e.pointerId);joyMove(e)});
 joy.addEventListener("pointermove",e=>{if(joyActive)joyMove(e)});
-const joyEnd=()=>{joyActive=false;joyVec={x:0,y:0};knob.style.left="39px";knob.style.top="39px"};
+const joyEnd=()=>{joyActive=false;joyVec={x:0,y:0};knob.style.left=((joy.clientWidth-knob.offsetWidth)/2)+"px";knob.style.top=((joy.clientHeight-knob.offsetHeight)/2)+"px"};
 joy.addEventListener("pointerup",joyEnd);joy.addEventListener("pointercancel",joyEnd);
 $("throwBtn").addEventListener("pointerdown",e=>{e.preventDefault();myInput.throw=true;beep(520,.07,"square")});
 /* 아이템 버튼 */
@@ -495,7 +535,7 @@ function loop(now){raf=requestAnimationFrame(loop);const dt=Math.min(.05,(now-la
  else{readKeys();
   if(now-lastSent>90){lastSent=now;hostConn&&hostConn.send({t:"input",pid:myId,input:{mx:joyVec.x,my:joyVec.y,throw:myInput.throw,use:myInput.use}});myInput.throw=false;myInput.use=null}}
  draw(now)}
-function renderResult(){if(!S)return;showGame();$("game").classList.add("hidden");const el=$("result");el.classList.remove("hidden");
+function renderResult(){if(!S)return;showGame();$("game").classList.add("hidden");document.body.classList.remove("playing");const el=$("result");el.classList.remove("hidden");
  const sorted=S.players.slice().sort((a,b)=>b.score-a.score);
  const me=S.players.find(p=>p.id===myId);const myRank=sorted.findIndex(p=>p.id===myId)+1;
  if(me&&!resultAwarded){resultAwarded=true;profile.matches++;
