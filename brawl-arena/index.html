@@ -101,15 +101,28 @@ h1.logo{font-size:clamp(28px,4.2vw,46px);line-height:1.12;font-weight:900;letter
 .icon-btn{width:46px;height:46px;border-radius:15px;border:1.5px solid var(--line);background:rgba(10,16,48,.72);color:#fff;font-size:20px;display:grid;place-items:center;
   box-shadow:0 4px 12px rgba(0,0,0,.3);touch-action:manipulation}
 .icon-btn:active{transform:scale(.94)}
-.hud-center{display:flex;align-items:center;justify-content:center;gap:10px;min-height:46px;padding:6px 16px;border-radius:16px;
+.hud-center{position:relative;display:flex;align-items:center;justify-content:center;gap:10px;min-height:46px;padding:6px 16px;border-radius:16px;
   background:rgba(10,16,48,.78);border:1.5px solid var(--line);box-shadow:0 6px 16px rgba(0,0,0,.3);backdrop-filter:blur(4px);white-space:nowrap}
 .hud-center .stat{display:flex;align-items:center;gap:6px;font-size:15px;font-weight:800;color:var(--dim)}
 .hud-center .stat b{font-size:24px;font-weight:900;color:#fff;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
 .hud-center .stat.blue b{color:#6cc6ff}
 .hud-center .stat.red b{color:#ff7b8a}
 .hud-center .stat.gold b{color:#ffe28a}
-.hud-center .vs{font-size:13px;font-weight:900;color:#ff8fb0}
+.hud-center .vs{font-size:12px;font-weight:900;color:#c7d2ff;letter-spacing:.04em;text-shadow:0 1px 2px rgba(0,0,0,.5)}
 .hud-center .sep{width:1px;height:24px;background:var(--line)}
+/* 피아식별 스코어보드 칩 (우리팀 = 파랑 / 적팀 = 빨강) */
+.hud-center .team-chip{display:flex;align-items:center;gap:5px;padding:3px 8px 3px 4px;border-radius:12px;border:2px solid;line-height:1}
+.hud-center .team-chip .tbadge{font-size:10.5px;font-weight:900;letter-spacing:-.02em;padding:3px 6px;border-radius:7px;white-space:nowrap}
+.hud-center .team-chip .tbadge .tb-short{display:none}
+.hud-center .team-chip .tgem{font-size:13px;line-height:1}
+.hud-center .team-chip .tnum{font-size:24px;font-weight:900;font-variant-numeric:tabular-nums;line-height:1}
+.hud-center .team-chip.blue{background:linear-gradient(180deg,rgba(37,99,235,.78),rgba(14,116,204,.62));border-color:#7dd3fc;box-shadow:0 0 12px rgba(56,189,248,.5),inset 0 0 0 1px rgba(255,255,255,.18)}
+.hud-center .team-chip.blue .tbadge{background:#e0f2fe;color:#0c4a9a}
+.hud-center .team-chip.blue .tnum{color:#f0faff;text-shadow:0 1px 2px rgba(3,26,70,.6)}
+.hud-center .team-chip.red{background:linear-gradient(180deg,rgba(220,38,38,.82),rgba(153,27,27,.7));border-color:#fca5a5;box-shadow:0 0 12px rgba(239,68,68,.55),inset 0 0 0 1px rgba(255,255,255,.16)}
+.hud-center .team-chip.red .tbadge{background:#fee2e2;color:#9b1c1c}
+.hud-center .team-chip.red .tnum{color:#fff3ee;text-shadow:0 1px 2px rgba(70,6,6,.6)}
+.hud-center .stat.mine b{color:#d9ff3f}
 .cd-chip{display:flex;align-items:center;gap:5px;padding:3px 10px;border-radius:999px;background:linear-gradient(180deg,#ffe27a,#ffb300);color:#3a2500;font-size:14px;font-weight:900;font-variant-numeric:tabular-nums;animation:cdPulse .5s ease-in-out infinite alternate}
 .cd-chip.red{background:linear-gradient(180deg,#ff9aa6,#ff4d5e);color:#fff}
 @keyframes cdPulse{from{transform:scale(1)}to{transform:scale(1.06)}}
@@ -201,8 +214,19 @@ h1.logo{font-size:clamp(28px,4.2vw,46px);line-height:1.12;font-weight:900;letter
   .bcard{padding:8px 8px 9px}
   .bcard canvas{width:56px;height:56px}
   .howto{font-size:11.5px}
-  .hud-center{padding:5px 10px;gap:7px}
+  .hud-center{padding:5px 7px;gap:5px;border-radius:14px}
   .hud-center .stat b{font-size:20px}
+  .hud-center .stat.mine{font-size:12px;gap:3px}
+  .hud-center .team-chip{padding:2px 5px 2px 3px;gap:3px;border-radius:10px;border-width:1.5px}
+  .hud-center .team-chip .tbadge{font-size:9.5px;padding:2px 4px;border-radius:5px}
+  .hud-center .team-chip .tbadge .tb-long{display:none}
+  .hud-center .team-chip .tbadge .tb-short{display:inline}
+  .hud-center .team-chip .tgem{font-size:11px}
+  .hud-center .team-chip .tnum{font-size:20px}
+  .hud-center .vs{font-size:10.5px}
+  .hud-center .sep{display:none}
+  .hud-center .cd-chip{position:absolute;top:calc(100% + 6px);left:0;right:0;margin:0 auto;width:max-content;padding:2px 8px;font-size:12.5px}
+  #announce{top:calc(98px + var(--safe-t))}
   #btnAttack{width:100px;height:100px}
   #btnSuper{width:78px;height:78px;right:calc(128px + var(--safe-r));bottom:calc(92px + var(--safe-b))}
   #joyHint,#joyBase{width:112px;height:112px}
@@ -746,6 +770,21 @@ function addParticles(x, y, n, color, spd, life, size){
 function shake(amt){ G.shake = Math.max(G.shake, amt); }
 function nearPlayer(e, d){ const p = G.entities[0]; return p && dist(e, p) < d; }
 
+/* ---------------- 피아 식별 팔레트 ---------------- */
+const TEAM_PAL = BA.TEAM_PAL = {
+  player: { key:'player', main:'#d9ff3f', deep:'#f5b800', light:'#f6ffd6', glow:'190,255,80', ring:'#d9ff3f', ring2:'#ffd447', hp1:'#c6ff5a', hp2:'#16b85a' },
+  ally:   { key:'ally',   main:'#38bdf8', deep:'#2563eb', light:'#e0f7ff', glow:'56,189,248', ring:'#38bdf8', ring2:'#2563eb', hp1:'#7dd3fc', hp2:'#1d6fe0' },
+  enemy:  { key:'enemy',  main:'#ef4444', deep:'#991b1b', light:'#ffe2d8', glow:'255,59,48', ring:'#ef4444', ring2:'#b91c1c', hp1:'#ff8a70', hp2:'#d91f1f' }
+};
+function sideOf(e){
+  if (!e) return 'enemy';
+  if (e.isPlayer) return 'player';
+  if (G.mode === 'gem' && e.team === 0) return 'ally';
+  return 'enemy';
+}
+function sidePal(e){ return TEAM_PAL[sideOf(e)]; }
+BA.sideOf = sideOf; BA.sidePal = sidePal;
+
 /* ---------------- 엔티티 생성 ---------------- */
 function def(e){ return BRAWLERS[e.brawler]; }
 function sameTeam(a, b){ return a.team === b.team; }
@@ -801,7 +840,8 @@ function damage(target, amount, source, isSuper){
   } else if (absorbed > 0){
     addPopup(target.x, target.y - 34, '실드!', '#7fe0ff', 0.9);
   }
-  addParticles(target.x, target.y, isSuper ? 9 : 4, ['#fff','#ffe28a', target === G.entities[0] ? '#ff7583' : '#fff'], 220, 0.3, 3.5);
+  const spal = source ? sidePal(source) : null;
+  addParticles(target.x, target.y, isSuper ? 9 : 4, spal ? ['#fff', spal.light, spal.main] : ['#fff','#ffe28a','#fff'], 220, 0.3, 3.5);
   const involved = target.isPlayer || (source && source.isPlayer);
   if (involved){
     SFX.play((isSuper || dmg > 950) ? 'hit_big' : 'hit');
@@ -819,8 +859,9 @@ function killEntity(e, killer){
     killer.stats.kills++;
     if (killer.isPlayer) { addPopup(e.x, e.y - 52, '처치! +1', '#5ef2a6', 1.15); }
   }
-  addParticles(e.x, e.y, 16, [def(e).color, def(e).color2, '#fff'], 330, 0.6, 5);
-  addRing(e.x, e.y, 70, def(e).color2, 0.4, 5);
+  const epal = sidePal(e);
+  addParticles(e.x, e.y, 16, [epal.main, epal.light, '#fff'], 330, 0.6, 5);
+  addRing(e.x, e.y, 70, epal.main, 0.4, 5);
   const involved = e.isPlayer || (killer && killer.isPlayer) || nearPlayer(e, 600);
   if (involved) SFX.play('die');
   if (e.isPlayer) shake(12);
@@ -879,22 +920,23 @@ function fireBasic(e, aim){
   e.attackAnim = 0.16;
   e.revealT = Math.max(e.revealT, 1.35);
   const loud = e.isPlayer || nearPlayer(e, 760);
+  const pal = sidePal(e);
   if (d.kind === 'shotgun'){
     const n = d.pellets;
     e.stats.shots += n;
     for (let i = 0; i < n; i++){
       const a = ang + ((i - (n-1)/2) * (d.spread/(n-1))) + rnd(-0.02, 0.02);
-      spawnBullet(e, a, d.bulletSpeed * rnd(0.92, 1.08), d.dmg, d.range/d.bulletSpeed + 0.06, d.bulletR, '#ffd166');
+      spawnBullet(e, a, d.bulletSpeed * rnd(0.92, 1.08), d.dmg, d.range/d.bulletSpeed + 0.06, d.bulletR, pal.main);
     }
     if (loud) SFX.play('shoot_ruby');
-    muzzleFX(e, ang, '#ffb347');
+    muzzleFX(e, ang, pal.light);
     if (e.isPlayer) shake(2.2);
   } else if (d.kind === 'rapid'){
     e.stats.shots++;
     const a = ang + rnd(-0.022, 0.022);
-    spawnBullet(e, a, d.bulletSpeed, d.dmg, d.range/d.bulletSpeed + 0.05, d.bulletR, '#7fe0ff');
+    spawnBullet(e, a, d.bulletSpeed, d.dmg, d.range/d.bulletSpeed + 0.05, d.bulletR, pal.main);
     if (loud) SFX.play('shoot_bolt');
-    muzzleFX(e, ang, '#ffe45c');
+    muzzleFX(e, ang, pal.light);
   } else if (d.kind === 'lob'){
     e.stats.shots++;
     let tx = aim.tx, ty = aim.ty;
@@ -904,7 +946,7 @@ function fireBasic(e, aim){
     if (dd < 70){ tx = e.x + Math.cos(ang)*70; ty = e.y + Math.sin(ang)*70; dd = 70; }
     G.projectiles.push({
       kind: 'lob', isSuper: false, owner: e, team: e.team, sx: e.x, sy: e.y, x: e.x, y: e.y, tx, ty, z: 0,
-      t: 0, flightT: d.throwTime*(0.55 + 0.45*dd/d.range), arcH: 70 + dd*0.22, dmg: d.dmg, blastR: d.blastR, r: 12, color: '#c7a0ff', life: 3
+      t: 0, flightT: d.throwTime*(0.55 + 0.45*dd/d.range), arcH: 70 + dd*0.22, dmg: d.dmg, blastR: d.blastR, r: 12, color: pal.main, life: 3
     });
     if (loud) SFX.play('shoot_bomb');
   } else if (d.kind === 'melee'){
@@ -931,7 +973,7 @@ function fireBasic(e, aim){
       }
     }
     if (meleeHit) e.stats.hits++;
-    G.slashes.push({ x: e.x, y: e.y, ang, range: d.range, arc: d.arc, color: d.color2, t: 0, life: 0.2, ownerId: e.id });
+    G.slashes.push({ x: e.x, y: e.y, ang, range: d.range, arc: d.arc, color: pal.main, t: 0, life: 0.2, ownerId: e.id, owner: e });
     if (loud) SFX.play('shoot_tita');
   }
   return true;
@@ -947,12 +989,13 @@ function castSuper(e, aim){
   e.revealT = Math.max(e.revealT, 1.6);
   const loud = e.isPlayer || nearPlayer(e, 820);
   if (loud) SFX.play('super_cast');
-  addRing(e.x, e.y, 56, d.color2, 0.3, 5);
+  const pal = sidePal(e);
+  addRing(e.x, e.y, 56, pal.main, 0.3, 5);
   if (d.supKind === 'dash'){
     e.dash = { vx: Math.cos(ang)*1380, vy: Math.sin(ang)*1380, t: 0.24, hit: new Set(), dmg: 1200, knock: 280 };
     e.kx = e.ky = 0;
   } else if (d.supKind === 'beam'){
-    G.beams.push({ kind: 'telegraph', x1: e.x, y1: e.y, dir: ang, len: 760, width: 30, t: 0, dur: 0.14, owner: e, team: e.team, dmg: 1600 });
+    G.beams.push({ kind: 'telegraph', x1: e.x, y1: e.y, dir: ang, len: 760, width: 30, t: 0, dur: 0.14, owner: e, team: e.team, dmg: 1600, color: pal.main });
   } else if (d.supKind === 'bigbomb'){
     const dists = [d.range*0.62, d.range*0.86, Math.min(640, d.range*1.1)];
     const offs = [-0.30, 0, 0.30];
@@ -961,7 +1004,7 @@ function castSuper(e, aim){
       const tx = e.x + Math.cos(a)*dd, ty = e.y + Math.sin(a)*dd;
       G.projectiles.push({
         kind: 'bigbomb', isSuper: true, owner: e, team: e.team, sx: e.x, sy: e.y, x: e.x, y: e.y, tx, ty, z: 0,
-        t: 0, flightT: 0.62 + i*0.07, arcH: 100 + dd*0.2, dmg: 1250, blastR: 128, r: 16, color: '#ff8fd0', life: 3
+        t: 0, flightT: 0.62 + i*0.07, arcH: 100 + dd*0.2, dmg: 1250, blastR: 128, r: 16, color: pal.main, life: 3
       });
     }
   } else if (d.supKind === 'spin'){
@@ -992,8 +1035,10 @@ function damageBox(b, dmg, owner, isSuper){
 
 /* ---------------- 투사체 / 빔 업데이트 ---------------- */
 function explodeAt(x, y, R, dmg, owner, team, isSuper, color){
-  addRing(x, y, R, color || '#ffb347', 0.35, 7);
-  addParticles(x, y, isSuper ? 18 : 12, ['#ffd166','#ff8a3c','#fff','#ff5a3c'], 360, 0.5, 5);
+  const epal = sidePal(owner || { team: team });
+  addRing(x, y, R, epal.main, 0.35, 7);
+  addRing(x, y, Math.max(24, R*0.55), epal.light, 0.22, 3);
+  addParticles(x, y, isSuper ? 18 : 12, [epal.main, epal.light, '#fff', epal.deep], 360, 0.5, 5);
   let hitAny = false;
   for (const o of G.entities){
     if (!o.alive || o.team === team) continue;
@@ -1100,7 +1145,8 @@ function updateBeams(dt){
         const px = ox + vx*tproj, py = oy + vy*tproj;
         if (Math.hypot(bx.x - px, bx.y - py) < b.width/2 + bx.r) damageBox(bx, b.dmg, b.owner, true);
       }
-      G.beams.push({ kind: 'beam', x1: ox, y1: oy, x2: ex, y2: ey, width: b.width, t: 0, dur: 0.30, color: '#7fe0ff' });
+      const bpal = sidePal(b.owner || { team: b.team });
+      G.beams.push({ kind: 'beam', x1: ox, y1: oy, x2: ex, y2: ey, width: b.width, t: 0, dur: 0.30, color: bpal.main, owner: b.owner, team: b.team });
       G.beams.splice(i, 1);
       SFX.play('hit_big'); shake(7);
       continue;
@@ -1253,8 +1299,9 @@ function respawnEntity(e, opt){
   e.revealT = 0; e.hitFlash = 0; e.lastDmgT = 99; e.inBush = false; e.facing = e.team === 1 ? Math.PI : 0;
   e.shield = opt.shield || 1400; e.shieldT = 2.6; e.spawnProtect = opt.protect != null ? opt.protect : 1.0;
   e.ai.path = null; e.ai.think = 0; e.ai.goal = null;
-  addRing(e.x, e.y, 64, '#7fe0ff', 0.4, 5);
-  addParticles(e.x, e.y, 12, ['#7fe0ff','#fff','#ffe28a'], 220, 0.5, 4);
+  const rpal = sidePal(e);
+  addRing(e.x, e.y, 64, rpal.main, 0.4, 5);
+  addParticles(e.x, e.y, 12, [rpal.main, rpal.light, '#fff'], 220, 0.5, 4);
   if (e.isPlayer) SFX.play('respawn');
 }
 
@@ -1999,9 +2046,13 @@ function step(dt){
         if (G.mode === 'showdown'){
           for (const b of G.boxes){ if (b.alive && Math.hypot(b.x - e.x, b.y - e.y) < 112 + b.r) damageBox(b, s.dmg, e, true); }
         }
-        addRing(e.x, e.y, 112, d.color2, 0.22, 5);
+        const spal = sidePal(e);
+        addRing(e.x, e.y, 112, spal.main, 0.22, 5);
       }
-      addParticles(e.x + rnd(-30,30), e.y + rnd(-30,30), 1, [d.color2, '#fff', d.color], 120, 0.3, 4);
+      {
+        const spal = sidePal(e);
+        addParticles(e.x + rnd(-30,30), e.y + rnd(-30,30), 1, [spal.main, spal.light, '#fff'], 120, 0.3, 4);
+      }
       if (s.t <= 0) e.spin = null;
     }
   }
@@ -2396,12 +2447,19 @@ function drawPortrait(cv, id){
   c.restore();
 }
 
-function teamColor(e){
-  const p = G.entities[0];
-  if (e.isPlayer) return '#3ddc84';
-  if (G.mode === 'gem') return e.team === 0 ? '#39a0ff' : '#ff4d5e';
-  return '#ff4d5e';
+function sideOfEntity(e){
+  if (!e) return 'enemy';
+  if (e.isPlayer) return 'player';
+  if (G.mode === 'gem' && e.team === 0) return 'ally';
+  return 'enemy';
 }
+function palOfEntity(e){ return BA.TEAM_PAL[sideOfEntity(e)]; }
+function palOfOwner(owner, team){
+  if (owner) return palOfEntity(owner);
+  if (G.mode === 'gem' && team === 0) return BA.TEAM_PAL.ally;
+  return BA.TEAM_PAL.enemy;
+}
+function teamColor(e){ return palOfEntity(e).main; }
 
 function renderGame(t){
   if (G.state !== 'play' || !G.map) return;
@@ -2605,69 +2663,103 @@ function renderGame(t){
     ctx.restore();
   }
 
-  /* --- 슬래시 이펙트 --- */
+  /* --- 슬래시 이펙트 (아군=파랑/연두, 적=빨강) --- */
   for (const sl of G.slashes){
     const k = sl.t / sl.life;
+    const spal = palOfOwner(sl.owner, sl.owner ? sl.owner.team : undefined);
     ctx.save(); ctx.translate(sl.x, sl.y); ctx.rotate(sl.ang);
-    ctx.globalAlpha = (1 - k)*0.85;
-    ctx.strokeStyle = sl.color; ctx.lineWidth = 9*(1 - k*0.5); ctx.lineCap = 'round';
+    ctx.globalAlpha = (1 - k)*0.92;
+    ctx.strokeStyle = 'rgba(5,8,26,.55)'; ctx.lineWidth = 13*(1 - k*0.5); ctx.lineCap = 'round';
     ctx.beginPath(); ctx.arc(0, 0, sl.range*0.82, -sl.arc/2, sl.arc/2); ctx.stroke();
-    ctx.strokeStyle = '#fff'; ctx.lineWidth = 3;
+    ctx.strokeStyle = spal.main; ctx.lineWidth = 9*(1 - k*0.5);
+    ctx.beginPath(); ctx.arc(0, 0, sl.range*0.82, -sl.arc/2, sl.arc/2); ctx.stroke();
+    ctx.strokeStyle = spal.key === 'enemy' ? '#fff3ea' : '#ffffff'; ctx.lineWidth = 3;
     ctx.beginPath(); ctx.arc(0, 0, sl.range*0.82, -sl.arc/2, sl.arc/2); ctx.stroke();
     ctx.restore();
   }
 
-  /* --- 투사체 --- */
+  /* --- 투사체 (아군=파랑/연두, 적=빨강 위험색) --- */
   for (const p of G.projectiles){
+    const pal = palOfOwner(p.owner, p.team);
+    const hostile = pal.key === 'enemy';
     if (p.kind === 'lob' || p.kind === 'bigbomb'){
       // 그림자
       ctx.fillStyle = 'rgba(0,0,0,.30)';
       ctx.beginPath(); ctx.ellipse(p.x, p.y, p.r*0.9, p.r*0.45, 0, 0, 6.283); ctx.fill();
-      // 착탄 지점 표시
-      ctx.strokeStyle = p.isSuper ? 'rgba(255,143,208,.6)' : 'rgba(255,179,71,.55)';
-      ctx.lineWidth = 2.5; ctx.setLineDash([6, 6]);
+      // 착탄 지점 표시 (팀 컬러 + 위험 fill)
+      ctx.strokeStyle = hostile ? 'rgba(255,70,55,.92)' : 'rgba(' + pal.glow + ',.82)';
+      ctx.lineWidth = hostile ? 3.6 : 2.8; ctx.setLineDash([hostile ? 9 : 6, 6]);
       ctx.beginPath(); ctx.arc(p.tx, p.ty, p.blastR, 0, 6.283); ctx.stroke();
       ctx.setLineDash([]);
+      ctx.fillStyle = hostile ? 'rgba(239,68,68,.14)' : 'rgba(' + pal.glow + ',.10)';
+      ctx.beginPath(); ctx.arc(p.tx, p.ty, p.blastR, 0, 6.283); ctx.fill();
+      // 바닥 착탄 그림자 글로우
+      ctx.save(); ctx.globalAlpha = 0.6;
+      const sg = ctx.createRadialGradient(p.x, p.y, 2, p.x, p.y, p.r*2.4);
+      sg.addColorStop(0, 'rgba(' + pal.glow + ',.55)'); sg.addColorStop(1, 'rgba(' + pal.glow + ',0)');
+      ctx.fillStyle = sg; ctx.beginPath(); ctx.arc(p.x, p.y, p.r*2.4, 0, 6.283); ctx.fill();
+      ctx.restore();
       // 폭탄 본체
       const bx = p.x, by = p.y - p.z;
       if (p.kind === 'bigbomb'){
-        ctx.fillStyle = '#ff8fd0'; ctx.beginPath(); ctx.arc(bx, by, 16, 0, 6.283); ctx.fill();
-        ctx.strokeStyle = '#fff'; ctx.lineWidth = 2.5; ctx.stroke();
-        ctx.fillStyle = '#ffe28a'; starPath(ctx, bx, by, 8, 3.4, 5, t*8); ctx.fill();
+        ctx.fillStyle = 'rgba(5,8,26,.6)'; ctx.beginPath(); ctx.arc(bx, by + 2, 18.5, 0, 6.283); ctx.fill();
+        const bg = ctx.createRadialGradient(bx - 5, by - 5, 3, bx, by, 17);
+        bg.addColorStop(0, pal.light); bg.addColorStop(0.55, pal.main); bg.addColorStop(1, pal.deep);
+        ctx.fillStyle = bg; ctx.beginPath(); ctx.arc(bx, by, 16.5, 0, 6.283); ctx.fill();
+        ctx.strokeStyle = hostile ? '#ffe1d6' : '#ffffff'; ctx.lineWidth = 2.8; ctx.stroke();
+        ctx.fillStyle = hostile ? '#fff3c2' : '#ffffff'; starPath(ctx, bx, by, 8, 3.4, 5, t*8); ctx.fill();
       } else {
-        ctx.fillStyle = '#2a1c4a'; ctx.beginPath(); ctx.arc(bx, by, 12, 0, 6.283); ctx.fill();
-        ctx.strokeStyle = '#c7a0ff'; ctx.lineWidth = 2.4; ctx.stroke();
-        ctx.fillStyle = '#ffd447'; ctx.beginPath(); ctx.arc(bx + 4, by - 11, 3.5, 0, 6.283); ctx.fill();
+        ctx.fillStyle = hostile ? '#7f1010' : (pal.key === 'player' ? '#2b5a12' : '#0b2a66');
+        ctx.beginPath(); ctx.arc(bx, by, 12, 0, 6.283); ctx.fill();
+        ctx.strokeStyle = pal.main; ctx.lineWidth = 3.2; ctx.stroke();
+        ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.arc(bx, by, 8.2, 0, 6.283); ctx.stroke();
+        ctx.fillStyle = hostile ? '#fff0d0' : pal.light; ctx.beginPath(); ctx.arc(bx + 4, by - 11, 3.8, 0, 6.283); ctx.fill();
       }
     } else {
       // 총알 트레일
       if (p.trail.length >= 4){
-        ctx.strokeStyle = p.color; ctx.globalAlpha = 0.45; ctx.lineWidth = p.r*1.1; ctx.lineCap = 'round';
+        ctx.strokeStyle = hostile ? '#ff3b30' : pal.main; ctx.globalAlpha = hostile ? 0.55 : 0.5; ctx.lineWidth = p.r*(hostile ? 1.35 : 1.15); ctx.lineCap = 'round';
         ctx.beginPath(); ctx.moveTo(p.trail[0], p.trail[1]);
         for (let i = 2; i < p.trail.length; i += 2) ctx.lineTo(p.trail[i], p.trail[i+1]);
         ctx.lineTo(p.x, p.y); ctx.stroke(); ctx.globalAlpha = 1;
       }
-      const gg = ctx.createRadialGradient(p.x, p.y, 1, p.x, p.y, p.r*2.2);
-      gg.addColorStop(0, '#fff'); gg.addColorStop(0.45, p.color); gg.addColorStop(1, 'rgba(255,255,255,0)');
-      ctx.fillStyle = gg; ctx.beginPath(); ctx.arc(p.x, p.y, p.r*2.2, 0, 6.283); ctx.fill();
-      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(p.x, p.y, p.r*0.62, 0, 6.283); ctx.fill();
+      const halo = p.r*(hostile ? 2.8 : 2.2);
+      const gg = ctx.createRadialGradient(p.x, p.y, 1, p.x, p.y, halo);
+      if (hostile){
+        gg.addColorStop(0, '#fff4ec'); gg.addColorStop(0.30, '#ffb49c'); gg.addColorStop(0.55, '#ff3b30');
+        gg.addColorStop(0.80, 'rgba(239,68,68,.55)'); gg.addColorStop(1, 'rgba(239,68,68,0)');
+      } else {
+        gg.addColorStop(0, '#ffffff'); gg.addColorStop(0.38, pal.light); gg.addColorStop(0.70, pal.main);
+        gg.addColorStop(1, 'rgba(' + pal.glow + ',0)');
+      }
+      ctx.fillStyle = gg; ctx.beginPath(); ctx.arc(p.x, p.y, halo, 0, 6.283); ctx.fill();
+      // 코어 + 팀 컬러 테두리
+      ctx.fillStyle = hostile ? '#fff0e6' : '#ffffff';
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.r*0.68, 0, 6.283); ctx.fill();
+      ctx.strokeStyle = pal.deep; ctx.lineWidth = hostile ? 2.4 : 1.6;
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.r*0.98, 0, 6.283); ctx.stroke();
     }
   }
 
-  /* --- 빔 --- */
+  /* --- 빔 (아군=파랑/연두, 적=빨강) --- */
   for (const b of G.beams){
+    const bpal = palOfOwner(b.owner, b.team);
+    const bhostile = bpal.key === 'enemy';
     if (b.kind === 'telegraph'){
-      ctx.save(); ctx.globalAlpha = 0.55 * (b.t/b.dur);
-      ctx.strokeStyle = '#7fe0ff'; ctx.lineWidth = b.width; ctx.lineCap = 'round';
+      ctx.save(); ctx.globalAlpha = 0.62 * (b.t/b.dur);
+      ctx.strokeStyle = bhostile ? '#ff4136' : bpal.main; ctx.lineWidth = b.width; ctx.lineCap = 'round';
       const ex = b.x1 + Math.cos(b.dir)*b.len, ey = b.y1 + Math.sin(b.dir)*b.len;
       ctx.beginPath(); ctx.moveTo(b.x1, b.y1); ctx.lineTo(ex, ey); ctx.stroke();
       ctx.restore();
     } else {
       const k = 1 - b.t/b.dur;
       ctx.save(); ctx.globalAlpha = k;
-      ctx.strokeStyle = b.color; ctx.lineWidth = b.width*(0.7 + k*0.5); ctx.lineCap = 'round';
+      ctx.strokeStyle = 'rgba(5,8,26,.55)'; ctx.lineWidth = b.width*(0.75 + k*0.5) + 6; ctx.lineCap = 'round';
       ctx.beginPath(); ctx.moveTo(b.x1, b.y1); ctx.lineTo(b.x2, b.y2); ctx.stroke();
-      ctx.strokeStyle = '#fff'; ctx.lineWidth = b.width*0.35;
+      ctx.strokeStyle = bhostile ? '#ff3b30' : bpal.main; ctx.lineWidth = b.width*(0.7 + k*0.5); ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(b.x1, b.y1); ctx.lineTo(b.x2, b.y2); ctx.stroke();
+      ctx.strokeStyle = bhostile ? '#fff0e6' : '#ffffff'; ctx.lineWidth = b.width*0.35;
       ctx.beginPath(); ctx.moveTo(b.x1, b.y1); ctx.lineTo(b.x2, b.y2); ctx.stroke();
       // 번개 지그재그
       ctx.strokeStyle = '#fff'; ctx.lineWidth = 3;
@@ -2781,18 +2873,55 @@ function renderGame(t){
 
 function drawEntity(e, t, inBushPass){
   const d = BRAWLERS[e.brawler];
-  // 팀 링
-  const tc = teamColor(e);
+  const role = sideOfEntity(e);
+  const pal = BA.TEAM_PAL[role];
+  const hostile = role === 'enemy';
   ctx.save();
   ctx.translate(e.x, e.y);
-  ctx.strokeStyle = tc; ctx.globalAlpha = 0.9; ctx.lineWidth = 3.5;
-  ctx.beginPath(); ctx.ellipse(0, 15, 23, 10, 0, 0, 6.283); ctx.stroke();
-  ctx.globalAlpha = 1;
-  // 부활 대기 중 표시? (살아있는 것만 그림)
+
+  /* --- 발밑 바닥 링 + 글로우 --- */
+  // 은은한 바닥 글로우
+  ctx.save();
+  ctx.translate(0, 15); ctx.scale(1, 0.46);
+  const gr = ctx.createRadialGradient(0, 0, 10, 0, 0, 54);
+  gr.addColorStop(0, 'rgba(' + pal.glow + ',' + (hostile ? 0.52 : 0.46) + ')');
+  gr.addColorStop(0.58, 'rgba(' + pal.glow + ',0.22)');
+  gr.addColorStop(1, 'rgba(' + pal.glow + ',0)');
+  ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(0, 0, 54, 0, 6.283); ctx.fill();
+  ctx.restore();
+  // 어두운 받침 링
+  ctx.strokeStyle = 'rgba(5,8,26,.8)'; ctx.lineWidth = 8.5;
+  ctx.beginPath(); ctx.ellipse(0, 15, 26, 11.5, 0, 0, 6.283); ctx.stroke();
+  // 메인 팀 링 (굵게)
+  ctx.strokeStyle = pal.ring; ctx.lineWidth = hostile ? 6 : 5.4;
+  ctx.beginPath(); ctx.ellipse(0, 15, 26, 11.5, 0, 0, 6.283); ctx.stroke();
+  // 밝은 하이라이트
+  ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.lineWidth = 1.4;
+  ctx.beginPath(); ctx.ellipse(0, 15, 26, 11.5, 0, Math.PI*1.08, Math.PI*1.92); ctx.stroke();
+  if (role === 'player'){
+    const pulse = 0.5 + 0.5*Math.sin(t*6 + e.id);
+    // 바깥 금색 링 (숨쉬는 듯 은은하게 퍼짐)
+    ctx.strokeStyle = pal.ring2; ctx.lineWidth = 3.4;
+    ctx.beginPath(); ctx.ellipse(0, 15, 33 + pulse*1.4, 14.8 + pulse*0.7, 0, 0, 6.283); ctx.stroke();
+    // 안쪽 연두 링
+    ctx.strokeStyle = '#f4ffbe'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.ellipse(0, 15, 19.5, 8.6, 0, 0, 6.283); ctx.stroke();
+  } else if (role === 'ally'){
+    ctx.strokeStyle = pal.ring2; ctx.lineWidth = 2.6;
+    ctx.beginPath(); ctx.ellipse(0, 15, 20.5, 8.8, 0, 0, 6.283); ctx.stroke();
+  } else {
+    // 적군: 바깥 점선 위험 링 (회전)
+    ctx.strokeStyle = '#ff9a8a'; ctx.lineWidth = 2.4;
+    ctx.setLineDash([7, 5]); ctx.lineDashOffset = -t*24;
+    ctx.beginPath(); ctx.ellipse(0, 15, 32.5, 14.6, 0, 0, 6.283); ctx.stroke();
+    ctx.setLineDash([]);
+  }
+
   // 슈퍼 회오리 오라
   if (e.spin){
-    ctx.strokeStyle = d.color2; ctx.globalAlpha = 0.55; ctx.lineWidth = 4;
+    ctx.strokeStyle = pal.main; ctx.globalAlpha = 0.72; ctx.lineWidth = 5;
     ctx.beginPath(); ctx.arc(0, 0, 104, t*9 % 6.283, (t*9 % 6.283) + 2.4); ctx.stroke();
+    ctx.strokeStyle = pal.light;
     ctx.beginPath(); ctx.arc(0, 0, 86, -t*9 % 6.283, (-t*9 % 6.283) + 2.0); ctx.stroke();
     ctx.globalAlpha = 1;
   }
@@ -2805,6 +2934,15 @@ function drawEntity(e, t, inBushPass){
   }
   drawBrawlerBody(ctx, e.brawler, t, { seed: e.id });
   ctx.restore();
+  // 팀 컬러 몸체 외곽선 (미러전에서도 즉시 구분)
+  ctx.strokeStyle = 'rgba(5,8,26,.66)'; ctx.lineWidth = 6.6;
+  ctx.beginPath(); ctx.arc(0, 0, 24.5, 0, 6.283); ctx.stroke();
+  ctx.strokeStyle = pal.main; ctx.lineWidth = 3.2;
+  ctx.beginPath(); ctx.arc(0, 0, 24.5, 0, 6.283); ctx.stroke();
+  if (role === 'player'){
+    ctx.strokeStyle = pal.ring2; ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.arc(0, 0, 28.5, 0, 6.283); ctx.stroke();
+  }
   // 피격 플래시
   if (e.hitFlash > 0){
     ctx.fillStyle = 'rgba(255,255,255,' + Math.min(0.8, e.hitFlash*6).toFixed(2) + ')';
@@ -2813,54 +2951,72 @@ function drawEntity(e, t, inBushPass){
   // 실드 / 스폰 보호
   if (e.shield > 0 || e.spawnProtect > 0){
     ctx.strokeStyle = 'rgba(127,224,255,.9)'; ctx.lineWidth = 3.5;
-    ctx.beginPath(); ctx.arc(0, 0, 30 + Math.sin(t*8 + e.id)*1.5, 0, 6.283); ctx.stroke();
+    ctx.beginPath(); ctx.arc(0, 0, 31 + Math.sin(t*8 + e.id)*1.5, 0, 6.283); ctx.stroke();
     ctx.fillStyle = 'rgba(127,224,255,.14)'; ctx.fill();
   }
   if (e.dash){
-    ctx.strokeStyle = '#ffd166'; ctx.lineWidth = 5; ctx.globalAlpha = 0.6;
-    ctx.beginPath(); ctx.arc(0, 0, 30, 0, 6.283); ctx.stroke(); ctx.globalAlpha = 1;
+    ctx.strokeStyle = pal.main; ctx.lineWidth = 5; ctx.globalAlpha = 0.7;
+    ctx.beginPath(); ctx.arc(0, 0, 31, 0, 6.283); ctx.stroke(); ctx.globalAlpha = 1;
   }
   ctx.restore();
 
-  // 머리 위 HP바 + 이름 + 재장전
-  const bw = 54, bh = 7;
-  const bx = e.x - bw/2, by = e.y - 46;
-  ctx.font = '800 11.5px "Noto Sans KR", "Apple SD Gothic Neo", sans-serif';
-  ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
-  ctx.lineWidth = 3.5; ctx.strokeStyle = 'rgba(6,8,26,.85)';
-  const nm = e.isPlayer ? '나' : e.name;
-  ctx.strokeText(nm, e.x, by - 6);
-  ctx.fillStyle = e.isPlayer ? '#c9ffe0' : (tc === '#ff4d5e' ? '#ffc2c8' : '#cdeaff');
-  ctx.fillText(nm, e.x, by - 6);
+  /* --- 머리 위: 팀 뱃지 이름표 + 팀 컬러 HP바 --- */
+  const bw = 58, bh = 8;
+  const bx = e.x - bw/2, by = e.y - 50;
+  // 이름표 pill (나=연두, 우리팀=파랑, 적=빨강)
+  ctx.font = '900 11.5px "Noto Sans KR", "Apple SD Gothic Neo", sans-serif';
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  const nm = role === 'player' ? '★ 나' : (role === 'ally' ? '우리팀 ' + e.name : e.name);
+  const tw = ctx.measureText(nm).width;
+  const padX = 6.5, ph = 17, py = by - 24;
+  const ppx = e.x - tw/2 - padX;
+  ctx.fillStyle = 'rgba(5,8,26,.88)';
+  rr(ctx, ppx - 1.6, py - 1.6, tw + padX*2 + 3.2, ph + 3.2, 9); ctx.fill();
+  const pg = ctx.createLinearGradient(0, py, 0, py + ph);
+  if (role === 'player'){ pg.addColorStop(0, '#f0ff8a'); pg.addColorStop(1, '#8fd91e'); }
+  else if (role === 'ally'){ pg.addColorStop(0, '#3b9bff'); pg.addColorStop(1, '#1d4ed8'); }
+  else { pg.addColorStop(0, '#ff5f4f'); pg.addColorStop(1, '#b91c1c'); }
+  ctx.fillStyle = pg;
+  rr(ctx, ppx, py, tw + padX*2, ph, 8); ctx.fill();
+  ctx.strokeStyle = role === 'player' ? '#fffbd0' : (role === 'ally' ? '#bae6fd' : '#ffd2ca');
+  ctx.lineWidth = 1.6;
+  rr(ctx, ppx, py, tw + padX*2, ph, 8); ctx.stroke();
+  ctx.fillStyle = role === 'player' ? '#0c2a0a' : '#ffffff';
+  ctx.fillText(nm, e.x, py + ph/2 + 0.6);
 
-  ctx.fillStyle = 'rgba(8,10,30,.85)'; rr(ctx, bx - 1.5, by - 1.5, bw + 3, bh + 3, 4.5); ctx.fill();
+  // HP 바 테두리 (팀 컬러)
+  ctx.fillStyle = 'rgba(5,8,26,.9)';
+  rr(ctx, bx - 3, by - 3, bw + 6, bh + 6, 5.5); ctx.fill();
+  ctx.strokeStyle = pal.main; ctx.lineWidth = 1.8;
+  rr(ctx, bx - 2, by - 2, bw + 4, bh + 4, 4.8); ctx.stroke();
   const frac = Math.max(0, e.hp / e.maxHp);
-  let hc = tc, hc2 = '#ffffff';
-  if (e.isPlayer){ hc = '#2fd37a'; hc2 = '#9dffc8'; }
-  else if (G.mode === 'gem' && e.team === 0){ hc = '#2f8fff'; hc2 = '#8cd0ff'; }
-  else { hc = '#ff4d5e'; hc2 = '#ff9aa6'; }
   const gg = ctx.createLinearGradient(bx, 0, bx + bw, 0);
-  gg.addColorStop(0, hc2); gg.addColorStop(1, hc);
+  gg.addColorStop(0, pal.hp1); gg.addColorStop(1, pal.hp2);
   ctx.fillStyle = gg;
-  if (frac > 0) rr(ctx, bx, by, bw*frac, bh, 3.5), ctx.fill();
+  if (frac > 0){
+    rr(ctx, bx, by, Math.max(2, bw*frac), bh, 4); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,.26)';
+    rr(ctx, bx + 1.5, by + 1.2, Math.max(1, bw*frac - 3), bh*0.38, 2); ctx.fill();
+  }
   // 실드
   if (e.shield > 0){
     const sf = Math.min(1, e.shield / 1400);
-    ctx.fillStyle = 'rgba(127,224,255,.85)';
-    rr(ctx, bx, by - 4.5, bw*sf*Math.min(1, frac + 0.25), 3.5, 2); ctx.fill();
+    ctx.fillStyle = 'rgba(147,230,255,.95)';
+    rr(ctx, bx, by - 6, bw*sf*Math.min(1, frac + 0.25), 3.6, 2); ctx.fill();
   }
   // 재장전 바
   const rl = 1 - Math.max(0, e.reloadT) / d.reload;
   if (rl < 1){
     ctx.fillStyle = 'rgba(255,226,122,.9)';
-    rr(ctx, bx, by + bh + 2, bw*rl, 3, 1.5); ctx.fill();
+    rr(ctx, bx, by + bh + 4, bw*rl, 3, 1.5); ctx.fill();
   }
   // 파워 큐브 수
   if (e.cubes > 0){
     ctx.font = '900 11px "Noto Sans KR", sans-serif';
+    ctx.textBaseline = 'alphabetic';
     ctx.fillStyle = '#8dffb5'; ctx.strokeStyle = 'rgba(6,8,26,.85)'; ctx.lineWidth = 3;
-    ctx.strokeText('🔥' + e.cubes, e.x + bw/2 + 14, by + 7);
-    ctx.fillText('🔥' + e.cubes, e.x + bw/2 + 14, by + 7);
+    ctx.strokeText('🔥' + e.cubes, e.x + bw/2 + 14, by + 8);
+    ctx.fillText('🔥' + e.cubes, e.x + bw/2 + 14, by + 8);
   }
   // SUPER 준비 별
   if (e.super >= 100){
@@ -2870,8 +3026,8 @@ function drawEntity(e, t, inBushPass){
     ctx.restore();
   } else if (e.super > 0 && !e.isPlayer){
     // 봇 게이지 미니
-    ctx.fillStyle = 'rgba(255,255,255,.18)'; rr(ctx, e.x - 12, by + bh + 7, 24, 3, 1.5); ctx.fill();
-    ctx.fillStyle = '#c7a0ff'; rr(ctx, e.x - 12, by + bh + 7, 24*(e.super/100), 3, 1.5); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,.18)'; rr(ctx, e.x - 12, by + bh + 9, 24, 3, 1.5); ctx.fill();
+    ctx.fillStyle = pal.main; rr(ctx, e.x - 12, by + bh + 9, 24*(e.super/100), 3, 1.5); ctx.fill();
   }
 }
 
@@ -3131,8 +3287,11 @@ let hud = { mode: 'gem' };
 function buildHud(mode){
   hud.mode = mode;
   if (mode === 'gem'){
-    els.hudCenter.innerHTML = '<span class="stat blue">💎<b id="hudBlue">0</b></span><span class="vs">:</span><span class="stat red"><b id="hudRed">0</b></span>' +
-      '<span class="sep"></span><span class="stat gold">🙋<b id="hudMine">0</b></span>' +
+    els.hudCenter.innerHTML =
+      '<span class="team-chip blue" id="chipBlue"><b class="tbadge"><span class="tb-long">우리팀</span><span class="tb-short">우리</span></b><span class="tgem">💎</span><b class="tnum" id="hudBlue">0</b></span>' +
+      '<span class="vs">VS</span>' +
+      '<span class="team-chip red" id="chipRed"><b class="tbadge"><span class="tb-long">적팀</span><span class="tb-short">적</span></b><span class="tgem">💎</span><b class="tnum" id="hudRed">0</b></span>' +
+      '<span class="sep"></span><span class="stat gold mine">🙋<b id="hudMine">0</b></span>' +
       '<span class="cd-chip" id="cdChip" hidden>⏳<b id="cdNum">10.0</b></span>';
   } else {
     els.hudCenter.innerHTML = '<span class="stat">👥<b id="hudAlive">6</b></span><span class="sep"></span><span class="stat gold">🔥<b id="hudCubes">0</b></span>' +
