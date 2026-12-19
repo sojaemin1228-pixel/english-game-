@@ -971,6 +971,32 @@ input::placeholder { color: var(--ink-3); letter-spacing: 0; }
   .join-row input#join-code { font-size: 26px; }
 }
 
+/* ---------- AI computer (bot) thinking / decision ---------- */
+.bot-status {
+  display: block;
+  padding: 11px 13px; border-radius: 12px;
+  background: var(--u2-bg); border: 1px solid var(--u2);
+  font-size: 13.5px; font-weight: 700; line-height: 1.5; color: var(--ink);
+  animation: popIn .22s cubic-bezier(.2, 1.5, .5, 1);
+}
+.bot-status b { font-weight: 800; }
+.bot-status.ok { background: var(--u1-bg); border-color: var(--mint); color: var(--u1-ink); }
+.bot-status.no { background: var(--card-2); border-color: var(--line); color: var(--ink-2); }
+.bot-status .bot-ico { font-size: 15px; margin-right: 2px; }
+.bot-status .dim { font-weight: 600; color: var(--ink-2); font-size: 12px; }
+.bot-status.ok .dim { color: var(--u1-ink); opacity: .8; }
+.bt-dots { display: inline-flex; gap: 1px; margin-left: 1px; }
+.bt-dots i { font-style: normal; animation: btDot 1s infinite; opacity: .22; }
+.bt-dots i:nth-child(2) { animation-delay: .18s; }
+.bt-dots i:nth-child(3) { animation-delay: .36s; }
+@keyframes btDot { 0%, 100% { opacity: .2; } 45% { opacity: 1; } }
+.turn-chip.bot-think { border-style: dashed; }
+.pcard .pname .pbot-tag {
+  font-family: var(--font-body); font-size: 9px; font-weight: 800;
+  color: var(--ink-3); border: 1px solid var(--line); border-radius: 999px;
+  padding: 1px 5px; vertical-align: 1px; margin-left: 1px;
+}
+
 </style>
 </head>
 <body>
@@ -1851,12 +1877,12 @@ input::placeholder { color: var(--ink-3); letter-spacing: 0; }
     const players = [{ name: name, animal: cfg.animal, isBot: false }];
     const pool = ANIMAL_KEYS.filter((k) => k !== cfg.animal);
     shuffle(pool);
+    const diff = BOT_DIFF[cfg.diff] ? cfg.diff : 'normal';
     for (let i = 0; i < cfg.bots; i++) {
       const a = pool[i] || ANIMAL_KEYS[i];
-      players.push({ name: ANIMALS[a].name, animal: a, isBot: true });
+      players.push({ name: ANIMALS[a].name + '봇', animal: a, isBot: true, botDiff: diff, botProb: BOT_DIFF[diff].prob });
     }
-    const prob = { easy: 0.38, normal: 0.58, hard: 0.78 }[cfg.diff];
-    launch({ players: players, units: units, len: cfg.len, botProb: prob, diff: cfg.diff });
+    launch({ players: players, units: units, len: cfg.len, botProb: BOT_DIFF[diff].prob, diff: diff });
   }
 
   function startLocal() {
@@ -1883,7 +1909,7 @@ input::placeholder { color: var(--ink-3); letter-spacing: 0; }
   const G = {
     players: [], tiles: [], owners: {}, buildings: {},
     turn: 0, round: 1, rounds: 11, infl: 0.09, lenKey: 'normal',
-    units: [], botProb: 0.6, over: false, busy: false, cardDepth: 0, log: [],
+    units: [], botProb: 0.6, diff: 'normal', over: false, busy: false, cardDepth: 0, log: [],
     tileEls: [], pieceEls: [], lastRoll: [1, 1]
   };
   let bags = {};
@@ -1899,6 +1925,8 @@ input::placeholder { color: var(--ink-3); letter-spacing: 0; }
     G.players = opts.players.map((p, i) => Object.assign({}, p, {
       id: i, money: LENGTHS[opts.len].start, pos: 0, stars: 0, props: [],
       correct: 0, asked: 0, bankrupt: false, coupon: 0,
+      botDiff: p.botDiff || opts.diff || 'normal',
+      botProb: typeof p.botProb === 'number' ? p.botProb : opts.botProb,
       color: PLAYER_COLORS[i % PLAYER_COLORS.length]
     }));
     G.units = opts.units;
@@ -1906,6 +1934,7 @@ input::placeholder { color: var(--ink-3); letter-spacing: 0; }
     G.rounds = LENGTHS[opts.len].rounds;
     G.infl = LENGTHS[opts.len].infl;
     G.botProb = opts.botProb;
+    G.diff = opts.diff || 'normal';
     G.turn = 0; G.round = 1; G.over = false; G.busy = false; G.cardDepth = 0;
     G.log = [];
     G.owners = {}; G.buildings = {};
@@ -2035,7 +2064,7 @@ input::placeholder { color: var(--ink-3); letter-spacing: 0; }
       const props = Object.keys(G.owners).filter((k) => G.owners[k] === p.id).length;
       return '<div class="pcard' + (G.turn === p.id && !G.over ? ' is-turn' : '') + (p.bankrupt ? ' is-out' : '') + '" style="--pc-color:' + p.color + '">' +
         avatar(p.animal, 'pav') +
-        '<div class="pname">' + (p.id === leadId ? '<span class="crown">👑</span>' : '') + esc(p.name) + (p.isBot ? ' <span style="font-size:9px;color:var(--ink-3)">봇</span>' : '') + (p.offline ? ' <span class="p-off">끊김</span>' : '') + '</div>' +
+        '<div class="pname">' + (p.id === leadId ? '<span class="crown">👑</span>' : '') + esc(p.name) + (p.isBot ? ' <span class="pbot-tag">' + BOT_DIFF[botDiffOf(p)].label + '</span>' : '') + (p.offline ? ' <span class="p-off">끊김</span>' : '') + '</div>' +
         '<div class="pstats"><span class="st">💰<b>' + p.money + '</b>만</span><span class="st">🏡<b>' + props + '</b></span><span class="st">⭐<b>' + p.stars + '</b></span></div>' +
         '</div>';
     }).join('');
@@ -2184,7 +2213,7 @@ input::placeholder { color: var(--ink-3); letter-spacing: 0; }
   async function onLand(p) {
     const t = TILES[p.pos];
     if (t.type === 'land') await landProperty(p, p.pos);
-    else if (t.type === 'start') { toast('🏁 출발점이에요. 잠깐 쉬어 가요'); }
+    else if (t.type === 'start') { toast(p.isBot ? '🏁 🤖 ' + p.name + josa(p.name, '이', '가') + ' 출발점에서 잠깐 쉬어 가요' : '🏁 출발점이에요. 잠깐 쉬어 가요'); }
     else if (t.type === 'chance') await drawCard(p, 'luck');
     else if (t.type === 'chance2') await drawCard(p, 'chance');
     else if (t.type === 'library') await bonusQuiz(p);
@@ -2209,20 +2238,35 @@ input::placeholder { color: var(--ink-3); letter-spacing: 0; }
         '<div class="buy-line"><span>내 돈</span><b>' + p.money + '만</b></div>' +
         '<div class="buy-line"><span>사고 나면</span><b>' + (p.money - price) + '만</b></div>'
       );
-      const act = await res.actions([
-        { key: 'buy', label: can ? '땅 사기 (-' + price + '만)' : '돈이 모자라요', cls: 'primary', disabled: !can },
-        { key: 'skip', label: '그냥 지나가기', cls: 'ghost' }
-      ]);
+      let act;
+      if (p.isBot) {
+        act = await botBuyTurn(p, i, price, res);
+      } else {
+        act = await res.actions([
+          { key: 'buy', label: can ? '땅 사기 (-' + price + '만)' : '돈이 모자라요', cls: 'primary', disabled: !can },
+          { key: 'skip', label: '그냥 지나가기', cls: 'ghost' }
+        ]);
+      }
       res.close();
       if (act === 'buy') {
         G.owners[i] = p.id;
         p.money -= price;
         p.props.push(i);
         sfx('coin');
-        toast('🏡 ' + t.name + josa(t.name, '을', '를') + ' 샀어요 (-' + price + '만)', 'good');
-        pushLog(p.name + ' ' + t.name + ' 샀어요 (-' + price + '만)', 'good');
+        if (p.isBot) {
+          const msg = botBuyMsg(p, t, price);
+          toast(msg, 'good', 2600);
+          pushLog(msg, 'good');
+        } else {
+          toast('🏡 ' + t.name + josa(t.name, '을', '를') + ' 샀어요 (-' + price + '만)', 'good');
+          pushLog(p.name + ' ' + t.name + ' 샀어요 (-' + price + '만)', 'good');
+        }
         paintBoard(); renderPlayers(); layoutPieces();
         hostSnap();
+      } else if (p.isBot) {
+        const msg = botSkipMsg(p, t, price, res.botWhy);
+        toast(msg, '', 2600);
+        pushLog(msg, '');
       }
     } else if (owner === p.id) {
       const lvl = G.buildings[i] || 0;
@@ -2237,19 +2281,34 @@ input::placeholder { color: var(--ink-3); letter-spacing: 0; }
         '<div class="buy-line"><span>건물값</span><b>' + (res.main.ok ? '<span class="was">' + full + '만</span>' : '') + cost + '만</b></div>' +
         '<div class="buy-line"><span>통행료</span><b style="font-size:14px">×' + [1, 1.8, 2.8, 4][lvl] + ' → ×' + [1, 1.8, 2.8, 4][lvl + 1] + '</b></div>'
       );
-      const act = await res.actions([
-        { key: 'build', label: can ? '건물 짓기 (-' + cost + '만)' : '돈이 모자라요', cls: 'primary', disabled: !can },
-        { key: 'skip', label: '다음에 지을래요', cls: 'ghost' }
-      ]);
+      let act;
+      if (p.isBot) {
+        act = await botBuildTurn(p, i, cost, res);
+      } else {
+        act = await res.actions([
+          { key: 'build', label: can ? '건물 짓기 (-' + cost + '만)' : '돈이 모자라요', cls: 'primary', disabled: !can },
+          { key: 'skip', label: '다음에 지을래요', cls: 'ghost' }
+        ]);
+      }
       res.close();
       if (act === 'build') {
         G.buildings[i] = lvl + 1;
         p.money -= cost;
         sfx('coin');
-        toast('🏠 ' + t.name + '에 건물을 지었어요 (-' + cost + '만)', 'good');
-        pushLog(p.name + ' ' + t.name + ' 건물 ' + (lvl + 1) + '채 (-' + cost + '만)', 'good');
+        if (p.isBot) {
+          const msg = botBuildMsg(p, t, cost);
+          toast(msg, 'good', 2600);
+          pushLog(msg, 'good');
+        } else {
+          toast('🏠 ' + t.name + '에 건물을 지었어요 (-' + cost + '만)', 'good');
+          pushLog(p.name + ' ' + t.name + ' 건물 ' + (lvl + 1) + '채 (-' + cost + '만)', 'good');
+        }
         paintBoard(); renderPlayers();
         hostSnap();
+      } else if (p.isBot) {
+        const msg = botBuildSkipMsg(p, t, res.botWhy);
+        toast(msg, '', 2600);
+        pushLog(msg, '');
       }
     } else {
       const ownerP = G.players[owner];
@@ -2289,6 +2348,13 @@ input::placeholder { color: var(--ink-3); letter-spacing: 0; }
         hostSheet(id, couponHtml, { target: p.pid, actions: [{ key: 'ok', label: '좋아요', cls: 'primary' }] });
         await hostWaitAct(id, p.pid);
         closeSheet(id);
+      } else if (p.isBot) {
+        const m = openModal(couponHtml + '<div class="sheet-actions"><div class="bot-status ok"><span class="bot-ico">🎟️</span> <b>' + esc(p.name) + josa(p.name, '이', '가') + ' 통행료 쿠폰을 썼어요!</b> <span class="dim">(남은 쿠폰 ' + p.coupon + '장 · 통행료 0만)</span></div></div>');
+        sheetReveal(m.el);
+        await sleep(1250 + rnd(400));
+        m.close();
+        toast('🎟️ 🤖 ' + p.name + josa(p.name, '이', '가') + ' 통행료 쿠폰으로 ' + toll + '만 원을 아꼈어요', 'good', 2400);
+        pushLog('🤖 ' + p.name + ' 통행료 쿠폰 사용 (' + t.name + ')', 'star');
       } else {
         const m = openModal(couponHtml + '<div class="sheet-actions"><button type="button" class="btn primary" data-ok="1">좋아요</button></div>');
         await waitBtn(m.el, '[data-ok]');
@@ -2314,6 +2380,18 @@ input::placeholder { color: var(--ink-3); letter-spacing: 0; }
       hostSheet(id, html, { target: p.pid, actions: [{ key: 'ok', label: '통행료 내기', cls: 'primary' }] });
       await hostWaitAct(id, p.pid);
       closeSheet(id);
+    } else if (p.isBot) {
+      localModal = openModal(html + '<div class="sheet-actions"><div class="bot-status" id="bot-toll-status">' + botThinkingHtml(p, '통행료를 계산 중') + '</div></div>');
+      sheetReveal(localModal.el);
+      await sleep(botThinkMs(p));
+      const st = localModal.el.querySelector('#bot-toll-status');
+      if (st) {
+        st.className = 'bot-status no';
+        st.innerHTML = '<span class="bot-ico">💸</span> <b>' + esc(p.name) + josa(p.name, '이', '가') + ' ' + esc(ownerP.name) + '에게 통행료 ' + toll + '만 원을 냅니다</b>' +
+          (p.money < toll ? ' <span class="dim">(돈이 모자라 땅을 반값에 팔 수도 있어요)</span>' : ' <span class="dim">(남은 돈 ' + (p.money - toll) + '만)</span>');
+        sheetReveal(localModal.el);
+      }
+      await sleep(950 + rnd(350));
     } else {
       localModal = openModal(html + '<div class="sheet-actions"><button type="button" class="btn primary" data-ok="1">통행료 내기</button></div>');
       await waitBtn(localModal.el, '[data-ok]');
@@ -2328,8 +2406,11 @@ input::placeholder { color: var(--ink-3); letter-spacing: 0; }
     }
     if (r.bankrupt) {
       p.bankrupt = true;
-      toast('💸 ' + p.name + josa(p.name, '이', '가') + ' 파산했어요', 'bad', 2600);
-      pushLog(p.name + ' 파산', 'bad');
+      toast('💸 ' + (p.isBot ? '🤖 ' : '') + p.name + josa(p.name, '이', '가') + ' 파산했어요', 'bad', 2600);
+      pushLog((p.isBot ? '🤖 ' : '') + p.name + ' 파산', 'bad');
+    } else if (p.isBot) {
+      toast('🤖 ' + p.name + josa(p.name, '이', '가') + ' ' + ownerP.name + '에게 통행료 ' + r.paid + '만 원을 냈어요', 'bad', 2400);
+      pushLog('🤖 ' + p.name + ' → ' + ownerP.name + ' 통행료 ' + r.paid + '만', 'bad');
     } else {
       toast('통행료 ' + r.paid + '만 원을 냈어요', 'bad');
       pushLog(p.name + ' → ' + ownerP.name + ' 통행료 ' + r.paid + '만', 'bad');
@@ -2407,10 +2488,195 @@ input::placeholder { color: var(--ink-3); letter-spacing: 0; }
     return () => { stopped = true; clearInterval(id); };
   }
 
+  /* ======================================================================
+     AI COMPUTER (BOT)
+     - 난이도(쉬움/보통/어려움)마다 문제 정답 확률과 생각하는 시간이 달라요
+     - 땅 구매·건설·특수 칸 선택도 자금/가격/통행료/라운드를 따져 스스로 결정해요
+     ====================================================================== */
+  const BOT_DIFF = {
+    easy:   { label: '쉬움',   prob: 0.38, think: [900, 1350],  cashFloor: 6,  impulse: 0.30, buildNeed: 1.15 },
+    normal: { label: '보통',   prob: 0.58, think: [820, 1250],  cashFloor: 10, impulse: 0.10, buildNeed: 0.85 },
+    hard:   { label: '어려움', prob: 0.78, think: [950, 1450],  cashFloor: 14, impulse: 0.02, buildNeed: 0.65 }
+  };
+  const BOT_SKIP_WHY = { money: '자금이 부족해요', reserve: '통행료 낼 돈을 남겨 둘래요' };
+  const BOT_BUILD_SKIP_WHY = { money: '자금이 부족해요', reserve: '통행료 낼 돈을 남겨 둘래요', late: '이제 곧 끝나서요', low: '아직은 지켜볼래요' };
+
+  function botDiffOf(p) {
+    const k = p && p.botDiff;
+    return BOT_DIFF[k] ? k : (BOT_DIFF[G.diff] ? G.diff : 'normal');
+  }
+  function botProfile(p) { return BOT_DIFF[botDiffOf(p)]; }
+  function botProbOf(p) {
+    if (p && typeof p.botProb === 'number') return p.botProb;
+    return botProfile(p).prob;
+  }
   function botPick(p, q) {
-    if (Math.random() < G.botProb) return q.c;
+    if (Math.random() < botProbOf(p)) return q.c;
     const wrong = [0, 1, 2, 3].filter((i) => i !== q.c);
     return wrong[rnd(wrong.length)];
+  }
+  /** 0.8~1.5초 사이 '생각하는 시간' (난이도마다 조금 다르다) */
+  function botThinkMs(p) {
+    const t = botProfile(p).think;
+    return t[0] + rnd(Math.max(1, t[1] - t[0] + 1));
+  }
+  /** 상대 땅에 밟혀 낼 것으로 예상되는 통행료 — 비상금 기준으로 쓴다 */
+  function botTollRisk(p) {
+    let sum = 0;
+    Object.keys(G.owners).forEach((k) => {
+      const owner = G.owners[k];
+      if (owner === p.id) return;
+      const op = G.players[owner];
+      if (!op || op.bankrupt) return;
+      sum += calcToll(Number(k));
+    });
+    if (!sum) return 0;
+    return Math.max(1, Math.round(sum * 0.11));
+  }
+  /** 남은 라운드 동안 내 땅에 상대가 들를 기대 횟수 */
+  function botExpectedVisits(p) {
+    const remaining = Math.max(0, G.rounds - G.round);
+    const opps = G.players.filter((q) => q.id !== p.id && !q.bankrupt).length;
+    return 0.28 * opps * remaining;
+  }
+  /** 빈 땅: 살까 말까 — 보유 자금, 땅값, 통행료 위험, 같은 구역 세트, 남은 라운드, 난이도 */
+  function botDecideBuy(p, i, price, gotDiscount) {
+    const t = TILES[i];
+    const prof = botProfile(p);
+    const diff = botDiffOf(p);
+    if (p.money < price) return { buy: false, why: 'money' };
+    const after = p.money - price;
+    const risk = botTollRisk(p);
+    const floor = prof.cashFloor + risk;
+    const setN = countUnitLands(p.id, t.u);
+    const late = G.round >= Math.ceil(G.rounds * 0.6);
+    if (after >= floor) return { buy: true, why: gotDiscount ? 'discount' : setN >= 1 ? 'set' : 'ok' };
+    if (gotDiscount && after >= Math.floor(floor * 0.45)) return { buy: true, why: 'discount' };
+    if (setN >= 2 && after >= 0) return { buy: true, why: 'set' };
+    if (late && setN >= 1 && after >= Math.max(0, floor - 3)) return { buy: true, why: 'late' };
+    if (diff === 'easy' && Math.random() < prof.impulse) return { buy: true, why: 'impulse' };
+    if (diff === 'normal' && Math.random() < prof.impulse && after >= 3) return { buy: true, why: 'impulse' };
+    return { buy: false, why: 'reserve' };
+  }
+  /** 내 땅: 건물을 지을까 — 건설비, 늘어나는 통행료, 남은 라운드, 자금 사정 */
+  function botDecideBuild(p, i, cost, gotDiscount) {
+    const t = TILES[i];
+    const lvl = G.buildings[i] || 0;
+    const prof = botProfile(p);
+    const diff = botDiffOf(p);
+    if (p.money < cost) return { build: false, why: 'money' };
+    const after = p.money - cost;
+    const risk = botTollRisk(p);
+    const floor = prof.cashFloor + risk;
+    const mul = [1, 1.8, 2.8, 4];
+    const parts = tollParts(i);
+    const extraToll = Math.round(t.price * 0.35 * (mul[lvl + 1] - mul[lvl]) * parts.setMul * parts.inflMul);
+    const visits = botExpectedVisits(p);
+    const income = extraToll * visits;
+    const assetGain = Math.round((BUILD_VAL[lvl + 1] - BUILD_VAL[lvl]) * t.price);
+    const value = income + assetGain;
+    if (after < floor) {
+      if (diff === 'easy' && Math.random() < prof.impulse && after >= 2) return { build: true, why: 'impulse' };
+      return { build: false, why: 'reserve' };
+    }
+    if (visits <= 0) return { build: false, why: 'late' };
+    const need = prof.buildNeed * (gotDiscount ? 0.8 : 1);
+    if (value >= cost * need) return { build: true, why: gotDiscount ? 'discount' : 'value' };
+    if (diff === 'easy' && Math.random() < prof.impulse) return { build: true, why: 'impulse' };
+    return { build: false, why: 'low' };
+  }
+  /** 교류 장터: 무료 건물 vs 씨앗 돈 6만 */
+  function botDecideExchange(p, pick) {
+    if (pick == null) return 'money';
+    const t = TILES[pick];
+    const lvl = G.buildings[pick] || 0;
+    const prof = botProfile(p);
+    const diff = botDiffOf(p);
+    const mul = [1, 1.8, 2.8, 4];
+    const parts = tollParts(pick);
+    const extraToll = Math.round(t.price * 0.35 * (mul[lvl + 1] - mul[lvl]) * parts.setMul * parts.inflMul);
+    const assetGain = Math.round((BUILD_VAL[lvl + 1] - BUILD_VAL[lvl]) * t.price);
+    const worth = assetGain + extraToll * botExpectedVisits(p);
+    if (p.money < prof.cashFloor + botTollRisk(p) && worth < 10) return 'money';
+    const need = diff === 'easy' ? 7.5 : diff === 'hard' ? 5.4 : 6;
+    return worth >= need ? 'build' : 'money';
+  }
+  /** 세금·기부: 별 2개(6만 원어치) vs 세금 10% */
+  function botDecideTax(p, tax) {
+    if (p.money < 6) return 'tax';
+    const prof = botProfile(p);
+    const diff = botDiffOf(p);
+    const after = p.money - 6;
+    const canKeep = after >= prof.cashFloor + botTollRisk(p);
+    if (diff === 'easy' && after >= 4) return Math.random() < 0.55 ? 'give' : 'tax';
+    if (tax >= 6) return 'give';
+    return canKeep ? 'give' : 'tax';
+  }
+
+  /* ---------- 봇 화면 연출 도우미 ---------- */
+  function botThinkingHtml(p, what) {
+    return '<span class="bot-ico">🤖</span> <b>' + esc(p.name) + '</b>' + josa(p.name, '이', '가') + ' ' + esc(what) +
+      '<span class="bt-dots"><i>.</i><i>.</i><i>.</i></span>';
+  }
+  function botSheetStatus(sheet, html, cls) {
+    if (!sheet) return null;
+    const box = sheet.querySelector('#q-actions');
+    if (!box) return null;
+    box.innerHTML = '<div class="bot-status ' + (cls || '') + '">' + html + '</div>';
+    sheetReveal(sheet);
+    return box.firstElementChild;
+  }
+  /** 시트가 작은 화면에서 넘칠 때 방금 바뀐 상태 줄이 보이도록 내려 준다 */
+  function sheetReveal(sheet) {
+    try { if (sheet && sheet.scrollTo) sheet.scrollTo({ top: sheet.scrollHeight, behavior: 'smooth' }); } catch (e) { /* ignore */ }
+  }
+  function botNameDot(p) { return esc(p.name) + josa(p.name, '이', '가'); }
+
+  /** 빈 땅 결정 연출: 생각 중 → 결정 표시 → 잠깐 보여 주고 반환 */
+  async function botBuyTurn(p, i, price, res) {
+    const t = TILES[i];
+    if (res.status) res.status(botThinkingHtml(p, '땅을 살지 고민 중'));
+    await sleep(botThinkMs(p));
+    const d = botDecideBuy(p, i, price, res.main.ok);
+    res.botWhy = d.why;
+    if (res.status) {
+      if (d.buy) {
+        res.status('<span class="bot-ico">✅</span> <b>' + botNameDot(p) + ' ' + esc(t.name) + josa(t.name, '을', '를') + ' ' + price + '만 원에 샀어요!</b> <span class="dim">(남은 돈 ' + (p.money - price) + '만' + (res.main.ok ? ' · 정답 할인' : '') + ')</span>', 'ok');
+      } else {
+        res.status('<span class="bot-ico">✋</span> <b>' + botNameDot(p) + ' ' + esc(t.name) + josa(t.name, '을', '를') + ' 사지 않았어요</b> · ' + BOT_SKIP_WHY[d.why], 'no');
+      }
+    }
+    await sleep(950 + rnd(350));
+    return d.buy ? 'buy' : 'skip';
+  }
+  /** 내 땅 건설 결정 연출 */
+  async function botBuildTurn(p, i, cost, res) {
+    const t = TILES[i];
+    if (res.status) res.status(botThinkingHtml(p, '건물을 지을지 고민 중'));
+    await sleep(botThinkMs(p));
+    const d = botDecideBuild(p, i, cost, res.main.ok);
+    res.botWhy = d.why;
+    if (res.status) {
+      if (d.build) {
+        res.status('<span class="bot-ico">🏠</span> <b>' + botNameDot(p) + ' ' + esc(t.name) + '에 건물을 지었어요!</b> <span class="dim">(-' + cost + '만 · 남은 돈 ' + (p.money - cost) + '만)</span>', 'ok');
+      } else {
+        res.status('<span class="bot-ico">✋</span> <b>' + botNameDot(p) + ' 건물을 짓지 않았어요</b> · ' + BOT_BUILD_SKIP_WHY[d.why], 'no');
+      }
+    }
+    await sleep(950 + rnd(350));
+    return d.build ? 'build' : 'skip';
+  }
+  function botBuyMsg(p, t, price) {
+    return '🤖 ' + p.name + josa(p.name, '이', '가') + " '" + t.name + "'" + josa(t.name, '을', '를') + ' ' + price + '만 원에 샀어요!';
+  }
+  function botSkipMsg(p, t, price, why) {
+    return '🤖 ' + p.name + josa(p.name, '이', '가') + " '" + t.name + "'(" + price + '만)' + josa(t.name, '을', '를') + ' 사지 않았어요 · ' + (BOT_SKIP_WHY[why] || BOT_SKIP_WHY.reserve);
+  }
+  function botBuildMsg(p, t, cost) {
+    return '🏠 ' + p.name + josa(p.name, '이', '가') + " '" + t.name + "'에 건물을 지었어요 (-" + cost + '만)';
+  }
+  function botBuildSkipMsg(p, t, why) {
+    return '🤖 ' + p.name + josa(p.name, '이', '가') + " '" + t.name + "'에 건물을 짓지 않았어요 · " + (BOT_BUILD_SKIP_WHY[why] || BOT_BUILD_SKIP_WHY.low);
   }
 
   /**
@@ -2452,6 +2718,7 @@ input::placeholder { color: var(--ink-3); letter-spacing: 0; }
     const answers = [];        // {p, ok}
     let stopTimer = () => {};
     let mainChoice = null;
+    const otherPicks = [];
     let askable = false;
     let revealed = false;
 
@@ -2493,12 +2760,14 @@ input::placeholder { color: var(--ink-3); letter-spacing: 0; }
 
     (async function run() {
       /* --- 1. the player whose turn it is --- */
+      btns.forEach((b) => { b.disabled = true; });
       if (questioner.isBot) {
-        setWho(questioner.name + ' 생각 중…', questioner.animal);
-        await sleep(700 + rnd(500));
+        setWho('🤖 ' + questioner.name + josa(questioner.name, '이', '가') + ' 문제를 푸는 중...', questioner.animal);
+        stripEl.innerHTML = '<span class="turn-chip think bot-think"><span class="bt-dots"><i>.</i><i>.</i><i>.</i></span> 🤖 ' + esc(questioner.name) + ' 문제 푸는 중</span>';
+        await sleep(botThinkMs(questioner));
         mainChoice = botPick(questioner, q);
         btns[mainChoice].classList.add('picked');
-        await sleep(180);
+        await sleep(220);
       } else {
         mainChoice = await waitPick(20);
       }
@@ -2513,8 +2782,8 @@ input::placeholder { color: var(--ink-3); letter-spacing: 0; }
       for (let k = 0; k < others.length; k++) {
         const o = others[k];
         if (o.isBot) {
-          setWho(o.name + ' 생각 중…', o.animal);
-          await sleep(skipOthers ? 320 : 620 + rnd(420));
+          setWho('🤖 ' + o.name + josa(o.name, '이', '가') + ' 문제를 푸는 중...', o.animal);
+          await sleep(skipOthers ? 380 : botThinkMs(o));
           answers.push({ p: o, ok: botPick(o, q) === q.c });
           paintStrip();
           o.asked++;
@@ -2522,6 +2791,7 @@ input::placeholder { color: var(--ink-3); letter-spacing: 0; }
         } else {
           setWho(o.name + '의 차례예요 · 태블릿을 넘겨 주세요', o.animal);
           const ci = await waitPick(14);
+          if (ci != null) otherPicks.push(ci);
           answers.push({ p: o, ok: ci === q.c });
           paintStrip();
           o.asked++;
@@ -2535,7 +2805,7 @@ input::placeholder { color: var(--ink-3); letter-spacing: 0; }
       btns.forEach((b, i) => {
         b.disabled = true;
         if (i === q.c) b.classList.add('correct');
-        else if (i === mainChoice) b.classList.add('wrong');
+        else if (i === mainChoice || otherPicks.indexOf(i) >= 0) b.classList.add('wrong');
       });
       choicesEl.classList.add('is-locked');
       timerWrap.classList.add('is-done');
@@ -2556,11 +2826,11 @@ input::placeholder { color: var(--ink-3); letter-spacing: 0; }
       if (bonusText) Sound.star();
       renderPlayers();
       paintStrip();
-      if (!opts.bonus) pushLog(questioner.name + ' ' + unit.short + ' 문제 ' + (mainOk ? '정답' : '아쉬움'), mainOk ? 'good' : 'bad');
+      if (!opts.bonus) pushLog((questioner.isBot ? '🤖 ' : '') + questioner.name + ' ' + unit.short + ' 문제 ' + (mainOk ? '정답' : (questioner.isBot ? '오답' : '아쉬움')), mainOk ? 'good' : 'bad');
       setWho(mainChoice === null ? '시간이 다 됐어요' : questioner.name, questioner.animal);
       const mini = document.createElement('span');
       mini.className = 'mini-stamp ' + (mainOk ? 'ok' : 'no');
-      mini.textContent = mainOk ? '정답!' : '아쉬워요';
+      mini.textContent = mainOk ? '정답!' : (questioner.isBot ? '오답!' : '아쉬워요');
       whoEl.appendChild(mini);
 
       /* --- 4. hand back --- */
@@ -2603,12 +2873,24 @@ input::placeholder { color: var(--ink-3); letter-spacing: 0; }
       hostSheet(id, html, { cls: 'card-sheet', target: p.pid, actions: [{ key: 'ok', label: '확인', cls: 'primary' }] });
       await hostWaitAct(id, p.pid);
       closeSheet(id);
+    } else if (p.isBot) {
+      const m = openModal(html + '<div class="sheet-actions"><div class="bot-status" id="bot-card-status">' + botThinkingHtml(p, '카드를 확인하는 중') + '</div></div>', { cls: 'card-sheet' });
+      sheetReveal(m.el);
+      await sleep(1050 + rnd(450));
+      const st = m.el.querySelector('#bot-card-status');
+      if (st) {
+        st.className = 'bot-status ' + (c.money && c.money < 0 ? 'no' : 'ok');
+        st.innerHTML = '<span class="bot-ico">' + c.icon + '</span> <b>' + esc(c.title) + '</b> · ' + esc(c.text);
+        sheetReveal(m.el);
+      }
+      await sleep(1000 + rnd(400));
+      m.close();
     } else {
       const m = openModal(html + '<div class="sheet-actions"><button type="button" class="btn primary" data-ok="1">확인</button></div>', { cls: 'card-sheet' });
       await waitBtn(m.el, '[data-ok]');
       m.close();
     }
-    pushLog(p.name + ' ' + c.title, 'star');
+    pushLog((p.isBot ? '🤖 ' : '') + p.name + ' ' + c.title, 'star');
 
     // apply
     if (c.money) {
@@ -2624,6 +2906,16 @@ input::placeholder { color: var(--ink-3); letter-spacing: 0; }
         q.money -= pay; p.money += pay;
       });
       sfx('coin');
+    }
+    if (p.isBot) {
+      const fx = [];
+      if (c.money) fx.push((c.money > 0 ? '+' : '') + c.money + '만');
+      if (c.star) fx.push('⭐+' + c.star);
+      if (c.coupon) fx.push('🎟️+' + c.coupon);
+      if (c.collect) fx.push('+' + c.collect + '만');
+      if (c.move) fx.push(c.move > 0 ? c.move + '칸 앞으로' : (-c.move) + '칸 뒤로');
+      if (c.go != null) fx.push('출발점으로');
+      toast('🤖 ' + p.name + ' · ' + c.icon + ' ' + c.title + (fx.length ? ' · ' + fx.join(' ') : ''), c.money && c.money < 0 ? 'bad' : 'good', 2400);
     }
     renderPlayers();
     hostSnap();
@@ -2661,12 +2953,18 @@ input::placeholder { color: var(--ink-3); letter-spacing: 0; }
       p.money += 6;
       p.stars += 2;
       sfx('coin');
-      toast('📚 보너스! +6만 원, ⭐2', 'good');
+      toast(p.isBot ? '📚 🤖 ' + p.name + josa(p.name, '이', '가') + ' 보너스 퀴즈 성공! +6만 원, ⭐2' : '📚 보너스! +6만 원, ⭐2', 'good');
     } else {
-      toast('📚 다음에 다시 도전해요', '');
+      toast(p.isBot ? '📚 🤖 ' + p.name + ' 아쉽게 틀렸어요' : '📚 다음에 다시 도전해요', '');
     }
-    await res.actions([{ key: 'ok', label: '확인', cls: 'primary' }]);
-    res.close();
+    if (p.isBot) {
+      if (res.status) res.status(res.main.ok ? '<span class="bot-ico">🎉</span> <b>보너스 퀴즈 성공!</b> +6만 원 · ⭐2' : '<span class="bot-ico">📚</span> <b>아쉽게 틀렸어요</b> · 다음에 다시 도전!', res.main.ok ? 'ok' : 'no');
+      await sleep(1000 + rnd(400));
+      res.close();
+    } else {
+      await res.actions([{ key: 'ok', label: '확인', cls: 'primary' }]);
+      res.close();
+    }
     renderPlayers();
     hostSnap();
   }
@@ -2691,6 +2989,24 @@ input::placeholder { color: var(--ink-3); letter-spacing: 0; }
       const r = await hostWaitAct(id, p.pid);
       act = r && !r.timeout ? r.v : null;
       closeSheet(id);
+    } else if (p.isBot) {
+      const m = openModal(html + '<div class="sheet-actions"><div class="bot-status" id="bot-tax-status">' + botThinkingHtml(p, '세금과 기부 중 고르는 중') + '</div></div>');
+      sheetReveal(m.el);
+      await sleep(botThinkMs(p));
+      act = botDecideTax(p, tax);
+      const st = m.el.querySelector('#bot-tax-status');
+      if (st) {
+        if (act === 'give') {
+          st.className = 'bot-status ok';
+          st.innerHTML = '<span class="bot-ico">💝</span> <b>' + esc(p.name) + josa(p.name, '이', '가') + ' 기부를 택했어요</b> · -6만 원, ⭐2';
+        } else {
+          st.className = 'bot-status no';
+          st.innerHTML = '<span class="bot-ico">💰</span> <b>' + esc(p.name) + josa(p.name, '이', '가') + ' 세금을 내기로 했어요</b> · -' + tax + '만 원';
+        }
+        sheetReveal(m.el);
+      }
+      await sleep(1000 + rnd(400));
+      m.close();
     } else {
       const m = openModal(html +
         '<div class="sheet-actions">' +
@@ -2710,14 +3026,14 @@ input::placeholder { color: var(--ink-3); letter-spacing: 0; }
       if (r.bankrupt) p.bankrupt = true;
       p.stars += 2;
       sfx('star');
-      toast('기부 완료! ⭐2를 받았어요');
-      pushLog(p.name + ' 기부하고 별 2개', 'star');
+      toast(p.isBot ? '🤖 ' + p.name + josa(p.name, '이', '가') + ' 기부하고 별 2개를 받았어요' : '기부 완료! ⭐2를 받았어요');
+      pushLog((p.isBot ? '🤖 ' : '') + p.name + ' 기부하고 별 2개', 'star');
     } else {
       const r = payMoney(p, tax);
       if (r.bankrupt) p.bankrupt = true;
       sfx('toll');
-      toast('세금 ' + tax + '만 원을 냈어요');
-      pushLog(p.name + ' 세금 ' + tax + '만', 'bad');
+      toast(p.isBot ? '🤖 ' + p.name + josa(p.name, '이', '가') + ' 세금 ' + tax + '만 원을 냈어요' : '세금 ' + tax + '만 원을 냈어요');
+      pushLog((p.isBot ? '🤖 ' : '') + p.name + ' 세금 ' + tax + '만', 'bad');
     }
     renderPlayers();
     hostSnap();
@@ -2725,11 +3041,11 @@ input::placeholder { color: var(--ink-3); letter-spacing: 0; }
 
   async function exchangeTile(p) {
     const own = Object.keys(G.owners).filter((k) => G.owners[k] === p.id && (G.buildings[k] || 0) < 3).map(Number);
+    const pick = own.length ? own[rnd(own.length)] : null;
     let html = '<div class="sheet-head"><div><div class="sheet-title">🤝 교류 장터에 들렀어요</div><div class="sheet-sub">' + esc(p.name) + '</div></div></div>';
     let specs;
-    if (own.length) {
-      const i = own[rnd(own.length)];
-      const t = TILES[i];
+    if (pick != null) {
+      const t = TILES[pick];
       html += '<div class="sheet-body">마을 사람들이 내 땅을 도와주기로 했어요.<br><b>' + esc(t.name) + '</b>에 건물을 한 채 무료로 올리거나, 씨앗 돈 6만 원을 받을 수 있어요.</div>';
       specs = [
         { key: 'build', label: esc(t.name) + ' 건물 무료로 올리기', cls: 'primary' },
@@ -2746,6 +3062,24 @@ input::placeholder { color: var(--ink-3); letter-spacing: 0; }
       const r = await hostWaitAct(id, p.pid);
       act = r && !r.timeout ? r.v : null;
       closeSheet(id);
+    } else if (p.isBot) {
+      const m = openModal(html + '<div class="sheet-actions"><div class="bot-status" id="bot-ex-status">' + botThinkingHtml(p, '무엇을 고를지 고민 중') + '</div></div>');
+      sheetReveal(m.el);
+      await sleep(botThinkMs(p));
+      act = botDecideExchange(p, pick);
+      const st = m.el.querySelector('#bot-ex-status');
+      if (st) {
+        if (act === 'build' && pick != null) {
+          st.className = 'bot-status ok';
+          st.innerHTML = '<span class="bot-ico">🏠</span> <b>' + esc(p.name) + josa(p.name, '이', '가') + ' ' + esc(TILES[pick].name) + '에 건물을 무료로 올려요</b>';
+        } else {
+          st.className = 'bot-status no';
+          st.innerHTML = '<span class="bot-ico">💰</span> <b>' + esc(p.name) + josa(p.name, '이', '가') + ' 씨앗 돈 6만 원을 받아요</b>';
+        }
+        sheetReveal(m.el);
+      }
+      await sleep(1000 + rnd(400));
+      m.close();
     } else {
       const m = openModal(html + '<div class="sheet-actions">' +
         specs.map((sp) => '<button type="button" class="btn ' + (sp.cls || '') + '" data-x="' + sp.key + '">' + sp.label + '</button>').join('') +
@@ -2755,16 +3089,15 @@ input::placeholder { color: var(--ink-3); letter-spacing: 0; }
       });
       m.close();
     }
-    if (act === 'build') {
-      const i = own[rnd(own.length)];
-      G.buildings[i] = (G.buildings[i] || 0) + 1;
+    if (act === 'build' && pick != null) {
+      G.buildings[pick] = (G.buildings[pick] || 0) + 1;
       paintBoard(); sfx('coin');
-      toast('🏠 ' + TILES[i].name + ' 건물이 올라갔어요', 'good');
-      pushLog(p.name + ' 교류 장터에서 ' + TILES[i].name + ' 건물 +1', 'good');
+      toast(p.isBot ? '🤝 🤖 ' + p.name + josa(p.name, '이', '가') + " '" + TILES[pick].name + "'에 건물을 무료로 올렸어요" : '🏠 ' + TILES[pick].name + ' 건물이 올라갔어요', 'good');
+      pushLog((p.isBot ? '🤖 ' : '') + p.name + ' 교류 장터에서 ' + TILES[pick].name + ' 건물 +1', 'good');
     } else {
       p.money += 6; sfx('coin');
-      toast('+6만 원');
-      pushLog(p.name + ' 교류 장터 +6만', 'gold');
+      toast(p.isBot ? '🤝 🤖 ' + p.name + josa(p.name, '이', '가') + ' 교류 장터에서 씨앗 돈 6만 원을 받았어요' : '+6만 원', p.isBot ? 'good' : '');
+      pushLog((p.isBot ? '🤖 ' : '') + p.name + ' 교류 장터 +6만', 'gold');
     }
     renderPlayers();
     hostSnap();
@@ -3979,6 +4312,7 @@ input::placeholder { color: var(--ink-3); letter-spacing: 0; }
       main: { ok: mainOk, choice: mainChoice },
       others: answers,
       info(html) { pendingInfo = html; },
+      status() { return null; },
       actions(specs, targetPid) {
         const target = targetPid != null ? targetPid : questioner.pid;
         const tp = G.players.find((pp) => pp.pid === target);
@@ -3998,6 +4332,7 @@ input::placeholder { color: var(--ink-3); letter-spacing: 0; }
       main: res.main,
       others: res.others,
       info(html) { askSheetInfo(res.sheet, html); },
+      status(html, cls) { return botSheetStatus(res.sheet, html, cls); },
       actions(specs) { return askSheetActions(res.sheet, specs); },
       close() { try { res.sheet.close(); } catch (e) { /* ignore */ } }
     };
