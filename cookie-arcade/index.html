@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>초등 4학년 특별 게임 게시판</title>
+<meta name="description" content="초등 4학년을 위한 3종 게임 게시판 — 초4 수학 마블, 별빛 왕국 용사단 RPG, 산타의 밤하늘 선물 대작전">
+<meta name="theme-color" content="#edf6ff">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8E%AE%3C/text%3E%3C/svg%3E">
+<style>
+:root{
+  --ink:#1b2442; --sub:#5b6785;
+  --marble:#e2407a; --marble2:#ff96b8; --marble-bg:#fff3f7; --marble-bd:rgba(226,64,122,.22); --marble-sh:rgba(226,64,122,.30); --marble-glow:rgba(255,150,184,.30);
+  --rpg:#553cd8; --rpg2:#9e91ff; --rpg-bg:#f2f0ff; --rpg-bd:rgba(85,60,216,.22); --rpg-sh:rgba(85,60,216,.30); --rpg-glow:rgba(158,145,255,.30);
+  --xmas:#0f8a55; --xmas2:#43cf8e; --xmas-bg:#effaf3; --xmas-bd:rgba(15,138,85,.22); --xmas-sh:rgba(15,138,85,.28); --xmas-glow:rgba(67,207,142,.30);
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{
+  position:relative;
+  min-height:100vh;
+  font-family:'Pretendard','Apple SD Gothic Neo','Malgun Gothic','Noto Sans CJK KR','Noto Sans KR',system-ui,sans-serif;
+  color:var(--ink);
+  background:
+    radial-gradient(1100px 560px at 10% -12%, rgba(158,208,255,.55), transparent 62%),
+    radial-gradient(900px 560px at 102% -4%, rgba(204,188,255,.46), transparent 58%),
+    radial-gradient(900px 480px at 50% 112%, rgba(255,224,178,.50), transparent 62%),
+    linear-gradient(180deg,#edf6ff 0%,#f4f1ff 48%,#fff8ee 100%);
+  background-attachment:fixed;
+  padding:16px 22px 16px;
+  -webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+}
+/* ===== 은은한 겨울 눈 ===== */
+.snow{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.snow i{position:absolute;top:-16px;left:var(--x);width:var(--s);height:var(--s);border-radius:50%;background:#fff;box-shadow:0 0 8px rgba(255,255,255,.95);opacity:var(--o);animation:fall var(--d) linear infinite;animation-delay:var(--dl)}
+@keyframes fall{0%{transform:translate3d(0,-24px,0)}100%{transform:translate3d(var(--dx,18px),108vh,0)}}
+
+/* ===== 헤더 ===== */
+.hero{
+  position:relative;z-index:1;max-width:1280px;margin:0 auto 14px;text-align:center;
+  background:rgba(255,255,255,.74);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  border:1px solid rgba(255,255,255,.95);border-radius:28px;overflow:hidden;
+  box-shadow:0 12px 34px rgba(80,110,170,.13);
+  padding:13px 20px 12px;
+}
+.hero::before{content:'';position:absolute;left:0;right:0;top:0;height:5px;background:linear-gradient(90deg,#2fa866 0%,#ffd166 28%,#e84a6f 52%,#7c5cff 78%,#2fa866 100%)}
+.eyebrow{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;font-weight:800;letter-spacing:.02em;color:#3b6a8f;background:#fff;border:1px solid rgba(120,170,220,.35);border-radius:999px;padding:4px 12px;box-shadow:0 2px 8px rgba(100,140,200,.10)}
+.eyebrow .fk{color:#5aa7e0;font-size:12px}
+h1{font-size:clamp(25px,3.3vw,42px);line-height:1.2;font-weight:900;letter-spacing:-.025em;margin:8px 0 4px;word-break:keep-all}
+h1 .gm{margin-right:6px}
+.sub{font-size:clamp(14px,1.7vw,19px);font-weight:700;color:var(--sub);margin:0;word-break:keep-all;line-height:1.45}
+
+/* ===== 카드 게시판 ===== */
+main.board{position:relative;z-index:1;max-width:1280px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(292px,1fr));gap:18px;align-items:stretch}
+.card{
+  position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;
+  padding:18px 18px 18px;border-radius:28px;overflow:hidden;
+  background:linear-gradient(180deg,#ffffff 0%,var(--bg) 100%);
+  border:1.5px solid var(--bd);
+  box-shadow:0 14px 34px rgba(56,76,140,.14),0 1px 0 rgba(255,255,255,.9) inset;
+  --bg:var(--marble-bg);--ac:var(--marble);--ac2:var(--marble2);--bd:var(--marble-bd);--sh:var(--marble-sh);--glow:var(--marble-glow);
+}
+.card.c-marble{--bg:var(--marble-bg);--ac:var(--marble);--ac2:var(--marble2);--bd:var(--marble-bd);--sh:var(--marble-sh);--glow:var(--marble-glow)}
+.card.c-rpg{--bg:var(--rpg-bg);--ac:var(--rpg);--ac2:var(--rpg2);--bd:var(--rpg-bd);--sh:var(--rpg-sh);--glow:var(--rpg-glow)}
+.card.c-xmas{--bg:var(--xmas-bg);--ac:var(--xmas);--ac2:var(--xmas2);--bd:var(--xmas-bd);--sh:var(--xmas-sh);--glow:var(--xmas-glow)}
+.card::before{content:'';position:absolute;left:0;right:0;top:0;height:6px;background:linear-gradient(90deg,var(--ac2),var(--ac))}
+.card::after{content:'';position:absolute;width:240px;height:240px;right:-84px;top:-104px;border-radius:50%;background:radial-gradient(circle,var(--glow),transparent 70%);pointer-events:none}
+.no{position:absolute;top:16px;right:14px;font-size:10.5px;font-weight:900;letter-spacing:.14em;color:var(--ac);background:rgba(255,255,255,.9);border:1px solid var(--bd);border-radius:999px;padding:4px 9px}
+.badge{width:76px;height:76px;margin:4px 0 8px;flex:none;filter:drop-shadow(0 8px 14px var(--sh))}
+.badge svg{display:block;width:100%;height:100%}
+.card h2{
+  display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:0 6px;
+  font-size:clamp(19px,1.85vw,25px);line-height:1.3;font-weight:900;letter-spacing:-.025em;
+  margin:2px 0 6px;word-break:keep-all;max-width:100%;
+}
+.card h2 .em{font-size:.92em}
+.desc{font-size:14.5px;line-height:1.55;font-weight:600;color:#3f4a68;margin:0 0 10px;word-break:keep-all;max-width:350px;text-wrap:balance}
+.tags{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:0 0 12px}
+.tag{font-size:12px;font-weight:800;padding:5px 11px;border-radius:999px;background:#fff;color:var(--ac);border:1px solid var(--bd);box-shadow:0 1px 2px rgba(40,60,120,.05);white-space:nowrap}
+.qr-tile{
+  position:relative;background:#fff;border-radius:20px;padding:9px;border:1.5px solid var(--bd);
+  box-shadow:0 10px 22px rgba(40,60,120,.11),0 0 0 5px rgba(255,255,255,.55);
+  width:clamp(158px,16vw,196px);aspect-ratio:1/1;flex:none;
+}
+.qr-tile svg{display:block;width:100%;height:100%}
+.qr-tile::after{content:'';position:absolute;inset:-1.5px;border-radius:20px;pointer-events:none;background:
+  linear-gradient(var(--ac),var(--ac)) left top/16px 3px no-repeat,
+  linear-gradient(var(--ac),var(--ac)) left top/3px 16px no-repeat,
+  linear-gradient(var(--ac),var(--ac)) right bottom/16px 3px no-repeat,
+  linear-gradient(var(--ac),var(--ac)) right bottom/3px 16px no-repeat;opacity:.55}
+.scan{display:flex;align-items:center;justify-content:center;gap:5px;font-size:12px;font-weight:800;color:#5a6584;margin:9px 0 12px}
+.go{
+  margin-top:auto;width:100%;display:flex;align-items:center;justify-content:center;gap:7px;
+  min-height:50px;padding:12px 14px;border-radius:16px;
+  background:linear-gradient(135deg,var(--ac2) 0%,var(--ac) 100%);
+  color:#fff;font-size:18px;font-weight:900;letter-spacing:-.01em;text-decoration:none;
+  box-shadow:0 10px 20px var(--sh),inset 0 1px 0 rgba(255,255,255,.38);
+  transition:transform .15s ease,filter .15s ease,box-shadow .15s ease;
+  touch-action:manipulation;
+}
+.go:hover{transform:translateY(-2px);filter:brightness(1.05);box-shadow:0 14px 24px var(--sh),inset 0 1px 0 rgba(255,255,255,.38)}
+.go:active{transform:translateY(1px) scale(.992)}
+.go:focus-visible{outline:3px solid var(--ac);outline-offset:3px}
+
+/* ===== 하단 안내 ===== */
+footer{position:relative;z-index:1;max-width:1280px;margin:10px auto 0;text-align:center}
+footer p{display:inline-block;margin:0;padding:9px 18px;border-radius:999px;background:rgba(255,255,255,.78);border:1px solid rgba(255,255,255,.95);box-shadow:0 4px 16px rgba(80,110,170,.10);font-size:13.5px;font-weight:700;color:#54617f;line-height:1.5;word-break:keep-all}
+footer .fk{color:#5aa7e0}
+
+/* 수업용: 더블탭 확대·연타 오작동 방지 */
+html,body{touch-action:manipulation;-webkit-tap-highlight-color:transparent;overscroll-behavior-y:none}
+body,button,a,[role="button"],canvas{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+a{touch-action:manipulation}
+
+@media (max-width:640px){
+  body{padding:12px 13px 20px}
+  .hero{padding:14px 13px 12px;border-radius:24px;margin-bottom:13px}
+  .eyebrow{font-size:11px;padding:3px 10px}
+  h1{font-size:23.5px;margin:7px 0 5px}
+  .sub{font-size:13.5px}
+  main.board{gap:14px;grid-template-columns:1fr}
+  .card{padding:16px 14px 15px;border-radius:24px}
+  .card h2{font-size:20.5px}
+  .desc{font-size:14px}
+  .qr-tile{width:184px}
+  .go{min-height:52px;font-size:19px}
+  footer p{font-size:12.5px;padding:9px 14px}
+}
+@media (prefers-reduced-motion:reduce){
+  .snow i{animation:none;display:none}
+  .go{transition:none}
+}
+</style>
+</head>
+<body>
+<div class="snow" aria-hidden="true">
+<i style="--x:3%;--s:9px;--d:15s;--dl:-2s;--dx:26px;--o:.7"></i>
+<i style="--x:9%;--s:5px;--d:19s;--dl:-11s;--dx:-18px;--o:.55"></i>
+<i style="--x:16%;--s:11px;--d:13s;--dl:-6s;--dx:32px;--o:.6"></i>
+<i style="--x:23%;--s:6px;--d:21s;--dl:-15s;--dx:-22px;--o:.5"></i>
+<i style="--x:30%;--s:8px;--d:17s;--dl:-9s;--dx:24px;--o:.6"></i>
+<i style="--x:38%;--s:5px;--d:23s;--dl:-3s;--dx:-16px;--o:.5"></i>
+<i style="--x:46%;--s:10px;--d:14s;--dl:-12s;--dx:20px;--o:.55"></i>
+<i style="--x:54%;--s:6px;--d:20s;--dl:-7s;--dx:-24px;--o:.5"></i>
+<i style="--x:62%;--s:9px;--d:16s;--dl:-4s;--dx:26px;--o:.6"></i>
+<i style="--x:70%;--s:5px;--d:22s;--dl:-17s;--dx:-18px;--o:.5"></i>
+<i style="--x:78%;--s:11px;--d:13s;--dl:-10s;--dx:22px;--o:.55"></i>
+<i style="--x:85%;--s:7px;--d:18s;--dl:-5s;--dx:-20px;--o:.55"></i>
+<i style="--x:91%;--s:5px;--d:24s;--dl:-14s;--dx:18px;--o:.5"></i>
+<i style="--x:97%;--s:8px;--d:15s;--dl:-8s;--dx:-24px;--o:.55"></i>
+</div>
+
+<header class="hero">
+  <div class="eyebrow"><span class="fk">❄</span> 2026 겨울 · 4학년 특별 게임 3종 <span class="fk">❄</span></div>
+  <h1><span class="gm" aria-hidden="true">🎮</span>초등 4학년 특별 게임 게시판</h1>
+  <p class="sub">원하는 게임을 골라 QR을 찍거나 버튼을 눌러 바로 시작해요!</p>
+</header>
+
+<main class="board">
+
+  <article class="card c-marble" aria-labelledby="t-marble">
+    <span class="no">GAME 01</span>
+    <div class="badge" aria-hidden="true">
+      <svg viewBox="0 0 96 96" xmlns="http://www.w3.org/2000/svg">
+        <defs><linearGradient id="bg-marble" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff9cbd"/><stop offset="1" stop-color="#e23f79"/></linearGradient></defs>
+        <rect x="2" y="2" width="92" height="92" rx="27" fill="url(#bg-marble)"/>
+        <circle cx="24" cy="18" r="25" fill="#fff" opacity=".15"/>
+        <path d="M14 70c10-9 16-23 14-39" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-dasharray="1 7" opacity=".55"/>
+        <g transform="rotate(-10 48 48)">
+          <rect x="29" y="29" width="38" height="38" rx="9" fill="#fff"/>
+          <circle cx="39" cy="39" r="3.4" fill="#e23f79"/>
+          <circle cx="57" cy="39" r="3.4" fill="#e23f79"/>
+          <circle cx="48" cy="48" r="3.4" fill="#e23f79"/>
+          <circle cx="39" cy="57" r="3.4" fill="#e23f79"/>
+          <circle cx="57" cy="57" r="3.4" fill="#e23f79"/>
+        </g>
+        <circle cx="72" cy="72" r="9.5" fill="#ffd23f" stroke="#fff" stroke-width="2.4"/>
+        <path d="M72 67.6l1.4 2.9 3.2.5-2.3 2.2.5 3.2-2.8-1.5-2.8 1.5.5-3.2-2.3-2.2 3.2-.5z" fill="#c98a00" opacity=".85"/>
+        <path d="M73 21l1.9 4.4 4.7.4-3.6 3.1 1.1 4.6-4.1-2.5-4.1 2.5 1.1-4.6-3.6-3.1 4.7-.4z" fill="#fff" opacity=".92"/>
+      </svg>
+    </div>
+    <h2 id="t-marble"><span class="em" aria-hidden="true">🎲</span>초4 수학 마블</h2>
+    <p class="desc">수학 마을을 돌며 땅 사고 건물 짓기! 난이도별 스스로 판단하는 AI 봇 &amp; 친구들과 실시간 대결</p>
+    <div class="tags"><span class="tag">수학 · 4학년</span><span class="tag">혼자 하기 · 실시간 방</span></div>
+    <div class="qr-tile"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 45 45" shape-rendering="crispEdges" role="img" aria-label="초4 수학 마블 게임 QR 코드"><rect width="45" height="45" fill="#ffffff"/><path fill="#121a33" d="M2 2h7v1h-7zM12 2h2v1h-2zM16 2h2v1h-2zM20 2h1v1h-1zM22 2h1v1h-1zM27 2h2v1h-2zM32 2h1v1h-1zM36 2h7v1h-7zM2 3h1v1h-1zM8 3h1v1h-1zM10 3h4v1h-4zM15 3h3v1h-3zM19 3h1v1h-1zM22 3h3v1h-3zM27 3h2v1h-2zM30 3h1v1h-1zM32 3h2v1h-2zM36 3h1v1h-1zM42 3h1v1h-1zM2 4h1v1h-1zM4 4h3v1h-3zM8 4h1v1h-1zM11 4h1v1h-1zM13 4h2v1h-2zM16 4h1v1h-1zM21 4h2v1h-2zM27 4h2v1h-2zM34 4h1v1h-1zM36 4h1v1h-1zM38 4h3v1h-3zM42 4h1v1h-1zM2 5h1v1h-1zM4 5h3v1h-3zM8 5h1v1h-1zM10 5h4v1h-4zM16 5h8v1h-8zM26 5h1v1h-1zM28 5h4v1h-4zM34 5h1v1h-1zM36 5h1v1h-1zM38 5h3v1h-3zM42 5h1v1h-1zM2 6h1v1h-1zM4 6h3v1h-3zM8 6h1v1h-1zM10 6h1v1h-1zM16 6h1v1h-1zM18 6h1v1h-1zM20 6h1v1h-1zM22 6h1v1h-1zM24 6h2v1h-2zM27 6h1v1h-1zM30 6h2v1h-2zM33 6h1v1h-1zM36 6h1v1h-1zM38 6h3v1h-3zM42 6h1v1h-1zM2 7h1v1h-1zM8 7h1v1h-1zM11 7h2v1h-2zM15 7h4v1h-4zM20 7h3v1h-3zM24 7h1v1h-1zM28 7h1v1h-1zM32 7h1v1h-1zM36 7h1v1h-1zM42 7h1v1h-1zM2 8h7v1h-7zM10 8h1v1h-1zM12 8h1v1h-1zM14 8h1v1h-1zM16 8h1v1h-1zM18 8h1v1h-1zM20 8h1v1h-1zM22 8h1v1h-1zM24 8h1v1h-1zM26 8h1v1h-1zM28 8h1v1h-1zM30 8h1v1h-1zM32 8h1v1h-1zM34 8h1v1h-1zM36 8h7v1h-7zM10 9h5v1h-5zM16 9h1v1h-1zM18 9h4v1h-4zM23 9h3v1h-3zM27 9h1v1h-1zM30 9h1v1h-1zM3 10h1v1h-1zM5 10h4v1h-4zM10 10h1v1h-1zM12 10h1v1h-1zM15 10h1v1h-1zM17 10h1v1h-1zM20 10h1v1h-1zM22 10h1v1h-1zM24 10h3v1h-3zM28 10h4v1h-4zM34 10h3v1h-3zM38 10h2v1h-2zM41 10h1v1h-1zM3 11h1v1h-1zM5 11h3v1h-3zM14 11h1v1h-1zM17 11h1v1h-1zM20 11h1v1h-1zM23 11h1v1h-1zM26 11h1v1h-1zM28 11h2v1h-2zM32 11h2v1h-2zM35 11h1v1h-1zM37 11h2v1h-2zM4 12h1v1h-1zM8 12h1v1h-1zM10 12h1v1h-1zM17 12h1v1h-1zM20 12h1v1h-1zM22 12h1v1h-1zM25 12h6v1h-6zM36 12h1v1h-1zM38 12h1v1h-1zM40 12h1v1h-1zM2 13h1v1h-1zM6 13h1v1h-1zM11 13h4v1h-4zM16 13h1v1h-1zM18 13h2v1h-2zM23 13h1v1h-1zM31 13h1v1h-1zM33 13h2v1h-2zM36 13h2v1h-2zM39 13h1v1h-1zM41 13h2v1h-2zM2 14h1v1h-1zM5 14h1v1h-1zM8 14h1v1h-1zM13 14h3v1h-3zM18 14h1v1h-1zM20 14h2v1h-2zM25 14h1v1h-1zM28 14h3v1h-3zM34 14h1v1h-1zM36 14h1v1h-1zM3 15h3v1h-3zM11 15h2v1h-2zM14 15h1v1h-1zM21 15h4v1h-4zM26 15h1v1h-1zM28 15h1v1h-1zM30 15h1v1h-1zM32 15h1v1h-1zM36 15h4v1h-4zM42 15h1v1h-1zM4 16h1v1h-1zM6 16h3v1h-3zM10 16h3v1h-3zM14 16h2v1h-2zM18 16h2v1h-2zM21 16h1v1h-1zM23 16h1v1h-1zM27 16h2v1h-2zM30 16h1v1h-1zM32 16h2v1h-2zM35 16h5v1h-5zM42 16h1v1h-1zM2 17h1v1h-1zM4 17h1v1h-1zM9 17h4v1h-4zM14 17h1v1h-1zM18 17h2v1h-2zM21 17h3v1h-3zM26 17h1v1h-1zM29 17h1v1h-1zM35 17h1v1h-1zM40 17h3v1h-3zM5 18h1v1h-1zM7 18h2v1h-2zM10 18h1v1h-1zM12 18h2v1h-2zM17 18h1v1h-1zM20 18h8v1h-8zM33 18h3v1h-3zM4 19h1v1h-1zM6 19h2v1h-2zM10 19h1v1h-1zM13 19h1v1h-1zM15 19h1v1h-1zM17 19h2v1h-2zM20 19h2v1h-2zM23 19h2v1h-2zM26 19h2v1h-2zM29 19h7v1h-7zM38 19h4v1h-4zM2 20h1v1h-1zM5 20h2v1h-2zM8 20h3v1h-3zM12 20h1v1h-1zM14 20h2v1h-2zM17 20h1v1h-1zM25 20h2v1h-2zM29 20h1v1h-1zM33 20h1v1h-1zM35 20h1v1h-1zM37 20h3v1h-3zM41 20h2v1h-2zM2 21h3v1h-3zM6 21h2v1h-2zM10 21h1v1h-1zM15 21h1v1h-1zM18 21h3v1h-3zM24 21h1v1h-1zM26 21h1v1h-1zM28 21h1v1h-1zM30 21h1v1h-1zM32 21h2v1h-2zM38 21h1v1h-1zM40 21h1v1h-1zM42 21h1v1h-1zM4 22h1v1h-1zM8 22h1v1h-1zM10 22h1v1h-1zM13 22h1v1h-1zM18 22h2v1h-2zM22 22h1v1h-1zM24 22h5v1h-5zM31 22h1v1h-1zM36 22h1v1h-1zM39 22h4v1h-4zM2 23h2v1h-2zM6 23h1v1h-1zM14 23h2v1h-2zM18 23h4v1h-4zM23 23h7v1h-7zM31 23h4v1h-4zM37 23h2v1h-2zM40 23h1v1h-1zM4 24h6v1h-6zM12 24h1v1h-1zM15 24h2v1h-2zM20 24h2v1h-2zM25 24h1v1h-1zM28 24h2v1h-2zM34 24h2v1h-2zM37 24h1v1h-1zM39 24h2v1h-2zM3 25h1v1h-1zM5 25h3v1h-3zM10 25h3v1h-3zM15 25h1v1h-1zM17 25h1v1h-1zM19 25h1v1h-1zM21 25h1v1h-1zM23 25h2v1h-2zM28 25h1v1h-1zM30 25h2v1h-2zM34 25h2v1h-2zM37 25h3v1h-3zM42 25h1v1h-1zM3 26h4v1h-4zM8 26h3v1h-3zM13 26h1v1h-1zM15 26h2v1h-2zM18 26h2v1h-2zM24 26h1v1h-1zM30 26h1v1h-1zM34 26h1v1h-1zM36 26h2v1h-2zM42 26h1v1h-1zM2 27h1v1h-1zM9 27h1v1h-1zM13 27h1v1h-1zM16 27h1v1h-1zM22 27h5v1h-5zM28 27h5v1h-5zM34 27h1v1h-1zM36 27h3v1h-3zM40 27h1v1h-1zM42 27h1v1h-1zM2 28h2v1h-2zM8 28h2v1h-2zM15 28h1v1h-1zM19 28h1v1h-1zM21 28h3v1h-3zM28 28h2v1h-2zM32 28h3v1h-3zM36 28h1v1h-1zM38 28h2v1h-2zM42 28h1v1h-1zM4 29h2v1h-2zM9 29h2v1h-2zM13 29h1v1h-1zM16 29h2v1h-2zM19 29h1v1h-1zM23 29h2v1h-2zM26 29h1v1h-1zM28 29h1v1h-1zM30 29h1v1h-1zM33 29h1v1h-1zM35 29h3v1h-3zM39 29h4v1h-4zM2 30h2v1h-2zM5 30h4v1h-4zM12 30h3v1h-3zM16 30h2v1h-2zM23 30h5v1h-5zM29 30h1v1h-1zM33 30h3v1h-3zM37 30h1v1h-1zM39 30h1v1h-1zM42 30h1v1h-1zM2 31h5v1h-5zM9 31h1v1h-1zM11 31h1v1h-1zM15 31h7v1h-7zM23 31h1v1h-1zM25 31h1v1h-1zM30 31h1v1h-1zM33 31h2v1h-2zM38 31h3v1h-3zM2 32h3v1h-3zM8 32h1v1h-1zM10 32h1v1h-1zM12 32h2v1h-2zM20 32h1v1h-1zM22 32h3v1h-3zM26 32h4v1h-4zM31 32h1v1h-1zM33 32h1v1h-1zM35 32h1v1h-1zM37 32h2v1h-2zM40 32h1v1h-1zM42 32h1v1h-1zM2 33h2v1h-2zM6 33h1v1h-1zM9 33h1v1h-1zM12 33h4v1h-4zM17 33h4v1h-4zM24 33h2v1h-2zM27 33h1v1h-1zM29 33h2v1h-2zM33 33h1v1h-1zM36 33h1v1h-1zM38 33h1v1h-1zM40 33h3v1h-3zM2 34h2v1h-2zM5 34h1v1h-1zM8 34h1v1h-1zM10 34h1v1h-1zM12 34h3v1h-3zM16 34h1v1h-1zM20 34h1v1h-1zM22 34h2v1h-2zM25 34h2v1h-2zM28 34h1v1h-1zM30 34h2v1h-2zM34 34h5v1h-5zM40 34h1v1h-1zM10 35h1v1h-1zM12 35h1v1h-1zM22 35h1v1h-1zM24 35h2v1h-2zM29 35h2v1h-2zM32 35h1v1h-1zM34 35h1v1h-1zM38 35h4v1h-4zM2 36h7v1h-7zM13 36h3v1h-3zM21 36h1v1h-1zM23 36h4v1h-4zM28 36h4v1h-4zM33 36h2v1h-2zM36 36h1v1h-1zM38 36h2v1h-2zM41 36h1v1h-1zM2 37h1v1h-1zM8 37h1v1h-1zM10 37h1v1h-1zM13 37h1v1h-1zM15 37h4v1h-4zM20 37h2v1h-2zM25 37h1v1h-1zM28 37h1v1h-1zM31 37h1v1h-1zM34 37h1v1h-1zM38 37h2v1h-2zM2 38h1v1h-1zM4 38h3v1h-3zM8 38h1v1h-1zM10 38h2v1h-2zM14 38h3v1h-3zM18 38h2v1h-2zM21 38h1v1h-1zM25 38h6v1h-6zM32 38h8v1h-8zM41 38h2v1h-2zM2 39h1v1h-1zM4 39h3v1h-3zM8 39h1v1h-1zM10 39h3v1h-3zM14 39h1v1h-1zM16 39h1v1h-1zM18 39h5v1h-5zM24 39h2v1h-2zM29 39h6v1h-6zM37 39h1v1h-1zM39 39h2v1h-2zM2 40h1v1h-1zM4 40h3v1h-3zM8 40h1v1h-1zM11 40h1v1h-1zM14 40h1v1h-1zM17 40h1v1h-1zM20 40h1v1h-1zM22 40h3v1h-3zM28 40h8v1h-8zM37 40h4v1h-4zM42 40h1v1h-1zM2 41h1v1h-1zM8 41h1v1h-1zM10 41h1v1h-1zM14 41h3v1h-3zM18 41h4v1h-4zM24 41h1v1h-1zM26 41h1v1h-1zM28 41h1v1h-1zM32 41h1v1h-1zM35 41h2v1h-2zM38 41h3v1h-3zM42 41h1v1h-1zM2 42h7v1h-7zM12 42h1v1h-1zM14 42h2v1h-2zM17 42h1v1h-1zM19 42h2v1h-2zM23 42h1v1h-1zM27 42h3v1h-3zM33 42h2v1h-2zM38 42h1v1h-1z"/></svg></div>
+    <p class="scan"><span aria-hidden="true">📱</span> QR을 찍어 바로 접속</p>
+    <a class="go" href="https://sojaemin1228-pixel.github.io/english-game-/math-marble-live/" aria-label="초4 수학 마블 바로 시작하기">▶ 바로 시작하기</a>
+  </article>
+
+  <article class="card c-rpg" aria-labelledby="t-rpg">
+    <span class="no">GAME 02</span>
+    <div class="badge" aria-hidden="true">
+      <svg viewBox="0 0 96 96" xmlns="http://www.w3.org/2000/svg">
+        <defs><linearGradient id="bg-rpg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a093ff"/><stop offset="1" stop-color="#5237d8"/></linearGradient></defs>
+        <rect x="2" y="2" width="92" height="92" rx="27" fill="url(#bg-rpg)"/>
+        <circle cx="74" cy="18" r="24" fill="#fff" opacity=".13"/>
+        <path d="M48 24 L72 32 V51 C72 63.5 62 72.5 48 79 C34 72.5 24 63.5 24 51 V32 Z" fill="#fff"/>
+        <path d="M48 30 L66 36 V51 C66 60.5 59 67.5 48 72.5 C37 67.5 30 60.5 30 51 V36 Z" fill="none" stroke="#553cd8" stroke-opacity=".28" stroke-width="2"/>
+        <path d="M36 32 L39 20 L43.5 26 L48 14 L52.5 26 L57 20 L60 32 Z" fill="#ffd23f" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"/>
+        <circle cx="48" cy="14" r="2.6" fill="#ffd23f" stroke="#fff" stroke-width="1.4"/>
+        <path d="M48 37.5l4.1 8.4 9.2 1.3-6.7 6.4 1.6 9.1L48 58.3 39.8 62.7l1.6-9.1-6.7-6.4 9.2-1.3z" fill="#ffb703"/>
+        <path d="M18 69l1.6 3.6 3.9.5-2.9 2.6.8 3.8-3.4-1.9-3.4 1.9.8-3.8-2.9-2.6 3.9-.5z" fill="#fff" opacity=".88"/>
+        <circle cx="80" cy="68" r="2.6" fill="#fff" opacity=".82"/>
+      </svg>
+    </div>
+    <h2 id="t-rpg"><span class="em" aria-hidden="true">⚔️</span>별빛 왕국: 4학년 용사단 RPG</h2>
+    <p class="desc">불꽃 검사·번개 마법사·숲의 궁수로 5개 월드 탐험! 퀴즈 맞히면 SUPER CRITICAL 폭발, 장비 강화·펫·도감</p>
+    <div class="tags"><span class="tag">판타지 RPG · 전 교과</span><span class="tag">혼자 하기</span></div>
+    <div class="qr-tile"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 45 45" shape-rendering="crispEdges" role="img" aria-label="별빛 왕국 4학년 용사단 RPG 게임 QR 코드"><rect width="45" height="45" fill="#ffffff"/><path fill="#121a33" d="M2 2h7v1h-7zM11 2h2v1h-2zM15 2h3v1h-3zM20 2h1v1h-1zM27 2h6v1h-6zM36 2h7v1h-7zM2 3h1v1h-1zM8 3h1v1h-1zM11 3h2v1h-2zM14 3h3v1h-3zM18 3h4v1h-4zM24 3h1v1h-1zM27 3h2v1h-2zM30 3h2v1h-2zM33 3h1v1h-1zM36 3h1v1h-1zM42 3h1v1h-1zM2 4h1v1h-1zM4 4h3v1h-3zM8 4h1v1h-1zM10 4h2v1h-2zM14 4h3v1h-3zM19 4h1v1h-1zM21 4h3v1h-3zM25 4h1v1h-1zM28 4h1v1h-1zM33 4h2v1h-2zM36 4h1v1h-1zM38 4h3v1h-3zM42 4h1v1h-1zM2 5h1v1h-1zM4 5h3v1h-3zM8 5h1v1h-1zM11 5h1v1h-1zM14 5h2v1h-2zM18 5h2v1h-2zM21 5h1v1h-1zM23 5h3v1h-3zM30 5h3v1h-3zM36 5h1v1h-1zM38 5h3v1h-3zM42 5h1v1h-1zM2 6h1v1h-1zM4 6h3v1h-3zM8 6h1v1h-1zM10 6h1v1h-1zM13 6h1v1h-1zM17 6h2v1h-2zM21 6h2v1h-2zM24 6h1v1h-1zM29 6h2v1h-2zM32 6h1v1h-1zM36 6h1v1h-1zM38 6h3v1h-3zM42 6h1v1h-1zM2 7h1v1h-1zM8 7h1v1h-1zM10 7h1v1h-1zM12 7h2v1h-2zM16 7h2v1h-2zM24 7h2v1h-2zM27 7h1v1h-1zM30 7h5v1h-5zM36 7h1v1h-1zM42 7h1v1h-1zM2 8h7v1h-7zM10 8h1v1h-1zM12 8h1v1h-1zM14 8h1v1h-1zM16 8h1v1h-1zM18 8h1v1h-1zM20 8h1v1h-1zM22 8h1v1h-1zM24 8h1v1h-1zM26 8h1v1h-1zM28 8h1v1h-1zM30 8h1v1h-1zM32 8h1v1h-1zM34 8h1v1h-1zM36 8h7v1h-7zM11 9h1v1h-1zM15 9h3v1h-3zM20 9h1v1h-1zM22 9h1v1h-1zM26 9h1v1h-1zM28 9h2v1h-2zM31 9h4v1h-4zM3 10h1v1h-1zM6 10h1v1h-1zM8 10h1v1h-1zM10 10h1v1h-1zM15 10h1v1h-1zM20 10h1v1h-1zM23 10h1v1h-1zM25 10h1v1h-1zM31 10h1v1h-1zM35 10h1v1h-1zM37 10h2v1h-2zM40 10h1v1h-1zM2 11h4v1h-4zM7 11h1v1h-1zM9 11h1v1h-1zM12 11h7v1h-7zM20 11h2v1h-2zM23 11h3v1h-3zM27 11h4v1h-4zM32 11h1v1h-1zM35 11h5v1h-5zM42 11h1v1h-1zM5 12h1v1h-1zM8 12h2v1h-2zM12 12h3v1h-3zM16 12h1v1h-1zM21 12h2v1h-2zM24 12h2v1h-2zM27 12h1v1h-1zM29 12h1v1h-1zM32 12h1v1h-1zM34 12h1v1h-1zM36 12h1v1h-1zM41 12h2v1h-2zM2 13h3v1h-3zM7 13h1v1h-1zM9 13h1v1h-1zM12 13h2v1h-2zM16 13h5v1h-5zM22 13h1v1h-1zM29 13h1v1h-1zM31 13h4v1h-4zM37 13h3v1h-3zM41 13h2v1h-2zM2 14h2v1h-2zM7 14h3v1h-3zM11 14h2v1h-2zM14 14h2v1h-2zM17 14h1v1h-1zM19 14h2v1h-2zM23 14h2v1h-2zM28 14h1v1h-1zM31 14h1v1h-1zM37 14h1v1h-1zM41 14h1v1h-1zM4 15h3v1h-3zM11 15h4v1h-4zM19 15h1v1h-1zM23 15h2v1h-2zM26 15h3v1h-3zM30 15h1v1h-1zM32 15h3v1h-3zM36 15h4v1h-4zM42 15h1v1h-1zM3 16h2v1h-2zM6 16h1v1h-1zM8 16h5v1h-5zM15 16h3v1h-3zM19 16h3v1h-3zM25 16h4v1h-4zM30 16h2v1h-2zM34 16h3v1h-3zM42 16h1v1h-1zM3 17h1v1h-1zM5 17h2v1h-2zM9 17h1v1h-1zM11 17h1v1h-1zM13 17h1v1h-1zM15 17h4v1h-4zM23 17h1v1h-1zM25 17h1v1h-1zM28 17h1v1h-1zM31 17h2v1h-2zM37 17h2v1h-2zM42 17h1v1h-1zM2 18h2v1h-2zM8 18h3v1h-3zM15 18h3v1h-3zM19 18h1v1h-1zM23 18h2v1h-2zM26 18h1v1h-1zM29 18h1v1h-1zM31 18h1v1h-1zM33 18h2v1h-2zM37 18h1v1h-1zM39 18h1v1h-1zM41 18h1v1h-1zM4 19h2v1h-2zM7 19h1v1h-1zM9 19h1v1h-1zM11 19h3v1h-3zM15 19h3v1h-3zM19 19h2v1h-2zM22 19h1v1h-1zM24 19h2v1h-2zM29 19h1v1h-1zM32 19h1v1h-1zM35 19h4v1h-4zM41 19h2v1h-2zM3 20h4v1h-4zM8 20h1v1h-1zM10 20h1v1h-1zM12 20h1v1h-1zM15 20h2v1h-2zM19 20h4v1h-4zM25 20h1v1h-1zM27 20h3v1h-3zM31 20h1v1h-1zM34 20h2v1h-2zM37 20h1v1h-1zM40 20h3v1h-3zM4 21h2v1h-2zM10 21h1v1h-1zM12 21h1v1h-1zM15 21h5v1h-5zM24 21h4v1h-4zM29 21h1v1h-1zM31 21h2v1h-2zM34 21h4v1h-4zM39 21h1v1h-1zM41 21h1v1h-1zM4 22h1v1h-1zM6 22h1v1h-1zM8 22h1v1h-1zM15 22h2v1h-2zM20 22h2v1h-2zM24 22h1v1h-1zM26 22h2v1h-2zM29 22h2v1h-2zM32 22h1v1h-1zM34 22h2v1h-2zM39 22h1v1h-1zM5 23h1v1h-1zM10 23h1v1h-1zM12 23h1v1h-1zM14 23h2v1h-2zM19 23h2v1h-2zM25 23h2v1h-2zM28 23h4v1h-4zM34 23h1v1h-1zM36 23h3v1h-3zM42 23h1v1h-1zM2 24h1v1h-1zM4 24h1v1h-1zM6 24h1v1h-1zM8 24h2v1h-2zM11 24h1v1h-1zM14 24h1v1h-1zM16 24h1v1h-1zM18 24h2v1h-2zM21 24h2v1h-2zM25 24h2v1h-2zM29 24h2v1h-2zM32 24h1v1h-1zM35 24h3v1h-3zM39 24h1v1h-1zM42 24h1v1h-1zM3 25h1v1h-1zM6 25h2v1h-2zM9 25h2v1h-2zM12 25h1v1h-1zM14 25h1v1h-1zM16 25h1v1h-1zM20 25h2v1h-2zM23 25h1v1h-1zM26 25h1v1h-1zM28 25h5v1h-5zM34 25h1v1h-1zM37 25h1v1h-1zM39 25h1v1h-1zM41 25h1v1h-1zM2 26h3v1h-3zM6 26h4v1h-4zM12 26h1v1h-1zM17 26h2v1h-2zM20 26h1v1h-1zM22 26h1v1h-1zM25 26h1v1h-1zM29 26h1v1h-1zM31 26h1v1h-1zM34 26h2v1h-2zM41 26h2v1h-2zM2 27h4v1h-4zM7 27h1v1h-1zM10 27h1v1h-1zM13 27h2v1h-2zM17 27h2v1h-2zM20 27h1v1h-1zM22 27h2v1h-2zM25 27h2v1h-2zM28 27h5v1h-5zM34 27h1v1h-1zM36 27h3v1h-3zM40 27h3v1h-3zM3 28h1v1h-1zM7 28h3v1h-3zM14 28h1v1h-1zM17 28h2v1h-2zM20 28h4v1h-4zM25 28h5v1h-5zM31 28h1v1h-1zM34 28h1v1h-1zM37 28h1v1h-1zM41 28h2v1h-2zM2 29h2v1h-2zM6 29h1v1h-1zM9 29h3v1h-3zM17 29h2v1h-2zM20 29h3v1h-3zM24 29h2v1h-2zM29 29h6v1h-6zM38 29h2v1h-2zM42 29h1v1h-1zM3 30h2v1h-2zM8 30h1v1h-1zM11 30h7v1h-7zM19 30h1v1h-1zM24 30h1v1h-1zM26 30h1v1h-1zM30 30h2v1h-2zM34 30h1v1h-1zM41 30h1v1h-1zM2 31h2v1h-2zM5 31h3v1h-3zM10 31h3v1h-3zM20 31h1v1h-1zM23 31h2v1h-2zM27 31h2v1h-2zM31 31h1v1h-1zM33 31h1v1h-1zM37 31h2v1h-2zM42 31h1v1h-1zM7 32h3v1h-3zM12 32h1v1h-1zM15 32h1v1h-1zM18 32h2v1h-2zM22 32h2v1h-2zM27 32h1v1h-1zM29 32h1v1h-1zM31 32h3v1h-3zM35 32h1v1h-1zM37 32h1v1h-1zM39 32h1v1h-1zM42 32h1v1h-1zM4 33h2v1h-2zM10 33h2v1h-2zM13 33h1v1h-1zM16 33h1v1h-1zM18 33h2v1h-2zM26 33h1v1h-1zM29 33h7v1h-7zM37 33h1v1h-1zM39 33h1v1h-1zM2 34h3v1h-3zM6 34h1v1h-1zM8 34h1v1h-1zM10 34h1v1h-1zM14 34h1v1h-1zM16 34h1v1h-1zM19 34h1v1h-1zM23 34h4v1h-4zM31 34h1v1h-1zM34 34h5v1h-5zM41 34h2v1h-2zM10 35h5v1h-5zM16 35h2v1h-2zM22 35h1v1h-1zM24 35h2v1h-2zM27 35h3v1h-3zM31 35h4v1h-4zM38 35h1v1h-1zM40 35h3v1h-3zM2 36h7v1h-7zM11 36h2v1h-2zM16 36h2v1h-2zM20 36h2v1h-2zM24 36h3v1h-3zM29 36h1v1h-1zM32 36h3v1h-3zM36 36h1v1h-1zM38 36h5v1h-5zM2 37h1v1h-1zM8 37h1v1h-1zM11 37h1v1h-1zM13 37h1v1h-1zM16 37h1v1h-1zM18 37h1v1h-1zM20 37h2v1h-2zM23 37h1v1h-1zM25 37h1v1h-1zM28 37h2v1h-2zM34 37h1v1h-1zM38 37h2v1h-2zM41 37h1v1h-1zM2 38h1v1h-1zM4 38h3v1h-3zM8 38h1v1h-1zM10 38h1v1h-1zM12 38h1v1h-1zM14 38h1v1h-1zM16 38h1v1h-1zM21 38h1v1h-1zM26 38h3v1h-3zM33 38h7v1h-7zM2 39h1v1h-1zM4 39h3v1h-3zM8 39h1v1h-1zM14 39h3v1h-3zM18 39h1v1h-1zM20 39h6v1h-6zM29 39h6v1h-6zM37 39h1v1h-1zM39 39h4v1h-4zM2 40h1v1h-1zM4 40h3v1h-3zM8 40h1v1h-1zM11 40h1v1h-1zM13 40h1v1h-1zM16 40h2v1h-2zM19 40h1v1h-1zM21 40h3v1h-3zM25 40h6v1h-6zM34 40h2v1h-2zM40 40h3v1h-3zM2 41h1v1h-1zM8 41h1v1h-1zM10 41h2v1h-2zM13 41h1v1h-1zM15 41h5v1h-5zM21 41h5v1h-5zM29 41h1v1h-1zM31 41h1v1h-1zM34 41h1v1h-1zM36 41h2v1h-2zM39 41h1v1h-1zM41 41h2v1h-2zM2 42h7v1h-7zM11 42h1v1h-1zM13 42h1v1h-1zM18 42h2v1h-2zM21 42h1v1h-1zM23 42h1v1h-1zM25 42h1v1h-1zM28 42h1v1h-1zM31 42h1v1h-1zM34 42h2v1h-2zM37 42h2v1h-2zM41 42h1v1h-1z"/></svg></div>
+    <p class="scan"><span aria-hidden="true">📱</span> QR을 찍어 바로 접속</p>
+    <a class="go" href="https://sojaemin1228-pixel.github.io/english-game-/grade4-rpg/" aria-label="별빛 왕국 4학년 용사단 RPG 바로 시작하기">▶ 바로 시작하기</a>
+  </article>
+
+  <article class="card c-xmas" aria-labelledby="t-xmas">
+    <span class="no">GAME 03</span>
+    <div class="badge" aria-hidden="true">
+      <svg viewBox="0 0 96 96" xmlns="http://www.w3.org/2000/svg">
+        <defs><linearGradient id="bg-xmas" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#48d391"/><stop offset="1" stop-color="#0c8351"/></linearGradient></defs>
+        <rect x="2" y="2" width="92" height="92" rx="27" fill="url(#bg-xmas)"/>
+        <circle cx="24" cy="18" r="25" fill="#fff" opacity=".14"/>
+        <path d="M27 56 C29 37 43 24 62 25 C55 32 53 40 56 46 C60 50 64 52 66 56 Z" fill="#ff4b55"/>
+        <path d="M29 54 C31 39 42 28 57 26" fill="none" stroke="#ff9aa0" stroke-width="2.2" stroke-linecap="round" opacity=".7"/>
+        <circle cx="65" cy="25" r="7.5" fill="#fff"/>
+        <rect x="17" y="51" width="52" height="15" rx="7.5" fill="#fff"/>
+        <rect x="17" y="51" width="52" height="15" rx="7.5" fill="none" stroke="#d7eee3" stroke-width="1.4"/>
+        <path d="M78 63l1.7 3.7 3.9.5-2.9 2.5.9 3.8-3.6-2-3.6 2 .9-3.8-2.9-2.5 3.9-.5z" fill="#fff" opacity=".9"/>
+        <circle cx="22" cy="79" r="2.6" fill="#fff" opacity=".85"/>
+        <circle cx="82" cy="44" r="2.2" fill="#fff" opacity=".8"/>
+        <circle cx="34" cy="81" r="1.8" fill="#fff" opacity=".7"/>
+      </svg>
+    </div>
+    <h2 id="t-xmas"><span class="em" aria-hidden="true">🎄</span>산타의 밤하늘 선물 대작전</h2>
+    <p class="desc">산타 썰매 타고 굴뚝에 선물 투하! 루돌프 피버 타임&nbsp;· 나만의 트리 꾸미기&nbsp;· 60초 실시간 점수 대결</p>
+    <div class="tags"><span class="tag">크리스마스 아케이드</span><span class="tag">혼자 하기 · 실시간 방</span></div>
+    <div class="qr-tile"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 45 45" shape-rendering="crispEdges" role="img" aria-label="산타의 밤하늘 선물 대작전 게임 QR 코드"><rect width="45" height="45" fill="#ffffff"/><path fill="#121a33" d="M2 2h7v1h-7zM10 2h1v1h-1zM12 2h3v1h-3zM16 2h1v1h-1zM18 2h8v1h-8zM28 2h2v1h-2zM32 2h2v1h-2zM36 2h7v1h-7zM2 3h1v1h-1zM8 3h1v1h-1zM10 3h1v1h-1zM12 3h1v1h-1zM15 3h2v1h-2zM22 3h6v1h-6zM29 3h6v1h-6zM36 3h1v1h-1zM42 3h1v1h-1zM2 4h1v1h-1zM4 4h3v1h-3zM8 4h1v1h-1zM10 4h1v1h-1zM12 4h2v1h-2zM16 4h2v1h-2zM19 4h1v1h-1zM21 4h1v1h-1zM29 4h1v1h-1zM33 4h1v1h-1zM36 4h1v1h-1zM38 4h3v1h-3zM42 4h1v1h-1zM2 5h1v1h-1zM4 5h3v1h-3zM8 5h1v1h-1zM10 5h1v1h-1zM13 5h2v1h-2zM17 5h1v1h-1zM20 5h2v1h-2zM24 5h1v1h-1zM27 5h1v1h-1zM33 5h1v1h-1zM36 5h1v1h-1zM38 5h3v1h-3zM42 5h1v1h-1zM2 6h1v1h-1zM4 6h3v1h-3zM8 6h1v1h-1zM10 6h4v1h-4zM15 6h1v1h-1zM17 6h1v1h-1zM20 6h1v1h-1zM22 6h1v1h-1zM24 6h1v1h-1zM27 6h1v1h-1zM29 6h1v1h-1zM32 6h2v1h-2zM36 6h1v1h-1zM38 6h3v1h-3zM42 6h1v1h-1zM2 7h1v1h-1zM8 7h1v1h-1zM12 7h1v1h-1zM14 7h2v1h-2zM19 7h2v1h-2zM22 7h2v1h-2zM26 7h5v1h-5zM33 7h1v1h-1zM36 7h1v1h-1zM42 7h1v1h-1zM2 8h7v1h-7zM10 8h1v1h-1zM12 8h1v1h-1zM14 8h1v1h-1zM16 8h1v1h-1zM18 8h1v1h-1zM20 8h1v1h-1zM22 8h1v1h-1zM24 8h1v1h-1zM26 8h1v1h-1zM28 8h1v1h-1zM30 8h1v1h-1zM32 8h1v1h-1zM34 8h1v1h-1zM36 8h7v1h-7zM10 9h1v1h-1zM17 9h6v1h-6zM26 9h7v1h-7zM34 9h1v1h-1zM3 10h2v1h-2zM6 10h1v1h-1zM8 10h2v1h-2zM12 10h1v1h-1zM14 10h1v1h-1zM16 10h1v1h-1zM20 10h4v1h-4zM25 10h1v1h-1zM27 10h1v1h-1zM30 10h2v1h-2zM33 10h1v1h-1zM36 10h1v1h-1zM38 10h5v1h-5zM2 11h1v1h-1zM5 11h2v1h-2zM9 11h4v1h-4zM14 11h3v1h-3zM19 11h2v1h-2zM22 11h1v1h-1zM27 11h1v1h-1zM30 11h2v1h-2zM34 11h1v1h-1zM36 11h1v1h-1zM39 11h4v1h-4zM3 12h2v1h-2zM7 12h7v1h-7zM17 12h1v1h-1zM19 12h3v1h-3zM23 12h2v1h-2zM27 12h2v1h-2zM31 12h1v1h-1zM35 12h1v1h-1zM37 12h2v1h-2zM40 12h3v1h-3zM2 13h1v1h-1zM9 13h1v1h-1zM13 13h1v1h-1zM15 13h2v1h-2zM19 13h3v1h-3zM24 13h1v1h-1zM26 13h2v1h-2zM29 13h4v1h-4zM34 13h1v1h-1zM37 13h2v1h-2zM41 13h1v1h-1zM2 14h1v1h-1zM6 14h1v1h-1zM8 14h1v1h-1zM11 14h1v1h-1zM18 14h4v1h-4zM23 14h1v1h-1zM25 14h1v1h-1zM27 14h2v1h-2zM30 14h2v1h-2zM33 14h5v1h-5zM39 14h1v1h-1zM41 14h2v1h-2zM2 15h1v1h-1zM10 15h3v1h-3zM14 15h1v1h-1zM16 15h2v1h-2zM19 15h2v1h-2zM24 15h2v1h-2zM27 15h1v1h-1zM29 15h3v1h-3zM34 15h3v1h-3zM39 15h4v1h-4zM3 16h1v1h-1zM5 16h1v1h-1zM7 16h3v1h-3zM11 16h4v1h-4zM17 16h1v1h-1zM20 16h1v1h-1zM27 16h4v1h-4zM32 16h1v1h-1zM36 16h3v1h-3zM40 16h3v1h-3zM2 17h2v1h-2zM5 17h1v1h-1zM7 17h1v1h-1zM11 17h1v1h-1zM14 17h1v1h-1zM19 17h1v1h-1zM24 17h2v1h-2zM27 17h2v1h-2zM30 17h5v1h-5zM36 17h4v1h-4zM5 18h4v1h-4zM10 18h1v1h-1zM15 18h2v1h-2zM20 18h1v1h-1zM24 18h1v1h-1zM27 18h1v1h-1zM29 18h3v1h-3zM33 18h2v1h-2zM36 18h2v1h-2zM41 18h2v1h-2zM2 19h1v1h-1zM9 19h1v1h-1zM12 19h1v1h-1zM18 19h2v1h-2zM22 19h2v1h-2zM26 19h1v1h-1zM34 19h1v1h-1zM36 19h1v1h-1zM40 19h1v1h-1zM42 19h1v1h-1zM2 20h2v1h-2zM5 20h5v1h-5zM12 20h3v1h-3zM17 20h1v1h-1zM21 20h2v1h-2zM24 20h1v1h-1zM27 20h1v1h-1zM31 20h1v1h-1zM38 20h1v1h-1zM42 20h1v1h-1zM3 21h1v1h-1zM6 21h1v1h-1zM12 21h1v1h-1zM15 21h1v1h-1zM17 21h4v1h-4zM23 21h3v1h-3zM29 21h7v1h-7zM37 21h1v1h-1zM41 21h2v1h-2zM3 22h1v1h-1zM8 22h5v1h-5zM16 22h1v1h-1zM18 22h1v1h-1zM21 22h1v1h-1zM23 22h1v1h-1zM25 22h2v1h-2zM29 22h1v1h-1zM32 22h5v1h-5zM42 22h1v1h-1zM2 23h1v1h-1zM5 23h1v1h-1zM7 23h1v1h-1zM11 23h1v1h-1zM13 23h1v1h-1zM16 23h2v1h-2zM19 23h1v1h-1zM22 23h1v1h-1zM24 23h1v1h-1zM30 23h1v1h-1zM35 23h3v1h-3zM40 23h3v1h-3zM3 24h1v1h-1zM7 24h2v1h-2zM10 24h1v1h-1zM12 24h2v1h-2zM15 24h4v1h-4zM21 24h1v1h-1zM24 24h1v1h-1zM28 24h1v1h-1zM30 24h2v1h-2zM34 24h1v1h-1zM36 24h2v1h-2zM39 24h4v1h-4zM3 25h2v1h-2zM6 25h1v1h-1zM9 25h1v1h-1zM11 25h1v1h-1zM14 25h2v1h-2zM18 25h1v1h-1zM23 25h2v1h-2zM26 25h4v1h-4zM31 25h4v1h-4zM36 25h2v1h-2zM41 25h2v1h-2zM3 26h2v1h-2zM8 26h4v1h-4zM15 26h1v1h-1zM17 26h5v1h-5zM25 26h1v1h-1zM27 26h1v1h-1zM29 26h3v1h-3zM33 26h4v1h-4zM42 26h1v1h-1zM2 27h5v1h-5zM11 27h3v1h-3zM16 27h2v1h-2zM19 27h1v1h-1zM21 27h2v1h-2zM30 27h1v1h-1zM35 27h2v1h-2zM42 27h1v1h-1zM2 28h1v1h-1zM4 28h1v1h-1zM6 28h3v1h-3zM11 28h1v1h-1zM13 28h2v1h-2zM16 28h4v1h-4zM22 28h1v1h-1zM27 28h1v1h-1zM32 28h1v1h-1zM35 28h2v1h-2zM38 28h1v1h-1zM40 28h3v1h-3zM2 29h6v1h-6zM9 29h4v1h-4zM14 29h2v1h-2zM17 29h1v1h-1zM20 29h2v1h-2zM25 29h1v1h-1zM27 29h1v1h-1zM29 29h1v1h-1zM31 29h2v1h-2zM34 29h1v1h-1zM36 29h1v1h-1zM38 29h1v1h-1zM42 29h1v1h-1zM2 30h2v1h-2zM8 30h2v1h-2zM11 30h1v1h-1zM14 30h1v1h-1zM16 30h1v1h-1zM18 30h2v1h-2zM22 30h1v1h-1zM26 30h2v1h-2zM31 30h1v1h-1zM33 30h4v1h-4zM39 30h1v1h-1zM42 30h1v1h-1zM4 31h1v1h-1zM11 31h3v1h-3zM15 31h2v1h-2zM19 31h1v1h-1zM21 31h1v1h-1zM24 31h3v1h-3zM29 31h1v1h-1zM32 31h1v1h-1zM34 31h3v1h-3zM40 31h3v1h-3zM2 32h1v1h-1zM4 32h2v1h-2zM7 32h5v1h-5zM13 32h2v1h-2zM18 32h1v1h-1zM24 32h3v1h-3zM28 32h1v1h-1zM38 32h5v1h-5zM3 33h3v1h-3zM7 33h1v1h-1zM9 33h2v1h-2zM14 33h2v1h-2zM18 33h1v1h-1zM26 33h2v1h-2zM29 33h1v1h-1zM31 33h3v1h-3zM35 33h3v1h-3zM42 33h1v1h-1zM2 34h1v1h-1zM4 34h8v1h-8zM14 34h1v1h-1zM17 34h2v1h-2zM20 34h4v1h-4zM25 34h3v1h-3zM30 34h2v1h-2zM34 34h6v1h-6zM41 34h1v1h-1zM10 35h1v1h-1zM12 35h1v1h-1zM14 35h1v1h-1zM16 35h1v1h-1zM19 35h3v1h-3zM24 35h1v1h-1zM26 35h3v1h-3zM33 35h2v1h-2zM38 35h1v1h-1zM42 35h1v1h-1zM2 36h7v1h-7zM10 36h1v1h-1zM12 36h2v1h-2zM15 36h2v1h-2zM18 36h2v1h-2zM23 36h2v1h-2zM26 36h1v1h-1zM28 36h1v1h-1zM31 36h1v1h-1zM33 36h2v1h-2zM36 36h1v1h-1zM38 36h2v1h-2zM42 36h1v1h-1zM2 37h1v1h-1zM8 37h1v1h-1zM11 37h1v1h-1zM13 37h2v1h-2zM18 37h1v1h-1zM20 37h1v1h-1zM22 37h1v1h-1zM24 37h1v1h-1zM27 37h4v1h-4zM33 37h2v1h-2zM38 37h1v1h-1zM41 37h2v1h-2zM2 38h1v1h-1zM4 38h3v1h-3zM8 38h1v1h-1zM10 38h1v1h-1zM12 38h4v1h-4zM18 38h4v1h-4zM23 38h1v1h-1zM26 38h1v1h-1zM28 38h1v1h-1zM30 38h1v1h-1zM34 38h5v1h-5zM42 38h1v1h-1zM2 39h1v1h-1zM4 39h3v1h-3zM8 39h1v1h-1zM11 39h3v1h-3zM16 39h3v1h-3zM21 39h1v1h-1zM23 39h2v1h-2zM26 39h1v1h-1zM28 39h1v1h-1zM30 39h1v1h-1zM33 39h1v1h-1zM35 39h1v1h-1zM38 39h2v1h-2zM41 39h1v1h-1zM2 40h1v1h-1zM4 40h3v1h-3zM8 40h1v1h-1zM10 40h3v1h-3zM14 40h3v1h-3zM19 40h1v1h-1zM21 40h1v1h-1zM23 40h1v1h-1zM27 40h1v1h-1zM30 40h3v1h-3zM37 40h6v1h-6zM2 41h1v1h-1zM8 41h1v1h-1zM10 41h4v1h-4zM17 41h1v1h-1zM19 41h1v1h-1zM22 41h1v1h-1zM24 41h2v1h-2zM27 41h1v1h-1zM29 41h3v1h-3zM33 41h2v1h-2zM37 41h1v1h-1zM41 41h1v1h-1zM2 42h7v1h-7zM11 42h1v1h-1zM13 42h1v1h-1zM15 42h1v1h-1zM18 42h2v1h-2zM22 42h1v1h-1zM25 42h1v1h-1zM27 42h2v1h-2zM30 42h2v1h-2zM33 42h7v1h-7zM41 42h2v1h-2z"/></svg></div>
+    <p class="scan"><span aria-hidden="true">📱</span> QR을 찍어 바로 접속</p>
+    <a class="go" href="https://sojaemin1228-pixel.github.io/english-game-/christmas-game/" aria-label="산타의 밤하늘 선물 대작전 바로 시작하기">▶ 바로 시작하기</a>
+  </article>
+
+</main>
+
+<footer>
+  <p><span class="fk" aria-hidden="true">❄</span> 선생님이 방을 만들면 4자리 방 코드로 함께 들어가요 · 진행 기록은 각 기기에 자동 저장됩니다 <span class="fk" aria-hidden="true">❄</span></p>
+</footer>
+
+<script>
+/* 더블클릭/핀치 제스처 확대 방지 (수업용 태블릿 오작동 방지, 연타 클릭은 그대로 허용) */
+document.addEventListener('dblclick', function(e){ e.preventDefault(); }, {passive:false});
+document.addEventListener('gesturestart', function(e){ e.preventDefault(); }, {passive:false});
+</script>
+</body>
+</html>
