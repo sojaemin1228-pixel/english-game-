@@ -96,7 +96,7 @@ document.addEventListener("gesturestart",function(e){e.preventDefault()},{passiv
 <section id="home" class="screen on">
  <h1>🧱 블록 월드 RPG 대모험</h1>
  <p class="sub">블록 마을을 탐험하고, 퀘스트를 풀고, 성의 보스를 물리쳐요!</p>
- <p style="margin:0 0 10px"><span style="background:#2e7d32;color:#fff;font-weight:900;padding:6px 16px;border-radius:999px;font-size:16px">🚀 이동 속도 패치 v3 적용됨</span></p>
+ <p style="margin:0 0 10px"><span style="background:#2e7d32;color:#fff;font-weight:900;padding:6px 16px;border-radius:999px;font-size:16px">🚀 맵 경계 패치 v9 적용됨</span></p>
  <div class="panel"><div class="cols">
   <div><canvas id="preview" width="280" height="250"></canvas>
    <div class="lbl">이름</div><input id="nameIn" maxlength="8" value="용사">
@@ -406,8 +406,23 @@ let monstersLive=[],others={},peer=null,conns={},hostConn=null,isHost=false,room
 let keys={},joyVec={x:0,y:0},lastT=0,nearTarget=null,battle=null,quizState=null;
 
 function solid(zone,x,y){const z=ZONES[zone];const tx=Math.floor(x),ty=Math.floor(y);
- if(tx<0||ty<0||tx>=16||ty>=16)return true;return z.rows[ty][tx]==="#"}
-function canStand(zone,x,y){return !solid(zone,x-0.28,y-0.15)&&!solid(zone,x+0.28,y-0.15)&&!solid(zone,x-0.28,y+0.15)&&!solid(zone,x+0.28,y+0.15)}
+ if(tx<0||ty<0||tx>=16||ty>=16)return true;const ch=z.rows[ty][tx];return ch==="#"||ch==="H"}
+/* 맵 경계 하드 제한: 테두리 벽(0·15행/열) 안쪽에서만 설 수 있다 */
+const BOUND={minX:1.28,maxX:14.72,minY:1.15,maxY:14.85};
+function canStand(zone,x,y){if(x<BOUND.minX||x>BOUND.maxX||y<BOUND.minY||y>BOUND.maxY)return false;
+ return !solid(zone,x-0.28,y-0.15)&&!solid(zone,x+0.28,y-0.15)&&!solid(zone,x-0.28,y+0.15)&&!solid(zone,x+0.28,y+0.15)}
+/* 이미 경계 밖·벽 속이면 가장 가까운 설 수 있는 자리로 되돌린다 */
+function nearestStand(zone,x,y){const cx=Math.max(BOUND.minX,Math.min(BOUND.maxX,x));
+ const cy=Math.max(BOUND.minY,Math.min(BOUND.maxY,y));
+ if(canStand(zone,cx,cy))return{x:cx,y:cy};
+ let best=null,bd=1e9;
+ for(let gy=BOUND.minY;gy<=BOUND.maxY+0.001;gy+=0.1)
+  for(let gx=BOUND.minX;gx<=BOUND.maxX+0.001;gx+=0.1){
+   if(!canStand(zone,gx,gy))continue;
+   const d=(gx-x)*(gx-x)+(gy-y)*(gy-y);if(d<bd){bd=d;best={x:gx,y:gy}}}
+ return best||{x:7.5,y:12.5}}
+function ensureInside(){const p=nearestStand(P.zone,P.x,P.y);
+ if(Math.abs(p.x-P.x)>0.001||Math.abs(p.y-P.y)>0.001){P.x=p.x;P.y=p.y;cam.x=null;cam.y=null}}
 function spawnMonsters(){const z=ZONES[P.zone];monstersLive=z.monsters.map(m=>({...m,maxHp:m.hp,x:m.sx,y:m.sy,t:Math.random()*6,alive:true,respawn:0}))}
 function questText(){for(const q of QUESTS){if(q.id==="elder"&&!P.elderDone)return q.txt;
  if(q.id==="quiz3"&&P.quizRight<3)return `${q.txt} (${P.quizRight}/3)`;
@@ -529,7 +544,8 @@ function render(t,dt){const z=ZONES[P.zone];ctx.setTransform(DPR,0,0,DPR,0,0);
 }
 
 /* ===== 이동/루프 ===== */
-function step(dt,t){if(battle||quizState||$("shopModal").classList.contains("on"))return;
+function step(dt,t){ensureInside(); /* 어떤 이유로든 밖에 있으면 먼저 안으로 복구 */
+ if(battle||quizState||$("shopModal").classList.contains("on"))return;
  let vx=joyVec.x,vy=joyVec.y;
  if(keys.ArrowLeft||keys.a)vx-=1;if(keys.ArrowRight||keys.d)vx+=1;
  if(keys.ArrowUp||keys.w)vy-=1;if(keys.ArrowDown||keys.s)vy+=1;
@@ -580,7 +596,7 @@ function loop(ts){const dt=Math.min(0.05,(ts-lastT)/1000||0.016);lastT=ts;
 /* ===== 상호작용 ===== */
 function interact(){if(!nearTarget||battle||quizState)return;sfx.pop();
  const n=nearTarget;
- if(n.kind==="portal"){P.zone=n.p.to;P.x=n.p.tx;P.y=n.p.ty;spawnMonsters();toast(ZONES[P.zone].name+" 도착!");sfx.good();broadcastPos(true)}
+ if(n.kind==="portal"){P.zone=n.p.to;P.x=n.p.tx;P.y=n.p.ty;ensureInside();spawnMonsters();toast(ZONES[P.zone].name+" 도착!");sfx.good();broadcastPos(true)}
  else if(n.kind==="monster")startBattle(n.m);
  else if(n.npc.role==="shop")openShop();
  else if(n.npc.role==="elder"&&!P.elderDone){P.elderDone=true;openQuiz(n.npc,"촌장님: \"용사여, 숲과 동굴을 지나 성의 블록 드래곤을 물리쳐 주게! 먼저 문제 하나 풀어 보게나.\"",true)}
@@ -727,7 +743,11 @@ $("potBtn").onclick=()=>{if(!battle||battle.busy||P.potions<1)return;P.potions--
 $("bShieldBtn").onclick=()=>{if(useShield()){blogMsg("🛡️ 보호막을 켰다! 다음 공격을 막는다.");updateBattle()}};
 $("bDoubleBtn").onclick=()=>{if(useDouble()){blogMsg("✖️2 보상 2배를 켰다! 이기면 보상이 두 배!");updateBattle()}};
 $("runBtn").onclick=()=>{if(!battle||battle.busy)return;
- if(Math.random()<0.75){$("battleModal").classList.remove("on");battle=null;toast("🏃 무사히 도망쳤다!");P.y+=1.2}
+ if(Math.random()<0.75){$("battleModal").classList.remove("on");battle=null;toast("🏃 무사히 도망쳤다!");
+  /* 충돌 검사를 거치는 도망 이동: 경계 밖·벽 속으로 밀려나 갇히지 않게 한다 */
+  const dirs=[[0,1.2],[0,-1.2],[1.2,0],[-1.2,0],[0.85,0.85],[-0.85,0.85],[0.85,-0.85],[-0.85,-0.85],[0,0.6],[0,-0.6],[0.6,0],[-0.6,0]];
+  for(const[dx,dy]of dirs){if(canStand(P.zone,P.x+dx,P.y+dy)){P.x+=dx;P.y+=dy;break}}
+  ensureInside();broadcastPos(true)}
  else{battle.busy=true;blogMsg("도망에 실패했다!");setTimeout(monsterTurn,600)}};
 function showResult(){const mins=Math.max(1,Math.round((Date.now()-P.startAt)/60000));
  $("resultTxt").textContent=P.name+" 용사가 블록 드래곤을 물리치고 마을을 구했어요! 🎊";
