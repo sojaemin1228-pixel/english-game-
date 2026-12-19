@@ -1654,7 +1654,7 @@ function hostRoom(){
   players=[{id:"me",name:me.name==="탐험가"?"선생님":me.name,avatar:me.avatar,score:0,gems:0,bot:false,done:false}];
   show("scr-lobby");renderLobby();
   makeQR(); // 방을 열자마자 입장 QR 자동 표시
-  peer=new Peer("daegu-bomul-"+roomCode);
+  peer=new Peer("cs4-daegu-bomul-v2-"+roomCode);
   peer.on("open",()=>{makeQR();sndGood();});
   peer.on("error",err=>{
     if(err.type==="unavailable-id"){hostRoom();return;}
@@ -1770,7 +1770,7 @@ function joinRoom(code){
   $("qrbox").innerHTML="";$("qr-hint").textContent="선생님 방에 연결하는 중이에요…";
   peer=new Peer();
   peer.on("open",()=>{
-    hostConn=peer.connect("daegu-bomul-"+code,{reliable:true});
+    hostConn=peer.connect("cs4-daegu-bomul-v2-"+code,{reliable:true});
     hostConn.on("open",()=>{
       hostConn.send({t:"join",name:me.name,avatar:me.avatar});
     });

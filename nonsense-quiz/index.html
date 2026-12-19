@@ -389,13 +389,13 @@ function baseState(players){const order=buildOrder(qCount,diffStart);
 function mkPlayer(id,name,emoji){return{id,name,emoji,score:0,combo:0,best:0,correct:0,shield:false,doubleNext:false}}
 $("soloBtn").onclick=()=>{mode="solo";isHost=true;S=baseState([mkPlayer(myId,myName(),EMOJIS[0])]);startGame()};
 $("createBtn").onclick=()=>{mode="multi";isHost=true;roomCode=String(1000+Math.floor(Math.random()*9000));S=baseState([mkPlayer(myId,myName(),EMOJIS[0])]);showLobby();
- peer=new Peer("nonsense-quiz-"+roomCode);
- peer.on("open",()=>{const url=new URL(location.href);url.search="?room="+roomCode;$("qrBox").innerHTML="";new QRCode($("qrBox"),{text:url.toString(),width:210,height:210});renderLobby()});
+ peer=new Peer("cs4-nonsense-quiz-v2-"+roomCode);
+ peer.on("open",()=>{window.__roomTries=0;const url=new URL(location.href);url.search="?room="+roomCode+"&v=10";$("qrBox").innerHTML="";new QRCode($("qrBox"),{text:url.toString(),width:210,height:210});renderLobby()});
  peer.on("connection",c=>{c.on("data",d=>hostData(c,d))});
- peer.on("error",()=>{$("lobbyNote").textContent="방 만들기에 문제가 생겼어요. 다시 눌러 주세요."})};
+ peer.on("error",e=>{if(e&&e.type==="unavailable-id"&&(window.__roomTries=(window.__roomTries||0)+1)<10){$("lobbyNote").textContent="방 코드가 겹쳤어요. 새 코드로 다시 만들어요…";try{peer.destroy()}catch(_){}setTimeout(()=>$("createBtn").click(),300);return}$("lobbyNote").textContent="방 만들기에 문제가 생겼어요. 새로고침 후 다시 눌러 주세요."})};
 $("joinBtn").onclick=()=>{const code=$("joinCode").value.trim();if(code.length!==4){alert("4자리 코드를 넣어 주세요");return}
  mode="multi";isHost=false;roomCode=code;showLobby();$("startBtn").style.display="none";$("lobbyNote").textContent="방에 들어가는 중이에요…";
- peer=new Peer();peer.on("open",()=>{hostConn=peer.connect("nonsense-quiz-"+code,{reliable:true});
+ peer=new Peer();peer.on("open",()=>{hostConn=peer.connect("cs4-nonsense-quiz-v2-"+code,{reliable:true});
   hostConn.on("open",()=>hostConn.send({t:"join",id:myId,name:myName()}));
   hostConn.on("data",d=>{if(d.t==="state"){S=d.S;if(S.phase!=="lobby"&&$("game").classList.contains("hidden")&&$("result").classList.contains("hidden"))showGame();render()}if(d.t==="full")$("lobbyNote").textContent="방이 가득 찼어요(최대 30명)."});});
  peer.on("error",()=>{$("lobbyNote").textContent="방을 찾지 못했어요. 코드를 확인해 주세요."})};

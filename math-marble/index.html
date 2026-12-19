@@ -347,13 +347,13 @@ $("soloBtn").onclick=()=>{mode="solo";isHost=true;const ps=[dressMe(mkPlayer(myI
 /* ---------- 멀티 ---------- */
 $("createBtn").onclick=()=>{mode="multi";isHost=true;roomCode=String(rnd(1000,9999));
  S=baseState([dressMe(mkPlayer(myId,myName(),sel.emoji))]);showLobby();
- peer=new Peer("math-marble-"+roomCode);
- peer.on("open",()=>{const url=new URL(location.href);url.search="?room="+roomCode;$("qrBox").innerHTML="";new QRCode($("qrBox"),{text:url.toString(),width:210,height:210});renderLobby()});
+ peer=new Peer("cs4-math-marble-v2-"+roomCode);
+ peer.on("open",()=>{window.__roomTries=0;const url=new URL(location.href);url.search="?room="+roomCode+"&v=10";$("qrBox").innerHTML="";new QRCode($("qrBox"),{text:url.toString(),width:210,height:210});renderLobby()});
  peer.on("connection",c=>{c.on("data",d=>hostData(c,d));c.on("close",()=>{})});
- peer.on("error",e=>{$("lobbyNote").textContent="방 만들기에 문제가 생겼어요. 다시 눌러 주세요."})};
+ peer.on("error",e=>{if(e&&e.type==="unavailable-id"&&(window.__roomTries=(window.__roomTries||0)+1)<10){$("lobbyNote").textContent="방 코드가 겹쳤어요. 새 코드로 다시 만들어요…";try{peer.destroy()}catch(_){}setTimeout(()=>$("createBtn").click(),300);return}$("lobbyNote").textContent="방 만들기에 문제가 생겼어요. 새로고침 후 다시 눌러 주세요."})};
 $("joinBtn").onclick=()=>{const code=$("joinCode").value.trim();if(code.length!==4){alert("4자리 코드를 넣어 주세요");return}
  mode="multi";isHost=false;roomCode=code;showLobby();$("startBtn").style.display="none";$("lobbyNote").textContent="방에 들어가는 중이에요…";
- peer=new Peer();peer.on("open",()=>{hostConn=peer.connect("math-marble-"+code,{reliable:true});
+ peer=new Peer();peer.on("open",()=>{hostConn=peer.connect("cs4-math-marble-v2-"+code,{reliable:true});
   hostConn.on("open",()=>hostConn.send({t:"join",id:myId,name:myName(),emoji:sel.emoji,xp:profile.xp,equip:profile.equip}));
   hostConn.on("data",d=>{if(d.t==="state"){S=d.S;if(S.phase!=="lobby"&&$("game").style.display==="none")startGameUI();render()}if(d.t==="full")$("lobbyNote").textContent="방이 가득 찼어요(최대 30명)."});});
  peer.on("error",()=>{$("lobbyNote").textContent="방을 찾지 못했어요. 코드를 확인해 주세요."})};

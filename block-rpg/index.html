@@ -790,10 +790,10 @@ function syncBoss(){Object.values(conns).forEach(c=>c.open&&c.send({t:"boss",hp:
 function renderPlayers(){const names=[P.name+" (나)",...Object.values(others).map(o=>o.name)];
  $("players").innerHTML=names.map(n=>`<span class="pchip">🧱 ${n}</span>`).join("");
  $("lobbyMsg").textContent=isHost?`지금 ${names.length}명! 친구가 더 오면 자동으로 보여요.`:"방에 들어왔어요! 선생님(방장)이 시작하면 함께 모험해요."}
-function hostRoom(){roomCode=String(Core.rnd(1000,9999));isHost=true;inRoom=true;bossShared=220;
+function hostRoom(tries){tries=tries||0;roomCode=String(Core.rnd(1000,9999));isHost=true;inRoom=true;bossShared=220;
  showScreen("lobby");$("roomCodeTxt").textContent=roomCode;$("startBtn").style.display="block";renderPlayers();
- peer=new Peer("blockrpg-"+roomCode);
- peer.on("open",()=>{const url=new URL(location.href);url.search="?room="+roomCode;
+ peer=new Peer("cs4-blockrpg-v2-"+roomCode);
+ peer.on("open",()=>{const url=new URL(location.href);url.search="?room="+roomCode+"&v=10";
   $("qrBox").innerHTML="";new QRCode($("qrBox"),{text:url.toString(),width:220,height:220});renderPlayers()});
  peer.on("connection",conn=>{if(Object.keys(conns).length>=29){conn.on("open",()=>conn.send({t:"full"}));return}
   conns[conn.peer]=conn;
@@ -804,11 +804,11 @@ function hostRoom(){roomCode=String(Core.rnd(1000,9999));isHost=true;inRoom=true
     const m=monstersLive.find(m=>m.boss);if(m&&P.zone==="castle")m.hp=bossShared}});
   conn.on("close",()=>{delete others[conn.peer];delete conns[conn.peer];renderPlayers();
    Object.values(conns).forEach(c=>c.open&&c.send({t:"peerGone",id:conn.peer}))})});
- peer.on("error",e=>{$("lobbyMsg").textContent="방 열기에 문제가 생겼어요. 혼자 하기로 시작하거나 다시 시도해 주세요."})}
+ peer.on("error",e=>{if(e&&e.type==="unavailable-id"&&tries<10){$("lobbyMsg").textContent="방 코드가 겹쳤어요. 새 코드로 다시 만들어요…";try{peer.destroy()}catch(_){}setTimeout(()=>hostRoom(tries+1),300);return}$("lobbyMsg").textContent="방 열기에 문제가 생겼어요. 혼자 하기로 시작하거나 다시 시도해 주세요."})}
 function joinRoom(code){roomCode=code;isHost=false;inRoom=true;
  showScreen("lobby");$("roomCodeTxt").textContent=code;$("startBtn").style.display="none";$("qrBox").innerHTML="";renderPlayers();
  peer=new Peer();
- peer.on("open",()=>{hostConn=peer.connect("blockrpg-"+code,{reliable:true});
+ peer.on("open",()=>{hostConn=peer.connect("cs4-blockrpg-v2-"+code,{reliable:true});
   hostConn.on("open",()=>hostConn.send({t:"hello",info:myInfo()}));
   hostConn.on("data",d=>{if(d.t==="welcome"){others=d.others||{};others.host=d.host;bossShared=d.boss;renderPlayers()}
    else if(d.t==="pos")setOther("host",d.info);
