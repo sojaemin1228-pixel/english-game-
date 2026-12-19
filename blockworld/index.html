@@ -915,7 +915,7 @@ var ZONES=[
   words:[["apple","사과","🍎"],["banana","바나나","🍌"],["pizza","피자","🍕"],["cake","케이크","🍰"],["milk","우유","🥛"],["juice","주스","🧃"],["bread","빵","🍞"],["egg","달걀","🥚"],["cheese","치즈","🧀"],["rice","밥","🍚"],["chicken","치킨","🍗"],["grape","포도","🍇"],["orange","오렌지","🍊"],["strawberry","딸기","🍓"],["sandwich","샌드위치","🥪"],["cookie","쿠키","🍪"]],
   sentences:[["I like pizza.","나는 피자를 좋아해요."],["Can I have some milk?","우유 좀 주시겠어요?"],["This is an apple.","이것은 사과예요."],["I am hungry.","나는 배가 고파요."],["Do you want cake?","케이크 원해요?"],["I eat bread.","나는 빵을 먹어요."],["I like bananas.","나는 바나나를 좋아해요."],["Can I have a cookie?","쿠키 하나 주시겠어요?"]]},
  {id:"space",cls:"z-space",en:"Space & Sea",kr:"우주바다",big:"🚀",sm:[["⭐","8%","54%"],["🌙","38%","66%"],["🐳","60%","58%"]],
-  words:[["star","별","⭐"],["moon","달","🌙"],["sun","태양","☀️"],["rocket","로켓","🚀"],["earth","지구","🌍"],["sea","바다","🌊"],["shell","조개","🐚"],["crab","게","🦀"],["whale","고래","🐳"],["boat","배","⛵"],["island","섬","🏝️"],["cloud","구름","☁️"],["planet","행성","🪐"],["octopus","문어","🐙"],["shark","상어","🦈"],["rainbow","무지개","🌈"]],
+  words:[["star","별","⭐"],["moon","달","🌙"],["sun","태양","☀️"],["rocket","로켓","🚀"],["earth","지구","🌍"],["sea","바다","🌊"],["shell","조개","🐚"],["crab","게","🦀"],["whale","고래","🐳"],["boat","배","⛵"],["island","섬","🏝️"],["cloud","구름","☁️"],["kite","연","🪁"],["sand","모래","🏖️"],["wave","파도","🌊"],["rainbow","무지개","🌈"]],
   sentences:[["I see the moon.","달이 보여요."],["This is a star.","이것은 별이에요."],["Can you swim?","수영할 수 있나요?"],["I like the sea.","나는 바다를 좋아해요."],["Let's go to space.","우주에 가요."],["The sun is hot.","태양은 뜨거워요."],["I see a rainbow.","무지개가 보여요."],["The whale is big.","고래는 커요."]]}
 ];
 var MISSION_META={
@@ -989,21 +989,21 @@ var EX={
  cheese:"I like cheese.",rice:"I eat rice.",chicken:"I like chicken.",grape:"I eat grapes.",
  orange:"I eat an orange.",strawberry:"The strawberry is red.",sandwich:"I eat a sandwich.",cookie:"I want a cookie.",
  star:"I see a star.",moon:"I see the moon.",sun:"The sun is hot.",rocket:"The rocket goes up!",
- earth:"We live on Earth.",sea:"I like the sea.",shell:"I found a shell.",crab:"The crab can walk.",
+ earth:"We live on Earth.",sea:"I like the sea.",shell:"I see a shell.",crab:"The crab can walk.",
  whale:"The whale is big.",boat:"The boat is on the sea.",island:"We go to an island.",cloud:"The cloud is white.",
- planet:"Earth is a planet.",octopus:"The octopus has eight legs.",shark:"The shark can swim fast.",rainbow:"I see a rainbow."
+ kite:"I fly a kite.",sand:"I play on the sand.",wave:"I see a wave.",rainbow:"I see a rainbow."
 };
 function exampleFor(w){return EX[w]||""}
 /* 문제 은행 확장: 존마다 단어 32개 · 문장 16개 */
 var EXTRA_BANK={
- school:{tpl:"I have a %s.",words:[["pen","볼펜","🖊️"],["map","지도","🗺️"],["glue","풀","🧴"],["paper","종이","📄"],["box","상자","📦"],["eraser","지우개","🧽"],["globe","지구본","🌐"],["music","음악","🎵"],["art","미술","🎨"],["math","수학","🔢"],["science","과학","🔬"],["lunch","점심","🍱"],["playground","운동장","🛝"],["library","도서관","🏛️"],["gym","체육관","🏟️"],["nurse","보건 선생님","👩‍⚕️"]],
-  sentences:[["I like music.","나는 음악을 좋아해요."],["We draw pictures.","우리는 그림을 그려요."],["Math is fun.","수학은 재미있어요."],["I eat lunch at school.","나는 학교에서 점심을 먹어요."],["Let's go to the library.","도서관에 가요."],["I have a new pen.","나는 새 볼펜이 있어요."],["We play in the gym.","우리는 체육관에서 놀아요."],["Science is interesting.","과학은 흥미로워요."]]},
- animal:{tpl:"I see a %s.",words:[["giraffe","기린","🦒"],["fox","여우","🦊"],["wolf","늑대","🐺"],["deer","사슴","🦌"],["mouse","쥐","🐭"],["snake","뱀","🐍"],["butterfly","나비","🦋"],["bee","벌","🐝"],["ant","개미","🐜"],["spider","거미","🕷️"],["kangaroo","캥거루","🦘"],["hippo","하마","🦛"],["crocodile","악어","🐊"],["owl","부엉이","🦉"],["horse","말","🐴"],["cow","소","🐄"]],
-  sentences:[["The giraffe is tall.","기린은 키가 커요."],["I see a butterfly.","나비가 보여요."],["The owl can fly.","부엉이는 날 수 있어요."],["Do you like horses?","말을 좋아하나요?"],["The kangaroo can jump.","캥거루는 뛸 수 있어요."],["The bee is small.","벌은 작아요."],["I like the fox.","나는 여우를 좋아해요."],["The crocodile is long.","악어는 길어요."]]},
+ school:{tpl:"I have a %s.",words:[["pen","볼펜","🖊️"],["map","지도","🗺️"],["glue","풀","🧴"],["paper","종이","📄"],["box","상자","📦"],["eraser","지우개","🧽"],["board","칠판","🟩"],["music","음악","🎵"],["art","미술","🎨"],["math","수학","🔢"],["song","노래","🎤"],["lunch","점심","🍱"],["playground","운동장","🛝"],["story","이야기","📖"],["game","게임","🎮"],["class","수업","🏫"]],
+  sentences:[["I like music.","나는 음악을 좋아해요."],["We draw pictures.","우리는 그림을 그려요."],["Math is fun.","수학은 재미있어요."],["I eat lunch at school.","나는 학교에서 점심을 먹어요."],["Let's read a story.","이야기를 읽어요."],["I have a new pen.","나는 새 볼펜이 있어요."],["We play a game.","우리는 게임을 해요."],["I like art.","나는 미술을 좋아해요."]]},
+ animal:{tpl:"I see a %s.",words:[["giraffe","기린","🦒"],["fox","여우","🦊"],["panda","판다","🐼"],["deer","사슴","🦌"],["mouse","쥐","🐭"],["snake","뱀","🐍"],["butterfly","나비","🦋"],["bee","벌","🐝"],["ant","개미","🐜"],["snail","달팽이","🐌"],["goat","염소","🐐"],["sheep","양","🐑"],["chick","병아리","🐤"],["owl","부엉이","🦉"],["horse","말","🐴"],["cow","소","🐄"]],
+  sentences:[["The giraffe is tall.","기린은 키가 커요."],["I see a butterfly.","나비가 보여요."],["The owl can fly.","부엉이는 날 수 있어요."],["Do you like horses?","말을 좋아하나요?"],["The goat can jump.","염소는 뛸 수 있어요."],["The bee is small.","벌은 작아요."],["I like the fox.","나는 여우를 좋아해요."],["The chick is small.","병아리는 작아요."]]},
  food:{tpl:"I like %s.",words:[["melon","멜론","🍈"],["lemon","레몬","🍋"],["peach","복숭아","🍑"],["pear","배","🍐"],["kiwi","키위","🥝"],["mango","망고","🥭"],["soup","수프","🍲"],["salad","샐러드","🥗"],["hamburger","햄버거","🍔"],["popcorn","팝콘","🍿"],["pancake","팬케이크","🥞"],["sausage","소시지","🌭"],["meat","고기","🍖"],["noodles","국수","🍜"],["tomato","토마토","🍅"],["potato","감자","🥔"]],
   sentences:[["I like mangoes.","나는 망고를 좋아해요."],["Can I have some soup?","수프 좀 주시겠어요?"],["This is a peach.","이것은 복숭아예요."],["I want popcorn.","나는 팝콘이 먹고 싶어요."],["Do you like salad?","샐러드를 좋아하나요?"],["I eat noodles.","나는 국수를 먹어요."],["The lemon is sour.","레몬은 시어요."],["Can I have a pancake?","팬케이크 하나 주시겠어요?"]]},
- space:{tpl:"I see the %s.",words:[["sky","하늘","🌤️"],["comet","혜성","☄️"],["telescope","망원경","🔭"],["astronaut","우주비행사","👨‍🚀"],["alien","외계인","👽"],["beach","해변","🏖️"],["dolphin","돌고래","🐬"],["seal","물개","🦭"],["jellyfish","해파리","🪼"],["coral","산호","🪸"],["lighthouse","등대","🗼"],["anchor","닻","⚓"],["submarine","잠수함","🤿"],["mermaid","인어","🧜‍♀️"],["treasure","보물","💰"],["pirate","해적","🏴‍☠️"]],
-  sentences:[["I see a comet.","혜성이 보여요."],["The dolphin can jump.","돌고래는 뛸 수 있어요."],["Let's go to the beach.","해변에 가요."],["I want to be an astronaut.","나는 우주비행사가 되고 싶어요."],["The sky is blue.","하늘은 파래요."],["I found a treasure.","나는 보물을 찾았어요."],["The jellyfish is pretty.","해파리는 예뻐요."],["Can you see the lighthouse?","등대가 보이나요?"]]}
+ space:{tpl:"I see the %s.",words:[["sky","하늘","🌤️"],["balloon","풍선","🎈"],["water","물","💧"],["ship","배","🚢"],["fish","물고기","🐟"],["beach","해변","🏖️"],["dolphin","돌고래","🐬"],["duck","오리","🦆"],["starfish","불가사리","⭐"],["stone","돌","🪨"],["snow","눈","❄️"],["rain","비","🌧️"],["wind","바람","💨"],["tree","나무","🌳"],["gold","금","🥇"],["king","왕","👑"]],
+  sentences:[["I see a balloon.","풍선이 보여요."],["The dolphin can jump.","돌고래는 뛸 수 있어요."],["Let's go to the beach.","해변에 가요."],["I like the beach.","나는 해변을 좋아해요."],["The sky is blue.","하늘은 파래요."],["I see the sea.","바다가 보여요."],["The starfish is small.","불가사리는 작아요."],["Can you see the ship?","배가 보이나요?"]]}
 };
 ZONES.forEach(function(z){
  var ex=EXTRA_BANK[z.id];if(!ex)return;
