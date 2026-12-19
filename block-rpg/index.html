@@ -67,6 +67,7 @@ h1{font-size:clamp(34px,6vw,58px);margin:8px 0 2px;color:#fff;text-shadow:0 4px 
 <section id="home" class="screen on">
  <h1>🧱 블록 월드 RPG 대모험</h1>
  <p class="sub">블록 마을을 탐험하고, 퀘스트를 풀고, 성의 보스를 물리쳐요!</p>
+ <p style="margin:0 0 10px"><span style="background:#2e7d32;color:#fff;font-weight:900;padding:6px 16px;border-radius:999px;font-size:16px">🚀 이동 속도 패치 v3 적용됨</span></p>
  <div class="panel"><div class="cols">
   <div><canvas id="preview" width="280" height="250"></canvas>
    <div class="lbl">이름</div><input id="nameIn" maxlength="8" value="용사">
@@ -341,7 +342,7 @@ function step(dt,t){if(battle||quizState||$("shopModal").classList.contains("on"
   /* 속도는 화면 픽셀/초 단위. 아이소 역변환 결과(픽셀당 타일)에
      이 속도를 곱해야 실제 이동량이 된다. (예전엔 이 곱셈이 빠져
      초당 약 7.5px밖에 못 움직였다) */
-  const speed=310*Math.pow(mag,0.75);
+  const speed=340*Math.pow(mag,0.75);
   const wx=(ux/(TW/2)+uy/(TH/2))/2*speed*dt;
   const wy=(uy/(TH/2)-ux/(TW/2))/2*speed*dt;
   /* 잘게 나눠 이동 + 축 분리: 벽에 붙어도 미끄러지며 지나간다 */
