@@ -279,7 +279,9 @@ function shade(hex,amt){const n=parseInt(hex.slice(1),16);let r=(n>>16)+amt,g=((
 
 /* ===== 맵 렌더 ===== */
 const cv=$("cv"),ctx=cv.getContext("2d");
-function resize(){cv.width=innerWidth*devicePixelRatio;cv.height=innerHeight*devicePixelRatio}
+const DPR=Math.min(2,devicePixelRatio||1);
+function resize(){cv.width=innerWidth*DPR;cv.height=innerHeight*DPR}
+let cam={x:null,y:null};
 addEventListener("resize",resize);
 const TW=76,TH=38;
 function iso(x,y,camX,camY){return[(x-y)*TW/2-camX,(x+y)*TH/2-camY]}
@@ -293,10 +295,13 @@ function drawDeco(sx,sy,ch,t){ctx.textAlign="center";
  else if(ch==="R"){ctx.font="42px serif";ctx.fillText("💎",sx,sy-4)}
  else if(ch==="F"){drawTile(sx,sy,"#d7b98a")}
  else if(ch==="P"){const p=1+Math.sin(t*4)*0.08;ctx.save();ctx.translate(sx,sy-26);ctx.scale(p,p);ctx.font="52px serif";ctx.fillText("🌀",0,18);ctx.restore()}}
-function render(t){const z=ZONES[P.zone];ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0);
+function render(t,dt){const z=ZONES[P.zone];ctx.setTransform(DPR,0,0,DPR,0,0);
  const grad=ctx.createLinearGradient(0,0,0,innerHeight);grad.addColorStop(0,z.sky);grad.addColorStop(1,shade(z.ground[0],30));
  ctx.fillStyle=grad;ctx.fillRect(0,0,innerWidth,innerHeight);
- const[pix,piy]=iso(P.x,P.y,0,0);const camX=pix-innerWidth/2,camY=piy-innerHeight/2+40;
+ const[pix,piy]=iso(P.x,P.y,0,0);
+ if(cam.x===null||Math.hypot(pix-cam.x,piy-cam.y)>380){cam.x=pix;cam.y=piy}
+ else{const k=1-Math.exp(-(dt||0.016)*9);cam.x+=(pix-cam.x)*k;cam.y+=(piy-cam.y)*k}
+ const camX=cam.x-innerWidth/2,camY=cam.y-innerHeight/2+40;
  const entities=[];
  for(let ty=0;ty<16;ty++)for(let tx=0;tx<16;tx++){const ch=z.rows[ty][tx];const[sx,sy]=iso(tx+0.5,ty+0.5,camX,camY);
   if(sx<-90||sx>innerWidth+90||sy<-120||sy>innerHeight+90)continue;
@@ -327,20 +332,35 @@ function step(dt,t){if(battle||quizState||$("shopModal").classList.contains("on"
  let vx=joyVec.x,vy=joyVec.y;
  if(keys.ArrowLeft||keys.a)vx-=1;if(keys.ArrowRight||keys.d)vx+=1;
  if(keys.ArrowUp||keys.w)vy-=1;if(keys.ArrowDown||keys.s)vy+=1;
- const len=Math.hypot(vx,vy);
- if(len>0.15){vx/=Math.max(1,len);vy/=Math.max(1,len);
-  /* 화면 방향 -> 아이소 좌표 방향 */
-  const wx=(vx/ (TW/2)+vy/(TH/2))/2, wy=(vy/(TH/2)-vx/(TW/2))/2;
-  const sp=3.4*dt,nx=P.x+wx*sp*2.2,ny=P.y+wy*sp*2.2;
-  if(canStand(P.zone,nx,P.y))P.x=nx;if(canStand(P.zone,P.x,ny))P.y=ny;
-  P.dir=vx>=0?1:-1;P.walk+=dt*11;
- }else P.walk*=0.8;
+ const rawLen=Math.hypot(vx,vy);
+ if(rawLen>0.12){
+  /* 데드존을 빼고 다시 0~1로 펴서, 살짝 기울여도 바로 반응하게 한다.
+     키보드(길이 1 이상)와 대각선은 항상 최대 속도. */
+  const mag=Math.min(1,(rawLen-0.12)/0.88);
+  const ux=vx/rawLen,uy=vy/rawLen;
+  /* 속도는 화면 픽셀/초 단위. 아이소 역변환 결과(픽셀당 타일)에
+     이 속도를 곱해야 실제 이동량이 된다. (예전엔 이 곱셈이 빠져
+     초당 약 7.5px밖에 못 움직였다) */
+  const speed=310*Math.pow(mag,0.75);
+  const wx=(ux/(TW/2)+uy/(TH/2))/2*speed*dt;
+  const wy=(uy/(TH/2)-ux/(TW/2))/2*speed*dt;
+  /* 잘게 나눠 이동 + 축 분리: 벽에 붙어도 미끄러지며 지나간다 */
+  const steps=Math.max(1,Math.ceil(Math.hypot(wx,wy)/0.08));
+  for(let i=0;i<steps;i++){const sx=wx/steps,sy=wy/steps;
+   if(canStand(P.zone,P.x+sx,P.y))P.x+=sx;
+   if(canStand(P.zone,P.x,P.y+sy))P.y+=sy}
+  if(Math.abs(ux)>0.2)P.dir=ux>0?1:-1;
+  P.walk+=dt*(4+speed/38);
+ }else P.walk*=Math.exp(-dt*10);
  for(const m of monstersLive){if(!m.alive){m.respawn-=dt;if(m.respawn<=0&&!m.boss){m.alive=true;m.hp=m.maxHp}continue}
   m.t+=dt;const dx=P.x-m.x,dy=P.y-m.y,d=Math.hypot(dx,dy);
-  if(!m.boss&&d<4.5&&d>0.7){const nx=m.x+dx/d*dt*1.15,ny=m.y+dy/d*dt*1.15;
+  if(!m.boss&&d<4.5&&d>0.7){const nx=m.x+dx/d*dt*1.7,ny=m.y+dy/d*dt*1.7;
    if(canStand(P.zone,nx,m.y))m.x=nx;if(canStand(P.zone,m.x,ny))m.y=ny}
   else if(!m.boss){const nx=m.x+Math.sin(m.t*0.7)*dt*0.5,ny=m.y+Math.cos(m.t*0.9)*dt*0.5;
    if(canStand(P.zone,nx,m.y))m.x=nx;if(canStand(P.zone,m.x,ny))m.y=ny}}
+ for(const id in others){const o=others[id];if(o.tx===undefined)continue;
+  if(o.zone!==o.tzone||Math.hypot(o.tx-o.x,o.ty-o.y)>4){o.x=o.tx;o.y=o.ty;o.zone=o.tzone}
+  else{const k=1-Math.exp(-dt*12);o.x+=(o.tx-o.x)*k;o.y+=(o.ty-o.y)*k;o.zone=o.tzone}}
  P.mp=Math.min(P.maxMp,P.mp+dt*0.7);
  nearTarget=findNear();
 }
@@ -350,8 +370,10 @@ function findNear(){const z=ZONES[P.zone];let best=null,bd=1.7;
  for(const key of["portal","back"]){const p=z[key];if(!p)continue;const d=Math.hypot(P.x-p.x,P.y-p.y);
   if(d<bd){bd=d;best={kind:"portal",p,label:p.label}}}
  return best}
+let hudT=0;
 function loop(ts){const dt=Math.min(0.05,(ts-lastT)/1000||0.016);lastT=ts;
- if($("game").classList.contains("on")){step(dt,ts/1000);render(ts/1000);updateHud()}
+ if($("game").classList.contains("on")){step(dt,ts/1000);render(ts/1000,dt);
+  hudT+=dt;if(hudT>0.15){hudT=0;updateHud()}}
  requestAnimationFrame(loop)}
 
 /* ===== 상호작용 ===== */
@@ -363,13 +385,13 @@ function interact(){if(!nearTarget||battle||quizState)return;sfx.pop();
  else if(n.npc.role==="elder"&&!P.elderDone){P.elderDone=true;openQuiz(n.npc,"촌장님: \"용사여, 숲과 동굴을 지나 성의 블록 드래곤을 물리쳐 주게! 먼저 문제 하나 풀어 보게나.\"",true)}
  else openQuiz(n.npc,n.npc.name+": \"문제를 맞히면 보상을 줄게요!\"")}
 $("actBtn").addEventListener("click",interact);
-addEventListener("keydown",e=>{keys[e.key.length===1?e.key.toLowerCase():e.key]=true;if(e.key==="e"||e.key==="E"||e.key===" ")interact()});
+addEventListener("keydown",e=>{if(e.key.startsWith("Arrow")||e.key===" ")e.preventDefault();keys[e.key.length===1?e.key.toLowerCase():e.key]=true;if(e.key==="e"||e.key==="E"||e.key===" ")interact()});
 addEventListener("keyup",e=>{keys[e.key.length===1?e.key.toLowerCase():e.key]=false});
 
 /* 조이스틱 */
 (()=>{const joy=$("joy"),stick=$("stick");let id=null;
  const move=e=>{const r=joy.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
-  let dx=e.clientX-cx,dy=e.clientY-cy;const d=Math.hypot(dx,dy),max=48;
+  let dx=e.clientX-cx,dy=e.clientY-cy;const d=Math.hypot(dx,dy),max=44;
   if(d>max){dx*=max/d;dy*=max/d}stick.style.left=45+dx+"px";stick.style.top=45+dy+"px";
   joyVec={x:dx/max,y:dy/max}};
  joy.addEventListener("pointerdown",e=>{id=e.pointerId;joy.setPointerCapture(id);move(e)});
@@ -466,6 +488,9 @@ $("shopClose").onclick=()=>$("shopModal").classList.remove("on");
 
 /* ===== 실시간 방 (PeerJS) ===== */
 function myInfo(){return{name:P.name,avatar,zone:P.zone,x:P.x,y:P.y,dir:P.dir,walk:P.walk,lv:P.lv}}
+function setOther(id,info){const o=others[id];
+ if(!o){others[id]={...info,tx:info.x,ty:info.y,tzone:info.zone};return}
+ Object.assign(o,info,{x:o.x,y:o.y,zone:o.zone,tx:info.x,ty:info.y,tzone:info.zone})}
 function broadcastPos(force){if(!inRoom)return;const msg={t:"pos",info:myInfo()};
  if(isHost)Object.values(conns).forEach(c=>c.open&&c.send(msg));
  else if(hostConn&&hostConn.open)hostConn.send(msg)}
@@ -484,7 +509,7 @@ function hostRoom(){roomCode=String(Core.rnd(1000,9999));isHost=true;inRoom=true
  peer.on("connection",conn=>{if(Object.keys(conns).length>=29){conn.on("open",()=>conn.send({t:"full"}));return}
   conns[conn.peer]=conn;
   conn.on("data",d=>{if(d.t==="hello"){others[conn.peer]=d.info;conn.send({t:"welcome",host:myInfo(),others,boss:bossShared});renderPlayers();toast("🧱 "+d.info.name+" 입장!")}
-   else if(d.t==="pos"){others[conn.peer]=d.info;
+   else if(d.t==="pos"){setOther(conn.peer,d.info);
     Object.entries(conns).forEach(([id,c])=>{if(id!==conn.peer&&c.open)c.send({t:"peerPos",id,info:d.info})})}
    else if(d.t==="bossDmg"){bossShared=Math.max(0,(bossShared??220)-d.dmg);syncBoss();
     const m=monstersLive.find(m=>m.boss);if(m&&P.zone==="castle")m.hp=bossShared}});
@@ -497,8 +522,8 @@ function joinRoom(code){roomCode=code;isHost=false;inRoom=true;
  peer.on("open",()=>{hostConn=peer.connect("blockrpg-"+code,{reliable:true});
   hostConn.on("open",()=>hostConn.send({t:"hello",info:myInfo()}));
   hostConn.on("data",d=>{if(d.t==="welcome"){others=d.others||{};others.host=d.host;bossShared=d.boss;renderPlayers()}
-   else if(d.t==="pos")others.host=d.info;
-   else if(d.t==="peerPos")others[d.id]=d.info;
+   else if(d.t==="pos")setOther("host",d.info);
+   else if(d.t==="peerPos")setOther(d.id,d.info);
    else if(d.t==="peerGone")delete others[d.id];
    else if(d.t==="boss"){bossShared=d.hp;const m=monstersLive.find(m=>m.boss);if(m)m.hp=d.hp;if(battle&&battle.m.boss)updateBattle()}
    else if(d.t==="start")startGame();
