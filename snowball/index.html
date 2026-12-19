@@ -74,7 +74,7 @@ document.addEventListener("gesturestart",function(e){e.preventDefault()},{passiv
  <div style="font-size:24px;font-weight:900;margin:14px 0 12px">내 별명</div>
  <input id="nick" maxlength="8" value="친구">
  <div class="lbl">내 캐릭터</div><div class="chips" id="emojiRow"></div>
- <div class="lbl">👀 눈 색깔</div><div class="chips" id="eyeRow"></div>
+ <div class="lbl">👀 눈·눈덩이 색깔</div><div class="chips" id="eyeRow"></div>
  <div class="lbl">🎩 모자 <small style="font-size:15px;color:#78909c">(레벨 해금)</small></div><div class="chips" id="hatRow"></div>
  <div class="lbl">🧣 옷 색</div><div class="chips" id="outfitRow"></div>
  <div class="lbl">✨ 액세서리</div><div class="chips" id="accRow"></div>
@@ -89,7 +89,7 @@ document.addEventListener("gesturestart",function(e){e.preventDefault()},{passiv
  <div style="margin-top:14px"><input id="joinCode" maxlength="4" inputmode="numeric" placeholder="4자리 코드" style="width:220px">
  <button class="big blue" id="joinBtn">입장</button></div>
  <p style="font-weight:700;color:#455a64">QR을 찍고 들어오면 코드가 자동으로 채워져요. 닉네임만 정하면 끝! (최대 12명, 봇으로 빈자리 채우기 가능)</p>
- <div class="howto">🎮 <b>놀이 방법</b><br>• 왼쪽 조이스틱으로 움직이고 오른쪽 눈덩이 버튼으로 던져요 (방향키/WASD·스페이스도 돼요)<br>• 맞히면 10점+콤보 보너스, 얼리면 30점! 경험치를 모아 레벨 업!<br>• 아이템을 주우면 가방에 들어가요. 아래 아이템 버튼(숫자키 1~4)으로 써요<br>• 🌟황금 눈덩이(강한 공격) 🛡️보호막(피해 막기) 💨속도 부스트 💖회복<br>• 👑도전 난이도와 🔥도전 모드는 어렵지만 경험치를 훨씬 많이 줘요</div>
+ <div class="howto">🎮 <b>놀이 방법</b><br>• 왼쪽 조이스틱으로 움직이고 오른쪽 눈덩이 버튼으로 던져요 (방향키/WASD·스페이스도 돼요)<br>• 맞히면 10점+콤보 보너스, 얼리면 30점! 경험치를 모아 레벨 업!<br>• 캐릭터마다 눈 색깔과 같은 색 눈덩이를 던져요. 황금 눈덩이는 금색으로 번쩍여요!<br>• 아이템을 주우면 가방에 들어가요. 아래 아이템 버튼(숫자키 1~4)으로 써요<br>• 🌟황금 눈덩이(강한 공격) 🛡️보호막(피해 막기) 💨속도 부스트 💖회복<br>• 👑도전 난이도와 🔥도전 모드는 어렵지만 경험치를 훨씬 많이 줘요</div>
 </section>
 
 <section id="lobby" class="card hidden">
@@ -242,6 +242,9 @@ function ensureUniqueEyeColors(players){const used=new Set();
   if(!EYE_COLORS.some(c=>c.v===eye)||used.has(eye)){
    const free=EYE_COLORS.find(c=>!used.has(c.v));eye=free?free.v:EYE_COLORS[used.size%EYE_COLORS.length].v;p.cos.eye=eye}
   used.add(eye)});return players}
+function playerEyeColor(p){return (p&&p.cos&&EYE_COLORS.some(c=>c.v===p.cos.eye))?p.cos.eye:EYE_COLORS[0].v}
+function ballColor(b){if(b&&EYE_COLORS.some(c=>c.v===b.color))return b.color;
+ const owner=S&&S.players.find(p=>p.id===(b&&b.owner));return playerEyeColor(owner)}
 function mkPlayer(id,name,emoji,bot,i,cos,lv){const p=spawnPos(i||0);const d=Core.DIFFS[selDiff];
  const maxHp=bot?d.botHp:(challengeMode?70:100);
  return{id,name,emoji,bot:!!bot,cos:cos||{hat:"",outfit:"",acc:"",pet:"",effect:"",eye:EYE_COLORS[0].v},lv:lv||1,
@@ -382,7 +385,7 @@ function step(dt){if(!S||S.phase!=="playing")return;const d=Core.DIFFS[S.diff];
     const err=p.bot?(Math.random()*2-1)*d.aimErr/p.skill:(Math.random()*.14-.07);
     ang=Math.atan2(f.y-p.y,f.x-p.x)+err}
    const bs=p.power>0?560:470;
-   S.balls.push({x:p.x+Math.cos(ang)*30,y:p.y-6+Math.sin(ang)*30,vx:Math.cos(ang)*bs,vy:Math.sin(ang)*bs,owner:p.id,power:p.power>0,life:1.1});
+   S.balls.push({x:p.x+Math.cos(ang)*30,y:p.y-6+Math.sin(ang)*30,vx:Math.cos(ang)*bs,vy:Math.sin(ang)*bs,owner:p.id,color:playerEyeColor(p),power:p.power>0,life:1.1});
    if(p.id===myId)beep(700,.06,"square")}
   S.items=S.items.filter(it=>{if(Math.hypot(it.x-p.x,it.y-p.y)<42){
     p.inv[it.kind]=Math.min(3,(p.inv[it.kind]||0)+1);
@@ -391,18 +394,19 @@ function step(dt){if(!S||S.phase!=="playing")return;const d=Core.DIFFS[S.diff];
     return false}return true});
  });
  S.balls=S.balls.filter(b=>{b.x+=b.vx*dt;b.y+=b.vy*dt;b.life-=dt;
+  particles.push({x:b.x-b.vx*.018,y:b.y-b.vy*.018,vx:-b.vx*.06+(Math.random()-.5)*24,vy:-b.vy*.06+(Math.random()-.5)*24,life:.34,color:b.power?"#ffb300":ballColor(b),r:b.power?6:5,grav:0});
   if(b.life<=0||b.x<8||b.x>W-8||b.y<8||b.y>H-8)return false;
   for(const p of S.players){if(p.id===b.owner||p.frozen>0)continue;
    if(Math.hypot(p.x-b.x,(p.y-8)-b.y)<34){
     const dmg=b.power?34:20;const hpDmg=Core.applyDamage(p,dmg);
-    burst(p.x,p.y-10,hpDmg>0?"#b3e5fc":"#40c4ff");
+    burst(p.x,p.y-10,ballColor(b));if(b.power)burst(p.x,p.y-10,"#ffb300");
     const owner=S.players.find(q=>q.id===b.owner);
     if(owner){owner.hits++;
      owner.combo=owner.comboT>0?owner.combo+1:1;owner.comboT=4;
      owner.score+=hpDmg>0?Core.comboScore(owner.combo):5;
      if(owner.id===myId&&owner.combo>=3)toast("🔥 "+owner.combo+" 콤보!",1200);
      if(owner.id===myId)awardExp(4*expMul());
-     if(p.hp<=0){p.frozen=3;p.hp=0;owner.kos++;owner.score+=30;burst(p.x,p.y,"#81d4fa");
+     if(p.hp<=0){p.frozen=3;p.hp=0;owner.kos++;owner.score+=30;burst(p.x,p.y,ballColor(b));if(b.power)burst(p.x,p.y,"#ffd740");
       if(owner.id===myId){beep(1046,.22,"triangle");confettiSmall();awardExp(15*expMul(),"얼리기!")}}}
     if(p.id===myId)beep(hpDmg>0?220:520,.15,hpDmg>0?"sawtooth":"triangle");
     return false}}
@@ -426,7 +430,19 @@ function draw(now){ctx.clearRect(0,0,W,H);
    ctx.font="bold 15px sans-serif";const lb=ITEMS[it.kind].name,lw=ctx.measureText(lb).width+16;
    ctx.fillStyle="rgba(13,42,84,.88)";ctx.beginPath();ctx.roundRect(it.x-lw/2,it.y+24+bob,lw,22,11);ctx.fill();
    ctx.fillStyle="#ffffff";ctx.fillText(lb,it.x,it.y+40+bob)});
-  S.balls.forEach(b=>{const r=b.power?14:11;ctx.save();ctx.shadowColor="rgba(13,42,84,.55)";ctx.shadowBlur=7;ctx.shadowOffsetY=3;ctx.beginPath();ctx.arc(b.x,b.y,r,0,7);ctx.fillStyle=b.power?"#ffd740":"#ffffff";ctx.fill();ctx.restore();ctx.beginPath();ctx.arc(b.x,b.y,r,0,7);ctx.strokeStyle=b.power?"#e65100":"#0d47a1";ctx.lineWidth=3.5;ctx.stroke();ctx.beginPath();ctx.arc(b.x-r*.35,b.y-r*.35,r*.28,0,7);ctx.fillStyle="rgba(255,255,255,.95)";ctx.fill();ctx.beginPath();ctx.arc(b.x+r*.3,b.y+r*.35,r*.18,0,7);ctx.fillStyle="rgba(144,202,249,.8)";ctx.fill()});
+  S.balls.forEach(b=>{const r=b.power?14:11,color=ballColor(b);
+   /* 궤적: 던진 사람 색으로 점점 작고 옅게 (게스트 화면에서도 보임) */
+   for(let i=5;i>=1;i--){ctx.save();ctx.globalAlpha=.10+.10*(6-i);ctx.beginPath();
+    ctx.arc(b.x-b.vx*.022*i,b.y-b.vy*.022*i,Math.max(2.5,r-i*1.7),0,7);
+    ctx.fillStyle=b.power&&i%2?"#ffb300":color;ctx.fill();ctx.restore()}
+   ctx.save();ctx.shadowColor=color;ctx.shadowBlur=10;ctx.shadowOffsetY=3;
+   ctx.beginPath();ctx.arc(b.x,b.y,r,0,7);ctx.fillStyle=b.power?"#ffd740":color;ctx.fill();ctx.restore();
+   if(b.power){ctx.beginPath();ctx.arc(b.x,b.y,r+3.5,0,7);ctx.strokeStyle=color;ctx.lineWidth=3;ctx.stroke()}
+   ctx.beginPath();ctx.arc(b.x,b.y,r,0,7);ctx.strokeStyle=b.power?"#e65100":color;ctx.lineWidth=3.5;ctx.stroke();
+   ctx.beginPath();ctx.arc(b.x,b.y,r-2.2,0,7);ctx.strokeStyle="rgba(255,255,255,.75)";ctx.lineWidth=1.6;ctx.stroke();
+   ctx.beginPath();ctx.arc(b.x-r*.35,b.y-r*.35,r*.28,0,7);ctx.fillStyle="rgba(255,255,255,.95)";ctx.fill();
+   ctx.beginPath();ctx.arc(b.x+r*.3,b.y+r*.35,r*.18,0,7);ctx.fillStyle=b.power?"rgba(255,255,255,.9)":"rgba(255,255,255,.55)";ctx.fill();
+   if(b.power){ctx.font="bold 15px serif";ctx.fillText("✨",b.x+r*.75,b.y-r*.75)}});
   const sorted=S.players.slice().sort((a,b)=>a.y-b.y);
   sorted.forEach(p=>{const cos=p.cos||{};
    ctx.beginPath();ctx.ellipse(p.x,p.y+26,26,9,0,0,7);ctx.fillStyle="rgba(13,42,84,.4)";ctx.fill();
@@ -453,9 +469,9 @@ function draw(now){ctx.clearRect(0,0,W,H);
    if(p.frozen>0){ctx.font="bold 18px sans-serif";ctx.lineWidth=5;ctx.strokeStyle="rgba(255,255,255,.92)";ctx.strokeText("얼음! "+Math.ceil(p.frozen),p.x,p.y+58);ctx.fillStyle="#01579b";ctx.fillText("얼음! "+Math.ceil(p.frozen),p.x,p.y+58)}
   })}
  particles=particles.filter(pt=>pt.life>0);
- particles.forEach(pt=>{pt.x+=pt.vx/60;pt.y+=pt.vy/60;pt.vy+=500/60;pt.life-=1/60;
+ particles.forEach(pt=>{pt.x+=pt.vx/60;pt.y+=pt.vy/60;pt.vy+=(pt.grav===undefined?500:pt.grav)/60;pt.life-=1/60;
   if(pt.emoji){ctx.font="20px serif";ctx.fillText(pt.emoji,pt.x,pt.y)}
-  else{ctx.beginPath();ctx.arc(pt.x,pt.y,5,0,7);ctx.fillStyle=pt.color;ctx.fill();ctx.strokeStyle="rgba(13,71,161,.65)";ctx.lineWidth=1.5;ctx.stroke()}});
+  else{ctx.save();ctx.globalAlpha=Math.max(.25,Math.min(1,pt.life*2));ctx.beginPath();ctx.arc(pt.x,pt.y,pt.r||5,0,7);ctx.fillStyle=pt.color;ctx.fill();ctx.strokeStyle="rgba(255,255,255,.8)";ctx.lineWidth=1.5;ctx.stroke();ctx.restore()}});
  /* 내리는 눈 */
  flakes.forEach(f=>{f.y+=f.s/60;f.x+=Math.sin((now||0)/700+f.ph)*.5;
   if(f.y>H+6){f.y=-6;f.x=Math.random()*W}
