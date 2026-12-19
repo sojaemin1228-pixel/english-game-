@@ -14,15 +14,15 @@
   --text:#f4f6ff; --dim:#a9b3df; --line:rgba(255,255,255,.14); --glass:rgba(255,255,255,.075);
   --r:22px; --shadow:0 12px 34px rgba(0,0,0,.38);
 }
-html,body{height:100%;margin:0;padding:0;overflow:hidden;background:var(--navy)}
+html,body{height:100%;margin:0;padding:0;overflow:hidden;background:var(--navy);touch-action:manipulation}
 body{font-family:'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','Pretendard',system-ui,sans-serif;color:var(--text);
-  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
-button{font-family:inherit;cursor:pointer}
-input{font-family:inherit}
+  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;overscroll-behavior:none;touch-action:manipulation}
+button{font-family:inherit;cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+input{font-family:inherit;touch-action:manipulation;-webkit-user-select:text;user-select:text}
 [hidden]{display:none !important}
 #bgCanvas{position:fixed;inset:0;width:100%;height:100%;display:block;z-index:0;transition:opacity .3s}
 #app{position:fixed;inset:0;z-index:2}
-.screen{position:absolute;inset:0;display:none;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch}
+.screen{position:absolute;inset:0;display:none;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;touch-action:manipulation}
 .screen.active{display:block}
 .screen:not(#screen-game){background:radial-gradient(ellipse at 50% 0%,rgba(10,16,50,.28),rgba(4,7,24,.62))}
 
@@ -98,7 +98,7 @@ h1.logo span{background:linear-gradient(90deg,#ffe37a 0%,#ffb347 45%,#ff6b81 100
 }
 
 /* ============ 게임 화면 ============ */
-#screen-game.active{display:flex;flex-direction:column;background:#070b22;overflow:hidden}
+#screen-game.active{display:flex;flex-direction:column;background:#070b22;overflow:hidden;touch-action:none}
 .hud{display:flex;align-items:center;gap:8px;padding:7px 12px;padding-top:max(7px,env(safe-area-inset-top));
   background:linear-gradient(180deg,#111a52,#0b1238);border-bottom:2px solid rgba(255,255,255,.08);z-index:6;flex:0 0 auto}
 .hud-btn{width:44px;height:44px;flex:0 0 auto;border-radius:14px;border:1.5px solid var(--line);background:rgba(255,255,255,.08);
@@ -158,10 +158,10 @@ h1.logo span{background:linear-gradient(90deg,#ffe37a 0%,#ffb347 45%,#ff6b81 100
 .shield-chip.show{display:flex}
 
 /* ============ 모달 ============ */
-.modal{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(4,7,24,.8);backdrop-filter:blur(5px);z-index:60}
+.modal{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(4,7,24,.8);backdrop-filter:blur(5px);z-index:60;touch-action:manipulation}
 .modal.open{display:flex;animation:fadeIn .15s ease}
 .modal-card{width:min(580px,100%);max-height:94vh;overflow-y:auto;background:linear-gradient(180deg,#1c2768,#101643);border:2px solid rgba(255,255,255,.18);
-  border-radius:26px;padding:20px 20px 18px;box-shadow:0 26px 70px rgba(0,0,0,.65);color:#fff;text-align:center}
+  border-radius:26px;padding:20px 20px 18px;box-shadow:0 26px 70px rgba(0,0,0,.65);color:#fff;text-align:center;touch-action:manipulation;overscroll-behavior:contain}
 .modal-kicker{display:inline-flex;align-items:center;gap:6px;padding:5px 14px;border-radius:999px;background:rgba(255,212,71,.16);border:1.5px solid rgba(255,212,71,.55);color:#ffe07a;font-size:13px;font-weight:900;letter-spacing:.2px}
 .modal-title{font-size:clamp(21px,2.8vw,28px);font-weight:900;margin:8px 0 4px;line-height:1.25}
 .quiz-q{font-size:clamp(17px,2.4vw,22px);font-weight:900;line-height:1.4;margin:10px 4px 14px;word-break:keep-all}
@@ -1221,6 +1221,7 @@ X.G = G;
 const $ = id => document.getElementById(id);
 let canvas = null, ctx = null;
 let rafId = null, lastTs = 0;
+let lastFrameWall = 0, loopFails = 0, watchdogTimer = null, quizMode = null;
 const QUIZ_BONUS = X.QUIZ_BONUS = {stage: 150, gold: 120};
 const ITEM_SIZE = {gift: 52, bell: 56, candy: 52, gold: 62, shield: 56};
 const ITEM_GLOW = {gift:'rgba(255,120,140,.28)', bell:'rgba(255,212,71,.55)', candy:'rgba(255,255,255,.3)', gold:'rgba(255,220,90,.65)', shield:'rgba(120,200,255,.6)'};
@@ -1335,7 +1336,7 @@ function resetRun(cfg){
   G.houses = []; G.items = []; G.gifts = []; G.obstacles = []; G.particles = []; G.pops = []; G.trail = [];
   G.dropCd = 0; G.shake = 0; G.flash = 0; G.over = false; G.worldX = 0;
   G.keys.left = G.keys.right = G.keys.up = G.keys.down = false;
-  G.drag.active = false;
+  G.drag.active = false; G.drag.id = null;
   G.skinId = X.Save.data.skin;
   G.skinDef = X.Save.skin();
   G.upg = X.Save.data.up;
@@ -1382,16 +1383,18 @@ function beginCountdown(){
   G.countdown = 3.0; G.lastCount = 4;
   showBanner(`${X.STAGES[0].icon} ${X.STAGES[0].name} 준비!`, '');
   X.Audio.init();
+  stopLoop();
   startLoop();
   syncHud(true);
 }
 G.togglePause = function(){
-  if (G.state === 'play'){ G.state = 'pause'; G.keys.left = G.keys.right = G.keys.up = G.keys.down = false; G.drag.active = false; X.UI.openPause(); }
+  if (G.state === 'play'){ G.state = 'pause'; G.keys.left = G.keys.right = G.keys.up = G.keys.down = false; G.drag.active = false; G.drag.id = null; X.UI.openPause(); }
   else if (G.state === 'pause'){ G.resume(); }
 };
 G.resume = function(){
   if (G.state !== 'pause') return;
-  G.state = 'play'; G.lastTs = 0;
+  G.state = 'play'; lastTs = 0;
+  G.keys.left = G.keys.right = G.keys.up = G.keys.down = false; G.drag.active = false; G.drag.id = null;
   X.UI.closePause();
 };
 G.restart = function(){
@@ -1402,32 +1405,76 @@ G.restart = function(){
 G.quit = function(){
   stopLoop();
   G.state = 'idle';
+  G.keys.left = G.keys.right = G.keys.up = G.keys.down = false;
+  G.drag.active = false; G.drag.id = null;
   X.UI.closePause();
   X.UI.showScreen('title');
 };
-function stopLoop(){ if (rafId){ cancelAnimationFrame(rafId); rafId = null; } lastTs = 0; }
-function startLoop(){ if (!rafId){ lastTs = 0; rafId = requestAnimationFrame(loop); } }
+function stopLoop(){ if (rafId){ cancelAnimationFrame(rafId); rafId = null; } lastTs = 0; lastFrameWall = 0; }
+function startLoop(){ if (!rafId){ lastTs = 0; rafId = requestAnimationFrame(loop); } ensureWatchdog(); }
 G.stopLoop = stopLoop;
+function isActiveState(s){ return s === 'countdown' || s === 'play' || s === 'quiz' || s === 'pause' || s === 'waitend'; }
+
+/* rAF가 브라우저 사정(제스처·백그라운드 전환 등)으로 끊겨도 게임이 멈춘 채 남지 않게 지켜보는 감시자 */
+function ensureWatchdog(){
+  if (watchdogTimer) return;
+  watchdogTimer = setInterval(() => {
+    if (!isActiveState(G.state)){
+      if (G.state === 'idle' || G.state === 'done'){ clearInterval(watchdogTimer); watchdogTimer = null; }
+      return;
+    }
+    if (document.hidden) return;
+    const now = performance.now();
+    if (!lastFrameWall || now - lastFrameWall > 1200){
+      // 프레임이 1.2초 넘게 안 들어오면 루프를 다시 깨운다
+      if (rafId) cancelAnimationFrame(rafId);
+      rafId = null; lastTs = 0;
+      rafId = requestAnimationFrame(loop);
+    }
+    if (G.state === 'quiz'){
+      const modal = $('modalQuiz');
+      if (modal && !modal.classList.contains('open')) quizAbandon();
+    }
+  }, 500);
+}
 
 /* ================= 스켈레톤 루프 ================= */
 function loop(ts){
   rafId = requestAnimationFrame(loop);
+  lastFrameWall = performance.now();
   if (!lastTs) lastTs = ts;
   let dt = (ts - lastTs) / 1000; lastTs = ts;
-  if (dt > 0.05) dt = 0.05; if (dt < 0) dt = 0;
-  if (G.state === 'countdown'){
-    updateCountdown(dt);
-    render(dt);
-  } else if (G.state === 'play'){
-    update(dt);
-    if (G.state === 'play' || G.state === 'waitend' || G.state === 'done') render(dt);
-    else render(0);
-  } else if (G.state === 'pause' || G.state === 'quiz'){
-    render(0);
-  } else if (G.state === 'waitend'){
-    render(dt);
-  } else {
-    render(0);
+  if (!(dt > 0)) dt = 0;                 // NaN·음수 방어
+  if (dt > 0.05) dt = 0.05;
+  try{
+    if (G.state === 'countdown'){
+      updateCountdown(dt);
+      render(dt);
+    } else if (G.state === 'play'){
+      update(dt);
+      if (G.state === 'play' || G.state === 'waitend' || G.state === 'done') render(dt);
+      else render(0);
+    } else if (G.state === 'pause' || G.state === 'quiz'){
+      render(0);
+    } else if (G.state === 'waitend'){
+      render(dt);
+    } else {
+      render(0);
+    }
+    loopFails = 0;
+  }catch(err){
+    // 한 프레임에서 오류가 나도 루프는 계속 돌게 한다 (화면이 멈추는 것 방지)
+    loopFails++;
+    if (loopFails <= 3) console.error('game frame error', err);
+    if (loopFails === 4){
+      G.keys.left = G.keys.right = G.keys.up = G.keys.down = false;
+      G.drag.active = false; G.drag.id = null;
+    }
+    if (loopFails > 120 && G.state === 'play'){
+      // 2초 넘게 계속 실패하면 런을 안전하게 다시 시작한다
+      loopFails = 0;
+      try{ G.restart(); }catch(e2){}
+    }
   }
 }
 function updateCountdown(dt){
@@ -1438,7 +1485,7 @@ function updateCountdown(dt){
     if (n > 0){ showCount(String(n)); X.Audio.sfx.count(); }
   }
   if (G.countdown <= 0){
-    G.state = 'play'; G.lastTs = 0;
+    G.state = 'play'; lastTs = 0;
     showCount('출발!'); X.Audio.sfx.go();
     if (G.cfg.mode === 'room' && X.Room && X.Room.onPlayStart) X.Room.onPlayStart();
     showBanner(`${X.STAGES[0].icon} ${X.STAGES[0].name} 시작!`, '');
@@ -1692,8 +1739,8 @@ function collectItem(it, idx){
       popText(it.x, it.y - 16 * k, `+${pts}`, '#ffd447', 20);
       syncHud(true);
       G.state = 'quiz';
-      G.keys.left = G.keys.right = G.keys.up = G.keys.down = false; G.drag.active = false;
-      X.UI.openQuiz({ mode: 'gold', kicker: '🎁 황금 선물 상자!', title: '보너스 퀴즈' });
+      G.keys.left = G.keys.right = G.keys.up = G.keys.down = false; G.drag.active = false; G.drag.id = null;
+      openQuizSafe({ mode: 'gold', kicker: '🎁 황금 선물 상자!', title: '보너스 퀴즈' });
       return;
     } else {
       pts = addScore(250); gainFever(40);
@@ -1777,11 +1824,38 @@ function collapse(){
 function onStageTimeUp(){
   if (G.stage >= 3){ finishRun('clear'); return; }
   G.state = 'quiz';
-  G.keys.left = G.keys.right = G.keys.up = G.keys.down = false; G.drag.active = false;
+  G.keys.left = G.keys.right = G.keys.up = G.keys.down = false; G.drag.active = false; G.drag.id = null;
   X.Audio.sfx.win();
-  X.UI.openQuiz({ mode: 'stage', kicker: `${X.STAGES[G.stage - 1].icon} ${G.stage}구역 클리어!`, title: '보너스 퀴즈' });
+  openQuizSafe({ mode: 'stage', kicker: `${X.STAGES[G.stage - 1].icon} ${G.stage}구역 클리어!`, title: '보너스 퀴즈' });
+}
+/* 퀴즈 모달 열기 — 어떤 이유로 실패해도 상태가 'quiz'에 갇혀 게임이 멈추지 않게 보호한다 */
+function openQuizSafe(opts){
+  quizMode = opts && opts.mode ? opts.mode : null;
+  try{
+    X.UI.openQuiz(opts);
+    return true;
+  }catch(err){
+    console.error('quiz open error', err);
+    quizMode = null;
+    try{ if (X.UI.closeQuiz) X.UI.closeQuiz(); }catch(e2){}
+    if (opts && opts.mode === 'stage') advanceStage();
+    G.state = 'play'; lastTs = 0;
+    syncHud(true);
+    return false;
+  }
+}
+/* 'quiz' 상태인데 모달이 닫혀 진행이 막혔을 때의 복구 */
+function quizAbandon(){
+  const m = quizMode; quizMode = null;
+  try{ if (X.UI.closeQuiz) X.UI.closeQuiz(); }catch(err){}
+  if (m === 'stage' && G.state === 'quiz') advanceStage();
+  G.state = 'play'; lastTs = 0;
+  G.keys.left = G.keys.right = G.keys.up = G.keys.down = false; G.drag.active = false; G.drag.id = null;
+  syncHud(true);
 }
 G.onQuizDone = function(correct, mode){
+  if (G.state !== 'quiz') return;      // 중복 호출로 스테이지가 두 번 넘어가지 않게
+  quizMode = null;
   G.quizzesTotal++;
   if (correct){
     G.quizzesOk++;
@@ -1795,12 +1869,15 @@ G.onQuizDone = function(correct, mode){
     X.Audio.sfx.quizNo();
   }
   if (mode === 'stage') advanceStage();
-  G.state = 'play'; G.lastTs = 0;
+  G.state = 'play'; lastTs = 0;
+  G.keys.left = G.keys.right = G.keys.up = G.keys.down = false; G.drag.active = false; G.drag.id = null;
   syncHud(true);
 };
 function advanceStage(){
   G.stage = Math.min(3, G.stage + 1);
   G.stageTime = 0; G.remaining = G.stageDur; G.hearts = G.maxHearts; G.invuln = 1.5;
+  G.drag.active = false; G.drag.id = null;
+  G.keys.left = G.keys.right = G.keys.up = G.keys.down = false;
   // 다음 구역 준비
   G.obstacles.length = 0; G.gifts.length = 0; G.items.length = 0;
   G.obsTimer = 2.3; G.itemTimer = 0.4; G.goldTimer = 6 + G.rng() * 3;
@@ -1812,6 +1889,7 @@ function finishRun(reason){
   if (G.over) return;
   G.over = true;
   G.state = 'done';
+  G.keys.left = G.keys.right = G.keys.up = G.keys.down = false; G.drag.active = false; G.drag.id = null;
   const res = X.Game.awardStars(G.score, { quizOk: G.quizzesOk, quizTotal: G.quizzesTotal });
   stopLoop();
   X.UI.showResult({ score: G.score, earned: res.earned, isNew: res.isNew, perfect: G.perfect, maxCombo: G.maxCombo, quizOk: G.quizzesOk, quizTotal: G.quizzesTotal, reason });
@@ -1841,46 +1919,73 @@ G.dropGift = function(){
 };
 function bindInput(){
   const wrap = $('canvasWrap');
-  // 포인터(드래그 이동 + 탭 투하)
+  const dropBtn = $('btnDrop');
+  const resetDrag = () => { G.drag.active = false; G.drag.id = null; };
+  const clearKeys = () => { G.keys.left = G.keys.right = G.keys.up = G.keys.down = false; };
+
+  // ---- 캔버스: 손가락으로 드래그해 이동, 짧게 톡 누르면 선물 투하 ----
   wrap.addEventListener('pointerdown', e => {
-    if (e.target.closest('#btnDrop')) return;
+    if (e.target && e.target.closest && e.target.closest('#btnDrop')) return;
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
     if (G.state !== 'play') return;
-    const k = G.k;
+    if (G.drag.active && G.drag.id !== e.pointerId) return;   // 두 번째 손가락은 무시(입력 꼬임 방지)
+    try{ e.preventDefault(); }catch(err){}
     G.drag.active = true; G.drag.id = e.pointerId;
     G.drag.sx = e.clientX; G.drag.sy = e.clientY;
     G.drag.px = G.player.x; G.drag.py = G.player.y;
     G.drag.tx = G.player.x; G.drag.ty = G.player.y;
     G.drag.moved = false; G.drag.t0 = performance.now();
     try{ wrap.setPointerCapture(e.pointerId); }catch(err){}
-  });
+  }, { passive: false });
   wrap.addEventListener('pointermove', e => {
     if (!G.drag.active || e.pointerId !== G.drag.id) return;
     const dx = e.clientX - G.drag.sx, dy = e.clientY - G.drag.sy;
-    if (Math.abs(dx) + Math.abs(dy) > 10) G.drag.moved = true;
+    // 연타할 때의 미세한 손가락 흔들림(16px 이내)은 드래그가 아닌 '탭'으로 본다
+    if (!G.drag.moved && Math.abs(dx) + Math.abs(dy) > 16) G.drag.moved = true;
     if (G.drag.moved){
       G.drag.tx = G.drag.px + dx * 1.12;
       G.drag.ty = G.drag.py + dy * 1.12;
-      G.keys.left = G.keys.right = G.keys.up = G.keys.down = false;
+      clearKeys();
     }
   });
   const endDrag = e => {
-    if (!G.drag.active || (e.pointerId != null && e.pointerId !== G.drag.id)) return;
-    const quick = performance.now() - G.drag.t0 < 380;
-    if (G.state === 'play' && !G.drag.moved && quick) G.dropGift();
-    G.drag.active = false; G.drag.id = null;
+    if (!G.drag.active || e.pointerId !== G.drag.id) return;
+    const quick = performance.now() - G.drag.t0 < 420;
+    const wasTap = !G.drag.moved && quick;
+    resetDrag();
+    if (wasTap && G.state === 'play') G.dropGift();
   };
   wrap.addEventListener('pointerup', endDrag);
-  wrap.addEventListener('pointercancel', e => { G.drag.active = false; G.drag.id = null; });
+  wrap.addEventListener('pointercancel', e => { if (G.drag.active && e.pointerId === G.drag.id) resetDrag(); });
+  // 손을 wrap 밖에서 떼거나 포인터 캡처가 풀려 pointerup을 놓쳐도 드래그 상태가 잠기지 않게 전역에서 보정
+  window.addEventListener('pointerup', e => { if (G.drag.active && e.pointerId === G.drag.id) endDrag(e); }, true);
+  window.addEventListener('pointercancel', e => { if (G.drag.active && e.pointerId === G.drag.id) resetDrag(); }, true);
 
-  const dropBtn = $('btnDrop');
-  dropBtn.addEventListener('pointerdown', e => { e.preventDefault(); G.dropGift(); });
+  // ---- 선물 투하 버튼: pointerdown 즉시 투하(쿨타임 안에서 연타해도 안전) + 키보드용 click 폴백 ----
+  let lastPointerDropAt = 0;
+  dropBtn.addEventListener('pointerdown', e => {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    try{ e.preventDefault(); }catch(err){}
+    lastPointerDropAt = performance.now();
+    G.dropGift();
+  }, { passive: false });
+  dropBtn.addEventListener('click', e => {
+    try{ e.preventDefault(); }catch(err){}
+    if (performance.now() - lastPointerDropAt < 700) return;  // 포인터 투하와 중복 발화 방지
+    G.dropGift();
+  });
+
+  // ---- iOS Safari: 게임 조작 중 스크롤·확대 제스처가 포인터 스트림을 끊지 않게 ----
+  wrap.addEventListener('touchstart', e => { if (e.touches && e.touches.length > 1) e.preventDefault(); }, { passive: false });
+  wrap.addEventListener('touchmove', e => { e.preventDefault(); }, { passive: false });
+  dropBtn.addEventListener('touchstart', e => { if (e.touches && e.touches.length > 1) e.preventDefault(); }, { passive: false });
 
   window.addEventListener('keydown', e => {
     const onGame = $('screen-game').classList.contains('active');
     if (!onGame) return;
     const key = e.key;
-    if (key === 'ArrowLeft' || key === 'a' || key === 'A'){ G.keys.left = true; if (G.drag.active){ G.drag.active = false; } e.preventDefault(); }
-    else if (key === 'ArrowRight' || key === 'd' || key === 'D'){ G.keys.right = true; if (G.drag.active){ G.drag.active = false; } e.preventDefault(); }
+    if (key === 'ArrowLeft' || key === 'a' || key === 'A'){ G.keys.left = true; if (G.drag.active) resetDrag(); e.preventDefault(); }
+    else if (key === 'ArrowRight' || key === 'd' || key === 'D'){ G.keys.right = true; if (G.drag.active) resetDrag(); e.preventDefault(); }
     else if (key === 'ArrowUp' || key === 'w' || key === 'W'){ G.keys.up = true; e.preventDefault(); }
     else if (key === 'ArrowDown' || key === 's' || key === 'S'){ G.keys.down = true; e.preventDefault(); }
     else if (key === ' ' || key === 'Spacebar'){
@@ -1902,9 +2007,29 @@ function bindInput(){
     else if (key === 'ArrowUp' || key === 'w' || key === 'W') G.keys.up = false;
     else if (key === 'ArrowDown' || key === 's' || key === 'S') G.keys.down = false;
   });
-  window.addEventListener('blur', () => { G.keys.left = G.keys.right = G.keys.up = G.keys.down = false; if (G.state === 'play' && G.cfg && G.cfg.mode === 'solo') G.togglePause(); });
+  // 창 포커스가 잠깐 흔들린 것(탭 연타·인앱 브라우저 등)으로 일시정지되지 않게,
+  // 실제로 창을 벗어난 경우에만 일시정지한다.
+  let blurPauseTimer = null;
+  window.addEventListener('blur', () => {
+    clearKeys(); resetDrag();
+    clearTimeout(blurPauseTimer);
+    blurPauseTimer = setTimeout(() => {
+      if (document.hidden) return;
+      let focused = true;
+      try{ focused = document.hasFocus ? document.hasFocus() : true; }catch(err){ focused = true; }
+      if (focused) return;
+      if (G.state === 'play' && G.cfg && G.cfg.mode === 'solo') G.togglePause();
+    }, 400);
+  });
+  window.addEventListener('focus', () => { clearTimeout(blurPauseTimer); });
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden && G.state === 'play' && G.cfg && G.cfg.mode === 'solo') G.togglePause();
+    if (document.hidden){
+      clearKeys(); resetDrag();
+      if (G.state === 'play' && G.cfg && G.cfg.mode === 'solo') G.togglePause();
+    } else if (isActiveState(G.state) && !rafId){
+      // 탭으로 돌아왔는데 rAF가 끊겨 있으면 다시 가동
+      lastTs = 0; rafId = requestAnimationFrame(loop);
+    }
   });
   window.addEventListener('resize', () => { if (G.state !== 'idle') G.resize(); });
 }
@@ -2404,7 +2529,27 @@ G.init = function(){
   ctx = canvas.getContext('2d');
   bindInput();
   const dropBtn = $('btnDrop');
-  dropBtn.addEventListener('contextmenu', e => e.preventDefault());
+  if (dropBtn) dropBtn.addEventListener('contextmenu', e => e.preventDefault());
+
+  // iOS Safari는 user-scalable=no를 무시해 두 번 탭하면 확대된다 → 확대 제스처·더블탭 줌 차단
+  try{
+    document.addEventListener('gesturestart', e => e.preventDefault(), { passive: false });
+    document.addEventListener('gesturechange', e => e.preventDefault(), { passive: false });
+    document.addEventListener('dblclick', e => e.preventDefault(), { passive: false });
+  }catch(err){}
+  let lastTapEnd = { t: 0, x: 0, y: 0 };
+  document.addEventListener('touchend', e => {
+    const now = Date.now();
+    const t = e.changedTouches && e.changedTouches[0];
+    if (!t) return;
+    const r = e.target;
+    const editable = r && r.closest && r.closest('input,textarea');
+    if (!editable && now - lastTapEnd.t < 320 && Math.abs(t.clientX - lastTapEnd.x) < 36 && Math.abs(t.clientY - lastTapEnd.y) < 36){
+      // 같은 자리를 빠르게 두 번 누른 경우(더블탭) — 확대·선택 같은 기본 동작을 막는다
+      try{ e.preventDefault(); }catch(err){}
+    }
+    lastTapEnd = { t: now, x: t.clientX, y: t.clientY };
+  }, { passive: false });
   // 첫 레이아웃은 화면 표시 후 호출됨
 };
 
@@ -2838,7 +2983,10 @@ on($('upGrid'), 'click', e => {
 
 /* ================= 퀴즈 ================= */
 let quizState = null, lastQuizIdx = -1;
+UI.isQuizOpen = function(){ const m = $('modalQuiz'); return !!(m && m.classList.contains('open')); };
+UI.closeQuiz = function(){ quizState = null; const m = $('modalQuiz'); if (m) m.classList.remove('open'); };
 UI.openQuiz = function(opts){
+  quizState = null;                       // 이전 퀴즈 상태가 남아 있지 않게 정리
   const Q = X.QUIZ;
   let idx = Math.floor(Math.random() * Q.length);
   for (let tries = 0; tries < 8 && idx === lastQuizIdx; tries++) idx = Math.floor(Math.random() * Q.length);
