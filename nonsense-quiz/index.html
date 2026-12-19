@@ -1,0 +1,242 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>넌센스 퀴즈 대작전</title>
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:'Malgun Gothic',sans-serif;background:linear-gradient(180deg,#fff3e0,#fce4ec);color:#263238;text-align:center;padding:22px 14px 44px}
+h1{font-size:clamp(36px,6vw,58px);margin:4px 0}.sub{font-size:clamp(17px,2.6vw,23px);font-weight:700;color:#6d4c41;margin:0 0 20px}
+.card{background:#fff;border-radius:26px;box-shadow:0 8px 24px rgba(0,0,0,.12);max-width:860px;margin:0 auto 18px;padding:24px 20px}
+input{font-size:24px;padding:14px 18px;border:3px solid #ffb74d;border-radius:16px;width:min(420px,90%);text-align:center;font-weight:800}
+.chips{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:14px 0}
+.chip{font-size:21px;font-weight:900;padding:14px 22px;border-radius:999px;border:3px solid #ffcc80;background:#fff8e1;cursor:pointer}
+.chip.on{background:#ff9800;color:#fff;border-color:#ff9800}
+.big{font-size:27px;font-weight:900;padding:20px 34px;border:none;border-radius:20px;color:#fff;cursor:pointer;margin:8px;box-shadow:0 6px 0 rgba(0,0,0,.18)}
+.big:active{transform:translateY(4px);box-shadow:none}
+.green{background:#43a047}.purple{background:#8e24aa}.blue{background:#1e88e5}.gray{background:#78909c}
+#roomCode{font-size:64px;font-weight:900;letter-spacing:10px;color:#8e24aa}
+#qrBox{display:flex;justify-content:center;margin:14px}
+.player{display:flex;justify-content:space-between;font-size:22px;font-weight:800;background:#fff8e1;border-radius:14px;padding:12px 18px;margin:8px 0}
+#qText{font-size:clamp(26px,4.4vw,40px);font-weight:900;line-height:1.35;margin:10px 0 20px;word-break:keep-all}
+.opt{display:block;width:100%;font-size:clamp(21px,3.4vw,29px);font-weight:900;padding:20px;margin:12px 0;border-radius:20px;border:4px solid #ffcc80;background:#fffde7;cursor:pointer}
+.opt:disabled{opacity:.85;cursor:default}.opt.right{background:#c8e6c9;border-color:#43a047}.opt.wrong{background:#ffcdd2;border-color:#e53935}.opt.picked{border-color:#8e24aa;background:#f3e5f5}
+#timerBar{height:20px;background:#ffe0b2;border-radius:999px;overflow:hidden;margin-bottom:8px}
+#timerFill{height:100%;background:linear-gradient(90deg,#ff9800,#e53935);width:100%;transition:width .2s linear}
+#hud{font-size:22px;font-weight:900;display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-bottom:12px}
+#hud span{background:#fff;border-radius:999px;padding:8px 18px;box-shadow:0 3px 10px rgba(0,0,0,.1)}
+#explain{font-size:24px;font-weight:800;background:#e8f5e9;border-radius:18px;padding:18px;margin-top:14px;display:none;line-height:1.45}
+.rank{display:flex;justify-content:space-between;font-size:23px;font-weight:900;background:#fff8e1;border-radius:14px;padding:13px 18px;margin:8px 0}
+.podium{display:flex;align-items:flex-end;justify-content:center;gap:14px;margin:22px 0}
+.pod{border-radius:18px 18px 0 0;color:#fff;font-weight:900;padding:14px 10px;width:150px;font-size:21px}
+.confetti{position:fixed;top:-20px;width:14px;height:14px;z-index:99;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+.toggle{position:fixed;top:14px;right:14px;font-size:24px;border:none;background:#fff;border-radius:999px;padding:10px 16px;box-shadow:0 3px 10px rgba(0,0,0,.15);cursor:pointer;z-index:50}
+.hidden{display:none}
+</style></head><body>
+<button class="toggle" id="soundBtn">🔊</button>
+<h1>🤣 넌센스 퀴즈 대작전</h1>
+<p class="sub">웃긴 문제, 빠른 손가락! 정답을 맞혀 콤보를 쌓아요</p>
+
+<section id="home" class="card">
+ <div style="font-size:24px;font-weight:900;margin-bottom:12px">내 별명</div>
+ <input id="nick" maxlength="8" value="친구">
+ <div style="font-size:22px;font-weight:900;margin-top:20px">문제 수</div>
+ <div class="chips" id="countRow"></div>
+ <button class="big green" id="soloBtn">🤖 혼자 하기</button>
+ <hr style="border:2px dashed #ffcc80;margin:22px 0">
+ <button class="big purple" id="createBtn">👫 친구들과 방 만들기</button>
+ <div style="margin-top:14px"><input id="joinCode" maxlength="4" inputmode="numeric" placeholder="4자리 코드" style="width:220px">
+ <button class="big blue" id="joinBtn">입장</button></div>
+ <p style="font-weight:700;color:#6d4c41">QR을 찍고 들어오면 코드가 자동으로 채워져요. 닉네임만 정하면 끝!</p>
+</section>
+
+<section id="lobby" class="card hidden">
+ <div style="font-size:24px;font-weight:900">방 코드</div><div id="roomCode">----</div>
+ <div id="qrBox"></div>
+ <p id="lobbyNote" style="font-size:20px;font-weight:800"></p>
+ <div id="lobbyPlayers"></div>
+ <button class="big green" id="startBtn">▶ 게임 시작!</button>
+</section>
+
+<section id="game" class="hidden">
+ <div id="hud"></div>
+ <div class="card">
+  <div id="timerBar"><div id="timerFill"></div></div>
+  <div id="qNum" style="font-size:20px;font-weight:900;color:#8e24aa"></div>
+  <div id="qText"></div>
+  <div id="opts"></div>
+  <div id="explain"></div>
+  <button class="big purple hidden" id="nextBtn">다음 문제 ▶</button>
+ </div>
+ <div class="card"><div style="font-size:24px;font-weight:900;margin-bottom:8px">🏆 실시간 순위</div><div id="ranks"></div></div>
+</section>
+
+<section id="result" class="card hidden"></section>
+
+<script>
+const $=id=>document.getElementById(id);
+const EMOJIS=["🐰","🦊","🐸","🦉","🐻","🐱","🐶","🐼","🦁","🐷"];
+/* [문제, 정답, 오답1, 오답2, 오답3, 해설] */
+const BANK=[
+["세상에서 가장 빠른 닭은?","후다닥","통닭","양념닭","닭갈비","후다닥! 소리만 들어도 벌써 달려갔죠."],
+["왕이 넘어지면?","킹콩","왕꿍","대왕님","왕비","킹(king)이 콩 하고 넘어져서 킹콩!"],
+["소가 웃으면?","우하하","음메메","소고기","우유","소 울음소리 '우'에 하하를 붙이면 우하하!"],
+["개가 사람을 가르치면?","개인지도","개훈련","강아지선생","멍멍수업","개인 지도인데 개가 하니까 개(犬)인지도!"],
+["세상에서 가장 억울한 도형은?","원통","삼각형","사각형","마름모","원통해서… 아니, 억울해서 원통하죠."],
+["가장 쉬운 숫자는?","십구만","일","구구단","백점","19만(십구만)이 '쉽구만'으로 들리죠."],
+["신발이 화나면?","신발끈","운동화","구두굽","슬리퍼","화가 나면 끈이 풀리… 아니, 신발끈을 꽉 묶어야죠."],
+["바다가 웃으면?","바다하하","파도소리","해수욕장","물결","바다+하하=바다하하! 파도도 같이 웃어요."],
+["문어의 다리는 몇 개?","여덟 개","네 개","열 개","두 개","문어는 여덟 다리! 오징어는 열 개예요."],
+["세상에서 가장 뜨거운 과일은?","천도복숭아","수박","포도","사과","천 도(1000℃)나 되니까 천도복숭아!"],
+["자동차가 울면?","엉엉카","빵빵","부릉부릉","끼익","자동차(car)가 엉엉 울면 엉엉카!"],
+["고양이가 시험을 보면?","고양이점수","냥냥펀치","캣타워","야옹시험","고양이는 점수를… 사실 이건 함정, 정답은 고양이점수!"],
+["세상에서 가장 큰 코는?","멕시코","코끼리코","콧물","코딱지","멕시'코'! 나라 이름에 코가 들어 있죠."],
+["비가 오면 생각나는 사람은?","비비","우산장수","장마","구름","비+비=비비! 이름부터 비가 두 번 와요."],
+["왕의 아들이 넘어지면?","왕자꿍","세자저하","왕자님","궁궐","왕자가 꿍 넘어져서 왕자꿍!"],
+["세상에서 가장 맛있는 집은?","맛집","우리집","학교","도서관","맛있는 집은 역시 맛집이죠."],
+["닭이 낳은 알을 뭐라고 할까?","달걀","메추리알","타조알","공룡알","닭이 낳으면 달걀, 메추리가 낳으면 메추리알!"],
+["가장 오래된 동물은?","공룡","거북이","코끼리","상어","공룡은 옛날 옛적에 살았죠."],
+["세상에서 가장 빠른 거북이는?","터보거북","바다거북","육지거북","느림보","터보를 달면 거북이도 슝슝!"],
+["물이 얼면?","얼음","수증기","눈물","이슬","물이 꽁꽁 얼면 얼음이 돼요."],
+["책이 아프면?","책상","독서","도서관","책갈피","책이 상해서 책상! 아프면 쉬어야죠."],
+["세상에서 가장 긴 음식은?","국수","김밥","떡볶이","피자","국수는 후루룩 길게 이어지죠."],
+["개구리가 울면?","개굴개굴","멍멍","야옹","음메","개구리는 개굴개굴 울어요."],
+["세상에서 가장 무거운 과일은?","수박","딸기","체리","포도","수박은 들고 가면 팔이 후들후들!"],
+["태양이 웃으면?","해하하","햇빛","일출","노을","해+하하=해하하! 아침부터 기분 좋죠."],
+["세상에서 가장 작은 바다는?","쥐바다","동해","서해","남해","쥐만큼 작아서 쥐바다… 물론 농담이에요."],
+["연필이 넘어지면?","연필꿍","지우개","샤프","볼펜","연필이 꿍! 심이 부러지지 않게 조심해요."],
+["세상에서 가장 시끄러운 바다는?","시끌바다","태평양","대서양","인도양","시끌시끌해서 시끌바다!"],
+["토끼가 좋아하는 음식은?","당근","고기","생선","치즈","토끼는 당근을 오독오독 좋아해요."],
+["세상에서 가장 추운 바다는?","썰렁해","북극해","남극해","겨울바다","썰렁해서 썰렁해! 춥다 추워."],
+["우유가 넘어지면?","아야","우유팩","요구르트","치즈","우유가 아야! 하고 넘어졌어요."],
+["세상에서 가장 빠른 새는?","매","참새","비둘기","펭귄","매는 사냥할 때 엄청 빠르게 날아요."],
+["눈사람이 녹으면?","물","얼음","눈송이","고드름","눈사람이 녹으면 물이 돼요. 봄이 왔나 봐요."],
+["세상에서 가장 큰 달걀은?","타조알","달걀","메추리알","오리알","타조알은 달걀보다 훨씬 커요."],
+["자동차 바퀴가 몇 개일까?","네 개","두 개","세 개","다섯 개","보통 자동차 바퀴는 네 개예요."],
+["세상에서 가장 맛없는 국은?","싱거운국","미역국","된장국","김치국","간이 안 맞아 싱거운 국! 소금을 넣어 주세요."],
+["고래가 웃으면?","고래하하","물보라","바다왕","고래밥","고래+하하=고래하하!"],
+["세상에서 가장 높은 산은?","에베레스트산","한라산","설악산","지리산","에베레스트산이 세계에서 가장 높아요."],
+["벌이 쏘면?","아야","꿀","벌집","윙윙","벌에 쏘이면 아야! 조심조심."],
+["세상에서 가장 긴 강은?","나일강","한강","낙동강","금강","나일강이 세계에서 가장 길다고 알려져 있어요."],
+["사과가 웃으면?","풋사과","빨간사과","사과즙","사과나무","풋 하고 웃어서 풋사과!"],
+["세상에서 가장 빠른 물고기는?","청새치","금붕어","고등어","멸치","청새치는 바다의 레이서예요."],
+["구름이 울면?","비","눈","바람","천둥","구름이 울면 비가 내려요."],
+["세상에서 가장 큰 동물은?","흰긴수염고래","코끼리","기린","하마","흰긴수염고래는 지구에서 가장 큰 동물!"],
+["시계가 고장 나면?","멈춤","똑딱","알람","초침","시계가 멈춰서 지각할 뻔했어요."],
+["세상에서 가장 달콤한 바다는?","꿀바다","사해","홍해","흑해","꿀처럼 달콤한 꿀바다! 상상만 해도 달죠."],
+["돼지가 웃으면?","꿀꿀하하","꿀꿀","돼지저금통","삼겹살","꿀꿀+하하=꿀꿀하하!"],
+["세상에서 가장 작은 새는?","벌새","참새","제비","까치","벌새는 벌처럼 작고 빠르게 날아요."],
+["밥이 타면?","누룽지","밥솥","숟가락","김치","밥이 눌어붙으면 고소한 누룽지!"],
+["세상에서 가장 무서운 바다는?","무서워해","심해","망망대해","파도","무서워서 무서워해!"],
+["기린 목이 긴 이유는?","높은 잎을 먹으려고","멋있어서","목을 빼서","원래부터","기린은 높은 나무 잎을 먹기 좋아요."],
+["세상에서 가장 빠른 곤충은?","잠자리","나비","개미","무당벌레","잠자리는 곤충계의 비행 챔피언!"],
+["우산이 뒤집히면?","바람 탓","비 탓","구름 탓","태양 탓","강한 바람이 우산을 뒤집어요."],
+["세상에서 가장 큰 새는?","타조","독수리","펭귄","부엉이","타조는 날지 못하지만 가장 큰 새예요."],
+["김치가 익으면?","신김치","겉절이","깍두기","김장","익은 김치는 새콤한 신김치! 찌개에 딱이죠."],
+["세상에서 가장 느린 동물은?","달팽이","거북이","나무늘보","지렁이","달팽이는 느릿느릿, 그래도 끝까지 가요."],
+["별이 반짝이면?","밤하늘","낮하늘","구름","무지개","별은 밤하늘에서 반짝반짝!"],
+["세상에서 가장 큰 과일은?","잭프루트","수박","파인애플","망고","잭프루트는 나무에 열리는 가장 큰 과일!"],
+["눈이 오면 만드는 것은?","눈사람","모래성","종이배","연","눈 오는 날엔 눈사람이죠."],
+["세상에서 가장 맛있는 바다는?","맛있어해","지중해","카리브해","동해","맛있어서 맛있어해!"],
+["개미가 이사를 가면?","개미굴 이사","개미집","개미행렬","개미왕국","개미들은 줄지어 이사해요."],
+["세상에서 가장 큰 꽃은?","라플레시아","장미","해바라기","튤립","라플레시아는 지름이 1미터나 돼요."],
+["바람이 세게 불면?","태풍","미풍","산들바람","봄바람","아주 센 바람은 태풍이에요."],
+["세상에서 가장 오래 사는 동물은?","갈라파고스거북","코끼리","앵무새","고래","갈라파고스거북은 100년 넘게 살아요."],
+["떡이 길면?","가래떡","인절미","송편","꿀떡","길쭉한 떡은 가래떡! 떡국 재료죠."],
+["세상에서 가장 빠른 육지 동물은?","치타","사자","말","토끼","치타는 시속 100km 가까이 달려요."]
+];
+let soundOn=true,audioCtx=null;
+function beep(f,d,type){if(!soundOn)return;try{audioCtx=audioCtx||new(window.AudioContext||window.webkitAudioContext)();const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type=type||"sine";o.frequency.value=f;g.gain.setValueAtTime(.15,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+d);o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+d)}catch(e){}}
+$("soundBtn").onclick=()=>{soundOn=!soundOn;$("soundBtn").textContent=soundOn?"🔊":"🔇"};
+function confetti(){const colors=["#ff5252","#ff9800","#ffd740","#69f0ae","#40c4ff","#e040fb"];for(let i=0;i<70;i++){const c=document.createElement("div");c.className="confetti";c.style.left=Math.random()*100+"vw";c.style.background=colors[i%6];c.style.animationDuration=(1.6+Math.random()*1.6)+"s";c.style.borderRadius=Math.random()>.5?"50%":"2px";document.body.appendChild(c);setTimeout(()=>c.remove(),3400)}}
+function esc(s){return String(s).replace(/[&<>\"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const myId="p"+Math.random().toString(36).slice(2,9);
+let mode="solo",isHost=true,peer=null,hostConn=null,conns={},roomCode="",S=null,timerInt=null,qCount=10;
+[5,10,15,20].forEach(n=>{const b=document.createElement("button");b.className="chip"+(n===10?" on":"");b.textContent=n+"문제";b.onclick=()=>{qCount=n;document.querySelectorAll("#countRow .chip").forEach(x=>x.classList.remove("on"));b.classList.add("on")};$("countRow").appendChild(b)});
+const urlRoom=new URLSearchParams(location.search).get("room");if(urlRoom)$("joinCode").value=urlRoom;
+function myName(){return $("nick").value.trim()||"친구"}
+function mkQ(bankIdx){const b=BANK[bankIdx];const opts=shuffle([b[1],b[2],b[3],b[4]]);return{text:b[0],opts,answer:opts.indexOf(b[1]),explain:b[5]}}
+function baseState(players){return{players,phase:"lobby",qi:-1,total:qCount,order:shuffle(BANK.map((_,i)=>i)).slice(0,qCount),question:null,answers:{},deadline:0,revealed:false}}
+function mkPlayer(id,name,emoji){return{id,name,emoji,score:0,combo:0,best:0,correct:0}}
+$("soloBtn").onclick=()=>{mode="solo";isHost=true;S=baseState([mkPlayer(myId,myName(),EMOJIS[0])]);startGame()};
+$("createBtn").onclick=()=>{mode="multi";isHost=true;roomCode=String(1000+Math.floor(Math.random()*9000));S=baseState([mkPlayer(myId,myName(),EMOJIS[0])]);showLobby();
+ peer=new Peer("nonsense-quiz-"+roomCode);
+ peer.on("open",()=>{const url=new URL(location.href);url.search="?room="+roomCode;$("qrBox").innerHTML="";new QRCode($("qrBox"),{text:url.toString(),width:210,height:210});renderLobby()});
+ peer.on("connection",c=>{c.on("data",d=>hostData(c,d))});
+ peer.on("error",()=>{$("lobbyNote").textContent="방 만들기에 문제가 생겼어요. 다시 눌러 주세요."})};
+$("joinBtn").onclick=()=>{const code=$("joinCode").value.trim();if(code.length!==4){alert("4자리 코드를 넣어 주세요");return}
+ mode="multi";isHost=false;roomCode=code;showLobby();$("startBtn").style.display="none";$("lobbyNote").textContent="방에 들어가는 중이에요…";
+ peer=new Peer();peer.on("open",()=>{hostConn=peer.connect("nonsense-quiz-"+code,{reliable:true});
+  hostConn.on("open",()=>hostConn.send({t:"join",id:myId,name:myName()}));
+  hostConn.on("data",d=>{if(d.t==="state"){S=d.S;if(S.phase!=="lobby"&&$("game").classList.contains("hidden")&&$("result").classList.contains("hidden"))showGame();render()}if(d.t==="full")$("lobbyNote").textContent="방이 가득 찼어요(최대 30명)."});});
+ peer.on("error",()=>{$("lobbyNote").textContent="방을 찾지 못했어요. 코드를 확인해 주세요."})};
+function showLobby(){$("home").classList.add("hidden");$("lobby").classList.remove("hidden");$("roomCode").textContent=roomCode;renderLobby()}
+function renderLobby(){if(!S)return;$("lobbyPlayers").innerHTML=S.players.map(p=>'<div class="player"><span>'+p.emoji+" "+esc(p.name)+'</span><span>'+(p.id===myId?"나":"")+"</span></div>").join("");
+ if(isHost)$("lobbyNote").textContent="지금 "+S.players.length+"명 · 친구가 다 들어오면 시작을 눌러요 (최대 30명)";else if(S.phase==="lobby")$("lobbyNote").textContent="방장이 시작하면 게임이 열려요."}
+$("startBtn").onclick=()=>{if(isHost)startGame()};
+function showGame(){$("home").classList.add("hidden");$("lobby").classList.add("hidden");$("result").classList.add("hidden");$("game").classList.remove("hidden")}
+function broadcast(){if(mode!=="multi"||!isHost)return;Object.values(conns).forEach(c=>{try{c.send({t:"state",S})}catch(e){}})}
+function hostData(c,d){
+ if(d.t==="join"){const ex=S.players.find(p=>p.name===d.name);
+  if(ex){ex.id=d.id;conns[d.id]=c}else{if(S.players.length>=30){c.send({t:"full"});return}S.players.push(mkPlayer(d.id,d.name,EMOJIS[S.players.length%EMOJIS.length]));conns[d.id]=c}
+  renderLobby();c.send({t:"state",S});broadcast();return}
+ if(d.t==="answer")doAnswer(d.pid,d.choice);
+}
+function startGame(){showGame();nextQuestion()}
+function nextQuestion(){S.qi++;S.answers={};S.revealed=false;
+ if(S.qi>=S.total){endGame();return}
+ S.phase="question";S.question=mkQ(S.order[S.qi]);S.deadline=Date.now()+20000;
+ broadcast();render();startTimer()}
+function startTimer(){clearInterval(timerInt);timerInt=setInterval(()=>{if(!S||S.phase!=="question")return;
+ const left=Math.max(0,S.deadline-Date.now());$("timerFill").style.width=(left/200)+"%";
+ if(left<=0&&isHost)reveal()},200)}
+function doAnswer(pid,choice){if(!S||S.phase!=="question"||S.revealed||S.answers[pid]!==undefined)return;
+ const p=S.players.find(x=>x.id===pid);if(!p)return;
+ const left=Math.max(0,S.deadline-Date.now());
+ S.answers[pid]={choice,left};
+ if(choice===S.question.answer){p.combo++;p.best=Math.max(p.best,p.combo);p.correct++;p.score+=100+Math.round(left/200)+Math.min(50,(p.combo-1)*10)}
+ else p.combo=0;
+ if(Object.keys(S.answers).length>=S.players.length)reveal();else{broadcast();render()}}
+function reveal(){if(S.revealed)return;S.revealed=true;S.phase="reveal";
+ S.players.forEach(p=>{if(!S.answers[p.id])p.combo=0});
+ broadcast();render()}
+$("nextBtn").onclick=()=>{if(isHost)nextQuestion()};
+function sendAnswer(choice){if(mode==="multi"&&!isHost){hostConn&&hostConn.send({t:"answer",pid:myId,choice});const btns=document.querySelectorAll(".opt");btns.forEach((b,i)=>{b.disabled=true;if(i===choice)b.classList.add("picked")})}else doAnswer(myId,choice)}
+function grade(p){const r=p.correct/S.total;return r>=.9?"🏆 넌센스 왕":r>=.7?"🥇 웃음 박사":r>=.5?"🥈 개그 유망주":r>=.3?"🥉 아재개그 입문":"🌱 웃음 새싹"}
+function endGame(){S.phase="end";clearInterval(timerInt);broadcast();renderResult()}
+function renderResult(){showGame();$("game").classList.add("hidden");const el=$("result");el.classList.remove("hidden");
+ const sorted=S.players.slice().sort((a,b)=>b.score-a.score);
+ const me=S.players.find(p=>p.id===myId);
+ const pod=sorted.slice(0,3);
+ const heights=[170,130,100],colors=["#ffb300","#90a4ae","#a1887f"],medals=["🥇","🥈","🥉"];
+ let html="<h2 style='font-size:38px;margin:6px 0'>🎉 게임 끝!</h2>";
+ if(me)html+="<p style='font-size:26px;font-weight:900'>내 등급: "+grade(me)+" · "+me.correct+"/"+S.total+"문제 정답 · 최고 콤보 "+me.best+"</p>";
+ html+='<div class="podium">'+pod.map((p,i)=>'<div class="pod" style="background:'+colors[i]+';height:'+heights[i]+'px">'+medals[i]+"<br>"+p.emoji+" "+esc(p.name)+"<br>"+p.score+"점</div>").join("")+"</div>";
+ html+=sorted.map((p,i)=>'<div class="rank"><span>'+(i+1)+"위 "+p.emoji+" "+esc(p.name)+'</span><span>'+p.score+"점 · 정답 "+p.correct+"</span></div>").join("");
+ html+='<button class="big green" onclick="location.reload()">🔄 다시 하기</button>';
+ el.innerHTML=html;confetti();beep(880,.25,"triangle");setTimeout(()=>beep(1174,.3,"triangle"),180)}
+function render(){if(!S)return;if(S.phase==="lobby"){renderLobby();return}
+ if(S.phase==="end"){renderResult();return}
+ showGame();
+ const me=S.players.find(p=>p.id===myId);
+ $("hud").innerHTML="<span>문제 "+(S.qi+1)+" / "+S.total+"</span>"+(me?"<span>⭐ "+me.score+"점</span><span>🔥 콤보 "+me.combo+"</span>":"")+"<span>답한 친구 "+Object.keys(S.answers).length+"/"+S.players.length+"</span>";
+ $("qNum").textContent="🤣 넌센스 퀴즈 "+(S.qi+1)+"번";
+ $("qText").textContent=S.question.text;
+ const myAns=S.answers[myId];
+ $("opts").innerHTML=S.question.opts.map((o,i)=>{
+  let cls="opt";if(S.revealed&&i===S.question.answer)cls+=" right";if(S.revealed&&myAns&&myAns.choice===i&&i!==S.question.answer)cls+=" wrong";if(!S.revealed&&myAns&&myAns.choice===i)cls+=" picked";
+  return '<button class="'+cls+'" data-i="'+i+'" '+((myAns||S.revealed)?"disabled":"")+">"+["①","②","③","④"][i]+" "+esc(o)+"</button>"}).join("");
+ document.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{beep(660,.08,"square");sendAnswer(+b.dataset.i)});
+ const ex=$("explain");
+ if(S.revealed){ex.style.display="block";
+  ex.innerHTML=(myAns?(myAns.choice===S.question.answer?"🎉 정답이에요! ":"😜 아쉬워요! "):"⏰ 시간이 다 됐어요! ")+esc(S.question.explain);
+  if(myAns&&myAns.choice===S.question.answer&&!render._celebrated){confetti();beep(1046,.2,"triangle")}
+  render._celebrated=true;
+ }else{ex.style.display="none";render._celebrated=false}
+ $("nextBtn").classList.toggle("hidden",!(S.revealed&&isHost));
+ const sorted=S.players.slice().sort((a,b)=>b.score-a.score);
+ $("ranks").innerHTML=sorted.map((p,i)=>'<div class="rank"><span>'+(i+1)+"위 "+p.emoji+" "+esc(p.name)+(S.answers[p.id]?" ✅":"")+'</span><span>'+p.score+"점 🔥"+p.combo+"</span></div>").join("");
+ if(!S.revealed)startTimer();
+}
+</script></body></html>
