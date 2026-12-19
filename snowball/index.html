@@ -74,6 +74,7 @@ document.addEventListener("gesturestart",function(e){e.preventDefault()},{passiv
  <div style="font-size:24px;font-weight:900;margin:14px 0 12px">내 별명</div>
  <input id="nick" maxlength="8" value="친구">
  <div class="lbl">내 캐릭터</div><div class="chips" id="emojiRow"></div>
+ <div class="lbl">👀 눈 색깔</div><div class="chips" id="eyeRow"></div>
  <div class="lbl">🎩 모자 <small style="font-size:15px;color:#78909c">(레벨 해금)</small></div><div class="chips" id="hatRow"></div>
  <div class="lbl">🧣 옷 색</div><div class="chips" id="outfitRow"></div>
  <div class="lbl">✨ 액세서리</div><div class="chips" id="accRow"></div>
@@ -82,12 +83,12 @@ document.addEventListener("gesturestart",function(e){e.preventDefault()},{passiv
  <div class="lbl">난이도 (봇 실력·경험치)</div><div class="chips" id="diffRow"></div>
  <div class="lbl">경기 방식</div><div class="chips" id="modeRow"></div>
  <div class="lbl">경기 시간</div><div class="chips" id="timeRow"></div>
- <button class="big green" id="soloBtn">🤖 혼자 하기 (봇 7명)</button>
+ <button class="big green" id="soloBtn">🤖 혼자 하기 (봇 3명)</button>
  <hr style="border:2px dashed #b3e5fc;margin:22px 0">
  <button class="big purple" id="createBtn">👫 친구들과 방 만들기</button>
  <div style="margin-top:14px"><input id="joinCode" maxlength="4" inputmode="numeric" placeholder="4자리 코드" style="width:220px">
  <button class="big blue" id="joinBtn">입장</button></div>
- <p style="font-weight:700;color:#455a64">QR을 찍고 들어오면 코드가 자동으로 채워져요. 닉네임만 정하면 끝! (최대 30명, 봇으로 빈자리 채우기 가능)</p>
+ <p style="font-weight:700;color:#455a64">QR을 찍고 들어오면 코드가 자동으로 채워져요. 닉네임만 정하면 끝! (최대 12명, 봇으로 빈자리 채우기 가능)</p>
  <div class="howto">🎮 <b>놀이 방법</b><br>• 왼쪽 조이스틱으로 움직이고 오른쪽 눈덩이 버튼으로 던져요 (방향키/WASD·스페이스도 돼요)<br>• 맞히면 10점+콤보 보너스, 얼리면 30점! 경험치를 모아 레벨 업!<br>• 아이템을 주우면 가방에 들어가요. 아래 아이템 버튼(숫자키 1~4)으로 써요<br>• 🌟황금 눈덩이(강한 공격) 🛡️보호막(피해 막기) 💨속도 부스트 💖회복<br>• 👑도전 난이도와 🔥도전 모드는 어렵지만 경험치를 훨씬 많이 줘요</div>
 </section>
 
@@ -96,7 +97,7 @@ document.addEventListener("gesturestart",function(e){e.preventDefault()},{passiv
  <div id="qrBox"></div>
  <p id="lobbyNote" style="font-size:20px;font-weight:800"></p>
  <div id="lobbyPlayers"></div>
- <label style="font-size:21px;font-weight:900"><input type="checkbox" id="fillBots" checked style="width:26px;height:26px;vertical-align:-4px"> 봇으로 빈자리 채우기 (총 8명)</label><br>
+ <label style="font-size:21px;font-weight:900"><input type="checkbox" id="fillBots" checked style="width:26px;height:26px;vertical-align:-4px"> 봇으로 빈자리 채우기 (총 6명)</label><br>
  <button class="big green" id="startBtn">▶ 경기 시작!</button>
 </section>
 
@@ -150,14 +151,19 @@ const COSMETICS={
  pet:[{v:"",name:"없음",lv:1},{v:"🐧",name:"펭귄",lv:3},{v:"🦉",name:"부엉이",lv:6},{v:"🦊",name:"여우",lv:9},{v:"🐉",name:"드래곤",lv:14}],
  effect:[{v:"",name:"없음",lv:1},{v:"✨",name:"반짝이",lv:2},{v:"❄️",name:"눈꽃",lv:5},{v:"🔥",name:"불꽃",lv:9},{v:"🌈",name:"무지개",lv:13}],
 };
+const EYE_COLORS=[
+ {v:"#1565c0",name:"파랑"},{v:"#c62828",name:"빨강"},{v:"#2e7d32",name:"초록"},
+ {v:"#6a1b9a",name:"보라"},{v:"#ef6c00",name:"주황"},{v:"#00838f",name:"청록"},
+ {v:"#ad1457",name:"분홍"},{v:"#4e342e",name:"갈색"},{v:"#f9a825",name:"노랑"},
+ {v:"#283593",name:"남색"},{v:"#00897b",name:"민트"},{v:"#5e35b1",name:"연보라"}];
 const ITEMS={golden:{emoji:"🌟",name:"황금 눈덩이"},shield:{emoji:"🛡️",name:"보호막"},
  boost:{emoji:"💨",name:"속도 부스트"},heal:{emoji:"💖",name:"회복"}};
-if(typeof module!=="undefined")module.exports={Core,COSMETICS,ITEMS};
+if(typeof module!=="undefined")module.exports={Core,COSMETICS,ITEMS,EYE_COLORS};
 
 /* ===== 프로필 (localStorage) ===== */
 const $=id=>document.getElementById(id);
 const SAVE_KEY="snowball-profile-v2";
-let profile={lv:1,exp:0,hat:"",outfit:"",acc:"",pet:"",effect:"",sound:true,best:0,wins:0,matches:0,nick:"친구"};
+let profile={lv:1,exp:0,hat:"",outfit:"",acc:"",pet:"",effect:"",eye:EYE_COLORS[0].v,sound:true,best:0,wins:0,matches:0,nick:"친구"};
 try{const s=JSON.parse(localStorage.getItem(SAVE_KEY));if(s&&s.lv)profile={...profile,...s}}catch(e){}
 function saveProfile(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(profile))}catch(e){}}
 let soundOn=profile.sound!==false,audioCtx=null;
@@ -194,6 +200,13 @@ let inputs={},myInput={mx:0,my:0,throw:false,use:null},lastSent=0,raf=null,lastT
 let seenHits=0,seenKos=0,resultAwarded=false;
 EMOJIS.forEach((e,i)=>{const b=document.createElement("button");b.className="chip"+(i===0?" on":"");b.textContent=e;b.style.fontSize="30px";
  b.onclick=()=>{selEmoji=e;document.querySelectorAll("#emojiRow .chip").forEach(x=>x.classList.remove("on"));b.classList.add("on")};$("emojiRow").appendChild(b)});
+function buildEyeRow(){const el=$("eyeRow");el.innerHTML="";
+ if(!EYE_COLORS.some(c=>c.v===profile.eye))profile.eye=EYE_COLORS[0].v;
+ EYE_COLORS.forEach(c=>{const b=document.createElement("button");
+  b.className="chip"+(profile.eye===c.v?" on":"");
+  b.innerHTML='<span style="display:inline-block;width:22px;height:22px;border-radius:50%;background:'+c.v+';border:3px solid #fff;box-shadow:0 0 0 2px '+c.v+';vertical-align:-5px;margin-right:7px"></span>'+c.name;
+  b.onclick=()=>{profile.eye=c.v;saveProfile();buildEyeRow();beep(880,.08,"triangle")};
+  el.appendChild(b)})}
 function buildCosmeticRows(){
  const rows={hat:"hatRow",outfit:"outfitRow",acc:"accRow",pet:"petRow",effect:"effectRow"};
  for(const kind in rows){const el=$(rows[kind]);el.innerHTML="";
@@ -218,15 +231,20 @@ Object.entries(Core.DIFFS).forEach(([key,d])=>{const b=document.createElement("b
  b.onclick=()=>{gameSec=s;document.querySelectorAll("#timeRow .chip").forEach(x=>x.classList.remove("on"));b.classList.add("on")};$("timeRow").appendChild(b)});
 const urlRoom=new URLSearchParams(location.search).get("room");if(urlRoom)$("joinCode").value=urlRoom;
 if(profile.nick)$("nick").value=profile.nick;
-renderProfile();buildCosmeticRows();
+renderProfile();buildEyeRow();buildCosmeticRows();
 function myName(){return $("nick").value.trim()||"친구"}
-function myCos(){return{hat:profile.hat,outfit:profile.outfit,acc:profile.acc,pet:profile.pet,effect:profile.effect}}
+function myCos(){return{hat:profile.hat,outfit:profile.outfit,acc:profile.acc,pet:profile.pet,effect:profile.effect,eye:profile.eye}}
 function botCos(i){const pick=(kind,maxLv)=>{const pool=COSMETICS[kind].filter(it=>it.lv<=maxLv);return pool[(i*2+kind.length)%pool.length].v};
- const lv=2+(i%6);return{hat:pick("hat",lv),outfit:pick("outfit",lv),acc:pick("acc",lv),pet:pick("pet",lv),effect:pick("effect",lv)}}
-function spawnPos(i){const a=i/8*Math.PI*2;return{x:W/2+Math.cos(a)*330,y:H/2+Math.sin(a)*185}}
+ const lv=2+(i%6);return{hat:pick("hat",lv),outfit:pick("outfit",lv),acc:pick("acc",lv),pet:pick("pet",lv),effect:pick("effect",lv),eye:EYE_COLORS[(i+1)%EYE_COLORS.length].v}}
+function spawnPos(i){const a=(i%12)/12*Math.PI*2;return{x:W/2+Math.cos(a)*330,y:H/2+Math.sin(a)*185}}
+function ensureUniqueEyeColors(players){const used=new Set();
+ players.forEach(p=>{p.cos=p.cos||{};let eye=p.cos.eye;
+  if(!EYE_COLORS.some(c=>c.v===eye)||used.has(eye)){
+   const free=EYE_COLORS.find(c=>!used.has(c.v));eye=free?free.v:EYE_COLORS[used.size%EYE_COLORS.length].v;p.cos.eye=eye}
+  used.add(eye)});return players}
 function mkPlayer(id,name,emoji,bot,i,cos,lv){const p=spawnPos(i||0);const d=Core.DIFFS[selDiff];
  const maxHp=bot?d.botHp:(challengeMode?70:100);
- return{id,name,emoji,bot:!!bot,cos:cos||{hat:"",outfit:"",acc:"",pet:"",effect:""},lv:lv||1,
+ return{id,name,emoji,bot:!!bot,cos:cos||{hat:"",outfit:"",acc:"",pet:"",effect:"",eye:EYE_COLORS[0].v},lv:lv||1,
   x:p.x,y:p.y,hp:maxHp,maxHp,score:0,hits:0,kos:0,frozen:0,cool:0,power:0,shieldT:0,shieldHp:0,boostT:0,
   combo:0,comboT:0,face:1,tx:p.x,ty:p.y,think:0,skill:.85+Math.random()*.35,
   inv:{golden:1,shield:0,boost:0,heal:1}}}
@@ -235,8 +253,8 @@ function expMul(){return Core.DIFFS[S?S.diff:selDiff].expMul*((S?S.challenge:cha
 
 $("soloBtn").onclick=()=>{mode="solo";isHost=true;profile.nick=myName();saveProfile();
  const ps=[mkPlayer(myId,myName(),selEmoji,false,0,myCos(),profile.lv)];
- for(let i=0;i<7;i++)ps.push(mkPlayer("bot"+i,BOT_NAMES[i],EMOJIS[(i+2)%EMOJIS.length],true,i+1,botCos(i),2+(i%6)));
- S=baseState(ps);startMatch()};
+ for(let i=0;i<3;i++)ps.push(mkPlayer("bot"+i,BOT_NAMES[i],EMOJIS[(i+2)%EMOJIS.length],true,i+1,botCos(i),2+(i%6)));
+ ensureUniqueEyeColors(ps);S=baseState(ps);startMatch()};
 $("createBtn").onclick=()=>{mode="multi";isHost=true;profile.nick=myName();saveProfile();
  roomCode=String(1000+Math.floor(Math.random()*9000));
  S=baseState([mkPlayer(myId,myName(),selEmoji,false,0,myCos(),profile.lv)]);showLobby();
@@ -252,19 +270,20 @@ $("joinBtn").onclick=()=>{const code=$("joinCode").value.trim();if(code.length!=
   hostConn.on("data",d=>{if(d.t==="state"){S=d.S;trackMyExp();
     if(S.phase==="playing"&&$("game").classList.contains("hidden"))showGame();
     if(S.phase==="end")renderResult();else if(S.phase==="lobby")renderLobby();else renderHud()}
-   if(d.t==="full")$("lobbyNote").textContent="방이 가득 찼어요(최대 30명)."});});
+   if(d.t==="full")$("lobbyNote").textContent="방이 가득 찼어요(최대 12명)."});});
  peer.on("error",()=>{$("lobbyNote").textContent="방을 찾지 못했어요. 코드를 확인해 주세요."})};
 function trackMyExp(){if(isHost||!S)return;const me=S.players.find(p=>p.id===myId);if(!me)return;
  if(me.hits>seenHits)awardExp((me.hits-seenHits)*4*expMul());
  if(me.kos>seenKos)awardExp((me.kos-seenKos)*15*expMul(),"얼리기!");
  seenHits=me.hits;seenKos=me.kos}
 function showLobby(){$("home").classList.add("hidden");$("lobby").classList.remove("hidden");$("roomCode").textContent=roomCode;renderLobby()}
-function renderLobby(){if(!S)return;$("lobbyPlayers").innerHTML=S.players.filter(p=>!p.bot).map(p=>'<div class="player"><span>'+(p.cos&&p.cos.hat||"")+p.emoji+" "+esc(p.name)+' <small>Lv.'+(p.lv||1)+'</small></span><span>'+(p.id===myId?"나":"")+"</span></div>").join("");
- if(isHost)$("lobbyNote").textContent="지금 "+S.players.filter(p=>!p.bot).length+"명 · "+Core.DIFFS[S.diff].label+(S.challenge?" · 🔥도전 모드":"")+" · 친구가 다 들어오면 시작을 눌러요 (최대 30명)";
+function renderLobby(){if(!S)return;$("lobbyPlayers").innerHTML=S.players.filter(p=>!p.bot).map(p=>'<div class="player"><span><span title="눈 색깔" style="display:inline-block;width:18px;height:18px;border-radius:50%;background:'+((p.cos&&p.cos.eye)||EYE_COLORS[0].v)+';border:2px solid #fff;box-shadow:0 0 0 2px '+((p.cos&&p.cos.eye)||EYE_COLORS[0].v)+';vertical-align:-3px;margin-right:8px"></span>'+(p.cos&&p.cos.hat||"")+p.emoji+" "+esc(p.name)+' <small>Lv.'+(p.lv||1)+'</small></span><span>'+(p.id===myId?"나":"")+"</span></div>").join("");
+ if(isHost)$("lobbyNote").textContent="지금 "+S.players.filter(p=>!p.bot).length+"명 · "+Core.DIFFS[S.diff].label+(S.challenge?" · 🔥도전 모드":"")+" · 친구가 다 들어오면 시작을 눌러요 (최대 12명)";
  else if(S.phase==="lobby")$("lobbyNote").textContent="방장이 시작하면 경기가 열려요."}
 $("startBtn").onclick=()=>{if(!isHost)return;
- if($("fillBots").checked){let i=S.players.length;while(S.players.length<8){S.players.push(mkPlayer("bot"+i,BOT_NAMES[i%BOT_NAMES.length],EMOJIS[(i+2)%EMOJIS.length],true,i,botCos(i),2+(i%6)));i++}}
- S.players.forEach((p,i)=>{const s=spawnPos(i%8);p.x=s.x;p.y=s.y;p.hp=p.maxHp;p.score=0;p.hits=0;p.kos=0;p.frozen=0;p.combo=0;p.power=0;p.shieldT=0;p.shieldHp=0;p.boostT=0;p.inv={golden:1,shield:0,boost:0,heal:1}});
+ if($("fillBots").checked){let i=S.players.length;while(S.players.length<6){S.players.push(mkPlayer("bot"+i,BOT_NAMES[i%BOT_NAMES.length],EMOJIS[(i+2)%EMOJIS.length],true,i,botCos(i),2+(i%6)));i++}}
+ ensureUniqueEyeColors(S.players);
+ S.players.forEach((p,i)=>{const s=spawnPos(i%12);p.x=s.x;p.y=s.y;p.hp=p.maxHp;p.score=0;p.hits=0;p.kos=0;p.frozen=0;p.combo=0;p.power=0;p.shieldT=0;p.shieldHp=0;p.boostT=0;p.inv={golden:1,shield:0,boost:0,heal:1}});
  startMatch()};
 function showGame(){$("home").classList.add("hidden");$("lobby").classList.add("hidden");$("result").classList.add("hidden");$("game").classList.remove("hidden");
  if(!raf){lastTick=performance.now();raf=requestAnimationFrame(loop)}}
@@ -276,9 +295,9 @@ function broadcast(){if(mode!=="multi"||!isHost)return;Object.values(conns).forE
 function hostData(c,d){
  if(d.t==="join"){const ex=S.players.find(p=>p.name===d.name&&!p.bot);
   if(ex){ex.id=d.id;ex.cos=d.cos||ex.cos;ex.lv=d.lv||ex.lv;conns[d.id]=c}
-  else{if(S.players.filter(p=>!p.bot).length>=30){c.send({t:"full"});return}
+  else{if(S.players.filter(p=>!p.bot).length>=12){c.send({t:"full"});return}
    S.players.push(mkPlayer(d.id,d.name,d.emoji||EMOJIS[1],false,S.players.length,d.cos,d.lv));conns[d.id]=c}
-  renderLobby();c.send({t:"state",S});broadcast();return}
+  ensureUniqueEyeColors(S.players);renderLobby();c.send({t:"state",S});broadcast();return}
  if(d.t==="input")inputs[d.pid]=d.input;
 }
 /* 입력 */
@@ -343,7 +362,7 @@ function step(dt){if(!S||S.phase!=="playing")return;const d=Core.DIFFS[S.diff];
   const kind=kinds[Math.floor(Math.random()*kinds.length)];
   S.items.push({x:90+Math.random()*(W-180),y:80+Math.random()*(H-160),kind})}
  S.players.forEach(p=>{
-  if(p.frozen>0){p.frozen-=dt;if(p.frozen<=0){p.hp=p.maxHp;const s=spawnPos(Math.floor(Math.random()*8));p.x=s.x;p.y=s.y}return}
+  if(p.frozen>0){p.frozen-=dt;if(p.frozen<=0){p.hp=p.maxHp;const s=spawnPos(Math.floor(Math.random()*12));p.x=s.x;p.y=s.y}return}
   p.cool-=dt;p.power=Math.max(0,p.power-dt);p.boostT=Math.max(0,p.boostT-dt);
   p.shieldT=Math.max(0,p.shieldT-dt);if(p.shieldT<=0)p.shieldHp=0;
   p.comboT-=dt;if(p.comboT<=0)p.combo=0;
@@ -416,6 +435,12 @@ function draw(now){ctx.clearRect(0,0,W,H);
    if(p.shieldHp>0){ctx.beginPath();ctx.arc(p.x,p.y-8,46,0,7);ctx.strokeStyle="rgba(64,196,255,.85)";ctx.lineWidth=5;ctx.stroke()}
    if(p.boostT>0){ctx.font="26px serif";ctx.fillText("💨",p.x-p.face*36,p.y+8)}
    ctx.font="52px serif";ctx.fillText(p.frozen>0?"🧊":p.emoji,p.x,p.y+16);
+   if(p.frozen<=0){const eye=(cos.eye||EYE_COLORS[0].v);
+    [-12,12].forEach(dx=>{ctx.beginPath();ctx.arc(p.x+dx,p.y-11,8.5,0,7);ctx.fillStyle="#fff";ctx.fill();
+     ctx.strokeStyle="rgba(16,42,76,.65)";ctx.lineWidth=1.6;ctx.stroke();
+     ctx.beginPath();ctx.arc(p.x+dx+p.face*1.5,p.y-11,5.2,0,7);ctx.fillStyle=eye;ctx.fill();
+     ctx.beginPath();ctx.arc(p.x+dx+p.face*1.5,p.y-11,2.4,0,7);ctx.fillStyle="#102a4c";ctx.fill();
+     ctx.beginPath();ctx.arc(p.x+dx-1.5,p.y-13.5,1.5,0,7);ctx.fillStyle="#fff";ctx.fill()})}
    if(cos.hat&&p.frozen<=0){ctx.font="34px serif";ctx.fillText(cos.hat,p.x,p.y-26)}
    if(cos.acc){ctx.font="26px serif";ctx.fillText(cos.acc,p.x+32,p.y+6)}
    if(cos.pet){ctx.font="34px serif";ctx.fillText(cos.pet,p.x-p.face*46,p.y+24+Math.sin((now||0)/240+p.x)*3)}
@@ -446,7 +471,7 @@ function renderHud(){if(!S)return;const me=S.players.find(p=>p.id===myId);
  if(me)for(const kind in itemBtns){const b=itemBtns[kind],n=me.inv[kind]||0;
   b.textContent=b.dataset.label+" × "+n;b.disabled=n<=0}
  const sorted=S.players.slice().sort((a,b)=>b.score-a.score);
- $("ranks").innerHTML=sorted.map((p,i)=>'<div class="rank"><span>'+(i+1)+"위 "+(p.cos&&p.cos.hat||"")+p.emoji+" "+esc(p.name)+" <small>Lv."+(p.lv||1)+"</small>"+(p.bot?" 🤖":"")+'</span><span>'+p.score+"점 · 얼리기 "+p.kos+"</span></div>").join("")}
+ $("ranks").innerHTML=sorted.map((p,i)=>'<div class="rank"><span>'+(i+1)+'위 <span style="display:inline-block;width:16px;height:16px;border-radius:50%;background:'+((p.cos&&p.cos.eye)||EYE_COLORS[0].v)+';border:2px solid #fff;box-shadow:0 0 0 2px '+((p.cos&&p.cos.eye)||EYE_COLORS[0].v)+';vertical-align:-2px"></span> '+(p.cos&&p.cos.hat||"")+p.emoji+" "+esc(p.name)+" <small>Lv."+(p.lv||1)+"</small>"+(p.bot?" 🤖":"")+'</span><span>'+p.score+"점 · 얼리기 "+p.kos+"</span></div>").join("")}
 function loop(now){raf=requestAnimationFrame(loop);const dt=Math.min(.05,(now-lastTick)/1000||.016);lastTick=now;
  if(!S){draw(now);return}
  if(isHost){step(dt);if(mode==="multi"&&now-lastSent>100){lastSent=now;broadcast();renderHud()}
