@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>초등 4학년 특별 게임 게시판</title>
-<meta name="description" content="초등 4학년을 위한 3종 게임 게시판 — 초4 수학 마블, 별빛 왕국 용사단 RPG, 산타의 밤하늘 선물 대작전">
+<meta name="description" content="초등 4학년을 위한 4종 게임 게시판 — 초4 수학 마블, 별빛 왕국 용사단 RPG, 산타의 밤하늘 선물 대작전, 별빛 브롤 아레나">
 <meta name="theme-color" content="#edf6ff">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8E%AE%3C/text%3E%3C/svg%3E">
 <style>
@@ -13,6 +13,7 @@
   --marble:#e2407a; --marble2:#ff96b8; --marble-bg:#fff3f7; --marble-bd:rgba(226,64,122,.22); --marble-sh:rgba(226,64,122,.30); --marble-glow:rgba(255,150,184,.30);
   --rpg:#553cd8; --rpg2:#9e91ff; --rpg-bg:#f2f0ff; --rpg-bd:rgba(85,60,216,.22); --rpg-sh:rgba(85,60,216,.30); --rpg-glow:rgba(158,145,255,.30);
   --xmas:#0f8a55; --xmas2:#43cf8e; --xmas-bg:#effaf3; --xmas-bd:rgba(15,138,85,.22); --xmas-sh:rgba(15,138,85,.28); --xmas-glow:rgba(67,207,142,.30);
+  --brawl:#d9480f; --brawl2:#ffb347; --brawl-bg:#fff6ec; --brawl-bd:rgba(217,72,15,.24); --brawl-sh:rgba(217,72,15,.32); --brawl-glow:rgba(255,179,71,.36);
 }
 *{box-sizing:border-box}
 html,body{margin:0}
@@ -64,6 +65,7 @@ main.board{position:relative;z-index:1;max-width:1280px;margin:0 auto;display:gr
 .card.c-marble{--bg:var(--marble-bg);--ac:var(--marble);--ac2:var(--marble2);--bd:var(--marble-bd);--sh:var(--marble-sh);--glow:var(--marble-glow)}
 .card.c-rpg{--bg:var(--rpg-bg);--ac:var(--rpg);--ac2:var(--rpg2);--bd:var(--rpg-bd);--sh:var(--rpg-sh);--glow:var(--rpg-glow)}
 .card.c-xmas{--bg:var(--xmas-bg);--ac:var(--xmas);--ac2:var(--xmas2);--bd:var(--xmas-bd);--sh:var(--xmas-sh);--glow:var(--xmas-glow)}
+.card.c-brawl{--bg:var(--brawl-bg);--ac:var(--brawl);--ac2:var(--brawl2);--bd:var(--brawl-bd);--sh:var(--brawl-sh);--glow:var(--brawl-glow)}
 .card::before{content:'';position:absolute;left:0;right:0;top:0;height:6px;background:linear-gradient(90deg,var(--ac2),var(--ac))}
 .card::after{content:'';position:absolute;width:240px;height:240px;right:-84px;top:-104px;border-radius:50%;background:radial-gradient(circle,var(--glow),transparent 70%);pointer-events:none}
 .no{position:absolute;top:16px;right:14px;font-size:10.5px;font-weight:900;letter-spacing:.14em;color:var(--ac);background:rgba(255,255,255,.9);border:1px solid var(--bd);border-radius:999px;padding:4px 9px}
@@ -152,7 +154,7 @@ a{touch-action:manipulation}
 </div>
 
 <header class="hero">
-  <div class="eyebrow"><span class="fk">❄</span> 2026 겨울 · 4학년 특별 게임 3종 <span class="fk">❄</span></div>
+  <div class="eyebrow"><span class="fk">❄</span> 2026 겨울 · 4학년 특별 게임 4종 <span class="fk">❄</span></div>
   <h1><span class="gm" aria-hidden="true">🎮</span>초등 4학년 특별 게임 게시판</h1>
   <p class="sub">원하는 게임을 골라 QR을 찍거나 버튼을 눌러 바로 시작해요!</p>
 </header>
@@ -238,10 +240,31 @@ a{touch-action:manipulation}
     <a class="go" href="https://sojaemin1228-pixel.github.io/english-game-/christmas-game/" aria-label="산타의 밤하늘 선물 대작전 바로 시작하기">▶ 바로 시작하기</a>
   </article>
 
+  <article class="card c-brawl" aria-labelledby="t-brawl">
+    <span class="no">GAME 04</span>
+    <div class="badge" aria-hidden="true">
+      <svg viewBox="0 0 96 96" xmlns="http://www.w3.org/2000/svg">
+        <defs><linearGradient id="bg-brawl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffb347"/><stop offset=".55" stop-color="#ff5a3c"/><stop offset="1" stop-color="#7a2bd6"/></linearGradient></defs>
+        <rect x="2" y="2" width="92" height="92" rx="27" fill="url(#bg-brawl)"/>
+        <circle cx="24" cy="18" r="25" fill="#fff" opacity=".16"/>
+        <path d="M48 17l7.6 16.6 18.2 2.4-13.4 12.4 3.4 18-15.8-9-15.8 9 3.4-18L22.2 36l18.2-2.4z" fill="#fff" opacity=".95"/>
+        <path d="M20 74l20-20 8 8-20 20z" fill="#fff" opacity=".9"/>
+        <path d="M76 74L56 54l-8 8 20 20z" fill="#fff" opacity=".9"/>
+        <path d="M46 56l4-6v10h6l-10 12 2-9h-6z" fill="#ffd447"/>
+      </svg>
+    </div>
+    <h2 id="t-brawl"><span class="em" aria-hidden="true">⚔️</span>별빛 브롤 아레나</h2>
+    <p class="desc">젬 그랩 3:3 팀전 &amp; 쇼다운 6인 난투! 4종 브롤러로 궁극기 SUPER를 터뜨리고 풀숲에 숨어라</p>
+    <div class="tags"><span class="tag">아레나 액션 · 3:3 · 6인</span><span class="tag">태블릿 · PC 겸용</span></div>
+    <div class="qr-tile"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 45 45" shape-rendering="crispEdges" role="img" aria-label="별빛 브롤 아레나 게임 QR 코드"><rect width="45" height="45" fill="#ffffff"/><path fill="#121a33" d="M2 2h7v1h-7zM10 2h1v1h-1zM12 2h1v1h-1zM18 2h1v1h-1zM20 2h1v1h-1zM22 2h2v1h-2zM26 2h2v1h-2zM30 2h1v1h-1zM32 2h3v1h-3zM36 2h7v1h-7zM2 3h1v1h-1zM8 3h1v1h-1zM14 3h1v1h-1zM16 3h1v1h-1zM18 3h3v1h-3zM22 3h1v1h-1zM25 3h1v1h-1zM27 3h4v1h-4zM32 3h1v1h-1zM34 3h1v1h-1zM36 3h1v1h-1zM42 3h1v1h-1zM2 4h1v1h-1zM4 4h3v1h-3zM8 4h1v1h-1zM11 4h5v1h-5zM17 4h3v1h-3zM23 4h3v1h-3zM27 4h1v1h-1zM30 4h1v1h-1zM33 4h2v1h-2zM36 4h1v1h-1zM38 4h3v1h-3zM42 4h1v1h-1zM2 5h1v1h-1zM4 5h3v1h-3zM8 5h1v1h-1zM11 5h2v1h-2zM19 5h1v1h-1zM21 5h1v1h-1zM23 5h2v1h-2zM26 5h1v1h-1zM28 5h1v1h-1zM32 5h1v1h-1zM36 5h1v1h-1zM38 5h3v1h-3zM42 5h1v1h-1zM2 6h1v1h-1zM4 6h3v1h-3zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h2v1h-2zM16 6h1v1h-1zM18 6h2v1h-2zM24 6h1v1h-1zM27 6h1v1h-1zM30 6h1v1h-1zM33 6h2v1h-2zM36 6h1v1h-1zM38 6h3v1h-3zM42 6h1v1h-1zM2 7h1v1h-1zM8 7h1v1h-1zM10 7h1v1h-1zM13 7h1v1h-1zM15 7h2v1h-2zM19 7h1v1h-1zM21 7h2v1h-2zM24 7h2v1h-2zM28 7h5v1h-5zM36 7h1v1h-1zM42 7h1v1h-1zM2 8h7v1h-7zM10 8h1v1h-1zM12 8h1v1h-1zM14 8h1v1h-1zM16 8h1v1h-1zM18 8h1v1h-1zM20 8h1v1h-1zM22 8h1v1h-1zM24 8h1v1h-1zM26 8h1v1h-1zM28 8h1v1h-1zM30 8h1v1h-1zM32 8h1v1h-1zM34 8h1v1h-1zM36 8h7v1h-7zM12 9h3v1h-3zM17 9h3v1h-3zM22 9h1v1h-1zM25 9h1v1h-1zM28 9h3v1h-3zM33 9h2v1h-2zM3 10h7v1h-7zM11 10h2v1h-2zM14 10h5v1h-5zM21 10h1v1h-1zM23 10h3v1h-3zM27 10h3v1h-3zM31 10h1v1h-1zM33 10h2v1h-2zM37 10h2v1h-2zM42 10h1v1h-1zM3 11h3v1h-3zM7 11h1v1h-1zM9 11h4v1h-4zM14 11h1v1h-1zM16 11h1v1h-1zM18 11h1v1h-1zM22 11h1v1h-1zM26 11h1v1h-1zM30 11h1v1h-1zM32 11h3v1h-3zM36 11h3v1h-3zM40 11h3v1h-3zM3 12h2v1h-2zM6 12h1v1h-1zM8 12h3v1h-3zM13 12h2v1h-2zM16 12h1v1h-1zM18 12h5v1h-5zM27 12h1v1h-1zM29 12h3v1h-3zM34 12h1v1h-1zM36 12h3v1h-3zM3 13h1v1h-1zM5 13h3v1h-3zM10 13h1v1h-1zM13 13h1v1h-1zM16 13h3v1h-3zM24 13h1v1h-1zM26 13h1v1h-1zM29 13h2v1h-2zM33 13h4v1h-4zM39 13h1v1h-1zM4 14h2v1h-2zM7 14h4v1h-4zM12 14h1v1h-1zM16 14h7v1h-7zM24 14h4v1h-4zM29 14h3v1h-3zM33 14h1v1h-1zM37 14h1v1h-1zM39 14h2v1h-2zM42 14h1v1h-1zM2 15h1v1h-1zM7 15h1v1h-1zM9 15h4v1h-4zM14 15h1v1h-1zM16 15h3v1h-3zM21 15h1v1h-1zM24 15h1v1h-1zM29 15h1v1h-1zM32 15h1v1h-1zM34 15h5v1h-5zM40 15h3v1h-3zM2 16h3v1h-3zM7 16h5v1h-5zM13 16h3v1h-3zM20 16h1v1h-1zM22 16h1v1h-1zM25 16h3v1h-3zM29 16h2v1h-2zM32 16h2v1h-2zM35 16h1v1h-1zM37 16h2v1h-2zM3 17h1v1h-1zM5 17h1v1h-1zM7 17h1v1h-1zM9 17h1v1h-1zM13 17h3v1h-3zM18 17h1v1h-1zM22 17h4v1h-4zM29 17h1v1h-1zM33 17h2v1h-2zM36 17h1v1h-1zM2 18h3v1h-3zM6 18h1v1h-1zM8 18h1v1h-1zM10 18h1v1h-1zM18 18h1v1h-1zM25 18h5v1h-5zM31 18h1v1h-1zM33 18h1v1h-1zM35 18h1v1h-1zM37 18h1v1h-1zM40 18h1v1h-1zM4 19h1v1h-1zM10 19h1v1h-1zM15 19h1v1h-1zM17 19h2v1h-2zM22 19h2v1h-2zM25 19h1v1h-1zM28 19h1v1h-1zM31 19h4v1h-4zM36 19h5v1h-5zM42 19h1v1h-1zM2 20h4v1h-4zM7 20h2v1h-2zM11 20h1v1h-1zM13 20h3v1h-3zM17 20h6v1h-6zM24 20h1v1h-1zM29 20h3v1h-3zM34 20h3v1h-3zM38 20h1v1h-1zM40 20h2v1h-2zM2 21h1v1h-1zM6 21h2v1h-2zM9 21h1v1h-1zM11 21h2v1h-2zM14 21h3v1h-3zM19 21h3v1h-3zM23 21h3v1h-3zM28 21h5v1h-5zM34 21h2v1h-2zM38 21h2v1h-2zM41 21h2v1h-2zM3 22h1v1h-1zM6 22h1v1h-1zM8 22h1v1h-1zM10 22h4v1h-4zM15 22h2v1h-2zM21 22h4v1h-4zM26 22h1v1h-1zM30 22h1v1h-1zM33 22h1v1h-1zM40 22h2v1h-2zM2 23h2v1h-2zM5 23h2v1h-2zM9 23h2v1h-2zM12 23h1v1h-1zM14 23h2v1h-2zM17 23h1v1h-1zM20 23h3v1h-3zM24 23h5v1h-5zM30 23h4v1h-4zM35 23h4v1h-4zM41 23h2v1h-2zM4 24h2v1h-2zM7 24h7v1h-7zM16 24h1v1h-1zM19 24h4v1h-4zM24 24h1v1h-1zM29 24h1v1h-1zM31 24h1v1h-1zM35 24h1v1h-1zM37 24h3v1h-3zM4 25h1v1h-1zM6 25h2v1h-2zM9 25h1v1h-1zM11 25h3v1h-3zM15 25h2v1h-2zM18 25h2v1h-2zM21 25h1v1h-1zM23 25h3v1h-3zM28 25h2v1h-2zM34 25h1v1h-1zM36 25h4v1h-4zM42 25h1v1h-1zM2 26h3v1h-3zM7 26h3v1h-3zM11 26h1v1h-1zM14 26h2v1h-2zM21 26h5v1h-5zM27 26h2v1h-2zM31 26h1v1h-1zM33 26h1v1h-1zM39 26h2v1h-2zM42 26h1v1h-1zM2 27h4v1h-4zM9 27h1v1h-1zM11 27h3v1h-3zM15 27h4v1h-4zM20 27h2v1h-2zM25 27h3v1h-3zM30 27h4v1h-4zM35 27h5v1h-5zM41 27h2v1h-2zM2 28h2v1h-2zM6 28h1v1h-1zM8 28h1v1h-1zM12 28h2v1h-2zM17 28h1v1h-1zM19 28h1v1h-1zM23 28h2v1h-2zM27 28h4v1h-4zM32 28h1v1h-1zM34 28h2v1h-2zM38 28h1v1h-1zM41 28h1v1h-1zM2 29h1v1h-1zM4 29h1v1h-1zM11 29h4v1h-4zM18 29h2v1h-2zM21 29h2v1h-2zM26 29h1v1h-1zM29 29h1v1h-1zM33 29h2v1h-2zM37 29h1v1h-1zM39 29h1v1h-1zM41 29h1v1h-1zM5 30h2v1h-2zM8 30h1v1h-1zM10 30h1v1h-1zM12 30h3v1h-3zM17 30h3v1h-3zM21 30h1v1h-1zM23 30h2v1h-2zM27 30h3v1h-3zM31 30h1v1h-1zM33 30h1v1h-1zM35 30h1v1h-1zM39 30h2v1h-2zM42 30h1v1h-1zM2 31h1v1h-1zM4 31h1v1h-1zM7 31h1v1h-1zM9 31h1v1h-1zM11 31h3v1h-3zM16 31h2v1h-2zM19 31h3v1h-3zM24 31h1v1h-1zM26 31h1v1h-1zM29 31h3v1h-3zM35 31h8v1h-8zM2 32h1v1h-1zM6 32h1v1h-1zM8 32h2v1h-2zM11 32h2v1h-2zM14 32h2v1h-2zM17 32h2v1h-2zM20 32h1v1h-1zM27 32h1v1h-1zM34 32h3v1h-3zM38 32h2v1h-2zM2 33h1v1h-1zM4 33h2v1h-2zM7 33h1v1h-1zM10 33h1v1h-1zM12 33h1v1h-1zM17 33h2v1h-2zM21 33h1v1h-1zM26 33h1v1h-1zM30 33h1v1h-1zM33 33h4v1h-4zM38 33h2v1h-2zM42 33h1v1h-1zM2 34h1v1h-1zM5 34h7v1h-7zM13 34h4v1h-4zM19 34h4v1h-4zM27 34h2v1h-2zM31 34h1v1h-1zM33 34h8v1h-8zM42 34h1v1h-1zM10 35h1v1h-1zM15 35h2v1h-2zM18 35h2v1h-2zM22 35h1v1h-1zM25 35h1v1h-1zM27 35h1v1h-1zM32 35h1v1h-1zM34 35h1v1h-1zM38 35h2v1h-2zM42 35h1v1h-1zM2 36h7v1h-7zM10 36h3v1h-3zM14 36h1v1h-1zM18 36h2v1h-2zM21 36h1v1h-1zM23 36h1v1h-1zM27 36h4v1h-4zM32 36h3v1h-3zM36 36h1v1h-1zM38 36h4v1h-4zM2 37h1v1h-1zM8 37h1v1h-1zM10 37h2v1h-2zM15 37h4v1h-4zM21 37h1v1h-1zM24 37h1v1h-1zM26 37h2v1h-2zM29 37h2v1h-2zM34 37h1v1h-1zM38 37h2v1h-2zM41 37h2v1h-2zM2 38h1v1h-1zM4 38h3v1h-3zM8 38h1v1h-1zM10 38h1v1h-1zM12 38h1v1h-1zM14 38h1v1h-1zM19 38h1v1h-1zM21 38h3v1h-3zM26 38h1v1h-1zM28 38h2v1h-2zM32 38h1v1h-1zM34 38h5v1h-5zM40 38h2v1h-2zM2 39h1v1h-1zM4 39h3v1h-3zM8 39h1v1h-1zM10 39h1v1h-1zM14 39h1v1h-1zM16 39h4v1h-4zM23 39h1v1h-1zM25 39h1v1h-1zM27 39h1v1h-1zM30 39h2v1h-2zM35 39h1v1h-1zM37 39h1v1h-1zM42 39h1v1h-1zM2 40h1v1h-1zM4 40h3v1h-3zM8 40h1v1h-1zM10 40h1v1h-1zM12 40h1v1h-1zM14 40h2v1h-2zM17 40h3v1h-3zM21 40h4v1h-4zM27 40h3v1h-3zM31 40h2v1h-2zM34 40h5v1h-5zM40 40h2v1h-2zM2 41h1v1h-1zM8 41h1v1h-1zM10 41h3v1h-3zM14 41h1v1h-1zM17 41h1v1h-1zM20 41h3v1h-3zM24 41h1v1h-1zM26 41h1v1h-1zM29 41h2v1h-2zM32 41h1v1h-1zM34 41h1v1h-1zM38 41h2v1h-2zM41 41h1v1h-1zM2 42h7v1h-7zM13 42h1v1h-1zM16 42h3v1h-3zM20 42h1v1h-1zM23 42h1v1h-1zM25 42h1v1h-1zM27 42h1v1h-1zM29 42h1v1h-1zM31 42h1v1h-1zM33 42h1v1h-1zM37 42h2v1h-2zM40 42h1v1h-1z"/></svg></div>
+    <p class="scan"><span aria-hidden="true">📱</span> QR을 찍어 바로 접속</p>
+    <a class="go" href="https://sojaemin1228-pixel.github.io/english-game-/brawl-arena/" aria-label="별빛 브롤 아레나 바로 시작하기">▶ 바로 시작하기</a>
+  </article>
+
 </main>
 
 <footer>
-  <p><span class="fk" aria-hidden="true">❄</span> 선생님이 방을 만들면 4자리 방 코드로 함께 들어가요 · 진행 기록은 각 기기에 자동 저장됩니다 <span class="fk" aria-hidden="true">❄</span></p>
+  <p><span class="fk" aria-hidden="true">❄</span> 4종 게임 모두 무료 · QR을 찍거나 버튼을 눌러 바로 시작해요 · 진행 기록은 각 기기에 자동 저장됩니다 <span class="fk" aria-hidden="true">❄</span></p>
 </footer>
 
 <script>
