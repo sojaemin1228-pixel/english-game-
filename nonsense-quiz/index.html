@@ -32,16 +32,52 @@ input{font-size:24px;padding:14px 18px;border:3px solid #ffb74d;border-radius:16
 @keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
 .toggle{position:fixed;top:14px;right:14px;font-size:24px;border:none;background:#fff;border-radius:999px;padding:10px 16px;box-shadow:0 3px 10px rgba(0,0,0,.15);cursor:pointer;z-index:50}
 .hidden{display:none}
+#xpWrap{max-width:860px;margin:0 auto 14px;background:#fff;border-radius:20px;box-shadow:0 6px 18px rgba(0,0,0,.1);padding:14px 18px}
+#xpTop{display:flex;justify-content:space-between;align-items:center;font-size:22px;font-weight:900;flex-wrap:wrap;gap:8px}
+#avatar{font-size:44px;line-height:1.1}
+#xpBar{height:22px;background:#ffe0b2;border-radius:999px;overflow:hidden;margin-top:8px;border:2px solid #ffcc80}
+#xpFill{height:100%;background:linear-gradient(90deg,#69f0ae,#00bfa5,#40c4ff);width:0%;transition:width .5s}
+.lvPop{animation:lvPop .7s ease;display:inline-block}
+@keyframes lvPop{30%{transform:scale(1.4) rotate(-4deg)}60%{transform:scale(1.18) rotate(3deg)}}
+#levelOv{display:none;position:fixed;inset:0;background:rgba(38,20,60,.62);z-index:80;place-items:center;padding:16px}
+#levelOv.on{display:grid}
+#levelSheet{background:linear-gradient(180deg,#fff8e1,#ffe082);border:5px solid #ffb300;border-radius:30px;max-width:620px;width:100%;padding:26px;text-align:center;box-shadow:0 14px 40px rgba(0,0,0,.35)}
+.levelBig{font-size:clamp(42px,9vw,64px);font-weight:900;animation:lvPop .8s ease}
+.wardRow{display:flex;gap:9px;flex-wrap:wrap;align-items:center;margin:10px 0;justify-content:center}
+.wardRow b{font-size:20px;min-width:118px;text-align:left}
+.wardBtn{font-size:31px;background:#fff;border:3px solid #ffcc80;border-radius:16px;width:62px;height:62px;position:relative;cursor:pointer}
+.wardBtn small{position:absolute;left:0;right:0;bottom:-2px;font-size:12px;color:#8d6e63;font-weight:800}
+.wardBtn.sel{border-color:#ff9800;background:#fff3e0;transform:translateY(-3px);box-shadow:0 5px 0 #e65100}
+.wardBtn.locked{filter:grayscale(1);opacity:.5}
+#itemBar{display:flex;gap:9px;flex-wrap:wrap;margin:12px 0 2px}
+.itemBtn{flex:1;min-width:118px;font-size:19px;font-weight:900;padding:12px 8px;border-radius:16px;background:#fff;border:3px solid #ce93d8;min-height:60px;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.15)}
+.itemBtn b{color:#8e24aa}.itemBtn:disabled{opacity:.38;box-shadow:none;cursor:default}
+.itemBtn.armed{border-color:#43a047;background:#e8f5e9;box-shadow:0 4px 0 #43a047}
+.opt.dim{opacity:.28;filter:grayscale(1)}
+#tierBadge{display:inline-block;font-size:21px;font-weight:900;border-radius:999px;padding:6px 18px;background:#f3e5f5;color:#6a1b9a;margin-bottom:6px}
+#tierBadge.golden{background:linear-gradient(90deg,#ffd740,#ff9800);color:#4e2600}
 </style></head><body>
 <button class="toggle" id="soundBtn">🔊</button>
 <h1>🤣 넌센스 퀴즈 대작전</h1>
 <p class="sub">웃긴 문제, 빠른 손가락! 정답을 맞혀 콤보를 쌓아요</p>
 
+<div id="xpWrap">
+ <div id="xpTop"><span id="avatar">🐰</span><span id="lvLabel">⭐ Lv.1</span><span id="xpLabel">XP 0/50</span></div>
+ <div id="xpBar"><div id="xpFill"></div></div>
+</div>
 <section id="home" class="card">
  <div style="font-size:24px;font-weight:900;margin-bottom:12px">내 별명</div>
  <input id="nick" maxlength="8" value="친구">
  <div style="font-size:22px;font-weight:900;margin-top:20px">문제 수</div>
  <div class="chips" id="countRow"></div>
+ <div style="font-size:22px;font-weight:900;margin-top:8px">난이도 <span style="font-size:16px;color:#6d4c41">(뒤로 갈수록 자동으로 올라가요!)</span></div>
+ <div class="chips" id="diffRow"></div>
+ <button class="big gray" id="wardToggle" style="font-size:22px;padding:14px 26px">👗 레벨 꾸미기</button>
+ <div id="wardrobe" class="hidden">
+  <p id="wardLv" style="font-size:19px;font-weight:800;color:#6a1b9a"></p>
+  <div id="wardrobeBox"></div>
+  <p style="font-weight:700;color:#6d4c41">레벨이 오르면 모자·옷·액세서리·펫·이펙트가 열려요. 꾸민 모습과 아이템은 이 태블릿에 저장돼요!</p>
+ </div>
  <button class="big green" id="soloBtn">🤖 혼자 하기</button>
  <hr style="border:2px dashed #ffcc80;margin:22px 0">
  <button class="big purple" id="createBtn">👫 친구들과 방 만들기</button>
@@ -62,7 +98,9 @@ input{font-size:24px;padding:14px 18px;border:3px solid #ffb74d;border-radius:16
  <div id="hud"></div>
  <div class="card">
   <div id="timerBar"><div id="timerFill"></div></div>
+  <div><span id="tierBadge"></span></div>
   <div id="qNum" style="font-size:20px;font-weight:900;color:#8e24aa"></div>
+  <div id="itemBar"></div>
   <div id="qText"></div>
   <div id="opts"></div>
   <div id="explain"></div>
@@ -72,93 +110,273 @@ input{font-size:24px;padding:14px 18px;border:3px solid #ffb74d;border-radius:16
 </section>
 
 <section id="result" class="card hidden"></section>
+<div id="levelOv"><div id="levelSheet">
+ <div class="levelBig">🎉 LEVEL UP! 🎉</div>
+ <h2 id="levelTitle" style="font-size:36px;margin:6px 0"></h2>
+ <p id="levelText" style="font-size:22px;font-weight:800;line-height:1.55"></p>
+ <button class="big green" id="levelBtn">✨ 멋져요! 계속하기</button>
+</div></div>
 
 <script>
 const $=id=>document.getElementById(id);
 const EMOJIS=["🐰","🦊","🐸","🦉","🐻","🐱","🐶","🐼","🦁","🐷"];
-/* [문제, 정답, 오답1, 오답2, 오답3, 해설] */
+/* [문제, 정답, 오답1, 오답2, 오답3, 해설, 난이도 0🌱 1⭐ 2🔥 3👑] 총 136문제 */
 const BANK=[
-["세상에서 가장 빠른 닭은?","후다닥","통닭","양념닭","닭갈비","후다닥! 소리만 들어도 벌써 달려갔죠."],
-["왕이 넘어지면?","킹콩","왕꿍","대왕님","왕비","킹(king)이 콩 하고 넘어져서 킹콩!"],
-["소가 웃으면?","우하하","음메메","소고기","우유","소 울음소리 '우'에 하하를 붙이면 우하하!"],
-["개가 사람을 가르치면?","개인지도","개훈련","강아지선생","멍멍수업","개인 지도인데 개가 하니까 개(犬)인지도!"],
-["세상에서 가장 억울한 도형은?","원통","삼각형","사각형","마름모","원통해서… 아니, 억울해서 원통하죠."],
-["가장 쉬운 숫자는?","십구만","일","구구단","백점","19만(십구만)이 '쉽구만'으로 들리죠."],
-["신발이 화나면?","신발끈","운동화","구두굽","슬리퍼","화가 나면 끈이 풀리… 아니, 신발끈을 꽉 묶어야죠."],
-["바다가 웃으면?","바다하하","파도소리","해수욕장","물결","바다+하하=바다하하! 파도도 같이 웃어요."],
-["문어의 다리는 몇 개?","여덟 개","네 개","열 개","두 개","문어는 여덟 다리! 오징어는 열 개예요."],
-["세상에서 가장 뜨거운 과일은?","천도복숭아","수박","포도","사과","천 도(1000℃)나 되니까 천도복숭아!"],
-["자동차가 울면?","엉엉카","빵빵","부릉부릉","끼익","자동차(car)가 엉엉 울면 엉엉카!"],
-["고양이가 시험을 보면?","고양이점수","냥냥펀치","캣타워","야옹시험","고양이는 점수를… 사실 이건 함정, 정답은 고양이점수!"],
-["세상에서 가장 큰 코는?","멕시코","코끼리코","콧물","코딱지","멕시'코'! 나라 이름에 코가 들어 있죠."],
-["비가 오면 생각나는 사람은?","비비","우산장수","장마","구름","비+비=비비! 이름부터 비가 두 번 와요."],
-["왕의 아들이 넘어지면?","왕자꿍","세자저하","왕자님","궁궐","왕자가 꿍 넘어져서 왕자꿍!"],
-["세상에서 가장 맛있는 집은?","맛집","우리집","학교","도서관","맛있는 집은 역시 맛집이죠."],
-["닭이 낳은 알을 뭐라고 할까?","달걀","메추리알","타조알","공룡알","닭이 낳으면 달걀, 메추리가 낳으면 메추리알!"],
-["가장 오래된 동물은?","공룡","거북이","코끼리","상어","공룡은 옛날 옛적에 살았죠."],
-["세상에서 가장 빠른 거북이는?","터보거북","바다거북","육지거북","느림보","터보를 달면 거북이도 슝슝!"],
-["물이 얼면?","얼음","수증기","눈물","이슬","물이 꽁꽁 얼면 얼음이 돼요."],
-["책이 아프면?","책상","독서","도서관","책갈피","책이 상해서 책상! 아프면 쉬어야죠."],
-["세상에서 가장 긴 음식은?","국수","김밥","떡볶이","피자","국수는 후루룩 길게 이어지죠."],
-["개구리가 울면?","개굴개굴","멍멍","야옹","음메","개구리는 개굴개굴 울어요."],
-["세상에서 가장 무거운 과일은?","수박","딸기","체리","포도","수박은 들고 가면 팔이 후들후들!"],
-["태양이 웃으면?","해하하","햇빛","일출","노을","해+하하=해하하! 아침부터 기분 좋죠."],
-["세상에서 가장 작은 바다는?","쥐바다","동해","서해","남해","쥐만큼 작아서 쥐바다… 물론 농담이에요."],
-["연필이 넘어지면?","연필꿍","지우개","샤프","볼펜","연필이 꿍! 심이 부러지지 않게 조심해요."],
-["세상에서 가장 시끄러운 바다는?","시끌바다","태평양","대서양","인도양","시끌시끌해서 시끌바다!"],
-["토끼가 좋아하는 음식은?","당근","고기","생선","치즈","토끼는 당근을 오독오독 좋아해요."],
-["세상에서 가장 추운 바다는?","썰렁해","북극해","남극해","겨울바다","썰렁해서 썰렁해! 춥다 추워."],
-["우유가 넘어지면?","아야","우유팩","요구르트","치즈","우유가 아야! 하고 넘어졌어요."],
-["세상에서 가장 빠른 새는?","매","참새","비둘기","펭귄","매는 사냥할 때 엄청 빠르게 날아요."],
-["눈사람이 녹으면?","물","얼음","눈송이","고드름","눈사람이 녹으면 물이 돼요. 봄이 왔나 봐요."],
-["세상에서 가장 큰 달걀은?","타조알","달걀","메추리알","오리알","타조알은 달걀보다 훨씬 커요."],
-["자동차 바퀴가 몇 개일까?","네 개","두 개","세 개","다섯 개","보통 자동차 바퀴는 네 개예요."],
-["세상에서 가장 맛없는 국은?","싱거운국","미역국","된장국","김치국","간이 안 맞아 싱거운 국! 소금을 넣어 주세요."],
-["고래가 웃으면?","고래하하","물보라","바다왕","고래밥","고래+하하=고래하하!"],
-["세상에서 가장 높은 산은?","에베레스트산","한라산","설악산","지리산","에베레스트산이 세계에서 가장 높아요."],
-["벌이 쏘면?","아야","꿀","벌집","윙윙","벌에 쏘이면 아야! 조심조심."],
-["세상에서 가장 긴 강은?","나일강","한강","낙동강","금강","나일강이 세계에서 가장 길다고 알려져 있어요."],
-["사과가 웃으면?","풋사과","빨간사과","사과즙","사과나무","풋 하고 웃어서 풋사과!"],
-["세상에서 가장 빠른 물고기는?","청새치","금붕어","고등어","멸치","청새치는 바다의 레이서예요."],
-["구름이 울면?","비","눈","바람","천둥","구름이 울면 비가 내려요."],
-["세상에서 가장 큰 동물은?","흰긴수염고래","코끼리","기린","하마","흰긴수염고래는 지구에서 가장 큰 동물!"],
-["시계가 고장 나면?","멈춤","똑딱","알람","초침","시계가 멈춰서 지각할 뻔했어요."],
-["세상에서 가장 달콤한 바다는?","꿀바다","사해","홍해","흑해","꿀처럼 달콤한 꿀바다! 상상만 해도 달죠."],
-["돼지가 웃으면?","꿀꿀하하","꿀꿀","돼지저금통","삼겹살","꿀꿀+하하=꿀꿀하하!"],
-["세상에서 가장 작은 새는?","벌새","참새","제비","까치","벌새는 벌처럼 작고 빠르게 날아요."],
-["밥이 타면?","누룽지","밥솥","숟가락","김치","밥이 눌어붙으면 고소한 누룽지!"],
-["세상에서 가장 무서운 바다는?","무서워해","심해","망망대해","파도","무서워서 무서워해!"],
-["기린 목이 긴 이유는?","높은 잎을 먹으려고","멋있어서","목을 빼서","원래부터","기린은 높은 나무 잎을 먹기 좋아요."],
-["세상에서 가장 빠른 곤충은?","잠자리","나비","개미","무당벌레","잠자리는 곤충계의 비행 챔피언!"],
-["우산이 뒤집히면?","바람 탓","비 탓","구름 탓","태양 탓","강한 바람이 우산을 뒤집어요."],
-["세상에서 가장 큰 새는?","타조","독수리","펭귄","부엉이","타조는 날지 못하지만 가장 큰 새예요."],
-["김치가 익으면?","신김치","겉절이","깍두기","김장","익은 김치는 새콤한 신김치! 찌개에 딱이죠."],
-["세상에서 가장 느린 동물은?","달팽이","거북이","나무늘보","지렁이","달팽이는 느릿느릿, 그래도 끝까지 가요."],
-["별이 반짝이면?","밤하늘","낮하늘","구름","무지개","별은 밤하늘에서 반짝반짝!"],
-["세상에서 가장 큰 과일은?","잭프루트","수박","파인애플","망고","잭프루트는 나무에 열리는 가장 큰 과일!"],
-["눈이 오면 만드는 것은?","눈사람","모래성","종이배","연","눈 오는 날엔 눈사람이죠."],
-["세상에서 가장 맛있는 바다는?","맛있어해","지중해","카리브해","동해","맛있어서 맛있어해!"],
-["개미가 이사를 가면?","개미굴 이사","개미집","개미행렬","개미왕국","개미들은 줄지어 이사해요."],
-["세상에서 가장 큰 꽃은?","라플레시아","장미","해바라기","튤립","라플레시아는 지름이 1미터나 돼요."],
-["바람이 세게 불면?","태풍","미풍","산들바람","봄바람","아주 센 바람은 태풍이에요."],
-["세상에서 가장 오래 사는 동물은?","갈라파고스거북","코끼리","앵무새","고래","갈라파고스거북은 100년 넘게 살아요."],
-["떡이 길면?","가래떡","인절미","송편","꿀떡","길쭉한 떡은 가래떡! 떡국 재료죠."],
-["세상에서 가장 빠른 육지 동물은?","치타","사자","말","토끼","치타는 시속 100km 가까이 달려요."]
+["세상에서 가장 빠른 닭은?","후다닥","통닭","양념닭","닭갈비","후다닥! 소리만 들어도 벌써 달려갔죠.",1],
+["왕이 넘어지면?","킹콩","왕꿍","대왕님","왕비","킹(king)이 콩 하고 넘어져서 킹콩!",1],
+["소가 웃으면?","우하하","음메메","소고기","우유","소 울음소리 '우'에 하하를 붙이면 우하하!",1],
+["개가 사람을 가르치면?","개인지도","개훈련","강아지선생","멍멍수업","개인 지도인데 개가 하니까 개(犬)인지도!",1],
+["세상에서 가장 억울한 도형은?","원통","삼각형","사각형","마름모","원통해서… 아니, 억울해서 원통하죠.",1],
+["가장 쉬운 숫자는?","십구만","일","구구단","백점","19만(십구만)이 '쉽구만'으로 들리죠.",1],
+["신발이 화나면?","신발끈","운동화","구두굽","슬리퍼","화가 나면 끈이 풀리… 아니, 신발끈을 꽉 묶어야죠.",1],
+["바다가 웃으면?","바다하하","파도소리","해수욕장","물결","바다+하하=바다하하! 파도도 같이 웃어요.",1],
+["문어의 다리는 몇 개?","여덟 개","네 개","열 개","두 개","문어는 여덟 다리! 오징어는 열 개예요.",0],
+["세상에서 가장 뜨거운 과일은?","천도복숭아","수박","포도","사과","천 도(1000℃)나 되니까 천도복숭아!",1],
+["자동차가 울면?","엉엉카","빵빵","부릉부릉","끼익","자동차(car)가 엉엉 울면 엉엉카!",1],
+["고양이가 시험을 보면?","고양이점수","냥냥펀치","캣타워","야옹시험","고양이는 점수를… 사실 이건 함정, 정답은 고양이점수!",1],
+["세상에서 가장 큰 코는?","멕시코","코끼리코","콧물","코딱지","멕시'코'! 나라 이름에 코가 들어 있죠.",1],
+["비가 오면 생각나는 사람은?","비비","우산장수","장마","구름","비+비=비비! 이름부터 비가 두 번 와요.",1],
+["왕의 아들이 넘어지면?","왕자꿍","세자저하","왕자님","궁궐","왕자가 꿍 넘어져서 왕자꿍!",1],
+["세상에서 가장 맛있는 집은?","맛집","우리집","학교","도서관","맛있는 집은 역시 맛집이죠.",0],
+["닭이 낳은 알을 뭐라고 할까?","달걀","메추리알","타조알","공룡알","닭이 낳으면 달걀, 메추리가 낳으면 메추리알!",0],
+["가장 오래된 동물은?","공룡","거북이","코끼리","상어","공룡은 옛날 옛적에 살았죠.",0],
+["세상에서 가장 빠른 거북이는?","터보거북","바다거북","육지거북","느림보","터보를 달면 거북이도 슝슝!",1],
+["물이 얼면?","얼음","수증기","눈물","이슬","물이 꽁꽁 얼면 얼음이 돼요.",0],
+["책이 아프면?","책상","독서","도서관","책갈피","책이 상해서 책상! 아프면 쉬어야죠.",1],
+["세상에서 가장 긴 음식은?","국수","김밥","떡볶이","피자","국수는 후루룩 길게 이어지죠.",1],
+["개구리가 울면?","개굴개굴","멍멍","야옹","음메","개구리는 개굴개굴 울어요.",0],
+["세상에서 가장 무거운 과일은?","수박","딸기","체리","포도","수박은 들고 가면 팔이 후들후들!",0],
+["태양이 웃으면?","해하하","햇빛","일출","노을","해+하하=해하하! 아침부터 기분 좋죠.",1],
+["세상에서 가장 작은 바다는?","쥐바다","동해","서해","남해","쥐만큼 작아서 쥐바다… 물론 농담이에요.",1],
+["연필이 넘어지면?","연필꿍","지우개","샤프","볼펜","연필이 꿍! 심이 부러지지 않게 조심해요.",1],
+["세상에서 가장 시끄러운 바다는?","시끌바다","태평양","대서양","인도양","시끌시끌해서 시끌바다!",1],
+["토끼가 좋아하는 음식은?","당근","고기","생선","치즈","토끼는 당근을 오독오독 좋아해요.",0],
+["세상에서 가장 추운 바다는?","썰렁해","북극해","남극해","겨울바다","썰렁해서 썰렁해! 춥다 추워.",1],
+["우유가 넘어지면?","아야","우유팩","요구르트","치즈","우유가 아야! 하고 넘어졌어요.",1],
+["세상에서 가장 빠른 새는?","매","참새","비둘기","펭귄","매는 사냥할 때 엄청 빠르게 날아요.",1],
+["눈사람이 녹으면?","물","얼음","눈송이","고드름","눈사람이 녹으면 물이 돼요. 봄이 왔나 봐요.",1],
+["세상에서 가장 큰 달걀은?","타조알","달걀","메추리알","오리알","타조알은 달걀보다 훨씬 커요.",0],
+["자동차 바퀴가 몇 개일까?","네 개","두 개","세 개","다섯 개","보통 자동차 바퀴는 네 개예요.",0],
+["세상에서 가장 맛없는 국은?","싱거운국","미역국","된장국","김치국","간이 안 맞아 싱거운 국! 소금을 넣어 주세요.",0],
+["고래가 웃으면?","고래하하","물보라","바다왕","고래밥","고래+하하=고래하하!",1],
+["세상에서 가장 높은 산은?","에베레스트산","한라산","설악산","지리산","에베레스트산이 세계에서 가장 높아요.",0],
+["벌이 쏘면?","아야","꿀","벌집","윙윙","벌에 쏘이면 아야! 조심조심.",1],
+["세상에서 가장 긴 강은?","나일강","한강","낙동강","금강","나일강이 세계에서 가장 길다고 알려져 있어요.",0],
+["사과가 웃으면?","풋사과","빨간사과","사과즙","사과나무","풋 하고 웃어서 풋사과!",1],
+["세상에서 가장 빠른 물고기는?","청새치","금붕어","고등어","멸치","청새치는 바다의 레이서예요.",1],
+["구름이 울면?","비","눈","바람","천둥","구름이 울면 비가 내려요.",1],
+["세상에서 가장 큰 동물은?","흰긴수염고래","코끼리","기린","하마","흰긴수염고래는 지구에서 가장 큰 동물!",0],
+["시계가 고장 나면?","멈춤","똑딱","알람","초침","시계가 멈춰서 지각할 뻔했어요.",1],
+["세상에서 가장 달콤한 바다는?","꿀바다","사해","홍해","흑해","꿀처럼 달콤한 꿀바다! 상상만 해도 달죠.",1],
+["돼지가 웃으면?","꿀꿀하하","꿀꿀","돼지저금통","삼겹살","꿀꿀+하하=꿀꿀하하!",1],
+["세상에서 가장 작은 새는?","벌새","참새","제비","까치","벌새는 벌처럼 작고 빠르게 날아요.",0],
+["밥이 타면?","누룽지","밥솥","숟가락","김치","밥이 눌어붙으면 고소한 누룽지!",1],
+["세상에서 가장 무서운 바다는?","무서워해","심해","망망대해","파도","무서워서 무서워해!",1],
+["기린 목이 긴 이유는?","높은 잎을 먹으려고","멋있어서","목을 빼서","원래부터","기린은 높은 나무 잎을 먹기 좋아요.",0],
+["세상에서 가장 빠른 곤충은?","잠자리","나비","개미","무당벌레","잠자리는 곤충계의 비행 챔피언!",0],
+["우산이 뒤집히면?","바람 탓","비 탓","구름 탓","태양 탓","강한 바람이 우산을 뒤집어요.",1],
+["세상에서 가장 큰 새는?","타조","독수리","펭귄","부엉이","타조는 날지 못하지만 가장 큰 새예요.",0],
+["김치가 익으면?","신김치","겉절이","깍두기","김장","익은 김치는 새콤한 신김치! 찌개에 딱이죠.",1],
+["세상에서 가장 느린 동물은?","달팽이","거북이","나무늘보","지렁이","달팽이는 느릿느릿, 그래도 끝까지 가요.",0],
+["별이 반짝이면?","밤하늘","낮하늘","구름","무지개","별은 밤하늘에서 반짝반짝!",1],
+["세상에서 가장 큰 과일은?","잭프루트","수박","파인애플","망고","잭프루트는 나무에 열리는 가장 큰 과일!",0],
+["눈이 오면 만드는 것은?","눈사람","모래성","종이배","연","눈 오는 날엔 눈사람이죠.",0],
+["세상에서 가장 맛있는 바다는?","맛있어해","지중해","카리브해","동해","맛있어서 맛있어해!",1],
+["개미가 이사를 가면?","개미굴 이사","개미집","개미행렬","개미왕국","개미들은 줄지어 이사해요.",1],
+["세상에서 가장 큰 꽃은?","라플레시아","장미","해바라기","튤립","라플레시아는 지름이 1미터나 돼요.",1],
+["바람이 세게 불면?","태풍","미풍","산들바람","봄바람","아주 센 바람은 태풍이에요.",1],
+["세상에서 가장 오래 사는 동물은?","갈라파고스거북","코끼리","앵무새","고래","갈라파고스거북은 100년 넘게 살아요.",0],
+["떡이 길면?","가래떡","인절미","송편","꿀떡","길쭉한 떡은 가래떡! 떡국 재료죠.",1],
+["세상에서 가장 빠른 육지 동물은?","치타","사자","말","토끼","치타는 시속 100km 가까이 달려요.",0],
+["도둑이 가장 싫어하는 아이스크림은?","누가바","메로나","비비빅","월드콘","'누가 봐!' 하고 들킬까 봐 누가바를 싫어해요.",2],
+["세상에서 가장 슬픈 채소는?","우엉","당근","오이","상추","울 것 같은 이름, 우엉! '우엉우엉' 울어요.",2],
+["물고기가 학교에 가면?","어학원","물학교","바다학교","수족관","물고기 어(魚)에 학원을 붙이면 어학원!",2],
+["새가 학교에 가면?","새학기","조류학교","날개학원","참새반","새+학기=새학기! 새 학기가 시작됐어요.",2],
+["소가 학교에 가면?","우등생","소학교","음메반","목장학교","소 울음 '우'에 등생을 붙이면 우등생!",2],
+["곰이 학교에 가면?","곰부","곰학교","겨울잠반","꿀학원","공부가 아니라 곰부! 곰이 열심히 공부해요.",2],
+["세상에서 가장 큰 빵은?","대빵","식빵","단팥빵","크림빵","크다는 뜻의 '대'에 빵을 붙이면 대빵!",2],
+["빵이 웃으면?","빵 터짐","빵하하","웃음빵","빵긋","웃음이 빵 터져서 빵 터짐!",2],
+["세상에서 가장 빠른 개는?","번개","진돗개","삽살개","치와와","번쩍! 번개처럼 빠른 개예요.",2],
+["세상에서 가장 작은 말은?","조랑말","경주마","백마","흑마","조랑말은 몸집이 작은 말이에요.",2],
+["컴퓨터가 좋아하는 음식은?","쿠키","햄버거","라면","떡볶이","컴퓨터에도 '쿠키'가 저장돼요!",2],
+["세상에서 가장 신 과일은?","레몬","바나나","수박","배","레몬은 시큼해서 얼굴이 찡그려져요.",2],
+["세상에서 가장 매운 채소는?","고추","오이","배추","감자","고추의 매운맛은 캡사이신 때문이에요.",2],
+["세상에서 가장 큰 채소는?","호박","콩","완두콩","마늘","호박은 아주 크게 자랄 수 있어요.",2],
+["양파를 썰면 눈물이 나는 이유는?","눈을 자극하는 물질 때문","양파가 슬퍼서","칼이 무서워서","냄새가 좋아서","양파에서 나온 물질이 눈을 자극해요.",2],
+["웃으면 빠지는 것은?","배꼽","모자","신발","안경","배꼽이 빠질 만큼 웃는다는 말이에요!",2],
+["세상에서 가장 작은 배는?","종이배","유람선","잠수함","어선","종이로 접은 종이배가 가장 작아요.",2],
+["세상에서 가장 느린 배는?","거북선","쾌속선","요트","모터보트","거북이처럼 느릴 것 같아서 거북선! 실제로는 전투선이에요.",2],
+["눈이 웃으면?","눈웃음","눈하하","웃음눈","눈물","눈으로 웃는 눈웃음!",2],
+["세상에서 가장 큰 눈(雪)은?","함박눈","싸락눈","진눈깨비","눈송이","크고 탐스럽게 내리는 눈이 함박눈이에요.",2],
+["코가 웃으면?","콧웃음","코하하","콧물","코딱지","코로 픽 웃는 콧웃음!",2],
+["세상에서 가장 큰 머리는?","대두","소두","콩알","머리띠","크다는 뜻의 '대'에 머리 두(頭)를 붙인 대두!",2],
+["세상에서 가장 작은 머리는?","소두","대두","왕머리","통머리","작다는 뜻의 '소'에 머리 두(頭)를 붙인 소두!",2],
+["세상에서 가장 큰 학교는?","대학교","초등학교","유치원","학원","크다는 뜻의 '대'가 들어간 대학교!",2],
+["세상에서 가장 추운 집은?","이글루","텐트","아파트","한옥","눈과 얼음으로 만든 이글루는 추운 지방의 집이에요.",2],
+["세상에서 가장 뜨거운 집은?","찜질방","냉장고","수영장","도서관","뜨끈뜨끈 찜질방에서 땀을 빼요.",2],
+["우리나라에서 가장 높은 산은?","한라산","설악산","지리산","북한산","제주도 한라산이 우리나라에서 가장 높아요.",2],
+["우리나라에서 가장 긴 강은?","낙동강","한강","금강","섬진강","낙동강이 우리나라에서 가장 긴 강이에요.",2],
+["세계에서 가장 큰 대륙은?","아시아","유럽","아프리카","남아메리카","아시아는 세계에서 가장 큰 대륙이에요.",2],
+["세계에서 가장 작은 나라는?","바티칸","모나코","싱가포르","몰디브","바티칸은 세계에서 가장 작은 나라예요.",2],
+["축구 한 팀은 몇 명이 뛸까?","11명","9명","7명","5명","축구는 한 팀 11명이 뛰어요.",2],
+["야구에서 수비하는 팀은 몇 명?","9명","11명","6명","5명","야구 수비는 9명이 해요.",2],
+["농구 한 팀은 몇 명이 뛸까?","5명","6명","7명","11명","농구는 한 팀 5명이 뛰어요.",2],
+["배구 한 팀은 몇 명이 뛸까?","6명","5명","9명","4명","배구는 한 팀 6명이 뛰어요.",2],
+["윷놀이에서 윷가락은 몇 개?","4개","3개","5개","6개","윷가락 네 개를 던져요.",2],
+["우리나라의 국화(나라꽃)는?","무궁화","장미","벚꽃","해바라기","무궁화는 우리나라를 대표하는 꽃이에요.",2],
+["거북선을 만든 장군은?","이순신","세종대왕","김유신","강감찬","이순신 장군이 거북선을 만들었어요.",2],
+["훈민정음을 만든 임금은?","세종대왕","태조","정조","영조","세종대왕이 훈민정음을 만들었어요.",2],
+["광복절은 몇 월 며칠?","8월 15일","3월 1일","10월 9일","6월 6일","광복절은 8월 15일이에요.",2],
+["한글날은 몇 월 며칠?","10월 9일","8월 15일","5월 5일","3월 1일","한글날은 10월 9일이에요.",2],
+["세상에서 가장 빠른 말(말씀)은?","거짓말","인사말","혼잣말","존댓말","거짓말은 소문처럼 빨리 퍼져요!",3],
+["발이 화나면?","발끈","발하하","발가락","맨발","화가 나면 발끈! 발이 끈처럼 팽팽해져요.",3],
+["눈이 화나면?","눈총","눈물","눈웃음","눈썹","무섭게 노려보는 눈총을 쏴요!",3],
+["코가 화나면?","콧김","콧물","콧웃음","코피","화가 나면 코에서 콧김이 나와요.",3],
+["신이 나면 뭐가 될까?","신나다","신발","신하하","신기루","신이 나면 신나다! 기분이 좋아요.",3],
+["세상에서 가장 큰 손은?","큰손","손바닥","손가락","손톱","손님을 높여 부르는 말도 '큰손'이에요.",3],
+["세상에서 가장 큰 집은?","큰집","아파트","궁궐","빌딩","친척 어른 댁을 '큰집'이라고도 해요.",3],
+["세상에서 가장 느린 집은?","달팽이집","텐트","이글루","한옥","달팽이는 집을 지고 느릿느릿 다녀요.",3],
+["사자가 학교에 가면?","사자성어","사자학교","동물학교","왕학교","사자+성어=사자성어! 네 글자 한자말이에요.",3],
+["개가 계단을 오르면?","오르개","개계단","멍멍계단","개오름","오르개는 사다리라는 뜻도 있어요. 개가 오르개!",3],
+["먹을수록 늘어나는 것은?","나이","키","밥","용돈","나이는 '먹는다'고 하죠. 먹을수록 늘어나요.",3],
+["아침에는 네 발, 낮에는 두 발, 저녁에는 세 발인 것은?","사람","개","고양이","말","아기 때 기고, 어른 때 걷고, 노인이 되면 지팡이를 짚어요.",3],
+["다리는 있는데 걷지 못하는 것은?","책상","개","로봇","자전거","책상다리는 있어도 걷지는 못해요.",3],
+["눈은 있는데 보지 못하는 것은?","눈사람","고양이","부엉이","카메라","눈(雪)으로 만든 눈사람은 볼 수 없어요.",3],
+["머리는 있는데 생각하지 못하는 것은?","못","사람","로봇","인형","못에도 '머리'가 있어요.",3],
+["꼬리는 있는데 동물이 아닌 것은?","연","고양이","개","원숭이","연에도 긴 꼬리가 달려 있어요.",3],
+["날개는 있는데 날지 못하는 새는?","펭귄","참새","독수리","제비","펭귄은 날개로 헤엄을 쳐요.",3],
+["물속에 있는데 젖지 않는 것은?","그림자","물고기","수영선수","배","그림자는 물속에서도 젖지 않아요.",3],
+["쓰면 쓸수록 짧아지는 것은?","연필","지우개","공책","가위","연필은 깎을수록 짧아져요.",3],
+["가면 갈수록 멀어지는 것은?","지평선","학교","집","친구","지평선은 다가가도 멀어져요.",3],
+["1부터 10까지 모두 더하면?","55","50","45","60","1+2+…+10=55예요.",3],
+["100의 절반의 절반은?","25","50","20","10","100의 절반은 50, 그 절반은 25예요.",3],
+["시계가 3시를 가리킬 때 두 바늘의 각도는?","90도","45도","60도","180도","3시에는 시침과 분침이 직각(90도)이에요.",3],
+["삼각형 세 각의 합은?","180도","90도","270도","360도","삼각형 내각의 합은 180도예요.",3],
+["한 달에 31일이 있는 달은 몇 개?","7개","5개","6개","12개","1·3·5·7·8·10·12월, 모두 7개예요.",3],
+["무지개는 몇 가지 색으로 셀까?","7가지","5가지","6가지","10가지","빨주노초파남보 7가지로 세요.",3],
+["1km는 몇 m일까?","1000m","100m","500m","10000m","1km=1000m예요.",3],
+["물이 끓는 온도는?","100도","50도","80도","200도","물은 100도에서 끓어요.",3],
+["지구에서 가장 가까운 별은?","태양","달","북극성","금성","태양도 별이에요. 가장 가까운 별이죠.",3],
+["피아노 건반은 모두 몇 개?","88개","52개","76개","100개","피아노 건반은 88개예요.",3]
 ];
-let soundOn=true,audioCtx=null;
+/* ---- upgrade: difficulty tiers, profile, wardrobe, items ---- */
+const DIFFS=[
+ {icon:"🌱",name:"쉬움",mult:1,time:25,xp:6},
+ {icon:"⭐",name:"보통",mult:1.5,time:20,xp:10},
+ {icon:"🔥",name:"어려움",mult:2,time:15,xp:14},
+ {icon:"👑",name:"도전",mult:3,time:12,xp:20}];
+let diffStart=0;
+const WARDROBE=[
+ {key:"hat",label:"🎩 모자",items:[["🚫",1],["🎩",1],["👑",2],["🧢",2],["🌸",3],["🎓",4],["🎭",5],["👒",6],["🍄",7],["🎃",8]]},
+ {key:"cloth",label:"👕 옷",items:[["👕",1],["🧥",2],["🥋",3],["🦸",5],["🧙‍♂️",7],["👑",9]]},
+ {key:"acc",label:"💎 액세서리",items:[["🚫",1],["🕶️",2],["🎧",3],["🧣",4],["💎",5],["🔮",6],["⚡",7]]},
+ {key:"pet",label:"🐾 펫",items:[["🚫",1],["🐶",2],["🐱",3],["🦉",4],["🐰",5],["🦊",6],["🐲",8],["🦄",10]]},
+ {key:"fx",label:"✨ 이펙트",items:[["🚫",1],["✨",2],["🔥",4],["🌈",6],["⭐",8],["💫",10]]}];
+const ITEM_DEFS={
+ hint:{icon:"🎫",name:"힌트권",desc:"틀린 보기 2개 지우기"},
+ time:{icon:"⏰",name:"시간 연장",desc:"+10초"},
+ double:{icon:"✌️",name:"점수 2배",desc:"다음 정답 ×2"},
+ shield:{icon:"🛡️",name:"보호막",desc:"틀려도 콤보 보호"},
+ skip:{icon:"⏭️",name:"스킵권",desc:"문제 건너뛰기"}};
+const PROFILE_KEY="nonsenseProfileV2";
+let profile={level:1,xp:0,sound:true,
+ equip:{hat:"🚫",cloth:"👕",acc:"🚫",pet:"🚫",fx:"🚫"},
+ items:{hint:2,time:1,double:1,shield:1,skip:1}};
+try{const saved=JSON.parse(localStorage.getItem(PROFILE_KEY)||"null");
+ if(saved&&typeof saved==="object"){
+  profile.level=Math.max(1,Math.min(99,parseInt(saved.level,10)||1));
+  profile.xp=Math.max(0,parseInt(saved.xp,10)||0);
+  if(saved.equip)Object.assign(profile.equip,saved.equip);
+  if(saved.items)Object.keys(ITEM_DEFS).forEach(k=>profile.items[k]=Math.max(0,Math.min(99,parseInt(saved.items[k],10)||0)));
+  profile.sound=saved.sound!==false;
+ }}catch(e){}
+function saveProfile(){try{localStorage.setItem(PROFILE_KEY,JSON.stringify(profile))}catch(e){}}
+const avatarFace=()=>{const e=profile.equip;
+ return (e.fx!=="🚫"?e.fx:"")+(e.hat!=="🚫"?e.hat:"")+"🐰"+e.cloth+(e.acc!=="🚫"?e.acc:"")+(e.pet!=="🚫"?e.pet:"")};
+function renderProfile(){
+ $("avatar").textContent=avatarFace();
+ $("lvLabel").textContent="⭐ Lv."+profile.level;
+ $("xpLabel").textContent="XP "+profile.xp+"/"+(profile.level*50);
+ $("xpFill").style.width=Math.min(100,profile.xp/(profile.level*50)*100)+"%";
+ $("wardLv").textContent="지금 Lv."+profile.level+"까지 열렸어요!";
+}
+function wardrobeUnlocksAt(lv){const out=[];
+ WARDROBE.forEach(cat=>cat.items.forEach(it=>{if(it[1]===lv)out.push(it[0]+" "+cat.label.split(" ")[1])}));
+ return out}
+function giveItem(kind,n){profile.items[kind]=(profile.items[kind]||0)+(n||1);saveProfile();renderItemBar()}
+function randomItem(){const kinds=Object.keys(ITEM_DEFS);
+ const k=kinds[Math.floor(Math.random()*kinds.length)];giveItem(k,1);return ITEM_DEFS[k]}
+function gainXp(n){profile.xp+=n;const ups=[];
+ while(profile.xp>=profile.level*50){profile.xp-=profile.level*50;profile.level++;ups.push(profile.level)}
+ saveProfile();renderProfile();
+ if(ups.length){confetti();beep(880,.25,"triangle");setTimeout(()=>beep(1318,.35,"triangle"),160);
+  const gift=randomItem();
+  const unlocks=[...new Set(ups.flatMap(lv=>wardrobeUnlocksAt(lv)))];
+  $("levelTitle").textContent="⭐ Lv."+profile.level+" 달성!";
+  $("levelText").innerHTML=(unlocks.length?"👗 새 꾸미기 해금: <b>"+esc(unlocks.join(" · "))+"</b><br>":"")+
+   gift.icon+" "+gift.name+" 아이템 획득!<br>다음 레벨까지 "+(profile.level*50-profile.xp)+" XP";
+  $("levelOv").classList.add("on");
+  const badge=$("lvLabel");badge.classList.remove("lvPop");void badge.offsetWidth;badge.classList.add("lvPop");
+  renderWardrobe()}
+}
+$("levelBtn").onclick=()=>$("levelOv").classList.remove("on");
+function renderWardrobe(){const box=$("wardrobeBox");box.innerHTML="";
+ WARDROBE.forEach(cat=>{
+  const row=document.createElement("div");row.className="wardRow";
+  const lab=document.createElement("b");lab.textContent=cat.label;row.appendChild(lab);
+  cat.items.forEach(it=>{
+   const b=document.createElement("button");
+   const locked=profile.level<it[1];
+   b.className="wardBtn"+(profile.equip[cat.key]===it[0]?" sel":"")+(locked?" locked":"");
+   b.innerHTML=(locked?"🔒":it[0])+"<small>Lv."+it[1]+"</small>";
+   b.onclick=()=>{if(locked){alert("🔒 Lv."+it[1]+"이 되면 열려요! 지금 Lv."+profile.level);return}
+    profile.equip[cat.key]=it[0];saveProfile();beep(990,.1,"triangle");
+    renderProfile();renderWardrobe()};
+   row.appendChild(b)});
+  box.appendChild(row)});
+ renderProfile()}
+$("wardToggle").onclick=()=>{$("wardrobe").classList.toggle("hidden");renderWardrobe()};
+let soundOn=profile.sound,audioCtx=null;
 function beep(f,d,type){if(!soundOn)return;try{audioCtx=audioCtx||new(window.AudioContext||window.webkitAudioContext)();const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type=type||"sine";o.frequency.value=f;g.gain.setValueAtTime(.15,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+d);o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+d)}catch(e){}}
-$("soundBtn").onclick=()=>{soundOn=!soundOn;$("soundBtn").textContent=soundOn?"🔊":"🔇"};
+$("soundBtn").textContent=soundOn?"🔊":"🔇";
+$("soundBtn").onclick=()=>{soundOn=!soundOn;profile.sound=soundOn;saveProfile();$("soundBtn").textContent=soundOn?"🔊":"🔇"};
 function confetti(){const colors=["#ff5252","#ff9800","#ffd740","#69f0ae","#40c4ff","#e040fb"];for(let i=0;i<70;i++){const c=document.createElement("div");c.className="confetti";c.style.left=Math.random()*100+"vw";c.style.background=colors[i%6];c.style.animationDuration=(1.6+Math.random()*1.6)+"s";c.style.borderRadius=Math.random()>.5?"50%":"2px";document.body.appendChild(c);setTimeout(()=>c.remove(),3400)}}
 function esc(s){return String(s).replace(/[&<>\"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 const myId="p"+Math.random().toString(36).slice(2,9);
 let mode="solo",isHost=true,peer=null,hostConn=null,conns={},roomCode="",S=null,timerInt=null,qCount=10;
 [5,10,15,20].forEach(n=>{const b=document.createElement("button");b.className="chip"+(n===10?" on":"");b.textContent=n+"문제";b.onclick=()=>{qCount=n;document.querySelectorAll("#countRow .chip").forEach(x=>x.classList.remove("on"));b.classList.add("on")};$("countRow").appendChild(b)});
+DIFFS.forEach((d,i)=>{const b=document.createElement("button");
+ b.className="chip"+(i===diffStart?" on":"");b.textContent=d.icon+" "+d.name+" ×"+d.mult;
+ b.onclick=()=>{diffStart=i;document.querySelectorAll("#diffRow .chip").forEach(x=>x.classList.remove("on"));b.classList.add("on")};
+ $("diffRow").appendChild(b)});
 const urlRoom=new URLSearchParams(location.search).get("room");if(urlRoom)$("joinCode").value=urlRoom;
 function myName(){return $("nick").value.trim()||"친구"}
-function mkQ(bankIdx){const b=BANK[bankIdx];const opts=shuffle([b[1],b[2],b[3],b[4]]);return{text:b[0],opts,answer:opts.indexOf(b[1]),explain:b[5]}}
-function baseState(players){return{players,phase:"lobby",qi:-1,total:qCount,order:shuffle(BANK.map((_,i)=>i)).slice(0,qCount),question:null,answers:{},deadline:0,revealed:false}}
-function mkPlayer(id,name,emoji){return{id,name,emoji,score:0,combo:0,best:0,correct:0}}
+function mkQ(bankIdx){const b=BANK[bankIdx];const opts=shuffle([b[1],b[2],b[3],b[4]]);
+ return{text:b[0],opts,answer:opts.indexOf(b[1]),explain:b[5],tier:b[6]||0,bankIdx}}
+let usedQuestions=new Set(); /* 출제 이력: 한 판 안에서 같은 문제 중복 방지 */
+function buildOrder(total,startTier){
+ usedQuestions=new Set();
+ const buckets=[[],[],[],[]];
+ BANK.forEach((b,i)=>buckets[b[6]||0].push(i));
+ buckets.forEach((bk,i)=>buckets[i]=shuffle(bk));
+ const order=[];
+ for(let i=0;i<Math.min(total,BANK.length);i++){
+  /* auto-rise: target tier climbs from startTier to 👑도전 */
+  let target=Math.min(3,startTier+Math.floor(i/Math.max(1,total)*(4-startTier)));
+  let pickIdx=-1;
+  for(let d=0;d<4&&pickIdx<0;d++){
+   for(const t of [target+d,target-d]){
+    if(t>=0&&t<4&&buckets[t].length){pickIdx=buckets[t].pop();break}}}
+  if(pickIdx<0)break;
+  if(usedQuestions.has(pickIdx)){i--;continue} /* dedup guard */
+  usedQuestions.add(pickIdx);order.push(pickIdx);
+ }
+ return order}
+function baseState(players){const order=buildOrder(qCount,diffStart);
+ return{players,phase:"lobby",qi:-1,total:order.length,order,question:null,answers:{},
+ deadline:0,limitMs:20000,revealed:false,diffStart}}
+function mkPlayer(id,name,emoji){return{id,name,emoji,score:0,combo:0,best:0,correct:0,shield:false,doubleNext:false}}
 $("soloBtn").onclick=()=>{mode="solo";isHost=true;S=baseState([mkPlayer(myId,myName(),EMOJIS[0])]);startGame()};
 $("createBtn").onclick=()=>{mode="multi";isHost=true;roomCode=String(1000+Math.floor(Math.random()*9000));S=baseState([mkPlayer(myId,myName(),EMOJIS[0])]);showLobby();
  peer=new Peer("nonsense-quiz-"+roomCode);
@@ -182,24 +400,68 @@ function hostData(c,d){
   if(ex){ex.id=d.id;conns[d.id]=c}else{if(S.players.length>=30){c.send({t:"full"});return}S.players.push(mkPlayer(d.id,d.name,EMOJIS[S.players.length%EMOJIS.length]));conns[d.id]=c}
   renderLobby();c.send({t:"state",S});broadcast();return}
  if(d.t==="answer")doAnswer(d.pid,d.choice);
+ if(d.t==="item")applyItem(d.pid,d.kind);
 }
+let hintUsed=false,xpCountedQi=-1;
+function applyItem(pid,kind){ /* host-authoritative item effects */
+ const p=S.players.find(x=>x.id===pid);if(!p||!ITEM_DEFS[kind])return;
+ if(kind==="time"&&S.phase==="question"&&!S.revealed){S.deadline+=10000;S.limitMs+=10000}
+ else if(kind==="double")p.doubleNext=true;
+ else if(kind==="shield")p.shield=true;
+ else return;
+ broadcast();render()}
+function renderItemBar(){const bar=$("itemBar");if(!bar)return;bar.innerHTML="";
+ const me=S?S.players.find(p=>p.id===myId):null;
+ Object.keys(ITEM_DEFS).forEach(kind=>{const d=ITEM_DEFS[kind];
+  const b=document.createElement("button");b.className="itemBtn";
+  const armed=me&&((kind==="shield"&&me.shield)||(kind==="double"&&me.doubleNext));
+  if(armed)b.classList.add("armed");
+  b.innerHTML=d.icon+" "+d.name+" <b>×"+(profile.items[kind]||0)+"</b><br><small>"+(armed?"켜짐!":d.desc)+"</small>";
+  b.disabled=(profile.items[kind]||0)<=0||armed||!S||S.revealed||(kind==="hint"&&hintUsed);
+  b.onclick=()=>useItem(kind);bar.appendChild(b)})}
+function useItem(kind){if(!S||S.revealed||(profile.items[kind]||0)<=0)return;
+ if(kind==="hint"&&hintUsed)return;
+ if(S.answers[myId]!==undefined&&(kind==="hint"||kind==="skip"))return;
+ profile.items[kind]--;saveProfile();beep(990,.12,"triangle");
+ if(kind==="hint"){hintUsed=true;let removed=0;
+  document.querySelectorAll(".opt").forEach((b,i)=>{
+   if(i!==S.question.answer&&removed<2){b.classList.add("dim");b.disabled=true;removed++}})}
+ else if(kind==="skip"){sendAnswer(-2)}
+ else if(mode==="multi"&&!isHost){hostConn&&hostConn.send({t:"item",pid:myId,kind});
+  /* optimistic local flag for the button state; host confirms via state */
+  const me=S.players.find(p=>p.id===myId);
+  if(me){if(kind==="double")me.doubleNext=true;if(kind==="shield")me.shield=true}}
+ else applyItem(myId,kind);
+ renderItemBar()}
 function startGame(){showGame();nextQuestion()}
-function nextQuestion(){S.qi++;S.answers={};S.revealed=false;
+function nextQuestion(){S.qi++;S.answers={};S.revealed=false;hintUsed=false;xpCountedQi=-1;
  if(S.qi>=S.total){endGame();return}
- S.phase="question";S.question=mkQ(S.order[S.qi]);S.deadline=Date.now()+20000;
+ /* dedup guard: never serve the same bank question twice in one game */
+ while(S.qi<S.total&&S.order.slice(0,S.qi).includes(S.order[S.qi]))S.qi++;
+ if(S.qi>=S.total){endGame();return}
+ S.phase="question";S.question=mkQ(S.order[S.qi]);
+ S.golden=(S.qi%5===4); /* 👑 황금 문제: 5문제마다 점수 2배 */
+ S.limitMs=DIFFS[S.question.tier].time*1000;
+ S.deadline=Date.now()+S.limitMs;
  broadcast();render();startTimer()}
 function startTimer(){clearInterval(timerInt);timerInt=setInterval(()=>{if(!S||S.phase!=="question")return;
- const left=Math.max(0,S.deadline-Date.now());$("timerFill").style.width=(left/200)+"%";
+ const left=Math.max(0,S.deadline-Date.now());$("timerFill").style.width=(left/(S.limitMs||20000)*100)+"%";
  if(left<=0&&isHost)reveal()},200)}
 function doAnswer(pid,choice){if(!S||S.phase!=="question"||S.revealed||S.answers[pid]!==undefined)return;
  const p=S.players.find(x=>x.id===pid);if(!p)return;
  const left=Math.max(0,S.deadline-Date.now());
  S.answers[pid]={choice,left};
- if(choice===S.question.answer){p.combo++;p.best=Math.max(p.best,p.combo);p.correct++;p.score+=100+Math.round(left/200)+Math.min(50,(p.combo-1)*10)}
+ if(choice===-2){/* 스킵: 콤보 유지, 점수 없음 */}
+ else if(choice===S.question.answer){p.combo++;p.best=Math.max(p.best,p.combo);p.correct++;
+  let pts=Math.round((100+Math.round(left/(S.limitMs||20000)*50)+Math.min(50,(p.combo-1)*10))*DIFFS[S.question.tier].mult);
+  if(S.golden)pts*=2;
+  if(p.doubleNext){pts*=2;p.doubleNext=false}
+  p.score+=pts}
+ else if(p.shield){p.shield=false;S.answers[pid].shielded=true}
  else p.combo=0;
  if(Object.keys(S.answers).length>=S.players.length)reveal();else{broadcast();render()}}
 function reveal(){if(S.revealed)return;S.revealed=true;S.phase="reveal";
- S.players.forEach(p=>{if(!S.answers[p.id])p.combo=0});
+ S.players.forEach(p=>{if(!S.answers[p.id]){if(p.shield)p.shield=false;else p.combo=0}});
  broadcast();render()}
 $("nextBtn").onclick=()=>{if(isHost)nextQuestion()};
 function sendAnswer(choice){if(mode==="multi"&&!isHost){hostConn&&hostConn.send({t:"answer",pid:myId,choice});const btns=document.querySelectorAll(".opt");btns.forEach((b,i)=>{b.disabled=true;if(i===choice)b.classList.add("picked")})}else doAnswer(myId,choice)}
@@ -211,7 +473,10 @@ function renderResult(){showGame();$("game").classList.add("hidden");const el=$(
  const pod=sorted.slice(0,3);
  const heights=[170,130,100],colors=["#ffb300","#90a4ae","#a1887f"],medals=["🥇","🥈","🥉"];
  let html="<h2 style='font-size:38px;margin:6px 0'>🎉 게임 끝!</h2>";
- if(me)html+="<p style='font-size:26px;font-weight:900'>내 등급: "+grade(me)+" · "+me.correct+"/"+S.total+"문제 정답 · 최고 콤보 "+me.best+"</p>";
+ if(me)html+="<p style='font-size:34px;margin:4px 0'>"+avatarFace()+"</p>"+
+  "<p style='font-size:26px;font-weight:900'>내 등급: "+grade(me)+" · "+me.correct+"/"+S.total+"문제 정답 · 최고 콤보 "+me.best+" · ⭐ Lv."+profile.level+"</p>";
+ if(me&&me.correct===S.total&&!renderResult._bonus){renderResult._bonus=true;
+  const g=randomItem();html+="<p style='font-size:23px;font-weight:900'>🏆 전부 맞혔어요! 보너스 "+g.icon+" "+g.name+" 획득!</p>"}
  html+='<div class="podium">'+pod.map((p,i)=>'<div class="pod" style="background:'+colors[i]+';height:'+heights[i]+'px">'+medals[i]+"<br>"+p.emoji+" "+esc(p.name)+"<br>"+p.score+"점</div>").join("")+"</div>";
  html+=sorted.map((p,i)=>'<div class="rank"><span>'+(i+1)+"위 "+p.emoji+" "+esc(p.name)+'</span><span>'+p.score+"점 · 정답 "+p.correct+"</span></div>").join("");
  html+='<button class="big green" onclick="location.reload()">🔄 다시 하기</button>';
@@ -221,7 +486,12 @@ function render(){if(!S)return;if(S.phase==="lobby"){renderLobby();return}
  showGame();
  const me=S.players.find(p=>p.id===myId);
  $("hud").innerHTML="<span>문제 "+(S.qi+1)+" / "+S.total+"</span>"+(me?"<span>⭐ "+me.score+"점</span><span>🔥 콤보 "+me.combo+"</span>":"")+"<span>답한 친구 "+Object.keys(S.answers).length+"/"+S.players.length+"</span>";
+ const d=DIFFS[S.question.tier];
+ const badge=$("tierBadge");
+ badge.textContent=(S.golden?"👑 황금 문제 점수 2배! · ":"")+d.icon+" "+d.name+" · 보상 ×"+d.mult+" · "+d.time+"초";
+ badge.classList.toggle("golden",!!S.golden);
  $("qNum").textContent="🤣 넌센스 퀴즈 "+(S.qi+1)+"번";
+ renderItemBar();
  $("qText").textContent=S.question.text;
  const myAns=S.answers[myId];
  $("opts").innerHTML=S.question.opts.map((o,i)=>{
@@ -230,13 +500,23 @@ function render(){if(!S)return;if(S.phase==="lobby"){renderLobby();return}
  document.querySelectorAll(".opt").forEach(b=>b.onclick=()=>{beep(660,.08,"square");sendAnswer(+b.dataset.i)});
  const ex=$("explain");
  if(S.revealed){ex.style.display="block";
-  ex.innerHTML=(myAns?(myAns.choice===S.question.answer?"🎉 정답이에요! ":"😜 아쉬워요! "):"⏰ 시간이 다 됐어요! ")+esc(S.question.explain);
+  ex.innerHTML=(myAns?(myAns.choice===-2?"⏭️ 스킵했어요! 정답은 "+esc(S.question.opts[S.question.answer])+"! ":
+    myAns.choice===S.question.answer?"🎉 정답이에요! ":
+    myAns.shielded?"🛡️ 보호막이 콤보를 지켜줬어요! ":"😜 아쉬워요! "):"⏰ 시간이 다 됐어요! ")+esc(S.question.explain);
   if(myAns&&myAns.choice===S.question.answer&&!render._celebrated){confetti();beep(1046,.2,"triangle")}
   render._celebrated=true;
+  if(myAns&&myAns.choice===S.question.answer&&xpCountedQi!==S.qi){
+   xpCountedQi=S.qi;
+   const me2=S.players.find(p=>p.id===myId);
+   gainXp(DIFFS[S.question.tier].xp+(S.golden?10:0));
+   if(me2&&me2.combo>0&&me2.combo%3===0){const g=randomItem();
+    ex.innerHTML+=" <b>🔥 "+me2.combo+" 콤보 선물: "+g.icon+" "+g.name+"!</b>"}}
+  renderItemBar();
  }else{ex.style.display="none";render._celebrated=false}
  $("nextBtn").classList.toggle("hidden",!(S.revealed&&isHost));
  const sorted=S.players.slice().sort((a,b)=>b.score-a.score);
  $("ranks").innerHTML=sorted.map((p,i)=>'<div class="rank"><span>'+(i+1)+"위 "+p.emoji+" "+esc(p.name)+(S.answers[p.id]?" ✅":"")+'</span><span>'+p.score+"점 🔥"+p.combo+"</span></div>").join("");
  if(!S.revealed)startTimer();
 }
+renderProfile();renderWardrobe();
 </script></body></html>

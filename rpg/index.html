@@ -9,6 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Nunito:wght@700;800;900&display=swap" rel="stylesheet">
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 :root{--ink:#2b2140;--paper:#fff8ec;--gold:#ffb703;--red:#ef476f;--blue:#118ab2;--green:#06d6a0;--purple:#7b2cbf;--orange:#fb8500}
@@ -270,6 +271,30 @@ input:focus{outline:4px solid #ffd166;border-color:var(--gold)}
  .job .face{font-size:42px}.job b{font-size:19px}.job small{font-size:12.5px}
  #arenaGround{bottom:300px}
 }
+/* ---- upgrade: level / wardrobe / items ---- */
+#hudLv{font-size:17px;background:linear-gradient(180deg,#ffb703,#fb8500);color:#2b2140;border-radius:99px;padding:2px 12px;display:inline-block}
+#xpText{font-size:14px;color:#a7f3d0;white-space:nowrap}
+#buffTag{font-size:16px;color:#ffd166;white-space:nowrap}
+.lvPop{animation:lvPop .7s ease}
+@keyframes lvPop{30%{transform:scale(1.45) rotate(-4deg)}60%{transform:scale(1.2) rotate(3deg)}}
+#levelOv{z-index:75}
+#levelOv .sheet{background:linear-gradient(180deg,#fff3d6,#ffe9a8);border-color:var(--gold)}
+.levelBig{font-size:clamp(44px,10vw,72px);line-height:1.15;animation:lvPop .8s ease}
+.wardRow{display:flex;gap:9px;flex-wrap:wrap;align-items:center;margin:10px 0}
+.wardRow b{font-size:20px;min-width:118px;text-align:left}
+.wardBtn{font-size:31px;background:#fff;border:3px solid #e8ddc8;border-radius:16px;width:62px;height:62px;position:relative}
+.wardBtn small{position:absolute;left:0;right:0;bottom:-2px;font-size:12px;color:#8a7a5c}
+.wardBtn.sel{border-color:var(--gold);background:#fff3d6;transform:translateY(-3px);box-shadow:0 5px 0 #e0a100}
+.wardBtn.locked{filter:grayscale(1);opacity:.5}
+#itemBar{display:flex;gap:9px;flex-wrap:wrap;margin:12px 0 2px}
+.itemBtn{flex:1;min-width:118px;font-size:19px;padding:12px 8px;border-radius:16px;background:#fff;border:3px solid #cdbcf5;min-height:60px;box-shadow:0 4px 0 rgba(43,33,64,.18)}
+.itemBtn b{color:var(--purple)}
+.itemBtn:disabled{opacity:.38;box-shadow:none}
+.itemBtn.armed{border-color:var(--green);background:#eafff5;box-shadow:0 4px 0 var(--green)}
+#qrBox{display:flex;justify-content:center;margin:12px 0}
+#qrBox img,#qrBox canvas{border:6px solid #fff;border-radius:14px;box-shadow:0 6px 0 rgba(43,33,64,.16)}
+.diff button{min-width:150px}
+.auraFx{filter:drop-shadow(0 0 14px #ffd166) drop-shadow(0 8px 6px rgba(0,0,0,.25))}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -279,9 +304,10 @@ input:focus{outline:4px solid #ffd166;border-color:var(--gold)}
     <div class="ava" id="hudAva">🛡️</div>
     <div class="who"><b id="hudName">용사</b><span id="hudLv">Lv.1</span></div>
     <span class="hudlab">❤️</span><div class="bar"><i id="hpFill"></i></div><span class="hudlab" id="hpText"></span>
-    <span class="hudlab">⭐</span><div class="bar" style="flex:.65"><i id="xpFill"></i></div>
+    <span class="hudlab">⭐</span><div class="bar" style="flex:.65"><i id="xpFill"></i></div><span id="xpText"></span><span id="buffTag"></span>
     <button class="pill gold" id="goldPill">🪙 0</button>
     <button class="pill" id="potionBtn">🧪 포션 <span id="potionN">2</span></button>
+    <button class="pill" id="wardBtn">👗 꾸미기</button>
     <button class="pill" id="rankBtn" style="display:none">🏆 순위</button>
     <button class="pill" id="soundBtn" aria-label="소리 켜기 끄기">🔊</button>
   </div>
@@ -325,10 +351,17 @@ input:focus{outline:4px solid #ffd166;border-color:var(--gold)}
     <div class="card">
       <h2><span class="stepTag">2</span>난이도 고르기</h2>
       <div class="row diff" id="diffRow">
-        <button data-d="0">🌱 쉬움<small>몬스터가 약해요</small></button>
-        <button data-d="1" class="sel">🔥 보통<small>딱 좋아요</small></button>
-        <button data-d="2">💀 어려움<small>점수가 더 커요</small></button>
+        <button data-d="0">🌱 쉬움<small>몬스터 약함 · 보상 ×0.8</small></button>
+        <button data-d="1" class="sel">⭐ 보통<small>딱 좋아요 · 보상 ×1</small></button>
+        <button data-d="2">🔥 어려움<small>몬스터 강함 · 보상 ×1.4</small></button>
+        <button data-d="3">👑 도전<small>최고 난이도 · 보상 ×2</small></button>
       </div>
+      <p class="note">후반 단계(7단계~)부터는 난이도가 한 단계 자동으로 올라가요! 어려운 만큼 점수·경험치·골드가 커져요.</p>
+    </div>
+    <div class="card">
+      <h2><span class="stepTag">👗</span>레벨 꾸미기 <span id="wardLv" style="font-size:19px;color:#7b2cbf"></span></h2>
+      <div id="wardrobeHome"></div>
+      <p class="note">레벨이 오르면 모자·옷·액세서리·펫·이펙트가 열려요. 꾸민 모습은 이 태블릿에 저장돼요!</p>
     </div>
     <div class="card">
       <h2><span class="stepTag">3</span>모험 시작!</h2>
@@ -350,6 +383,8 @@ input:focus{outline:4px solid #ffd166;border-color:var(--gold)}
       <h2 id="lobbyTitle">👑 온라인 방</h2>
       <p style="font-size:21px;margin:0">친구들에게 이 코드를 알려줘요!</p>
       <div id="roomCode">----</div>
+      <div id="qrBox"></div>
+      <p class="note">📷 QR을 찍으면 코드가 자동으로 채워져요. 닉네임만 정하면 끝!</p>
       <p class="note" id="lobbyHint"></p>
       <div id="playerList"></div>
       <button class="big solo" id="startBtn" style="display:none">🚀 모험 시작!</button>
@@ -373,6 +408,7 @@ input:focus{outline:4px solid #ffd166;border-color:var(--gold)}
       <button class="big room" id="shopBtn" style="flex:1;margin:0;min-width:180px">🛒 상점</button>
       <button class="big" id="wordBtn" style="flex:1;margin:0;min-width:180px;background:linear-gradient(180deg,#ff9e00,#f15bb5)">📖 단어 도감 <span id="wordCount"></span></button>
       <button class="big solo" id="restBtn" style="flex:1;margin:0;min-width:180px">🏨 여관 쉬기 (🪙20)</button>
+      <button class="big join" id="wardBtn2" style="flex:1;margin:0;min-width:180px">👗 꾸미기</button>
     </div>
   </section>
 
@@ -397,6 +433,7 @@ input:focus{outline:4px solid #ffd166;border-color:var(--gold)}
       </div>
       <div id="qCard">
         <div id="qTop"><span id="qType"></span><button id="hintBtn">💡 힌트 (-30점)</button></div>
+        <div id="itemBar"></div>
         <div id="qPrompt"></div>
         <p id="qSub"></p>
         <button id="listenBtn" style="display:none">🔊 듣기 (몇 번이고 OK!)</button>
@@ -459,6 +496,18 @@ input:focus{outline:4px solid #ffd166;border-color:var(--gold)}
   <button class="big grey" id="wordClose">닫기</button>
 </div></div>
 
+<div class="overlay" id="wardOv"><div class="sheet" style="max-width:760px">
+  <h2>👗 레벨 꾸미기</h2><p id="wardOvLv"></p><div id="wardrobeOv"></div>
+  <button class="big grey" id="wardClose">닫기</button>
+</div></div>
+
+<div class="overlay" id="levelOv"><div class="sheet">
+  <div class="levelBig">🎉 LEVEL UP! 🎉</div>
+  <h2 id="levelTitle"></h2><p id="levelText"></p>
+  <div class="rewardRow" id="levelRewards"></div>
+  <button class="big solo" id="levelBtn">✨ 멋져요! 계속하기</button>
+</div></div>
+
 <div id="toast"></div>
 <script>
 "use strict";
@@ -490,7 +539,7 @@ function sfx(kind){
 }
 function speak(text){try{const u=new SpeechSynthesisUtterance(text);u.lang="en-US";u.rate=.82;u.pitch=1.05;
  speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
-$("soundBtn").onclick=()=>{soundOn=!soundOn;$("soundBtn").textContent=soundOn?"🔊":"🔇";
+$("soundBtn").onclick=()=>{soundOn=!soundOn;profile.sound=soundOn;saveProfile();$("soundBtn").textContent=soundOn?"🔊":"🔇";
  if(!soundOn&&window.speechSynthesis)speechSynthesis.cancel();toast(soundOn?"🔊 소리 켜짐":"🔇 소리 꺼짐")};
 let toastT=null;
 function toast(msg){const t=$("toast");t.textContent=msg;t.classList.add("on");
@@ -508,6 +557,50 @@ const JOBS=[
  {id:"archer",name:"궁수",face:"🏹",desc:"치명타가 잘 터져요!",hp:104,atk:13,crit:.32,proj:"➶",skill:"🏹 화살비",skillDesc:"필살기: 🏹 화살비"}];
 const COLORS=["#ef476f","#118ab2","#06d6a0","#ffb703","#7b2cbf","#fb8500"];
 const HATS=["🎩","👑","🧢","🌸","⭐","🦄"];
+/* ---- upgrade: 4-tier difficulty (auto-rises in late stages) ---- */
+const DIFFS=[
+ {icon:"🌱",name:"쉬움",scale:.72,reward:.8,hurt:5},
+ {icon:"⭐",name:"보통",scale:1,reward:1,hurt:8},
+ {icon:"🔥",name:"어려움",scale:1.3,reward:1.4,hurt:11},
+ {icon:"👑",name:"도전",scale:1.62,reward:2,hurt:14}];
+function effDiff(){let d=S.diff;
+ if(battle&&battle.stage>=6)d=Math.min(3,d+1); /* auto-rise */
+ return d}
+const diffLabel=()=>DIFFS[effDiff()].icon+" "+DIFFS[effDiff()].name;
+/* ---- upgrade: persistent profile (level unlocks, wardrobe, items) ---- */
+const PROFILE_KEY="engRpgProfileV2";
+const WARDROBE=[
+ {key:"hat",label:"🎩 모자",items:[["🎩",1],["👑",1],["🧢",1],["🌸",1],["⭐",1],["🦄",1],["🎓",3],["⛑️",4],["🎭",5],["👒",6],["🍄",7],["🎃",8]]},
+ {key:"cloth",label:"👕 옷·망토",items:[["👕",1,"#118ab2"],["🧥",2,"#7b2cbf"],["🥋",3,"#06d6a0"],["🦸",5,"#ef476f"],["🧙‍♂️",7,"#3a0ca3"],["👑",9,"#ffb703"]]},
+ {key:"acc",label:"💎 액세서리",items:[["🚫",1],["🕶️",2],["🎧",3],["🧣",4],["💎",5],["🔮",6],["⚡",7]]},
+ {key:"pet",label:"🐾 펫",items:[["🚫",1],["🐶",2],["🐱",3],["🦉",4],["🐰",5],["🦊",6],["🐲",8],["🦄",10]]},
+ {key:"fx",label:"✨ 이펙트",items:[["🚫",1],["✨",2],["🔥",4],["🌈",6],["⭐",8],["💫",10]]}];
+const ITEM_DEFS={
+ hint:{icon:"🎫",name:"힌트권",desc:"힌트 공짜"},
+ shield:{icon:"🛡️",name:"보호막",desc:"틀려도 HP·콤보 보호"},
+ double:{icon:"✌️",name:"점수 2배",desc:"다음 정답 ×2"},
+ skip:{icon:"⏭️",name:"스킵권",desc:"문제 건너뛰기"}};
+let profile={metaLv:1,sound:true,
+ equip:{hat:"⭐",cloth:"👕",acc:"🚫",pet:"🚫",fx:"🚫"},
+ items:{hint:1,shield:1,double:0,skip:1}};
+try{const saved=JSON.parse(localStorage.getItem(PROFILE_KEY)||"null");
+ if(saved&&typeof saved==="object"){
+  profile.metaLv=Math.max(1,clampInt(saved.metaLv,1,99));
+  if(saved.equip)Object.assign(profile.equip,saved.equip);
+  if(saved.items)Object.keys(ITEM_DEFS).forEach(k=>profile.items[k]=clampInt(saved.items[k],0,99));
+  profile.sound=saved.sound!==false;
+ }}catch(e){}
+function saveProfile(){try{profile.metaLv=Math.max(profile.metaLv,S.level);
+ profile.items=Object.assign({},S.items);
+ localStorage.setItem(PROFILE_KEY,JSON.stringify(profile))}catch(e){}}
+const unlockLv=()=>Math.max(profile.metaLv,S.level);
+soundOn=profile.sound;
+function wardrobeUnlocksAt(lv){const out=[];
+ WARDROBE.forEach(cat=>cat.items.forEach(it=>{if(it[1]===lv)out.push(it[0]+" "+cat.label.split(" ")[1])}));
+ return out}
+function giveItem(kind,n){S.items[kind]=(S.items[kind]||0)+(n||1);saveProfile();renderItemBar()}
+function randomItem(){const kinds=Object.keys(ITEM_DEFS);
+ const k=kinds[Math.floor(Math.random()*kinds.length)];giveItem(k,1);return ITEM_DEFS[k]}
 const VOCAB={
  animals:[["dog","강아지","🐶"],["cat","고양이","🐱"],["pig","돼지","🐷"],["cow","소","🐮"],["duck","오리","🦆"],["fish","물고기","🐟"],["bird","새","🐦"],["bear","곰","🐻"],["lion","사자","🦁"],["tiger","호랑이","🐯"],["monkey","원숭이","🐵"],["rabbit","토끼","🐰"],["elephant","코끼리","🐘"],["frog","개구리","🐸"],["horse","말","🐴"],["sheep","양","🐑"],["snake","뱀","🐍"],["whale","고래","🐳"]],
  food:[["apple","사과","🍎"],["banana","바나나","🍌"],["bread","빵","🍞"],["milk","우유","🥛"],["egg","달걀","🥚"],["rice","밥","🍚"],["cake","케이크","🍰"],["pizza","피자","🍕"],["grape","포도","🍇"],["orange","오렌지","🍊"],["cheese","치즈","🧀"],["water","물","💧"],["chicken","치킨","🍗"],["strawberry","딸기","🍓"],["lemon","레몬","🍋"],["carrot","당근","🥕"]],
@@ -519,7 +612,11 @@ const VOCAB={
  days:[["Monday","월요일","🌙"],["Tuesday","화요일","🔥"],["Wednesday","수요일","💧"],["Thursday","목요일","🌳"],["Friday","금요일","⭐"],["Saturday","토요일","🪐"],["Sunday","일요일","☀️"]],
  places:[["park","공원","🌳"],["hospital","병원","🏥"],["library","도서관","📖"],["market","시장","🛒"],["zoo","동물원","🦁"],["beach","해변","🏖️"],["home","집","🏠"],["farm","농장","🚜"],["museum","박물관","🏛️"],["station","역","🚉"],["castle","성","🏰"],["mountain","산","⛰️"]],
  body:[["head","머리","🗣️"],["eye","눈","👁️"],["ear","귀","👂"],["nose","코","👃"],["mouth","입","👄"],["hand","손","✋"],["foot","발","🦶"],["hair","머리카락","💇"],["arm","팔","💪"],["leg","다리","🦵"]],
- actions:[["run","달리다","🏃"],["jump","뛰어오르다","🤸"],["swim","수영하다","🏊"],["sing","노래하다","🎤"],["dance","춤추다","💃"],["read","읽다","📖"],["write","쓰다","✍️"],["eat","먹다","🍽️"],["sleep","자다","😴"],["play","놀다","🎮"],["cook","요리하다","👨‍🍳"],["draw","그리다","🎨"]]};
+ actions:[["run","달리다","🏃"],["jump","뛰어오르다","🤸"],["swim","수영하다","🏊"],["sing","노래하다","🎤"],["dance","춤추다","💃"],["read","읽다","📖"],["write","쓰다","✍️"],["eat","먹다","🍽️"],["sleep","자다","😴"],["play","놀다","🎮"],["cook","요리하다","👨‍🍳"],["draw","그리다","🎨"]],
+ clothes:[["shirt","셔츠","👕"],["pants","바지","👖"],["dress","원피스","👗"],["hat","모자","🧢"],["shoes","신발","👟"],["socks","양말","🧦"],["coat","코트","🧥"],["gloves","장갑","🧤"],["skirt","치마","👗"],["sweater","스웨터","🧶"]],
+ sports:[["soccer","축구","⚽"],["baseball","야구","⚾"],["basketball","농구","🏀"],["tennis","테니스","🎾"],["golf","골프","⛳"],["ski","스키","🎿"],["skating","스케이팅","⛸️"],["bike","자전거","🚲"],["swimming","수영","🏊"],["running","달리기","🏃"]],
+ nature:[["tree","나무","🌳"],["flower","꽃","🌸"],["river","강","🏞️"],["sea","바다","🌊"],["star","별","⭐"],["moon","달","🌙"],["sun","해","☀️"],["snow","눈","❄️"],["island","섬","🏝️"],["forest","숲","🌲"]],
+ feelings:[["happy","행복한","😊"],["sad","슬픈","😢"],["angry","화난","😠"],["tired","피곤한","🥱"],["hungry","배고픈","🍽️"],["thirsty","목마른","🥤"],["excited","신나는","🤩"],["scared","무서운","😱"],["proud","자랑스러운","🏅"],["sleepy","졸린","😪"]]};
 const SENTENCES=[
  ["I ___ a student.","am",["am","is","are","be"],"나는 학생이에요."],
  ["She ___ my friend.","is",["is","am","are","do"],"그녀는 내 친구예요."],
@@ -538,7 +635,29 @@ const SENTENCES=[
  ["___ you like pizza? — Yes, I do.","Do",["Do","Does","Is","Are"],"피자를 좋아해요? — 네, 좋아해요."],
  ["She ___ long hair.","has",["has","have","is","are"],"그녀는 긴 머리카락을 가졌어요."],
  ["___ are you from? — I am from Korea.","Where",["Where","What","When","How many"],"어디에서 왔어요? — 한국에서 왔어요."],
- ["I ___ TV after dinner.","watch",["watch","watches","watching","watched"],"나는 저녁 식사 후 TV를 봐요."]];
+ ["I ___ TV after dinner.","watch",["watch","watches","watching","watched"],"나는 저녁 식사 후 TV를 봐요."],
+ ["I ___ to school at eight.","go",["go","goes","going","gone"],"나는 8시에 학교에 가요."],
+ ["She ___ a red bag.","has",["has","have","is","are"],"그녀는 빨간 가방이 있어요."],
+ ["We ___ soccer after school.","play",["play","plays","playing","played"],"우리는 방과 후 축구를 해요."],
+ ["He is ___ than me.","taller",["taller","tall","tallest","more tall"],"그는 나보다 키가 커요."],
+ ["My birthday is ___ May.","in",["in","on","at","of"],"내 생일은 5월이에요."],
+ ["I want to ___ a teacher.","be",["be","am","is","are"],"나는 선생님이 되고 싶어요."],
+ ["___ do you live?","Where",["Where","What","When","Who"],"어디에 살아요?"],
+ ["There ___ two cats under the tree.","are",["are","is","am","be"],"나무 아래 고양이 두 마리가 있어요."],
+ ["I ___ my homework yesterday.","did",["did","do","does","doing"],"나는 어제 숙제를 했어요."],
+ ["Please ___ the door.","open",["open","opens","opened","opening"],"문을 열어 주세요."],
+ ["The dog is ___ than the cat.","bigger",["bigger","big","biggest","more big"],"개가 고양이보다 커요."],
+ ["I have ___ pencils in my bag.","three",["three","tree","there","their"],"가방에 연필 세 자루가 있어요."],
+ ["She ___ English very well.","speaks",["speaks","speak","speaking","spoke"],"그녀는 영어를 아주 잘해요."],
+ ["___ is the weather today?","How",["How","What","Where","Who"],"오늘 날씨가 어때요?"],
+ ["I get up ___ seven.","at",["at","in","on","of"],"나는 7시에 일어나요."],
+ ["We ___ happy to see you.","are",["are","is","am","be"],"만나서 반가워요."],
+ ["He ___ not like milk.","does",["does","do","is","are"],"그는 우유를 좋아하지 않아요."],
+ ["Let's ___ together!","play",["play","plays","playing","played"],"함께 놀자!"],
+ ["My mother ___ a doctor.","is",["is","am","are","be"],"우리 엄마는 의사예요."],
+ ["I can see a ___ in the sky.","rainbow",["rainbow","rainy","cloudy","snowy"],"하늘에 무지개가 보여요."],
+ ["Turn ___ at the corner.","left",["left","rightly","straightly","up"],"모퉁이에서 왼쪽으로 돌아요."],
+ ["How ___ is this bag?","much",["much","many","old","long"],"이 가방은 얼마예요?"]];
 const SENT_BUILD=[
  [["I","am","a","student"],"나는 학생이에요.","🎓"],
  [["She","is","my","friend"],"그녀는 내 친구예요.","👧"],
@@ -551,7 +670,25 @@ const SENT_BUILD=[
  [["This","is","my","book"],"이것은 내 책이에요.","📚"],
  [["I","want","some","water"],"나는 물이 필요해요.","💧"],
  [["The","cat","is","cute"],"그 고양이는 귀여워요.","🐱"],
- [["We","are","happy","today"],"우리는 오늘 행복해요.","😊"]];
+ [["We","are","happy","today"],"우리는 오늘 행복해요.","😊"],
+ [["I","get","up","at","seven"],"나는 7시에 일어나요.","⏰"],
+ [["She","has","a","red","bag"],"그녀는 빨간 가방이 있어요.","🎒"],
+ [["We","play","soccer","after","school"],"우리는 방과 후 축구를 해요.","⚽"],
+ [["My","birthday","is","in","May"],"내 생일은 5월이에요.","🎂"],
+ [["I","want","to","be","a","teacher"],"나는 선생님이 되고 싶어요.","👩‍🏫"],
+ [["There","are","two","cats"],"고양이 두 마리가 있어요.","🐱"],
+ [["Please","open","the","door"],"문을 열어 주세요.","🚪"],
+ [["I","did","my","homework","yesterday"],"나는 어제 숙제를 했어요.","📝"],
+ [["Let's","play","together"],"함께 놀자!","🤝"],
+ [["The","dog","is","very","cute"],"그 개는 아주 귀여워요.","🐶"],
+ [["I","can","speak","English"],"나는 영어를 할 수 있어요.","🗣️"],
+ [["How","is","the","weather","today"],"오늘 날씨가 어때요?","🌤️"],
+ [["He","does","not","like","milk"],"그는 우유를 좋아하지 않아요.","🥛"],
+ [["I","see","a","rainbow"],"무지개가 보여요.","🌈"],
+ [["Turn","left","at","the","corner"],"모퉁이에서 왼쪽으로 돌아요.","↩️"],
+ [["My","mother","is","a","doctor"],"우리 엄마는 의사예요.","👩‍⚕️"],
+ [["We","are","good","friends"],"우리는 좋은 친구예요.","🧑‍🤝‍🧑"],
+ [["I","drink","milk","every","day"],"나는 매일 우유를 마셔요.","🥛"]];
 const DIALOGUES=[
  ["A: Hello! How are you?\nB: ___","I am fine, thank you.",["I am fine, thank you.","I am ten.","It is Monday.","Good night."],"안녕! 어떻게 지내? — 잘 지내, 고마워."],
  ["A: What day is it today?\nB: ___","It is Friday.",["It is Friday.","It is red.","I am happy.","She is my mom."],"오늘은 무슨 요일이야? — 금요일이야."],
@@ -564,7 +701,25 @@ const DIALOGUES=[
  ["A: What color do you like?\nB: ___","I like blue.",["I like blue.","I am blue.","Blue is a day.","It is on Monday."],"무슨 색을 좋아해? — 파란색을 좋아해."],
  ["A: How many apples?\nB: ___","Five apples.",["Five apples.","Apple is red.","I eat apple.","Yes, please."],"사과가 몇 개야? — 다섯 개야."],
  ["A: What time is it?\nB: ___","It is three o'clock.",["It is three o'clock.","It is a clock.","I am three.","On Monday."],"몇 시야? — 3시야."],
- ["A: Do you like dogs?\nB: ___","Yes, I do.",["Yes, I do.","Yes, I am dog.","Dog is Monday.","I like yesterday."],"강아지를 좋아해? — 응, 좋아해."]];
+ ["A: Do you like dogs?\nB: ___","Yes, I do.",["Yes, I do.","Yes, I am dog.","Dog is Monday.","I like yesterday."],"강아지를 좋아해? — 응, 좋아해."],
+ ["A: When is your birthday?\nB: ___","It is in May.",["It is in May.","It is a cake.","I am ten years.","On the table."],"생일이 언제야? — 5월이야."],
+ ["A: What do you do after school?\nB: ___","I play soccer.",["I play soccer.","I am soccer.","Soccer is round.","Yes, after school."],"방과 후에 뭐 해? — 축구해."],
+ ["A: How much is this?\nB: ___","It is five dollars.",["It is five dollars.","It is five o'clock.","I have five.","Five is a number."],"이거 얼마야? — 5달러야."],
+ ["A: Are you hungry?\nB: ___","Yes, I want some bread.",["Yes, I want some bread.","Yes, I am bread.","Bread is hungry.","No, it is not."],"배고파? — 응, 빵이 먹고 싶어."],
+ ["A: Whose bag is this?\nB: ___","It is my bag.",["It is my bag.","It is a bag day.","Bag is red color.","I bag yesterday."],"이 가방 누구 거야? — 내 가방이야."],
+ ["A: What does he look like?\nB: ___","He is tall.",["He is tall.","He looks Monday.","He is a teacher book.","Tall is a color."],"그는 어떻게 생겼어? — 키가 커."],
+ ["A: Can I help you?\nB: ___","Yes, please. I want a pencil.",["Yes, please. I want a pencil.","Yes, I help pencil.","Pencil helps me.","No, I am pencil."],"도와줄까? — 응, 연필이 필요해."],
+ ["A: Where are you going?\nB: ___","I am going to the park.",["I am going to the park.","I go yesterday.","Park is going.","Yes, I am."],"어디 가? — 공원에 가."],
+ ["A: How do you go to school?\nB: ___","I go by bus.",["I go by bus.","I go at bus.","Bus is school.","School goes by me."],"학교에 어떻게 가? — 버스로 가."],
+ ["A: What season do you like?\nB: ___","I like spring.",["I like spring.","Spring likes me day.","It is spring o'clock.","Yes, season."],"무슨 계절을 좋아해? — 봄을 좋아해."],
+ ["A: Is this your book?\nB: ___","Yes, it is mine.",["Yes, it is mine.","Yes, I book.","Book is mine day.","No, book is."],"이거 네 책이야? — 응, 내 거야."],
+ ["A: What are you doing?\nB: ___","I am reading a book.",["I am reading a book.","I read yesterday book.","Book is reading me.","Yes, doing."],"뭐 하고 있어? — 책 읽고 있어."],
+ ["A: May I come in?\nB: ___","Yes, come in, please.",["Yes, come in, please.","Yes, I come yesterday.","Come is a door.","No, in is."],"들어가도 돼? — 응, 들어와."],
+ ["A: What do you want to be?\nB: ___","I want to be a teacher.",["I want to be a teacher.","I want teacher day.","Teacher wants me.","Yes, I be."],"뭐가 되고 싶어? — 선생님이 되고 싶어."],
+ ["A: Let's play together!\nB: ___","Sounds great!",["Sounds great!","Sound is play.","Together is Monday.","I play yesterday."],"함께 놀자! — 좋아!"],
+ ["A: I am sorry.\nB: ___","That's okay.",["That's okay.","Sorry is a day.","I am sorry too book.","Okay is red."],"미안해. — 괜찮아."],
+ ["A: Good luck!\nB: ___","Thank you!",["Thank you!","Luck is good day.","I luck yesterday.","Yes, good."],"행운을 빌어! — 고마워!"],
+ ["A: How tall are you?\nB: ___","I am 140 centimeters tall.",["I am 140 centimeters tall.","I am tall day.","Tall is 140 o'clock.","Yes, tall."],"키가 몇이야? — 140cm야."]];
 const STAGES=[
  {name:"마을 입구",icon:"🏡",theme:"village",npc:true,foe:"👵",foeName:"할머니",topic:"family",hp:48,xp:40,gold:30,deco:["🏠","🌻","🌳","☁️"],story:"마을 할머니가 가족 사진을 잃어버렸어요! 영어 단어를 맞히고 조립해서 사진을 찾아드려요."},
  {name:"속삭이는 숲",icon:"🌲",theme:"forest",foe:"🐺",foeName:"늑대",topic:"animals",hp:66,xp:50,gold:40,deco:["🌲","🌲","🍄","🦉"],story:"숲속 늑대가 길을 막았어요! 동물 영어 문제로 늑대를 물리쳐요."},
@@ -578,14 +733,21 @@ const SHOP=[
  {id:"potion",icon:"🧪",name:"회복 포션",desc:"HP를 45 회복해요",price:30},
  {id:"sword",icon:"⚔️",name:"강한 무기",desc:"공격력 +4 (계속 강해져요)",price:90},
  {id:"shield",icon:"🛡️",name:"튼튼한 방패",desc:"최대 HP +25, HP도 회복",price:90},
- {id:"boots",icon:"👢",name:"바람의 장화",desc:"치명타 확률 +15%",price:80}];
+ {id:"boots",icon:"👢",name:"바람의 장화",desc:"치명타 확률 +15%",price:80},
+ {id:"item_hint",icon:"🎫",name:"힌트권",desc:"힌트를 공짜로 써요 (점수 안 깎임)",price:25},
+ {id:"item_shield",icon:"🛡️",name:"보호막",desc:"틀려도 한 번은 HP·콤보를 지켜요",price:40},
+ {id:"item_double",icon:"✌️",name:"점수 2배권",desc:"다음 정답 점수가 2배예요",price:40},
+ {id:"item_skip",icon:"⏭️",name:"스킵권",desc:"어려운 문제를 건너뛰어요",price:30}];
 
 /* ---------- state ---------- */
-const S={name:"용사",job:JOBS[0],color:COLORS[1],hat:HATS[4],diff:1,mode:"solo",isHost:false,code:"",
+const S={name:"용사",job:JOBS[0],color:COLORS[1],hat:profile.equip.hat,diff:1,mode:"solo",isHost:false,code:"",
  hp:125,maxhp:125,xp:0,level:1,gold:50,potions:2,atkBonus:0,crit:.1,cleared:0,score:0,correct:0,total:0,stage:-1,
- combo:0,bestCombo:0,gauge:0,stars:[0,0,0,0,0,0,0,0],learned:{}};
+ combo:0,bestCombo:0,gauge:0,stars:[0,0,0,0,0,0,0,0],learned:{},
+ items:Object.assign({},profile.items),shield:false,doubleNext:false,skipped:0};
+let usedQuestions=new Set(); /* 출제 이력: 한 판 안에서 같은 문제 중복 방지 */
 let battle=null; // {stage,foeHp,foeMax,rng,q,answered,coop,qn,stageCorrect,stageTotal,missed,over,timer,buildTries}
-const heroFace=()=>S.hat+S.job.face;
+const heroFace=()=>{const e=profile.equip;
+ return (e.fx!=="🚫"?e.fx:"")+e.hat+S.job.face+(e.acc!=="🚫"?e.acc:"")+(e.pet!=="🚫"?e.pet:"")};
 
 /* seeded rng so online friends get the same questions */
 function hashSeed(str){let h=2166136261;for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
@@ -601,8 +763,19 @@ function choices4(rng,answer,pool){const set=[answer];let g=0;
    (letters of a word, or words of a sentence) — the learner
    manipulates the English itself, not just picks an answer. */
 function makeQuestion(rng,topic){
+ /* dedup: retry generation until the prompt is new in this run */
+ let q=null;
+ for(let tries=0;tries<16;tries++){
+  q=makeQuestionRaw(rng,topic);
+  const key=q.type+"|"+q.prompt+"|"+q.answer;
+  if(!usedQuestions.has(key)){usedQuestions.add(key);return q}
+ }
+ return q; /* bank exhausted for this topic: accept rather than stall */
+}
+function makeQuestionRaw(rng,topic){
  const topics=Object.keys(VOCAB);
  let t=(topic==="mix"||!VOCAB[topic])?pick(rng,topics):topic;
+ if(topic!=="mix"&&rng()<.15)t=pick(rng,["clothes","sports","nature","feelings"]); /* 보너스 단어 */
  if(topic==="colors"&&rng()<.45)t=pick(rng,["colors","numbers","days"]);
  const words=VOCAB[t],w=pick(rng,words),roll=rng();
  const wordInfo={word:w[0],ko:w[1],emoji:w[2]};
@@ -622,7 +795,7 @@ function makeQuestion(rng,topic){
   const word=w[0].replace(/ /g,"");
   if(word.length>=3&&word.length<=9){
    let tiles=shuffle(rng,word.split(""));
-   if(S.diff===2)tiles=shuffle(rng,tiles.concat(pick(rng,"abcdefghijklmnopqrstuvwxyz".split(""))));
+   if(effDiff()>=2)tiles=shuffle(rng,tiles.concat(pick(rng,"abcdefghijklmnopqrstuvwxyz".split("")))); /* 어려움+: 방해 글자 */
    if(tiles.join("")===word)tiles=shuffle(rng,tiles);
    return{kind:"build",buildKind:"letters",type:"🧩 단어 조립하기",
     prompt:w[2]+"  "+w[1],sub:"글자 타일을 순서대로 눌러서 영어 단어를 완성해요!",
@@ -662,15 +835,31 @@ function makeQuestion(rng,topic){
 function show(id){["home","lobby","mapScr","battleScr","resultScr"].forEach(s=>$(s).classList.toggle("on",s===id));
  $("hud").style.display=(id==="home")?"none":"flex";window.scrollTo(0,0)}
 function updateHud(){$("hudAva").textContent=S.job.face;$("hudAva").style.background=S.color;
- $("hudName").textContent=S.name;$("hudLv").textContent="Lv."+S.level+" "+S.job.name+" · ⭐"+S.score+"점";
+ $("hudName").textContent=S.name+" · "+S.job.name;
+ $("hudLv").textContent="⭐ Lv."+S.level+" · "+S.score+"점";
+ $("xpText").textContent="XP "+S.xp+"/"+(S.level*60);
+ $("buffTag").textContent=(S.shield?"🛡️보호막 ":"")+(S.doubleNext?"✌️2배!":"");
  $("hpFill").style.width=Math.max(0,S.hp/S.maxhp*100)+"%";$("hpText").textContent=Math.max(0,S.hp)+"/"+S.maxhp;
  $("xpFill").style.width=Math.min(100,S.xp/(S.level*60)*100)+"%";
+ $("hudAva").textContent=heroFace();$("hudAva").classList.toggle("auraFx",profile.equip.fx!=="🚫");
  $("goldPill").textContent="🪙 "+S.gold;$("potionN").textContent=S.potions;
  $("rankBtn").style.display=(S.mode==="solo")?"none":"";
  $("wordCount").textContent="("+Object.keys(S.learned).length+"개)"}
-function gainXp(n){S.xp+=n;let need=S.level*60;
- while(S.xp>=need){S.xp-=need;S.level++;S.maxhp+=12;S.hp=S.maxhp;sfx("level");confetti(18);
-  toast("🎉 레벨 업! Lv."+S.level+" HP가 가득 찼어요!");need=S.level*60}}
+function gainXp(n){S.xp+=n;let need=S.level*60;const ups=[];
+ while(S.xp>=need){S.xp-=need;S.level++;S.maxhp+=12;S.hp=S.maxhp;ups.push(S.level);need=S.level*60}
+ if(ups.length){sfx("level");confetti(34);saveProfile();
+  const gift=randomItem();
+  const unlocks=[...new Set(ups.flatMap(lv=>wardrobeUnlocksAt(lv)))];
+  $("levelTitle").textContent="⭐ Lv."+S.level+" 달성!";
+  $("levelText").innerHTML="최대 HP가 늘고 HP가 가득 찼어요!"+(unlocks.length?"<br>👗 새 꾸미기 해금: <b>"+esc(unlocks.join(" · "))+"</b>":"");
+  $("levelRewards").innerHTML="<span>❤️ 최대 HP "+S.maxhp+"</span><span>"+gift.icon+" "+gift.name+" 획득!</span>"+
+   "<span>⭐ 다음 레벨까지 "+(S.level*60-S.xp)+" XP</span>";
+  $("levelOv").classList.add("on");
+  const badge=$("hudLv");badge.classList.remove("lvPop");void badge.offsetWidth;badge.classList.add("lvPop");
+  renderWardrobe();updateHud()}
+}
+$("levelBtn").onclick=()=>{$("levelOv").classList.remove("on");sfx("tile");
+ if(battle&&battle.answered&&!battle.over&&battle.autoAdvance){battle.autoAdvance=false;advanceBattle()}};
 
 /* ---------- home setup ---------- */
 JOBS.forEach((j,i)=>{const b=document.createElement("button");b.className="job"+(i===0?" sel":"");
@@ -684,26 +873,57 @@ COLORS.forEach((c,i)=>{const b=document.createElement("button");b.className="sw"
   b.classList.add("sel");sfx("tile");preview()};
  $("colors").appendChild(b)});
 HATS.forEach((h,i)=>{const b=document.createElement("button");b.className="hat"+(i===4?" sel":"");b.textContent=h;
- b.onclick=()=>{S.hat=h;document.querySelectorAll(".hat").forEach(x=>x.classList.remove("sel"));
+ b.onclick=()=>{S.hat=h;profile.equip.hat=h;saveProfile();renderWardrobe();document.querySelectorAll(".hat").forEach(x=>x.classList.remove("sel"));
   b.classList.add("sel");sfx("tile");preview()};
  $("hats").appendChild(b)});
 $("nameInput").addEventListener("input",preview);
 function preview(){
  const nm=cleanName($("nameInput").value);
  $("previewFace").textContent=heroFace();$("previewFace").style.background=S.color;
+ $("previewFace").classList.toggle("auraFx",profile.equip.fx!=="🚫");
  $("previewName").textContent=nm+" · "+S.job.name;
  $("statHp").style.width=(S.job.hp/1.4)+"%";$("statHpN").textContent=S.job.hp;
  $("statAtk").style.width=(S.job.atk*4.6)+"%";$("statAtkN").textContent=S.job.atk;
  $("statCrit").style.width=(S.job.crit*100)+"%";$("statCritN").textContent=Math.round(S.job.crit*100)+"%";
  $("jobSkill").textContent=S.job.skillDesc+" (정답 3개로 충전!)"}
 preview();
+function renderWardrobe(){
+ const lv=unlockLv();
+ $("wardLv").textContent="(해금 레벨 Lv."+lv+")";
+ $("wardOvLv").textContent="지금 Lv."+lv+"까지 열렸어요. 레벨이 오르면 더 멋진 꾸미기가 열려요!";
+ [$("wardrobeHome"),$("wardrobeOv")].forEach(box=>{
+  if(!box)return;box.innerHTML="";
+  WARDROBE.forEach(cat=>{
+   const row=document.createElement("div");row.className="wardRow";
+   const lab=document.createElement("b");lab.textContent=cat.label;row.appendChild(lab);
+   cat.items.forEach(it=>{
+    const b=document.createElement("button");
+    const locked=lv<it[1];
+    b.className="wardBtn"+(profile.equip[cat.key]===it[0]?" sel":"")+(locked?" locked":"");
+    b.innerHTML=esc(locked?"🔒":it[0])+"<small>Lv."+it[1]+"</small>";
+    b.title=locked?("Lv."+it[1]+"에 열려요"):cat.label;
+    b.onclick=()=>{if(locked){toast("🔒 Lv."+it[1]+"이 되면 열려요! 지금 Lv."+lv);sfx("hurt");return}
+     profile.equip[cat.key]=it[0];
+     if(cat.key==="hat")S.hat=it[0];
+     if(cat.key==="cloth"&&it[2])S.color=it[2];
+     saveProfile();sfx("coin");preview();renderWardrobe();updateHud();
+     if(battle)drawArena()};
+    row.appendChild(b)});
+   box.appendChild(row)})});
+}
+renderWardrobe();
+$("wardBtn").onclick=()=>{renderWardrobe();$("wardOv").classList.add("on")};
+$("wardBtn2").onclick=()=>{renderWardrobe();$("wardOv").classList.add("on")};
+$("wardClose").onclick=()=>$("wardOv").classList.remove("on");
 document.querySelectorAll("#diffRow button").forEach(b=>b.onclick=()=>{S.diff=parseInt(b.dataset.d,10);
  document.querySelectorAll("#diffRow button").forEach(x=>x.classList.remove("sel"));b.classList.add("sel");sfx("tile")});
 function readName(){S.name=cleanName($("nameInput").value);
  if(!$("nameInput").value.trim())toast("이름을 안 쓰면 '용사'로 시작해요!");return S.name}
 function resetHero(){S.hp=S.job.hp;S.maxhp=S.job.hp;S.xp=0;S.level=1;S.gold=50;S.potions=2;S.atkBonus=0;
  S.crit=S.job.crit;S.cleared=0;S.score=0;S.correct=0;S.total=0;S.stage=-1;
- S.combo=0;S.bestCombo=0;S.gauge=0;S.stars=[0,0,0,0,0,0,0,0];S.learned={};updateHud()}
+ S.combo=0;S.bestCombo=0;S.gauge=0;S.stars=[0,0,0,0,0,0,0,0];S.learned={};
+ S.shield=false;S.doubleNext=false;S.skipped=0;usedQuestions=new Set();
+ S.items=Object.assign({},profile.items);updateHud()}
 
 /* ---------- map ---------- */
 function renderMap(){show("mapScr");updateHud();
@@ -734,6 +954,7 @@ function openShop(){$("shopGold").textContent="내 골드: 🪙 "+S.gold;const b
   const b=document.createElement("button");b.className="buyBtn";b.textContent="🪙 "+it.price;b.disabled=S.gold<it.price;
   b.onclick=()=>{if(S.gold<it.price)return;S.gold-=it.price;
    if(it.id==="potion")S.potions++;if(it.id==="sword")S.atkBonus+=4;
+   if(it.id.indexOf("item_")===0)giveItem(it.id.slice(5),1);
    if(it.id==="shield"){S.maxhp+=25;S.hp+=25}if(it.id==="boots")S.crit=Math.min(.8,S.crit+.15);
    sfx("coin");toast(it.icon+" "+it.name+" 구매 완료!");updateHud();openShop()};
   d.appendChild(b);box.appendChild(d)});
@@ -758,8 +979,10 @@ $("wordClose").onclick=()=>$("wordOv").classList.remove("on");
 
 /* ---------- battle ---------- */
 function stageSeed(i){return hashSeed((S.mode==="solo"?("solo"+Date.now()):("room"+S.code))+"-stage"+i)}
+function effDiffForStage(i){return Math.min(3,S.diff+(i>=6?1:0))}
 function startStage(i){const st=STAGES[i];S.stage=i;S.combo=0;
- const scale=[0.78,1,1.32][S.diff];
+ if(i>=6&&S.diff<3)setTimeout(()=>toast("⬆️ 후반 단계! 난이도가 "+DIFFS[effDiffForStage(i)].icon+" "+DIFFS[effDiffForStage(i)].name+"(으)로 자동 상승했어요. 보상도 커져요!"),600);
+ const scale=DIFFS[effDiffForStage(i)].scale;
  battle={stage:i,foeMax:Math.round(st.hp*scale),foeHp:Math.round(st.hp*scale),
   rng:makeRng(stageSeed(i)),q:null,answered:false,coop:false,qn:0,
   stageCorrect:0,stageTotal:0,missed:[],over:false,timer:null,buildTries:0,hintUsed:false};
@@ -772,8 +995,9 @@ function drawArena(){const st=STAGES[battle.stage];
  $("arena").className=battle.coop?"boss":st.theme;
  const deco=battle.coop?["🔥","🌋","⚡","🔥"]:st.deco;
  $("arenaDeco").innerHTML=deco.map((d,i)=>'<span style="'+DECO_POS[i][0]+';font-size:'+DECO_POS[i][1]+'">'+d+'</span>').join("");
- $("stageTitle").textContent=battle.coop?"🐲 모둠 협동 보스전":(st.icon+" "+st.name);
+ $("stageTitle").textContent=(battle.coop?"🐲 모둠 협동 보스전":(st.icon+" "+st.name))+"  ·  "+diffLabel();
  $("heroSprite").textContent=heroFace();
+ $("heroSprite").classList.toggle("auraFx",profile.equip.fx!=="🚫");
  $("heroNameTag").textContent=S.name+" Lv."+S.level;
  $("foeSprite").textContent=battle.coop?"🐲":st.foe;
  drawFighters();updateSkill();updateCombo();updateHud()}
@@ -818,16 +1042,50 @@ function sparks(){const icons=["⭐","✨","💥","🌟"];
   s.style.setProperty("--dy",(Math.random()*170-100)+"px");
   $("arena").appendChild(s);setTimeout(()=>s.remove(),850)}}
 
+/* ---- upgrade: battle items ---- */
+function renderItemBar(){const bar=$("itemBar");if(!bar)return;bar.innerHTML="";
+ Object.keys(ITEM_DEFS).forEach(kind=>{const d=ITEM_DEFS[kind];
+  const b=document.createElement("button");b.className="itemBtn";
+  const armed=(kind==="shield"&&S.shield)||(kind==="double"&&S.doubleNext);
+  if(armed)b.classList.add("armed");
+  b.innerHTML=d.icon+" "+d.name+" <b>×"+(S.items[kind]||0)+"</b><br><small>"+(armed?"켜짐!":d.desc)+"</small>";
+  b.disabled=(S.items[kind]||0)<=0||armed||!battle||battle.over;
+  b.onclick=()=>useItem(kind);bar.appendChild(b)})}
+function useItem(kind){if(!battle||battle.over||(S.items[kind]||0)<=0)return;
+ if((kind==="hint"||kind==="skip")&&battle.answered){toast("이미 답한 문제예요!");return}
+ if(kind==="shield"&&S.shield)return;
+ if(kind==="double"&&S.doubleNext)return;
+ S.items[kind]--;saveProfile();sfx("coin");
+ if(kind==="shield"){S.shield=true;toast("🛡️ 보호막 ON! 틀려도 한 번은 HP·콤보를 지켜요")}
+ else if(kind==="double"){S.doubleNext=true;toast("✌️ 점수 2배 ON! 다음 정답 점수가 2배예요")}
+ else if(kind==="hint"){applyHint(true)}
+ else if(kind==="skip"){skipQuestion()}
+ renderItemBar();updateHud()}
+function skipQuestion(){if(!battle||battle.answered)return;
+ battle.answered=true;S.skipped++;battle.stageTotal++;
+ const q=battle.q,fb=$("feedback");fb.style.display="block";fb.className="";
+ fb.innerHTML="⏭️ <b>스킵!</b> 정답은 '<b>"+esc(q.answer)+"</b>'예요. "+esc(q.explain)+" 콤보는 그대로예요!";
+ if(q.kind==="choice")document.querySelectorAll(".choice").forEach(b=>{b.disabled=true;
+  if(b.dataset.value===q.answer)b.classList.add("right")});
+ if(q.kind==="build"){$("checkBtn").disabled=true;
+  const slots=$("slots").children,parts=answerParts();
+  for(let i=0;i<slots.length;i++){slots[i].textContent=parts[i];slots[i].classList.add("filled")}}
+ if(q.speak)speak(q.speak);
+ const nb=$("nextBtn");nb.style.display="block";nb.textContent="다음 ▶";
+ nb.onclick=()=>{sfx("tile");nextQuestion()};
+ renderItemBar();updateHud()}
 let buildState={picked:[]}; // [{tileIdx,value}]
 function nextQuestion(){if(!battle||battle.over)return;
  const st=STAGES[battle.stage];battle.qn++;battle.answered=false;battle.buildTries=0;battle.hintUsed=false;
  battle.q=makeQuestion(battle.rng,battle.coop?"mix":st.topic);
  const q=battle.q;
- $("qType").textContent=q.type+"  ·  "+battle.qn+"번째 문제";
+ $("qType").textContent=q.type+"  ·  "+battle.qn+"번째 문제  ·  "+diffLabel()+" 보상×"+DIFFS[effDiff()].reward;
  $("qPrompt").textContent=q.prompt;$("qSub").textContent=q.sub;
  $("listenBtn").style.display=q.listen?"":"none";
  $("feedback").style.display="none";$("nextBtn").style.display="none";
- $("hintBtn").disabled=false;$("hintBtn").textContent="💡 힌트 (-30점)";
+ $("hintBtn").disabled=false;
+ $("hintBtn").textContent=(S.items.hint||0)>0?"🎫 힌트권 사용 (×"+S.items.hint+")":"💡 힌트 (-30점)";
+ renderItemBar();
  const box=$("choices"),build=$("buildArea");
  if(q.kind==="choice"){build.style.display="none";box.style.display="grid";box.innerHTML="";
   q.choices.forEach((c,i)=>{const b=document.createElement("button");b.className="choice";
@@ -839,8 +1097,8 @@ function nextQuestion(){if(!battle||battle.over)return;
  updateSkill();
  if(q.listen)setTimeout(()=>speak(q.speak),380)}
 $("listenBtn").onclick=()=>{if(battle&&battle.q)speak(battle.q.speak)};
-$("hintBtn").onclick=()=>{if(!battle||battle.answered||battle.hintUsed)return;
- battle.hintUsed=true;S.score=Math.max(0,S.score-30);
+function applyHint(free){if(!battle||battle.answered||battle.hintUsed)return;
+ battle.hintUsed=true;if(!free)S.score=Math.max(0,S.score-30);
  $("hintBtn").disabled=true;$("hintBtn").textContent="💡 힌트 사용!";
  const q=battle.q;sfx("tile");
  if(q.kind==="choice"){let removed=0;
@@ -852,7 +1110,10 @@ $("hintBtn").onclick=()=>{if(!battle||battle.answered||battle.hintUsed)return;
   document.querySelectorAll(".tile").forEach(t=>{
    if(!t.classList.contains("used")&&t.dataset.value===want)t.classList.add("hintGlow")});
   toast("💡 다음에 눌러야 할 타일이 반짝여요!")}
- updateHud()};
+ updateHud()}
+$("hintBtn").onclick=()=>{if(!battle||battle.answered||battle.hintUsed)return;
+ if((S.items.hint||0)>0){useItem("hint")}
+ else applyHint(false)};
 function answerParts(){const q=battle.q;
  return q.buildKind==="letters"?q.answer.split(""):q.answer.split(" ")}
 function nextBuildValue(){const parts=answerParts();
@@ -925,33 +1186,44 @@ function resolveAnswer(correct){battle.answered=true;S.total++;battle.stageTotal
    $("foeSprite").classList.add("foeHit");sparks();popDmg((crit?"💥 치명타 ":"")+"-"+dmg)},300);
   if(battle.coop)sendHit(dmg);else battle.foeHp-=dmg;
   sfx(crit?"crit":"hit");
-  const pts=Math.round((100+S.combo*10+(crit?50:0))*[0.9,1,1.3][S.diff]);
+  let pts=Math.round((100+S.combo*10+(crit?50:0))*DIFFS[effDiff()].reward);
+  if(S.doubleNext){pts*=2;S.doubleNext=false}
   S.score+=pts;
+  gainXp(4+effDiff()*2); /* 정답마다 경험치: 레벨업이 눈에 보여요 */
   fb.className="good";
   fb.innerHTML="⭕ <b>정답!</b> "+esc(q.explain)+
    (S.combo>=2?" <b>🔥 "+S.combo+" 콤보!</b>":"")+" ⭐+"+pts+"점"+
    (st.npc&&!battle.coop?" 퀘스트가 진행돼요!":"");
- }else{S.combo=0;
+  if(S.combo>0&&S.combo%5===0){const g=randomItem();
+   fb.innerHTML+=" <b>🔥 "+S.combo+" 콤보 선물: "+g.icon+" "+g.name+"!</b>"}
+  else if(Math.random()<.12){const gold=15+Math.floor(Math.random()*21);S.gold+=gold;
+   fb.innerHTML+=" <b>🎁 보물상자 발견! 🪙+"+gold+"</b>"}
+ }else{const shielded=S.shield;if(shielded)S.shield=false;else S.combo=0;
   if(q.word)battle.missed.push(q.word);
   sfx("hurt");fb.className="bad";
-  if(st.npc&&!battle.coop){
+  if(shielded){
+   fb.innerHTML="🛡️ <b>보호막이 막아줬어요!</b> "+esc(q.explain)+" HP와 콤보가 그대로예요!"}
+  else if(st.npc&&!battle.coop){
    fb.innerHTML="❌ <b>아쉬워요!</b> "+esc(q.explain)+" 괜찮아요, 소리 내어 한 번 따라 읽어봐요!"}
-  else{const hurt=[6,9,13][S.diff]+Math.floor(Math.random()*5);S.hp-=hurt;
+  else{const hurt=DIFFS[effDiff()].hurt+Math.floor(Math.random()*5);S.hp-=hurt;
    $("heroSprite").classList.remove("shake");void $("heroSprite").offsetWidth;$("heroSprite").classList.add("shake");
    popDmg("-"+hurt+" ❤️",true);
    fb.innerHTML="❌ <b>틀렸어요!</b> "+esc(q.explain)+" 반격으로 HP가 "+hurt+" 줄었어요. 따라 읽어봐요!"}
  }
  if(q.speak)speak(q.speak);
- updateCombo();updateSkill();drawFighters();updateHud();sendProgress();
+ updateCombo();updateSkill();drawFighters();updateHud();sendProgress();renderItemBar();
  const nb=$("nextBtn");nb.style.display="block";
  const foeDown=!battle.coop&&battle.foeHp<=0,heroDown=S.hp<=0;
  nb.textContent=heroDown?"💫 쓰러졌어요…":foeDown?"🎉 승리!":correct?"다음 ▶ ⏩":"다음 ▶";
- const advance=()=>{clearTimeout(battle.timer);sfx("tile");
+ battle.advanceFn=null;
+ const advance=()=>{if($("levelOv").classList.contains("on")){battle.autoAdvance=true;return}
+  clearTimeout(battle.timer);sfx("tile");
   if(heroDown)return defeat();
   if(foeDown)return stageClear();
   nextQuestion()};
- nb.onclick=advance;
+ nb.onclick=advance;battle.advanceFn=advance;
  if(correct&&!heroDown)battle.timer=setTimeout(advance,1700) /* fast tempo */}
+function advanceBattle(){if(battle&&battle.advanceFn)battle.advanceFn()}
 function stageClear(){if(!battle)return;battle.over=true;
  const st=STAGES[battle.stage];sfx("win");confetti(30);
  const acc=battle.stageTotal?battle.stageCorrect/battle.stageTotal:1;
@@ -959,7 +1231,9 @@ function stageClear(){if(!battle)return;battle.over=true;
  const first=battle.stage>=S.cleared;
  if(first){S.cleared=battle.stage+1;S.score+=500}
  S.stars[battle.stage]=Math.max(S.stars[battle.stage],stars);
- S.gold+=st.gold;gainXp(st.xp);updateHud();sendProgress();
+ const goldGain=Math.round(st.gold*DIFFS[effDiff()].reward);
+ S.gold+=goldGain;const clearGift=randomItem();
+ gainXp(Math.round(st.xp*DIFFS[effDiff()].reward));updateHud();sendProgress();
  const missed=battle.missed.slice(),stageIdx=battle.stage;
  if(stageIdx===STAGES.length-1)return victory(false);
  $("clearStars").innerHTML=[1,2,3].map(i=>
@@ -967,7 +1241,8 @@ function stageClear(){if(!battle)return;battle.over=true;
  $("clearTitle").textContent=st.name+" 클리어!";
  $("clearText").textContent=(st.npc?"퀘스트 완료! 고마워요, 용사님!":"몬스터를 물리쳤어요!")+
   " 정답 "+battle.stageCorrect+"/"+battle.stageTotal+" (정답률 "+Math.round(acc*100)+"%)";
- $("clearRewards").innerHTML="<span>⭐ 경험치 +"+st.xp+"</span><span>🪙 골드 +"+st.gold+"</span>"+
+ $("clearRewards").innerHTML="<span>⭐ 경험치 +"+Math.round(st.xp*DIFFS[effDiff()].reward)+"</span><span>🪙 골드 +"+goldGain+"</span>"+
+  "<span>"+clearGift.icon+" "+clearGift.name+" 획득!</span>"+
   "<span>🔥 최고 콤보 "+S.bestCombo+"</span><span>Lv."+S.level+"</span>";
  const mc=$("clearMissed");mc.innerHTML="";
  if(missed.length){const p=document.createElement("p");
@@ -1008,13 +1283,15 @@ $("againBtn").onclick=()=>{leaveRoom();resetHero();show("home")};
 let peer=null,hostConn=null,conns={},players=[],started=false,coopBoss=null;
 const MSG_TYPES=["hello","welcome","players","start","progress","hit","boss","victory","full","phase"];
 const peerIdFor=code=>"kr4eng-rpg-v1-"+code;
-function myRecord(){return{name:S.name,job:S.job.id,face:S.job.face,hat:S.hat,score:S.score,
+function myRecord(){return{name:S.name,job:S.job.id,face:S.job.face,hat:profile.equip.hat,
+ pet:profile.equip.pet,score:S.score,
  cleared:S.cleared,level:S.level,combo:S.bestCombo,online:true}}
 function sanitizeRecord(r){if(!r||typeof r!=="object")return null;
  return{name:cleanName(r.name),
   job:["knight","mage","archer"].includes(r.job)?r.job:"knight",
   face:["🛡️","🧙","🏹"].includes(r.face)?r.face:"🛡️",
-  hat:HATS.includes(r.hat)?r.hat:"⭐",
+  hat:WARDROBE[0].items.some(it=>it[0]===r.hat)?r.hat:"⭐",
+  pet:WARDROBE[3].items.some(it=>it[0]===r.pet)?r.pet:"🚫",
   score:clampInt(r.score,0,999999),cleared:clampInt(r.cleared,0,STAGES.length),
   level:clampInt(r.level,1,99),combo:clampInt(r.combo,0,999),online:r.online!==false}}
 function sanitizeMsg(m){if(!m||typeof m!=="object"||!MSG_TYPES.includes(m.t))return null;return m}
@@ -1022,7 +1299,7 @@ const sortedPlayers=()=>players.slice().sort((a,b)=>b.score-a.score||b.cleared-a
 function renderPlayers(){const box=$("playerList");box.innerHTML="";
  players.forEach(p=>{const d=document.createElement("div");
   d.className="pcard"+(p.name===S.name?" me":"")+(p.online?"":" off");
-  const f=document.createElement("span");f.className="pf";f.textContent=p.hat+p.face;
+  const f=document.createElement("span");f.className="pf";f.textContent=p.hat+p.face+(p.pet&&p.pet!=="🚫"?p.pet:"");
   const n=document.createElement("div");n.textContent=p.name+(p.host?" 👑":"")+(p.online?"":" (연결 끊김)");
   const s=document.createElement("small");s.textContent="Lv."+p.level+" · "+p.score+"점 · 단계 "+p.cleared+"/"+STAGES.length;
   const bar=document.createElement("div");bar.className="pbar";
@@ -1047,7 +1324,7 @@ function renderRankList(){const box=$("rankList");box.innerHTML="";
  sortedPlayers().forEach((p,i)=>{const d=document.createElement("div");
   d.className="rankRow"+(p.name===S.name?" me":"");
   const medal=document.createElement("b");medal.textContent=["🥇","🥈","🥉"][i]||(i+1)+"위";
-  const nm=document.createElement("span");nm.textContent=p.hat+p.face+" "+p.name+(p.online?"":" (끊김)");
+  const nm=document.createElement("span");nm.textContent=p.hat+p.face+(p.pet&&p.pet!=="🚫"?p.pet:"")+" "+p.name+(p.online?"":" (끊김)");
   const bar=document.createElement("div");bar.className="rbar";
   const fill=document.createElement("i");fill.style.width=(p.score/max*100)+"%";bar.appendChild(fill);
   const sc=document.createElement("b");sc.textContent=p.score+"점";
@@ -1059,7 +1336,7 @@ function renderFinalRank(){const box=$("finalRank");box.innerHTML="";
  box.appendChild(h);
  sortedPlayers().forEach((p,i)=>{const d=document.createElement("div");d.className="rankRow"+(p.name===S.name?" me":"");
   const a=document.createElement("span");
-  a.textContent=(["🥇","🥈","🥉"][i]||(i+1)+"위")+" "+p.hat+p.face+" "+p.name;
+  a.textContent=(["🥇","🥈","🥉"][i]||(i+1)+"위")+" "+p.hat+p.face+(p.pet&&p.pet!=="🚫"?p.pet:"")+" "+p.name;
   const b=document.createElement("b");b.style.marginLeft="auto";b.textContent=p.score+"점";
   d.append(a,b);box.appendChild(d)})}
 $("rankBtn").onclick=()=>{renderRankList();$("rankOv").classList.add("on")};
@@ -1142,6 +1419,8 @@ function createRoom(mode){readName();resetHero();S.mode=mode;S.isHost=true;start
  players=[Object.assign(myRecord(),{host:true})];conns={};
  $("lobbyTitle").textContent=mode==="coop"?"🐲 모둠 협동 보스전 방":"👑 온라인 방 (같은 퀘스트 대결)";
  $("roomCode").textContent=code;$("startBtn").style.display="";show("lobby");renderPlayers();updateHud();
+ try{const url=new URL(location.href);url.search="?room="+code;
+  $("qrBox").innerHTML="";new QRCode($("qrBox"),{text:url.toString(),width:210,height:210})}catch(e){}
  peer.on("open",()=>toast("👑 방을 만들었어요! 코드 "+code+" 를 친구들에게 알려줘요"));
  peer.on("connection",conn=>{conn.on("data",d=>hostHandle(conn,d));
   conn.on("close",()=>{if(conn._pname){
@@ -1183,6 +1462,9 @@ $("startBtn").onclick=()=>{if(!S.isHost)return;started=true;sfx("win");
 $("soloBtn").onclick=()=>{readName();resetHero();S.mode="solo";sfx("win");
  showStory("🏰","영어 마을에 어둠이…","어둠의 드래곤이 마을의 영어 보물을 훔쳐 갔어요! "+S.name+" 용사여, 단어를 조립하고 문장을 완성해서 몬스터를 물리치고 보물을 되찾아와요!",
   "🗺️ 모험 출발!",()=>renderMap())};
+try{const urlRoom=new URLSearchParams(location.search).get("room");
+ if(urlRoom)$("codeInput").value=urlRoom.replace(/\D/g,"").slice(0,4)}catch(e){}
+$("soundBtn").textContent=soundOn?"🔊":"🔇";
 updateHud();
 </script>
 </body>

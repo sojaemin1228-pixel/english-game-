@@ -10,6 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Jua&family=Noto+Sans+KR:wght@500;700;900&display=swap" rel="stylesheet">
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 :root{--ink:#172554;--red:#ef4444;--blue:#2563eb;--yellow:#facc15;--green:#22c55e;--card:#ffffff;--shadow:0 6px 0 rgba(23,37,84,.22)}
@@ -250,6 +251,33 @@ label.flabel{display:block;font-weight:900;margin:14px 0 7px;font-size:16px}
 .burst{position:absolute;font-size:24px;z-index:8;pointer-events:none;animation:burstout .75s ease-out forwards}
 @keyframes burstout{to{transform:translate(var(--bx),var(--by)) scale(1.4) rotate(120deg);opacity:0}}
 @media(max-width:560px){h1{font-size:28px;white-space:nowrap}.lane{height:48px}.kart{width:52px;height:26px}.kart .driver{font-size:24px;margin-top:-17px}.opts{gap:9px}.opt{padding:14px 6px 14px 32px;min-height:64px}.qemoji{min-width:80px}.ranklist{max-height:200px}.slot{min-width:44px;height:54px;font-size:26px}.tile{min-width:50px;height:56px;font-size:26px}}
+.diffbtn[data-diff="champion"].sel{background:#ede9fe;border-color:#7b2cbf;box-shadow:0 4px 0 #c4b5fd}
+.levelpill{display:flex;align-items:center;gap:9px;background:rgba(255,255,255,.95);border:3px solid #172554;border-radius:14px;font-size:17px;font-weight:900;padding:6px 14px;color:var(--ink);box-shadow:0 4px 0 rgba(23,37,84,.3)}
+.xpbar{width:110px;height:13px;background:#e2e8f0;border:2px solid #172554;border-radius:99px;overflow:hidden}
+.xpbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#facc15,#f97316);transition:width .5s}
+.bagbar{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.bagbtn{flex:1 1 30%;min-height:58px;border-radius:15px;border:3px solid #b45309;background:#fffbeb;font-size:16.5px;font-weight:900;color:#451a03;box-shadow:0 4px 0 #d97706;padding:6px 4px}
+.bagbtn b{font-family:"Baloo 2";font-size:18px}
+.bagbtn:disabled{opacity:.42;box-shadow:none}
+.bagbtn.on{background:#fde68a;outline:3px solid #ea580c}
+.customrow{display:flex;flex-wrap:wrap;gap:9px}
+.custbtn{width:62px;height:62px;font-size:31px;border-radius:18px;background:#f1f5f9;border:3px solid #e2e8f0;position:relative}
+.custbtn.sel{border-color:#7b2cbf;background:#ede9fe;box-shadow:0 5px 0 #c4b5fd;transform:scale(1.07)}
+.custbtn .cost{position:absolute;right:1px;bottom:1px;background:#ede9fe;border:2px solid #7b2cbf;color:#4c1d95;font-size:10px;line-height:1.4;font-weight:900;border-radius:999px;padding:0 5px;white-space:nowrap}
+.custbtn.locked{opacity:.55;filter:grayscale(.6)}
+.kart .hat{position:absolute;left:50%;top:-42px;transform:translateX(-50%) rotate(-8deg);font-size:27px;z-index:3;pointer-events:none}
+.kart.big .hat{top:-58px;font-size:38px}
+.kart .decal{position:absolute;left:50%;top:3px;transform:translateX(-50%);font-size:16px;z-index:2;pointer-events:none}
+.kart.big .decal{font-size:23px;top:6px}
+.racer .pet{position:absolute;left:-30px;bottom:-2px;font-size:24px;z-index:3;pointer-events:none;animation:bob 1.6s ease-in-out infinite}
+.racer .fx{position:absolute;left:-46px;top:6px;font-size:21px;z-index:1;pointer-events:none}
+.previewPet{font-size:40px;position:relative;z-index:1;animation:bob 1.8s ease-in-out infinite}
+.levelup{position:fixed;inset:0;z-index:70;display:none;place-items:center;background:rgba(32,16,64,.45);pointer-events:none}
+.levelup.on{display:grid}
+.levelup .box{background:linear-gradient(180deg,#fef9c3,#fde68a);border:4px solid #172554;border-radius:28px;box-shadow:0 12px 0 rgba(23,37,84,.7);padding:26px 42px;text-align:center;animation:popin .45s both;max-width:92vw}
+.levelup .lv{font-family:"Baloo 2";font-weight:800;font-size:clamp(44px,9vw,72px);color:#7b2cbf;line-height:1.1}
+.levelup .sub2{font-size:20px;font-weight:900;color:#172554}
+.qrbox{display:none;margin:14px auto 0;width:fit-content;background:#fff;padding:14px;border:3.5px solid #172554;border-radius:18px}
 @media(prefers-reduced-motion:reduce){.racer.stunned,.opt.wrong,.cloud,.wordbubble,.qemoji,.racer .kartwrap,.previewKartWrap,.kart .wheel,.kartPreview::after,.pod .face,.waitkarts{animation:none}.confetti,.puff,.burst{display:none}}
 </style>
 </head>
@@ -260,7 +288,10 @@ label.flabel{display:block;font-weight:900;margin:14px 0 7px;font-size:16px}
   <div class="hills"></div>
 </div>
 <div class="wrap">
-  <div class="topbar"><button class="iconbtn" id="muteBtn" aria-label="소리 켜기 끄기">🔊 소리</button></div>
+  <div class="topbar">
+    <div class="levelpill" title="레벨과 경험치">⭐ Lv.<span id="uiLevel">1</span><span class="xpbar"><i id="uiXpFill"></i></span><span id="uiXp" style="font-size:13.5px;color:#64748b">0 XP</span></div>
+    <button class="iconbtn" id="muteBtn" aria-label="소리 켜기 끄기">🔊 소리</button>
+  </div>
 
   <!-- HOME -->
   <section id="homeScreen">
@@ -282,8 +313,14 @@ label.flabel{display:block;font-weight:900;margin:14px 0 7px;font-size:16px}
         <div class="avatars" id="avatarRow"></div>
         <label class="flabel">카트 색깔</label>
         <div class="colors" id="colorRow"></div>
+        <label class="flabel">🧢 모자 · 🐾 펫 · ✨ 이펙트 · 🏎️ 카트 무늬 <span style="color:#7b2cbf">(레벨 해금!)</span></label>
+        <div class="customrow" id="hatRow"></div>
+        <div class="customrow" id="petRow" style="margin-top:9px"></div>
+        <div class="customrow" id="fxRow" style="margin-top:9px"></div>
+        <div class="customrow" id="decalRow" style="margin-top:9px"></div>
         <div class="kartPreview">
-          <div class="previewKartWrap"><div class="kart big" id="previewKartBody"><div class="driver" id="previewDriver">🦊</div><span class="wheel w1"></span><span class="wheel w2"></span></div></div>
+          <div class="previewKartWrap"><div class="kart big" id="previewKartBody"><span class="hat" id="previewHat"></span><div class="driver" id="previewDriver">🦊</div><span class="decal" id="previewDecal">★</span><span class="wheel w1"></span><span class="wheel w2"></span></div></div>
+          <div class="previewPet" id="previewPet"></div>
           <div><div class="who" id="previewName">레이서</div><span class="desc" id="previewDesc">준비 완료!</span></div>
           <div class="coinpill">🪙 <span id="coinCount">100</span></div>
         </div>
@@ -300,7 +337,8 @@ label.flabel{display:block;font-weight:900;margin:14px 0 7px;font-size:16px}
         <div class="diffrow" id="diffRow">
           <button class="diffbtn" data-diff="easy">🌱 쉬움<small>보기 3개 · 그림 위주</small></button>
           <button class="diffbtn sel" data-diff="normal">⭐ 보통<small>보기 4개 · 글자 조립</small></button>
-          <button class="diffbtn" data-diff="hard">🔥 어려움<small>문장 조립 · 큰 부스터</small></button>
+          <button class="diffbtn" data-diff="hard">🔥 어려움<small>문장 조립 · 보상 ×1.6</small></button>
+          <button class="diffbtn" data-diff="champion">👑 도전<small>대화·다른 것 찾기 · 보상 ×2.2</small></button>
         </div>
         <label class="flabel">🛣️ 코스 길이</label>
         <div class="diffrow" id="courseRow">
@@ -319,7 +357,7 @@ label.flabel{display:block;font-weight:900;margin:14px 0 7px;font-size:16px}
         <div class="howto">
           <div class="howcard"><span class="hic">🎯</span>그림·듣기·글자 조립·문장 조립 문제를 맞히면 <b>쌩~ 가속</b>해요. 4초 안에 맞히면 번개 보너스!</div>
           <div class="howcard"><span class="hic">💡</span>처음 틀리면 <b>힌트</b>를 주고 다시 풀 수 있어요. 두 번 틀리면 감속해요.</div>
-          <div class="howcard"><span class="hic">🎁</span>정답 3개를 모으면 <b>아이템</b> 룰렛! 부스터·바나나·실드·자석을 써요. 방은 최대 <b>30명</b>!</div>
+          <div class="howcard"><span class="hic">🎁</span>정답 3개를 모으면 <b>아이템</b> 룰렛! 가방의 힌트권·시간 연장·점수 2배·보호막·스킵권·부스터도 써요. 레벨업하면 모자·펫이 열려요!</div>
         </div>
       </div>
     </div>
@@ -332,6 +370,8 @@ label.flabel{display:block;font-weight:900;margin:14px 0 7px;font-size:16px}
       <div style="font-weight:900;color:#475569">친구들에게 이 코드를 알려 주세요</div>
       <div class="roomcode" id="roomCodeText"><span>-</span><span>-</span><span>-</span><span>-</span></div>
       <div><span class="lobbysetting" id="lobbySetting"></span></div>
+      <div class="qrbox" id="lobbyQr"></div>
+      <div style="font-weight:900;color:#475569;margin-top:8px">📷 QR을 찍으면 방 코드가 자동으로 입력돼요!</div>
       <div class="waiting" id="lobbyStatus" style="margin-top:12px">연결 중…</div>
       <div class="waitkarts" aria-hidden="true">🏎️ 🚙 🏎️</div>
       <div class="roster" id="roster"></div>
@@ -399,6 +439,7 @@ label.flabel{display:block;font-weight:900;margin:14px 0 7px;font-size:16px}
           <button id="itemBtn" class="empty">🎁 아이템 없음 (정답 3개 모으기)</button>
           <div class="gauge" id="itemGauge"><i></i><i></i><i></i></div>
         </div>
+        <div class="bagbar" id="bagBar" aria-label="아이템 가방"></div>
       </div>
     </div>
   </section>
@@ -425,6 +466,11 @@ label.flabel{display:block;font-weight:900;margin:14px 0 7px;font-size:16px}
     </div>
   </section>
 </div>
+<div class="levelup" id="levelup" aria-live="polite"><div class="box">
+  <div style="font-size:54px">🎉⭐🎉</div>
+  <div class="lv" id="levelupLv">Lv.2</div>
+  <div class="sub2" id="levelupSub">레벨업! 새 꾸미기가 열렸는지 확인해요 🎨</div>
+</div></div>
 <script>
 "use strict";
 /* ================= 데이터 ================= */
@@ -450,6 +496,27 @@ var VOCAB=[
  // 장소
  ["house","집","🏠","place"],["park","공원","🌳","place"],["zoo","동물원","🦒","place"],["library","도서관","📚","place"],["market","시장","🛒","place"],["hospital","병원","🏥","place"],["beach","해변","🏖️","place"],["mountain","산","⛰️","place"]
 ].map(function(v){return{en:v[0],ko:v[1],emoji:v[2],cat:v[3]};});
+/* 문제 은행 확장: 단원마다 30문제 이상 */
+[
+ // 동물 +14 = 32
+ ["giraffe","기린","🦒","animal"],["zebra","얼룩말","🦓","animal"],["penguin","펭귄","🐧","animal"],["turtle","거북이","🐢","animal"],["fox","여우","🦊","animal"],["wolf","늑대","🐺","animal"],["deer","사슴","🦌","animal"],["mouse","쥐","🐭","animal"],["snake","뱀","🐍","animal"],["shark","상어","🦈","animal"],["whale","고래","🐳","animal"],["butterfly","나비","🦋","animal"],["bee","벌","🐝","animal"],["kangaroo","캥거루","🦘","animal"],
+ // 음식 +16 = 32
+ ["melon","멜론","🍈","food"],["lemon","레몬","🍋","food"],["peach","복숭아","🍑","food"],["pear","배","🍐","food"],["kiwi","키위","🥝","food"],["mango","망고","🥭","food"],["soup","수프","🍲","food"],["salad","샐러드","🥗","food"],["hamburger","햄버거","🍔","food"],["sandwich","샌드위치","🥪","food"],["popcorn","팝콘","🍿","food"],["pancake","팬케이크","🥞","food"],["tomato","토마토","🍅","food"],["potato","감자","🥔","food"],["noodles","국수","🍜","food"],["meat","고기","🍖","food"],
+ // 학교 +8, 장소 +6 = 34
+ ["pen","볼펜","🖊️","school"],["map","지도","🗺️","school"],["glue","풀","🧴","school"],["paper","종이","📄","school"],["box","상자","📦","school"],["notebook","공책","📓","school"],["globe","지구본","🌐","school"],["window","창문","🪟","school"],
+ ["bank","은행","🏦","place"],["store","가게","🏪","place"],["station","역","🚉","place"],["airport","공항","✈️","place"],["farm","농장","🚜","place"],["garden","정원","🌷","place"],
+ // 날씨 +16 = 날씨24+요일7=31
+ ["warm","따뜻한","🌤️","weather"],["cool","시원한","🍃","weather"],["stormy","폭풍우 치는","⛈️","weather"],["foggy","안개 낀","🌫️","weather"],["icy","얼어붙은","🧊","weather"],["dry","건조한","🏜️","weather"],["wet","젖은","💧","weather"],["bright","밝은","🌟","weather"],["dark","어두운","🌑","weather"],["clear","맑게 갠","🔆","weather"],["spring","봄","🌸","weather"],["summer","여름","🏖️","weather"],["fall","가을","🍂","weather"],["winter","겨울","⛄","weather"],["chilly","쌀쌀한","🧥","weather"],["mild","온화한","😌","weather"],
+ // 색깔 +6, 숫자 +8 = 35
+ ["gray","회색","🩶","color"],["silver","은색","🥈","color"],["golden","금색","🥇","color"],["beige","베이지색","🤎","color"],["ivory","아이보리색","🤍","color"],["navy","남색","🌌","color"],
+ ["thirteen","열셋 (13)","🎲","number"],["fourteen","열넷 (14)","🕑","number"],["fifteen","열다섯 (15)","🕒","number"],["sixteen","열여섯 (16)","🕓","number"],["seventeen","열일곱 (17)","🕔","number"],["eighteen","열여덟 (18)","🕕","number"],["nineteen","열아홉 (19)","🕖","number"],["twenty","스물 (20)","🕗","number"],
+ // 동작 +10, 기분 +8 = 36
+ ["walk","걷다","🚶","action"],["talk","말하다","💬","action"],["write","쓰다","✍️","action"],["listen","듣다","👂","action"],["watch","보다","👀","action"],["help","돕다","🤝","action"],["make","만들다","🛠️","action"],["open","열다","🔓","action"],["close","닫다","🔒","action"],["laugh","웃다","😂","action"],
+ ["fine","괜찮은","🙂","feeling"],["great","아주 좋은","🤩","feeling"],["sleepy","졸린","😪","feeling"],["thirsty","목마른","🥤","feeling"],["busy","바쁜","⏰","feeling"],["ready","준비된","✅","feeling"],["shy","수줍은","🫣","feeling"],["proud","자랑스러운","🏅","feeling"],
+ // 가족 +7, 몸 +8 = 30
+ ["aunt","이모·고모","👩‍🦰","family"],["uncle","삼촌","👨‍🦰","family"],["cousin","사촌","🧑","family"],["husband","남편","🤵","family"],["wife","아내","👰","family"],["parents","부모님","👨‍👩‍👧","family"],["family","가족","🏡","family"],
+ ["leg","다리","🦵","body"],["arm","팔","💪","body"],["face","얼굴","😀","body"],["tooth","이","🦷","body"],["neck","목","🧣","body"],["shoulder","어깨","🤷","body"],["knee","무릎","🦿","body"],["finger","손가락","☝️","body"]
+].forEach(function(v){VOCAB.push({en:v[0],ko:v[1],emoji:v[2],cat:v[3]});});
 var SENT_TEMPLATES={animal:"I see a ___.",food:"I like ___.",school:"I have a ___.",weather:"It is ___ today.",family:"This is my ___.",body:"This is my ___.",color:"The ball is ___.",number:"I have ___ pencils.",day:"Today is ___.",action:"I can ___.",feeling:"I am ___.",place:"Let's go to the ___."};
 var PHRASES=[
  {q:"How are you?",a:"I'm fine, thank you.",wrong:["I'm eleven.","It's sunny.","Yes, I can."],ko:"잘 지내요, 고마워요.",emoji:"😊"},
@@ -461,7 +528,21 @@ var PHRASES=[
  {q:"How's the weather today?",a:"It's sunny.",wrong:["It's red.","I'm tired.","Yes, I do."],ko:"날씨가 맑아요.",emoji:"☀️"},
  {q:"What color is it?",a:"It's blue.",wrong:["It's Monday.","I'm fine.","Yes, I can."],ko:"파란색이에요.",emoji:"🔵"},
  {q:"Where is my bag?",a:"It's on the desk.",wrong:["I'm eleven.","Yes, I do.","You're welcome."],ko:"책상 위에 있어요.",emoji:"🎒"},
- {q:"What day is it today?",a:"It's Friday.",wrong:["It's sunny.","I'm happy.","Yes, I can."],ko:"금요일이에요.",emoji:"📅"}
+ {q:"What day is it today?",a:"It's Friday.",wrong:["It's sunny.","I'm happy.","Yes, I can."],ko:"금요일이에요.",emoji:"📅"},
+ {q:"Good morning!",a:"Good morning!",wrong:["Good night.","I'm eleven.","Yes, I do."],ko:"좋은 아침이에요!",emoji:"🌅"},
+ {q:"See you later!",a:"See you!",wrong:["I'm fine.","It's blue.","Yes, I can."],ko:"나중에 봐요!",emoji:"👋"},
+ {q:"I'm sorry.",a:"That's okay.",wrong:["You're welcome.","It's Monday.","Yes, I do."],ko:"괜찮아요.",emoji:"🙏"},
+ {q:"Can I have some water?",a:"Sure, here you are.",wrong:["I'm eleven.","It's sunny.","Yes, I do."],ko:"물론이죠, 여기 있어요.",emoji:"💧"},
+ {q:"What time is it?",a:"It's three o'clock.",wrong:["It's red.","I'm happy.","Yes, I can."],ko:"세 시예요.",emoji:"🕒"},
+ {q:"Where are you from?",a:"I'm from Korea.",wrong:["I'm fine.","It's Friday.","Yes, I do."],ko:"저는 한국에서 왔어요.",emoji:"🇰🇷"},
+ {q:"How many pencils do you have?",a:"I have five pencils.",wrong:["I'm eleven.","It's sunny.","You're welcome."],ko:"연필 다섯 자루가 있어요.",emoji:"✏️"},
+ {q:"Do you want some juice?",a:"Yes, please.",wrong:["Yes, I can.","I'm eleven.","It's on the desk."],ko:"네, 주세요.",emoji:"🧃"},
+ {q:"Let's play soccer!",a:"Sounds great!",wrong:["I'm tired.","It's blue.","Yes, I do."],ko:"좋아요!",emoji:"⚽"},
+ {q:"Are you ready?",a:"Yes, I'm ready.",wrong:["It's Monday.","I'm eleven.","You're welcome."],ko:"네, 준비됐어요.",emoji:"✅"},
+ {q:"What is this?",a:"It's a book.",wrong:["I'm fine.","Yes, I can.","It's sunny."],ko:"책이에요.",emoji:"📚"},
+ {q:"Happy birthday!",a:"Thank you!",wrong:["Good night.","It's red.","Yes, I do."],ko:"고마워요!",emoji:"🎂"},
+ {q:"Help me, please.",a:"Sure, I can help you.",wrong:["I'm eleven.","It's Friday.","Yes, I do."],ko:"물론이죠, 도와줄게요.",emoji:"🤝"},
+ {q:"I like apples. How about you?",a:"Me too!",wrong:["I'm fine.","It's blue.","Yes, I can."],ko:"저도요!",emoji:"🍎"}
 ];
 var CATS={
  all:{label:"🌈 전체",cats:null},
@@ -485,6 +566,22 @@ var ITEMS={
  magnet:{icon:"🧲",name:"코인 자석",desc:"코인 +30"}
 };
 var GOAL=500, MAX_PLAYERS=30, COURSES=[300,500,800];
+var DIFF_ORDER=["easy","normal","hard","champion"];
+var DIFF_LABEL={easy:"🌱 쉬움",normal:"⭐ 보통",hard:"🔥 어려움",champion:"👑 도전"};
+var DIFF_MULT={easy:1,normal:1.25,hard:1.6,champion:2.2};
+var BAG_META={
+ hint:{e:"💡",n:"힌트권"},time:{e:"⏰",n:"시간 연장"},double:{e:"✌️",n:"점수 2배"},
+ shield:{e:"🛡️",n:"보호막"},skip:{e:"⏭️",n:"스킵권"},booster:{e:"🚀",n:"부스터"}
+};
+var HATS=[{e:"",n:"모자 없음",lv:1},{e:"🧢",n:"야구모자",lv:1},{e:"🎩",n:"마술모자",lv:2},
+ {e:"🥳",n:"파티모자",lv:3},{e:"⛑️",n:"탐험 헬멧",lv:4},{e:"🎧",n:"헤드폰",lv:5},
+ {e:"👑",n:"왕관",lv:6},{e:"🪖",n:"기사 투구",lv:8}];
+var PETS=[{e:"",n:"펫 없음",lv:1},{e:"🐶",n:"강아지 펫",lv:2},{e:"🐱",n:"고양이 펫",lv:3},
+ {e:"🐰",n:"토끼 펫",lv:4},{e:"🦊",n:"여우 펫",lv:5},{e:"🐲",n:"아기 용 펫",lv:7},{e:"🦄",n:"유니콘 펫",lv:9}];
+var FXS=[{e:"",n:"이펙트 없음",lv:1},{e:"✨",n:"반짝이",lv:2},{e:"💨",n:"바람 꼬리",lv:3},
+ {e:"🌟",n:"별빛",lv:4},{e:"🫧",n:"비눗방울",lv:5},{e:"🔥",n:"불꽃 꼬리",lv:7},{e:"🌈",n:"무지개 꼬리",lv:10}];
+var DECALS=[{e:"★",n:"별 무늬",lv:1},{e:"♥",n:"하트 무늬",lv:1},{e:"⚡",n:"번개 무늬",lv:2},
+ {e:"🏁",n:"체크 무늬",lv:4},{e:"👑",n:"왕 무늬",lv:6},{e:"🔥",n:"불꽃 무늬",lv:8}];
 
 /* ================= 상태 ================= */
 function $(id){return document.getElementById(id);}
@@ -499,7 +596,10 @@ function validGoal(g){g=Number(g);return COURSES.indexOf(g)>=0?g:500;}
 
 var G={
  coins:100, owned:{"🦊":1,"🐰":1,"🐼":1,"🦁":1,"🐸":1},
- avatar:"🦊", color:COLORS[0], diff:"normal", cat:"all", course:500, muted:false,
+ avatar:"🦊", color:COLORS[0], diff:"normal", diffBase:"normal", cat:"all", course:500, muted:false,
+ xp:0, hat:"🧢", pet:"", fx:"", decal:"★",
+ bag:{hint:1,time:1,double:0,shield:1,skip:0,booster:1},
+ usedKeys:new Set(), doubleNext:false, luckyWord:"",
  mode:null, racers:[], myId:"me", racing:false, finished:false,
  myVel:0, stunUntil:0, shield:false, item:null, itemGauge:0, streak:0, bestStreak:0,
  correct:0, wrong:0, fast:0, raceCoins:0, startAt:0, finishOrder:[], missed:{},
@@ -510,7 +610,56 @@ var G={
 };
 function myName(){return sanitizeName($("nameInput").value||"레이서");}
 function show(id){["homeScreen","lobbyScreen","raceScreen","podiumScreen"].forEach(function(s){$(s).classList.toggle("hidden",s!==id);});window.scrollTo(0,0);}
-function settingText(){return CATS[G.cat].label+" · "+({easy:"쉬움",normal:"보통",hard:"어려움"}[G.diff])+" · "+GOAL+"m 코스";}
+function settingText(){return CATS[G.cat].label+" · "+DIFF_LABEL[G.diffBase]+" · "+GOAL+"m 코스";}
+function level(){return Math.floor(Math.sqrt(Math.max(0,G.xp)/100))+1;}
+function xpForLevel(l){return (l-1)*(l-1)*100;}
+function renderLevel(){
+ var lvl=level(),cur=xpForLevel(lvl),next=xpForLevel(lvl+1);
+ $("uiLevel").textContent=lvl;
+ $("uiXpFill").style.width=Math.min(100,(G.xp-cur)/(next-cur)*100)+"%";
+ $("uiXp").textContent=G.xp+" XP · 다음 Lv까지 "+Math.max(0,next-G.xp);
+}
+function gainXP(n){
+ if(!n||n<=0)return;
+ var before=level();G.xp+=Math.round(n);var after=level();
+ if(after>before){
+  var fresh=[];
+  [HATS,PETS,FXS,DECALS].forEach(function(list){
+   list.forEach(function(d){if(d.lv===after&&d.e)fresh.push(d.e+" "+d.n);});
+  });
+  $("levelupLv").textContent="Lv."+after;
+  $("levelupSub").textContent=fresh.length?("새 꾸미기 해금! "+fresh.join(" · ")):"레벨업! 더 멋진 레이서가 됐어요 🏎️";
+  var ov=$("levelup");ov.classList.add("on");
+  setTimeout(function(){ov.classList.remove("on");},2600);
+  sndFinish();confetti();G.bag.hint++;G.bag.shield++;renderBag();
+ }
+ renderLevel();saveGame();
+}
+function saveGame(){
+ try{localStorage.setItem("kart-save-v1",JSON.stringify({
+  coins:G.coins,owned:G.owned,avatar:G.avatar,color:G.color,xp:G.xp,
+  hat:G.hat,pet:G.pet,fx:G.fx,decal:G.decal,bag:G.bag,muted:G.muted,
+  cat:G.cat,diffBase:G.diffBase,course:G.course,
+  name:($("nameInput")?$("nameInput").value:"")}));}catch(e){}
+}
+function loadGame(){
+ try{
+  var raw=localStorage.getItem("kart-save-v1");if(!raw)return;
+  var d=JSON.parse(raw);if(!d||typeof d!=="object")return;
+  if(isFinite(d.coins))G.coins=Math.max(0,Math.floor(d.coins));
+  if(isFinite(d.xp))G.xp=Math.max(0,Math.floor(d.xp));
+  if(d.owned&&typeof d.owned==="object")AVATAR_LIST.forEach(function(a){if(d.owned[a])G.owned[a]=1;});
+  G.avatar=validAvatar(d.avatar);G.color=validColor(d.color);G.cat=validCat(d.cat);
+  if(DIFF_ORDER.indexOf(d.diffBase)>=0){G.diffBase=d.diffBase;G.diff=d.diffBase;}
+  if(COURSES.indexOf(d.course)>=0)G.course=d.course;
+  [["hat",HATS],["pet",PETS],["fx",FXS],["decal",DECALS]].forEach(function(pair){
+   if(pair[1].some(function(x){return x.e===d[pair[0]];}))G[pair[0]]=d[pair[0]];});
+  if(d.bag&&typeof d.bag==="object")Object.keys(BAG_META).forEach(function(k){
+   if(isFinite(d.bag[k]))G.bag[k]=Math.max(0,Math.min(99,Math.floor(d.bag[k])));});
+  G.muted=!!d.muted;
+  if(typeof d.name==="string"&&d.name)$("nameInput").value=sanitizeName(d.name);
+ }catch(e){}
+}
 
 /* ================= 소리 ================= */
 var AC=null;
@@ -544,12 +693,29 @@ function speak(text){
  }catch(e){}
 }
 $("muteBtn").addEventListener("click",function(){
- G.muted=!G.muted;
+ G.muted=!G.muted;saveGame();
  this.textContent=G.muted?"🔇 음소거":"🔊 소리";
  if(G.muted&&window.speechSynthesis)speechSynthesis.cancel();
 });
 
 /* ================= 꾸미기·설정 UI ================= */
+function renderCustomRow(rowId,list,key){
+ var row=$(rowId);if(!row)return;row.innerHTML="";
+ list.forEach(function(def){
+  var unlocked=level()>=def.lv;
+  var b=document.createElement("button");
+  b.className="custbtn"+(G[key]===def.e?" sel":"")+(unlocked?"":" locked");
+  b.textContent=def.e||"🚫";
+  b.title=def.n+(unlocked?"":" · Lv."+def.lv+" 되면 열려요");
+  b.setAttribute("aria-label",def.n+(unlocked?"":" (잠김 Lv."+def.lv+")"));
+  if(!unlocked){var c=document.createElement("span");c.className="cost";c.textContent="Lv."+def.lv;b.appendChild(c);}
+  b.addEventListener("click",function(){
+   if(!unlocked){$("homeMsg").textContent="🔒 "+def.n+" — Lv."+def.lv+" 되면 열려요! (지금 Lv."+level()+")";sndWrong();return;}
+   G[key]=def.e;beep(880,.08);$("homeMsg").textContent="✨ "+def.n+" 장착!";renderCustom();
+  });
+  row.appendChild(b);
+ });
+}
 function renderCustom(){
  var ar=$("avatarRow");ar.innerHTML="";
  AVATARS.forEach(function(pair){
@@ -581,11 +747,17 @@ function renderCustom(){
   b.addEventListener("click",function(){G.cat=key;beep(820,.07);renderCustom();});
   catRow.appendChild(b);
  });
+ renderCustomRow("hatRow",HATS,"hat");renderCustomRow("petRow",PETS,"pet");
+ renderCustomRow("fxRow",FXS,"fx");renderCustomRow("decalRow",DECALS,"decal");
  $("coinCount").textContent=G.coins;
  $("previewName").textContent=myName();
- $("previewDesc").textContent=CATS[G.cat].label+" · "+({easy:"쉬움",normal:"보통",hard:"어려움"}[G.diff])+" · "+G.course+"m";
+ $("previewDesc").textContent=CATS[G.cat].label+" · "+DIFF_LABEL[G.diffBase]+" · "+G.course+"m · Lv."+level();
  $("previewDriver").textContent=G.avatar;
  $("previewKartBody").style.background=G.color;
+ $("previewHat").textContent=G.hat;
+ $("previewDecal").textContent=G.decal;
+ $("previewPet").textContent=G.pet;
+ renderLevel();saveGame();
  var wp=$("wpChips");
  if(wp&&wp.dataset.cat!==G.cat){
   wp.dataset.cat=G.cat;wp.innerHTML="";
@@ -602,7 +774,7 @@ function renderCustom(){
 $("nameInput").addEventListener("input",renderCustom);
 $("diffRow").addEventListener("click",function(e){
  var b=e.target.closest(".diffbtn");if(!b)return;
- G.diff=b.dataset.diff;
+ G.diff=b.dataset.diff;G.diffBase=b.dataset.diff;
  document.querySelectorAll("#diffRow .diffbtn").forEach(function(x){x.classList.toggle("sel",x===b);});
  beep(820,.07);renderCustom();
 });
@@ -631,19 +803,23 @@ function distractors(word,n,field){
  }
  return out;
 }
-var TYPE_BADGE={picture:"🖼️ 그림 보고 맞히기",listen:"🎧 듣고 맞히기",meaning:"💬 뜻 맞히기",emoji:"😀 그림 찾기",spelling:"🔤 철자 완성",build:"🧩 글자 조립",sentence:"📝 문장 완성",order:"🧱 문장 조립",phrase:"🗣️ 대화 완성"};
+var TYPE_BADGE={picture:"🖼️ 그림 보고 맞히기",listen:"🎧 듣고 맞히기",meaning:"💬 뜻 맞히기",emoji:"😀 그림 찾기",spelling:"🔤 철자 완성",build:"🧩 글자 조립",sentence:"📝 문장 완성",order:"🧱 문장 조립",phrase:"🗣️ 대화 완성",odd:"🔎 혼자 다른 친구 찾기",ox:"⭕❌ 그림과 단어 맞을까요?"};
 function makeQuestion(){
- var types={easy:["picture","picture","listen","meaning","emoji"],
-  normal:["picture","listen","meaning","emoji","spelling","build","sentence"],
-  hard:["listen","meaning","spelling","build","build","sentence","order","order","phrase"]}[G.diff];
+ var types={easy:["picture","picture","listen","meaning","emoji","ox"],
+  normal:["picture","listen","meaning","emoji","spelling","build","sentence","odd","ox"],
+  hard:["listen","meaning","spelling","build","build","sentence","order","order","phrase","odd"],
+  champion:["listen","spelling","build","sentence","order","order","phrase","phrase","odd","meaning"]}[G.diff];
  var type=pick(types);
  if(type==="phrase"&&G.cat!=="all")type="order";
  var word,tries=0,pool=poolWords();
- do{word=pick(pool);tries++;}while(word.en===G.lastWord&&tries<14);
+ var fresh=pool.filter(function(w){return !G.usedKeys.has(w.en);});
+ if(!fresh.length){G.usedKeys.clear();fresh=pool;} /* 은행 소진 후에만 새 사이클 */
+ do{word=pick(fresh);tries++;}while(word.en===G.lastWord&&tries<14&&fresh.length>1);
+ G.usedKeys.add(word.en);
  if((type==="build"||type==="spelling")&&(word.en.length<3||word.en.length>9))type="picture";
  if(type==="order"&&!SENT_TEMPLATES[word.cat])type="sentence";
  G.lastWord=word.en;
- var nOpt=G.diff==="easy"?3:4;
+ var nOpt=G.diff==="easy"?3:G.diff==="champion"?5:4;
  var q={type:type,word:word,answer:"",options:[],emoji:word.emoji,text:"",speakText:"",
   badge:TYPE_BADGE[type],hint:"",explainEn:word.en,explainKo:word.ko,build:null};
  if(type==="picture"){
@@ -682,8 +858,37 @@ function makeQuestion(){
   q.build={kind:"words",pieces:full.split(" ")};
   q.speakText=full+".";q.hint="힌트: 문장은 '"+full.split(" ")[0]+"'로 시작해요.";
   q.explainEn=full+".";q.explainKo=word.ko+"가 들어간 문장이에요.";
+ }else if(type==="odd"){
+  var mates=[word];
+  var sameCat=shuffle(VOCAB.filter(function(v){return v.cat===word.cat&&v.en!==word.en&&!G.usedKeys.has(v.en);}));
+  mates=mates.concat(sameCat.slice(0,2));
+  mates.forEach(function(m){G.usedKeys.add(m.en);});
+  var otherPool=VOCAB.filter(function(v){return v.cat!==word.cat&&!G.usedKeys.has(v.en);});
+  var odd=pick(otherPool.length?otherPool:VOCAB.filter(function(v){return v.cat!==word.cat;}));
+  G.usedKeys.add(odd.en);
+  q.word=odd;q.emoji="🔎";
+  q.text="혼자 다른 친구를 찾아요! 셋은 같은 무리예요.";
+  q.answer=odd.emoji+" "+odd.en;
+  q.options=shuffle(mates.concat([odd]).map(function(m){return m.emoji+" "+m.en;}));
+  q.speakText=odd.en;
+  q.hint="힌트: 셋은 '"+word.ko+"' 무리, 하나는 달라요!";
+  q.explainEn=odd.en;q.explainKo=odd.ko+" (혼자 다른 친구예요)";
+ }else if(type==="ox"){
+  var isTrue=Math.random()<0.5;
+  var shown=isTrue?word:pick(distractors(word,3,"en").map(function(en){
+   return VOCAB.filter(function(v){return v.en===en;})[0];}).filter(Boolean));
+  if(!shown){shown=word;isTrue=true;}
+  q.emoji=word.emoji;q.text="";q.bigWord=shown.en;
+  q.textSuffix=" 그림과 단어가 맞을까요?";
+  q.answer=isTrue?"⭕ 맞아요":"❌ 달라요";
+  q.options=["⭕ 맞아요","❌ 달라요"];
+  q.speakText=shown.en;
+  q.hint="힌트: 그림은 '"+word.ko+"'예요.";
+  q.explainEn=word.en;q.explainKo=word.ko;
  }else if(type==="phrase"){
-  var ph=pick(PHRASES);
+  var freshPh=PHRASES.filter(function(x){return !G.usedKeys.has("ph:"+x.q);});
+  var ph=pick(freshPh.length?freshPh:PHRASES);
+  G.usedKeys.add("ph:"+ph.q);
   q.word=null;q.emoji=ph.emoji;q.text="";q.bigWord='"'+ph.q+'"';q.textSuffix=" 에 알맞은 대답은?";
   q.answer=ph.a;q.options=shuffle([ph.a].concat(ph.wrong.slice(0,nOpt-1)));
   q.speakText=ph.q+" "+ph.a;q.hint="힌트: 대답의 뜻은 '"+ph.ko+"'예요.";
@@ -730,7 +935,7 @@ function showQuestion(){
  }else{
   $("buildArea").classList.add("hidden");
   var box=$("opts");box.classList.remove("hidden");box.innerHTML="";
-  var keys=["A","B","C","D"];
+  var keys=["A","B","C","D","E"];
   q.options.forEach(function(opt,i){
    var b=document.createElement("button");
    b.className="opt";
@@ -816,13 +1021,29 @@ function onCorrect(){
  var fast=G.qAttempts===0&&(performance.now()-G.qStartAt)<4000;
  sndCorrect();if(fast)setTimeout(sndFast,180);
  G.correct++;G.streak++;G.bestStreak=Math.max(G.bestStreak,G.streak);
- var coinGain=fast?20:10;
+ var fever=G.streak>=5;
+ var coinGain=Math.round((fast?20:10)*DIFF_MULT[G.diff])*(fever?2:1);
+ var boost=(13+G.streak*1.2+(G.diff==="hard"?3:G.diff==="champion"?5:0)+(fast?6:0))*DIFF_MULT[G.diff];
+ if(G.doubleNext){coinGain*=2;boost*=1.6;G.doubleNext=false;showBanner("✌️ 점수 2배 적용!");}
+ if(q.word&&q.word.en===G.luckyWord){
+  coinGain+=50;boost+=10;G.luckyWord="";
+  showBanner("🍀 행운 단어 정답! 코인 +50");confetti();
+ }
  G.raceCoins+=coinGain;G.coins+=coinGain;
  if(fast)G.fast++;
- var boost=13+G.streak*1.2+(G.diff==="hard"?3:0)+(fast?6:0);
+ gainXP(Math.round((8+(fast?5:0))*DIFF_MULT[G.diff]));
+ if(Math.random()<0.18){
+  var dk=pick(Object.keys(BAG_META));G.bag[dk]++;
+  showBanner("🎁 아이템 획득! "+BAG_META[dk].e+" "+BAG_META[dk].n);renderBag();saveGame();
+ }
+ var di=DIFF_ORDER.indexOf(G.diff);
+ if(G.streak%5===0&&di<DIFF_ORDER.length-1){
+  G.diff=DIFF_ORDER[di+1];
+  showBanner("📈 난이도 자동 상승! "+DIFF_LABEL[G.diff]+" · 보상 ×"+DIFF_MULT[G.diff]);
+ }
  G.myVel=clamp(G.myVel+boost,0,38);
  me.boostUntil=performance.now()+(fast?1300:900);
- $("feedback").textContent=(fast?"⚡ 번개 정답! 슈퍼 부스터!":pick(["정답! 쌩~ 가속! 🚀","맞았어요! 부스터! 💨","최고예요! 앞으로 슝! ⭐"]))+" +🪙"+coinGain;
+ $("feedback").textContent=(fever?"🔥 피버 모드! 코인 2배! ":fast?"⚡ 번개 정답! 슈퍼 부스터!":pick(["정답! 쌩~ 가속! 🚀","맞았어요! 부스터! 💨","최고예요! 앞으로 슝! ⭐"]))+" +🪙"+coinGain+" · "+DIFF_LABEL[G.diff];
  $("feedback").style.color="#15803d";
  showExplain();burstStars();floatText("+"+coinGain+" 🪙");
  if(q.speakText&&q.type!=="listen")speak(q.speakText);
@@ -912,10 +1133,55 @@ $("itemBtn").addEventListener("click",useItem);
 document.addEventListener("keydown",function(e){
  if(e.code==="Space"&&G.racing&&!G.finished){e.preventDefault();useItem();}
  if(G.racing&&!G.finished&&G.currentQ&&!G.currentQ.build){
-  var idx=["1","2","3","4"].indexOf(e.key);
+  var idx=["1","2","3","4","5"].indexOf(e.key);
   if(idx>=0){var opts=document.querySelectorAll(".opt");if(opts[idx]&&!opts[idx].disabled)opts[idx].click();}
  }
 });
+function renderBag(){
+ var bar=$("bagBar");if(!bar)return;
+ bar.innerHTML="";
+ Object.keys(BAG_META).forEach(function(k){
+  var b=document.createElement("button");
+  var on=(k==="double"&&G.doubleNext)||(k==="shield"&&G.shield);
+  b.className="bagbtn"+(on?" on":"");
+  b.disabled=G.bag[k]<=0;
+  b.innerHTML=BAG_META[k].e+" "+BAG_META[k].n+" <b>×"+G.bag[k]+"</b>"+(on?" ON":"");
+  b.setAttribute("aria-label",BAG_META[k].n+" 사용");
+  b.addEventListener("click",function(){useBagItem(k);});
+  bar.appendChild(b);
+ });
+}
+function useBagItem(k){
+ if(!G.racing||G.finished||G.bag[k]<=0)return;
+ var q=G.currentQ;
+ if(k==="hint"){
+  if(!q||G.qLocked)return;
+  G.bag.hint--;sndHint();
+  $("feedback").textContent="💡 "+q.hint;
+  $("feedback").style.color="#b45309";
+  if(q.speakText)speak(q.speakText);
+ }else if(k==="time"){
+  if(G.qLocked)return;
+  G.bag.time--;
+  G.qStartAt=performance.now();startTimerBar();
+  showBanner("⏰ 시간 연장! 번개 보너스 기회 다시!");
+  sndItem();
+ }else if(k==="double"){
+  if(G.doubleNext){showBanner("✌️ 이미 점수 2배가 켜져 있어요");return;}
+  G.bag.double--;G.doubleNext=true;showBanner("✌️ 다음 정답 보상 2배!");sndItem();
+ }else if(k==="shield"){
+  if(G.shield){showBanner("🛡️ 이미 보호막이 켜져 있어요");return;}
+  G.bag.shield--;G.shield=true;showBanner("🛡️ 보호막 ON! 한 번 막아줘요");sndItem();
+ }else if(k==="skip"){
+  if(G.qLocked)return;
+  G.bag.skip--;showBanner("⏭️ 스킵! 다음 문제로 가요");sndItem();
+  G.qLocked=true;stopTimerBar();
+  setTimeout(function(){if(G.racing&&!G.finished)showQuestion();},350);
+ }else if(k==="booster"){
+  G.bag.booster--;applyItem("boost");
+ }
+ renderBag();saveGame();
+}
 function useItem(){
  if(!G.item||!G.racing||G.finished)return;
  var kind=G.item;G.item=null;updateItemBtn();
@@ -951,7 +1217,7 @@ function makeRacer(id,name,avatar,color,isAI){
   dist:0,finished:false,finishAt:0,finishSeq:0,baseSpeed:0,phase:Math.random()*6.28,slowUntil:0,stunUntil:0,boostUntil:0,el:null};
 }
 function aiSpeedBase(){
- var base={easy:8.5,normal:10.5,hard:12.5}[G.diff];
+ var base={easy:8.5,normal:10.5,hard:12.5,champion:14.5}[G.diffBase];
  return base+(Math.random()*3-1.2);
 }
 function addAIs(count){
@@ -971,9 +1237,11 @@ function resetRaceState(){
  G.racing=false;G.finished=false;G.myVel=0;G.stunUntil=0;G.shield=false;
  G.item=null;G.itemGauge=0;G.streak=0;G.bestStreak=0;G.correct=0;G.wrong=0;G.fast=0;
  G.raceCoins=0;G.finishOrder=[];G.missed={};G.prevRank=0;G.lastCheckpoint=0;
+ G.usedKeys=new Set();G.diff=G.diffBase;G.doubleNext=false;
+ G.luckyWord=pick(poolWords()).en;
  clearInterval(G.rouletteTimer);
  G.racers.forEach(function(r){r.dist=0;r.finished=false;r.finishAt=0;r.finishSeq=0;r.slowUntil=0;r.stunUntil=0;r.boostUntil=0;if(r.isAI)r.baseSpeed=aiSpeedBase();});
- $("raceCoins").textContent="0";updateItemBtn();updateStreak();
+ $("raceCoins").textContent="0";updateItemBtn();updateStreak();renderBag();
 }
 function buildLanes(){
  var box=$("lanes");box.innerHTML="";
@@ -988,7 +1256,15 @@ function buildLanes(){
   var drv=document.createElement("div");drv.className="driver";drv.textContent=r.avatar;
   var w1=document.createElement("span");w1.className="wheel w1";
   var w2=document.createElement("span");w2.className="wheel w2";
+  if(r.id===G.myId){
+   if(G.hat){var hat=document.createElement("span");hat.className="hat";hat.textContent=G.hat;kart.appendChild(hat);}
+   var decal=document.createElement("span");decal.className="decal";decal.textContent=G.decal;kart.appendChild(decal);
+  }
   kart.appendChild(drv);kart.appendChild(w1);kart.appendChild(w2);
+  if(r.id===G.myId){
+   if(G.pet){var pet=document.createElement("span");pet.className="pet";pet.textContent=G.pet;el.appendChild(pet);}
+   if(G.fx){var fx=document.createElement("span");fx.className="fx";fx.textContent=G.fx;el.appendChild(fx);}
+  }
   wrap.appendChild(kart);
   el.appendChild(tag);el.appendChild(wrap);
   lane.appendChild(el);box.appendChild(lane);
@@ -1040,6 +1316,7 @@ function startCountdown(){
    G.racing=true;G.startAt=performance.now();G.lastFrame=performance.now();
    G.prevRank=sortedRacers().indexOf(myRacer())+1;
    showQuestion();
+   showBanner("🍀 행운 단어: "+G.luckyWord+" 를 맞히면 코인 +50!");
    requestAnimationFrame(raceLoop);
   }
  }
@@ -1186,7 +1463,12 @@ function showPodium(){
  var sorted=sortedRacers(),me=myRacer();
  var rank=sorted.indexOf(me)+1;
  var bonus=[150,100,80,60,50,40,30,20][rank-1]||15;
- if(!showPodium._paid){G.coins+=bonus;G.raceCoins+=bonus;showPodium._paid=true;}
+ if(!showPodium._paid){
+  G.coins+=bonus;G.raceCoins+=bonus;showPodium._paid=true;
+  gainXP(30+(9-Math.min(rank,8))*8+G.correct*3);
+  var gift=pick(Object.keys(BAG_META));G.bag[gift]++;renderBag();saveGame();
+  showPodium._gift=gift;
+ }
  show("podiumScreen");
  var pod=$("podium");pod.innerHTML="";
  [1,0,2].forEach(function(idx){
@@ -1202,7 +1484,7 @@ function showPodium(){
  });
  $("resultLine").textContent=
   (rank===1?"🎉 우승했어요! 챔피언!":rank<=3?"🎉 "+rank+"위! 시상대에 올랐어요!":"🏁 "+rank+"위로 완주했어요!")+
-  " 완주 보너스 🪙+"+bonus;
+  " 완주 보너스 🪙+"+bonus+(showPodium._gift?" · 🎁 "+BAG_META[showPodium._gift].e+" "+BAG_META[showPodium._gift].n+" 획득!":"")+" · Lv."+level();
  var total=G.correct+G.wrong;
  $("statAcc").textContent=total?Math.round(G.correct/total*100)+"%":"-";
  $("statStreak").textContent=G.bestStreak+"연속";
@@ -1267,6 +1549,11 @@ function showLobby(){
   var s=document.createElement("span");s.textContent=ch;codeBox.appendChild(s);
  });
  $("lobbySetting").textContent="📚 "+settingText();
+ var qr=$("lobbyQr");
+ if(qr&&typeof QRCode!=="undefined"&&/^https?:\/\//.test(location.href)){
+  qr.innerHTML="";qr.style.display="block";
+  new QRCode(qr,{text:location.href.split("#")[0].split("?")[0]+"?code="+G.roomCode,width:200,height:200,correctLevel:QRCode.CorrectLevel.M});
+ }
  $("startRaceBtn").classList.toggle("hidden",G.mode!=="host");
  $("rejoinBtn").style.display="none";
  renderRoster();
@@ -1315,10 +1602,10 @@ function applySettings(data){
  if(data&&typeof data==="object"){
   if(data.goal!==undefined)GOAL=validGoal(data.goal);
   if(data.cat!==undefined)G.cat=validCat(data.cat);
-  if(data.diff==="easy"||data.diff==="normal"||data.diff==="hard")G.diff=data.diff;
+  if(DIFF_ORDER.indexOf(data.diff)>=0){G.diff=data.diff;G.diffBase=data.diff;}
  }
 }
-function settingsPayload(){return{goal:GOAL,cat:G.cat,diff:G.diff};}
+function settingsPayload(){return{goal:GOAL,cat:G.cat,diff:G.diffBase};}
 function destroyPeer(){
  try{Object.keys(G.conns).forEach(function(k){try{G.conns[k].close();}catch(e){}});}catch(e){}
  G.conns={};
@@ -1577,7 +1864,18 @@ $("leaveLobbyBtn").addEventListener("click",function(){
 });
 
 /* ================= 시작 ================= */
-renderCustom();
+loadGame();
+document.querySelectorAll("#diffRow .diffbtn").forEach(function(x){x.classList.toggle("sel",x.dataset.diff===G.diffBase);});
+document.querySelectorAll("#courseRow .diffbtn").forEach(function(x){x.classList.toggle("sel",Number(x.dataset.course)===G.course);});
+$("muteBtn").textContent=G.muted?"🔇 음소거":"🔊 소리";
+try{
+ var codeParam=new URLSearchParams(location.search).get("code");
+ if(codeParam&&/^\d{4}$/.test(codeParam)){
+  $("codeInput").value=codeParam;
+  homeError("🚪 방 코드 "+codeParam+" 입력 완료! 이름 쓰고 입장 버튼을 눌러요");
+ }
+}catch(e){}
+renderCustom();renderBag();
 show("homeScreen");
 </script>
 </body>

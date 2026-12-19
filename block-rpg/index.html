@@ -62,6 +62,25 @@ h1{font-size:clamp(34px,6vw,58px);margin:8px 0 2px;color:#fff;text-shadow:0 4px 
 .conf{position:absolute;top:-20px;width:12px;height:18px;animation:fall linear forwards}
 @keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
 .stat{display:flex;justify-content:space-between;font-size:21px;font-weight:800;padding:9px 4px;border-bottom:2px dashed #cfd8dc}
+#profileBox{background:linear-gradient(135deg,#fff8e1,#ffe0b2);border:3px solid #ffb300;border-radius:18px;padding:12px 16px;margin-top:14px;font-weight:800;font-size:17px;line-height:1.5}
+#profileBox .lv{font-size:26px;font-weight:900;color:#e65100}
+.xpwrap{height:20px;background:#fff;border-radius:999px;overflow:hidden;border:2px solid #ffb300;margin:6px 0}
+.xpfill{height:100%;background:linear-gradient(90deg,#ab47bc,#8e24aa);transition:width .5s}
+#hudLv{background:linear-gradient(135deg,#ffb300,#fb8c00);color:#fff;border-radius:999px;padding:2px 12px;font-size:19px}
+#itemBar{position:absolute;left:50%;transform:translateX(-50%);bottom:22px;display:flex;gap:8px;z-index:6;flex-wrap:wrap;justify-content:center;max-width:96vw}
+.itembtn{pointer-events:auto;background:rgba(255,255,255,.95);border-radius:14px;padding:10px 14px;font-size:16px;font-weight:900;box-shadow:0 4px 12px rgba(0,0,0,.25)}
+.itembtn:disabled{opacity:.45}
+.itembtn.on{background:#fff3e0;border:3px solid #fb8c00}
+.qitems{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.qitems button{flex:1;padding:13px 8px;border-radius:14px;background:#fff8e1;border:3px solid #ffb300;font-size:16px;font-weight:900}
+.qitems button:disabled{opacity:.45}
+.qitems button.on{background:#ffe0b2;border-color:#e65100}
+#levelUp{position:absolute;inset:0;display:none;align-items:center;justify-content:center;z-index:40;pointer-events:none}
+#levelUp .box{background:linear-gradient(135deg,#ffb300,#fb8c00);color:#fff;border-radius:30px;padding:28px 50px;font-size:42px;font-weight:900;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.45);animation:pop .5s}
+#levelUp .box small{display:block;font-size:20px;margin-top:6px}
+@keyframes pop{0%{transform:scale(.4) rotate(-6deg)}60%{transform:scale(1.15) rotate(2deg)}100%{transform:scale(1)}}
+.opt:disabled{opacity:.45;cursor:not-allowed}
+.opt small{display:block;font-size:12px}
 </style></head><body>
 
 <section id="home" class="screen on">
@@ -77,8 +96,12 @@ h1{font-size:clamp(34px,6vw,58px);margin:8px 0 2px;color:#fff;text-shadow:0 4px 
    <div class="lbl">모자</div><div class="opts" id="hatOpts"></div>
    <div class="lbl">옷 색</div><div class="opts" id="shirtOpts"></div>
    <div class="lbl">액세서리</div><div class="opts" id="accOpts"></div>
+   <div class="lbl">🐾 펫</div><div class="opts" id="petOpts"></div>
+   <div class="lbl">🌈 이펙트</div><div class="opts" id="effectOpts"></div>
   </div>
  </div>
+ <div class="lbl">📚 문제 난이도 (어려울수록 보상 ↑)</div><div class="opts" id="diffOpts"></div>
+ <div id="profileBox"></div>
  <button class="bigbtn green" id="soloBtn">▶ 혼자 모험 시작!</button>
  <div class="row">
   <button class="bigbtn blue" id="hostBtn">👑 방 만들기 (친구들과)</button>
@@ -87,7 +110,10 @@ h1{font-size:clamp(34px,6vw,58px);margin:8px 0 2px;color:#fff;text-shadow:0 4px 
  </div>
  <div class="how">🕹️ 조이스틱이나 방향키/WASD로 움직여요. NPC·몬스터·포털 가까이 가서 <b>상호작용</b> 버튼(또는 E키)을 눌러요.<br>
  📜 퀘스트 문제를 맞히면 골드와 경험치를 받아요. 틀리면 힌트 보고 다시 도전!<br>
- 🏰 마을 → 숲 → 동굴 → 성 순서로 탐험하고 마지막 보스 <b>블록 드래곤</b>을 물리치면 우승!</div>
+ 🏰 마을 → 숲 → 동굴 → 성 순서로 탐험하고 마지막 보스 <b>블록 드래곤</b>을 물리치면 우승!<br>
+ ⭐ 경험치를 모아 레벨 업! 모자·액세서리·펫·이펙트가 해금돼요. 진행 상황은 자동 저장돼요.<br>
+ 🎒 아이템: 💡힌트권 ✖️2 점수 2배 🛡️보호막 🧪포션 — 상점에서 사거나 몬스터가 떨어뜨려요.
+ <button id="resetBtn" style="background:none;color:#b71c1c;font-weight:900;font-size:15px;text-decoration:underline">처음부터 다시 시작(저장 지우기)</button></div>
  </div>
 </section>
 
@@ -111,18 +137,30 @@ h1{font-size:clamp(34px,6vw,58px);margin:8px 0 2px;color:#fff;text-shadow:0 4px 
    <div class="bar xp"><i id="xpBar" style="width:0%"></i></div>
   </div>
   <div class="hudbox" id="hudGold">🪙 0 · 🧪 2</div>
+  <div class="hudbox" id="hudExp">⭐ 경험치 0/40</div>
   <div class="hudbox" id="questBox">📜 퀘스트</div>
   <div style="flex:1"></div>
   <button class="hudbtn" id="soundBtn">🔊</button>
   <button class="hudbtn" id="homeBtn2">🏠</button>
  </div>
  <div id="toast"></div>
+ <div id="itemBar">
+  <button class="itembtn" id="itemHint">💡 힌트권 ×0</button>
+  <button class="itembtn" id="itemDouble">✖️2 점수2배 ×0</button>
+  <button class="itembtn" id="itemShield">🛡️ 보호막 ×0</button>
+  <button class="itembtn" id="itemPotion">🧪 포션 ×0</button>
+ </div>
  <div id="joy"><div id="stick"></div></div>
  <button id="actBtn">✋<br>상호작용</button>
 </section>
 
 <div class="modal" id="quizModal"><div class="card">
  <h2 id="quizTitle">📜 퀘스트</h2><p id="quizText"></p><div id="quizChoices"></div>
+ <div class="qitems">
+  <button id="qHintBtn">💡 힌트권 쓰기</button>
+  <button id="qDoubleBtn">✖️2 점수 2배</button>
+  <button id="qShieldBtn">🛡️ 보호막</button>
+ </div>
  <p id="quizFeed" style="font-weight:900"></p>
  <button class="bigbtn blue" id="quizClose" style="display:none">확인</button>
 </div></div>
@@ -138,6 +176,8 @@ h1{font-size:clamp(34px,6vw,58px);margin:8px 0 2px;color:#fff;text-shadow:0 4px 
   <button class="bbtn" style="background:#8e24aa" id="skillBtn">✨ 스킬 (MP 10)</button>
   <button class="bbtn" style="background:#00897b" id="potBtn">🧪 포션</button>
   <button class="bbtn" style="background:#607d8b" id="runBtn">🏃 도망</button>
+  <button class="bbtn" style="background:#00838f" id="bShieldBtn">🛡️ 보호막</button>
+  <button class="bbtn" style="background:#ef6c00" id="bDoubleBtn">✖️2 보상 2배</button>
  </div>
 </div></div>
 
@@ -151,6 +191,7 @@ h1{font-size:clamp(34px,6vw,58px);margin:8px 0 2px;color:#fff;text-shadow:0 4px 
  <button class="bigbtn green" id="againBtn">🔁 계속 탐험하기</button>
 </div></div>
 <div id="confetti"></div>
+<div id="levelUp"><div class="box">🎊 레벨 업!<small id="levelUpTxt"></small></div></div>
 
 <script>
 "use strict";
@@ -161,43 +202,144 @@ const Core={
  expNeed:lv=>40+(lv-1)*35,
  damage:(atk,def,crit)=>Math.max(1,Math.round((atk+Core.rnd(-3,4)-def)*(crit?1.8:1))),
  gainExp(p,amt){p.exp+=amt;let ups=0;while(p.exp>=Core.expNeed(p.lv)){p.exp-=Core.expNeed(p.lv);p.lv++;p.maxHp+=14;p.maxMp+=4;p.atk+=3;p.hp=p.maxHp;p.mp=p.maxMp;ups++}return ups},
- quizReward:(tries)=>tries===1?{gold:60,exp:25}:{gold:30,exp:12},
- makeMathQuiz(){const t=Core.rnd(1,4);let q,a;
-  if(t===1){const x=Core.rnd(12,89),y=Core.rnd(11,79);q=`${x} + ${y} = ?`;a=x+y}
-  else if(t===2){const x=Core.rnd(3,9),y=Core.rnd(3,9);q=`${x} × ${y} = ?`;a=x*y}
-  else if(t===3){const x=Core.rnd(25,99),y=Core.rnd(6,24);q=`${x} − ${y} = ?`;a=x-y}
-  else{const d=Core.rnd(2,9),n=d*Core.rnd(2,9);q=`${n} ÷ ${d} = ?`;a=n/d}
-  const set=new Set([a]);while(set.size<4)set.add(Math.max(0,a+Core.rnd(-12,12)||a+3));
+ DIFFS:{
+  1:{label:"🌱 쉬움",gold:40,exp:16,maxTries:3,hint:"always"},
+  2:{label:"⭐ 보통",gold:60,exp:25,maxTries:2,hint:"afterWrong"},
+  3:{label:"🔥 어려움",gold:95,exp:42,maxTries:2,hint:"afterWrong"},
+  4:{label:"👑 도전",gold:150,exp:70,maxTries:2,hint:"none"},
+ },
+ quizReward(tries,diff){const d=Core.DIFFS[diff||2];const mul=tries===1?1:0.55;
+  return{gold:Math.round(d.gold*mul),exp:Math.round(d.exp*mul)}},
+ /* 한 판(세션) 중복 방지: usedIds에 없는 문제만 고른다. 다 썼으면 null */
+ pickFromBank(bank,usedIds,diff){
+  let pool=bank.filter(q=>q.diff===diff&&!usedIds.has(q.id));
+  if(!pool.length)pool=bank.filter(q=>Math.abs(q.diff-diff)===1&&!usedIds.has(q.id));
+  if(!pool.length)return null;
+  return pool[Core.rnd(0,pool.length-1)]},
+ makeMathQuiz(diff){diff=diff||2;let q,a,hint="자릿수를 나눠서 천천히 계산해 봐요.";
+  const R=Core.rnd;
+  if(diff===1){const t=R(1,4);
+   if(t===1){const x=R(3,19),y=R(2,15);q=`${x} + ${y} = ?`;a=x+y}
+   else if(t===2){const x=R(8,30),y=R(2,7);q=`${x} − ${y} = ?`;a=x-y}
+   else if(t===3){const x=R(2,5),y=R(2,9);q=`${x} × ${y} = ?`;a=x*y;hint="구구단을 떠올려 봐요."}
+   else{const x=R(2,20);q=`${x}보다 1 큰 수는?`;a=x+1}}
+  else if(diff===2){const t=R(1,6);
+   if(t===1){const x=R(12,89),y=R(11,79);q=`${x} + ${y} = ?`;a=x+y}
+   else if(t===2){const x=R(3,9),y=R(3,9);q=`${x} × ${y} = ?`;a=x*y}
+   else if(t===3){const x=R(25,99),y=R(6,24);q=`${x} − ${y} = ?`;a=x-y}
+   else if(t===4){const d=R(2,9),n=d*R(2,9);q=`${n} ÷ ${d} = ?`;a=n/d}
+   else if(t===5){const x=R(2,9),y=R(2,9),z=R(2,20);q=`${x} × ${y} + ${z} = ?`;a=x*y+z;hint="곱셈을 먼저 계산해요."}
+   else{const x=R(3,12);q=`한 변이 ${x}cm인 정사각형의 둘레는 몇 cm?`;a=x*4;hint="네 변의 길이를 모두 더해요."}}
+  else if(diff===3){const t=R(1,6);
+   if(t===1){const x=R(12,29),y=R(11,19);q=`${x} × ${y} = ?`;a=x*y;hint="한 수를 나눠서 곱해 봐요. 예: ×10과 ×나머지"}
+   else if(t===2){const d=R(3,9),n=d*R(11,19);q=`${n} ÷ ${d} = ?`;a=n/d}
+   else if(t===3){const x=R(6,15),y=R(4,12);q=`가로 ${x}cm, 세로 ${y}cm인 직사각형의 넓이는 몇 cm²?`;a=x*y;hint="넓이 = 가로 × 세로"}
+   else if(t===4){const x=R(120,480),y=R(35,95),z=R(10,60);q=`${x} − ${y} + ${z} = ?`;a=x-y+z;hint="왼쪽부터 차례로 계산해요."}
+   else if(t===5){const d=R(2,9),k=R(3,12);q=`${d}의 배수 중 ${d*k} 바로 다음 배수는?`;a=d*(k+1);hint=d+"씩 커져요."}
+   else{const h=R(2,5),m=R(10,50);q=`${h}시간 ${m}분은 모두 몇 분?`;a=h*60+m;hint="1시간은 60분이에요."}}
+  else{const t=R(1,6);
+   if(t===1){const x=R(3,15),b=R(4,30);q=`어떤 수에 ${x}를 곱했더니 ${x*b}가 됐어요. 어떤 수는?`;a=b;hint="거꾸로 나눠 봐요."}
+   else if(t===2){const base=[100,200,400,500][R(0,3)],pct=[10,20,25,50][R(0,3)];q=`${base}의 ${pct}%는 얼마?`;a=base*pct/100;hint="100으로 나눈 뒤 곱해요."}
+   else if(t===3){const a1=R(2,9),d=R(2,7),n=R(5,9);q=`수 배열 ${a1}, ${a1+d}, ${a1+2*d}, … 에서 ${n}번째 수는?`;a=a1+(n-1)*d;hint="얼마씩 커지는지 먼저 찾아요."}
+   else if(t===4){const x=R(3,12),y=R(3,12);q=`${x}과(와) ${y}의 최소공배수는?`;
+    let l=x;while(l%y!==0)l+=x;a=l;hint="두 수의 배수 중 가장 작은 공통 배수예요."}
+   else if(t===5){const vals=[R(5,20),R(5,20),R(5,20)];vals[2]=vals[0]+vals[1]+3*0;const avg=(vals[0]+vals[1]+vals[2])/3;
+    if(Number.isInteger(avg)){q=`${vals[0]}, ${vals[1]}, ${vals[2]}의 평균은?`;a=avg}
+    else{const x=R(6,18);q=`${x} × ${x} − ${x} = ?`;a=x*x-x}
+    hint="평균은 모두 더해 개수로 나눠요."}
+   else{const total=R(4,9)*6;q=`사탕 ${total}개를 2:4의 비로 나누면 적은 쪽은 몇 개?`;a=total/3;hint="전체를 6몫으로 나눠요."}}
+  const set=new Set([a]);let guard=0;
+  while(set.size<4&&guard++<80){const off=R(-15,15);if(off!==0)set.add(Math.max(0,a+off))}
+  while(set.size<4)set.add(a+set.size*7);
   const choices=Core.shuffle([...set]);
-  return{subj:"수학",q,choices,ans:choices.indexOf(a),hint:"자릿수를 나눠서 천천히 계산해 봐요.",why:`정답은 ${a}예요.`}},
+  return{subj:"수학",q,choices,ans:choices.indexOf(a),hint,why:`정답은 ${a}예요.`,diff,id:"gen:"+q}},
 };
 const QUIZ_BANK=[
- {subj:"국어",q:"다음 중 받침이 있는 낱말은?",choices:["사과","학교","바다","우유"],ans:1,hint:"글자 아래쪽을 잘 봐요.",why:"'학'과 '교' 중 '학'에 받침 ㄱ이 있어요."},
- {subj:"국어",q:"'빠르다'의 반대말은?",choices:["크다","느리다","밝다","가볍다"],ans:1,hint:"거북이를 떠올려 봐요.",why:"빠르다의 반대말은 느리다예요."},
- {subj:"국어",q:"문장의 끝에 쓰는 부호가 아닌 것은?",choices:["마침표(.)","물음표(?)","쉼표(,)","느낌표(!)"],ans:2,hint:"문장 중간에서 쉬어 읽을 때 써요.",why:"쉼표는 문장 중간에 써요."},
- {subj:"국어",q:"'손이 크다'는 무슨 뜻일까요?",choices:["손이 실제로 크다","씀씀이가 크다","힘이 세다","글씨를 잘 쓴다"],ans:1,hint:"관용 표현이에요.",why:"돈이나 물건을 넉넉히 쓰는 뜻이에요."},
- {subj:"사회",q:"우리나라의 수도는?",choices:["부산","대구","서울","인천"],ans:2,hint:"한강이 흐르는 도시예요.",why:"대한민국의 수도는 서울이에요."},
- {subj:"사회",q:"지도의 네 방향 중 해가 뜨는 쪽은?",choices:["서쪽","동쪽","남쪽","북쪽"],ans:1,hint:"아침 해를 떠올려 봐요.",why:"해는 동쪽에서 떠요."},
- {subj:"사회",q:"우리나라에서 가장 큰 섬은?",choices:["울릉도","강화도","제주도","거제도"],ans:2,hint:"한라산이 있는 섬이에요.",why:"제주도가 가장 큰 섬이에요."},
- {subj:"사회",q:"대구의 대표 특산품으로 유명한 것은?",choices:["사과","한라봉","배","포도"],ans:0,hint:"'사과의 도시'라고 불렸어요.",why:"대구는 사과로 유명해요."},
- {subj:"과학",q:"식물이 햇빛으로 양분을 만드는 작용은?",choices:["호흡","광합성","증발","발효"],ans:1,hint:"잎에서 일어나요.",why:"광합성으로 양분을 만들어요."},
- {subj:"과학",q:"물이 얼면 무엇이 될까요?",choices:["수증기","얼음","안개","이슬"],ans:1,hint:"냉동실을 떠올려 봐요.",why:"물은 얼어 얼음이 돼요."},
- {subj:"과학",q:"자석에 붙는 물건은?",choices:["나무젓가락","쇠못","지우개","종이컵"],ans:1,hint:"철로 만든 것을 찾아요.",why:"쇠못은 철이라 자석에 붙어요."},
- {subj:"과학",q:"곤충의 다리는 몇 개일까요?",choices:["4개","6개","8개","10개"],ans:1,hint:"개미 다리를 세어 봐요.",why:"곤충은 다리가 6개예요."},
- {subj:"수학",q:"1시간은 몇 분일까요?",choices:["30분","60분","90분","100분"],ans:1,hint:"시계 한 바퀴예요.",why:"1시간은 60분이에요."},
- {subj:"수학",q:"직각은 몇 도일까요?",choices:["45도","90도","180도","360도"],ans:1,hint:"책 모서리 각도예요.",why:"직각은 90도예요."},
- {subj:"수학",q:"분수 1/2과 같은 것은?",choices:["2/4","1/3","3/4","2/3"],ans:0,hint:"분자와 분모에 같은 수를 곱해요.",why:"1/2 = 2/4예요."},
- {subj:"국어",q:"높임말로 알맞은 것은?",choices:["밥 먹어","진지 드세요","밥 줘","먹어라"],ans:1,hint:"어른께 쓰는 말을 찾아요.",why:"'진지 드세요'가 높임말이에요."},
+ {subj:"국어",q:"다음 중 받침이 있는 낱말은?",choices:["사과","학교","바다","우유"],ans:1,hint:"글자 아래쪽을 잘 봐요.",why:"'학'과 '교' 중 '학'에 받침 ㄱ이 있어요.",diff:1},
+ {subj:"국어",q:"'빠르다'의 반대말은?",choices:["크다","느리다","밝다","가볍다"],ans:1,hint:"거북이를 떠올려 봐요.",why:"빠르다의 반대말은 느리다예요.",diff:1},
+ {subj:"국어",q:"문장의 끝에 쓰는 부호가 아닌 것은?",choices:["마침표(.)","물음표(?)","쉼표(,)","느낌표(!)"],ans:2,hint:"문장 중간에서 쉬어 읽을 때 써요.",why:"쉼표는 문장 중간에 써요.",diff:2},
+ {subj:"국어",q:"'손이 크다'는 무슨 뜻일까요?",choices:["손이 실제로 크다","씀씀이가 크다","힘이 세다","글씨를 잘 쓴다"],ans:1,hint:"관용 표현이에요.",why:"돈이나 물건을 넉넉히 쓰는 뜻이에요.",diff:3},
+ {subj:"사회",q:"우리나라의 수도는?",choices:["부산","대구","서울","인천"],ans:2,hint:"한강이 흐르는 도시예요.",why:"대한민국의 수도는 서울이에요.",diff:1},
+ {subj:"사회",q:"지도의 네 방향 중 해가 뜨는 쪽은?",choices:["서쪽","동쪽","남쪽","북쪽"],ans:1,hint:"아침 해를 떠올려 봐요.",why:"해는 동쪽에서 떠요.",diff:1},
+ {subj:"사회",q:"우리나라에서 가장 큰 섬은?",choices:["울릉도","강화도","제주도","거제도"],ans:2,hint:"한라산이 있는 섬이에요.",why:"제주도가 가장 큰 섬이에요.",diff:2},
+ {subj:"사회",q:"대구의 대표 특산품으로 유명한 것은?",choices:["사과","한라봉","배","포도"],ans:0,hint:"'사과의 도시'라고 불렸어요.",why:"대구는 사과로 유명해요.",diff:2},
+ {subj:"과학",q:"식물이 햇빛으로 양분을 만드는 작용은?",choices:["호흡","광합성","증발","발효"],ans:1,hint:"잎에서 일어나요.",why:"광합성으로 양분을 만들어요.",diff:2},
+ {subj:"과학",q:"물이 얼면 무엇이 될까요?",choices:["수증기","얼음","안개","이슬"],ans:1,hint:"냉동실을 떠올려 봐요.",why:"물은 얼어 얼음이 돼요.",diff:1},
+ {subj:"과학",q:"자석에 붙는 물건은?",choices:["나무젓가락","쇠못","지우개","종이컵"],ans:1,hint:"철로 만든 것을 찾아요.",why:"쇠못은 철이라 자석에 붙어요.",diff:1},
+ {subj:"과학",q:"곤충의 다리는 몇 개일까요?",choices:["4개","6개","8개","10개"],ans:1,hint:"개미 다리를 세어 봐요.",why:"곤충은 다리가 6개예요.",diff:2},
+ {subj:"수학",q:"1시간은 몇 분일까요?",choices:["30분","60분","90분","100분"],ans:1,hint:"시계 한 바퀴예요.",why:"1시간은 60분이에요.",diff:1},
+ {subj:"수학",q:"직각은 몇 도일까요?",choices:["45도","90도","180도","360도"],ans:1,hint:"책 모서리 각도예요.",why:"직각은 90도예요.",diff:2},
+ {subj:"수학",q:"분수 1/2과 같은 것은?",choices:["2/4","1/3","3/4","2/3"],ans:0,hint:"분자와 분모에 같은 수를 곱해요.",why:"1/2 = 2/4예요.",diff:3},
+ {subj:"국어",q:"높임말로 알맞은 것은?",choices:["밥 먹어","진지 드세요","밥 줘","먹어라"],ans:1,hint:"어른께 쓰는 말을 찾아요.",why:"'진지 드세요'가 높임말이에요.",diff:2},
+ {subj:"국어",q:"'학교'의 첫 글자 초성은?",choices:["ㄱ","ㅎ","ㅅ","ㅂ"],ans:1,hint:"학의 첫소리를 들어 봐요.",why:"'학'은 ㅎ으로 시작해요.",diff:1},
+ {subj:"국어",q:"'크다'의 반대말은?",choices:["작다","높다","넓다","길다"],ans:0,hint:"코끼리와 개미를 떠올려요.",why:"크다의 반대말은 작다예요.",diff:1},
+ {subj:"국어",q:"맞춤법이 바른 것은?",choices:["됬다","됐다","됬어","됀"],ans:1,hint:"'되었다'가 줄어든 말이에요.",why:"'됐다'가 바른 표기예요.",diff:1},
+ {subj:"국어",q:"'먹다'의 높임말은?",choices:["먹어라","드시다","먹자","먹니"],ans:1,hint:"어른께 쓰는 말을 찾아요.",why:"높임말은 '드시다'예요.",diff:2},
+ {subj:"국어",q:"속담 '티끌 모아 ___'",choices:["바다","태산","하늘","강"],ans:1,hint:"작은 것이 모여 커져요.",why:"티끌 모아 태산이에요.",diff:2},
+ {subj:"국어",q:"'즐겁다'와 비슷한 말은?",choices:["슬프다","기쁘다","무섭다","피곤하다"],ans:1,hint:"웃는 얼굴을 떠올려요.",why:"즐겁다와 기쁘다는 비슷한 말이에요.",diff:2},
+ {subj:"국어",q:"'철수가 공을 찬다'에서 주어는?",choices:["공을","찬다","철수가","없다"],ans:2,hint:"'누가'에 해당하는 말이에요.",why:"주어는 '철수가'예요.",diff:2},
+ {subj:"국어",q:"'값'의 바른 발음은?",choices:["[값]","[갑]","[가]","[값스]"],ans:1,hint:"받침 겹받침 발음을 생각해요.",why:"'값'은 [갑]으로 읽어요.",diff:2},
+ {subj:"국어",q:"'발이 넓다'는 무슨 뜻일까요?",choices:["발이 크다","아는 사람이 많다","빨리 걷는다","키가 크다"],ans:1,hint:"관용 표현이에요.",why:"교제가 넓어 아는 사람이 많다는 뜻이에요.",diff:3},
+ {subj:"국어",q:"사자성어 '일석이조'의 뜻은?",choices:["돌 하나로 새 두 마리","한 가지 일로 두 가지 이익","두 번 실패","빠른 속도"],ans:1,hint:"한 번에 두 가지를 얻어요.",why:"한 가지 일로 두 이익을 얻는다는 뜻이에요.",diff:3},
+ {subj:"국어",q:"띄어쓰기가 바른 문장은?",choices:["나는학교에간다","나는 학교에 간다","나는 학교 에간다","나 는학교에 간다"],ans:1,hint:"낱말 단위로 띄어요.",why:"'나는 학교에 간다'가 바른 띄어쓰기예요.",diff:3},
+ {subj:"국어",q:"다음 중 의성어는?",choices:["반짝반짝","멍멍","빠르게","조용히"],ans:1,hint:"소리를 흉내 낸 말이에요.",why:"'멍멍'은 소리를 흉내 낸 의성어예요.",diff:3},
+ {subj:"국어",q:"속담 '소 잃고 외양간 고친다'의 뜻은?",choices:["미리 준비한다","일이 잘못된 뒤에야 대비한다","소를 잘 키운다","집이 튼튼하다"],ans:1,hint:"때를 놓친 뒤의 행동이에요.",why:"실패한 뒤에야 뒤늦게 대비한다는 뜻이에요.",diff:4},
+ {subj:"국어",q:"다음 중 순우리말은?",choices:["학교","하늘","컴퓨터","버스"],ans:1,hint:"한자어나 외래어가 아닌 말이에요.",why:"'하늘'은 순우리말이에요.",diff:4},
+ {subj:"사회",q:"우리나라의 국기는?",choices:["태극기","일장기","성조기","오성홍기"],ans:0,hint:"태극 문양이 그려져 있어요.",why:"우리나라 국기는 태극기예요.",diff:1},
+ {subj:"사회",q:"봄 다음에 오는 계절은?",choices:["가을","겨울","여름","장마"],ans:2,hint:"날씨가 더워지는 계절이에요.",why:"봄 다음은 여름이에요.",diff:1},
+ {subj:"사회",q:"한강이 흐르는 도시는?",choices:["부산","서울","광주","대전"],ans:1,hint:"우리나라 수도예요.",why:"한강은 서울을 흘러요.",diff:2},
+ {subj:"사회",q:"광복절은 몇 월 며칠일까요?",choices:["3월 1일","6월 6일","8월 15일","10월 3일"],ans:2,hint:"나라를 되찾은 날이에요.",why:"광복절은 8월 15일이에요.",diff:2},
+ {subj:"사회",q:"우리나라에서 가장 긴 강은?",choices:["한강","낙동강","금강","섬진강"],ans:1,hint:"경상도를 흘러 남해로 가요.",why:"가장 긴 강은 낙동강이에요.",diff:2},
+ {subj:"사회",q:"시장의 역할로 알맞은 것은?",choices:["물건을 사고판다","법을 만든다","군대를 훈련한다","날씨를 잰다"],ans:0,hint:"물건과 돈이 오가는 곳이에요.",why:"시장은 물건을 사고파는 곳이에요.",diff:2},
+ {subj:"사회",q:"삼국 중 신라의 수도는?",choices:["평양","경주","한양","개성"],ans:1,hint:"불국사와 석굴암이 있어요.",why:"신라의 수도는 경주예요.",diff:3},
+ {subj:"사회",q:"조선의 수도였던 곳은?",choices:["경주","개성","한양","평양"],ans:2,hint:"지금의 서울이에요.",why:"조선의 수도는 한양(지금의 서울)이에요.",diff:3},
+ {subj:"사회",q:"독도는 어느 바다에 있을까요?",choices:["서해","남해","동해","황해"],ans:2,hint:"울릉도 동쪽에 있어요.",why:"독도는 동해에 있어요.",diff:3},
+ {subj:"사회",q:"대구를 흐르는 큰 강은?",choices:["한강","금호강","영산강","섬진강"],ans:1,hint:"대구 동쪽을 흘러 낙동강과 만나요.",why:"대구를 흐르는 강은 금호강이에요.",diff:3},
+ {subj:"사회",q:"지도의 축척이란?",choices:["방향 표시","실제 거리를 줄여 나타낸 비율","색깔 표시","높이 표시"],ans:1,hint:"지도 거리와 실제 거리의 관계예요.",why:"축척은 실제 거리를 줄인 비율이에요.",diff:3},
+ {subj:"사회",q:"우리나라에서 가장 높은 법은?",choices:["학교 규칙","헌법","조례","약속"],ans:1,hint:"모든 법의 바탕이에요.",why:"가장 높은 법은 헌법이에요.",diff:4},
+ {subj:"사회",q:"민주주의에서 나라의 주인은?",choices:["왕","국민","군대","회사"],ans:1,hint:"선거로 대표를 뽑아요.",why:"민주주의에서 주인은 국민이에요.",diff:4},
+ {subj:"사회",q:"6·25 전쟁이 일어난 해는?",choices:["1945년","1950년","1960년","1988년"],ans:1,hint:"1950년 6월 25일이에요.",why:"6·25 전쟁은 1950년에 일어났어요.",diff:4},
+ {subj:"과학",q:"물이 끓으면 생기는 기체는?",choices:["얼음","수증기","이슬","안개"],ans:1,hint:"주전자에서 김이 나와요.",why:"끓으면 수증기가 돼요.",diff:1},
+ {subj:"과학",q:"식물의 뿌리가 하는 일은?",choices:["꽃을 피운다","물과 양분을 빨아들인다","씨를 퍼뜨린다","햇빛을 받는다"],ans:1,hint:"땅속에 있는 부분이에요.",why:"뿌리는 물과 양분을 흡수해요.",diff:1},
+ {subj:"과학",q:"그림자가 생기는 까닭은?",choices:["빛이 물체에 막혀서","바람이 불어서","소리가 커서","온도가 낮아서"],ans:0,hint:"빛의 반대쪽에 생겨요.",why:"빛이 막히면 그림자가 생겨요.",diff:1},
+ {subj:"과학",q:"낮과 밤이 생기는 까닭은?",choices:["지구의 자전","지구의 공전","달의 공전","태양의 자전"],ans:0,hint:"지구가 하루에 한 바퀴 돌아요.",why:"지구 자전 때문에 낮과 밤이 생겨요.",diff:2},
+ {subj:"과학",q:"새끼를 낳아 젖을 먹이는 동물은?",choices:["조류","포유류","어류","곤충"],ans:1,hint:"사람과 개가 여기에 속해요.",why:"포유류예요.",diff:2},
+ {subj:"과학",q:"태양계에서 가장 큰 행성은?",choices:["지구","화성","목성","금성"],ans:2,hint:"거대한 가스 행성이에요.",why:"가장 큰 행성은 목성이에요.",diff:2},
+ {subj:"과학",q:"소리가 나는 까닭은 물체의 무엇 때문일까요?",choices:["색깔","진동","무게","온도"],ans:1,hint:"북을 치면 떨려요.",why:"물체의 진동으로 소리가 나요.",diff:2},
+ {subj:"과학",q:"자석의 N극과 S극을 가까이하면?",choices:["밀어낸다","끌어당긴다","아무 일도 없다","녹는다"],ans:1,hint:"다른 극끼리는 붙어요.",why:"다른 극끼리는 끌어당겨요.",diff:2},
+ {subj:"과학",q:"전구에 불이 켜지려면 꼭 필요한 것은?",choices:["전지","자석","거울","종이"],ans:0,hint:"전기를 공급해요.",why:"전지가 필요해요.",diff:2},
+ {subj:"과학",q:"지구가 태양 둘레를 한 바퀴 도는 데 걸리는 시간은?",choices:["하루","한 달","일 년","십 년"],ans:2,hint:"계절이 한 바퀴 돌아요.",why:"공전 주기는 일 년이에요.",diff:3},
+ {subj:"과학",q:"화석이란?",choices:["새로 만든 돌","옛 생물의 흔적이나 유해","보석의 한 종류","화산에서 나온 돌"],ans:1,hint:"오랜 시간 땅속에 묻혀 있었어요.",why:"화석은 옛 생물의 흔적이에요.",diff:3},
+ {subj:"과학",q:"레몬즙처럼 신맛이 나는 물질은?",choices:["염기성","산성","중성","자성"],ans:1,hint:"리트머스 종이를 붉게 바꿔요.",why:"신맛 물질은 산성이에요.",diff:3},
+ {subj:"과학",q:"생태계에서 스스로 양분을 만드는 생물은?",choices:["소비자","생산자","분해자","포식자"],ans:1,hint:"식물이 대표적이에요.",why:"생산자는 식물 같은 생물이에요.",diff:4},
+ {subj:"과학",q:"물속 젓가락이 꺾여 보이는 현상은?",choices:["빛의 반사","빛의 굴절","빛의 흡수","그림자"],ans:1,hint:"빛이 물과 공기 경계에서 꺾여요.",why:"빛의 굴절 때문이에요.",diff:4},
+ {subj:"수학",q:"다음 중 짝수는?",choices:["7","9","14","21"],ans:2,hint:"2로 나누어떨어지는 수예요.",why:"14는 짝수예요.",diff:1},
+ {subj:"수학",q:"삼각형의 변은 몇 개일까요?",choices:["2개","3개","4개","5개"],ans:1,hint:"이름에 힌트가 있어요.",why:"삼각형은 변이 3개예요.",diff:1},
+ {subj:"수학",q:"100원 동전 5개는 얼마일까요?",choices:["300원","400원","500원","1000원"],ans:2,hint:"100씩 다섯 번 세어 봐요.",why:"500원이에요.",diff:2},
+ {subj:"수학",q:"한 변이 5cm인 정사각형의 둘레는?",choices:["10cm","15cm","20cm","25cm"],ans:2,hint:"네 변을 모두 더해요.",why:"5×4=20cm예요.",diff:2},
+ {subj:"수학",q:"분수 3/5에서 분자는?",choices:["5","3","8","2"],ans:1,hint:"위에 있는 수예요.",why:"분자는 3이에요.",diff:2},
+ {subj:"수학",q:"평행한 두 직선은?",choices:["한 점에서 만난다","아무리 늘려도 만나지 않는다","직각으로 만난다","겹친다"],ans:1,hint:"기찻길을 떠올려요.",why:"평행선은 만나지 않아요.",diff:2},
+ {subj:"수학",q:"1km는 몇 m일까요?",choices:["100m","500m","1000m","10000m"],ans:2,hint:"킬로는 1000을 뜻해요.",why:"1km=1000m예요.",diff:3},
+ {subj:"수학",q:"가로 6cm, 세로 4cm인 직사각형의 넓이는?",choices:["10cm²","20cm²","24cm²","28cm²"],ans:2,hint:"가로×세로예요.",why:"6×4=24cm²예요.",diff:3},
+ {subj:"수학",q:"소수 0.5와 같은 분수는?",choices:["1/5","1/2","5/10보다 크다","2/5"],ans:1,hint:"0.5는 절반이에요.",why:"0.5=1/2예요.",diff:3},
+ {subj:"수학",q:"12의 약수가 아닌 것은?",choices:["2","3","4","5"],ans:3,hint:"12를 나누어떨어지게 하는 수예요.",why:"5는 12의 약수가 아니에요.",diff:3},
+ {subj:"수학",q:"삼각형 세 각의 합은?",choices:["90도","180도","270도","360도"],ans:1,hint:"종이를 찢어 붙여 보면 일직선이 돼요.",why:"삼각형 내각의 합은 180도예요.",diff:3},
+ {subj:"수학",q:"다음 중 소수(1과 자기 자신만으로 나누어떨어지는 수)는?",choices:["15","17","21","27"],ans:1,hint:"약수가 2개뿐인 수예요.",why:"17은 소수예요.",diff:4},
+ {subj:"수학",q:"10, 20, 30의 평균은?",choices:["15","20","25","30"],ans:1,hint:"모두 더해 3으로 나눠요.",why:"평균은 20이에요.",diff:4},
+ {subj:"수학",q:"사탕 20개를 2:3의 비로 나누면 적은 쪽은?",choices:["6개","8개","10개","12개"],ans:1,hint:"전체를 5몫으로 나눠요.",why:"20÷5×2=8개예요.",diff:4},
 ];
+QUIZ_BANK.forEach((q,i)=>q.id="q"+i);
 if(typeof module!=="undefined")module.exports={Core,QUIZ_BANK};
 
 /* ===== 게임 ===== */
 const $=id=>document.getElementById(id);
 const SKINS=["#ffcc99","#f1c27d","#e0ac69","#c68642","#8d5524","#ffe0bd"];
-const HATS=[["없음",""],["왕관","👑"],["모자","🧢"],["마법사","🧙"],["꽃","🌸"],["뿔","😈"]];
+const HATS=[["없음","",1],["꽃","🌸",2],["모자","🧢",3],["왕관","👑",5],["마법사","🧙",8],["뿔","😈",11],["학사모","🎓",14]];
+const PETS=[["없음","",1],["병아리","🐤",3],["고양이","🐱",5],["부엉이","🦉",7],["여우","🦊",10],["드래곤","🐉",14]];
+const EFFECTS=[["없음","",1],["반짝이","✨",2],["별빛","⭐",4],["불꽃","🔥",8],["무지개","🌈",12]];
 const SHIRTS=["#e53935","#1e88e5","#43a047","#fb8c00","#8e24aa","#00acc1","#fdd835","#ec407a"];
-const ACCS=[["없음",""],["선글라스","🕶️"],["별","⭐"],["하트","💖"],["검","🗡️"]];
-const avatar={skin:SKINS[1],hat:"👑",shirt:SHIRTS[1],acc:"⭐"};
+const ACCS=[["없음","",1],["하트","💖",2],["별","⭐",3],["선글라스","🕶️",5],["검","🗡️",7],["보석","💎",11]];
+const avatar={skin:SKINS[1],hat:"",shirt:SHIRTS[1],acc:"",pet:"",effect:""};
 let soundOn=true,audioCtx=null;
 function beep(f,d=0.12,type="square",v=0.05){if(!soundOn)return;try{audioCtx=audioCtx||new(window.AudioContext||window.webkitAudioContext)();const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(0.001,audioCtx.currentTime+d);o.connect(g).connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+d)}catch(e){}}
 const sfx={coin:()=>{beep(988,.09);setTimeout(()=>beep(1319,.14),70)},hit:()=>beep(160,.15,"sawtooth",.07),good:()=>[523,659,784].forEach((f,i)=>setTimeout(()=>beep(f,.14),i*90)),bad:()=>beep(220,.25,"sawtooth",.05),level:()=>[523,659,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,.18),i*110)),pop:()=>beep(660,.07)};
@@ -231,7 +373,29 @@ const QUESTS=[
  {id:"boss",txt:"🏰 성에서 블록 드래곤 물리치기"},
 ];
 const P={name:"용사",lv:1,exp:0,hp:60,maxHp:60,mp:24,maxMp:24,atk:13,def:2,gold:80,potions:2,sword:0,armor:0,
- zone:"village",x:7.5,y:8.5,dir:1,walk:0,quizRight:0,monDown:0,elderDone:false,bossDone:false,startAt:0};
+ zone:"village",x:7.5,y:8.5,dir:1,walk:0,quizRight:0,monDown:0,elderDone:false,bossDone:false,startAt:0,
+ items:{hint:1,double:0,shield:0},streak:0,doubleOn:false,shieldOn:false};
+let selDiff="auto"; /* "auto" 또는 1~4 */
+const usedQuiz=new Set(); /* 한 판 중복 출제 방지 */
+const SAVE_KEY="block-rpg-save-v2";
+function saveGame(){try{localStorage.setItem(SAVE_KEY,JSON.stringify({
+ lv:P.lv,exp:P.exp,hp:P.hp,maxHp:P.maxHp,mp:P.mp,maxMp:P.maxMp,atk:P.atk,def:P.def,
+ gold:P.gold,potions:P.potions,sword:P.sword,armor:P.armor,items:P.items,
+ quizRight:P.quizRight,monDown:P.monDown,elderDone:P.elderDone,bossDone:P.bossDone,
+ name:P.name,avatar,selDiff,soundOn}))}catch(e){}}
+function loadGame(){try{const d=JSON.parse(localStorage.getItem(SAVE_KEY));if(!d||!d.lv)return;
+ Object.assign(P,{lv:d.lv,exp:d.exp||0,hp:d.hp||d.maxHp,maxHp:d.maxHp,mp:d.mp||d.maxMp,maxMp:d.maxMp,
+  atk:d.atk,def:d.def,gold:d.gold,potions:d.potions,sword:d.sword||0,armor:d.armor||0,
+  items:d.items||P.items,quizRight:d.quizRight||0,monDown:d.monDown||0,
+  elderDone:!!d.elderDone,bossDone:!!d.bossDone,name:d.name||P.name});
+ if(d.avatar)Object.assign(avatar,d.avatar);
+ if(d.selDiff)selDiff=d.selDiff;
+ if(typeof d.soundOn==="boolean"){soundOn=d.soundOn}
+ /* 레벨보다 높은 꾸미기는 해제 */
+ const lockCheck=(list,val)=>{const it=list.find(x=>x[1]===val);return it&&it[2]<=P.lv?val:""};
+ avatar.hat=lockCheck(HATS,avatar.hat);avatar.acc=lockCheck(ACCS,avatar.acc);
+ avatar.pet=lockCheck(PETS,avatar.pet);avatar.effect=lockCheck(EFFECTS,avatar.effect);
+}catch(e){}}
 let monstersLive=[],others={},peer=null,conns={},hostConn=null,isHost=false,roomCode="",inRoom=false,bossShared=null;
 let keys={},joyVec={x:0,y:0},lastT=0,nearTarget=null,battle=null,quizState=null;
 
@@ -246,11 +410,36 @@ function questText(){for(const q of QUESTS){if(q.id==="elder"&&!P.elderDone)retu
 function toast(msg,ms=2600){const t=$("toast");t.textContent=msg;t.style.display="block";clearTimeout(t._h);t._h=setTimeout(()=>t.style.display="none",ms)}
 function confetti(n=90){const box=$("confetti");const colors=["#ef5350","#42a5f5","#66bb6a","#ffee58","#ab47bc","#ffa726"];
  for(let i=0;i<n;i++){const d=document.createElement("div");d.className="conf";d.style.left=Math.random()*100+"%";d.style.background=colors[i%colors.length];d.style.animationDuration=(1.6+Math.random()*1.6)+"s";d.style.borderRadius="3px";box.appendChild(d);setTimeout(()=>d.remove(),3600)}}
-function updateHud(){$("hudName").textContent=P.name;$("hudLv").textContent="Lv."+P.lv;
+function updateHud(){$("hudName").textContent=P.name;$("hudLv").textContent="⭐ Lv."+P.lv;
+ $("hudExp").textContent="⭐ 경험치 "+P.exp+"/"+Core.expNeed(P.lv)+(P.streak>=2?" · 🔥"+P.streak+"연속 정답":"");
  $("hpBar").style.width=Math.max(0,P.hp/P.maxHp*100)+"%";$("mpBar").style.width=Math.max(0,P.mp/P.maxMp*100)+"%";
  $("xpBar").style.width=(P.exp/Core.expNeed(P.lv)*100)+"%";
  $("hudGold").textContent=`🪙 ${P.gold} · 🧪 ${P.potions} · ⚔️+${P.sword} 🛡️+${P.armor}`;
- $("questBox").textContent="📜 "+questText()+" · "+ZONES[P.zone].name}
+ $("questBox").textContent="📜 "+questText()+" · "+ZONES[P.zone].name;
+ $("itemHint").textContent="💡 힌트권 ×"+P.items.hint;$("itemHint").disabled=P.items.hint<1;
+ $("itemDouble").textContent="✖️2 점수2배 ×"+P.items.double+(P.doubleOn?" (켜짐!)":"");
+ $("itemDouble").disabled=P.items.double<1&&!P.doubleOn;$("itemDouble").classList.toggle("on",P.doubleOn);
+ $("itemShield").textContent="🛡️ 보호막 ×"+P.items.shield+(P.shieldOn?" (켜짐!)":"");
+ $("itemShield").disabled=P.items.shield<1&&!P.shieldOn;$("itemShield").classList.toggle("on",P.shieldOn);
+ $("itemPotion").textContent="🧪 포션 ×"+P.potions;$("itemPotion").disabled=P.potions<1;
+ if(P.startAt)saveGame()}
+
+function showLevelUp(ups,beforeLv){if(!ups)return;
+ $("levelUpTxt").textContent="Lv."+beforeLv+" → Lv."+P.lv+"! 체력·공격력 상승, 새 꾸미기가 열렸을지도 🎁";
+ const el=$("levelUp");el.style.display="flex";sfx.level();confetti(120);
+ setTimeout(()=>el.style.display="none",2700);buildOptRows();renderProfile()}
+function gainExpShow(amt){const before=P.lv;const ups=Core.gainExp(P,amt);showLevelUp(ups,before);return ups}
+function useDouble(){if(P.doubleOn){toast("✖️2 점수 2배가 이미 켜져 있어요!");return false}
+ if(P.items.double<1){toast("✖️2 점수 2배 아이템이 없어요. 상점이나 몬스터에게서 얻어요!");return false}
+ P.items.double--;P.doubleOn=true;sfx.coin();toast("✖️2 다음 보상 2배!");updateHud();return true}
+function useShield(){if(P.shieldOn){toast("🛡️ 보호막이 이미 켜져 있어요!");return false}
+ if(P.items.shield<1){toast("🛡️ 보호막 아이템이 없어요. 상점이나 몬스터에게서 얻어요!");return false}
+ P.items.shield--;P.shieldOn=true;sfx.good();toast("🛡️ 보호막 켜짐! 다음 피해를 막아요");updateHud();return true}
+$("itemDouble").onclick=()=>useDouble();
+$("itemShield").onclick=()=>useShield();
+$("itemHint").onclick=()=>toast(quizState?"퀴즈 화면에서 힌트권을 써요!":"💡 힌트권은 퀴즈 문제를 풀 때 써요");
+$("itemPotion").onclick=()=>{if(P.potions<1)return;if(P.hp>=P.maxHp){toast("❤️ 체력이 가득해요!");return}
+ P.potions--;P.hp=Math.min(P.maxHp,P.hp+45);sfx.good();toast("🧪 포션! HP +45");updateHud()};
 
 /* ===== 아바타 그리기 ===== */
 function drawAvatar(ctx,x,y,s,av,dir,walk,name){
@@ -269,6 +458,11 @@ function drawAvatar(ctx,x,y,s,av,dir,walk,name){
  ctx.font=`${30*s}px serif`;ctx.textAlign="center";
  if(av.hat)ctx.fillText(av.hat,0,-86*s-bob);
  if(av.acc)ctx.fillText(av.acc,24*s,-34*s-bob);
+ if(av.effect){ctx.font=`${22*s}px serif`;
+  ctx.fillText(av.effect,-30*s,-70*s-bob+Math.sin(walk*2)*4*s);
+  ctx.fillText(av.effect,30*s,-86*s-bob+Math.cos(walk*2)*4*s)}
+ if(av.pet){ctx.font=`${36*s}px serif`;
+  ctx.fillText(av.pet,-38*s,-6*s+Math.abs(Math.sin(walk*1.4))*5*s)}
  if(name){ctx.font=`900 ${15*s}px 'Malgun Gothic'`;const w=ctx.measureText(name).width+14*s;
   ctx.fillStyle="rgba(255,255,255,.92)";roundRect(ctx,-w/2,-122*s-bob,w,22*s,11*s);ctx.fill();
   ctx.fillStyle="#263238";ctx.fillText(name,0,-106*s-bob)}
@@ -319,7 +513,7 @@ function render(t,dt){const z=ZONES[P.zone];ctx.setTransform(DPR,0,0,DPR,0,0);
    ctx.font="900 15px 'Malgun Gothic'";const w=ctx.measureText(m.name).width+14;ctx.fillStyle=m.boss?"rgba(255,205,210,.95)":"rgba(255,255,255,.92)";
    roundRect(ctx,sx-w/2,sy-(m.boss?150:106),w,22,11);ctx.fill();ctx.fillStyle="#263238";ctx.fillText(m.name,sx,sy-(m.boss?134:90))}})}
  for(const id in others){const o=others[id];if(o.zone!==P.zone)continue;const[sx,sy]=iso(o.x,o.y,camX,camY);
-  entities.push({y:o.y,fn:()=>drawAvatar(ctx,sx,sy,0.92,o.avatar,o.dir||1,o.walk||0,o.name)})}
+  entities.push({y:o.y,fn:()=>drawAvatar(ctx,sx,sy,0.92,o.avatar,o.dir||1,o.walk||0,o.name+' Lv.'+(o.lv||1))})}
  const[px,py]=iso(P.x,P.y,camX,camY);
  entities.push({y:P.y,fn:()=>drawAvatar(ctx,px,py,1,avatar,P.dir,P.walk,P.name)});
  entities.sort((a,b)=>a.y-b.y).forEach(e=>e.fn());
@@ -401,25 +595,74 @@ addEventListener("keyup",e=>{keys[e.key.length===1?e.key.toLowerCase():e.key]=fa
  joy.addEventListener("pointerup",end);joy.addEventListener("pointercancel",end)})();
 
 /* ===== 퀴즈 ===== */
-function pickQuiz(){return Math.random()<0.4?Core.makeMathQuiz():QUIZ_BANK[Core.rnd(0,QUIZ_BANK.length-1)]}
-function openQuiz(npc,intro,elder){const q=pickQuiz();quizState={q,tries:0,done:false};
- $("quizTitle").textContent=`${npc.emoji} ${npc.name}의 ${q.subj} 퀘스트`;
- $("quizText").innerHTML=intro+"<br><br><b>"+q.q+"</b>";$("quizFeed").textContent="";$("quizClose").style.display="none";
+function resolveDiff(){if(selDiff!=="auto")return selDiff;
+ return{village:1,forest:2,cave:3,castle:4}[P.zone]||2}
+function pickQuiz(){const diff=resolveDiff();
+ /* 35%는 생성형 수학, 나머지는 문제 은행. 둘 다 한 판 중복 방지 */
+ for(let attempt=0;attempt<24;attempt++){
+  if(Math.random()<0.35||attempt>12){const q=Core.makeMathQuiz(diff);
+   if(!usedQuiz.has(q.id)){usedQuiz.add(q.id);return q}}
+  else{const q=Core.pickFromBank(QUIZ_BANK,usedQuiz,diff);
+   if(q){usedQuiz.add(q.id);return q}}}
+ /* 은행·생성 모두 소진되면 기록을 비우고 다시 (직전 문제만 제외) */
+ const last=[...usedQuiz].pop();usedQuiz.clear();if(last)usedQuiz.add(last);
+ const q=Core.pickFromBank(QUIZ_BANK,usedQuiz,diff)||Core.makeMathQuiz(diff);
+ usedQuiz.add(q.id);return q}
+function openQuiz(npc,intro,elder){const q=pickQuiz();const diff=q.diff||resolveDiff();
+ quizState={q,tries:0,done:false,diff,shieldSaved:false};
+ const d=Core.DIFFS[diff];
+ $("quizTitle").textContent=`${npc.emoji} ${npc.name}의 ${q.subj} 퀘스트 ${d.label}`;
+ $("quizText").innerHTML=intro+"<br><br><b>"+q.q+"</b>"
+  +`<br><small>맞히면 🪙${d.gold} ⭐${d.exp}`+(P.doubleOn?" (✖️2 적용 중!)":"")
+  +(d.hint==="always"?" · 💡 힌트: "+q.hint:"")+"</small>";
+ $("quizFeed").textContent="";$("quizClose").style.display="none";
  const box=$("quizChoices");box.innerHTML="";
  q.choices.forEach((c,i)=>{const b=document.createElement("button");b.className="choice";b.textContent=(i+1)+". "+c;
   b.onclick=()=>answerQuiz(i,b);box.appendChild(b)});
+ updateQuizItems();
  $("quizModal").classList.add("on")}
-function answerQuiz(i,btn){const s=quizState;if(!s||s.done)return;s.tries++;
- if(i===s.q.ans){s.done=true;btn.classList.add("good");P.quizRight++;
-  const r=Core.quizReward(s.tries);P.gold+=r.gold;const ups=Core.gainExp(P,r.exp);
-  $("quizFeed").textContent=`🎉 정답! ${s.q.why} 🪙+${r.gold} ⭐경험치+${r.exp}`+(ups?` 🎊 레벨 업! Lv.${P.lv}`:"");
-  sfx.coin();if(ups){sfx.level();confetti(60)}finishQuiz()}
+function updateQuizItems(){
+ $("qHintBtn").textContent="💡 힌트권 쓰기 ×"+P.items.hint;
+ $("qHintBtn").disabled=!quizState||quizState.done||P.items.hint<1;
+ $("qDoubleBtn").textContent="✖️2 점수 2배 ×"+P.items.double+(P.doubleOn?" (켜짐!)":"");
+ $("qDoubleBtn").disabled=!quizState||quizState.done||(P.items.double<1&&!P.doubleOn);
+ $("qDoubleBtn").classList.toggle("on",P.doubleOn);
+ $("qShieldBtn").textContent="🛡️ 보호막 ×"+P.items.shield+(P.shieldOn?" (켜짐!)":"");
+ $("qShieldBtn").disabled=!quizState||quizState.done||(P.items.shield<1&&!P.shieldOn);
+ $("qShieldBtn").classList.toggle("on",P.shieldOn)}
+$("qHintBtn").onclick=()=>{const s=quizState;if(!s||s.done||P.items.hint<1)return;
+ P.items.hint--;sfx.pop();
+ /* 오답 보기 하나 지우기 + 힌트 보여주기 */
+ const wrong=[...$("quizChoices").children].filter((b,i)=>i!==s.q.ans&&!b.disabled);
+ if(wrong.length){const b=wrong[Math.floor(Math.random()*wrong.length)];
+  b.disabled=true;b.style.opacity=.35;b.textContent+=" ❌"}
+ $("quizFeed").textContent="💡 힌트: "+s.q.hint;updateQuizItems();updateHud()};
+$("qDoubleBtn").onclick=()=>{if(useDouble())updateQuizItems()};
+$("qShieldBtn").onclick=()=>{if(useShield())updateQuizItems()};
+function answerQuiz(i,btn){const s=quizState;if(!s||s.done)return;
+ const d=Core.DIFFS[s.diff];
+ if(i===s.q.ans){s.done=true;s.tries++;btn.classList.add("good");P.quizRight++;P.streak++;
+  let r=Core.quizReward(s.tries,s.diff);
+  let bonusTxt="";
+  if(P.doubleOn){r={gold:r.gold*2,exp:r.exp*2};P.doubleOn=false;bonusTxt+=" ✖️2 적용!"}
+  if(P.streak>0&&P.streak%3===0){P.items.hint++;bonusTxt+=" 🔥"+P.streak+"연속 정답! 💡힌트권 +1"}
+  P.gold+=r.gold;const ups=gainExpShow(r.exp);
+  $("quizFeed").textContent=`🎉 정답! ${s.q.why} 🪙+${r.gold} ⭐경험치+${r.exp}`+bonusTxt+(ups?` 🎊 레벨 업! Lv.${P.lv}`:"");
+  sfx.coin();if(ups)confetti(60);finishQuiz()}
  else{btn.classList.add("bad");btn.disabled=true;sfx.bad();
-  if(s.tries===1)$("quizFeed").textContent="💡 힌트: "+s.q.hint+" 다시 골라 봐요!";
-  else{s.done=true;$("quizFeed").textContent="아쉬워요! "+s.q.why+" 다음엔 맞힐 수 있어요 💪";finishQuiz()}}
- updateHud()}
+  if(P.shieldOn&&!s.shieldSaved){s.shieldSaved=true;P.shieldOn=false;
+   $("quizFeed").textContent="🛡️ 보호막이 틀린 답을 막아 줬어요! 기회가 줄지 않아요. 다시 골라 봐요!";
+   updateQuizItems()}
+  else{s.tries++;
+   if(s.tries<d.maxTries){
+    $("quizFeed").textContent=(d.hint==="none"
+     ?"👑 도전 문제라 힌트가 없어요! 한 번 더 생각해 봐요."
+     :"💡 힌트: "+s.q.hint+" 다시 골라 봐요!")}
+   else{s.done=true;P.streak=0;
+    $("quizFeed").textContent="아쉬워요! "+s.q.why+" 다음엔 맞힐 수 있어요 💪";finishQuiz()}}}
+ updateHud();updateQuizItems()}
 function finishQuiz(){$("quizClose").style.display="block";
- [...$("quizChoices").children].forEach(b=>b.disabled=true)}
+ [...$("quizChoices").children].forEach(b=>b.disabled=true);updateQuizItems()}
 $("quizClose").onclick=()=>{$("quizModal").classList.remove("on");quizState=null;updateHud()};
 
 /* ===== 배틀 ===== */
@@ -432,7 +675,11 @@ function updateBattle(){const m=battle.m;
  $("monHpBar").style.width=Math.max(0,m.hp/m.maxHp*100)+"%";
  $("monHpTxt").textContent=`HP ${Math.max(0,m.hp)} / ${m.maxHp} · 내 HP ${Math.ceil(P.hp)}/${P.maxHp} · MP ${Math.floor(P.mp)} · 🧪 ${P.potions}`;
  $("skillBtn").disabled=P.mp<10||battle.busy;$("potBtn").disabled=P.potions<1||battle.busy;
- $("atkBtn").disabled=battle.busy;$("runBtn").disabled=battle.busy||m.boss}
+ $("atkBtn").disabled=battle.busy;$("runBtn").disabled=battle.busy||m.boss;
+ $("bShieldBtn").textContent="🛡️ 보호막 ×"+P.items.shield+(P.shieldOn?" (켜짐!)":"");
+ $("bShieldBtn").disabled=battle.busy||(P.items.shield<1&&!P.shieldOn);
+ $("bDoubleBtn").textContent="✖️2 보상 2배 ×"+P.items.double+(P.doubleOn?" (켜짐!)":"");
+ $("bDoubleBtn").disabled=battle.busy||(P.items.double<1&&!P.doubleOn)}
 function blogMsg(t){$("blog").textContent=t}
 function playerAttack(skill){if(!battle||battle.busy)return;const m=battle.m;battle.busy=true;
  if(skill)P.mp-=10;
@@ -443,13 +690,23 @@ function playerAttack(skill){if(!battle||battle.busy)return;const m=battle.m;bat
  if(m.boss&&inRoom)sendBossDamage(dmg);
  updateBattle();updateHud();
  setTimeout(()=>{if(m.hp<=0)winBattle();else monsterTurn()},750)}
-function monsterTurn(){const m=battle.m;const dmg=Core.damage(m.atk,P.def+P.armor,Math.random()<0.1);
- P.hp-=dmg;sfx.bad();blogMsg(m.name+"의 반격! "+dmg+" 데미지를 받았다!");
+function monsterTurn(){const m=battle.m;let dmg=Core.damage(m.atk,P.def+P.armor,Math.random()<0.1);
+ if(P.shieldOn){P.shieldOn=false;sfx.good();
+  blogMsg("🛡️ 보호막이 "+m.name+"의 공격("+dmg+")을 막았다!")}
+ else{P.hp-=dmg;sfx.bad();blogMsg(m.name+"의 반격! "+dmg+" 데미지를 받았다!")}
  battle.busy=false;updateBattle();updateHud();
  if(P.hp<=0)setTimeout(loseBattle,700)}
 function winBattle(){const m=battle.m;m.alive=false;m.respawn=25;P.monDown++;
- P.gold+=m.gold;const ups=Core.gainExp(P,m.exp);
- blogMsg(`🎉 ${m.name} 격파! 🪙+${m.gold} ⭐경험치+${m.exp}`+(ups?` 🎊 레벨 업 Lv.${P.lv}!`:""));
+ let gold=m.gold,exp=m.exp,extra="";
+ if(P.doubleOn){gold*=2;exp*=2;P.doubleOn=false;extra+=" ✖️2 적용!"}
+ /* 아이템 드롭 */
+ const dropChance=m.boss?1:0.35;
+ if(Math.random()<dropChance){const kinds=["hint","double","shield"];
+  const kind=kinds[Math.floor(Math.random()*kinds.length)];P.items[kind]++;
+  extra+=" 🎁 "+{hint:"💡힌트권",double:"✖️2 점수2배",shield:"🛡️보호막"}[kind]+" 획득!"}
+ if(m.boss){P.items.hint++;P.items.double++;extra+=" 👑 보스 보너스 💡+1 ✖️2+1"}
+ P.gold+=gold;const ups=gainExpShow(exp);
+ blogMsg(`🎉 ${m.name} 격파! 🪙+${gold} ⭐경험치+${exp}`+extra+(ups?` 🎊 레벨 업 Lv.${P.lv}!`:""));
  sfx.level();confetti(m.boss?160:70);battle.busy=true;updateBattle();updateHud();
  setTimeout(()=>{$("battleModal").classList.remove("on");const wasBoss=m.boss;battle=null;
   if(wasBoss&&!P.bossDone){P.bossDone=true;showResult()}else toast("🎉 "+m.name+" 격파!")},1600)}
@@ -461,12 +718,14 @@ $("skillBtn").onclick=()=>playerAttack(true);
 $("potBtn").onclick=()=>{if(!battle||battle.busy||P.potions<1)return;P.potions--;P.hp=Math.min(P.maxHp,P.hp+45);
  blogMsg("🧪 포션을 마셨다! HP +45");sfx.good();battle.busy=true;updateBattle();updateHud();
  setTimeout(monsterTurn,700)};
+$("bShieldBtn").onclick=()=>{if(useShield()){blogMsg("🛡️ 보호막을 켰다! 다음 공격을 막는다.");updateBattle()}};
+$("bDoubleBtn").onclick=()=>{if(useDouble()){blogMsg("✖️2 보상 2배를 켰다! 이기면 보상이 두 배!");updateBattle()}};
 $("runBtn").onclick=()=>{if(!battle||battle.busy)return;
  if(Math.random()<0.75){$("battleModal").classList.remove("on");battle=null;toast("🏃 무사히 도망쳤다!");P.y+=1.2}
  else{battle.busy=true;blogMsg("도망에 실패했다!");setTimeout(monsterTurn,600)}};
 function showResult(){const mins=Math.max(1,Math.round((Date.now()-P.startAt)/60000));
  $("resultTxt").textContent=P.name+" 용사가 블록 드래곤을 물리치고 마을을 구했어요! 🎊";
- $("resultStats").innerHTML=[["레벨","Lv."+P.lv],["퀴즈 정답",P.quizRight+"개"],["물리친 몬스터",P.monDown+"마리"],["모은 골드","🪙 "+P.gold],["모험 시간","약 "+mins+"분"]]
+ $("resultStats").innerHTML=[["레벨","⭐ Lv."+P.lv+" (경험치 "+P.exp+"/"+Core.expNeed(P.lv)+")"],["퀴즈 정답",P.quizRight+"개"],["물리친 몬스터",P.monDown+"마리"],["모은 골드","🪙 "+P.gold],["아이템","💡×"+P.items.hint+" ✖️2×"+P.items.double+" 🛡️×"+P.items.shield+" 🧪×"+P.potions],["모험 시간","약 "+mins+"분"]]
   .map(([k,v])=>`<div class="stat"><span>${k}</span><span>${v}</span></div>`).join("");
  $("resultModal").classList.add("on");confetti(180);sfx.level()}
 $("againBtn").onclick=()=>$("resultModal").classList.remove("on");
@@ -477,6 +736,9 @@ const SHOP=[
  {id:"sword",name:"🗡️ 검 강화",desc:"공격력 +4",price:()=>120+P.sword*60,buy:()=>P.sword+=4},
  {id:"armor",name:"🛡️ 갑옷 강화",desc:"방어력 +2",price:()=>110+P.armor*55,buy:()=>P.armor+=2},
  {id:"heal",name:"❤️ 완전 회복",desc:"HP·MP 가득",price:30,buy:()=>{P.hp=P.maxHp;P.mp=P.maxMp}},
+ {id:"hint",name:"💡 힌트권",desc:"퀴즈 힌트+오답 하나 지우기",price:50,buy:()=>P.items.hint++},
+ {id:"double",name:"✖️2 점수 2배",desc:"다음 퀴즈/배틀 보상 2배",price:90,buy:()=>P.items.double++},
+ {id:"shield",name:"🛡️ 보호막",desc:"퀴즈 오답 1회/몬스터 공격 1회 막기",price:80,buy:()=>P.items.shield++},
 ];
 function openShop(){renderShop();$("shopModal").classList.add("on")}
 function renderShop(){$("shopGold").textContent="내 골드 🪙 "+P.gold;
@@ -535,7 +797,7 @@ function joinRoom(code){roomCode=code;isHost=false;inRoom=true;
 /* ===== 화면 전환/시작 ===== */
 function showScreen(id){document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("on",s.id===id))}
 function startGame(){P.name=($("nameIn").value.trim()||"용사").slice(0,8);P.startAt=P.startAt||Date.now();
- resize();spawnMonsters();showScreen("game");updateHud();
+ resize();spawnMonsters();showScreen("game");updateHud();saveGame();
  toast("🏡 블록 마을 도착! 촌장님(🧓)에게 가 보세요",3400);sfx.good();broadcastPos(true)}
 $("soloBtn").onclick=()=>{inRoom=false;startGame()};
 $("hostBtn").onclick=()=>{P.name=($("nameIn").value.trim()||"용사").slice(0,8);hostRoom()};
@@ -543,24 +805,55 @@ $("joinBtn").onclick=()=>{const c=$("codeIn").value.trim();
  if(!/^\d{4}$/.test(c)){alert("입장 코드 4자리 숫자를 넣어 주세요.");return}
  P.name=($("nameIn").value.trim()||"용사").slice(0,8);joinRoom(c)};
 $("startBtn").onclick=()=>{Object.values(conns).forEach(c=>c.open&&c.send({t:"start"}));startGame()};
-$("soundBtn").onclick=()=>{soundOn=!soundOn;$("soundBtn").textContent=soundOn?"🔊":"🔇";if(soundOn)sfx.pop()};
-$("homeBtn2").onclick=()=>showScreen("home");
+$("soundBtn").onclick=()=>{soundOn=!soundOn;$("soundBtn").textContent=soundOn?"🔊":"🔇";if(soundOn)sfx.pop();saveGame()};
+$("homeBtn2").onclick=()=>{showScreen("home");buildOptRows();renderProfile()};
 
 /* ===== 꾸미기 UI ===== */
-function optRow(el,items,get,set,swatch){items.forEach(it=>{const b=document.createElement("button");
- if(swatch){b.className="swatch";b.style.background=it;b.title=it}else{b.className="opt";b.textContent=it[0]+(it[1]?" "+it[1]:"")}
+function optRow(el,items,get,set,swatch){el.innerHTML="";items.forEach(it=>{const b=document.createElement("button");
+ if(swatch){b.className="swatch";b.style.background=it;b.title=it}
+ else{const locked=it[2]&&it[2]>P.lv;b.className="opt";
+  b.innerHTML=locked?("🔒 "+it[0]+(it[1]?" "+it[1]:"")+"<small>Lv."+it[2]+" 해금</small>")
+                    :(it[0]+(it[1]?" "+it[1]:""));
+  b.disabled=!!locked}
  const val=swatch?it:it[1];
  if(get()===val)b.classList.add("sel");
- b.onclick=()=>{set(val);[...el.children].forEach(c=>c.classList.remove("sel"));b.classList.add("sel");drawPreview();sfx.pop()};
+ b.onclick=()=>{set(val);[...el.children].forEach(c=>c.classList.remove("sel"));b.classList.add("sel");drawPreview();sfx.pop();saveGame()};
  el.appendChild(b)})}
+function buildOptRows(){
+ optRow($("skinOpts"),SKINS,()=>avatar.skin,v=>avatar.skin=v,true);
+ optRow($("hatOpts"),HATS,()=>avatar.hat,v=>avatar.hat=v);
+ optRow($("shirtOpts"),SHIRTS,()=>avatar.shirt,v=>avatar.shirt=v,true);
+ optRow($("accOpts"),ACCS,()=>avatar.acc,v=>avatar.acc=v);
+ optRow($("petOpts"),PETS,()=>avatar.pet,v=>avatar.pet=v);
+ optRow($("effectOpts"),EFFECTS,()=>avatar.effect,v=>avatar.effect=v);
+ /* 난이도 선택 */
+ const el=$("diffOpts");el.innerHTML="";
+ [["auto","🗺️ 자동","지역마다 어려워져요"],[1,"🌱 쉬움","🪙40 ⭐16"],[2,"⭐ 보통","🪙60 ⭐25"],
+  [3,"🔥 어려움","🪙95 ⭐42"],[4,"👑 도전","🪙150 ⭐70 · 힌트 없음"]].forEach(([v,label,desc])=>{
+  const b=document.createElement("button");b.className="opt"+(selDiff===v?" sel":"");
+  b.innerHTML=label+"<small>"+desc+"</small>";
+  b.onclick=()=>{selDiff=v;buildOptRows();sfx.pop();saveGame()};
+  el.appendChild(b)})}
+function nextUnlock(){let best=null;
+ for(const list of[HATS,ACCS,PETS,EFFECTS])for(const it of list)
+  if(it[2]>P.lv&&(!best||it[2]<best[2]))best=it;
+ return best}
+function renderProfile(){const need=Core.expNeed(P.lv),nu=nextUnlock();
+ $("profileBox").innerHTML='<span class="lv">⭐ Lv.'+P.lv+'</span> <b>'+P.name+' 용사</b>'
+  +'<div class="xpwrap"><div class="xpfill" style="width:'+Math.min(100,P.exp/need*100)+'%"></div></div>'
+  +'경험치 '+P.exp+' / '+need+' · 🪙 '+P.gold+' · 퀴즈 정답 '+P.quizRight+'개 · 몬스터 '+P.monDown+'마리'
+  +'<br>🎒 💡힌트권 ×'+P.items.hint+' · ✖️2 ×'+P.items.double+' · 🛡️보호막 ×'+P.items.shield+' · 🧪포션 ×'+P.potions
+  +(nu?'<br>🔒 다음 해금: Lv.'+nu[2]+' '+nu[0]+' '+(nu[1]||""):'<br>🎉 모든 꾸미기 해금 완료!')}
 function drawPreview(){const c=$("preview"),x=c.getContext("2d");x.clearRect(0,0,280,250);
  x.font="44px serif";x.textAlign="center";x.fillText("🌳",40,70);x.fillText("🏠",240,66);x.fillText("☁️",140,44);
  drawAvatar(x,140,225,1.55,avatar,1,performance.now()/280,($("nameIn").value.trim()||"용사"))}
-optRow($("skinOpts"),SKINS,()=>avatar.skin,v=>avatar.skin=v,true);
-optRow($("hatOpts"),HATS,()=>avatar.hat,v=>avatar.hat=v);
-optRow($("shirtOpts"),SHIRTS,()=>avatar.shirt,v=>avatar.shirt=v,true);
-optRow($("accOpts"),ACCS,()=>avatar.acc,v=>avatar.acc=v);
+loadGame();
+$("nameIn").value=P.name||"용사";
+$("soundBtn").textContent=soundOn?"🔊":"🔇";
+buildOptRows();renderProfile();
 $("nameIn").addEventListener("input",drawPreview);
+$("resetBtn").onclick=()=>{if(confirm("레벨·골드·꾸미기 등 저장된 모험을 모두 지우고 처음부터 시작할까요?")){
+ try{localStorage.removeItem(SAVE_KEY)}catch(e){}location.reload()}};
 setInterval(()=>{if($("home").classList.contains("on"))drawPreview()},120);
 const roomParam=new URLSearchParams(location.search).get("room");
 if(roomParam&&/^\d{4}$/.test(roomParam)){$("codeIn").value=roomParam;
