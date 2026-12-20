@@ -461,37 +461,55 @@ const input={mx:0,my:0,fire:false,fireTap:false,fireTapT:0,ult:false};
 // 짧게 톡 눌렀다 떼도 프레임 사이에 입력이 사라지지 않게 잠깐 기억해요
 function latchFire(){input.fireTap=true;input.fireTapT=performance.now()}
 function fireWanted(){return input.fire||(input.fireTap&&performance.now()-input.fireTapT<450)}
-(function joystick(){
- const joy=$("joy"),knob=$("knob");let pid=null,ox=0,oy=0;
+(function controls(){
+ // 입력 통일 원칙 (v28): 손가락은 touch 이벤트로만, 마우스·펜은 pointer 이벤트로만 받아요.
+ // 예전에는 공격 버튼만 touch 폴백이 있고 조이스틱은 pointer만 받아서, 두 손가락을
+ // 같이 쓰면 iOS가 조이스틱 pointer를 취소(pointercancel)했을 때 이동이 죽었어요.
+ // 같은 손가락을 pointer와 touch로 이중 계산하지 않으니 한쪽을 고쳐도 다른 쪽이 안 깨져요.
+ const joy=$("joy"),knob=$("knob");
+ let joyKey=null,ox=0,oy=0; // 잡은 손가락/마우스 id ("t"+touchId 또는 "p"+pointerId)
  // 동적 원점: 엄지가 닿은 자리가 중심이라 짧게 밀어도 방향이 바로 잡혀요.
  // 기울기 증폭 곡선: 절반만 밀어도 속도 75%쯤 나와서 느리게 느껴지지 않아요.
- function set(e){const r=joy.getBoundingClientRect(),rad=r.width*.36;
-  let dx=(e.clientX-ox)/rad,dy=(e.clientY-oy)/rad;const m=Math.hypot(dx,dy);
+ function setJoy(x,y){const r=joy.getBoundingClientRect(),rad=r.width*.36;
+  let dx=(x-ox)/rad,dy=(y-oy)/rad;const m=Math.hypot(dx,dy);
   if(m>1){dx/=m;dy/=m}
   const mm=Math.min(m,1),eff=mm<.07?0:Math.pow((mm-.07)/.93,.6);
   input.mx=mm>0?dx/mm*eff:0;input.my=mm>0?dy/mm*eff:0;
   knob.style.transform=`translate(calc(-50% + ${dx*r.width*.27}px),calc(-50% + ${dy*r.height*.27}px))`}
- joy.addEventListener("pointerdown",e=>{e.preventDefault();if(pid!==null)return; // 다른 손가락이 조이스틱을 가로채지 않게
-  pid=e.pointerId;ox=e.clientX;oy=e.clientY;try{joy.setPointerCapture(pid)}catch(err){}set(e)});
- joy.addEventListener("pointermove",e=>{if(e.pointerId===pid){e.preventDefault();set(e)}});
- const end=e=>{if(e.pointerId===pid){pid=null;input.mx=input.my=0;knob.style.transform="translate(-50%,-50%)"}};
- joy.addEventListener("pointerup",end);joy.addEventListener("pointercancel",end);joy.addEventListener("lostpointercapture",end);
- addEventListener("blur",()=>{pid=null;input.mx=input.my=0;knob.style.transform="translate(-50%,-50%)"});
- // 공격/궁극기 버튼은 각자 포인터를 따로 잡아요. 손가락이 버튼 밖으로 살짝 미끄러져도
- // (pointerleave) 공격이 끊기지 않고, 조이스틱 손가락과 서로 간섭하지 않아요.
- // 누른 손가락을 집합으로 관리해요. 종료 이벤트를 한 번 놓쳐도(앱 전환·퀴즈 팝업 등)
- // 버튼이 영구히 막히지 않고, 두 손가락이 닿아도 한쪽을 떼면 나머지가 계속 눌린 상태예요.
+ function joyStart(key,x,y){joyKey=key;ox=x;oy=y;setJoy(x,y)}
+ function joyEnd(key){if(key===joyKey){joyKey=null;input.mx=input.my=0;knob.style.transform="translate(-50%,-50%)"}}
+ joy.addEventListener("touchstart",e=>{e.preventDefault();
+  // 잡고 있던 손가락이 이미 화면에서 사라졌으면(종료 이벤트 유실) 새 손가락으로 교체해요
+  const alive=[...e.touches].some(t=>"t"+t.identifier===joyKey);
+  if(joyKey!==null&&!alive)joyKey=null;
+  if(joyKey===null&&e.changedTouches.length){const t=e.changedTouches[0];joyStart("t"+t.identifier,t.clientX,t.clientY)}
+ },{passive:false});
+ joy.addEventListener("touchmove",e=>{e.preventDefault();
+  for(const t of e.changedTouches)if("t"+t.identifier===joyKey)setJoy(t.clientX,t.clientY)},{passive:false});
+ // 마우스·펜만 pointer로 받아요. 손가락 pointer는 touch가 이미 처리하니 무시해요
+ joy.addEventListener("pointerdown",e=>{if(e.pointerType==="touch")return;e.preventDefault();
+  if(joyKey===null){try{joy.setPointerCapture(e.pointerId)}catch(err){}joyStart("p"+e.pointerId,e.clientX,e.clientY)}});
+ joy.addEventListener("pointermove",e=>{if(e.pointerType!=="touch"&&"p"+e.pointerId===joyKey){e.preventDefault();setJoy(e.clientX,e.clientY)}});
+ // 종료는 요소가 아니라 window에서 받아요. 손가락이 요소 밖에서 떨어지거나
+ // 캡처를 놓쳐도 조이스틱이 영구히 잠기지 않아요.
+ addEventListener("touchend",e=>{for(const t of e.changedTouches)joyEnd("t"+t.identifier)},{passive:true});
+ addEventListener("touchcancel",e=>{for(const t of e.changedTouches)joyEnd("t"+t.identifier)},{passive:true});
+ addEventListener("pointerup",e=>joyEnd("p"+e.pointerId));
+ addEventListener("pointercancel",e=>{if(e.pointerType!=="touch")joyEnd("p"+e.pointerId)});
+ // 공격/궁극기 버튼: 누른 손가락을 집합으로 관리해요. 두 손가락이 닿아도
+ // 한쪽을 떼면 나머지가 계속 눌린 상태이고, 종료 이벤트를 놓쳐도 window에서 정리돼요.
  function holdBtn(id,on,off){const el=$(id);const active=new Set();
-  const sync=()=>{el.classList.toggle("pressed",active.size>0);if(active.size)on();else if(off)off()};
-  const down=(key,e)=>{if(e)e.preventDefault();if(active.has(key))return;active.add(key);sync()};
-  const up=key=>{if(active.delete(key))sync()};
-  el.addEventListener("pointerdown",e=>{try{el.setPointerCapture(e.pointerId)}catch(err){}down("p"+e.pointerId,e)});
-  for(const t of["pointerup","pointercancel","lostpointercapture"])el.addEventListener(t,e=>up("p"+e.pointerId));
-  // pointer 이벤트가 불안정한 브라우저용 touch 폴백 (둘 다 와도 집합이라 중복 없음)
+  const sync=()=>el.classList.toggle("pressed",active.size>0);
+  const down=key=>{if(active.has(key))return;const was=active.size;active.add(key);sync();if(!was)on()};
+  const up=key=>{if(!active.delete(key))return;sync();if(!active.size&&off)off()};
   el.addEventListener("touchstart",e=>{e.preventDefault();for(const t of e.changedTouches)down("t"+t.identifier)},{passive:false});
-  const touchEnd=e=>{for(const t of e.changedTouches)up("t"+t.identifier)};
-  el.addEventListener("touchend",touchEnd);el.addEventListener("touchcancel",touchEnd);
-  const reset=()=>{if(active.size){active.clear();sync()}};
+  el.addEventListener("pointerdown",e=>{if(e.pointerType==="touch")return;e.preventDefault();
+   try{el.setPointerCapture(e.pointerId)}catch(err){}down("p"+e.pointerId)});
+  addEventListener("touchend",e=>{for(const t of e.changedTouches)up("t"+t.identifier)},{passive:true});
+  addEventListener("touchcancel",e=>{for(const t of e.changedTouches)up("t"+t.identifier)},{passive:true});
+  addEventListener("pointerup",e=>up("p"+e.pointerId));
+  addEventListener("pointercancel",e=>{if(e.pointerType!=="touch")up("p"+e.pointerId)});
+  const reset=()=>{if(active.size){active.clear();sync();if(off)off()}};
   addEventListener("blur",reset);
   document.addEventListener("visibilitychange",()=>{if(document.hidden)reset()});
   return reset}
@@ -505,17 +523,23 @@ function fireWanted(){return input.fire||(input.fireTap&&performance.now()-input
    if(["ArrowRight","ArrowLeft","ArrowDown","ArrowUp"," "].includes(k))e.preventDefault();
    keys[k]=true;if(k===" "){input.fire=true;latchFire()}if(k==="e")input.ult=true;upd()});
  addEventListener("keyup",e=>{const k=keyName(e);keys[k]=false;if(k===" ")input.fire=false;upd()});
- addEventListener("blur",()=>{for(const k in keys)keys[k]=false;input.mx=input.my=0;input.fire=false;input.fireTap=false});
- function upd(){if(pid!==null)return;input.mx=(keys.ArrowRight||keys.d?1:0)-(keys.ArrowLeft||keys.a?1:0);input.my=(keys.ArrowDown||keys.s?1:0)-(keys.ArrowUp||keys.w?1:0)}
+ function upd(){if(joyKey!==null)return;input.mx=(keys.ArrowRight||keys.d?1:0)-(keys.ArrowLeft||keys.a?1:0);input.my=(keys.ArrowDown||keys.s?1:0)-(keys.ArrowUp||keys.w?1:0)}
+ function resetAll(){joyKey=null;for(const k in keys)keys[k]=false;
+  input.mx=input.my=0;input.fire=false;input.fireTap=false;input.ult=false;
+  knob.style.transform="translate(-50%,-50%)";resetAtk();resetUlt()}
+ addEventListener("blur",resetAll);
+ document.addEventListener("visibilitychange",()=>{if(document.hidden)resetAll()});
+ window.__resetControls=resetAll;
  document.addEventListener("gesturestart",e=>e.preventDefault());
- let lastTouch=0;document.addEventListener("touchend",e=>{const n=Date.now();if(n-lastTouch<320)e.preventDefault();lastTouch=n},{passive:false});
+ // 더블탭 확대는 touch-action:none이 막아요. 예전 touchend preventDefault 해킹은
+ // 빠른 공격 탭과 조이스틱 종료가 겹칠 때 종료 이벤트를 삼킬 수 있어 제거했어요.
 })();
 function myName(){const n=$("nick").value.trim()||"브롤러";localStorage.setItem("schoolBrawlNick",n);return n}
 let lastT=0,sendT=0,hudT=0,lastHud="",lastRank="",frameRunning=false;
 function startView(id,info){myId=id;ended=false;killFeed=[];particles=[];floats=[];quizStreak=0;usedQ.clear();quizCorrect=0;
  cam.init=false;shake=0;netBuf=[];netInterval=1/30;netOffset=null;simAcc=0;simPrev=null;simCurr=null;lastT=0;hudT=0;lastHud="";lastRank="";
  if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
- input.mx=input.my=0;input.fire=false;input.fireTap=false;input.ult=false;
+ input.mx=input.my=0;input.fire=false;input.fireTap=false;input.ult=false;if(window.__resetControls)window.__resetControls();
  $("lobby").style.display="none";$("game").style.display="block";resize(true);setTimeout(()=>resize(true),120);const _m=(info&&info.minutes)||(S&&S.minutes)||timeSel,_g=(info&&info.killGoal)||killGoalOf(_m);toast(`🔥 쇼다운 시작! ${_m}분, 먼저 ${_g}킬이면 우승!`,2200);sfx(523,.15);setTimeout(()=>sfx(784,.2),160);
  if(!frameRunning){frameRunning=true;requestAnimationFrame(frame)}}
 // 게스트: 방장이 1초에 15번 보내주는 상태를 그대로 갈아끼우면 뚝뚝 끊겨 보여요.
@@ -839,13 +863,13 @@ function renderTimeSel(){
      for(const k in conns)try{conns[k].send({type:"lobby",humans:lobbyHumans,max:roomMax,minutes:timeSel})}catch(e){}}
  });
  $("timeInfo").textContent=`⏰ ${timeSel}분 경기 · 먼저 ${killGoalOf(timeSel)}킬이면 우승! 시간이 끝나면 킬 수 기준(동률이면 데스 적은 순)으로 순위가 정해져요 · 죽어도 경기 시간 동안 계속 부활해요`;
- $("subTxt").textContent=`학교 운동장 쇼다운! ${timeSel}분 동안 가장 많이 쓰러뜨리면 우승! 죽어도 3초 뒤 부활 — 경기 시간 동안 횟수 제한 없이 계속 부활해요! (v27)`;
+ $("subTxt").textContent=`학교 운동장 쇼다운! ${timeSel}분 동안 가장 많이 쓰러뜨리면 우승! 죽어도 3초 뒤 부활 — 경기 시간 동안 횟수 제한 없이 계속 부활해요! (v28)`;
 }
 renderTimeSel();
 $("soloBtn").onclick=()=>{mode="solo";roomMax=sizeSel;newMatch([{id:0,name:myName(),brawler:myBrawler,hat:myHat}],sizeSel,timeSel);startView(0)};
 function showRoom(code,isHost){
  $("roomInfo").style.display="block";$("roomCodeTxt").textContent=code;
- const url=new URL(location.href);url.search="?room="+code+"&v=27";
+ const url=new URL(location.href);url.search="?room="+code+"&v=28";
  $("qrBox").innerHTML="";new QRCode($("qrBox"),{text:url.toString(),width:210,height:210});
  $("startBtn").style.display=isHost?"inline-block":"none";
 }
