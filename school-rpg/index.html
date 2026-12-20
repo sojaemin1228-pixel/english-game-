@@ -86,7 +86,7 @@ input{font-size:20px;padding:10px 14px;border-radius:14px;border:3px solid #ffd4
 <div id="roomInfo"><div class="code" id="roomCodeTxt"></div><div id="qrBox"></div>
 <div class="small" id="roomMaxTxt">친구가 QR을 찍거나 코드를 입력하면 들어와요 (최대 6명, 빈자리는 봇)</div>
 <div id="players"></div><button class="btn pink" id="startBtn" style="display:none">🔥 게임 시작!</button></div>
-<p class="small">🕹 왼쪽 조이스틱 이동 · 오른쪽 버튼 공격(자동 조준) · 보라 버튼 궁극기<br>💎 파워큐브를 먹으면 문제가 나와요. 맞히면 공격력·체력 UP! 틀려도 계속 싸울 수 있어요.<br>🔁 죽어도 끝이 아니에요! 3초 뒤 안전한 자리에서 부활하고, 경기 시간 동안 횟수 제한 없이 계속 부활해요.<br>🏆 가장 잘 싸운 사람이 우승해요. 경기 시간에 따라 먼저 10·15·20킬을 하거나 시간이 끝나면 킬 수 기준으로 순위가 정해져요!<br>🎨 사람마다 색깔 링과 이름표가 달라요. 내 캐릭터는 노란 ▼ 표시를 찾아요!</p>
+<p class="small">🕹 왼쪽 조이스틱 이동 · 오른쪽 버튼 공격(자동 조준) · 보라 버튼 궁극기<br>💎 파워큐브를 먹으면 쉬운 문제가 나와요. 맞히면 공격력·체력 UP! 틀려도 계속 싸울 수 있어요.<br>🔁 죽어도 끝이 아니에요! 3초 뒤 안전한 자리에서 부활하고, 경기 시간 동안 횟수 제한 없이 계속 부활해요.<br>🏆 가장 잘 싸운 사람이 우승해요. 경기 시간에 따라 먼저 10·15·20킬을 하거나 시간이 끝나면 킬 수 기준으로 순위가 정해져요!<br>🎨 사람마다 색깔 링과 이름표가 달라요. 내 캐릭터는 노란 ▼ 표시를 찾아요!</p>
 </div></div>
 <div id="game"><canvas id="cv"></canvas>
 <div class="hud" id="hudTL"></div><div class="hud" id="killlog"></div><div class="hud" id="rank"></div>
@@ -124,54 +124,62 @@ const QBANK=[
 ["국어",1,"선생님께 바르게 말한 것은?",["선생님, 식사하셨어요?","선생님, 밥 먹었어?","선생님, 밥 먹어라.","선생님, 밥 먹자."],0],
 ["국어",1,"'넓다'의 반대말은?",["좁다","크다","길다","높다"],0],
 ["국어",1,"맞춤법이 바른 것은?",["깨끗이","깨끗히","깨끗희","깨끗이이"],0],
-["국어",2,"속담 '티끌 모아 태산'의 뜻은?",["작은 것도 모이면 커진다","산이 티끌보다 크다","티끌은 쓸모없다","태산에 오르기 어렵다"],0],
 ["국어",1,"물어보는 문장 끝에 쓰는 부호는?",["?",".","!",","],0],
-["국어",2,"'읽다'의 바른 발음은?",["[익따]","[일따]","[읽다]","[익다]"],0],
-["국어",2,"'주다'의 높임말은?",["드리다","받다","가져가다","던지다"],0],
 ["국어",1,"'기쁘다'와 비슷한 뜻의 말은?",["즐겁다","슬프다","무섭다","피곤하다"],0],
+["국어",1,"'빠르다'의 반대말은?",["느리다","높다","넓다","밝다"],0],
+["국어",1,"'사과'는 몇 글자일까요?",["2글자","1글자","3글자","4글자"],0],
+["국어",1,"느낌을 나타내는 문장 끝에 쓰는 부호는?",["!","?",".",","],0],
+["국어",2,"속담 '티끌 모아 태산'의 뜻은?",["작은 것도 모이면 커진다","산이 티끌보다 크다","티끌은 쓸모없다","태산에 오르기 어렵다"],0],
 ["국어",2,"'예쁜 꽃이 피었다'에서 꾸며 주는 말은?",["예쁜","꽃이","피었다","꽃"],0],
-["국어",3,"'먹다'의 높임말로 알맞은 것은?",["잡수시다","먹으시다요","드시다요","잡수다"],0],
-["국어",3,"다음 중 높임말이 아닌 것은?",["자다","주무시다","계시다","드시다"],0],
-["국어",2,"'손이 크다'는 무슨 뜻일까요?",["씀씀이가 크다","손이 실제로 크다","힘이 세다","손재주가 좋다"],0],
+["국어",2,"'주다'의 높임말은?",["드리다","받다","가져가다","던지다"],0],
+["국어",2,"다음 중 동물이 아닌 것은?",["장미","강아지","고양이","토끼"],0],
 ["수학",1,"3/4 + 1/4 = ?",["1","4/8","3/8","2"],0],
 ["수학",1,"12의 1/2은?",["6","4","8","24"],0],
 ["수학",1,"직각은 몇 도일까요?",["90도","45도","180도","60도"],0],
-["수학",2,"삼각형의 세 각의 합은?",["180도","90도","270도","360도"],0],
 ["수학",1,"0.5 + 0.3 = ?",["0.8","0.53","1.8","0.2"],0],
+["수학",1,"10보다 3 큰 수는?",["13","7","30","103"],0],
+["수학",1,"삼각형의 변은 몇 개일까요?",["3개","4개","2개","5개"],0],
+["수학",1,"1시간은 몇 분일까요?",["60분","30분","100분","24분"],0],
+["수학",1,"짝수는 어느 것일까요?",["8","7","9","5"],0],
+["수학",2,"삼각형의 세 각의 합은?",["180도","90도","270도","360도"],0],
 ["수학",2,"한 변이 5cm인 정사각형의 둘레는?",["20cm","25cm","10cm","15cm"],0],
-["수학",2,"서로 만나지 않고 나란히 있는 두 직선은?",["평행선","수선","대각선","곡선"],0],
-["수학",3,"1/3과 크기가 같은 분수는?",["2/6","1/6","2/3","3/3"],0],
 ["수학",2,"소수 0.7은 분수로?",["7/10","7/100","1/7","70/10"],0],
-["수학",3,"둔각은 어떤 각일까요?",["90도보다 크고 180도보다 작은 각","90도보다 작은 각","정확히 90도인 각","180도인 각"],0],
+["수학",2,"1000m는 몇 km일까요?",["1km","10km","100km","0.1km"],0],
 ["사회",1,"우리나라의 수도는?",["서울","부산","대구","인천"],0],
 ["사회",1,"해가 뜨는 방향은?",["동쪽","서쪽","남쪽","북쪽"],0],
 ["사회",1,"광복절은 몇 월 며칠일까요?",["8월 15일","3월 1일","10월 3일","6월 6일"],0],
-["사회",2,"한글을 만드신 분은?",["세종대왕","이순신","김유신","단군"],0],
 ["사회",1,"대구광역시가 있는 지역은?",["영남 지방","호남 지방","수도권","제주"],0],
+["사회",1,"우리나라 국기의 이름은?",["태극기","성조기","일장기","오성홍기"],0],
+["사회",1,"한글날은 몇 월 며칠일까요?",["10월 9일","8월 15일","3월 1일","12월 25일"],0],
+["사회",1,"해가 지는 방향은?",["서쪽","동쪽","북쪽","남쪽"],0],
+["사회",1,"우리나라를 대표하는 꽃은?",["무궁화","장미","해바라기","튤립"],0],
+["사회",2,"한글을 만드신 분은?",["세종대왕","이순신","김유신","단군"],0],
 ["사회",2,"국민이 대표를 뽑는 방법은?",["선거","제비뽑기","가위바위보","추첨"],0],
-["사회",2,"우리나라에서 가장 긴 강은?",["낙동강","한강","금강","영산강"],0],
-["사회",3,"3·1절은 무엇을 기념하는 날일까요?",["독립 만세 운동","광복","개천","한글 창제"],0],
 ["사회",2,"지도에서 위쪽은 보통 어느 방향일까요?",["북쪽","남쪽","동쪽","서쪽"],0],
-["사회",3,"독도는 어느 바다에 있을까요?",["동해","서해","남해","황해"],0],
+["사회",2,"우리나라에서 가장 큰 섬은?",["제주도","울릉도","강화도","거제도"],0],
 ["과학",1,"물이 끓는 온도는?",["100℃","50℃","0℃","200℃"],0],
 ["과학",1,"곤충의 다리는 몇 개일까요?",["6개","8개","4개","10개"],0],
-["과학",2,"식물이 햇빛으로 양분을 만드는 것은?",["광합성","호흡","증발","발아"],0],
 ["과학",1,"얼음은 물의 어떤 상태일까요?",["고체","액체","기체","플라스마"],0],
+["과학",1,"그림자는 빛의 어느 쪽에 생길까요?",["반대쪽","같은 쪽","위쪽","아래쪽"],0],
+["과학",1,"식물이 자라는 데 필요한 것은?",["햇빛과 물","돌","모래만","바람만"],0],
+["과학",1,"개구리는 어릴 때 무엇일까요?",["올챙이","애벌레","병아리","송아지"],0],
+["과학",1,"낮과 밤이 생기는 까닭은?",["지구가 돌기 때문에","태양이 돌기 때문에","달이 커져서","구름이 움직여서"],0],
+["과학",1,"자석에 붙는 것은?",["철 못","나무 젓가락","종이","고무 지우개"],0],
+["과학",2,"식물이 햇빛으로 양분을 만드는 것은?",["광합성","호흡","증발","발아"],0],
 ["과학",2,"자석의 같은 극끼리 가까이 하면?",["서로 밀어낸다","서로 끌어당긴다","아무 일도 없다","자석이 녹는다"],0],
 ["과학",2,"지구가 한 바퀴 도는 데 걸리는 시간은?",["하루","한 달","일 년","일주일"],0],
-["과학",1,"그림자는 빛의 어느 쪽에 생길까요?",["반대쪽","같은 쪽","위쪽","아래쪽"],0],
-["과학",3,"물이 수증기로 변하는 현상은?",["증발","응결","융해","응고"],0],
-["과학",2,"소리는 무엇의 떨림으로 생길까요?",["진동","빛","열","자석"],0],
-["과학",3,"달의 모양이 바뀌어 보이는 까닭은?",["태양 빛을 받는 부분이 달라 보여서","달이 실제로 모양을 바꿔서","구름이 가려서","달이 커졌다 작아져서"],0]];
+["과학",2,"소리는 무엇의 떨림으로 생길까요?",["진동","빛","열","자석"],0]];
 let usedQ=new Set(),quizStreak=0;
 function genMath(tier){
- if(tier<=1){let a=irnd(25,89),b=irnd(11,64);const op=pick(["+","-"]);if(op==="-"&&b>a)[a,b]=[b,a];const ans=op==="+"?a+b:a-b;return["수학",1,`${a} ${op} ${b} = ?`,[ans,ans+10,ans-10,ans+1].map(String),0]}
- if(tier===2){const a=irnd(12,39),b=irnd(3,9);if(Math.random()<.5){const ans=a*b;return["수학",2,`${a} × ${b} = ?`,[ans,ans+a,ans-b,ans+10].map(String),0]}const q=irnd(6,15),r=irnd(0,b-1),n=b*q+r;const wrongs=shuffle([0,1,2,3,4,5,6,7,8].filter(v=>v!==r)).slice(0,3);return["수학",2,`${n} ÷ ${b} 의 나머지는?`,[r,...wrongs].map(String),0]}
- const a=irnd(120,480),b=irnd(6,9),ans=a*b;return["수학",3,`${a} × ${b} = ?`,[ans,ans+100,ans-a,ans+10].map(String),0];
+ // 쉬운 연산만 나와요: 두 자리 덧셈·뺄셈, 구구단, 간단한 나눗셈
+ const kind=irnd(1,3);
+ if(kind===1){let a=irnd(15,59),b=irnd(11,39);const op=pick(["+","-"]);if(op==="-"){if(b>a)[a,b]=[b,a];if(a-b<3)a=b+irnd(3,20)}const ans=op==="+"?a+b:a-b;return["수학",1,`${a} ${op} ${b} = ?`,[ans,ans+10,Math.max(0,ans-10),ans+1].map(String),0]}
+ if(kind===2){const a=irnd(2,9),b=irnd(2,9),ans=a*b;return["수학",1,`${a} × ${b} = ?`,[ans,ans+a,ans-b,ans+10].map(String),0]}
+ const b=irnd(2,9),q=irnd(2,9),n=b*q;return["수학",2,`${n} ÷ ${b} = ?`,[q,q+1,Math.max(1,q-1),q+2].map(String),0];
 }
 function nextQuestion(){
- const tier=quizStreak>=4?3:quizStreak>=2?2:1;
- if(Math.random()<.35)return genMath(tier);
+ const tier=quizStreak>=3?2:1; // 어려움 단계 없이 쉬운 문제만 나와요
+ if(Math.random()<.3)return genMath(tier);
  let pool=QBANK.map((q,i)=>[q,i]).filter(([q,i])=>!usedQ.has(i)&&q[1]<=tier);
  if(!pool.length)pool=QBANK.map((q,i)=>[q,i]).filter(([q,i])=>!usedQ.has(i));
  if(!pool.length){usedQ.clear();pool=QBANK.map((q,i)=>[q,i])}
@@ -210,7 +218,7 @@ function makePlayer(id,name,brawler,hat,isBot,total){
  const sp=SPAWNS[id%SPAWNS.length];
  return{id,name,brawler,hat:hat||"",bot:!!isBot,color:pc.c,colorName:pc.name,x:sp[0],y:sp[1],
  hp:b.hp,maxhp:b.hp,face:Math.atan2(WORLD.h/2-sp[1],WORLD.w/2-sp[0]),ammo:3,reloadT:0,cool:0,ult:0,cubes:0,kills:0,deaths:0,alive:true,stun:0,shield:0,freeze:0,respawnT:0,
- input:{mx:0,my:0,fire:false,ult:false},aiT:rnd(0,.4),tx:0,ty:0,flash:0,swing:0,place:0};
+ input:{mx:0,my:0,fire:false,ult:false},aiT:rnd(.2,.7),tx:0,ty:0,flash:0,swing:0,place:0};
 }
 const RESPAWN_SEC=3;
 function newMatch(humans,total,minutes){ // humans:[{id,name,brawler,hat}], total: 총 인원 2~6, minutes: 3·5·7
@@ -225,7 +233,7 @@ function newMatch(humans,total,minutes){ // humans:[{id,name,brawler,hat}], tota
  return S;
 }
 function ev(e){S.events.push(e)}
-function dmgMul(p){return (1+p.cubes*.09)*(p.bot?.78:1)}
+function dmgMul(p){return (1+p.cubes*.09)*(p.bot?.55:1)} // 봇 공격력은 약하게, 학생이 이길 만하게
 function rankOrder(){return S.players.slice().sort((a,b)=>(b.kills-a.kills)||(a.deaths-b.deaths)||(b.cubes-a.cubes)||(a.id-b.id))}
 function endMatch(){
  if(S.over)return;S.over=true;S.timeLeft=Math.max(0,S.timeLeft);
@@ -244,7 +252,7 @@ function respawn(p){
  if(!best)best=[WORLD.w/2+rnd(-160,160),WORLD.h/2+rnd(-120,120)];
  p.x=best[0];p.y=best[1];p.alive=true;p.respawnT=0;
  p.maxhp=BRAWLERS[p.brawler].hp+p.cubes*300;p.hp=p.maxhp;
- p.ammo=3;p.reloadT=0;p.cool=0;p.stun=0;p.freeze=0;p.shield=2.5; // 부활 보호막: 움직일 수 있고, 공격하면 풀려요
+ p.ammo=3;p.reloadT=0;p.cool=0;p.stun=0;p.freeze=0;p.shield=3; // 부활 보호막: 움직일 수 있고, 공격하면 풀려요
  p.face=Math.atan2(WORLD.h/2-p.y,WORLD.w/2-p.x);
  p.input={mx:0,my:0,fire:false,ult:false};
  ev({k:"respawn",pid:p.id,name:p.name,x:p.x,y:p.y,c:p.color});
@@ -258,7 +266,7 @@ function hurt(target,amount,attacker,kx,ky){
  if(target.hp<=0&&target.alive){
    target.hp=0;target.alive=false;target.deaths++;target.respawnT=RESPAWN_SEC;target.freeze=0;target.shield=0;
    target.input={mx:0,my:0,fire:false,ult:false};
-   if(attacker&&attacker!==target){attacker.kills++;attacker.ult=clamp(attacker.ult+.25,0,1)}
+   if(attacker&&attacker!==target){attacker.kills++;attacker.ult=clamp(attacker.ult+(attacker.bot?.14:.25),0,1)}
    const drop=Math.floor(target.cubes/2);target.cubes-=drop;
    for(let i=0;i<drop;i++)S.cubes.push({x:target.x+rnd(-50,50),y:target.y+rnd(-50,50),t:0});
    ev({k:"kill",a:attacker?attacker.name:"☠️ 독가스",b:target.name,ac:attacker?attacker.color:"#868e96",bc:target.color,x:target.x,y:target.y});
@@ -291,7 +299,7 @@ function fire(p){
    let bc=null,bd=b.range+60;for(const c of S.crates){if(c.hp>0){const d=dist(p,c);if(d<bd){bd=d;bc=c}}}
    if(bc)ang=Math.atan2(bc.y-p.y,bc.x-p.x);
  }
- if(p.bot){const ae=b.id==="ruler"?.07:b.id==="paint"?.09:.08;ang+=rnd(-ae,ae)}p.face=ang;p.ammo--;p.cool=.32;if(p.reloadT<=0)p.reloadT=b.reload;
+ if(p.bot){const ae=b.id==="ruler"?.18:b.id==="paint"?.18:.16;ang+=rnd(-ae,ae)} // 봇 조준 오차 크게p.face=ang;p.ammo--;p.cool=.32;if(p.reloadT<=0)p.reloadT=b.reload;
  ev({k:"shot",x:p.x,y:p.y,c:b.color,b:p.brawler});
  if(b.melee){
    p.swing=.22;ev({k:"swing",x:p.x,y:p.y,a:ang,c:b.color});
@@ -321,7 +329,7 @@ function botThink(p,dt){
  p.aiT-=dt;const b=BRAWLERS[p.brawler];
  const foe=nearestEnemy(p,565);
  if(p.aiT<=0){
-   p.aiT=rnd(.25,.5);
+   p.aiT=rnd(.4,.7); // 봇 반응 속도 느리게
    const dc=Math.hypot(p.x-WORLD.w/2,p.y-WORLD.h/2);
    if(dc>S.gas-160){p.tx=WORLD.w/2+rnd(-200,200);p.ty=WORLD.h/2+rnd(-150,150)}
    else if(foe&&dist(p,foe)<b.range*.95){ // 적정 거리 유지
@@ -338,9 +346,9 @@ function botThink(p,dt){
  }
  const dx=p.tx-p.x,dy=p.ty-p.y,d=Math.hypot(dx,dy);
  p.input.mx=d>14?dx/d:0;p.input.my=d>14?dy/d:0;
- p.input.fire=!!(foe&&dist(p,foe)<b.range+25&&Math.random()<.5);
- if(!p.input.fire){let bc=false;for(const c of S.crates)if(c.hp>0&&dist(p,c)<b.range)bc=true;p.input.fire=bc&&Math.random()<.55}
- p.input.ult=p.ult>=1&&!!foe&&dist(p,foe)<(b.melee?240:520)&&Math.random()<.7;
+ p.input.fire=!!(foe&&dist(p,foe)<b.range+25&&Math.random()<.32);
+ if(!p.input.fire){let bc=false;for(const c of S.crates)if(c.hp>0&&dist(p,c)<b.range)bc=true;p.input.fire=bc&&Math.random()<.42}
+ p.input.ult=p.ult>=1&&!!foe&&dist(p,foe)<(b.melee?240:520)&&Math.random()<.45;
 }
 function stepSim(dt){
  if(!S||S.over&&S.t>0&&S._endT&&S.t>S._endT)return;
@@ -361,16 +369,16 @@ function stepSim(dt){
      // 입력값이 비어 있거나 이상해도(NaN 등) 이동이 멈추지 않게 숫자로 정리해요
      const imx=clamp(+p.input.mx||0,-1,1),imy=clamp(+p.input.my||0,-1,1);
      const m=Math.hypot(imx,imy);
-     if(m>.08){moveEnt(p,imx/m*b.speed*clamp(m,0,1),imy/m*b.speed*clamp(m,0,1),dt);if(!p.input.fire)p.face=Math.atan2(imy,imx)}
+     if(m>.08){const spd=b.speed*(p.bot?.92:1);moveEnt(p,imx/m*spd*clamp(m,0,1),imy/m*spd*clamp(m,0,1),dt);if(!p.input.fire)p.face=Math.atan2(imy,imx)}
      if(p.input.fire)fire(p);
      if(p.input.ult){useUlt(p);p.input.ult=false}
    }
    // 독가스
-   if(!S.over&&p.shield<=0&&p.freeze<=0&&Math.hypot(p.x-WORLD.w/2,p.y-WORLD.h/2)>S.gas){p.hp-=dt*260;if(p.hp<=0){p.hp=1;hurt(p,2,null)}}
+   if(!S.over&&p.shield<=0&&p.freeze<=0&&Math.hypot(p.x-WORLD.w/2,p.y-WORLD.h/2)>S.gas){p.hp-=dt*190;if(p.hp<=0){p.hp=1;hurt(p,2,null)}}
    // 큐브 줍기
    for(const c of S.cubes){if(!c.taken&&dist(p,c)<46){c.taken=true;
      if(p.bot){gainCube(p,200)}
-     else{p.freeze=20;ev({k:"quiz",pid:p.id})}
+     else{p.freeze=25;ev({k:"quiz",pid:p.id})}
    }}
  }
  for(const c of S.cubes)c.t=(c.t||0)+dt;
@@ -629,7 +637,7 @@ function drawPlayer(p,me){
 let quizTimer=null;
 function openQuiz(){
  if(quizOpen||ended)return;quizOpen=true;
- const q=nextQuestion();const tierName=["","🌱 쉬움","⭐ 보통","🔥 어려움"][q[1]];
+ const q=nextQuestion();const tierName=["","🌱 쉬움","⭐ 조금 쉬움","⭐ 조금 쉬움"][q[1]];
  $("qmeta").textContent=`${q[0]} · ${tierName} · 맞히면 💎 파워 UP! (보호막 켜짐)`;
  $("qtext").textContent=q[2];
  const opts=shuffle(q[3].map((t,i)=>({t,ok:i===q[4]})));
@@ -648,8 +656,8 @@ function openQuiz(){
    const wrong=[...$("qopts").children].filter((c,i)=>!opts[i].ok&&c.style.visibility!=="hidden");
    if(wrong.length){pick(wrong).style.visibility="hidden";save.hint--;persist();$("hintBtn").textContent=`💡 힌트 · ${save.hint}개`}};
  $("quiz").style.display="flex";
- let left=15;const bar=$("qtimer").firstElementChild;bar.style.width="100%";
- clearInterval(quizTimer);quizTimer=setInterval(()=>{left-=.1;bar.style.width=(left/15*100)+"%";if(left<=0)finish(false)},100);
+ let left=20;const bar=$("qtimer").firstElementChild;bar.style.width="100%";
+ clearInterval(quizTimer);quizTimer=setInterval(()=>{left-=.1;bar.style.width=(left/20*100)+"%";if(left<=0)finish(false)},100);
 }
 function showEnd(){
  if(ended||!view)return;ended=true;clearInterval(quizTimer);quizOpen=false;$("quiz").style.display="none";
@@ -696,7 +704,7 @@ renderTimeSel();
 $("soloBtn").onclick=()=>{mode="solo";roomMax=sizeSel;newMatch([{id:0,name:myName(),brawler:myBrawler,hat:myHat}],sizeSel,timeSel);startView(0)};
 function showRoom(code,isHost){
  $("roomInfo").style.display="block";$("roomCodeTxt").textContent=code;
- const url=new URL(location.href);url.search="?room="+code+"&v=21";
+ const url=new URL(location.href);url.search="?room="+code+"&v=22";
  $("qrBox").innerHTML="";new QRCode($("qrBox"),{text:url.toString(),width:210,height:210});
  $("startBtn").style.display=isHost?"inline-block":"none";
 }
