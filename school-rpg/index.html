@@ -218,7 +218,7 @@ function makePlayer(id,name,brawler,hat,isBot,total){
  const sp=SPAWNS[id%SPAWNS.length];
  return{id,name,brawler,hat:hat||"",bot:!!isBot,color:pc.c,colorName:pc.name,x:sp[0],y:sp[1],
  hp:b.hp,maxhp:b.hp,face:Math.atan2(WORLD.h/2-sp[1],WORLD.w/2-sp[0]),ammo:3,reloadT:0,cool:0,ult:0,cubes:0,kills:0,deaths:0,alive:true,stun:0,shield:0,freeze:0,respawnT:0,
- input:{mx:0,my:0,fire:false,ult:false},aiT:rnd(.2,.7),tx:0,ty:0,flash:0,swing:0,place:0};
+ input:{mx:0,my:0,fire:false,ult:false},aiT:rnd(.2,.7),tx:0,ty:0,flash:0,swing:0,place:0,kbx:0,kby:0};
 }
 const RESPAWN_SEC=3;
 function newMatch(humans,total,minutes){ // humans:[{id,name,brawler,hat}], total: 총 인원 2~6, minutes: 3·5·7
@@ -229,7 +229,7 @@ function newMatch(humans,total,minutes){ // humans:[{id,name,brawler,hat}], tota
  while(players.length<total){players.push(makePlayer(id,names[id%names.length],irnd(0,3),"",true,total));id++}
  const crateN=total<=3?7:total<=4?8:10;
  const crates=[];for(let i=0;i<crateN;i++){let x,y,tries=0;do{x=rnd(120,WORLD.w-120);y=rnd(120,WORLD.h-120);tries++}while(inWall(x,y,44)&&tries<40);crates.push({x,y,hp:2600,maxhp:2600,respawnT:0})}
- S={players,bullets:[],crates,cubes:[],events:[],t:0,gas:1150,over:false,aliveN:players.length,total,minutes,matchTime,killGoal:killGoalOf(minutes),gasStart:matchTime*.25,gasRate:720/(matchTime*.45),timeLeft:matchTime};
+ S={players,bullets:[],crates,cubes:[],events:[],t:0,gas:1150,over:false,aliveN:players.length,total,minutes,matchTime,killGoal:killGoalOf(minutes),gasStart:matchTime*.25,gasRate:720/(matchTime*.45),timeLeft:matchTime,bid:0};
  return S;
 }
 function ev(e){S.events.push(e)}
@@ -252,7 +252,7 @@ function respawn(p){
  if(!best)best=[WORLD.w/2+rnd(-160,160),WORLD.h/2+rnd(-120,120)];
  p.x=best[0];p.y=best[1];p.alive=true;p.respawnT=0;
  p.maxhp=BRAWLERS[p.brawler].hp+p.cubes*300;p.hp=p.maxhp;
- p.ammo=3;p.reloadT=0;p.cool=0;p.stun=0;p.freeze=0;p.shield=3; // 부활 보호막: 움직일 수 있고, 공격하면 풀려요
+ p.ammo=3;p.reloadT=0;p.cool=0;p.stun=0;p.freeze=0;p.shield=3;p.kbx=0;p.kby=0; // 부활 보호막: 움직일 수 있고, 공격하면 풀려요
  p.face=Math.atan2(WORLD.h/2-p.y,WORLD.w/2-p.x);
  p.input={mx:0,my:0,fire:false,ult:false};
  ev({k:"respawn",pid:p.id,name:p.name,x:p.x,y:p.y,c:p.color});
@@ -260,7 +260,8 @@ function respawn(p){
 function hurt(target,amount,attacker,kx,ky){
  if(!target.alive||target.shield>0||target.freeze>0||S.over)return;
  target.hp-=amount;target.flash=.12;
- if(kx){moveEnt(target,kx,ky,1)}
+ // 넉백은 순간이동시키지 않고 속도로 밀어내요 (카메라가 같이 튀어 화면이 떨리던 문제 방지)
+ if(kx){target.kbx=(target.kbx||0)+kx*7;target.kby=(target.kby||0)+(ky||0)*7}
  ev({k:"hit",x:target.x,y:target.y,amount:Math.round(amount),c:BRAWLERS[target.brawler].color});
  if(attacker&&attacker!==target)attacker.ult=clamp(attacker.ult+amount/2600,0,1);
  if(target.hp<=0&&target.alive){
@@ -360,6 +361,7 @@ function stepSim(dt){
      if(!S.over){p.respawnT-=dt;if(p.respawnT<=0)respawn(p)}
      continue;
    }
+   if(p.kbx||p.kby){moveEnt(p,p.kbx,p.kby,dt);const kd=Math.exp(-7*dt);p.kbx*=kd;p.kby*=kd;if(Math.abs(p.kbx)<4)p.kbx=0;if(Math.abs(p.kby)<4)p.kby=0}
    p.cool=Math.max(0,p.cool-dt);p.flash=Math.max(0,p.flash-dt);p.swing=Math.max(0,p.swing-dt);
    p.stun=Math.max(0,p.stun-dt);p.shield=Math.max(0,p.shield-dt);p.freeze=Math.max(0,p.freeze-dt);
    if(p.ammo<3){p.reloadT-=dt;if(p.reloadT<=0){p.ammo++;if(p.ammo<3)p.reloadT=BRAWLERS[p.brawler].reload}}
@@ -388,6 +390,7 @@ function stepSim(dt){
      c.x=x;c.y=y;c.hp=c.maxhp;c.respawnT=0;ev({k:"boom",x,y,r:46,c:"#fab005"})}}}
  // 총알
  for(const bl of S.bullets){
+   if(bl.id==null)bl.id=++S.bid; // 게스트 화면 보간용 번호
    bl.x+=bl.vx*dt;bl.y+=bl.vy*dt;bl.life-=dt;
    const owner=S.players[bl.owner];
    const effDmg=bl.falloff&&bl.maxLife?bl.dmg*(1-bl.falloff*clamp(1-bl.life/bl.maxLife,0,1)):bl.dmg; // 멀리서 맞힐수록 약해져요
@@ -412,31 +415,39 @@ function applyQuizResult(pid,ok){
  if(ok&&p.alive){gainCube(p,750);ev({k:"power",pid,name:p.name,cubes:p.cubes})}
 }
 function snapshot(){
+ const r1=v=>Math.round(v*10)/10; // 정수 반올림하면 이동이 계단처럼 떨려서 소수 1자리까지 보내요
  return{t:S.t,gas:S.gas,over:S.over,total:S.total,minutes:S.minutes,killGoal:S.killGoal,timeLeft:Math.ceil(S.timeLeft),
-  players:S.players.map(p=>({id:p.id,name:p.name,brawler:p.brawler,hat:p.hat,color:p.color,x:Math.round(p.x),y:Math.round(p.y),hp:Math.round(p.hp),maxhp:p.maxhp,face:+p.face.toFixed(2),ammo:p.ammo,ult:+p.ult.toFixed(2),cubes:p.cubes,kills:p.kills,deaths:p.deaths,alive:p.alive,respawn:p.alive?0:Math.max(0,Math.ceil(p.respawnT)),shield:p.shield>0||p.freeze>0,stun:p.stun>0,flash:p.flash>0,swing:p.swing>0,place:p.place,bot:p.bot})),
-  bullets:S.bullets.map(b=>({x:Math.round(b.x),y:Math.round(b.y),c:b.c,r:b.r})),
-  crates:S.crates.filter(c=>c.hp>0).map(c=>({x:Math.round(c.x),y:Math.round(c.y),hp:Math.round(c.hp),maxhp:c.maxhp})),
-  cubes:S.cubes.map(c=>({x:Math.round(c.x),y:Math.round(c.y)})),
+  players:S.players.map(p=>({id:p.id,name:p.name,brawler:p.brawler,hat:p.hat,color:p.color,x:r1(p.x),y:r1(p.y),hp:Math.round(p.hp),maxhp:p.maxhp,face:+p.face.toFixed(2),ammo:p.ammo,ult:+p.ult.toFixed(2),cubes:p.cubes,kills:p.kills,deaths:p.deaths,alive:p.alive,respawn:p.alive?0:Math.max(0,Math.ceil(p.respawnT)),shield:p.shield>0||p.freeze>0,stun:p.stun>0,flash:p.flash>0,swing:p.swing>0,place:p.place,bot:p.bot})),
+  bullets:S.bullets.map(b=>({id:b.id||0,x:r1(b.x),y:r1(b.y),c:b.c,r:b.r})),
+  crates:S.crates.filter(c=>c.hp>0).map(c=>({x:r1(c.x),y:r1(c.y),hp:Math.round(c.hp),maxhp:c.maxhp})),
+  cubes:S.cubes.map(c=>({x:r1(c.x),y:r1(c.y)})),
   events:S.events.splice(0)};
 }
 /* ================= 클라이언트 ================= */
 let mode=null,myId=0,view=null,peer=null,conns={},hostConn=null,lobbyHumans=[],roomCode="",netEvents=[],matchStarted=false;
-let particles=[],floats=[],shake=0,killFeed=[],quizOpen=false,ended=false,myKills=0,myPlace=0,quizCorrect=0;
+let particles=[],floats=[],shake=0,shakeT=0,killFeed=[],quizOpen=false,ended=false,myKills=0,myPlace=0,quizCorrect=0;
+let cam={x:0,y:0,init:false}; // 부드럽게 따라가는 카메라
+let netPrev=null,netCurr=null,netRecvAt=0,netInterval=1/15; // 게스트 보간용
+function addShake(amount){if(shake<=.01)shakeT=0;shake=Math.min(6,shake+amount)}
 const cv=$("cv"),ctx=cv.getContext("2d");
-let viewSize={w:innerWidth,h:innerHeight,dpr:1};
-function resize(){
+let viewSize={w:0,h:0,dpr:1};
+function resize(force){
  const vv=window.visualViewport;
  const w=Math.max(280,Math.round(vv?vv.width:innerWidth)),h=Math.max(280,Math.round(vv?vv.height:innerHeight));
  const dpr=Math.min(window.devicePixelRatio||1,2);
+ // 주소창이 살짝 움직일 때마다 캔버스를 다시 만들면 화면이 깜빡여요. 2px 이하 변화는 무시해요
+ if(!force&&viewSize.w&&Math.abs(w-viewSize.w)<=2&&Math.abs(h-viewSize.h)<=2&&dpr===viewSize.dpr)return;
  viewSize={w,h,dpr};
  cv.style.width=w+"px";cv.style.height=h+"px";
  const W=Math.round(w*dpr),H=Math.round(h*dpr);
  if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H}
 }
-addEventListener("resize",resize);
-addEventListener("orientationchange",()=>{setTimeout(resize,60);setTimeout(resize,300)});
-if(window.visualViewport)visualViewport.addEventListener("resize",resize);
-resize();
+let resizeTimer=0;
+function queueResize(){clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>resize(),90)}
+addEventListener("resize",queueResize);
+addEventListener("orientationchange",()=>{setTimeout(()=>resize(true),60);setTimeout(()=>resize(true),300)});
+if(window.visualViewport)visualViewport.addEventListener("resize",queueResize);
+resize(true);
 const input={mx:0,my:0,fire:false,ult:false};
 (function joystick(){
  const joy=$("joy"),knob=$("knob");let pid=null;
@@ -460,34 +471,65 @@ const input={mx:0,my:0,fire:false,ult:false};
  let lastTouch=0;document.addEventListener("touchend",e=>{const n=Date.now();if(n-lastTouch<320)e.preventDefault();lastTouch=n},{passive:false});
 })();
 function myName(){const n=$("nick").value.trim()||"브롤러";localStorage.setItem("schoolBrawlNick",n);return n}
+let lastT=0,sendT=0,hudT=0,lastHud="",lastRank="",frameRunning=false;
 function startView(id,info){myId=id;ended=false;killFeed=[];particles=[];floats=[];quizStreak=0;usedQ.clear();quizCorrect=0;
+ cam.init=false;shake=0;netPrev=null;netCurr=null;lastT=0;hudT=0;lastHud="";lastRank="";
  if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
  input.mx=input.my=0;input.fire=false;input.ult=false;
- $("lobby").style.display="none";$("game").style.display="block";resize();setTimeout(resize,120);const _m=(info&&info.minutes)||(S&&S.minutes)||timeSel,_g=(info&&info.killGoal)||killGoalOf(_m);toast(`🔥 쇼다운 시작! ${_m}분, 먼저 ${_g}킬이면 우승!`,2200);sfx(523,.15);setTimeout(()=>sfx(784,.2),160);
- requestAnimationFrame(frame);}
-let lastT=0,sendT=0,hudT=0,lastHud="",lastRank="";
+ $("lobby").style.display="none";$("game").style.display="block";resize(true);setTimeout(()=>resize(true),120);const _m=(info&&info.minutes)||(S&&S.minutes)||timeSel,_g=(info&&info.killGoal)||killGoalOf(_m);toast(`🔥 쇼다운 시작! ${_m}분, 먼저 ${_g}킬이면 우승!`,2200);sfx(523,.15);setTimeout(()=>sfx(784,.2),160);
+ if(!frameRunning){frameRunning=true;requestAnimationFrame(frame)}}
+// 게스트: 방장이 1초에 15번 보내주는 상태를 그대로 갈아끼우면 뚝뚝 끊겨 보여요.
+// 이전 상태와 새 상태 사이를 이어서 그려요 (약 1/15초 늦게 보이지만 훨씬 부드러워요)
+function pushNetView(v){
+ const now=performance.now();
+ if(netCurr){const gap=(now-netRecvAt)/1000;if(gap>.02&&gap<.5)netInterval=netInterval*.7+clamp(gap,1/30,.12)*.3;netPrev=netCurr}
+ else netPrev=v;
+ netCurr=v;netRecvAt=now;view=v;
+}
+function interpolatedView(now){
+ if(!netCurr)return view;
+ if(!netPrev||netPrev===netCurr)return netCurr;
+ const a=clamp((now-netRecvAt)/1000/netInterval,0,1);
+ if(a>=1)return netCurr;
+ const lerp=(u,w)=>u+(w-u)*a;
+ const angLerp=(u,w)=>{let d=(w-u)%(Math.PI*2);if(d>Math.PI)d-=Math.PI*2;if(d<-Math.PI)d+=Math.PI*2;return u+d*a};
+ const prevP={};for(const p of netPrev.players)prevP[p.id]=p;
+ const prevB={};netPrev.bullets.forEach((b,i)=>prevB[b.id||("i"+i)]=b);
+ const mix=(cur,pre,maxD)=>{if(!pre||Math.hypot(cur.x-pre.x,cur.y-pre.y)>maxD)return cur;return{...cur,x:lerp(pre.x,cur.x),y:lerp(pre.y,cur.y)}};
+ return{...netCurr,gas:lerp(netPrev.gas,netCurr.gas),
+  players:netCurr.players.map(p=>{const q=prevP[p.id];
+    if(!q||!p.alive||!q.alive)return p;
+    const m=mix(p,q,260);return m===p?p:{...m,face:angLerp(q.face,p.face)}}),
+  bullets:netCurr.bullets.map((b,i)=>mix(b,prevB[b.id||("i"+i)],320)),
+  crates:netCurr.crates.map((c,i)=>mix(c,netPrev.crates[i],80)),
+  cubes:netCurr.cubes.map((c,i)=>mix(c,netPrev.cubes[i],80))};
+}
 function frame(ts){
  requestAnimationFrame(frame);
- const dt=Math.min(.05,(ts-lastT)/1000||.016);lastT=ts;
+ const rawDt=lastT?(ts-lastT)/1000:1/60;lastT=ts;
+ const dt=clamp(rawDt,0,1/30); // 오래 멈췄다 돌아와도 한 번에 확 뛰지 않게
  if(mode==="host"||mode==="solo"){
    const me=S.players[myId];if(me){me.input=me.alive?{mx:input.mx,my:input.my,fire:input.fire,ult:input.ult}:{mx:0,my:0,fire:false,ult:false};input.ult=false}
    stepSim(dt);view=snapshot();handleEvents(view.events);
    if(mode==="host"){netEvents.push(...view.events);sendT-=dt;if(sendT<=0){sendT=1/15;const payload={...view,events:netEvents.splice(0)};for(const k in conns)try{conns[k].send({type:"state",view:payload})}catch(e){}}}
  }else if(mode==="guest"){
    sendT-=dt;if(sendT<=0&&hostConn){sendT=1/15;try{hostConn.send({type:"input",input:{mx:input.mx,my:input.my,fire:input.fire,ult:input.ult}})}catch(e){}input.ult=false}
+   view=interpolatedView(ts);
  }
  if(view)draw(dt);
 }
 function handleEvents(evs){
+ const mePos=view&&view.players[myId];
+ const near=(x,y,r)=>!mePos||Math.hypot(x-mePos.x,y-mePos.y)<r; // 멀리서 일어난 일로는 화면을 흔들지 않아요
  for(const e of evs){
   if(e.k==="hit"){floats.push({x:e.x,y:e.y-34,t:0,txt:e.amount,c:"#fff"});burst(e.x,e.y,5,e.c,150)}
-  else if(e.k==="boom"){burst(e.x,e.y,26,e.c,320);shake=Math.min(14,shake+7);sfx(90,.25,"sawtooth",.07)}
+  else if(e.k==="boom"){burst(e.x,e.y,26,e.c,320);if(near(e.x,e.y,620))addShake(2.6);sfx(90,.25,"sawtooth",.07)}
   else if(e.k==="shot"){if(view&&view.players[myId]&&Math.hypot(e.x-view.players[myId].x,e.y-view.players[myId].y)<520)sfx(e.b===2?1200:e.b===1?220:700,.06,"square",.025)}
   else if(e.k==="swing")burst(e.x+Math.cos(e.a)*70,e.y+Math.sin(e.a)*70,10,e.c,220);
-  else if(e.k==="kill"){killFeed.unshift(`💥 <span style="color:${e.ac||"#fff"}">${esc(e.a)}</span> ➜ <span style="color:${e.bc||"#fff"}">${esc(e.b)}</span>`);killFeed=killFeed.slice(0,3);burst(e.x,e.y,34,"#ffd43b",360);shake=Math.min(16,shake+9);sfx(160,.3,"sawtooth",.08);renderKill()}
-  else if(e.k==="ult"){toast(`⚡ ${e.name}의 ${e.ult}!`,1400);burst(e.x,e.y,30,e.c,300);sfx(1046,.3,"sawtooth",.06)}
+  else if(e.k==="kill"){killFeed.unshift(`💥 <span style="color:${e.ac||"#fff"}">${esc(e.a)}</span> ➜ <span style="color:${e.bc||"#fff"}">${esc(e.b)}</span>`);killFeed=killFeed.slice(0,3);burst(e.x,e.y,34,"#ffd43b",360);if(near(e.x,e.y,700))addShake(3.2);sfx(160,.3,"sawtooth",.08);renderKill()}
+  else if(e.k==="ult"){toast(`⚡ ${e.name}의 ${e.ult}!`,1400);burst(e.x,e.y,30,e.c,300);if(near(e.x,e.y,560))addShake(1.6);sfx(1046,.3,"sawtooth",.06)}
   else if(e.k==="quiz"&&e.pid===myId)openQuiz();
-  else if(e.k==="respawn"){burst(e.x,e.y,24,e.c||"#ffd43b",300);if(e.pid===myId){toast("🔁 부활! 보호막이 켜져 있어요",1300);sfx(1175,.2)}}
+  else if(e.k==="respawn"){burst(e.x,e.y,24,e.c||"#ffd43b",300);if(e.pid===myId){cam.init=false;toast("🔁 부활! 보호막이 켜져 있어요",1300);sfx(1175,.2)}}
   else if(e.k==="power"&&e.pid===myId){toast(`💎 파워 UP! 큐브 ${e.cubes}개`,1500);sfx(1318,.25,"square",.07)}
   else if(e.k==="end")setTimeout(showEnd,900);
  }
@@ -502,10 +544,22 @@ function draw(dt){
  const desiredW=cssW>=cssH?980:620;
  const scaleCss=clamp(Math.max(cssW/desiredW,cssH/1280),.42,1.35);
  const scale=scaleCss*dpr,viewW=cssW/scaleCss,viewH=cssH/scaleCss;
- let camX=clamp(me.x-viewW/2,0,Math.max(0,WORLD.w-viewW)),camY=clamp(me.y-viewH/2,0,Math.max(0,WORLD.h-viewH));
- if(viewW>WORLD.w)camX=(WORLD.w-viewW)/2;if(viewH>WORLD.h)camY=(WORLD.h-viewH)/2;
- shake=Math.max(0,shake-dt*38);
- const shx=rnd(-shake,shake)/scaleCss,shy=rnd(-shake,shake)/scaleCss;
+ let tgtX=clamp(me.x-viewW/2,0,Math.max(0,WORLD.w-viewW)),tgtY=clamp(me.y-viewH/2,0,Math.max(0,WORLD.h-viewH));
+ if(viewW>WORLD.w)tgtX=(WORLD.w-viewW)/2;if(viewH>WORLD.h)tgtY=(WORLD.h-viewH)/2;
+ // 카메라를 내 캐릭터에 딱 붙이면 프레임 시간 지터가 그대로 화면 떨림이 돼요.
+ // 작은 움직임(4px 이하)은 무시하고(데드존), 나머지는 부드럽게 따라가요
+ if(!cam.init||Math.hypot(tgtX-cam.x,tgtY-cam.y)>420){cam.x=tgtX;cam.y=tgtY;cam.init=true}
+ else{
+   const dz=v=>Math.abs(v)<=4?0:v-Math.sign(v)*4;
+   const a=1-Math.exp(-9*Math.max(dt,0));
+   cam.x+=dz(tgtX-cam.x)*a;cam.y+=dz(tgtY-cam.y)*a;
+ }
+ // 기기 픽셀 격자에 맞춰 배경 무늬가 아른거리지 않게 해요
+ const camX=Math.round(cam.x*scale)/scale,camY=Math.round(cam.y*scale)/scale;
+ // 흔들림은 매 프레임 무작위로 튀지 않고, 작고 빠르게 진동하다 잦아들어요
+ shakeT+=dt;shake=Math.max(0,shake-dt*16);
+ const shAmp=shake*.34; // 최대 약 2px (예전엔 최대 16px씩 무작위로 점프했어요)
+ const shx=Math.sin(shakeT*44)*shAmp/scaleCss,shy=Math.sin(shakeT*57)*shAmp*.8/scaleCss;
  ctx.translate((-camX+shx)*scale,(-camY+shy)*scale);ctx.scale(scale,scale);
  // 운동장
  ctx.fillStyle="#37b24d";ctx.fillRect(0,0,WORLD.w,WORLD.h);
@@ -542,7 +596,8 @@ function draw(dt){
      const rt="🔁 "+(p.respawn||"");ctx.strokeText(rt,p.x,p.y+38);ctx.fillText(rt,p.x,p.y+38);ctx.globalAlpha=1;continue}
    drawPlayer(p,me)}
  // 파티클/데미지 숫자
- particles=particles.filter(pt=>{pt.t+=dt;pt.x+=pt.vx*dt;pt.y+=pt.vy*dt;pt.vx*=.9;pt.vy*=.9;
+ const pDamp=Math.pow(.9,dt*60); // 프레임 수와 상관없이 같은 속도로 잦아들어요
+ particles=particles.filter(pt=>{pt.t+=dt;pt.x+=pt.vx*dt;pt.y+=pt.vy*dt;pt.vx*=pDamp;pt.vy*=pDamp;
    ctx.globalAlpha=1-pt.t/pt.life;ctx.beginPath();ctx.arc(pt.x,pt.y,pt.r,0,6.29);ctx.fillStyle=pt.c;ctx.fill();ctx.globalAlpha=1;return pt.t<pt.life});
  floats=floats.filter(f=>{f.t+=dt;f.y-=46*dt;ctx.globalAlpha=1-f.t/.8;ctx.font="900 21px sans-serif";ctx.fillStyle=f.c;ctx.strokeStyle="rgba(0,0,0,.6)";ctx.lineWidth=4;ctx.strokeText(f.txt,f.x,f.y);ctx.fillText(f.txt,f.x,f.y);ctx.globalAlpha=1;return f.t<.8});
  // 화면 밖 친구 방향 표시 + 미니맵 (사람 구별)
@@ -704,7 +759,7 @@ renderTimeSel();
 $("soloBtn").onclick=()=>{mode="solo";roomMax=sizeSel;newMatch([{id:0,name:myName(),brawler:myBrawler,hat:myHat}],sizeSel,timeSel);startView(0)};
 function showRoom(code,isHost){
  $("roomInfo").style.display="block";$("roomCodeTxt").textContent=code;
- const url=new URL(location.href);url.search="?room="+code+"&v=22";
+ const url=new URL(location.href);url.search="?room="+code+"&v=23";
  $("qrBox").innerHTML="";new QRCode($("qrBox"),{text:url.toString(),width:210,height:210});
  $("startBtn").style.display=isHost?"inline-block":"none";
 }
@@ -756,7 +811,7 @@ function joinRoom(code){
      if(d.type==="welcome"){myId=d.id;if(d.max)roomMax=d.max;if(d.minutes){timeSel=d.minutes;renderTimeSel()}}
      else if(d.type==="lobby"){lobbyHumans=d.humans;if(d.max)roomMax=d.max;if(d.minutes){timeSel=d.minutes;renderTimeSel()}renderLobbyPlayers()}
      else if(d.type==="start")startView(myId,{minutes:d.minutes,killGoal:d.killGoal});
-     else if(d.type==="state"){view=d.view;handleEvents(view.events)}
+     else if(d.type==="state"){pushNetView(d.view);handleEvents(d.view.events)}
      else if(d.type==="full")toast(`방이 꽉 찼어요! (최대 ${d.max||6}명)`);
      else if(d.type==="started")toast("이미 게임이 시작된 방이에요!");
    });
