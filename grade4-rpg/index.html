@@ -461,7 +461,8 @@ h1,h2,h3,h4,p{margin:0;}
   .enemy-plate{width:min(100%,220px);}
   .hero-zone{width:62%;left:2%;}
   .hero-plate{width:min(100%,230px);}
-  .battle-stage-pill{max-width:46vw;}
+  .battle-stage-pill{max-width:50vw;font-size:.64rem;padding:4px 9px;}
+  .battle-progress{font-size:.64rem;padding:4px 8px;}
 }
 @media (orientation:landscape) and (max-height:520px){
   .battle-actions{padding:5px 8px calc(6px + env(safe-area-inset-bottom));gap:6px;}
@@ -543,10 +544,10 @@ h1,h2,h3,h4,p{margin:0;}
       </div>
       <p class="title-note">퀴즈를 맞히고 SUPER CRITICAL을 터뜨려라!</p>
       <div class="title-badges">
-        <span class="pill">🗺 5개 월드</span>
-        <span class="pill">👹 20종 몬스터</span>
-        <span class="pill">🧠 90+ 퀴즈</span>
-        <span class="pill">🐾 7마리 펫</span>
+        <span class="pill">🗺 8개 월드</span>
+        <span class="pill">👹 32종 몬스터</span>
+        <span class="pill">🧠 130+ 퀴즈</span>
+        <span class="pill">🐾 10마리 펫</span>
       </div>
     </div>
   </section>
@@ -727,13 +728,17 @@ const EQUIP = {
       { name: '낡은 나무검', atk: 0, cost: 0, icon: '🗡️' },
       { name: '불꽃 검', atk: 8, cost: 200, icon: '🔥' },
       { name: '용암 대검', atk: 22, cost: 800, icon: '🌋' },
-      { name: '별빛 성검', atk: 45, cost: 2200, icon: '✨' }
+      { name: '별빛 성검', atk: 45, cost: 2200, icon: '✨' },
+      { name: '천공의 검', atk: 70, cost: 4200, icon: '🌤️' },
+      { name: '성좌의 성검', atk: 105, cost: 7000, icon: '🌠' }
     ],
     armors: [
       { name: '여행자 옷', def: 0, hp: 0, cost: 0, icon: '👕' },
       { name: '가죽 갑옷', def: 4, hp: 15, cost: 150, icon: '🛡️' },
       { name: '강철 갑옷', def: 10, hp: 40, cost: 600, icon: '⚔️' },
-      { name: '별빛 갑옷', def: 20, hp: 80, cost: 1800, icon: '🌟' }
+      { name: '별빛 갑옷', def: 20, hp: 80, cost: 1800, icon: '🌟' },
+      { name: '천공의 갑옷', def: 28, hp: 110, cost: 3400, icon: '☁️' },
+      { name: '성좌의 갑옷', def: 40, hp: 160, cost: 5800, icon: '💫' }
     ]
   },
   mage: {
@@ -741,13 +746,17 @@ const EQUIP = {
       { name: '낡은 지팡이', atk: 0, cost: 0, icon: '🪄' },
       { name: '번개 지팡이', atk: 8, cost: 200, icon: '⚡' },
       { name: '뇌신의 홀', atk: 22, cost: 800, icon: '🌩️' },
-      { name: '별빛 크리스탈', atk: 45, cost: 2200, icon: '💎' }
+      { name: '별빛 크리스탈', atk: 45, cost: 2200, icon: '💎' },
+      { name: '천공의 홀', atk: 70, cost: 4200, icon: '🌤️' },
+      { name: '성좌의 보주', atk: 105, cost: 7000, icon: '🔮' }
     ],
     armors: [
       { name: '견습생 로브', def: 0, hp: 0, cost: 0, icon: '👗' },
       { name: '마법사 로브', def: 4, hp: 15, cost: 150, icon: '🧙' },
       { name: '현자 로브', def: 10, hp: 40, cost: 600, icon: '📘' },
-      { name: '별빛 로브', def: 20, hp: 80, cost: 1800, icon: '✨' }
+      { name: '별빛 로브', def: 20, hp: 80, cost: 1800, icon: '✨' },
+      { name: '천공의 로브', def: 28, hp: 110, cost: 3400, icon: '☁️' },
+      { name: '성좌의 로브', def: 40, hp: 160, cost: 5800, icon: '💫' }
     ]
   },
   archer: {
@@ -755,17 +764,21 @@ const EQUIP = {
       { name: '낡은 활', atk: 0, cost: 0, icon: '🏹' },
       { name: '숲의 단궁', atk: 8, cost: 200, icon: '🍃' },
       { name: '폭풍 장궁', atk: 22, cost: 800, icon: '🌪️' },
-      { name: '별빛 명궁', atk: 45, cost: 2200, icon: '💫' }
+      { name: '별빛 명궁', atk: 45, cost: 2200, icon: '💫' },
+      { name: '천공의 장궁', atk: 70, cost: 4200, icon: '🕊️' },
+      { name: '성좌의 신궁', atk: 105, cost: 7000, icon: '🌠' }
     ],
     armors: [
       { name: '초보 모험가 옷', def: 0, hp: 0, cost: 0, icon: '👕' },
       { name: '숲지기 망토', def: 4, hp: 15, cost: 150, icon: '🧥' },
       { name: '바람의 망토', def: 10, hp: 40, cost: 600, icon: '🍂' },
-      { name: '별빛 망토', def: 20, hp: 80, cost: 1800, icon: '🌌' }
+      { name: '별빛 망토', def: 20, hp: 80, cost: 1800, icon: '🌌' },
+      { name: '천공의 망토', def: 28, hp: 110, cost: 3400, icon: '☁️' },
+      { name: '은하의 망토', def: 40, hp: 160, cost: 5800, icon: '✨' }
     ]
   }
 };
-const UPGRADE_BASE = [0, 30, 70, 140];
+const UPGRADE_BASE = [0, 30, 70, 140, 240, 380];
 const MAX_UPG = 5;
 const W_UPG_ATK = 2;      // 무기 +1마다 공격력 +2
 const A_UPG_DEF = 2;      // 방어구 +1마다 방어력 +2
@@ -783,6 +796,9 @@ const PETS = [
   { id: 'fairy', name: '숲의 요정', skill: '치유의 가루', desc: '매 턴 시작 시 HP를 5% 회복', unlock: 'stage', stage: 2, cost: 0, key: 'heal' },
   { id: 'cat', name: '번개 고양이', skill: '정전기', desc: '필살기 MP 소모 30% 감소', unlock: 'stage', stage: 3, cost: 0, key: 'mp' },
   { id: 'fox', name: '별빛 여우', skill: '행운의 별', desc: '골드 획득 +25%, 치명타 확률 +10%', unlock: 'stage', stage: 4, cost: 0, key: 'fox' },
+  { id: 'griffin', name: '천공 그리핀', skill: '돌풍의 날개', desc: '20% 확률로 적의 공격을 피해요!', unlock: 'stage', stage: 5, cost: 0, key: 'dodge20' },
+  { id: 'jelly', name: '별빛 해파리', skill: '반짝 촉수', desc: '치명타 확률 +15%!', unlock: 'stage', stage: 6, cost: 0, key: 'crit15' },
+  { id: 'whale', name: '성좌 고래', skill: '은하의 가호', desc: '받는 피해 10% 감소, 골드 획득 +20%', unlock: 'stage', stage: 7, cost: 0, key: 'star' },
   { id: 'chick', name: '황금 병아리', skill: '황금알', desc: '골드 획득 +30%', unlock: 'shop', stage: -1, cost: 350, key: 'gold30' },
   { id: 'turtle', name: '수호 거북', skill: '단단한 등껍질', desc: '받는 피해 15% 감소', unlock: 'shop', stage: -1, cost: 650, key: 'turtle' }
 ];
@@ -800,7 +816,13 @@ const STAGES = [
   { id: 3, name: '불타는 용암 계곡', short: '용암 계곡', boss: '파이어 드래곤', pet: 'cat', encounters: ['imp', 'lizard', 'rock', 'dragon'],
     desc: '펄펄 끓는 용암이 흐르는 계곡. 파이어 드래곤이 포효한다!', bgTop: '#3a0d12', bgBot: '#7a1e0a' },
   { id: 4, name: '어둠의 마왕성', short: '마왕성', boss: '마왕 다크로드', pet: 'fox', encounters: ['dknight', 'ghost', 'wolf', 'darklord'],
-    desc: '어둠이 뒤덮인 마왕성. 별빛 왕국의 운명이 여기서 갈린다!', bgTop: '#170b2e', bgBot: '#2a0b3a' }
+    desc: '어둠이 덮인 마왕성. 하지만 그 위로 더 높은 하늘과 더 깊은 바다, 별의 세계가 기다린다!', bgTop: '#170b2e', bgBot: '#2a0b3a' },
+  { id: 5, name: '뭉게구름 천공성', short: '천공성', boss: '폭풍 그리핀', pet: 'griffin', encounters: ['cloudsheep', 'stormcrow', 'windspirit', 'griffin'],
+    desc: '구름 위에 떠 있는 천공성. 폭풍을 부르는 그리핀이 하늘을 지배한다!', bgTop: '#1a4a8a', bgBot: '#8ad4f4' },
+  { id: 6, name: '푸른 심해 신전', short: '심해 신전', boss: '대왕 크라켄', pet: 'jelly', encounters: ['angler', 'octoknight', 'jellyfish', 'kraken'],
+    desc: '깊고 푸른 바닷속, 잠들어 있던 신전의 수호자 크라켄이 깨어난다!', bgTop: '#062a5c', bgBot: '#0a6a8c' },
+  { id: 7, name: '별빛 성좌 마왕성', short: '성좌 마왕성', boss: '성좌 마왕 아스트로스', pet: 'whale', encounters: ['meteor', 'starlion', 'eclipse', 'astros'],
+    desc: '별자리가 뒤틀린 우주의 성. 별을 삼키는 마왕 아스트로스가 기다린다!', bgTop: '#0a0626', bgBot: '#3a1a6a' }
 ];
 
 /* ---------- 몬스터 ---------- */
@@ -992,12 +1014,132 @@ const MONSTERS = {
   },
   darklord: {
     name: '마왕 다크로드', stage: 4, boss: true, hp: 2000, atk: 86, df: 30, exp: 330, gold: 800, art: 'darklord',
-    desc: '별빛 왕국을 어둠으로 덮으려는 최종 보스. 체력이 절반 아래로 떨어지면 분노한다!',
+    desc: '별빛 왕국을 어둠으로 덮으려던 마왕. 그러나 그의 뒤에는 별을 삼키는 더 무서운 그림자가 숨어 있었다!',
     moves: [
       { name: '어둠의 파동', mult: 1.2, w: 38, msg: '마왕 다크로드가 어둠의 파동을 쏘았다!' },
       { name: '절망의 심연', mult: 2.0, w: 20, charge: true, msg: '마왕의 손끝에 검은 에너지가 모여든다…!' },
       { name: '영혼 흡수', mult: 1.0, w: 24, drain: 0.4, msg: '마왕 다크로드가 생명력을 빨아들인다!' },
       { name: '어둠 재생', w: 8, heal: 0.05, msg: '마왕 다크로드가 어둠으로 몸을 회복했다!' }
+    ]
+  },
+
+  /* --- Stage 6: 뭉게구름 천공성 --- */
+  cloudsheep: {
+    name: '구름 양 몽실', stage: 5, boss: false, hp: 950, atk: 98, df: 22, exp: 120, gold: 150, art: 'cloudsheep',
+    desc: '뭉게구름을 닮은 폭신폭신 양. 구름 솜털을 날리고, 작은 먹구름으로 번쩍 공격을 한다!',
+    moves: [
+      { name: '솜털 박치기', mult: 1.1, w: 45, msg: '구름 양 몽실이가 폭신한 이마로 밀어붙였다!' },
+      { name: '뭉게 구름 펀치', mult: 1.3, w: 28, msg: '구름 양 몽실이가 구름 주먹을 내질렀다!' },
+      { name: '천둥 먹구름', mult: 0.8, w: 15, poison: 0.35, msg: '구름 양 몽실이가 작은 먹구름을 불러 번쩍였다!' },
+      { name: '구름 솜 회복', w: 12, heal: 0.08, msg: '구름 양 몽실이가 뭉게구름 속에서 폭신하게 회복했다!' }
+    ]
+  },
+  stormcrow: {
+    name: '천둥 까마귀', stage: 5, boss: false, hp: 900, atk: 108, df: 20, exp: 125, gold: 155, art: 'stormcrow',
+    desc: '천공성 주변을 날아다니는 검은 까마귀. 날갯짝에서 파란 번개가 튄다!',
+    moves: [
+      { name: '천둥 급강하', mult: 1.25, w: 40, msg: '천둥 까마귀가 번개처럼 급강하!' },
+      { name: '전기 부리', mult: 1.0, w: 30, poison: 0.35, msg: '천둥 까마귀가 찌릿찌릿 전기 부리로 쪼았다!' },
+      { name: '부리 연타', mult: 0.62, w: 30, multi: 2, msg: '천둥 까마귀가 부리를 연달아 쪼았다!' }
+    ]
+  },
+  windspirit: {
+    name: '회오리 정령', stage: 5, boss: false, hp: 1050, atk: 104, df: 28, exp: 132, gold: 165, art: 'windspirit',
+    desc: '하늘을 빙글빙글 떠도는 바람의 정령. 칼바람을 일으켜 길을 막는다.',
+    moves: [
+      { name: '회오리 돌진', mult: 1.2, w: 40, msg: '회오리 정령이 빙글빙글 돌진했다!' },
+      { name: '칼바람 베기', mult: 1.3, w: 30, msg: '회오리 정령이 칼바람을 일으켰다!' },
+      { name: '바람 연타', mult: 0.62, w: 30, multi: 2, msg: '회오리 정령이 바람칼을 연달아 날렸다!' }
+    ]
+  },
+  griffin: {
+    name: '폭풍 그리핀', stage: 5, boss: true, hp: 2800, atk: 108, df: 30, exp: 420, gold: 1000, art: 'griffin',
+    desc: '뭉게구름 천공성의 주인. 독수리의 머리와 사자의 몸, 거대한 날개로 폭풍을 몰고 다닌다!',
+    moves: [
+      { name: '돌풍 날개', mult: 1.15, w: 38, msg: '폭풍 그리핀이 거대한 날개를 펄럭였다!' },
+      { name: '천둥 돌진', mult: 2.2, w: 22, charge: true, msg: '폭풍 그리핀이 하늘 높이 솟아오른다…!' },
+      { name: '번개 발톱', mult: 0.62, w: 22, multi: 2, msg: '폭풍 그리핀이 번개 발톱을 연달아 휘둘렀다!' },
+      { name: '구름 회복', w: 10, heal: 0.06, msg: '폭풍 그리핀이 구름을 삼키며 회복한다!' }
+    ]
+  },
+
+  /* --- Stage 7: 푸른 심해 신전 --- */
+  angler: {
+    name: '등불 아귀', stage: 6, boss: false, hp: 1250, atk: 122, df: 30, exp: 150, gold: 190, art: 'angler',
+    desc: '머리 위 등불로 먹이를 꾀어내는 심해 물고기. 앙 하고 벌린 이빨이 무서워 보인다!',
+    moves: [
+      { name: '등불 미끼', mult: 1.05, w: 35, poison: 0.3, msg: '등불 아귀가 눈부신 등불을 번쩍이며 덤벼들었다!' },
+      { name: '날카로운 이빨', mult: 1.25, w: 40, msg: '등불 아귀가 날카로운 이빨로 꽉 물었다!' },
+      { name: '심해 돌진', mult: 1.3, w: 25, msg: '등불 아귀가 물살을 가르고 돌진했다!' }
+    ]
+  },
+  octoknight: {
+    name: '문어 기사', stage: 6, boss: false, hp: 1400, atk: 126, df: 38, exp: 160, gold: 205, art: 'octoknight',
+    desc: '심해 신전을 지키는 여덟 팔 기사. 번쩍이는 투구 아래에서 보라색 눈이 빛난다.',
+    moves: [
+      { name: '여덟 촉수 베기', mult: 0.6, w: 30, multi: 2, msg: '문어 기사가 촉수를 연달아 휘둘렀다!' },
+      { name: '방패 강타', mult: 1.2, w: 45, msg: '문어 기사가 단단한 방패로 밀쳐냈다!' },
+      { name: '심해 창 찌르기', mult: 1.3, w: 25, msg: '문어 기사의 창이 물살을 가르고 찔러왔다!' }
+    ]
+  },
+  jellyfish: {
+    name: '초롱 해파리', stage: 6, boss: false, hp: 1150, atk: 134, df: 26, exp: 155, gold: 195, art: 'jellyfish',
+    desc: '푸른 빛으로 반짝이는 심해 해파리. 예쁘게 생겼지만 촉수에 닿으면 찌릿찌릿!',
+    moves: [
+      { name: '반짝 촉수', mult: 1.1, w: 40, poison: 0.35, msg: '초롱 해파리가 파란 촉수로 찌릿하게 쏘았다!' },
+      { name: '형광 물결', mult: 1.0, w: 35, msg: '초롱 해파리가 환한 물결을 퍼뜨렸다!' },
+      { name: '해파리 재생', w: 15, heal: 0.08, msg: '초롱 해파리가 푸른 빛을 내며 회복했다!' }
+    ]
+  },
+  kraken: {
+    name: '대왕 크라켄', stage: 6, boss: true, hp: 3900, atk: 130, df: 38, exp: 520, gold: 1300, art: 'kraken',
+    desc: '푸른 심해 신전의 수호자. 거대한 촉수로 배를 집어삼키던 전설의 바다 괴물!',
+    moves: [
+      { name: '촉수 강타', mult: 1.2, w: 38, msg: '대왕 크라켄이 거대한 촉수를 내리쳤다!' },
+      { name: '심해 대소용돌이', mult: 2.3, w: 22, charge: true, msg: '대왕 크라켄이 바닷물을 빙글빙글 모은다…!' },
+      { name: '먹물 폭풍', mult: 0.7, w: 22, multi: 2, poison: 0.3, msg: '대왕 크라켄이 검은 먹물을 연달아 뿌렸다!' },
+      { name: '심해 재생', w: 10, heal: 0.06, msg: '대왕 크라켄이 바닷물을 빨아들이며 재생한다!' }
+    ]
+  },
+
+  /* --- Stage 8: 별빛 성좌 마왕성 --- */
+  meteor: {
+    name: '유성 골렘', stage: 7, boss: false, hp: 1500, atk: 145, df: 42, exp: 185, gold: 235, art: 'meteor',
+    desc: '우주 바위가 뭉쳐 만들어진 거대한 골렘. 몸속 별핵이 뜨겁게 타오른다!',
+    moves: [
+      { name: '운석 주먹', mult: 1.2, w: 45, msg: '유성 골렘이 불꽃 주먹을 내리찍었다!' },
+      { name: '유성 분출', mult: 1.3, w: 25, msg: '유성 골렘의 몸에서 작은 유성이 쏟아졌다!' },
+      { name: '별가루 폭풍', mult: 0.62, w: 30, multi: 2, msg: '유성 골렘이 별가루를 연달아 쏟아냈다!' }
+    ]
+  },
+  starlion: {
+    name: '성좌 사자', stage: 7, boss: false, hp: 1700, atk: 152, df: 36, exp: 200, gold: 250, art: 'starlion',
+    desc: '사자자리 별빛으로 태어난 수호수. 갈기에는 반짝이는 별자리가 흐른다.',
+    moves: [
+      { name: '사자 발톱', mult: 1.2, w: 40, msg: '성좌 사자가 별빛 발톱을 휘둘렀다!' },
+      { name: '성좌 포효', mult: 1.35, w: 25, msg: '성좌 사자가 크게 포효하며 별빛을 뿜었다!' },
+      { name: '유성 물기', mult: 1.0, w: 25, msg: '성좌 사자가 유성을 물고 달려들었다!' },
+      { name: '별자리 갈기', mult: 0.65, w: 10, multi: 2, msg: '성좌 사자가 갈기를 휘둘러 연속 공격!' }
+    ]
+  },
+  eclipse: {
+    name: '월식 마법사', stage: 7, boss: false, hp: 1450, atk: 160, df: 32, exp: 195, gold: 245, art: 'eclipse',
+    desc: '검붉은 달을 섬기는 어둠의 마법사. 달빛을 빨아들여 점점 강해진다.',
+    moves: [
+      { name: '월식 저주', mult: 1.05, w: 35, poison: 0.4, msg: '월식 마법사가 검붉은 달빛을 내리쬈다!' },
+      { name: '달 그림자 흡수', mult: 1.0, w: 30, drain: 0.35, msg: '월식 마법사가 그림자를 빨아들인다!' },
+      { name: '별빛 마법', mult: 1.3, w: 25, msg: '월식 마법사가 반짝이는 별빛을 쏘았다!' },
+      { name: '달빛 재생', w: 10, heal: 0.08, msg: '월식 마법사가 달빛을 머금고 회복했다!' }
+    ]
+  },
+  astros: {
+    name: '성좌 마왕 아스트로스', stage: 7, boss: true, hp: 5200, atk: 155, df: 44, exp: 700, gold: 2000, art: 'astros',
+    desc: '별을 삼키며 힘을 키우는 진짜 최종 보스! 체력이 절반 아래로 떨어지면 분노한다!',
+    moves: [
+      { name: '별의 파동', mult: 1.2, w: 38, msg: '성좌 마왕 아스트로스가 별의 파동을 쏘았다!' },
+      { name: '초신성 붕괴', mult: 2.4, w: 22, charge: true, msg: '아스트로스의 손끝에 별이 삼켜지며 빛이 모여든다…!' },
+      { name: '성운 흡수', mult: 1.0, w: 20, drain: 0.4, msg: '성좌 마왕 아스트로스가 생명력을 빨아들인다!' },
+      { name: '유성 세례', mult: 0.62, w: 20, multi: 2, msg: '성좌 마왕 아스트로스가 유성을 쏟아냈다!' }
     ]
   }
 };
@@ -1015,7 +1157,11 @@ const ACHIEVEMENTS = [
   { id: 'collector', ico: '📖', name: '도감 수집가', desc: '몬스터 10종 처치하기' },
   { id: 'petfriend', ico: '🐾', name: '반려동물 친구', desc: '펫 1마리 해금하기' },
   { id: 'lv10', ico: '👑', name: '최강의 용사', desc: '레벨 10 달성하기' },
-  { id: 'finish', ico: '🏆', name: '별빛 왕국의 구원자', desc: '마왕 다크로드를 물리치기' }
+  { id: 'finish', ico: '🏆', name: '별빛 왕국의 구원자', desc: '최종 보스 성좌 마왕 아스트로스를 물리치기' },
+  { id: 'stage6', ico: '☁️', name: '하늘을 걷는 용사', desc: '스테이지 6 뭉게구름 천공성 클리어하기' },
+  { id: 'stage7', ico: '🌊', name: '심해를 밝힌 용사', desc: '스테이지 7 푸른 심해 신전 클리어하기' },
+  { id: 'stage8', ico: '🌌', name: '별을 지킨 용사', desc: '스테이지 8 별빛 성좌 마왕성 클리어하기' },
+  { id: 'bestiary32', ico: '📚', name: '도감 완전 정복', desc: '몬스터 32종 모두 처치하기' }
 ];
 
 /* ---------- 퀴즈 은행 (4학년 눈높이) ---------- */
@@ -1117,7 +1263,65 @@ const QUIZ_BANK = [
   { c: '상식', q: '얼음이 녹으면 무엇이 될까?', a: '물', w: ['수증기', '구름', '눈'] },
   { c: '상식', q: '우유는 무슨 색일까?', a: '흰색', w: ['검은색', '노란색', '파란색'] },
   { c: '넌센스', q: '1년 동안 계절은 몇 번 바뀔까?', a: '4번', w: ['2번', '3번', '6번'] },
-  { c: '상식', q: '겨울에 내리는 하얀 것은?', a: '눈', w: ['비', '우박', '이슬'] }
+  { c: '상식', q: '겨울에 내리는 하얀 것은?', a: '눈', w: ['비', '우박', '이슬'] },
+
+  /* ---- 신규: 천공성·심해 신전·성좌 마왕성 추가 문항 (중복 없음) ---- */
+  /* 수학 */
+  { c: '수학', q: '0.1 × 10 = ?', a: '1', w: ['0.01', '10', '0.11'] },
+  { c: '수학', q: '3.6 ÷ 4 = ?', a: '0.9', w: ['9', '0.09', '1.9'] },
+  { c: '수학', q: '7 × 8 = ?', a: '56', w: ['54', '63', '48'] },
+  { c: '수학', q: '250 × 4 = ?', a: '1,000', w: ['100', '10,000', '900'] },
+  { c: '수학', q: '1m는 몇 cm일까?', a: '100cm', w: ['10cm', '1000cm', '60cm'] },
+  { c: '수학', q: '1kg은 몇 g일까?', a: '1000g', w: ['100g', '10g', '500g'] },
+  { c: '수학', q: '삼각형의 세 각의 크기를 모두 더하면?', a: '180°', w: ['90°', '360°', '270°'] },
+  { c: '수학', q: '사각형의 네 각의 크기를 모두 더하면?', a: '360°', w: ['180°', '270°', '90°'] },
+  { c: '수학', q: '0.5 + 0.25 = ?', a: '0.75', w: ['0.30', '0.7', '0.55'] },
+  { c: '수학', q: '1L는 몇 mL일까?', a: '1000mL', w: ['100mL', '10mL', '10000mL'] },
+  { c: '수학', q: '넓이가 24cm²인 직사각형의 가로가 6cm일 때, 세로는?', a: '4cm', w: ['6cm', '8cm', '18cm'] },
+  { c: '수학', q: '48 ÷ 6 = ?', a: '8', w: ['6', '7', '9'] },
+
+  /* 과학 */
+  { c: '과학', q: '물이 끓는 온도는 몇 ℃일까?', a: '100℃', w: ['0℃', '50℃', '200℃'] },
+  { c: '과학', q: '식물이 숨을 쉴 때 사용하는 기체는?', a: '산소', w: ['질소', '수소', '헬륨'] },
+  { c: '과학', q: '지구 표면에서 가장 넓은 부분을 차지하는 것은?', a: '바다', w: ['사막', '빙하', '산'] },
+  { c: '과학', q: '계절이 바뀌는 까닭은?', a: '지구의 자전축이 기울어진 채 태양 둘레를 돌기 때문', w: ['달이 지구를 가리기 때문', '지구가 아주 빠르게 자전하기 때문', '바람이 세게 불기 때문'] },
+  { c: '과학', q: '다음 중 액체가 아닌 것은?', a: '수증기', w: ['물', '우유', '식용유'] },
+  { c: '과학', q: '추운 겨울에 유리창에 물방울이 맺히는 현상은?', a: '응결', w: ['증발', '녹는 것', '얼어붙는 것'] },
+  { c: '과학', q: '자석의 같은 극끼리 가까이 하면 어떻게 될까?', a: '서로 밀어낸다', w: ['서로 당긴다', '붙어서 떨어진다', '자석이 사라진다'] },
+  { c: '과학', q: '달에서 몸무게가 지구보다 가벼워지는 까닭은?', a: '달의 중력이 지구보다 약하기 때문', w: ['달에 공기가 없기 때문', '달이 작아서 가볍기 때문', '달에는 바람이 없기 때문'] },
+  { c: '과학', q: '다음 중 날지 못하는 새는?', a: '펭귄', w: ['참새', '독수리', '비둘기'] },
+
+  /* 사회·상식 */
+  { c: '상식', q: '우리나라의 국기는?', a: '태극기', w: ['성조기', '일장기', '오성홍기'] },
+  { c: '상식', q: '독도는 우리나라의 어느 바다에 있을까?', a: '동해', w: ['서해', '남해', '대서양'] },
+  { c: '상식', q: '설날에 먹는 대표 음식은?', a: '떡국', w: ['송편', '팥빙수', '삼계탕'] },
+  { c: '상식', q: '추석에 먹는 대표 음식은?', a: '송편', w: ['떡국', '냉면', '짜장면'] },
+  { c: '상식', q: '태권도는 어느 나라의 전통 무예일까?', a: '한국', w: ['중국', '일본', '태국'] },
+  { c: '상식', q: '우리나라에서 가장 긴 강은?', a: '낙동강', w: ['한강', '금강', '영산강'] },
+  { c: '상식', q: '올림픽 오륜기에는 몇 개의 고리가 있을까?', a: '5개', w: ['3개', '4개', '6개'] },
+  { c: '상식', q: '얼음으로 집을 만드는 에스키모의 전통 집은?', a: '이글루', w: ['한옥', '티피', '유르트'] },
+  { c: '상식', q: '우리나라 전통 한복을 입을 때 남자가 머리에 쓰는 모자는?', a: '갓', w: ['족두리', '비녀', '가발'] },
+  { c: '상식', q: '세계에서 인구가 가장 많은 대륙은?', a: '아시아', w: ['아프리카', '유럽', '남아메리카'] },
+  { c: '상식', q: '다리가 없는 동물은?', a: '뱀', w: ['개구리', '고양이', '타조'] },
+
+  /* 국어 */
+  { c: '국어', q: "'맑다'의 반대말은?", a: '흐리다', w: ['깨끗하다', '밝다', '시원하다'] },
+  { c: '국어', q: "'높다'의 반대말은?", a: '낮다', w: ['길다', '깊다', '많다'] },
+  { c: '국어', q: "'정답'의 반대말은?", a: '오답', w: ['해답', '문제', '답안'] },
+  { c: '국어', q: "'무섭다'와 비슷한 뜻의 말은?", a: '두렵다', w: ['귀엽다', '반갑다', '심심하다'] },
+  { c: '국어', q: "'빠르다'의 반대말은?", a: '느리다', w: ['급하다', '가볍다', '멀다'] },
+  { c: '국어', q: "'처음'의 반대말은?", a: '나중', w: ['시작', '먼저', '이제'] },
+  { c: '국어', q: "'쉽다'의 반대말은?", a: '어렵다', w: ['간단하다', '편하다', '재미있다'] },
+  { c: '국어', q: "'가깝다'의 반대말은?", a: '멀다', w: ['가볍다', '짧다', '좁다'] },
+
+  /* 영어 */
+  { c: '영어', q: '"dog"의 뜻은?', a: '개', w: ['고양이', '새', '물고기'] },
+  { c: '영어', q: '"school"의 뜻은?', a: '학교', w: ['집', '병원', '시장'] },
+  { c: '영어', q: '"sun"의 뜻은?', a: '해(태양)', w: ['달', '별', '구름'] },
+  { c: '영어', q: '"red"의 뜻은?', a: '빨간색', w: ['파란색', '초록색', '노란색'] },
+  { c: '영어', q: "'친구'를 영어로 하면?", a: 'friend', w: ['family', 'teacher', 'brother'] },
+  { c: '영어', q: '"family"의 뜻은?', a: '가족', w: ['친구', '선생님', '이웃'] },
+  { c: '영어', q: '"Monday"는 무슨 요일일까?', a: '월요일', w: ['화요일', '일요일', '금요일'] }
 ];
 </script>
 <script>
@@ -1358,6 +1562,59 @@ function svgPet(id) {
       '<path d="M90 122 q10 10 20 0" stroke="#3a1a08" stroke-width="3.5" fill="none" stroke-linecap="round"/>' +
       '<circle cx="66" cy="112" r="6" fill="#ff9a8a" opacity=".55"/><circle cx="134" cy="112" r="6" fill="#ff9a8a" opacity=".55"/>' +
       '<path d="M100 68 l4 8 9 1 -7 7 2 9 -8 -5 -8 5 2 -9 -7 -7 9 -1z" fill="#fff3a0" stroke="#8a5a00" stroke-width="2"/>';
+  } else if (id === 'griffin') {
+    s += '<defs>' + _lg('p-gr-b', [[0, '#fff6cf'], [0.5, '#ffcf5c'], [1, '#d98a1e']]) + _lg('p-gr-w', [[0, '#ffffff'], [0.6, '#d6ecff'], [1, '#6a9ae0']]) + '</defs>' +
+      '<ellipse cx="100" cy="186" rx="54" ry="9" fill="#000" opacity=".3"/>' +
+      '<path d="M74 110 Q30 96 12 52 Q40 58 48 78 Q44 56 62 42 Q66 70 84 88 Z" fill="url(#p-gr-w)" stroke="#2a4a8a" stroke-width="4.5" stroke-linejoin="round"/>' +
+      '<path d="M126 110 Q170 96 188 52 Q160 58 152 78 Q156 56 138 42 Q134 70 116 88 Z" fill="url(#p-gr-w)" stroke="#2a4a8a" stroke-width="4.5" stroke-linejoin="round"/>' +
+      '<path d="M140 152 Q176 154 172 124 Q164 140 152 132" fill="none" stroke="#d98a1e" stroke-width="8" stroke-linecap="round"/>' +
+      '<path d="M168 122 q-12 -10 -4 -22 q12 2 14 14 q8 -4 12 4 q-8 8 -22 4z" fill="#ffe066" stroke="#8a5a00" stroke-width="3.5" stroke-linejoin="round"/>' +
+      '<ellipse cx="100" cy="144" rx="42" ry="38" fill="url(#p-gr-b)" stroke="#7a4a0a" stroke-width="5"/>' +
+      '<ellipse cx="100" cy="152" rx="24" ry="24" fill="#fff6dc" stroke="#7a4a0a" stroke-width="3.5"/>' +
+      '<path d="M70 174 q8 -10 18 -2 l2 10 q-12 6 -22 2z" fill="#ffb020" stroke="#7a4a0a" stroke-width="4" stroke-linejoin="round"/>' +
+      '<path d="M130 174 q-8 -10 -18 -2 l-2 10 q12 6 22 2z" fill="#ffb020" stroke="#7a4a0a" stroke-width="4" stroke-linejoin="round"/>' +
+      '<circle cx="100" cy="84" r="38" fill="url(#p-gr-b)" stroke="#7a4a0a" stroke-width="5"/>' +
+      '<path d="M66 62 Q52 36 70 26 Q76 46 86 56 Z" fill="#ffe066" stroke="#7a4a0a" stroke-width="4" stroke-linejoin="round"/>' +
+      '<path d="M134 62 Q148 36 130 26 Q124 46 114 56 Z" fill="#ffe066" stroke="#7a4a0a" stroke-width="4" stroke-linejoin="round"/>' +
+      '<path d="M64 76 Q100 58 136 76 Q120 82 110 76 Q100 82 90 76 Q80 82 64 76 Z" fill="#ffffff" stroke="#2a4a8a" stroke-width="3" stroke-linejoin="round"/>' +
+      _eyes(84, 116, 88, 11, 0, '#3a2a08') +
+      '<path d="M88 100 Q100 94 112 100 Q110 114 100 120 Q90 114 88 100 Z" fill="#ff9a1e" stroke="#7a3a00" stroke-width="4" stroke-linejoin="round"/>' +
+      '<path d="M90 106 Q100 110 110 106" stroke="#7a3a00" stroke-width="3" fill="none" stroke-linecap="round"/>' +
+      '<circle cx="68" cy="104" r="6" fill="#ff9a8a" opacity=".6"/><circle cx="132" cy="104" r="6" fill="#ff9a8a" opacity=".6"/>' +
+      '<path d="M100 58 l4 8 9 1 -7 6 2 9 -8 -5 -8 5 2 -9 -7 -6 9 -1z" fill="#fff8c9" stroke="#8a5a00" stroke-width="1.5"/>' +
+      '<circle cx="152" cy="88" r="4" fill="#fff" opacity=".8"/><circle cx="44" cy="96" r="3" fill="#fff" opacity=".8"/>';
+  } else if (id === 'jelly') {
+    s += '<defs>' + _lg('p-je-b', [[0, '#eaffff'], [0.45, '#8ef0ff'], [1, '#ff9af0']]) + _lg('p-je-t', [[0, '#8ef0ff'], [1, '#ff9af0']]) + '</defs>' +
+      '<circle cx="100" cy="104" r="76" fill="#8ef0ff" opacity=".15"/>' +
+      '<circle cx="100" cy="104" r="56" fill="#ff9af0" opacity=".12"/>' +
+      '<g fill="none" stroke="url(#p-je-t)" stroke-width="8" stroke-linecap="round">' +
+      '<path d="M62 118 Q54 146 66 164 Q74 178 62 188"/>' +
+      '<path d="M84 126 Q80 154 92 170 Q98 182 90 190"/>' +
+      '<path d="M116 126 Q120 154 108 170 Q102 182 110 190"/>' +
+      '<path d="M138 118 Q146 146 134 164 Q126 178 138 188"/></g>' +
+      '<path d="M34 112 Q34 42 100 36 Q166 42 166 112 Q132 128 100 128 Q68 128 34 112 Z" fill="url(#p-je-b)" stroke="#2a6a9a" stroke-width="5" stroke-linejoin="round"/>' +
+      '<path d="M48 100 Q68 74 100 70 Q132 74 152 100" stroke="#ffffff" stroke-width="4" fill="none" opacity=".6" stroke-linecap="round"/>' +
+      '<circle cx="60" cy="84" r="7" fill="#fff" opacity=".75"/><circle cx="140" cy="80" r="5" fill="#fff" opacity=".7"/><circle cx="104" cy="54" r="4" fill="#fff" opacity=".8"/>' +
+      _eyes(84, 116, 94, 9, 0, '#1a2a5c') +
+      '<path d="M92 110 Q100 117 108 110" stroke="#2a4a7a" stroke-width="3.5" fill="none" stroke-linecap="round"/>' +
+      '<circle cx="70" cy="108" r="5" fill="#ff9a8a" opacity=".6"/><circle cx="130" cy="108" r="5" fill="#ff9a8a" opacity=".6"/>' +
+      '<path d="M156 44 l4 8 9 1 -7 6 2 9 -8 -5 -8 5 2 -9 -7 -6 9 -1z" fill="#fff8c9" stroke="#8a5a00" stroke-width="1.5"/>' +
+      '<circle cx="42" cy="140" r="4" fill="#bff6ff" opacity=".9"/><circle cx="160" cy="148" r="5" fill="#ffc8ff" opacity=".85"/><circle cx="112" cy="168" r="3" fill="#bff6ff" opacity=".8"/>';
+  } else if (id === 'whale') {
+    s += '<defs>' + _lg('p-wh-b', [[0, '#c8d8ff'], [0.5, '#6a7ae8'], [1, '#2a2a9c']]) + _lg('p-wh-l', [[0, '#ffffff'], [1, '#b8c8ff']]) + '</defs>' +
+      '<ellipse cx="100" cy="186" rx="56" ry="9" fill="#000" opacity=".3"/>' +
+      '<path d="M100 66 Q96 44 100 28 M100 44 Q84 34 76 22 M100 44 Q116 34 124 22" stroke="#bff6ff" stroke-width="5" fill="none" stroke-linecap="round"/>' +
+      '<path d="M100 18 l4 8 9 1 -7 6 2 9 -8 -5 -8 5 2 -9 -7 -6 9 -1z" fill="#fff8c9" stroke="#8a5a00" stroke-width="1.5"/>' +
+      '<circle cx="66" cy="14" r="3" fill="#fff8c9"/><circle cx="134" cy="14" r="3" fill="#fff8c9"/>' +
+      '<path d="M146 140 Q178 136 176 104 Q168 120 156 116 Q160 136 142 126 Z" fill="url(#p-wh-b)" stroke="#121a5a" stroke-width="4.5" stroke-linejoin="round"/>' +
+      '<path d="M34 132 Q32 78 100 74 Q168 78 166 132 Q164 166 100 170 Q36 166 34 132 Z" fill="url(#p-wh-b)" stroke="#121a5a" stroke-width="5" stroke-linejoin="round"/>' +
+      '<path d="M50 146 Q100 176 150 146 Q140 166 100 170 Q60 166 50 146 Z" fill="url(#p-wh-l)" stroke="#121a5a" stroke-width="3.5"/>' +
+      '<path d="M132 142 Q152 158 140 176 Q124 168 120 148 Z" fill="url(#p-wh-b)" stroke="#121a5a" stroke-width="4" stroke-linejoin="round"/>' +
+      _eyes(80, 116, 112, 11, 0, '#101a4a') +
+      '<path d="M92 130 Q100 138 108 130" stroke="#101a4a" stroke-width="4" fill="none" stroke-linecap="round"/>' +
+      '<circle cx="66" cy="126" r="6" fill="#ff9a8a" opacity=".55"/><circle cx="130" cy="126" r="6" fill="#ff9a8a" opacity=".55"/>' +
+      '<g fill="#fff8c9"><circle cx="58" cy="102" r="3"/><circle cx="76" cy="88" r="2.5"/><circle cx="140" cy="104" r="3"/><circle cx="128" cy="90" r="2.5"/></g>' +
+      '<path d="M58 102 L76 88 L128 90 L140 104" stroke="#fff8c9" stroke-width="2" fill="none" opacity=".75"/>';
   } else if (id === 'chick') {
     s += '<defs>' + _lg('p-ch-b', [[0, '#fff8a0'], [1, '#ffb81e']]) + _lg('p-ch-s', [[0, '#fff3c4'], [1, '#d99a1e']]) + '</defs>' +
       '<ellipse cx="100" cy="188" rx="42" ry="8" fill="#000" opacity=".3"/>' +
@@ -1762,6 +2019,316 @@ const MONSTER_ART = {
       '<circle cx="60" cy="156" r="13" fill="url(#m-dl-orb)" stroke="#2a0a5a" stroke-width="3.5"/>' +
       '<path d="M152 140 Q170 150 168 170 Q158 158 148 164 Q154 150 152 140 Z" fill="#c78bff" opacity=".85"/>' +
       '<circle cx="36" cy="44" r="4" fill="#c78bff" opacity=".9"/><circle cx="168" cy="36" r="3" fill="#ff7bf6" opacity=".9"/><circle cx="180" cy="110" r="4" fill="#9b7cff" opacity=".8"/></svg>';
+  },
+  /* --- Stage 6: 뭉게구름 천공성 --- */
+  cloudsheep: function () {
+    return '<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"><defs>' +
+      _lg('m-cl-w', [[0, '#ffffff'], [0.55, '#eaf4ff'], [1, '#a8c8f0']]) +
+      _lg('m-cl-f', [[0, '#fff8e6'], [1, '#e0c49a']]) + '</defs>' +
+      '<ellipse cx="100" cy="182" rx="64" ry="9" fill="#000" opacity=".25"/>' +
+      '<rect x="66" y="150" width="18" height="30" rx="8" fill="#6a7a9a" stroke="#2a3a5a" stroke-width="4.5"/>' +
+      '<rect x="116" y="150" width="18" height="30" rx="8" fill="#6a7a9a" stroke="#2a3a5a" stroke-width="4.5"/>' +
+      '<circle cx="54" cy="130" r="30" fill="url(#m-cl-w)" stroke="#3a6aa8" stroke-width="5"/>' +
+      '<circle cx="146" cy="130" r="30" fill="url(#m-cl-w)" stroke="#3a6aa8" stroke-width="5"/>' +
+      '<circle cx="76" cy="112" r="34" fill="url(#m-cl-w)" stroke="#3a6aa8" stroke-width="5"/>' +
+      '<circle cx="124" cy="112" r="34" fill="url(#m-cl-w)" stroke="#3a6aa8" stroke-width="5"/>' +
+      '<circle cx="100" cy="138" r="38" fill="url(#m-cl-w)" stroke="#3a6aa8" stroke-width="5"/>' +
+      '<circle cx="100" cy="126" r="34" fill="#f4f9ff"/>' +
+      '<path d="M58 78 Q38 70 32 86 Q40 100 62 96 Z" fill="#8aa8e0" stroke="#2a3a6a" stroke-width="4.5" stroke-linejoin="round"/>' +
+      '<path d="M142 78 Q162 70 168 86 Q160 100 138 96 Z" fill="#8aa8e0" stroke="#2a3a6a" stroke-width="4.5" stroke-linejoin="round"/>' +
+      '<path d="M72 56 Q64 36 74 24 Q82 36 82 54 Z" fill="#ffe066" stroke="#8a5a00" stroke-width="3.5" stroke-linejoin="round"/>' +
+      '<path d="M128 56 Q136 36 126 24 Q118 36 118 54 Z" fill="#ffe066" stroke="#8a5a00" stroke-width="3.5" stroke-linejoin="round"/>' +
+      '<circle cx="100" cy="94" r="36" fill="url(#m-cl-f)" stroke="#5a3a1a" stroke-width="5"/>' +
+      '<path d="M68 78 Q64 46 86 44 Q88 56 100 52 Q112 56 114 44 Q136 46 132 78 Q118 66 100 68 Q82 66 68 78 Z" fill="url(#m-cl-w)" stroke="#3a6aa8" stroke-width="4" stroke-linejoin="round"/>' +
+      _eyes(84, 116, 94, 10, 0, '#1a2a4a') +
+      '<ellipse cx="100" cy="112" rx="7" ry="5" fill="#5a3a2a"/>' +
+      '<path d="M90 118 Q100 128 110 118" stroke="#5a3a1a" stroke-width="4" fill="none" stroke-linecap="round"/>' +
+      '<circle cx="70" cy="110" r="6" fill="#ff9a8a" opacity=".6"/><circle cx="130" cy="110" r="6" fill="#ff9a8a" opacity=".6"/>' +
+      '<path d="M162 52 L150 70 L160 70 L152 88" stroke="#ffe066" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '<circle cx="30" cy="48" r="4" fill="#fff" opacity=".85"/><circle cx="172" cy="112" r="3" fill="#fff" opacity=".8"/>' +
+      '</svg>';
+  },
+  stormcrow: function () {
+    return '<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"><defs>' +
+      _lg('m-scr-b', [[0, '#7a7ad0'], [0.5, '#3a3a8a'], [1, '#14143a']]) +
+      _lg('m-scr-w', [[0, '#9aa0ff'], [0.5, '#4a4ab8'], [1, '#1a1a5a']]) +
+      _lg('m-scr-k', [[0, '#fff3a0'], [1, '#ff9a1e']]) + '</defs>' +
+      '<ellipse cx="100" cy="182" rx="52" ry="8" fill="#000" opacity=".3"/>' +
+      '<path d="M86 112 Q42 84 10 40 Q44 50 58 72 Q54 48 78 30 Q80 66 98 92 Z" fill="url(#m-scr-w)" stroke="#0c0c30" stroke-width="5" stroke-linejoin="round"/>' +
+      '<path d="M114 112 Q158 84 190 40 Q156 50 142 72 Q146 48 122 30 Q120 66 102 92 Z" fill="url(#m-scr-w)" stroke="#0c0c30" stroke-width="5" stroke-linejoin="round"/>' +
+      '<path d="M30 54 Q44 68 56 88 M170 54 Q156 68 144 88" stroke="#bff6ff" stroke-width="4" fill="none" stroke-linecap="round" opacity=".8"/>' +
+      '<path d="M82 152 Q100 190 118 152 Q112 172 100 178 Q88 172 82 152 Z" fill="url(#m-scr-w)" stroke="#0c0c30" stroke-width="4.5" stroke-linejoin="round"/>' +
+      '<ellipse cx="100" cy="132" rx="36" ry="42" fill="url(#m-scr-b)" stroke="#080824" stroke-width="5"/>' +
+      '<path d="M86 118 Q100 128 114 118 M86 138 Q100 148 114 138 M88 158 Q100 166 112 158" stroke="#8a8ee0" stroke-width="4" fill="none" stroke-linecap="round" opacity=".7"/>' +
+      '<path d="M84 172 l-8 12 h16 M116 172 l8 12 h-16" stroke="#ffb020" stroke-width="5" fill="none" stroke-linecap="round"/>' +
+      '<circle cx="100" cy="82" r="34" fill="url(#m-scr-b)" stroke="#080824" stroke-width="5"/>' +
+      '<path d="M76 56 Q70 28 86 16 Q88 36 98 28 Q102 12 114 22 Q118 36 124 56 Z" fill="url(#m-scr-k)" stroke="#7a3a00" stroke-width="4" stroke-linejoin="round"/>' +
+      _glowEyes(84, 116, 78, 8, '#ffe066') +
+      '<path d="M86 84 Q100 78 114 84 Q112 102 100 112 Q88 102 86 84 Z" fill="url(#m-scr-k)" stroke="#7a3a00" stroke-width="4" stroke-linejoin="round"/>' +
+      '<path d="M88 94 Q100 100 112 94" stroke="#7a3a00" stroke-width="3" fill="none"/>' +
+      '<path d="M68 66 L90 78 M132 66 L110 78" stroke="#080824" stroke-width="6" stroke-linecap="round"/>' +
+      '<path d="M36 116 L24 136 L34 136 L26 156" stroke="#7ee0ff" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '<path d="M164 116 L152 136 L162 136 L154 156" stroke="#7ee0ff" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '<circle cx="150" cy="24" r="4" fill="#7ee0ff" opacity=".9"/><circle cx="42" cy="28" r="3" fill="#7ee0ff" opacity=".9"/>' +
+      '</svg>';
+  },
+  windspirit: function () {
+    return '<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"><defs>' +
+      _lg('m-ws-b', [[0, '#eaffff'], [0.5, '#7ee0d8'], [1, '#2a8ab0']]) +
+      _rg('m-ws-g', [[0, '#ffffff'], [0.6, '#8ef0ff'], [1, '#2a8ab0']]) + '</defs>' +
+      '<circle cx="100" cy="106" r="86" fill="#8ef0ff" opacity=".14"/>' +
+      '<path d="M40 48 Q100 20 160 48 Q140 62 100 58 Q60 62 40 48 Z" fill="url(#m-ws-b)" stroke="#145a7a" stroke-width="5" stroke-linejoin="round"/>' +
+      '<path d="M52 78 Q100 54 148 78 Q136 96 100 90 Q64 96 52 78 Z" fill="url(#m-ws-b)" stroke="#145a7a" stroke-width="5" stroke-linejoin="round"/>' +
+      '<path d="M64 108 Q100 88 136 108 Q128 128 100 122 Q72 128 64 108 Z" fill="url(#m-ws-b)" stroke="#145a7a" stroke-width="5" stroke-linejoin="round"/>' +
+      '<path d="M72 140 Q100 122 128 140 Q136 168 100 180 Q64 168 72 140 Z" fill="url(#m-ws-b)" stroke="#145a7a" stroke-width="5" stroke-linejoin="round"/>' +
+      '<path d="M78 140 Q100 128 122 140 Q128 162 100 172 Q72 162 78 140 Z" fill="#f4ffff" opacity=".55"/>' +
+      '<path d="M46 50 Q100 34 156 50 M58 80 Q100 66 142 80" stroke="#ffffff" stroke-width="3.5" fill="none" opacity=".7" stroke-linecap="round"/>' +
+      _eyes(84, 116, 110, 9, 0, '#0e3a5a') +
+      '<path d="M88 126 Q100 136 112 126" stroke="#0e3a5a" stroke-width="4.5" fill="none" stroke-linecap="round"/>' +
+      '<circle cx="70" cy="118" r="5" fill="#ff9a8a" opacity=".55"/><circle cx="130" cy="118" r="5" fill="#ff9a8a" opacity=".55"/>' +
+      '<path d="M14 96 Q28 76 40 90 M186 100 Q172 80 160 92" stroke="#bff6ff" stroke-width="5" fill="none" stroke-linecap="round"/>' +
+      '<path d="M24 150 Q10 168 30 176 M176 148 Q190 166 170 176" stroke="#bff6ff" stroke-width="5" fill="none" stroke-linecap="round"/>' +
+      '<path d="M150 32 l4 8 9 1 -7 6 2 9 -8 -5 -8 5 2 -9 -7 -6 9 -1z" fill="#fff8c9" stroke="#8a5a00" stroke-width="1.5"/>' +
+      '<circle cx="30" cy="40" r="4" fill="#fff" opacity=".85"/><circle cx="172" cy="60" r="3" fill="#fff" opacity=".8"/>' +
+      '</svg>';
+  },
+  griffin: function () {
+    return '<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"><defs>' +
+      _rg('m-gr-aura', [[0, '#fff3a0'], [0.55, '#ffb020'], [1, '#3a5a9a']], 0.5, 0.5, 0.5) +
+      _lg('m-gr-b', [[0, '#fff6cf'], [0.5, '#e0a83a'], [1, '#7a4a10']]) +
+      _lg('m-gr-w', [[0, '#ffffff'], [0.55, '#cfe6ff'], [1, '#3a6ac8']]) +
+      _lg('m-gr-k', [[0, '#fff3a0'], [0.5, '#ffb020'], [1, '#d95a00']]) + '</defs>' +
+      '<circle cx="100" cy="100" r="92" fill="url(#m-gr-aura)" opacity=".4"/>' +
+      '<path d="M22 150 Q10 124 36 112 Q40 88 70 92 Q82 70 104 84 Q124 64 144 86 Q176 82 178 112 Q196 126 184 148 Z" fill="#8ab0e8" opacity=".35"/>' +
+      '<ellipse cx="100" cy="186" rx="72" ry="10" fill="#000" opacity=".3"/>' +
+      '<path d="M76 124 Q34 104 6 44 Q40 50 54 76 Q50 46 76 20 Q78 64 96 104 Z" fill="url(#m-gr-w)" stroke="#16306a" stroke-width="5" stroke-linejoin="round"/>' +
+      '<path d="M124 124 Q166 104 194 44 Q160 50 146 76 Q150 46 124 20 Q122 64 104 104 Z" fill="url(#m-gr-w)" stroke="#16306a" stroke-width="5" stroke-linejoin="round"/>' +
+      '<path d="M26 60 Q44 74 60 100 M48 44 Q60 64 72 92 M174 60 Q156 74 140 100 M152 44 Q140 64 128 92" stroke="#5a8ae0" stroke-width="4" fill="none" stroke-linecap="round" opacity=".75"/>' +
+      '<path d="M40 78 L28 96 L38 96 L30 114" stroke="#ffe066" stroke-width="4.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '<path d="M160 78 L172 96 L162 96 L170 114" stroke="#ffe066" stroke-width="4.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '<path d="M62 132 Q58 96 100 92 Q142 96 138 132 Q146 170 100 182 Q54 170 62 132 Z" fill="url(#m-gr-b)" stroke="#3a2408" stroke-width="5" stroke-linejoin="round"/>' +
+      '<path d="M78 140 Q100 150 122 140 M84 156 Q100 164 116 156" stroke="#fff3c4" stroke-width="4" fill="none" opacity=".75" stroke-linecap="round"/>' +
+      '<path d="M66 172 q8 -14 20 -4 l4 14 q-14 8 -26 2z" fill="#ffb020" stroke="#3a2408" stroke-width="4.5" stroke-linejoin="round"/>' +
+      '<path d="M134 172 q-8 -14 -20 -4 l-4 14 q14 8 26 2z" fill="#ffb020" stroke="#3a2408" stroke-width="4.5" stroke-linejoin="round"/>' +
+      '<path d="M138 148 Q178 152 176 118 Q168 136 154 128 Q162 150 138 144 Z" fill="url(#m-gr-b)" stroke="#3a2408" stroke-width="4.5" stroke-linejoin="round"/>' +
+      '<circle cx="100" cy="76" r="40" fill="url(#m-gr-b)" stroke="#3a2408" stroke-width="5"/>' +
+      '<path d="M62 52 Q44 20 66 8 Q72 34 86 46 Z" fill="#fff6cf" stroke="#3a2408" stroke-width="4.5" stroke-linejoin="round"/>' +
+      '<path d="M138 52 Q156 20 134 8 Q128 34 114 46 Z" fill="#fff6cf" stroke="#3a2408" stroke-width="4.5" stroke-linejoin="round"/>' +
+      '<path d="M60 68 Q100 48 140 68 Q124 76 112 68 Q100 76 88 68 Q76 76 60 68 Z" fill="#ffffff" stroke="#16306a" stroke-width="3.5" stroke-linejoin="round"/>' +
+      _glowEyes(84, 116, 80, 10, '#ffe066') +
+      '<path d="M84 90 Q100 82 116 90 Q116 108 100 118 Q84 108 84 90 Z" fill="url(#m-gr-k)" stroke="#7a3a00" stroke-width="4.5" stroke-linejoin="round"/>' +
+      '<path d="M88 100 Q100 106 112 100" stroke="#7a3a00" stroke-width="3.5" fill="none" stroke-linecap="round"/>' +
+      '<path d="M100 46 l6 10 11 1 -8 8 2 11 -11 -6 -11 6 2 -11 -8 -8 11 -1z" fill="#7ee0ff" stroke="#0e3a6a" stroke-width="2.5"/>' +
+      '<circle cx="170" cy="32" r="4" fill="#ffe066" opacity=".9"/><circle cx="30" cy="28" r="4" fill="#ffe066" opacity=".9"/><circle cx="184" cy="146" r="3.5" fill="#7ee0ff" opacity=".9"/><circle cx="18" cy="150" r="3" fill="#7ee0ff" opacity=".9"/>' +
+      '</svg>';
+  },
+
+  /* --- Stage 7: 푸른 심해 신전 --- */
+  angler: function () {
+    return '<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"><defs>' +
+      _lg('m-an-b', [[0, '#3a8aa8'], [0.5, '#1a4a7a'], [1, '#0a1a3a']]) +
+      _rg('m-an-l', [[0, '#ffffff'], [0.45, '#ffe066'], [1, '#ff9a1e']], 0.5, 0.5, 0.5) + '</defs>' +
+      '<ellipse cx="100" cy="184" rx="58" ry="9" fill="#000" opacity=".3"/>' +
+      '<circle cx="134" cy="26" r="30" fill="#ffe066" opacity=".22"/>' +
+      '<path d="M96 86 Q104 34 134 26" stroke="#2a6a8a" stroke-width="7" fill="none" stroke-linecap="round"/>' +
+      '<circle cx="134" cy="26" r="13" fill="url(#m-an-l)" stroke="#8a5a00" stroke-width="4"/>' +
+      '<circle cx="130" cy="22" r="4" fill="#fff" opacity=".85"/>' +
+      '<path d="M38 116 Q14 104 12 130 Q26 122 40 128 Z" fill="#2a7a9a" stroke="#06182e" stroke-width="4.5" stroke-linejoin="round"/>' +
+      '<path d="M40 156 Q16 162 20 184 Q34 170 52 164 Z" fill="#2a7a9a" stroke="#06182e" stroke-width="4.5" stroke-linejoin="round"/>' +
+      '<path d="M150 156 Q176 164 180 184 Q162 174 140 164 Z" fill="#2a7a9a" stroke="#06182e" stroke-width="4.5" stroke-linejoin="round"/>' +
+      '<path d="M36 122 Q36 70 102 66 Q166 70 168 122 Q166 172 102 176 Q38 172 36 122 Z" fill="url(#m-an-b)" stroke="#04101e" stroke-width="5" stroke-linejoin="round"/>' +
+      '<path d="M56 100 Q70 84 90 82" stroke="#8ad8f0" stroke-width="5" fill="none" opacity=".55" stroke-linecap="round"/>' +
+      '<circle cx="146" cy="100" r="5" fill="#7ee0ff" opacity=".7"/><circle cx="158" cy="122" r="4" fill="#7ee0ff" opacity=".6"/><circle cx="60" cy="152" r="4" fill="#7ee0ff" opacity=".5"/>' +
+      _eyes(80, 120, 100, 12, 0, '#1a0a2a') +
+      '<path d="M66 86 L94 96 M134 86 L106 96" stroke="#04101e" stroke-width="6" stroke-linecap="round"/>' +
+      '<path d="M50 128 Q100 118 150 128 Q142 166 100 170 Q58 166 50 128 Z" fill="#1a0a1a" stroke="#04101e" stroke-width="4.5" stroke-linejoin="round"/>' +
+      '<path d="M58 132 l7 14 7 -14 M78 130 l7 15 7 -15 M100 130 l7 15 7 -15 M122 130 l7 14 7 -14" fill="#fff8e0" stroke="#04101e" stroke-width="2"/>' +
+      '<path d="M70 162 l6 -12 6 12 M96 164 l6 -12 6 12 M120 162 l6 -12 6 12" fill="#fff8e0" stroke="#04101e" stroke-width="2"/>' +
+      '<circle cx="28" cy="70" r="5" fill="#8ef0ff" opacity=".5"/><circle cx="18" cy="92" r="3" fill="#8ef0ff" opacity=".5"/><circle cx="176" cy="60" r="4" fill="#8ef0ff" opacity=".5"/>' +
+      '</svg>';
+  },
+  octoknight: function () {
+    return '<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"><defs>' +
+      _lg('m-oc-b', [[0, '#c89aff'], [0.5, '#7a3ad6'], [1, '#2a0f5a']]) +
+      _lg('m-oc-a', [[0, '#ffffff'], [0.5, '#b8c4e8'], [1, '#5a6a9a']]) +
+      _lg('m-oc-t', [[0, '#ffe0a0'], [1, '#c98a2a']]) + '</defs>' +
+      '<ellipse cx="100" cy="184" rx="66" ry="10" fill="#000" opacity=".3"/>' +
+      '<g fill="none" stroke="url(#m-oc-b)" stroke-width="13" stroke-linecap="round">' +
+      '<path d="M58 140 Q34 158 38 178 Q44 188 54 180"/>' +
+      '<path d="M80 150 Q72 172 80 186"/>' +
+      '<path d="M120 150 Q128 172 120 186"/>' +
+      '<path d="M142 140 Q166 158 162 178 Q156 188 146 180"/></g>' +
+      '<g fill="#ffd9f4"><circle cx="40" cy="168" r="3.5"/><circle cx="47" cy="180" r="3"/><circle cx="80" cy="178" r="3.5"/><circle cx="120" cy="178" r="3.5"/><circle cx="160" cy="168" r="3.5"/><circle cx="153" cy="180" r="3"/></g>' +
+      '<g transform="rotate(14 166 112)">' +
+      '<rect x="162" y="64" width="8" height="112" rx="4" fill="#8a5527" stroke="#3f230c" stroke-width="3.5"/>' +
+      '<path d="M146 64 L146 42 L152 52 L156 32 L160 52 L166 32 L170 52 L174 42 L174 64 Z" fill="url(#m-oc-t)" stroke="#5a3a08" stroke-width="3.5" stroke-linejoin="round"/>' +
+      '</g>' +
+      '<path d="M66 104 Q100 92 134 104 L140 158 Q100 172 60 158 Z" fill="url(#m-oc-a)" stroke="#1a2444" stroke-width="5" stroke-linejoin="round"/>' +
+      '<path d="M100 110 l9 12 -9 12 -9 -12z" fill="#c78bff" stroke="#2a0a4a" stroke-width="3"/>' +
+      '<path d="M72 136 Q100 146 128 136" stroke="#3a4a7a" stroke-width="4" fill="none" stroke-linecap="round"/>' +
+      '<path d="M22 118 Q24 100 44 98 Q64 100 66 118 Q66 150 44 166 Q22 150 22 118 Z" fill="url(#m-oc-a)" stroke="#1a2444" stroke-width="5" stroke-linejoin="round"/>' +
+      '<path d="M44 108 l6 10 11 1 -8 8 2 11 -11 -6 -11 6 2 -11 -8 -8 11 -1z" fill="#7ee0ff" stroke="#0e3a6a" stroke-width="2.5"/>' +
+      '<path d="M62 76 Q62 30 100 28 Q138 30 138 76 Q138 102 100 104 Q62 102 62 76 Z" fill="url(#m-oc-b)" stroke="#1a0a3a" stroke-width="5"/>' +
+      '<path d="M64 62 Q70 26 100 24 Q130 26 136 62 Q118 52 100 54 Q82 52 64 62 Z" fill="url(#m-oc-a)" stroke="#1a2444" stroke-width="4.5" stroke-linejoin="round"/>' +
+      '<path d="M82 30 Q100 6 118 30 Q100 22 82 30 Z" fill="#ff5e7a" stroke="#7a0a2a" stroke-width="3.5" stroke-linejoin="round"/>' +
+      '<path d="M100 54 L100 70" stroke="#ffd447" stroke-width="4"/>' +
+      _eyes(82, 118, 78, 9, 0, '#1a0a3a') +
+      '<path d="M88 94 Q100 102 112 94" stroke="#2a0f5a" stroke-width="4" fill="none" stroke-linecap="round"/>' +
+      '<circle cx="66" cy="86" r="5" fill="#ff9a8a" opacity=".5"/><circle cx="134" cy="86" r="5" fill="#ff9a8a" opacity=".5"/>' +
+      '<circle cx="168" cy="40" r="4" fill="#8ef0ff" opacity=".6"/>' +
+      '</svg>';
+  },
+  jellyfish: function () {
+    return '<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"><defs>' +
+      _lg('m-jf-b', [[0, '#eaffff'], [0.45, '#7ee8ff'], [1, '#4a6ae0']]) +
+      _lg('m-jf-t', [[0, '#8ef0ff'], [1, '#ff7bf6']]) +
+      _rg('m-jf-g', [[0, '#ffffff'], [0.6, '#8ef0ff'], [1, '#3a6ae0']], 0.5, 0.5, 0.5) + '</defs>' +
+      '<circle cx="100" cy="100" r="84" fill="url(#m-jf-g)" opacity=".28"/>' +
+      '<g fill="none" stroke="url(#m-jf-t)" stroke-width="9" stroke-linecap="round">' +
+      '<path d="M50 108 Q38 136 52 156 Q62 172 48 184"/>' +
+      '<path d="M76 118 Q68 146 82 162 Q92 174 80 186"/>' +
+      '<path d="M100 122 Q100 150 100 168 Q100 180 100 188"/>' +
+      '<path d="M124 118 Q132 146 118 162 Q108 174 120 186"/>' +
+      '<path d="M150 108 Q162 136 148 156 Q138 172 152 184"/></g>' +
+      '<path d="M24 112 Q24 36 100 30 Q176 36 176 112 Q144 132 100 132 Q56 132 24 112 Z" fill="url(#m-jf-b)" stroke="#1a3a8a" stroke-width="5" stroke-linejoin="round"/>' +
+      '<path d="M42 96 Q64 62 100 58 Q136 62 158 96" stroke="#ffffff" stroke-width="5" fill="none" opacity=".65" stroke-linecap="round"/>' +
+      '<circle cx="58" cy="80" r="8" fill="#fff" opacity=".75"/><circle cx="142" cy="76" r="6" fill="#fff" opacity=".7"/><circle cx="100" cy="48" r="5" fill="#fff" opacity=".8"/>' +
+      '<circle cx="126" cy="98" r="4" fill="#ffb8ff" opacity=".8"/><circle cx="72" cy="100" r="3.5" fill="#ffb8ff" opacity=".8"/>' +
+      _eyes(84, 116, 94, 11, 0, '#102a5a') +
+      '<path d="M90 112 Q100 121 110 112" stroke="#102a5a" stroke-width="4" fill="none" stroke-linecap="round"/>' +
+      '<circle cx="68" cy="108" r="6" fill="#ff9a8a" opacity=".55"/><circle cx="132" cy="108" r="6" fill="#ff9a8a" opacity=".55"/>' +
+      '<path d="M164 34 l4 8 9 1 -7 6 2 9 -8 -5 -8 5 2 -9 -7 -6 9 -1z" fill="#fff8c9" stroke="#8a5a00" stroke-width="1.5"/>' +
+      '<circle cx="26" cy="56" r="5" fill="#8ef0ff" opacity=".7"/><circle cx="178" cy="140" r="4" fill="#8ef0ff" opacity=".6"/><circle cx="36" cy="142" r="3.5" fill="#ffb8ff" opacity=".7"/>' +
+      '</svg>';
+  },
+  kraken: function () {
+    return '<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"><defs>' +
+      _rg('m-kr-aura', [[0, '#8ef0ff'], [0.55, '#3a4ad6'], [1, '#0a0a3a']], 0.5, 0.5, 0.5) +
+      _lg('m-kr-b', [[0, '#ff9af0'], [0.45, '#a83ad6'], [1, '#3a0f6a']]) +
+      _lg('m-kr-t', [[0, '#ff9af0'], [0.5, '#a83ad6'], [1, '#2a0a5a']]) + '</defs>' +
+      '<circle cx="100" cy="100" r="94" fill="url(#m-kr-aura)" opacity=".42"/>' +
+      '<g fill="none" stroke="url(#m-kr-t)" stroke-width="18" stroke-linecap="round">' +
+      '<path d="M40 132 Q6 150 16 184 Q30 190 34 172"/>' +
+      '<path d="M62 148 Q40 176 58 190"/>' +
+      '<path d="M138 148 Q160 176 142 190"/>' +
+      '<path d="M160 132 Q194 150 184 184 Q170 190 166 172"/></g>' +
+      '<g fill="none" stroke="#ffb8ff" stroke-width="4" stroke-linecap="round" opacity=".7">' +
+      '<path d="M22 160 l8 -2 M30 176 l8 -4 M54 178 l4 -8 M146 178 l-4 -8 M170 176 l-8 -4 M178 160 l-8 -2"/></g>' +
+      '<path d="M48 108 Q48 26 100 20 Q152 26 152 108 Q152 134 100 138 Q48 134 48 108 Z" fill="url(#m-kr-b)" stroke="#1a063a" stroke-width="6" stroke-linejoin="round"/>' +
+      '<path d="M52 60 Q24 44 22 20 Q48 26 64 48 Z" fill="url(#m-kr-b)" stroke="#1a063a" stroke-width="5" stroke-linejoin="round"/>' +
+      '<path d="M148 60 Q176 44 178 20 Q152 26 136 48 Z" fill="url(#m-kr-b)" stroke="#1a063a" stroke-width="5" stroke-linejoin="round"/>' +
+      '<path d="M74 40 L82 22 L92 36 L100 16 L108 36 L118 22 L126 40 Z" fill="#ffe066" stroke="#8a5a00" stroke-width="3.5" stroke-linejoin="round"/>' +
+      '<circle cx="100" cy="30" r="4.5" fill="#ff4d6d" stroke="#7a0a1a" stroke-width="2.5"/>' +
+      '<path d="M62 88 L90 98 M138 88 L110 98" stroke="#1a063a" stroke-width="8" stroke-linecap="round"/>' +
+      _glowEyes(82, 118, 108, 13, '#ffe066') +
+      '<path d="M86 128 Q100 120 114 128 Q110 142 100 148 Q90 142 86 128 Z" fill="#1a063a" stroke="#06020f" stroke-width="3.5" stroke-linejoin="round"/>' +
+      '<path d="M92 132 L100 140 L108 132" stroke="#fff8e0" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '<g fill="#ffd9f4"><circle cx="30" cy="148" r="4"/><circle cx="172" cy="148" r="4"/><circle cx="60" cy="170" r="4"/><circle cx="140" cy="170" r="4"/></g>' +
+      '<circle cx="24" cy="52" r="6" fill="#8ef0ff" opacity=".55"/><circle cx="176" cy="66" r="4.5" fill="#8ef0ff" opacity=".55"/><circle cx="160" cy="90" r="3" fill="#8ef0ff" opacity=".6"/><circle cx="160" cy="40" r="3" fill="#8ef0ff" opacity=".6"/>' +
+      '</svg>';
+  },
+
+  /* --- Stage 8: 별빛 성좌 마왕성 --- */
+  meteor: function () {
+    return '<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"><defs>' +
+      _lg('m-me-b', [[0, '#8a7ab8'], [0.5, '#4a3a7a'], [1, '#1a123a']]) +
+      _rg('m-me-c', [[0, '#ffffff'], [0.4, '#ffb020'], [1, '#c42a0a']]) +
+      _lg('m-me-f', [[0, '#fff6b0'], [0.5, '#ff9a1e'], [1, '#ff3d1a']]) + '</defs>' +
+      '<ellipse cx="100" cy="186" rx="72" ry="10" fill="#000" opacity=".32"/>' +
+      '<path d="M30 58 Q14 34 28 12 Q34 30 46 26 Q42 44 54 52 Z" fill="url(#m-me-f)" opacity=".85"/>' +
+      '<path d="M168 70 Q186 46 172 22 Q166 40 154 36 Q158 54 148 62 Z" fill="url(#m-me-f)" opacity=".85"/>' +
+      '<path d="M14 168 Q4 134 26 118 Q46 112 54 134 Q58 158 46 178 Q32 186 14 168 Z" fill="url(#m-me-b)" stroke="#0a0618" stroke-width="5"/>' +
+      '<path d="M186 168 Q196 134 174 118 Q154 112 146 134 Q142 158 154 178 Q168 186 186 168 Z" fill="url(#m-me-b)" stroke="#0a0618" stroke-width="5"/>' +
+      '<path d="M42 178 L36 102 L68 70 L132 70 L164 102 L158 178 Q100 192 42 178 Z" fill="url(#m-me-b)" stroke="#0a0618" stroke-width="5" stroke-linejoin="round"/>' +
+      '<path d="M60 94 L82 112 L72 134 L94 150 L86 170 M140 94 L118 112 L128 134 L106 150 M74 70 L90 84 M126 70 L110 84" stroke="url(#m-me-f)" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '<circle cx="100" cy="126" r="26" fill="url(#m-me-c)" opacity=".45"/>' +
+      '<circle cx="100" cy="126" r="15" fill="url(#m-me-c)" stroke="#7a2a00" stroke-width="3.5"/>' +
+      '<circle cx="100" cy="126" r="6" fill="#fff"/>' +
+      '<rect x="72" y="22" width="56" height="48" rx="10" fill="url(#m-me-b)" stroke="#0a0618" stroke-width="5"/>' +
+      '<path d="M78 24 L72 4 L92 16 Z M122 24 L128 4 L108 16 Z" fill="#ff9a1e" stroke="#7a2a00" stroke-width="3.5" stroke-linejoin="round"/>' +
+      _glowEyes(88, 112, 46, 9, '#ffb020') +
+      '<path d="M86 60 L114 60" stroke="#0a0618" stroke-width="4.5" stroke-linecap="round"/>' +
+      '<path d="M26 84 l10 -6 8 8 -10 6z" fill="#4a3a7a" stroke="#0a0618" stroke-width="3"/>' +
+      '<path d="M164 32 l10 -4 6 8 -10 4z" fill="#4a3a7a" stroke="#0a0618" stroke-width="3"/>' +
+      '<circle cx="20" cy="56" r="4" fill="#ffb020" opacity=".9"/><circle cx="178" cy="104" r="3.5" fill="#ff8a1e" opacity=".9"/>' +
+      '</svg>';
+  },
+  starlion: function () {
+    return '<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"><defs>' +
+      _lg('m-sl-b', [[0, '#ffffff'], [0.5, '#d6dcff'], [1, '#8a94d6']]) +
+      _lg('m-sl-m', [[0, '#8ab8ff'], [0.5, '#4a5ae0'], [1, '#1a1a6a']]) +
+      _rg('m-sl-g', [[0, '#ffffff'], [0.6, '#8ef0ff'], [1, '#3a5ae0']], 0.5, 0.5, 0.5) + '</defs>' +
+      '<circle cx="100" cy="100" r="90" fill="url(#m-sl-g)" opacity=".25"/>' +
+      '<ellipse cx="100" cy="186" rx="66" ry="9" fill="#000" opacity=".3"/>' +
+      '<path d="M100 30 Q56 24 44 60 Q24 76 36 108 Q22 136 52 148 Q58 174 90 172 Q100 184 110 172 Q142 174 148 148 Q178 136 164 108 Q176 76 156 60 Q144 24 100 30 Z" fill="url(#m-sl-m)" stroke="#0c0c4a" stroke-width="5" stroke-linejoin="round"/>' +
+      '<g fill="#fff8c9"><circle cx="50" cy="64" r="3.5"/><circle cx="38" cy="100" r="3"/><circle cx="58" cy="142" r="3.5"/><circle cx="150" cy="64" r="3.5"/><circle cx="162" cy="100" r="3"/><circle cx="142" cy="142" r="3.5"/><circle cx="100" cy="40" r="3"/></g>' +
+      '<path d="M50 64 L38 100 L58 142 M150 64 L162 100 L142 142 M50 64 L100 40 L150 64" stroke="#fff8c9" stroke-width="2" fill="none" opacity=".7"/>' +
+      '<path d="M62 128 Q58 152 70 178 Q100 190 130 178 Q142 152 138 128 Q100 116 62 128 Z" fill="url(#m-sl-b)" stroke="#2a3a7a" stroke-width="5" stroke-linejoin="round"/>' +
+      '<path d="M72 170 q10 -10 20 0 M108 170 q10 -10 20 0" stroke="#2a3a7a" stroke-width="5" fill="none" stroke-linecap="round"/>' +
+      '<path d="M136 148 Q176 156 172 122 Q164 138 150 132" fill="none" stroke="#8a94d6" stroke-width="8" stroke-linecap="round"/>' +
+      '<path d="M168 120 l4 8 9 1 -7 6 2 9 -8 -5 -8 5 2 -9 -7 -6 9 -1z" fill="#fff8c9" stroke="#8a5a00" stroke-width="1.5"/>' +
+      '<ellipse cx="100" cy="98" rx="36" ry="34" fill="url(#m-sl-b)" stroke="#2a3a7a" stroke-width="5"/>' +
+      '<path d="M70 74 L62 42 L90 62 Z" fill="url(#m-sl-b)" stroke="#2a3a7a" stroke-width="4.5" stroke-linejoin="round"/>' +
+      '<path d="M130 74 L138 42 L110 62 Z" fill="url(#m-sl-b)" stroke="#2a3a7a" stroke-width="4.5" stroke-linejoin="round"/>' +
+      '<path d="M100 58 l5 9 10 1 -7 7 2 10 -10 -6 -10 6 2 -10 -7 -7 10 -1z" fill="#ffe066" stroke="#8a5a00" stroke-width="2.5"/>' +
+      _eyes(84, 116, 100, 10, 0, '#1a2a6a') +
+      '<path d="M94 116 l6 6 6 -6z" fill="#ff9ab8" stroke="#2a3a7a" stroke-width="2.5" stroke-linejoin="round"/>' +
+      '<path d="M88 128 Q100 137 112 128" stroke="#2a3a7a" stroke-width="4" fill="none" stroke-linecap="round"/>' +
+      '<path d="M70 108 l-18 -2 M70 114 l-18 4 M130 108 l18 -2 M130 114 l18 4" stroke="#e8f0ff" stroke-width="3" stroke-linecap="round"/>' +
+      '<circle cx="30" cy="40" r="4" fill="#fff" opacity=".9"/><circle cx="172" cy="46" r="3" fill="#fff" opacity=".9"/><circle cx="182" cy="86" r="3.5" fill="#8ef0ff" opacity=".85"/>' +
+      '</svg>';
+  },
+  eclipse: function () {
+    return '<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"><defs>' +
+      _lg('m-ec-r', [[0, '#7a5ae0'], [0.5, '#3a1a8a'], [1, '#120830']]) +
+      _rg('m-ec-e', [[0, '#1a0a2a'], [0.55, '#1a0a2a'], [0.72, '#ff7a3c'], [0.86, '#ffd447'], [1, '#ff3d1a']], 0.5, 0.5, 0.5) +
+      _lg('m-ec-h', [[0, '#b89aff'], [1, '#2a106a']]) + '</defs>' +
+      '<circle cx="100" cy="98" r="90" fill="#8a5aff" opacity=".12"/>' +
+      '<ellipse cx="100" cy="186" rx="56" ry="9" fill="#000" opacity=".32"/>' +
+      '<path d="M100 82 Q58 100 46 186 Q100 196 154 186 Q142 100 100 82 Z" fill="url(#m-ec-r)" stroke="#0a0420" stroke-width="5" stroke-linejoin="round"/>' +
+      '<path d="M100 96 L100 190" stroke="#b89aff" stroke-width="4" opacity=".5"/>' +
+      '<g fill="#fff8c9"><circle cx="70" cy="140" r="2.5"/><circle cx="130" cy="150" r="2.5"/><circle cx="82" cy="170" r="2"/><circle cx="122" cy="120" r="2"/><circle cx="64" cy="164" r="2"/></g>' +
+      '<path d="M70 110 Q46 120 36 138 L54 148 Q64 132 80 124 Z" fill="url(#m-ec-r)" stroke="#0a0420" stroke-width="4.5" stroke-linejoin="round"/>' +
+      '<path d="M130 110 Q158 116 168 98 L150 90 Q138 106 122 104 Z" fill="url(#m-ec-r)" stroke="#0a0420" stroke-width="4.5" stroke-linejoin="round"/>' +
+      '<circle cx="40" cy="146" r="9" fill="#e8d9ff" stroke="#2a106a" stroke-width="3.5"/>' +
+      '<circle cx="160" cy="56" r="34" fill="url(#m-ec-e)" opacity=".95"/>' +
+      '<circle cx="160" cy="56" r="40" fill="#ff7a3c" opacity=".18"/>' +
+      '<path d="M100 30 Q62 34 60 76 Q60 100 78 108 L122 108 Q140 100 140 76 Q138 34 100 30 Z" fill="url(#m-ec-h)" stroke="#0a0420" stroke-width="5" stroke-linejoin="round"/>' +
+      '<ellipse cx="100" cy="80" rx="24" ry="26" fill="#14102e"/>' +
+      _glowEyes(88, 112, 78, 8, '#ff7bf6') +
+      '<path d="M90 94 Q100 100 110 94" stroke="#8a5aff" stroke-width="3.5" fill="none" stroke-linecap="round"/>' +
+      '<path d="M100 30 Q90 14 104 4 Q98 18 110 24 Z" fill="#ffd447" stroke="#8a5a00" stroke-width="2.5" stroke-linejoin="round"/>' +
+      '<circle cx="34" cy="70" r="3.5" fill="#ff7bf6" opacity=".9"/><circle cx="176" cy="120" r="3.5" fill="#b89aff" opacity=".9"/><circle cx="126" cy="14" r="3" fill="#fff8c9" opacity=".9"/>' +
+      '</svg>';
+  },
+  astros: function () {
+    return '<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg"><defs>' +
+      _rg('m-as-aura', [[0, '#ff7bf6'], [0.4, '#6a2ad6'], [1, '#0a0626']], 0.5, 0.5, 0.5) +
+      _lg('m-as-a', [[0, '#5a4ab8'], [0.5, '#241a6a'], [1, '#08041e']]) +
+      _lg('m-as-c', [[0, '#ffffff'], [0.4, '#b89aff'], [1, '#4a1a9a']]) +
+      _lg('m-as-p', [[0, '#ff9af0'], [0.5, '#8a3ae0'], [1, '#1a0a4a']]) +
+      _rg('m-as-o', [[0, '#ffffff'], [0.35, '#ff7bf6'], [0.7, '#3a1a8a'], [1, '#000000']], 0.5, 0.5, 0.5) + '</defs>' +
+      '<circle cx="100" cy="100" r="96" fill="url(#m-as-aura)" opacity=".5"/>' +
+      '<ellipse cx="100" cy="98" rx="90" ry="30" fill="none" stroke="#8ef0ff" stroke-width="4" opacity=".5" transform="rotate(-18 100 98)"/>' +
+      '<ellipse cx="100" cy="98" rx="74" ry="22" fill="none" stroke="#ff7bf6" stroke-width="3" opacity=".55" transform="rotate(14 100 98)"/>' +
+      '<path d="M34 186 Q14 122 56 70 L144 70 Q186 122 166 186 Q100 200 34 186 Z" fill="url(#m-as-p)" stroke="#08031e" stroke-width="5" stroke-linejoin="round"/>' +
+      '<g fill="#fff8c9"><circle cx="46" cy="150" r="3"/><circle cx="66" cy="174" r="2.5"/><circle cx="154" cy="150" r="3"/><circle cx="134" cy="174" r="2.5"/><circle cx="100" cy="184" r="2.5"/></g>' +
+      '<path d="M64 100 Q100 86 136 100 L144 176 Q100 190 56 176 Z" fill="url(#m-as-a)" stroke="#04020f" stroke-width="5" stroke-linejoin="round"/>' +
+      '<path d="M64 102 Q40 92 30 62 Q58 70 74 90 Z" fill="url(#m-as-c)" stroke="#12063a" stroke-width="4.5" stroke-linejoin="round"/>' +
+      '<path d="M136 102 Q160 92 170 62 Q142 70 126 90 Z" fill="url(#m-as-c)" stroke="#12063a" stroke-width="4.5" stroke-linejoin="round"/>' +
+      '<circle cx="100" cy="132" r="18" fill="url(#m-as-o)" stroke="#12063a" stroke-width="4"/>' +
+      '<ellipse cx="100" cy="132" rx="28" ry="8" fill="none" stroke="#8ef0ff" stroke-width="3" opacity=".7" transform="rotate(-18 100 132)"/>' +
+      '<ellipse cx="100" cy="70" rx="30" ry="33" fill="#e6dcff" stroke="#04020f" stroke-width="5"/>' +
+      '<path d="M68 52 L52 12 L82 34 L100 2 L118 34 L148 12 L132 52 Z" fill="url(#m-as-c)" stroke="#12063a" stroke-width="5" stroke-linejoin="round"/>' +
+      '<path d="M100 20 l5 9 10 1 -7 7 2 10 -10 -6 -10 6 2 -10 -7 -7 10 -1z" fill="#ff7bf6" stroke="#4a0a6a" stroke-width="2.5"/>' +
+      '<path d="M74 60 L92 70 M126 60 L108 70" stroke="#2a106a" stroke-width="5.5" stroke-linecap="round"/>' +
+      _glowEyes(86, 114, 76, 9, '#c78bff') +
+      '<path d="M86 92 Q100 100 114 92" stroke="#3a1a7a" stroke-width="4" fill="none" stroke-linecap="round"/>' +
+      '<circle cx="42" cy="148" r="22" fill="url(#m-as-o)" opacity=".55"/>' +
+      '<circle cx="42" cy="148" r="14" fill="url(#m-as-o)" stroke="#12063a" stroke-width="3.5"/>' +
+      '<g fill="#fff8c9"><circle cx="26" cy="42" r="3.5"/><circle cx="176" cy="36" r="3.5"/><circle cx="184" cy="112" r="3"/><circle cx="16" cy="96" r="3"/></g>' +
+      '<path d="M26 42 L16 96 M176 36 L184 112" stroke="#8ef0ff" stroke-width="1.5" opacity=".5"/>' +
+      '</svg>';
   }
 };
 function svgMonster(art) {
@@ -1812,7 +2379,7 @@ function sceneCard(stage) {
       '<path d="M0 104 Q50 90 100 102 Q150 92 200 104 L200 120 L0 120 Z" fill="#1a0808"/>' +
       '<path d="M20 110 Q60 100 100 110 Q140 102 180 110" stroke="url(#sc3-l)" stroke-width="5" fill="none" stroke-linecap="round"/>' +
       '<circle cx="40" cy="30" r="2.5" fill="#ffb020"/><circle cx="130" cy="20" r="2" fill="#ffb020"/><circle cx="160" cy="48" r="2.5" fill="#ff8a1e"/><circle cx="60" cy="56" r="2" fill="#ff8a1e"/><circle cx="150" cy="74" r="2" fill="#ffd447"/>';
-  } else {
+  } else if (stage === 4) {
     s += '<defs>' + _lg('sc4-s', [[0, '#160a30'], [0.6, '#2e1052'], [1, '#4a1a6a']]) + '</defs>' +
       '<rect width="200" height="120" fill="url(#sc4-s)"/>' +
       '<circle cx="156" cy="30" r="18" fill="#d9c2ff" opacity=".9"/><circle cx="156" cy="30" r="28" fill="#c78bff" opacity=".2"/>' +
@@ -1822,6 +2389,55 @@ function sceneCard(stage) {
       '<path d="M0 104 Q50 96 100 104 Q150 96 200 104 L200 120 L0 120 Z" fill="#0c0620"/>' +
       '<path d="M166 46 L150 66 L166 62 L156 84" stroke="#c78bff" stroke-width="2.5" fill="none" stroke-linecap="round" stroke-linejoin="round" opacity=".85"/>' +
       '<circle cx="24" cy="24" r="1.6" fill="#fff"/><circle cx="70" cy="16" r="1.4" fill="#fff"/><circle cx="112" cy="22" r="1.6" fill="#fff"/><circle cx="186" cy="14" r="1.4" fill="#fff"/>';
+  } else if (stage === 5) {
+    s += '<defs>' + _lg('sc5-s', [[0, '#1e5ab8'], [0.55, '#5ab0ec'], [1, '#c8eeff']]) + '</defs>' +
+      '<rect width="200" height="120" fill="url(#sc5-s)"/>' +
+      '<circle cx="160" cy="30" r="18" fill="#fff8c9" opacity=".95"/><circle cx="160" cy="30" r="30" fill="#fff8c9" opacity=".25"/>' +
+      '<g fill="#fff" opacity=".9"><path d="M14 88 Q16 72 34 72 Q40 58 58 62 Q72 54 84 66 Q102 62 108 78 Q122 78 124 88 Z"/>' +
+      '<path d="M110 102 Q112 90 126 90 Q132 78 148 82 Q160 78 168 88 Q184 86 190 100 Z"/></g>' +
+      '<g stroke="#2a4a8a" stroke-width="1.6" fill="#f4f8ff">' +
+      '<path d="M66 66 L66 40 L72 40 L72 32 L78 32 L78 40 L84 40 L84 24 L88 24 L88 16 L92 16 L92 24 L96 24 L96 40 L102 40 L102 32 L108 32 L108 40 L114 40 L114 66 Z"/>' +
+      '<path d="M72 66 L72 54 L78 50 L84 54 L84 66 Z" fill="#5a9ae0"/>' +
+      '<path d="M96 66 L96 56 L102 52 L108 56 L108 66 Z" fill="#5a9ae0"/></g>' +
+      '<path d="M88 16 L90 8 L92 16 Z M84 24 L86 18 L88 24 Z M96 24 L98 18 L100 24 Z" fill="#ffd447"/>' +
+      '<path d="M18 70 Q40 42 64 60" stroke="#ff8fa3" stroke-width="3" fill="none" opacity=".75"/>' +
+      '<path d="M18 74 Q40 48 64 65" stroke="#ffe066" stroke-width="3" fill="none" opacity=".75"/>' +
+      '<path d="M18 78 Q40 54 64 70" stroke="#8ef0ff" stroke-width="3" fill="none" opacity=".75"/>' +
+      '<path d="M0 104 Q24 90 48 102 Q72 88 98 102 Q124 88 150 102 Q176 90 200 104 L200 120 L0 120 Z" fill="#e8f6ff"/>' +
+      '<path d="M0 112 Q30 102 62 112 Q100 100 140 112 Q172 104 200 112 L200 120 L0 120 Z" fill="#ffffff"/>' +
+      '<g fill="#fff8c9"><circle cx="30" cy="22" r="2"/><circle cx="90" cy="8" r="1.6"/><circle cx="128" cy="20" r="2"/><circle cx="184" cy="60" r="1.6"/></g>';
+  } else if (stage === 6) {
+    s += '<defs>' + _lg('sc6-s', [[0, '#062a6a'], [0.5, '#0a5a8c'], [1, '#0a8a9a']]) + _lg('sc6-t', [[0, '#c8f6ff'], [1, '#3a9ac8']]) + '</defs>' +
+      '<rect width="200" height="120" fill="url(#sc6-s)"/>' +
+      '<path d="M40 0 L70 0 L60 120 L20 120 Z" fill="#bff6ff" opacity=".12"/>' +
+      '<path d="M112 0 L142 0 L160 120 L120 120 Z" fill="#bff6ff" opacity=".1"/>' +
+      '<g fill="url(#sc6-t)" stroke="#0a3a6a" stroke-width="1.6">' +
+      '<path d="M54 94 L58 40 L66 40 L70 94 Z"/><path d="M130 94 L134 40 L142 40 L146 94 Z"/>' +
+      '<path d="M58 40 Q100 16 142 40 L134 46 Q100 28 66 46 Z"/></g>' +
+      '<path d="M86 94 L86 58 Q100 44 114 58 L114 94 Z" fill="#0a2a5a" stroke="#0a3a6a" stroke-width="1.6"/>' +
+      '<circle cx="100" cy="52" r="6" fill="#7ee0ff" opacity=".8"/>' +
+      '<path d="M0 94 Q50 84 100 94 Q150 84 200 94 L200 120 L0 120 Z" fill="#06204a"/>' +
+      '<path d="M0 104 Q40 98 80 104 Q120 98 160 104 Q180 100 200 104 L200 120 L0 120 Z" fill="#04183a"/>' +
+      '<path d="M18 106 Q14 86 24 76 Q28 88 26 100 M24 94 Q34 86 38 78 Q40 92 32 102" stroke="#ff7ba8" stroke-width="3" fill="none" stroke-linecap="round"/>' +
+      '<path d="M170 106 Q166 90 176 80 Q180 92 178 102 M176 96 Q186 88 190 82 Q190 94 184 102" stroke="#8ef0ff" stroke-width="3" fill="none" stroke-linecap="round"/>' +
+      '<g fill="#bff6ff" opacity=".7"><circle cx="90" cy="30" r="2.4"/><circle cx="100" cy="20" r="1.6"/><circle cx="112" cy="32" r="2"/><circle cx="36" cy="52" r="1.8"/><circle cx="164" cy="64" r="2"/></g>' +
+      '<path d="M150 36 q6 -4 12 0 q-6 4 -12 0 M150 36 l-5 -4 v8 z" fill="#ffe066" opacity=".9"/>';
+  } else {
+    s += '<defs>' + _lg('sc7-s', [[0, '#080424'], [0.5, '#231058'], [1, '#5a1a8a']]) + _lg('sc7-c', [[0, '#d6c8ff'], [1, '#7a4ae0']]) + '</defs>' +
+      '<rect width="200" height="120" fill="url(#sc7-s)"/>' +
+      '<ellipse cx="42" cy="34" rx="46" ry="18" fill="#8a3ae0" opacity=".35" transform="rotate(-18 42 34)"/>' +
+      '<ellipse cx="160" cy="70" rx="40" ry="14" fill="#3a9ae0" opacity=".25" transform="rotate(16 160 70)"/>' +
+      '<g fill="#fff8c9"><circle cx="22" cy="20" r="2"/><circle cx="42" cy="12" r="1.6"/><circle cx="58" cy="24" r="1.8"/><circle cx="176" cy="18" r="2"/><circle cx="188" cy="40" r="1.6"/></g>' +
+      '<path d="M22 20 L42 12 L58 24 M176 18 L188 40" stroke="#bff6ff" stroke-width="1.2" opacity=".7"/>' +
+      '<path d="M52 104 L52 58 L62 58 L62 44 L72 44 L72 58 L86 58 L86 36 L94 36 L94 10 L100 2 L106 10 L106 36 L114 36 L114 58 L128 58 L128 44 L138 44 L138 58 L148 58 L148 104 Z" fill="url(#sc7-c)" stroke="#06030f" stroke-width="2"/>' +
+      '<path d="M94 36 L100 2 L106 36 Z" fill="#ff7bf6" opacity=".7"/>' +
+      '<g fill="#ffd447"><rect x="62" y="68" width="5" height="8"/><rect x="80" y="68" width="5" height="8"/><rect x="100" y="18" width="4" height="7"/><rect x="114" y="68" width="5" height="8"/><rect x="132" y="68" width="5" height="8"/></g>' +
+      '<path d="M94 104 L94 82 Q100 74 106 82 L106 104 Z" fill="#06030f"/>' +
+      '<circle cx="166" cy="36" r="12" fill="#0a0418" stroke="#ffb020" stroke-width="2.5"/>' +
+      '<circle cx="166" cy="36" r="17" fill="none" stroke="#ff7bf6" stroke-width="1.5" opacity=".6"/>' +
+      '<path d="M148 86 Q166 74 186 82 Q170 92 150 96 Z" fill="#8ef0ff" opacity=".35"/>' +
+      '<path d="M0 104 Q50 96 100 104 Q150 96 200 104 L200 120 L0 120 Z" fill="#08041a"/>' +
+      '<path d="M30 110 Q60 104 90 110 M110 112 Q140 104 172 110" stroke="#7ee0ff" stroke-width="1.5" fill="none" opacity=".5"/>';
   }
   return s + '</svg>';
 }
@@ -1905,7 +2521,7 @@ function sceneBattle(stage) {
       '<g fill="#ffb020"><circle cx="180" cy="120" r="5"/><circle cx="300" cy="70" r="3.5"/><circle cx="700" cy="90" r="4.5"/><circle cx="820" cy="160" r="3.5"/><circle cx="640" cy="40" r="3"/><circle cx="100" cy="220" r="3.5"/><circle cx="930" cy="60" r="3"/><circle cx="240" cy="200" r="3"/></g>' +
       '<g fill="#ff5a1e" opacity=".8"><circle cx="360" cy="140" r="3"/><circle cx="760" cy="210" r="4"/><circle cx="520" cy="60" r="3"/><circle cx="880" cy="260" r="3"/></g>' +
       '<path d="M60 300 Q120 260 180 290 M800 320 Q860 286 920 310" stroke="#ff6a1e" stroke-width="6" fill="none" opacity=".35" stroke-linecap="round"/>';
-  } else {
+  } else if (stage === 4) {
     s += '<defs>' + _lg('sb4-s', [[0, '#0e0624'], [0.5, '#241044'], [1, '#3e1660']]) +
       _lg('sb4-m', [[0, '#f0e4ff'], [1, '#b48cff']]) + '</defs>' +
       '<rect width="1000" height="560" fill="url(#sb4-s)"/>' +
@@ -1929,6 +2545,64 @@ function sceneBattle(stage) {
       '<path d="M0 420 L1000 420 L1000 446 L0 446 Z" fill="#1e0e3a"/>' +
       '<g stroke="#2e1856" stroke-width="4" opacity=".8"><path d="M100 446 v114 M260 446 v114 M420 446 v114 M580 446 v114 M740 446 v114 M900 446 v114"/></g>' +
       '<g fill="#6a3bb8" opacity=".5"><circle cx="150" cy="300" r="4"/><circle cx="860" cy="360" r="4"/><circle cx="700" cy="300" r="3"/><circle cx="240" cy="360" r="3"/></g>';
+  } else if (stage === 5) {
+    s += '<defs>' + _lg('sb5-s', [[0, '#1e56b8'], [0.5, '#4a9ae8'], [1, '#bfe8ff']]) + _lg('sb5-c', [[0, '#ffffff'], [1, '#cfe8ff']]) + '</defs>' +
+      '<rect width="1000" height="560" fill="url(#sb5-s)"/>' +
+      '<circle cx="800" cy="120" r="78" fill="#fff8c9" opacity=".95"/><circle cx="800" cy="120" r="140" fill="#fff8c9" opacity=".2"/>' +
+      '<g fill="#fff8c9" opacity=".12"><path d="M800 120 L420 0 L520 0 Z"/><path d="M800 120 L640 0 L700 0 Z"/><path d="M800 120 L1000 220 L1000 320 Z"/></g>' +
+      '<g fill="url(#sb5-c)" opacity=".85"><path d="M0 210 Q60 160 140 190 Q200 150 280 188 Q340 168 400 206 Q470 186 540 210 L540 250 L0 250 Z"/>' +
+      '<path d="M560 190 Q640 140 730 178 Q800 148 880 188 Q940 168 1000 196 L1000 246 L560 246 Z"/></g>' +
+      '<g fill="#f4f8ff" stroke="#2a4a8a" stroke-width="5" stroke-linejoin="round">' +
+      '<path d="M120 250 L120 150 L150 150 L150 118 L176 118 L176 150 L214 150 L214 86 L232 86 L232 48 L244 48 L244 86 L258 86 L258 150 L296 150 L296 118 L322 118 L322 150 L350 150 L350 250 Z"/>' +
+      '<path d="M232 48 L238 20 L244 48 Z M214 86 L222 62 L232 86 Z M150 118 L163 94 L176 118 Z M296 118 L309 94 L322 118 Z" fill="#ffd447" stroke="#8a5a00" stroke-width="3"/>' +
+      '</g>' +
+      '<g fill="#5a9ae0"><rect x="146" y="168" width="16" height="26" rx="4"/><rect x="230" y="112" width="16" height="26" rx="4"/><rect x="300" y="168" width="16" height="26" rx="4"/></g>' +
+      '<path d="M196 250 L196 212 Q232 186 268 212 L268 250 Z" fill="#3a6ac8" stroke="#1e3a7a" stroke-width="4"/>' +
+      '<g fill="none" opacity=".55"><path d="M600 330 Q760 130 1000 250" stroke="#ff8fa3" stroke-width="12"/><path d="M600 342 Q760 148 1000 264" stroke="#ffe066" stroke-width="12"/><path d="M600 354 Q760 166 1000 278" stroke="#8ef0ff" stroke-width="12"/></g>' +
+      '<path d="M0 360 Q120 300 240 356 Q360 296 500 350 Q640 296 760 352 Q880 300 1000 356 L1000 560 L0 560 Z" fill="url(#sb5-c)"/>' +
+      '<path d="M0 450 Q160 396 320 448 Q500 398 680 450 Q840 404 1000 450 L1000 560 L0 560 Z" fill="#ffffff" opacity=".85"/>' +
+      '<g fill="#fff8c9"><circle cx="90" cy="90" r="4" opacity=".9"/><circle cx="380" cy="60" r="3" opacity=".9"/><circle cx="560" cy="110" r="3.5" opacity=".85"/><circle cx="930" cy="70" r="4" opacity=".9"/></g>' +
+      '<g stroke="#ffffff" stroke-width="3" fill="none" opacity=".6"><path d="M60 300 q20 -12 40 0 M900 320 q20 -12 40 0 M440 120 q16 -10 32 0"/></g>';
+  } else if (stage === 6) {
+    s += '<defs>' + _lg('sb6-s', [[0, '#041a4a'], [0.5, '#0a4a7a'], [1, '#0a8a9a']]) + _lg('sb6-t', [[0, '#c8f6ff'], [1, '#2a7ab0']]) + _lg('sb6-g', [[0, '#0a3a6a'], [1, '#04162e']]) + '</defs>' +
+      '<rect width="1000" height="560" fill="url(#sb6-s)"/>' +
+      '<g fill="#bff6ff" opacity=".09"><path d="M140 0 L260 0 L180 560 L0 560 Z"/><path d="M440 0 L520 0 L560 560 L420 560 Z"/><path d="M720 0 L840 0 L1000 560 L820 560 Z"/></g>' +
+      '<g fill="url(#sb6-t)" stroke="#0a2a5a" stroke-width="6" opacity=".9">' +
+      '<rect x="80" y="150" width="54" height="300" rx="6"/><rect x="62" y="128" width="90" height="30" rx="8"/><rect x="66" y="436" width="82" height="26" rx="6"/>' +
+      '<rect x="866" y="150" width="54" height="300" rx="6"/><rect x="848" y="128" width="90" height="30" rx="8"/><rect x="852" y="436" width="82" height="26" rx="6"/>' +
+      '</g>' +
+      '<path d="M134 150 Q310 20 486 150 L486 128 Q310 -8 134 128 Z" fill="url(#sb6-t)" stroke="#0a2a5a" stroke-width="6" opacity=".55"/>' +
+      '<path d="M400 250 L400 190 Q480 140 560 190 L560 250 Z" fill="#0a3a6a" stroke="#0a2a5a" stroke-width="6" opacity=".8"/>' +
+      '<circle cx="480" cy="200" r="22" fill="#7ee0ff" opacity=".55"/>' +
+      '<g fill="none" stroke-linecap="round"><path d="M220 560 Q200 480 232 430 Q252 392 230 350" stroke="#1e9a7a" stroke-width="14" opacity=".85"/>' +
+      '<path d="M262 560 Q280 500 258 460 Q242 430 262 400" stroke="#2ab08a" stroke-width="10" opacity=".8"/>' +
+      '<path d="M760 560 Q742 486 772 440 Q792 404 770 366" stroke="#1e9a7a" stroke-width="14" opacity=".85"/>' +
+      '<path d="M796 560 Q814 512 794 476 Q780 448 798 420" stroke="#2ab08a" stroke-width="10" opacity=".8"/></g>' +
+      '<path d="M0 470 Q150 440 300 468 Q470 496 640 464 Q820 438 1000 468 L1000 560 L0 560 Z" fill="url(#sb6-g)"/>' +
+      '<path d="M0 510 Q200 486 420 508 Q660 532 1000 502 L1000 560 L0 560 Z" fill="#03101f"/>' +
+      '<g fill="#bff6ff" opacity=".65"><circle cx="330" cy="300" r="7"/><circle cx="352" cy="250" r="4"/><circle cx="322" cy="212" r="5"/><circle cx="600" cy="330" r="6"/><circle cx="622" cy="270" r="4"/><circle cx="910" cy="300" r="6"/><circle cx="160" cy="340" r="5"/><circle cx="700" cy="180" r="5"/><circle cx="420" cy="120" r="4"/></g>' +
+      '<g fill="#8ef0ff" opacity=".55"><path d="M520 120 q18 -12 36 0 q-18 12 -36 0 M520 120 l-14 -10 v20 z"/><path d="M570 140 q14 -9 28 0 q-14 9 -28 0 M570 140 l-11 -8 v16 z"/><path d="M160 230 q14 -9 28 0 q-14 9 -28 0 M160 230 l-11 -8 v16 z"/></g>';
+  } else {
+    s += '<defs>' + _lg('sb7-s', [[0, '#06031c'], [0.5, '#1c0c46'], [1, '#46166e']]) + _lg('sb7-p', [[0, '#ffffff'], [0.4, '#b89aff'], [0.75, '#5a2ac0'], [1, '#1a0a4a']]) + _lg('sb7-g', [[0, '#2a1656'], [1, '#08041a']]) + '</defs>' +
+      '<rect width="1000" height="560" fill="url(#sb7-s)"/>' +
+      '<ellipse cx="220" cy="140" rx="230" ry="90" fill="#8a3ae0" opacity=".28" transform="rotate(-16 220 140)"/>' +
+      '<ellipse cx="820" cy="330" rx="200" ry="70" fill="#2a8ae0" opacity=".22" transform="rotate(14 820 330)"/>' +
+      '<ellipse cx="520" cy="90" rx="180" ry="46" fill="#ff6ad6" opacity=".14"/>' +
+      '<g fill="#fff"><circle cx="70" cy="70" r="3"/><circle cx="180" cy="40" r="2.5"/><circle cx="330" cy="100" r="3"/><circle cx="460" cy="46" r="2.5"/><circle cx="620" cy="90" r="3"/><circle cx="760" cy="40" r="2.5"/><circle cx="900" cy="80" r="3"/><circle cx="950" cy="200" r="2.5"/><circle cx="60" cy="220" r="2.5"/><circle cx="400" cy="220" r="2"/><circle cx="680" cy="260" r="2.5"/><circle cx="120" cy="330" r="2"/></g>' +
+      '<g stroke="#bff6ff" stroke-width="2.2" fill="none" opacity=".65"><path d="M70 70 L180 40 L290 78 L330 100"/><path d="M900 80 L950 200 L880 260"/></g>' +
+      '<g fill="#fff8c9"><circle cx="290" cy="78" r="4"/><circle cx="880" cy="260" r="4"/></g>' +
+      '<circle cx="800" cy="130" r="66" fill="url(#sb7-p)" opacity=".92"/>' +
+      '<ellipse cx="800" cy="130" rx="110" ry="24" fill="none" stroke="#8ef0ff" stroke-width="7" opacity=".55" transform="rotate(-16 800 130)"/>' +
+      '<ellipse cx="800" cy="130" rx="130" ry="30" fill="none" stroke="#ff7bf6" stroke-width="3" opacity=".4" transform="rotate(-16 800 130)"/>' +
+      '<path d="M300 440 L300 300 L336 300 L336 258 L372 258 L372 300 L410 300 L410 210 L430 210 L430 150 L446 150 L446 90 L470 40 L494 90 L494 150 L510 150 L510 210 L530 210 L530 300 L568 300 L568 258 L604 258 L604 300 L640 300 L640 440 Z" fill="#12082e" stroke="#05020f" stroke-width="6" stroke-linejoin="round"/>' +
+      '<path d="M470 40 L470 16 M470 16 L498 26 L470 36" stroke="#ff7bf6" stroke-width="5" fill="#ff7bf6" opacity=".85"/>' +
+      '<g fill="#ffb020"><rect x="330" y="330" width="14" height="24" rx="3"/><rect x="430" y="240" width="14" height="24" rx="3"/><rect x="490" y="120" width="14" height="24" rx="3"/><rect x="530" y="240" width="14" height="24" rx="3"/><rect x="600" y="330" width="14" height="24" rx="3"/></g>' +
+      '<path d="M440 440 L440 372 Q470 336 500 372 L500 440 Z" fill="#05020f"/>' +
+      '<path d="M0 440 Q250 418 500 438 Q750 458 1000 436 L1000 560 L0 560 Z" fill="url(#sb7-g)"/>' +
+      '<path d="M0 466 Q250 448 500 466 Q750 484 1000 462" stroke="#8ef0ff" stroke-width="4" fill="none" opacity=".35"/>' +
+      '<g stroke="#3a2a7a" stroke-width="4" opacity=".8"><path d="M120 470 v90 M300 466 v94 M500 470 v90 M700 472 v88 M880 468 v92"/></g>' +
+      '<path d="M120 120 L200 96" stroke="#fff8c9" stroke-width="4" stroke-linecap="round" opacity=".8"/>' +
+      '<path d="M640 400 L700 384" stroke="#fff8c9" stroke-width="3" stroke-linecap="round" opacity=".7"/>';
   }
   return s + '</svg>';
 }
@@ -2104,7 +2778,7 @@ function expNeed(lv) { return Math.round(35 + (lv - 1) * 24 + Math.pow(lv - 1, 2
 /* ---------- 상태 ---------- */
 function defaultState() {
   return {
-    version: 1,
+    version: 2,
     job: 'warrior', nick: '용감한 용사',
     level: 1, exp: 0, hp: 130, mp: 35, gold: 0,
     weaponTier: 0, weaponUpg: 0, armorTier: 0, armorUpg: 0,
@@ -2125,9 +2799,20 @@ function migrate(s) {
   for (var sk in d.stats) { if (s.stats[sk] === undefined) s.stats[sk] = d.stats[sk]; }
   if (!s.potions) s.potions = d.potions;
   if (!s.pets || !Array.isArray(s.pets.unlocked)) s.pets = d.pets;
-  if (!Array.isArray(s.stages) || s.stages.length !== STAGES.length) s.stages = d.stages;
+  // 세이브 호환: 기존 5개 월드 세이브는 클리어 기록을 그대로 살리고 새 월드(6~8)만 잠금 상태로 추가한다.
+  if (!Array.isArray(s.stages)) s.stages = d.stages;
+  else {
+    while (s.stages.length < STAGES.length) s.stages.push({ cleared: false, clears: 0 });
+    if (s.stages.length > STAGES.length) s.stages = s.stages.slice(0, STAGES.length);
+    for (var si = 0; si < s.stages.length; si++) {
+      if (!s.stages[si] || typeof s.stages[si] !== 'object') s.stages[si] = { cleared: false, clears: 0 };
+      if (s.stages[si].cleared === undefined) s.stages[si].cleared = false;
+      if (s.stages[si].clears === undefined) s.stages[si].clears = s.stages[si].cleared ? 1 : 0;
+    }
+  }
   if (!s.bestiary) s.bestiary = {};
   if (!Array.isArray(s.achievements)) s.achievements = [];
+  if (!s.version || s.version < 2) s.version = 2;
   return s;
 }
 function save() { try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch (e) {} }
@@ -2153,7 +2838,7 @@ function heroStats(st) {
   var maxMp = Math.round(j.mp + j.mpL * L);
   var atk = j.atk + j.atkL * L + wpn.atk + st.weaponUpg * W_UPG_ATK;
   var def = j.def + j.dfL * L + arm.def + st.armorUpg * A_UPG_DEF;
-  var crit = j.crit + (st.pets.equipped === 'fox' ? 0.10 : 0);
+  var crit = j.crit + (st.pets.equipped === 'fox' ? 0.10 : 0) + (st.pets.equipped === 'jelly' ? 0.15 : 0);
   return { maxHp: maxHp, maxMp: maxMp, atk: atk, def: def, crit: crit, job: j };
 }
 function skillCost() {
@@ -2240,7 +2925,11 @@ function checkAchievements(silent) {
     collector: seen >= 10,
     petfriend: state.pets.unlocked.length >= 1,
     lv10: state.level >= 10,
-    finish: !!state.finished
+    finish: !!state.finished,
+    stage6: state.stages[5] && state.stages[5].cleared,
+    stage7: state.stages[6] && state.stages[6].cleared,
+    stage8: state.stages[7] && state.stages[7].cleared,
+    bestiary32: seen >= MONSTER_ORDER.length
   };
   var got = [];
   for (var i = 0; i < ACHIEVEMENTS.length; i++) {
@@ -2457,7 +3146,7 @@ function renderMap() {
   if (curCard && list.scrollWidth > list.clientWidth) {
     try { curCard.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' }); } catch (e) {}
   }
-  $('map-foot').textContent = '🪙 골드는 상점에서 장비·포션·펫에 써요! 전투에서 퀴즈를 맞히면 SUPER CRITICAL!';
+  $('map-foot').textContent = '🪙 골드는 상점에서 장비·포션·펫에 써요! 옆으로 넘기면 8개 월드가 모두 보여요!';
 }
 function enterStage(i) {
   var unlocked = i === 0 || state.stages[i - 1].cleared;
@@ -2509,6 +3198,16 @@ function initEvents() {
   $('btn-mute-map').addEventListener('click', toggleMute);
   $('btn-mute-battle').addEventListener('click', toggleMute);
   $('btn-reset-open').addEventListener('click', openResetConfirm);
+  // 지도: 마우스 휠로도 월드 카드를 옆으로 넘길 수 있게
+  var stageList = $('stage-list');
+  if (stageList) {
+    stageList.addEventListener('wheel', function (e) {
+      if (stageList.scrollWidth > stageList.clientWidth + 4 && Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+        stageList.scrollLeft += e.deltaY;
+        e.preventDefault();
+      }
+    }, { passive: false });
+  }
   var navs = document.querySelectorAll('.nav-btn[data-modal]');
   for (var i = 0; i < navs.length; i++) {
     (function (btn) {
@@ -3120,13 +3819,13 @@ const Battle = (function () {
       }
     }
     await executeEnemyMove(mv);
-    // 분노 조건
-    if (enemyId === 'darklord' && !enemy.enraged && !enemy.dead && enemy.hp <= enemy.maxHp * 0.5) {
+    // 분노 조건 (마왕 다크로드 · 최종 보스 성좌 마왕 아스트로스)
+    if ((enemyId === 'darklord' || enemyId === 'astros') && !enemy.enraged && !enemy.dead && enemy.hp <= enemy.maxHp * 0.5) {
       enemy.enraged = true;
       enemy.atk = Math.round(enemy.atk * 1.15);
       $('enemy-sprite').classList.add('enrage');
-      banner('😡 마왕이 분노했다!', 'red');
-      setLog('😡 마왕 다크로드가 분노하며 힘이 솟구친다!');
+      banner('😡 ' + enemy.def.name + ' 분노!', 'red');
+      setLog('😡 ' + enemy.def.name + '이(가) 분노하며 힘이 솟구친다!');
       Sound.enrage(); flash(); shake(true);
       updateBars();
       await sleep(900);
@@ -3157,7 +3856,7 @@ const Battle = (function () {
     for (var i = 0; i < hits; i++) {
       if (state.hp <= 0) break;
       if (mv.drain) Sound.magic(); else if (i === 0) Sound.attack();
-      var dodge = (JOBS[state.job].passiveKey === 'dodge' && Math.random() < JOBS[state.job].passiveVal);
+      var dodge = (JOBS[state.job].passiveKey === 'dodge' && Math.random() < JOBS[state.job].passiveVal) || (state.pets.equipped === 'griffin' && Math.random() < 0.20);
       if (dodge) {
         popup('hero-fx', '회피!', 'miss');
         setLog('🍃 바람처럼 피했다! ' + state.nick + '의 회피!');
@@ -3170,6 +3869,7 @@ const Battle = (function () {
       var passiveKey = JOBS[state.job].passiveKey;
       if (passiveKey === 'dmgDown') d = Math.round(d * (1 - JOBS[state.job].passiveVal));
       if (state.pets.equipped === 'turtle') d = Math.round(d * 0.85);
+      if (state.pets.equipped === 'whale') d = Math.round(d * 0.90);
       d = Math.max(1, d);
       state.hp = Math.max(0, state.hp - d);
       popup('hero-fx', dmgText(d), 'player');
@@ -3255,7 +3955,7 @@ const Battle = (function () {
     state.stats.wins++;
     state.bestiary[enemyId] = (state.bestiary[enemyId] || 0) + 1;
     var petKey = state.pets.equipped ? PET_MAP[state.pets.equipped].key : null;
-    var goldMult = 1 + (petKey === 'fox' ? 0.25 : 0) + (petKey === 'gold30' ? 0.30 : 0);
+    var goldMult = 1 + (petKey === 'fox' ? 0.25 : 0) + (petKey === 'gold30' ? 0.30 : 0) + (petKey === 'star' ? 0.20 : 0);
     var expGain = def.exp;
     var goldGain = Math.round(def.gold * goldMult);
 
@@ -3281,7 +3981,7 @@ const Battle = (function () {
     var hasChest = Math.random() < chestChance;
 
     // 진행 갱신
-    var stageCleared = false, petUnlocked = null, nextStage = null, isFinal = false;
+    var stageCleared = false, petUnlocked = null, petAutoEquipped = false, nextStage = null, isFinal = false;
     if (state.run) {
       state.run.idx++;
       if (state.run.idx >= STAGES[stageIdx].encounters.length) {
@@ -3293,7 +3993,7 @@ const Battle = (function () {
         if (!isPetUnlocked(stg.pet)) {
           state.pets.unlocked.push(stg.pet);
           petUnlocked = PET_MAP[stg.pet];
-          if (!state.pets.equipped) state.pets.equipped = stg.pet;
+          if (!state.pets.equipped) { state.pets.equipped = stg.pet; petAutoEquipped = true; }
         }
         if (stageIdx + 1 < STAGES.length) nextStage = STAGES[stageIdx + 1];
         if (stageIdx === STAGES.length - 1) { isFinal = true; state.finished = true; }
@@ -3304,7 +4004,7 @@ const Battle = (function () {
 
     rewardCtx = {
       expGain: expGain, goldGain: goldGain, levelUps: levelUps, hasChest: hasChest, chestOpened: false,
-      stageCleared: stageCleared, petUnlocked: petUnlocked, nextStage: nextStage, isFinal: isFinal,
+      stageCleared: stageCleared, petUnlocked: petUnlocked, petAutoEquipped: petAutoEquipped, nextStage: nextStage, isFinal: isFinal,
       enemyName: def.name, enemyId: enemyId, kills: state.bestiary[enemyId], expNow: state.exp, expNeedNow: expNeed(state.level)
     };
     showReward(rewardCtx);
@@ -3355,7 +4055,7 @@ const Battle = (function () {
     var note = back.querySelector('#chest-note');
     var area = back.querySelector('#chest-area');
     if (correct) {
-      var bonusGold = Math.round((40 + stageIdx * 25 + ctx.expGain * 0.5) * (hasPet('fox') ? 1.25 : 1));
+      var bonusGold = Math.round((40 + stageIdx * 25 + ctx.expGain * 0.5) * (1 + (hasPet('fox') ? 0.25 : 0) + (hasPet('whale') ? 0.20 : 0)));
       var potionKind = Math.random() < 0.6 ? 'hp' : 'mp';
       addGold(bonusGold);
       state.potions[potionKind]++;
@@ -3389,7 +4089,7 @@ const Battle = (function () {
       html +=
         '<div class="clear-stars">🏆 ✨ 🏆</div>' +
         '<div class="reward-burst">별빛 왕국에 평화가 돌아왔다!</div>' +
-        '<p class="confirm-text" style="padding:6px 18px">' + esc(state.nick) + ' 님의 활약으로 마왕 다크로드를 물리쳤어요!<br>어둠이 걷히고 별빛이 온 왕국을 비춥니다. 🌟</p>' +
+        '<p class="confirm-text" style="padding:6px 18px">' + esc(state.nick) + ' 님의 활약으로 성좌 마왕 아스트로스를 물리쳤어요!<br>마왕 다크로드의 어둠도, 별을 삼키던 성좌의 어둠도 모두 걷히고 별빛이 온 왕국을 비춥니다. 🌟</p>' +
         '<div class="reward-list">' +
         '<div class="reward-row"><span class="rr-ico">👑</span>최종 레벨<span class="rr-val">Lv.' + state.level + '</span></div>' +
         '<div class="reward-row"><span class="rr-ico">🧠</span>퀴즈 정답률<span class="rr-val">' + rate + '% (' + state.stats.quizCorrect + '문제)</span></div>' +
@@ -3407,7 +4107,7 @@ const Battle = (function () {
       if (ctx.petUnlocked) {
         html += '<div class="clear-pet">' + svgPet(ctx.petUnlocked.id) + '</div>' +
           '<div class="big-gold">새로운 친구: ' + ctx.petUnlocked.name + '!</div>' +
-          '<p class="muted small" style="padding:2px 18px 6px">' + ctx.petUnlocked.skill + ' — ' + ctx.petUnlocked.desc + '<br>(자동으로 장착했어요. 펫 메뉴에서 바꿀 수 있어요.)</p>';
+          '<p class="muted small" style="padding:2px 18px 6px">' + ctx.petUnlocked.skill + ' — ' + ctx.petUnlocked.desc + '<br>(' + (ctx.petAutoEquipped ? '자동으로 장착했어요. ' : '') + '펫 메뉴에서 바꿀 수 있어요.)</p>';
       }
       if (ctx.nextStage) {
         html += '<p class="confirm-text">🗺 다음 스테이지 <b>' + ctx.nextStage.name + '</b> 개방!</p>';
