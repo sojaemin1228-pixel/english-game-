@@ -30,6 +30,14 @@ input{font-size:20px;padding:10px 14px;border-radius:14px;border:3px solid #ffd4
 #hudTL{top:calc(8px + env(safe-area-inset-top));left:calc(10px + env(safe-area-inset-left));font-size:15px;max-width:44vw;line-height:1.4;pointer-events:none;background:rgba(0,0,0,.35);padding:6px 10px;border-radius:12px}
 #rank{top:calc(8px + env(safe-area-inset-top));right:calc(8px + env(safe-area-inset-right));max-width:36vw;line-height:1.5;pointer-events:none;background:rgba(255,255,255,.8);color:#222;text-shadow:none;border-radius:12px;padding:6px 9px;font-size:13px;max-height:46dvh;overflow:hidden;min-width:118px}
 #rank b{color:#d6336c}
+#rank .rhead,#rank .rrow{display:grid;grid-template-columns:24px 1fr 40px 44px;gap:4px;align-items:center;padding:2px 4px;border-radius:8px}
+#rank .rhead{font-weight:900;color:#7048e8;border-bottom:2px solid rgba(112,72,232,.35);margin-bottom:2px}
+#rank .rrow.me{background:#ffd43b;outline:2px solid #f08c00}
+#rank .rrow .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#rank .rrow .kd{text-align:right;font-variant-numeric:tabular-nums}
+.ebox .final{margin:10px auto 4px;max-width:380px;text-align:left;font-size:16px}
+.ebox .final .rrow{display:grid;grid-template-columns:30px 1fr 52px 56px;gap:4px;padding:3px 8px;border-radius:8px;font-weight:800}
+.ebox .final .rrow.me{background:#ffd43b;outline:2px solid #f08c00}
 #killlog{top:calc(8px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);font-size:14px;text-align:center;pointer-events:none;max-width:40vw}
 #killlog div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #killlog div{background:rgba(0,0,0,.45);border-radius:10px;padding:3px 10px;margin:2px}
@@ -65,11 +73,12 @@ input{font-size:20px;padding:10px 14px;border-radius:14px;border:3px solid #ffd4
 #lobby *{touch-action:pan-y}#lobby input{user-select:text;-webkit-user-select:text}
 </style></head><body>
 <div id="lobby"><h1>🏫 학교 브롤 대작전 💥</h1>
-<p class="sub">학교 운동장 쇼다운! 2분 30초 동안 가장 많이 쓰러뜨리면 우승! 죽어도 3초 뒤 부활해요!</p>
+<p class="sub" id="subTxt">학교 운동장 쇼다운! 3분 동안 가장 많이 쓰러뜨리면 우승! 죽어도 3초 뒤 부활 — 경기 시간 동안 횟수 제한 없이 계속 부활해요!</p>
 <div class="panel"><div class="small">닉네임</div><input id="nick" maxlength="8" placeholder="닉네임 입력">
 <div id="profile" class="small" style="margin-top:8px"></div><div class="hats" id="hats"></div></div>
 <div class="panel"><h3 style="margin:2px">⭐ 브롤러를 골라요</h3><div id="brawlers"></div></div>
 <div class="panel"><div class="small">👥 함께 싸울 인원 (나 포함 · 최대 6명)</div><div class="sizes" id="sizeSel"></div>
+<div class="small">⏰ 경기 시간 (방장이 골라요)</div><div class="sizes" id="timeSel"></div><div class="small" id="timeInfo"></div>
 <button class="btn big" id="soloBtn">▶ 혼자 하기 (봇 5명)</button><br>
 <button class="btn green" id="hostBtn">🏠 방 만들기</button>
 <input id="joinCode" maxlength="4" placeholder="방 코드" style="width:130px;text-transform:uppercase">
@@ -77,7 +86,7 @@ input{font-size:20px;padding:10px 14px;border-radius:14px;border:3px solid #ffd4
 <div id="roomInfo"><div class="code" id="roomCodeTxt"></div><div id="qrBox"></div>
 <div class="small" id="roomMaxTxt">친구가 QR을 찍거나 코드를 입력하면 들어와요 (최대 6명, 빈자리는 봇)</div>
 <div id="players"></div><button class="btn pink" id="startBtn" style="display:none">🔥 게임 시작!</button></div>
-<p class="small">🕹 왼쪽 조이스틱 이동 · 오른쪽 버튼 공격(자동 조준) · 보라 버튼 궁극기<br>💎 파워큐브를 먹으면 문제가 나와요. 맞히면 공격력·체력 UP! 틀려도 계속 싸울 수 있어요.<br>🔁 죽어도 3초 뒤 안전한 자리에서 부활해요. 먼저 10킬을 하거나 시간이 끝나면 순위가 정해져요!<br>🎨 사람마다 색깔 링과 이름표가 달라요. 내 캐릭터는 노란 ▼ 표시를 찾아요!</p>
+<p class="small">🕹 왼쪽 조이스틱 이동 · 오른쪽 버튼 공격(자동 조준) · 보라 버튼 궁극기<br>💎 파워큐브를 먹으면 문제가 나와요. 맞히면 공격력·체력 UP! 틀려도 계속 싸울 수 있어요.<br>🔁 죽어도 끝이 아니에요! 3초 뒤 안전한 자리에서 부활하고, 경기 시간 동안 횟수 제한 없이 계속 부활해요.<br>🏆 가장 잘 싸운 사람이 우승해요. 경기 시간에 따라 먼저 10·15·20킬을 하거나 시간이 끝나면 킬 수 기준으로 순위가 정해져요!<br>🎨 사람마다 색깔 링과 이름표가 달라요. 내 캐릭터는 노란 ▼ 표시를 찾아요!</p>
 </div></div>
 <div id="game"><canvas id="cv"></canvas>
 <div class="hud" id="hudTL"></div><div class="hud" id="killlog"></div><div class="hud" id="rank"></div>
@@ -176,6 +185,8 @@ const WORLD={w:1700,h:1150};
 const PLAYER_COLORS=[{c:"#e03131",name:"빨강"},{c:"#1971c2",name:"파랑"},{c:"#2f9e44",name:"초록"},{c:"#f08c00",name:"주황"},{c:"#7048e8",name:"보라"},{c:"#d6336c",name:"분홍"}];
 let sizeSel=6;  // 내가 고른 총 인원 (2~6명, 나 포함)
 let roomMax=6;  // 현재 방/경기의 총 인원
+let timeSel=3;  // 내가 고른 경기 시간(분): 3·5·7
+const killGoalOf=m=>m>=7?20:m>=5?15:10; // 시간이 길수록 킬 목표도 늘어나요
 const WALLS=[ // x,y,w,h,종류
 [760,120,180,60,"desk"],[760,970,180,60,"desk"],[180,520,60,220,"shelf"],[1460,520,60,220,"shelf"],
 [480,300,140,50,"desk"],[1080,300,140,50,"desk"],[480,800,140,50,"desk"],[1080,800,140,50,"desk"],
@@ -201,15 +212,16 @@ function makePlayer(id,name,brawler,hat,isBot,total){
  hp:b.hp,maxhp:b.hp,face:Math.atan2(WORLD.h/2-sp[1],WORLD.w/2-sp[0]),ammo:3,reloadT:0,cool:0,ult:0,cubes:0,kills:0,deaths:0,alive:true,stun:0,shield:0,freeze:0,respawnT:0,
  input:{mx:0,my:0,fire:false,ult:false},aiT:rnd(0,.4),tx:0,ty:0,flash:0,swing:0,place:0};
 }
-const MATCH_TIME=150,KILL_GOAL=10,RESPAWN_SEC=3;
-function newMatch(humans,total){ // humans:[{id,name,brawler,hat}], total: 총 인원 2~6
+const RESPAWN_SEC=3;
+function newMatch(humans,total,minutes){ // humans:[{id,name,brawler,hat}], total: 총 인원 2~6, minutes: 3·5·7
+ minutes=[3,5,7].includes(minutes)?minutes:timeSel;const matchTime=minutes*60;
  total=clamp(total||sizeSel,2,6);total=Math.max(total,Math.min(humans.length,6));
  const players=humans.slice(0,6).map(h=>makePlayer(h.id,h.name,h.brawler,h.hat,!!h.bot,total));
  let id=players.length;const names=shuffle(BOTNAMES);
  while(players.length<total){players.push(makePlayer(id,names[id%names.length],irnd(0,3),"",true,total));id++}
  const crateN=total<=3?7:total<=4?8:10;
  const crates=[];for(let i=0;i<crateN;i++){let x,y,tries=0;do{x=rnd(120,WORLD.w-120);y=rnd(120,WORLD.h-120);tries++}while(inWall(x,y,44)&&tries<40);crates.push({x,y,hp:2600,maxhp:2600,respawnT:0})}
- S={players,bullets:[],crates,cubes:[],events:[],t:0,gas:1150,over:false,aliveN:players.length,total,timeLeft:MATCH_TIME};
+ S={players,bullets:[],crates,cubes:[],events:[],t:0,gas:1150,over:false,aliveN:players.length,total,minutes,matchTime,killGoal:killGoalOf(minutes),gasStart:matchTime*.25,gasRate:720/(matchTime*.45),timeLeft:matchTime};
  return S;
 }
 function ev(e){S.events.push(e)}
@@ -250,7 +262,7 @@ function hurt(target,amount,attacker,kx,ky){
    const drop=Math.floor(target.cubes/2);target.cubes-=drop;
    for(let i=0;i<drop;i++)S.cubes.push({x:target.x+rnd(-50,50),y:target.y+rnd(-50,50),t:0});
    ev({k:"kill",a:attacker?attacker.name:"☠️ 독가스",b:target.name,ac:attacker?attacker.color:"#868e96",bc:target.color,x:target.x,y:target.y});
-   if(attacker&&attacker.kills>=KILL_GOAL)endMatch();
+   if(attacker&&attacker.kills>=S.killGoal)endMatch();
  }
 }
 function explode(x,y,radius,amount,attacker,color){
@@ -332,9 +344,9 @@ function botThink(p,dt){
 }
 function stepSim(dt){
  if(!S||S.over&&S.t>0&&S._endT&&S.t>S._endT)return;
- S.t+=dt;S.timeLeft=Math.max(0,MATCH_TIME-S.t);
+ S.t+=dt;S.timeLeft=Math.max(0,S.matchTime-S.t);
  if(S.timeLeft<=0&&!S.over)endMatch();
- if(S.t>45)S.gas=Math.max(430,S.gas-dt*9);
+ if(S.t>S.gasStart)S.gas=Math.max(430,S.gas-dt*S.gasRate); // 독가스는 경기 시간에 맞춰 좁혀져요
  for(const p of S.players){
    if(!p.alive){ // 죽어도 3초 뒤 부활해요
      if(!S.over){p.respawnT-=dt;if(p.respawnT<=0)respawn(p)}
@@ -392,7 +404,7 @@ function applyQuizResult(pid,ok){
  if(ok&&p.alive){gainCube(p,750);ev({k:"power",pid,name:p.name,cubes:p.cubes})}
 }
 function snapshot(){
- return{t:S.t,gas:S.gas,over:S.over,total:S.total,timeLeft:Math.ceil(S.timeLeft),
+ return{t:S.t,gas:S.gas,over:S.over,total:S.total,minutes:S.minutes,killGoal:S.killGoal,timeLeft:Math.ceil(S.timeLeft),
   players:S.players.map(p=>({id:p.id,name:p.name,brawler:p.brawler,hat:p.hat,color:p.color,x:Math.round(p.x),y:Math.round(p.y),hp:Math.round(p.hp),maxhp:p.maxhp,face:+p.face.toFixed(2),ammo:p.ammo,ult:+p.ult.toFixed(2),cubes:p.cubes,kills:p.kills,deaths:p.deaths,alive:p.alive,respawn:p.alive?0:Math.max(0,Math.ceil(p.respawnT)),shield:p.shield>0||p.freeze>0,stun:p.stun>0,flash:p.flash>0,swing:p.swing>0,place:p.place,bot:p.bot})),
   bullets:S.bullets.map(b=>({x:Math.round(b.x),y:Math.round(b.y),c:b.c,r:b.r})),
   crates:S.crates.filter(c=>c.hp>0).map(c=>({x:Math.round(c.x),y:Math.round(c.y),hp:Math.round(c.hp),maxhp:c.maxhp})),
@@ -440,10 +452,10 @@ const input={mx:0,my:0,fire:false,ult:false};
  let lastTouch=0;document.addEventListener("touchend",e=>{const n=Date.now();if(n-lastTouch<320)e.preventDefault();lastTouch=n},{passive:false});
 })();
 function myName(){const n=$("nick").value.trim()||"브롤러";localStorage.setItem("schoolBrawlNick",n);return n}
-function startView(id){myId=id;ended=false;killFeed=[];particles=[];floats=[];quizStreak=0;usedQ.clear();quizCorrect=0;
+function startView(id,info){myId=id;ended=false;killFeed=[];particles=[];floats=[];quizStreak=0;usedQ.clear();quizCorrect=0;
  if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
  input.mx=input.my=0;input.fire=false;input.ult=false;
- $("lobby").style.display="none";$("game").style.display="block";resize();setTimeout(resize,120);toast("🔥 쇼다운 시작! 2분 30초, 먼저 10킬이면 우승!",2200);sfx(523,.15);setTimeout(()=>sfx(784,.2),160);
+ $("lobby").style.display="none";$("game").style.display="block";resize();setTimeout(resize,120);const _m=(info&&info.minutes)||(S&&S.minutes)||timeSel,_g=(info&&info.killGoal)||killGoalOf(_m);toast(`🔥 쇼다운 시작! ${_m}분, 먼저 ${_g}킬이면 우승!`,2200);sfx(523,.15);setTimeout(()=>sfx(784,.2),160);
  requestAnimationFrame(frame);}
 let lastT=0,sendT=0,hudT=0,lastHud="",lastRank="";
 function frame(ts){
@@ -560,10 +572,12 @@ function draw(dt){
  hudT-=dt;
  if(hudT<=0){hudT=.2;
    const tl=view.timeLeft!=null?view.timeLeft:0,mm=Math.floor(tl/60),ss=String(tl%60).padStart(2,"0");
-   const hudHtml=`⏰ ${mm}:${ss} · 먼저 10킬 우승<br>💥 ${me0.kills}킬 ☠️ ${me0.deaths||0}데스 · 💎 ${me0.cubes}<br>⚡ 궁극기 ${Math.round(me0.ult*100)}%${me0.alive?"":`<br>🔁 ${me0.respawn||3}초 뒤 부활해요!`}`;
+   const hudHtml=`⏰ ${mm}:${ss} · 먼저 ${view.killGoal||10}킬 우승<br>💥 ${me0.kills}킬 ☠️ ${me0.deaths||0}데스 · 💎 ${me0.cubes}<br>⚡ 궁극기 ${Math.round(me0.ult*100)}%${me0.alive?"":`<br>🔁 ${me0.respawn||3}초 뒤 부활해요!`}`;
    if(hudHtml!==lastHud){lastHud=hudHtml;$("hudTL").innerHTML=hudHtml}
    const rank=view.players.slice().sort((a,b)=>(b.kills-a.kills)||((a.deaths||0)-(b.deaths||0))||(b.cubes-a.cubes));
-   const rankHtml="🏆 실시간 순위 (킬·데스)<br>"+rank.map((p,i)=>`${i+1} <span class="dot" style="background:${p.color||"#868e96"}"></span>${p.id===myId?"<b>"+esc(p.name)+" (나)</b>":esc(p.name)} 💥${p.kills} ☠️${p.deaths||0}${p.alive?"":" 🔁"+(p.respawn||"")}`).join("<br>");
+   const rankHtml="🏆 실시간 점수표 (킬 수 기준)"
+     +`<div class="rhead"><span>순위</span><span>이름</span><span class="kd">💥킬</span><span class="kd">☠️데스</span></div>`
+     +rank.map((p,i)=>`<div class="rrow${p.id===myId?" me":""}"><span>${i+1}위</span><span class="nm"><span class="dot" style="background:${p.color||"#868e96"}"></span>${p.id===myId?"<b>"+esc(p.name)+" (나)</b>":esc(p.name)}${p.alive?"":" 🔁"+(p.respawn||"")}</span><span class="kd">${p.kills}</span><span class="kd">${p.deaths||0}</span></div>`).join("");
    if(rankHtml!==lastRank){lastRank=rankHtml;$("rank").innerHTML=rankHtml}
  }
  const ultReady=me0.ult>=1;
@@ -646,7 +660,10 @@ function showEnd(){
  const after=levelOf(save.xp);
  $("endFace").textContent=win?"🏆👑":"💪";
  $("endTitle").textContent=win?"우승! 킬왕이에요! 👑":`${place}위! 잘 싸웠어요`;
- $("endBody").innerHTML=`💥 ${me.kills}킬 · ☠️ ${me.deaths||0}데스 · 💎 큐브 ${me.cubes}개 · 📝 문제 ${quizCorrect}개 정답<br>⭐ 경험치 +${xpGain} (레벨 ${after})${after>before?"<br>🎉 레벨업! 새 꾸미기가 열렸을지도 몰라요!":""}${win?"<br>💡 힌트 +1개 획득!":""}`;
+ const finalOrder=view.players.slice().sort((a,b)=>((a.place||99)-(b.place||99))||(b.kills-a.kills)||((a.deaths||0)-(b.deaths||0))||(b.cubes-a.cubes));
+ const finalHtml=`<div class="final"><div style="text-align:center;font-weight:900;color:#7048e8">🏆 최종 순위 (킬 수 기준)</div>`
+   +finalOrder.map((p,i)=>`<div class="rrow${p.id===myId?" me":""}"><span>${i+1}위</span><span><span class="dot" style="background:${p.color||"#868e96"}"></span>${esc(p.name)}${p.id===myId?" (나)":""}</span><span>💥${p.kills}킬</span><span>☠️${p.deaths||0}데스</span></div>`).join("")+"</div>";
+ $("endBody").innerHTML=`💥 ${me.kills}킬 · ☠️ ${me.deaths||0}데스 · 💎 큐브 ${me.cubes}개 · 📝 문제 ${quizCorrect}개 정답${finalHtml}⭐ 경험치 +${xpGain} (레벨 ${after})${after>before?"<br>🎉 레벨업! 새 꾸미기가 열렸을지도 몰라요!":""}${win?"<br>💡 힌트 +1개 획득!":""}`;
  $("end").style.display="flex";
  if(win){for(let i=0;i<5;i++)setTimeout(()=>sfx(659+i*130,.25),i*150)}
 }
@@ -658,21 +675,34 @@ function renderSizeSel(){
    if(mode==="host"&&!matchStarted&&n<lobbyHumans.length){toast(`이미 ${lobbyHumans.length}명이 들어와 있어요!`);return}
    sizeSel=n;sfx(660,.07);renderSizeSel();
    if(mode==="host"&&!matchStarted){roomMax=n;renderLobbyPlayers();
-     for(const k in conns)try{conns[k].send({type:"lobby",humans:lobbyHumans,max:roomMax})}catch(e){}}
+     for(const k in conns)try{conns[k].send({type:"lobby",humans:lobbyHumans,max:roomMax,minutes:timeSel})}catch(e){}}
  });
  $("soloBtn").textContent=`▶ 혼자 하기 (봇 ${sizeSel-1}명)`;
 }
 renderSizeSel();
-$("soloBtn").onclick=()=>{mode="solo";roomMax=sizeSel;newMatch([{id:0,name:myName(),brawler:myBrawler,hat:myHat}],sizeSel);startView(0)};
+function renderTimeSel(){
+ $("timeSel").innerHTML=[3,5,7].map(m=>`<button data-m="${m}" class="${m===timeSel?"sel":""}">${m}분</button>`).join("");
+ document.querySelectorAll("#timeSel button").forEach(b=>b.onclick=()=>{
+   if(mode==="guest"){toast("경기 시간은 방장이 정해요!");return}
+   if(matchStarted)return;
+   timeSel=+b.dataset.m;sfx(660,.07);renderTimeSel();
+   if(mode==="host"){renderLobbyPlayers();
+     for(const k in conns)try{conns[k].send({type:"lobby",humans:lobbyHumans,max:roomMax,minutes:timeSel})}catch(e){}}
+ });
+ $("timeInfo").textContent=`⏰ ${timeSel}분 경기 · 먼저 ${killGoalOf(timeSel)}킬이면 우승! 시간이 끝나면 킬 수 기준(동률이면 데스 적은 순)으로 순위가 정해져요 · 죽어도 경기 시간 동안 계속 부활해요`;
+ $("subTxt").textContent=`학교 운동장 쇼다운! ${timeSel}분 동안 가장 많이 쓰러뜨리면 우승! 죽어도 3초 뒤 부활 — 경기 시간 동안 횟수 제한 없이 계속 부활해요!`;
+}
+renderTimeSel();
+$("soloBtn").onclick=()=>{mode="solo";roomMax=sizeSel;newMatch([{id:0,name:myName(),brawler:myBrawler,hat:myHat}],sizeSel,timeSel);startView(0)};
 function showRoom(code,isHost){
  $("roomInfo").style.display="block";$("roomCodeTxt").textContent=code;
- const url=new URL(location.href);url.search="?room="+code+"&v=20";
+ const url=new URL(location.href);url.search="?room="+code+"&v=21";
  $("qrBox").innerHTML="";new QRCode($("qrBox"),{text:url.toString(),width:210,height:210});
  $("startBtn").style.display=isHost?"inline-block":"none";
 }
 function renderLobbyPlayers(){
  const pc=i=>PLAYER_COLORS[i%PLAYER_COLORS.length];
- $("roomMaxTxt").textContent=`친구가 QR을 찍거나 코드를 입력하면 들어와요 (최대 ${roomMax}명, 빈자리는 봇)`;
+ $("roomMaxTxt").textContent=`친구가 QR을 찍거나 코드를 입력하면 들어와요 (최대 ${roomMax}명, 빈자리는 봇) · ⏰ ${timeSel}분 경기 · 먼저 ${killGoalOf(timeSel)}킬 우승`;
  $("players").innerHTML=lobbyHumans.map((h,i)=>`${i+1}. <span class="dot" style="background:${pc(i).c}"></span>${BRAWLERS[h.brawler].face} ${esc(h.name)} · ${pc(i).name}${h.bot?" (봇)":""}`).join("<br>")+(lobbyHumans.length<roomMax?`<br><span class="small">빈자리 ${roomMax-lobbyHumans.length}개는 봇이 채워요</span>`:"");
 }
 let hostTries=0;
@@ -690,8 +720,8 @@ $("hostBtn").onclick=()=>{
        if(matchStarted){conn.send({type:"started"});return}
        if(lobbyHumans.length>=roomMax){conn.send({type:"full",max:roomMax});return}
        const id=lobbyHumans.length;lobbyHumans.push({id,name:String(d.name||"브롤러").slice(0,8),brawler:clamp(d.brawler|0,0,BRAWLERS.length-1),hat:String(d.hat||"").slice(0,4)});
-       conns[id]=conn;conn._pid=id;conn.send({type:"welcome",id,max:roomMax});renderLobbyPlayers();sfx(990,.12);
-       for(const k in conns)try{conns[k].send({type:"lobby",humans:lobbyHumans})}catch(e){}
+       conns[id]=conn;conn._pid=id;conn.send({type:"welcome",id,max:roomMax,minutes:timeSel});renderLobbyPlayers();sfx(990,.12);
+       for(const k in conns)try{conns[k].send({type:"lobby",humans:lobbyHumans,max:roomMax,minutes:timeSel})}catch(e){}
      }else if(d.type==="input"&&S&&conn._pid!=null){const p=S.players[conn._pid];if(p)p.input=d.input}
      else if(d.type==="quiz"&&S&&conn._pid!=null)applyQuizResult(conn._pid,!!d.ok);
    });
@@ -699,13 +729,13 @@ $("hostBtn").onclick=()=>{
      if(conn._pid==null)return;const pid=conn._pid;delete conns[pid];
      if(S&&S.players[pid]&&S.players[pid].alive){S.players[pid].bot=true;S.players[pid].shield=0;toast(S.players[pid].name+" 연결이 끊겨 봇이 이어받아요")}
      else if(!matchStarted&&lobbyHumans[pid]){lobbyHumans[pid].bot=true;renderLobbyPlayers();
-       for(const k in conns)try{conns[k].send({type:"lobby",humans:lobbyHumans})}catch(e){}}
+       for(const k in conns)try{conns[k].send({type:"lobby",humans:lobbyHumans,max:roomMax,minutes:timeSel})}catch(e){}}
    });
  });
 };
 $("startBtn").onclick=()=>{
- if(mode!=="host"||matchStarted)return;matchStarted=true;newMatch(lobbyHumans,roomMax);
- for(const k in conns)try{conns[k].send({type:"start"})}catch(e){}
+ if(mode!=="host"||matchStarted)return;matchStarted=true;newMatch(lobbyHumans,roomMax,timeSel);
+ for(const k in conns)try{conns[k].send({type:"start",minutes:timeSel,killGoal:killGoalOf(timeSel)})}catch(e){}
  startView(0);
 };
 function joinRoom(code){
@@ -715,9 +745,9 @@ function joinRoom(code){
    hostConn=peer.connect("cs4-schoolbrawl-v1-"+roomCode,{reliable:true});
    hostConn.on("open",()=>{hostConn.send({type:"join",name:myName(),brawler:myBrawler,hat:myHat});showRoom(roomCode,false);$("players").textContent="방에 들어갔어요! 선생님이 시작하면 바로 싸워요 🔥"});
    hostConn.on("data",d=>{
-     if(d.type==="welcome"){myId=d.id;if(d.max)roomMax=d.max}
-     else if(d.type==="lobby"){lobbyHumans=d.humans;if(d.max)roomMax=d.max;renderLobbyPlayers()}
-     else if(d.type==="start")startView(myId);
+     if(d.type==="welcome"){myId=d.id;if(d.max)roomMax=d.max;if(d.minutes){timeSel=d.minutes;renderTimeSel()}}
+     else if(d.type==="lobby"){lobbyHumans=d.humans;if(d.max)roomMax=d.max;if(d.minutes){timeSel=d.minutes;renderTimeSel()}renderLobbyPlayers()}
+     else if(d.type==="start")startView(myId,{minutes:d.minutes,killGoal:d.killGoal});
      else if(d.type==="state"){view=d.view;handleEvents(view.events)}
      else if(d.type==="full")toast(`방이 꽉 찼어요! (최대 ${d.max||6}명)`);
      else if(d.type==="started")toast("이미 게임이 시작된 방이에요!");
