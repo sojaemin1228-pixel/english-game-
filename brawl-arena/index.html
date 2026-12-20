@@ -72,6 +72,7 @@ h1.logo{font-size:clamp(28px,4.2vw,46px);line-height:1.12;font-weight:900;letter
 .bcard[data-b="bomb"].sel{border-color:#c08bff;box-shadow:0 8px 22px rgba(192,139,255,.32);background:linear-gradient(180deg,rgba(192,139,255,.22),rgba(192,139,255,.05))}
 .bcard[data-b="tita"].sel{border-color:#ffd447;box-shadow:0 8px 22px rgba(255,212,71,.30);background:linear-gradient(180deg,rgba(255,212,71,.20),rgba(255,212,71,.05))}
 .bcard .sup-tag{font-size:10.5px;font-weight:800;color:#ffe28a;line-height:1.25;margin-top:2px;word-break:keep-all}
+.bcard .bdesc{font-size:10px;font-weight:800;color:#d5ecff;line-height:1.3;margin-top:2px;word-break:keep-all;opacity:.95}
 
 .opt-row{display:flex;gap:10px;flex-wrap:wrap}
 .opt{flex:1 1 200px;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:48px;padding:8px 12px;border-radius:16px;border:2px solid var(--line);background:var(--glass);color:var(--text);font-size:14px;font-weight:800}
@@ -314,7 +315,7 @@ h1.logo{font-size:clamp(28px,4.2vw,46px);line-height:1.12;font-weight:900;letter
   h1.logo{font-size:26px}
   .brawlers{grid-template-columns:repeat(4,1fr)}
   .bcard canvas{width:44px;height:44px}
-  .bcard .bars,.bcard .sup-tag{display:none}
+  .bcard .bars,.bcard .sup-tag,.bcard .bdesc{display:none}
 }
 @media (prefers-reduced-motion:reduce){
   #btnSuper.ready,.cd-chip{animation:none}
@@ -593,11 +594,13 @@ const BRAWLERS = {
     desc:'벽 너머로 폭탄을 던져 넓게 터뜨려요',
     bars:{hp:3, spd:2, atk:4, rng:4}},
   tita: {id:'tita', name:'티타', role:'근접 돌진형', emoji:'🛡️', kind:'melee', supKind:'spin',
-    hp:4600, speed:244, reload:1.05, dmg:1150, range:128, arc:1.05, step:54,
-    gain:20, color:'#22c7c7', color2:'#ffd447', dark:'#0e6a78', glow:'#7af2f2',
-    superName:'별빛 회오리', superDesc:'회오리처럼 돌며 주변 적을 계속 공격!',
-    desc:'단단한 방패와 검! 짧고 강한 돌진 참격',
-    bars:{hp:5, spd:3, atk:4, rng:1}}
+    hp:5400, speed:262, reload:1.05, dmg:1150, range:158, arc:1.38, step:80,
+    gain:20, healFrac:0.07, hitCharge:0.02, hitChargeCap:25,
+    color:'#22c7c7', color2:'#ffd447', dark:'#0e6a78', glow:'#7af2f2',
+    superName:'별빛 회오리', superDesc:'회오리로 주변 적을 베며 이동 +30% · 피해 44% 감소 · 슬로우!',
+    spinSpeedMul:1.3, spinDmgReduce:0.44, spinSlowT:1.3, spinSlowMul:0.5,
+    desc:'맞으면 SUPER 충전 · 명중 흡혈 · 회오리 방어',
+    bars:{hp:5, spd:4, atk:5, rng:2}}
 };
 const BRAWLER_IDS = ['ruby','bolt','bomb','tita'];
 
@@ -732,7 +735,7 @@ const G = {
   shake: 0, flash: 0, flashColor: '255,255,255',
   gemTimer: 0, teamGems: [0,0], cd: [-1,-1], matchTime: 300, timeMin: 5,
   poison: null, reviveUsed: false, playerOutT: -1, aliveStart: 6,
-  startT: 0, result: null, lastTs: 0, freezeBots: false, god: false,
+  startT: 0, result: null, lastTs: 0, freezeBots: false, god: false, autoPlayer: false,
   quiz: null,
   combo: { n: 0, t: 0, max: 3.8, need: 5, ready: false, seq: 0, casts: 0 },
   events: {}
@@ -943,7 +946,7 @@ function makeEntity(opt){
     reloadT: 0, super: 0, gems: 0, alive: true,
     kx: 0, ky: 0, mvx: 0, mvy: 0, moveX: 0, moveY: 0,
     inBush: false, revealT: 0, hitFlash: 0, lastDmgT: 99, spawnProtect: 0, shield: 0, shieldT: 0,
-    respawnT: 0, attackAnim: 0, dash: null, spin: null, spawnIdx: opt.spawnIdx || 0,
+    respawnT: 0, attackAnim: 0, dash: null, spin: null, slowT: 0, slowMul: 1, spawnIdx: opt.spawnIdx || 0,
     fever: null, invulnT: 0, atkSeq: 0,
     stats: { kills:0, deaths:0, dmg:0, gems:0, cubes:0, boxes:0, supers:0, hits:0, shots:0, hypers:0, maxCombo:0 },
     ai: { think: 0, path: null, pathT: 0, goal: null, goalPrev: null, strafe: 1, strafeT: 0, enemyId: 0, boxId: 0, superThink: 0 },
@@ -1001,10 +1004,23 @@ function damage(target, amount, source, isSuper){
     return 0;
   }
   let dmg = Math.round(amount * (source ? dmgMul(source) : 1));
-  if (target.spin && target.spin.t > 0) dmg = Math.round(dmg * 0.62);
+  // 티타 '별빛 회오리' 방어 오라: 발동 중 받는 피해 감소 (기본 44%)
+  if (target.spin && target.spin.t > 0){
+    const td = BRAWLERS[target.brawler];
+    const dr = target.spin.dr != null ? target.spin.dr : (td && td.spinDmgReduce != null ? td.spinDmgReduce : 0.44);
+    dmg = Math.round(dmg * (1 - dr));
+  }
   let absorbed = 0;
   if (target.shield > 0){ absorbed = Math.min(target.shield, dmg); target.shield -= absorbed; dmg -= absorbed; }
   target.hp -= dmg;
+  // 탱커 패시브(티타): 적에게 맞을 때도 피해량에 비례해 SUPER 게이지 충전
+  if (dmg > 0 && target.hp > 0 && source && source !== target){
+    const td = BRAWLERS[target.brawler];
+    if (td && td.hitCharge){
+      const amt = Math.min(td.hitChargeCap != null ? td.hitChargeCap : 25, dmg * td.hitCharge);
+      if (amt > 0.5) chargeSuper(target, amt);
+    }
+  }
   target.lastDmgT = 0; target.hitFlash = 0.13;
   target.revealT = Math.max(target.revealT, 1.6);
   if (source && source !== target){
@@ -1030,7 +1046,7 @@ function damage(target, amount, source, isSuper){
 function killEntity(e, killer){
   if (!e.alive) return;
   e.alive = false; e.hp = 0; e.stats.deaths++;
-  e.dash = null; e.spin = null; e.kx = e.ky = 0; e.mvx = e.mvy = 0;
+  e.dash = null; e.spin = null; e.slowT = 0; e.slowMul = 1; e.kx = e.ky = 0; e.mvx = e.mvy = 0;
   e.fever = null; e.invulnT = 0;
   if (e.isPlayer) resetCombo(true);   // 콤보 카운터 초기화(충전된 필살기는 유지)
   if (killer && killer.alive && killer !== e){
@@ -1130,7 +1146,7 @@ function fireBasic(e, aim){
     if (loud) SFX.play('shoot_bomb');
   } else if (d.kind === 'melee'){
     e.stats.shots++;
-    let meleeHit = false;
+    let meleeHit = false, brawlerHit = false;
     moveCircle(e, Math.cos(ang)*d.step, Math.sin(ang)*d.step);
     for (const o of G.entities){
       if (!o.alive || sameTeam(o, e)) continue;
@@ -1140,7 +1156,20 @@ function fireBasic(e, aim){
       if (da > d.arc/2 && dd > 50) continue;
       const dealt = damage(o, d.dmg, e, false);
       if (dealt > 0 || o.spawnProtect > 0){ chargeSuper(e, d.gain); meleeHit = true; }
+      if (dealt > 0) brawlerHit = true;
       const a2 = Math.atan2(dy, dx); o.kx += Math.cos(a2)*95; o.ky += Math.sin(a2)*95;
+    }
+    // 명중 흡혈(티타): 적 브롤러를 맞히면 최대 HP의 일정 비율 회복 (공격 1회당 1번 · 상자 제외)
+    if (brawlerHit && d.healFrac && e.hp < e.maxHp){
+      const heal = Math.round(e.maxHp * d.healFrac);
+      const before = e.hp;
+      e.hp = Math.min(e.maxHp, e.hp + heal);
+      const got = Math.round(e.hp - before);
+      if (got > 0){
+        addPopup(e.x + rnd(-8, 8), e.y - 46, '+' + got + ' 회복', '#5ef2a6', 1.08);
+        addRing(e.x, e.y, 58, '#5ef2a6', 0.34, 4);
+        addParticles(e.x, e.y, 12, ['#5ef2a6', '#b8ffd8', '#fff'], 200, 0.45, 4.2);
+      }
     }
     if (G.mode === 'showdown'){
       for (const b of G.boxes){
@@ -1187,8 +1216,14 @@ function castSuper(e, aim){
       });
     }
   } else if (d.supKind === 'spin'){
-    e.spin = { t: 0.8, tick: 0.05, dmg: 430 };
+    e.spin = { t: 0.8, tick: 0.05, dmg: 430,
+      dr: d.spinDmgReduce != null ? d.spinDmgReduce : 0.44,
+      speedMul: d.spinSpeedMul != null ? d.spinSpeedMul : 1.3,
+      slowT: d.spinSlowT != null ? d.spinSlowT : 1.3,
+      slowMul: d.spinSlowMul != null ? d.spinSlowMul : 0.5 };
     e.kx = e.ky = 0;
+    addRing(e.x, e.y, 112, '#7af2f2', 0.35, 6);
+    if (e.isPlayer) addPopup(e.x, e.y - 66, '🛡️ 방어 오라! 피해 ' + Math.round((d.spinDmgReduce != null ? d.spinDmgReduce : 0.44)*100) + '% 감소', '#7af2f2', 0.92);
   }
   if (e.isPlayer) shake(5);
   return true;
@@ -1436,7 +1471,7 @@ function pickBotNames(n){ return shuffle(BOT_NAMES.slice()).slice(0, n); }
 function setupMatch(mode, brawlerId, opt){
   opt = opt || {};
   G.mode = mode; G.modeKey = mode; G.brawlerId = brawlerId;
-  G.paused = false; G.frozen = false; G.over = null; G.result = null; G.freezeBots = false; G.god = false;
+  G.paused = false; G.frozen = false; G.over = null; G.result = null; G.freezeBots = false; G.god = false; G.autoPlayer = false;
   G.time = 0; G.intro = 3.4; G.shake = 0; G.flash = 0;
   G.entities = []; G.projectiles = []; G.beams = []; G.gems = []; G.cubes = []; G.boxes = [];
   G.particles = []; G.popups = []; G.rings = []; G.slashes = [];
@@ -1519,7 +1554,7 @@ function respawnEntity(e, opt){
   e.x = sp.x; e.y = sp.y;
   e.cubes = e.cubes || 0;
   e.maxHp = effMaxHp(e); e.hp = e.maxHp;
-  e.alive = true; e.reloadT = 0; e.super = 0; e.dash = null; e.spin = null; e.kx = e.ky = 0; e.mvx = e.mvy = 0; e.fever = null; e.invulnT = 0; e.atkSeq = 0;
+  e.alive = true; e.reloadT = 0; e.super = 0; e.dash = null; e.spin = null; e.slowT = 0; e.slowMul = 1; e.kx = e.ky = 0; e.mvx = e.mvy = 0; e.fever = null; e.invulnT = 0; e.atkSeq = 0;
   e.revealT = 0; e.hitFlash = 0; e.lastDmgT = 99; e.inBush = false; e.facing = e.team === 1 ? Math.PI : 0;
   e.shield = opt.shield || 1400; e.shieldT = 2.6; e.spawnProtect = opt.protect != null ? opt.protect : 1.0;
   e.ai.path = null; e.ai.think = 0; e.ai.goal = null;
@@ -2247,13 +2282,14 @@ function step(dt){
     if (e.shieldT > 0){ e.shieldT -= dt; if (e.shieldT <= 0) e.shield = 0; }
     if (e.fever){ e.fever.t -= dt; if (e.fever.t <= 0){ e.fever = null; if (e.isPlayer) addPopup(e.x, e.y - 50, '피버 종료', '#dfe6ff', 0.8); } }
     if (e.invulnT > 0) e.invulnT = Math.max(0, e.invulnT - dt);
+    if (e.slowT > 0){ e.slowT = Math.max(0, e.slowT - dt); if (e.slowT <= 0) e.slowMul = 1; }
     e.lastDmgT += dt;
     if (e.lastDmgT > 5 && e.hp < e.maxHp) e.hp = Math.min(e.maxHp, e.hp + e.maxHp*0.16*dt);
     e.inBush = isBushAt(e.x, e.y);
     e.inPoison = false;
 
     // 조작
-    if (e.isPlayer) updatePlayerControl(e, dt);
+    if (e.isPlayer && !G.autoPlayer) updatePlayerControl(e, dt);
     else { botThink(e, dt); botControl(e, dt); }
 
     if (e.dash){
@@ -2280,8 +2316,9 @@ function step(dt){
       dr.t -= dt;
       if (dr.t <= 0) e.dash = null;
     } else {
-      const spinMul = e.spin ? 1.3 : 1;
-      const sp = d.speed * spinMul * (e.fever ? HYPER.speedMul : 1);
+      const spinMul = e.spin ? (e.spin.speedMul != null ? e.spin.speedMul : (d.spinSpeedMul != null ? d.spinSpeedMul : 1.3)) : 1;
+      const slowMul = e.slowT > 0 ? (e.slowMul || 0.5) : 1;
+      const sp = d.speed * spinMul * slowMul * (e.fever ? HYPER.speedMul : 1);
       const acc = Math.min(1, dt*14);
       e.mvx += (e.moveX*sp - e.mvx) * acc;
       e.mvy += (e.moveY*sp - e.mvy) * acc;
@@ -2301,6 +2338,13 @@ function step(dt){
             damage(o, s.dmg, e, true);
             const a = Math.atan2(o.y - e.y, o.x - e.x);
             o.kx += Math.cos(a)*150; o.ky += Math.sin(a)*150;
+            // 회오리 슬로우: 맞은 적은 잠시 이동속도 저하
+            if (o.alive){
+              const st = s.slowT != null ? s.slowT : (d.spinSlowT != null ? d.spinSlowT : 1.3);
+              const sm = s.slowMul != null ? s.slowMul : (d.spinSlowMul != null ? d.spinSlowMul : 0.5);
+              if (!(o.slowT > 0)) addPopup(o.x, o.y - 58, '슬로우!', '#8fe3ff', 0.85);
+              o.slowT = Math.max(o.slowT || 0, st); o.slowMul = sm;
+            }
           }
         }
         if (G.mode === 'showdown'){
@@ -2480,6 +2524,7 @@ BA.debug = {
   finishPoison(){ if (G.poison){ G.poison.phase = 'closing'; G.poison.elapsed = G.poison.DUR; G.poison.r = G.poison.r1; } },
   skipIntro(){ G.intro = 0.001; },
   freezeBots(v){ G.freezeBots = v !== false; },
+  autoPlayer(v){ G.autoPlayer = v !== false; },
   god(v){ G.god = v !== false; },
   skipOver(){ if (G.over) G.over.t = 0.05; },
   snapshot(){
@@ -3230,8 +3275,35 @@ function drawEntity(e, t, inBushPass){
     ctx.setLineDash([]);
   }
 
-  // 슈퍼 회오리 오라
+  // 슬로우 표시 (회오리에 맞은 적)
+  if (e.slowT > 0){
+    const slp = 0.5 + 0.5*Math.sin(t*9 + e.id);
+    ctx.save();
+    ctx.strokeStyle = 'rgba(143,227,255,.95)'; ctx.lineWidth = 3.5;
+    ctx.beginPath(); ctx.ellipse(0, 15, 29 + slp*2, 13 + slp, 0, 0, 6.283); ctx.stroke();
+    ctx.fillStyle = 'rgba(143,227,255,.20)';
+    ctx.beginPath(); ctx.ellipse(0, 15, 26, 11.5, 0, 0, 6.283); ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,.85)'; ctx.lineWidth = 2; ctx.setLineDash([4, 6]); ctx.lineDashOffset = -t*20;
+    ctx.beginPath(); ctx.ellipse(0, 15, 34, 15, 0, 0, 6.283); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.restore();
+  }
+  // 슈퍼 회오리 오라 + 방어 오라
   if (e.spin){
+    // 방어 오라: 은은한 돔 + 회전하는 방패 링 (받는 피해 감소)
+    const ap = 0.5 + 0.5*Math.sin(t*10 + e.id);
+    const ag = ctx.createRadialGradient(0, 0, 14, 0, 0, 58);
+    ag.addColorStop(0, 'rgba(210,255,255,.34)');
+    ag.addColorStop(0.6, 'rgba(' + pal.glow + ',.18)');
+    ag.addColorStop(1, 'rgba(' + pal.glow + ',0)');
+    ctx.save();
+    ctx.globalAlpha = 0.78 + 0.22*ap;
+    ctx.fillStyle = ag; ctx.beginPath(); ctx.arc(0, 0, 58, 0, 6.283); ctx.fill();
+    ctx.strokeStyle = 'rgba(225,255,255,.95)'; ctx.lineWidth = 3;
+    ctx.setLineDash([10, 7]); ctx.lineDashOffset = t*34;
+    ctx.beginPath(); ctx.arc(0, 0, 52 + ap*2, 0, 6.283); ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.restore();
     ctx.strokeStyle = pal.main; ctx.globalAlpha = 0.72; ctx.lineWidth = 5;
     ctx.beginPath(); ctx.arc(0, 0, 104, t*9 % 6.283, (t*9 % 6.283) + 2.4); ctx.stroke();
     ctx.strokeStyle = pal.light;
@@ -3567,7 +3639,8 @@ function buildBrawlerCards(){
       '<span class="bn">' + d.emoji + ' ' + d.name + '</span>' +
       '<span class="br">' + d.role + '</span>' +
       '<span class="bars">' + bar('체력', d.bars.hp) + bar('속도', d.bars.spd) + bar('공격', d.bars.atk) + bar('사거리', d.bars.rng) + '</span>' +
-      '<span class="sup-tag">SUPER ' + d.superName + '</span>';
+      '<span class="sup-tag">SUPER ' + d.superName + '</span>' +
+      (d.desc ? '<span class="bdesc">' + d.desc + '</span>' : '');
     while (html.firstChild) btn.appendChild(html.firstChild);
     btn.addEventListener('click', function(){
       SFX.resume(); SFX.play('click');
