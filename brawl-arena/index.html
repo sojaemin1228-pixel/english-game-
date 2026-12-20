@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0a0f2e">
 <title>⚔️ 별빛 브롤 아레나 | 초4 아레나 액션 게임</title>
-<meta name="description" content="초등 4학년을 위한 별빛 브롤 아레나 — 젬 그랩 3:3 팀전과 쇼다운 6인 배틀로얄! 브롤러 4종, 궁극기 SUPER, 풀숲 은신, 초4 퀴즈 보너스">
+<meta name="description" content="초등 4학년을 위한 별빛 브롤 아레나 — 젬 그랩 3:3 팀전과 쇼다운 6인 배틀로얄! 브롤러 4종, 궁극기 SUPER, 5콤보 필살기 STAR BURST, 실시간 순위, 풀숲 은신, 쉬운 초4 퀴즈 보너스(15초), 3·5·7·10분 전투 시간 선택">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%E2%9A%94%EF%B8%8F%3C/text%3E%3C/svg%3E">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -81,6 +81,14 @@ h1.logo{font-size:clamp(28px,4.2vw,46px);line-height:1.12;font-weight:900;letter
 .opt[aria-pressed="true"] .sw::after{transform:translateX(20px)}
 .opt small{display:block;font-size:11px;font-weight:700;color:var(--dim);margin-top:1px}
 .opt b{display:block;line-height:1.2}
+/* 전투 시간 선택 (3·5·7·10분) */
+.time-opt{display:flex;flex-direction:column;gap:8px;padding:10px 12px;border-radius:16px;border:2px solid var(--line);background:var(--glass)}
+.time-opt .time-lab b{display:block;font-size:14px;font-weight:900;line-height:1.25}
+.time-opt .time-lab small{display:block;font-size:11px;font-weight:700;color:var(--dim);margin-top:1px;line-height:1.35;word-break:keep-all}
+.time-seg{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.tseg{min-height:44px;border-radius:12px;border:2px solid var(--line);background:rgba(255,255,255,.07);color:#dfe6ff;font-size:15px;font-weight:900;letter-spacing:-.01em;transition:transform .1s,background .15s,border-color .15s,box-shadow .15s}
+.tseg:active{transform:scale(.96)}
+.tseg.sel{background:linear-gradient(180deg,#ffe27a,#ffb300);border-color:#fff3c2;color:#3a2500;box-shadow:0 6px 16px rgba(255,179,0,.4)}
 
 .play-btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:64px;border-radius:22px;border:2px solid #fff3c2;
   background:linear-gradient(180deg,#ffe27a 0%,#ffb300 100%);color:#3a2500;font-size:clamp(21px,2.6vw,26px);font-weight:900;letter-spacing:-.01em;
@@ -126,7 +134,41 @@ h1.logo{font-size:clamp(28px,4.2vw,46px);line-height:1.12;font-weight:900;letter
 .cd-chip{display:flex;align-items:center;gap:5px;padding:3px 10px;border-radius:999px;background:linear-gradient(180deg,#ffe27a,#ffb300);color:#3a2500;font-size:14px;font-weight:900;font-variant-numeric:tabular-nums;animation:cdPulse .5s ease-in-out infinite alternate}
 .cd-chip.red{background:linear-gradient(180deg,#ff9aa6,#ff4d5e);color:#fff}
 @keyframes cdPulse{from{transform:scale(1)}to{transform:scale(1.06)}}
-.hud-timer{min-width:58px;height:46px;padding:0 10px;border-radius:15px;border:1.5px solid var(--line);background:rgba(10,16,48,.72);display:grid;place-items:center;font-size:15px;font-weight:900;font-variant-numeric:tabular-nums;color:#dfe6ff;flex:none}
+.hud-timer{min-width:58px;height:46px;padding:0 10px;border-radius:15px;border:1.5px solid var(--line);background:rgba(10,16,48,.72);display:grid;place-items:center;font-size:15px;font-weight:900;font-variant-numeric:tabular-nums;color:#dfe6ff;flex:none;white-space:nowrap}
+
+/* 실시간 순위 (우측 상단, 타이머 아래 · 조작 요소와 겹치지 않는 컴팩트 박스) */
+#rankBox{position:absolute;top:calc(60px + var(--safe-t));right:calc(10px + var(--safe-r));z-index:5;width:178px;padding:5px 5px 4px;border-radius:13px;
+  background:rgba(10,16,48,.82);border:1.5px solid var(--line);box-shadow:0 6px 16px rgba(0,0,0,.32);backdrop-filter:blur(4px);
+  pointer-events:none;display:flex;flex-direction:column;gap:2px;font-variant-numeric:tabular-nums}
+#rankBox .rk-head{display:flex;align-items:center;justify-content:space-between;gap:4px;padding:0 3px 2px;font-size:10.5px;font-weight:900;color:#ffe28a;letter-spacing:.01em;line-height:1.2;white-space:nowrap}
+#rankBox .rk-head small{font-size:9px;font-weight:800;color:var(--dim)}
+#rkList{display:flex;flex-direction:column;gap:2px}
+#rankBox .rk-row{display:flex;align-items:center;gap:4px;height:19px;padding:0 4px;border-radius:7px;font-size:11.5px;font-weight:800;color:#e8ecff;line-height:1;white-space:nowrap}
+#rankBox .rk-row.me{background:linear-gradient(90deg,rgba(217,255,63,.30),rgba(217,255,63,.10));box-shadow:inset 0 0 0 1.5px rgba(217,255,63,.7);color:#f6ffc4}
+#rankBox .rk-row.out{opacity:.42;filter:grayscale(1)}
+#rankBox .rk-no{width:13px;flex:none;text-align:center;font-weight:900;color:#ffe28a}
+#rankBox .rk-row.me .rk-no{color:#d9ff3f}
+#rankBox .rk-dot{width:7px;height:7px;border-radius:50%;flex:none;box-shadow:0 0 0 1px rgba(5,8,26,.75)}
+#rankBox .rk-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
+#rankBox .rk-val{flex:none;font-size:10.5px;font-weight:900;letter-spacing:-.02em}
+#rankBox .rk-sep{height:1px;margin:1px 3px;background:var(--line)}
+
+/* 콤보 카운터 + 타이머 게이지 */
+#comboHud{position:absolute;left:50%;bottom:calc(36px + var(--safe-b));transform:translateX(-50%);z-index:5;pointer-events:none;
+  display:none;flex-direction:column;align-items:center;gap:3px;min-width:124px;max-width:190px;padding:5px 12px 6px;border-radius:14px;
+  background:rgba(10,16,48,.82);border:1.5px solid rgba(255,226,122,.5);box-shadow:0 6px 18px rgba(0,0,0,.35);backdrop-filter:blur(4px)}
+#comboHud.on{display:flex}
+#comboHud .cmb-main{display:flex;align-items:baseline;gap:5px;line-height:1;white-space:nowrap}
+#comboHud .cmb-num{font-size:22px;font-weight:900;color:#ffe28a;text-shadow:0 2px 0 rgba(80,30,0,.6);font-variant-numeric:tabular-nums}
+#comboHud .cmb-label{font-size:12px;font-weight:900;letter-spacing:.04em;color:#fff}
+#comboHud .cmb-bar{width:100%;height:5px;border-radius:99px;background:rgba(255,255,255,.16);overflow:hidden}
+#comboHud .cmb-bar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#ffe27a,#ff8a3c)}
+#comboHud .cmb-hint{font-size:9.5px;font-weight:800;color:var(--dim);line-height:1.2;white-space:nowrap}
+#comboHud.ready{border-color:#fff6c2;background:linear-gradient(180deg,rgba(255,212,71,.35),rgba(255,90,60,.28));animation:comboReady .55s ease-in-out infinite alternate}
+#comboHud.ready .cmb-num,#comboHud.ready .cmb-label{color:#fff6c2}
+#comboHud.ready .cmb-bar i{background:linear-gradient(90deg,#fff6c2,#ff8fd0)}
+#comboHud.ready .cmb-hint{color:#fffbe0}
+@keyframes comboReady{from{box-shadow:0 0 8px rgba(255,226,122,.35),0 6px 18px rgba(0,0,0,.35)}to{box-shadow:0 0 22px rgba(255,226,122,.85),0 6px 18px rgba(0,0,0,.35)}}
 
 #announce{position:absolute;left:50%;top:calc(76px + var(--safe-t));transform:translateX(-50%);z-index:6;pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:6px;width:max-content;max-width:92vw}
 .ann{font-size:clamp(17px,2.5vw,24px);font-weight:900;letter-spacing:-.01em;color:#fff;padding:7px 18px;border-radius:999px;background:rgba(10,16,48,.82);border:2px solid rgba(255,255,255,.25);
@@ -159,6 +201,16 @@ h1.logo{font-size:clamp(28px,4.2vw,46px);line-height:1.12;font-weight:900;letter
 #btnSuper.ready .ico{animation:superSpin 1.6s linear infinite}
 #btnSuper.held{transform:scale(.93)}
 #btnSuper .pct{position:absolute;font-size:11px;font-weight:900;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.6);bottom:6px}
+/* 콤보 필살기 버튼 (공격 버튼 위 · 5콤보 충전 시 빛남) */
+#btnHyper{right:calc(20px + var(--safe-r));bottom:calc(146px + var(--safe-b));width:84px;height:84px;
+  background:radial-gradient(circle at 38% 30%,#fff6c2,#ffb300 52%,#d0570a);border:3px solid rgba(255,255,255,.65);box-shadow:0 8px 20px rgba(255,150,20,.45),inset 0 -4px 0 rgba(0,0,0,.18);font-size:11.5px;font-weight:900;letter-spacing:.01em;opacity:.55}
+#btnHyper .ico{font-size:25px;line-height:1;display:block}
+#btnHyper .pct{position:absolute;font-size:10.5px;font-weight:900;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.6);bottom:5px}
+#btnHyper .ring{position:absolute;inset:-6px;border-radius:50%;background:conic-gradient(#fff6c2 calc(var(--chg,0)*1%),rgba(255,255,255,.16) 0);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 6px),#000 calc(100% - 5px));mask:radial-gradient(farthest-side,transparent calc(100% - 6px),#000 calc(100% - 5px));pointer-events:none}
+#btnHyper.ready{opacity:1;animation:hyperGlow .5s ease-in-out infinite alternate;border-color:#fff;background:radial-gradient(circle at 38% 30%,#fffbe0,#ffd447 48%,#ff4d8d)}
+#btnHyper.ready .ico{animation:superSpin 1.2s linear infinite}
+#btnHyper.held{transform:scale(.93)}
+@keyframes hyperGlow{from{box-shadow:0 0 0 0 rgba(255,226,122,0),0 8px 20px rgba(255,120,20,.5)}to{box-shadow:0 0 28px 7px rgba(255,226,122,.85),0 8px 20px rgba(255,120,20,.5)}}
 #btnSuper .ring{position:absolute;inset:-6px;border-radius:50%;background:conic-gradient(#ffe27a calc(var(--chg,0)*1%),rgba(255,255,255,.16) 0);-webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 6px),#000 calc(100% - 5px));mask:radial-gradient(farthest-side,transparent calc(100% - 6px),#000 calc(100% - 5px));pointer-events:none}
 @keyframes superGlow{from{box-shadow:0 0 0 0 rgba(255,226,122,.0),0 8px 20px rgba(90,43,214,.5)}to{box-shadow:0 0 26px 6px rgba(255,226,122,.75),0 8px 20px rgba(90,43,214,.5)}}
 @keyframes superSpin{from{transform:rotate(0)}to{transform:rotate(360deg)}}
@@ -178,7 +230,9 @@ h1.logo{font-size:clamp(28px,4.2vw,46px);line-height:1.12;font-weight:900;letter
 .qopt.ok{background:linear-gradient(180deg,#63e6a0,#18b567);border-color:#c6ffdf;color:#04331c}
 .qopt.no{background:linear-gradient(180deg,#ff7b86,#e63946);border-color:#ffc2c8}
 .qopt:disabled{cursor:default}
-.quiz-time{height:6px;border-radius:99px;background:rgba(255,255,255,.15);overflow:hidden;margin-top:12px}
+.quiz-time-txt{margin:2px 0 0;font-size:12.5px;font-weight:800;color:#ffe28a;line-height:1.3}
+.quiz-time-txt b{font-size:14px;font-weight:900;font-variant-numeric:tabular-nums}
+.quiz-time{height:6px;border-radius:99px;background:rgba(255,255,255,.15);overflow:hidden;margin-top:6px}
 .quiz-time i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#ffe27a,#ff8a3c);border-radius:99px;transition:width .1s linear}
 .pause-btns{display:flex;flex-direction:column;gap:8px;margin-top:6px}
 
@@ -208,6 +262,21 @@ h1.logo{font-size:clamp(28px,4.2vw,46px);line-height:1.12;font-weight:900;letter
 .res-btns .btn:active{transform:scale(.97)}
 @media (max-width:640px){
   .title-wrap{padding-left:12px;padding-right:12px;gap:8px}
+  .tseg{font-size:14px;min-height:44px}
+  #rankBox{width:128px;top:calc(58px + var(--safe-t));right:calc(6px + var(--safe-r));padding:4px 4px 3px;border-radius:11px}
+  #rankBox .rk-head{font-size:9.5px;padding:0 2px 1px}
+  #rankBox .rk-head small{font-size:8px}
+  #rankBox .rk-row{height:17px;font-size:10px;gap:3px;padding:0 3px;border-radius:6px}
+  #rankBox .rk-no{width:10px}
+  #rankBox .rk-dot{width:6px;height:6px}
+  #rankBox .rk-val{font-size:9px}
+  #btnHyper{width:72px;height:72px;right:calc(20px + var(--safe-r));bottom:calc(136px + var(--safe-b));font-size:10px}
+  #btnHyper .ico{font-size:21px}
+  #comboHud{bottom:calc(180px + var(--safe-b));min-width:108px;max-width:160px;padding:4px 10px 5px}
+  #comboHud .cmb-num{font-size:19px}
+  #comboHud .cmb-label{font-size:11px}
+  #comboHud .cmb-hint{font-size:9px}
+  #announce{top:calc(166px + var(--safe-t))}
   .logo-badge{width:52px;height:52px}
   .modes{grid-template-columns:1fr}
   .brawlers{grid-template-columns:repeat(2,1fr)}
@@ -226,13 +295,20 @@ h1.logo{font-size:clamp(28px,4.2vw,46px);line-height:1.12;font-weight:900;letter
   .hud-center .vs{font-size:10.5px}
   .hud-center .sep{display:none}
   .hud-center .cd-chip{position:absolute;top:calc(100% + 6px);left:0;right:0;margin:0 auto;width:max-content;padding:2px 8px;font-size:12.5px}
-  #announce{top:calc(98px + var(--safe-t))}
   #btnAttack{width:100px;height:100px}
   #btnSuper{width:78px;height:78px;right:calc(128px + var(--safe-r));bottom:calc(92px + var(--safe-b))}
   #joyHint,#joyBase{width:112px;height:112px}
   .res-stats{grid-template-columns:repeat(2,1fr)}
 }
 @media (max-height:520px) and (orientation:landscape){
+  #rankBox{top:calc(56px + var(--safe-t));width:150px;padding:4px 4px 3px}
+  #rankBox .rk-row{height:16px;font-size:10px;gap:3px;padding:0 3px}
+  #rankBox .rk-head{font-size:9.5px}
+  #btnHyper{width:70px;height:70px;bottom:calc(140px + var(--safe-b));font-size:10px}
+  #btnHyper .ico{font-size:20px}
+  #comboHud{bottom:calc(120px + var(--safe-b));padding:3px 10px 4px;gap:2px}
+  #comboHud .cmb-num{font-size:17px}
+  #comboHud .cmb-hint{display:none}
   .title-wrap{gap:6px}
   .logo-badge{width:48px;height:48px}
   h1.logo{font-size:26px}
@@ -292,9 +368,18 @@ h1.logo{font-size:clamp(28px,4.2vw,46px);line-height:1.12;font-weight:900;letter
       <div class="brawlers" id="brawlerList" role="radiogroup" aria-label="브롤러"></div>
 
       <div class="sec-label"><span class="num">3</span> 게임 설정</div>
+      <div class="time-opt">
+        <div class="time-lab"><b>⏱ 전투 시간</b><small>한 판에 싸울 시간을 골라요 · 쇼다운은 독구름이 좁아지는 속도도 함께 조절돼요</small></div>
+        <div class="time-seg" id="timeSeg" role="radiogroup" aria-label="전투 시간">
+          <button type="button" class="tseg" data-min="3" role="radio" aria-checked="false">3분</button>
+          <button type="button" class="tseg sel" data-min="5" role="radio" aria-checked="true">5분</button>
+          <button type="button" class="tseg" data-min="7" role="radio" aria-checked="false">7분</button>
+          <button type="button" class="tseg" data-min="10" role="radio" aria-checked="false">10분</button>
+        </div>
+      </div>
       <div class="opt-row">
         <button class="opt" id="optQuiz" aria-pressed="true">
-          <span><b>🧠 초4 퀴즈 보너스</b><small>쓰러지면 1~2초 컷 퀴즈! 맞히면 바로 부활</small></span><span class="sw" aria-hidden="true"></span>
+          <span><b>🧠 초4 퀴즈 보너스</b><small>쓰러지면 15초 퀴즈! 맞히면 바로 부활</small></span><span class="sw" aria-hidden="true"></span>
         </button>
         <button class="opt" id="optSound" aria-pressed="true">
           <span><b>🔊 효과음</b><small>공격·궁극기·승리 사운드 켜기/끄기</small></span><span class="sw" aria-hidden="true"></span>
@@ -304,8 +389,8 @@ h1.logo{font-size:clamp(28px,4.2vw,46px);line-height:1.12;font-weight:900;letter
       <button class="play-btn" id="btnPlay">⚔️ 전투 시작!</button>
 
       <div class="howto">
-        <span><b>📱 태블릿·폰</b> 왼쪽 절반 드래그 = 이동 · 오른쪽 절반 탭/드래그 = 공격 · <b>SUPER</b> 버튼 = 궁극기</span>
-        <span><b>💻 PC</b> <span class="kbd">WASD</span>/<span class="kbd">방향키</span> 이동 · <span class="kbd">마우스</span> 조준·클릭 공격 · <span class="kbd">Space</span> 공격 · <span class="kbd">E</span>/<span class="kbd">Shift</span> 궁극기</span>
+        <span><b>📱 태블릿·폰</b> 왼쪽 절반 드래그 = 이동 · 오른쪽 절반 탭/드래그 = 공격 · <b>SUPER</b> 버튼 = 궁극기 · <b>🌟 필살기</b> = 5콤보 달성 후 발동!</span>
+        <span><b>💻 PC</b> <span class="kbd">WASD</span>/<span class="kbd">방향키</span> 이동 · <span class="kbd">마우스</span> 조준·클릭 공격 · <span class="kbd">Space</span> 공격 · <span class="kbd">E</span>/<span class="kbd">Shift</span> 궁극기 · <span class="kbd">R</span>/<span class="kbd">F</span> 콤보 필살기</span>
       </div>
     </div>
   </section>
@@ -325,6 +410,19 @@ h1.logo{font-size:clamp(28px,4.2vw,46px);line-height:1.12;font-weight:900;letter
 
     <div id="announce" aria-live="polite"></div>
 
+    <!-- 실시간 순위 (우측 상단, 타이머 아래) -->
+    <div id="rankBox" aria-hidden="true">
+      <div class="rk-head"><span>🏆 실시간 순위</span><small id="rkSub"></small></div>
+      <div id="rkList"></div>
+    </div>
+
+    <!-- 콤보 카운터 + 콤보 타이머 게이지 -->
+    <div id="comboHud" aria-hidden="true">
+      <div class="cmb-main"><span class="cmb-num" id="cmbNum">2</span><span class="cmb-label" id="cmbLabel">COMBO!</span></div>
+      <div class="cmb-bar"><i id="cmbFill"></i></div>
+      <div class="cmb-hint" id="cmbHint">다음 공격도 이어서 맞혀요!</div>
+    </div>
+
     <div id="touchUI" aria-hidden="true">
       <div id="joyHint">이동</div>
       <div id="joyBase"></div>
@@ -332,9 +430,12 @@ h1.logo{font-size:clamp(28px,4.2vw,46px);line-height:1.12;font-weight:900;letter
       <button class="tbtn" id="btnSuper" aria-label="궁극기 SUPER">
         <span class="ring"></span><span class="ico">⚡</span>SUPER<span class="pct" id="superPct">0%</span>
       </button>
+      <button class="tbtn" id="btnHyper" aria-label="콤보 필살기 STAR BURST">
+        <span class="ring"></span><span class="ico">🌟</span>필살기<span class="pct" id="hyperPct">0/5</span>
+      </button>
       <button class="tbtn" id="btnAttack" aria-label="기본 공격"><span class="ico">⚔️</span>공격</button>
     </div>
-    <div id="pcHint" hidden>WASD 이동 · 마우스 조준/클릭 공격 · Space 공격 · E/Shift 궁극기</div>
+    <div id="pcHint" hidden>WASD 이동 · 마우스 조준/클릭 공격 · Space 공격 · E/Shift 궁극기 · R/F 콤보 필살기</div>
 
     <!-- 퀴즈 모달 -->
     <div class="modal" id="quizModal" role="dialog" aria-modal="true" aria-labelledby="quizTitle">
@@ -343,6 +444,7 @@ h1.logo{font-size:clamp(28px,4.2vw,46px);line-height:1.12;font-weight:900;letter
         <p class="qsub" id="quizSub">맞히면 바로 부활!</p>
         <p class="quiz-q" id="quizQ"></p>
         <div class="quiz-opts" id="quizOpts"></div>
+        <p class="quiz-time-txt">⏱ 남은 시간 <b id="quizTimeTxt">15</b>초</p>
         <div class="quiz-time"><i id="quizBar"></i></div>
       </div>
     </div>
@@ -457,6 +559,9 @@ const SFX = (function(){
     lose: function(){ [392,330,262,196].forEach(function(f,i){ tone({f:f,type:'sawtooth',d:0.24,v:0.13,delay:i*0.17}); }); },
     quiz_ok: function(){ [660,880,1320].forEach(function(f,i){ tone({f:f,type:'sine',d:0.12,v:0.17,delay:i*0.07}); }); },
     quiz_no: function(){ tone({f:300,f2:180,type:'square',d:0.16,v:0.13}); },
+    combo: function(){ tone({f:740,f2:1180,type:'triangle',d:0.10,v:0.15}); tone({f:1480,type:'sine',d:0.09,v:0.09,delay:0.045}); },
+    hyper_ready: function(){ [659,784,988,1319,1568].forEach(function(f,i){ tone({f:f,type:'triangle',d:0.16,v:0.18,delay:i*0.06}); tone({f:f/2,type:'sine',d:0.16,v:0.09,delay:i*0.06}); }); },
+    hyper_cast: function(){ tone({f:160,f2:1400,type:'sawtooth',d:0.34,v:0.22}); noise({d:0.5,v:0.42,f:4200,f2:220,type:'highpass'}); noise({d:0.4,v:0.36,f:900,f2:80,type:'lowpass'}); [523,784,1047,1568].forEach(function(f,i){ tone({f:f,type:'triangle',d:0.22,v:0.18,delay:0.04+i*0.05}); }); },
     poison: function(){ tone({f:160,f2:80,type:'sawtooth',d:0.10,v:0.07}); }
   };
   return {
@@ -496,26 +601,53 @@ const BRAWLERS = {
 };
 const BRAWLER_IDS = ['ruby','bolt','bomb','tita'];
 
-/* ---------------- 초4 간단 퀴즈 ---------------- */
+/* ---------------- 초4 기초 퀴즈 (5~10초 안에 기분 좋게 맞히는 쉬운 문항 40개) ---------------- */
 const QUIZ = [
-  {q:'24 × 5 = ?', opts:['100','120','130','140'], a:1, tag:'수학'},
-  {q:'3/4와 크기가 같은 분수는?', opts:['3/8','4/6','6/8','7/8'], a:2, tag:'수학'},
-  {q:'한 변이 6cm인 정사각형의 넓이는?', opts:['12cm²','24cm²','36cm²','60cm²'], a:2, tag:'수학'},
-  {q:'2시간 30분은 모두 몇 분일까요?', opts:['120분','150분','210분','250분'], a:1, tag:'수학'},
-  {q:'각도가 90°인 각은 무엇일까요?', opts:['예각','둔각','직각','평각'], a:2, tag:'수학'},
-  {q:'0.5를 분수로 나타내면?', opts:['1/4','1/2','1/5','2/5'], a:1, tag:'수학'},
-  {q:'100 - 37 = ?', opts:['53','63','73','67'], a:1, tag:'수학'},
-  {q:'1/2 + 1/4 = ?', opts:['2/6','3/4','2/4','1/6'], a:1, tag:'수학'},
-  {q:'물이 어는 온도는?', opts:['-10℃','0℃','10℃','100℃'], a:1, tag:'과학'},
-  {q:'식물이 햇빛을 이용해 양분을 만드는 과정은?', opts:['호흡','광합성','증발','소화'], a:1, tag:'과학'},
+  /* 구구단 · 쉬운 두 자리 사칙연산 */
+  {q:'6 × 7 = ?', opts:['36','40','42','49'], a:2, tag:'수학'},
+  {q:'8 × 9 = ?', opts:['63','72','81','70'], a:1, tag:'수학'},
+  {q:'7 × 8 = ?', opts:['48','54','56','64'], a:2, tag:'수학'},
+  {q:'35 + 27 = ?', opts:['52','61','62','72'], a:2, tag:'수학'},
+  {q:'84 - 39 = ?', opts:['45','44','55','49'], a:0, tag:'수학'},
+  {q:'100 - 47 = ?', opts:['53','63','57','43'], a:0, tag:'수학'},
+  {q:'24 ÷ 4 = ?', opts:['5','6','7','8'], a:1, tag:'수학'},
+  {q:'56 ÷ 8 = ?', opts:['6','7','8','9'], a:1, tag:'수학'},
+  /* 각도 · 도형 · 시간 · 분수 */
+  {q:'각도가 90°인 각은 무엇일까요?', opts:['예각','직각','둔각','평각'], a:1, tag:'수학'},
+  {q:'삼각형의 세 각의 합은 몇 도일까요?', opts:['90°','120°','180°','360°'], a:2, tag:'수학'},
+  {q:'직각삼각형에서 한 각이 90°, 다른 한 각이 40°일 때 나머지 한 각은?', opts:['40°','50°','60°','70°'], a:1, tag:'수학'},
+  {q:'2시간 30분은 모두 몇 분일까요?', opts:['120분','150분','180분','230분'], a:1, tag:'수학'},
+  {q:'0.5를 분수로 나타내면?', opts:['1/2','1/4','1/5','2/5'], a:0, tag:'수학'},
+  {q:'1/2 + 1/4 = ?', opts:['2/6','2/4','3/4','1/6'], a:2, tag:'수학'},
+  /* 물의 상태 변화 · 자석 · 태양계 · 식물 */
+  {q:'물이 어는 온도는 몇 ℃일까요?', opts:['-10℃','0℃','10℃','100℃'], a:1, tag:'과학'},
+  {q:'물이 끓는 온도는 몇 ℃일까요?', opts:['10℃','50℃','90℃','100℃'], a:3, tag:'과학'},
+  {q:'물이 수증기로 변하는 것을 무엇이라고 할까요?', opts:['응결','증발','녹음','얼기'], a:1, tag:'과학'},
+  {q:'수증기가 물방울로 변하는 것을 무엇이라고 할까요?', opts:['증발','응결','녹음','얼기'], a:1, tag:'과학'},
+  {q:'얼음이 녹아 물이 되는 것을 무엇이라고 할까요?', opts:['녹음','증발','응결','어는 것'], a:0, tag:'과학'},
   {q:'지구의 유일한 자연 위성은?', opts:['태양','달','화성','북극성'], a:1, tag:'과학'},
-  {q:'자석에서 서로 밀어내는 두 극은?', opts:['N극과 S극','S극과 S극','N극과 N극','철과 자석'], a:2, tag:'과학'},
+  {q:'태양계에서 가장 큰 행성은?', opts:['지구','화성','목성','토성'], a:2, tag:'과학'},
+  {q:'태양에서 가장 가까운 행성은?', opts:['수성','금성','지구','화성'], a:0, tag:'과학'},
   {q:'낮과 밤이 생기는 까닭은?', opts:['지구가 스스로 도니까','지구가 태양을 도니까','달이 돌기 때문에','바람이 불기 때문에'], a:0, tag:'과학'},
-  {q:'대한민국의 국화는?', opts:['진달래','무궁화','개나리','벚꽃'], a:1, tag:'사회'},
-  {q:'1년은 몇 개월일까요?', opts:['10개월','11개월','12개월','24개월'], a:2, tag:'사회'},
+  {q:'자석에서 서로 끌어당기는 두 극은?', opts:['N극과 N극','S극과 S극','N극과 S극','유리와 자석'], a:2, tag:'과학'},
+  {q:'자석에 붙는 물건은?', opts:['유리컵','쇠못','나무젓가락','고무풍선'], a:1, tag:'과학'},
+  {q:'식물이 햇빛을 이용해 양분을 만드는 과정은?', opts:['호흡','광합성','증발','소화'], a:1, tag:'과학'},
+  /* 기초 맞춤법 · 속담 */
   {q:'「넓다」의 반대말은?', opts:['길다','높다','좁다','작다'], a:2, tag:'국어'},
   {q:'「나이」를 높여 이르는 말은?', opts:['살','연세','나잇값','햇수'], a:1, tag:'국어'},
-  {q:'「꽃」의 받침 글자는?', opts:['ㄱ','ㄴ','ㅊ','ㅎ'], a:2, tag:'국어'}
+  {q:'「___ 오늘은 기분이 좋아요」 빈칸에 알맞은 말은?', opts:['웬지','왠지','왜지','웬일'], a:1, tag:'국어'},
+  {q:'「몇 일」을 바르게 쓴 것은?', opts:['몇일','며칠','몇칠','멷칠'], a:1, tag:'국어'},
+  {q:'「되어요」를 줄여 쓴 말은?', opts:['되요','돼요','되여요','돼여요'], a:1, tag:'국어'},
+  {q:'「꽃」의 받침 글자는?', opts:['ㄱ','ㄴ','ㅊ','ㅎ'], a:2, tag:'국어'},
+  {q:'속담 「가는 말이 고와야 오는 말이 ___」 빈칸에 알맞은 말은?', opts:['곱다','길다','밝다','빠르다'], a:0, tag:'국어'},
+  {q:'속담 「티끌 모아 ___」 빈칸에 알맞은 말은?', opts:['모래','태산','바다','구름'], a:1, tag:'국어'},
+  /* 우리나라 기초 상식 */
+  {q:'대한민국의 국화는?', opts:['진달래','무궁화','개나리','벚꽃'], a:1, tag:'사회'},
+  {q:'우리나라의 수도는?', opts:['부산','인천','서울','대전'], a:2, tag:'사회'},
+  {q:'대한민국의 국기 이름은?', opts:['태극기','무궁화기','금강산기','별빛기'], a:0, tag:'사회'},
+  {q:'1년은 몇 개월일까요?', opts:['10개월','11개월','12개월','24개월'], a:2, tag:'사회'},
+  {q:'우리나라에서 가장 큰 섬은?', opts:['제주도','울릉도','강화도','거제도'], a:0, tag:'사회'},
+  {q:'봄 → 여름 → 가을 → 다음 계절은?', opts:['봄','겨울','가을','장마'], a:1, tag:'사회'}
 ];
 
 /* ---------------- 맵 ---------------- */
@@ -598,14 +730,25 @@ const G = {
   pid: 1, bid: 1, gid: 1,
   cam: {x: 0, y: 0, s: 1}, vw: 0, vh: 0, dpr: 1,
   shake: 0, flash: 0, flashColor: '255,255,255',
-  gemTimer: 0, teamGems: [0,0], cd: [-1,-1], matchTime: 180,
+  gemTimer: 0, teamGems: [0,0], cd: [-1,-1], matchTime: 300, timeMin: 5,
   poison: null, reviveUsed: false, playerOutT: -1, aliveStart: 6,
   startT: 0, result: null, lastTs: 0, freezeBots: false, god: false,
   quiz: null,
+  combo: { n: 0, t: 0, max: 3.8, need: 5, ready: false, seq: 0, casts: 0 },
   events: {}
 };
 BA.G = G;
 BA.events = {};
+
+/* ---------------- 튜닝 상수 ---------------- */
+const QUIZ_GEM_TIME = 15;      // 젬 그랩 부활 퀴즈 제한 시간(초)
+const QUIZ_SD_TIME = 15;       // 쇼다운 부활 퀴즈 제한 시간(초)
+const COMBO_WINDOW = 3.8;      // 콤보 유지 시간(초)
+const COMBO_NEED = 5;          // 콤보 필살기 충전에 필요한 연속 적중 횟수
+const HYPER = { radius: 300, dmg: 800, knock: 420, feverT: 3.5, invulnT: 1.5, speedMul: 1.45, dmgMul: 1.5, reloadMul: 1.4 };
+const TIME_OPTIONS = [3, 5, 7, 10];
+BA.HYPER = HYPER;
+BA.QUIZ_TIME = { gem: QUIZ_GEM_TIME, showdown: QUIZ_SD_TIME, comboWindow: COMBO_WINDOW, comboNeed: COMBO_NEED };
 
 /* ---------------- 맵 로더 ---------------- */
 function loadMap(key){
@@ -788,7 +931,7 @@ BA.sideOf = sideOf; BA.sidePal = sidePal;
 /* ---------------- 엔티티 생성 ---------------- */
 function def(e){ return BRAWLERS[e.brawler]; }
 function sameTeam(a, b){ return a.team === b.team; }
-function dmgMul(e){ return 1 + 0.12*(e.cubes || 0); }
+function dmgMul(e){ return (1 + 0.12*(e.cubes || 0)) * (e.fever ? HYPER.dmgMul : 1); }
 function effMaxHp(e){ return def(e).hp + 380*(e.cubes || 0); }
 
 function makeEntity(opt){
@@ -801,7 +944,8 @@ function makeEntity(opt){
     kx: 0, ky: 0, mvx: 0, mvy: 0, moveX: 0, moveY: 0,
     inBush: false, revealT: 0, hitFlash: 0, lastDmgT: 99, spawnProtect: 0, shield: 0, shieldT: 0,
     respawnT: 0, attackAnim: 0, dash: null, spin: null, spawnIdx: opt.spawnIdx || 0,
-    stats: { kills:0, deaths:0, dmg:0, gems:0, cubes:0, boxes:0, supers:0, hits:0, shots:0 },
+    fever: null, invulnT: 0, atkSeq: 0,
+    stats: { kills:0, deaths:0, dmg:0, gems:0, cubes:0, boxes:0, supers:0, hits:0, shots:0, hypers:0, maxCombo:0 },
     ai: { think: 0, path: null, pathT: 0, goal: null, goalPrev: null, strafe: 1, strafeT: 0, enemyId: 0, boxId: 0, superThink: 0 },
     rank: 0
   };
@@ -822,9 +966,40 @@ function chargeSuper(e, amt){
   e.super = Math.min(100, e.super + amt);
   if (e.isPlayer && prev < 100 && e.super >= 100){ SFX.play('super_ready'); addPopup(e.x, e.y - 44, 'SUPER 준비 완료!', '#ffe28a', 1.05); }
 }
+
+/* ---------------- 콤보 & 콤보 필살기 ---------------- */
+function resetCombo(keepReady){
+  const c = G.combo;
+  c.n = 0; c.t = 0;
+  if (!keepReady) c.ready = false;
+}
+function registerComboHit(e){
+  if (!e || !e.isPlayer || !e.alive) return;
+  const c = G.combo;
+  if (!e.atkSeq || c.seq === e.atkSeq) return;   // 한 번의 공격(산탄 5발 포함)은 1콤보
+  c.seq = e.atkSeq;
+  if (c.ready) { c.t = c.max; return; }
+  c.n++;
+  c.t = c.max;
+  if (e.stats && c.n > (e.stats.maxCombo || 0)) e.stats.maxCombo = c.n;
+  if (c.n >= c.need){
+    c.n = c.need; c.ready = true; c.t = c.max;
+    SFX.play('hyper_ready');
+    addPopup(e.x, e.y - 68, '필살기 충전 완료!', '#ffe28a', 1.15);
+    addRing(e.x, e.y, 78, '#ffe28a', 0.5, 6);
+    addParticles(e.x, e.y, 20, ['#ffe28a','#fff6c2','#ff8fd0','#fff'], 280, 0.55, 4.5);
+  } else if (c.n >= 2){
+    SFX.play('combo');
+    addPopup(e.x, e.y - 66, c.n + ' COMBO!', c.n >= 4 ? '#ffb347' : '#ffe28a', 1.0 + c.n*0.06);
+  }
+}
 function damage(target, amount, source, isSuper){
   if (!target.alive || target.spawnProtect > 0) return 0;
   if (G.god && target.isPlayer) return 0;
+  if (target.invulnT > 0){
+    if (!target._invPop || G.time - target._invPop > 0.6){ target._invPop = G.time; addPopup(target.x, target.y - 34, '무적!', '#ffe28a', 0.85); }
+    return 0;
+  }
   let dmg = Math.round(amount * (source ? dmgMul(source) : 1));
   if (target.spin && target.spin.t > 0) dmg = Math.round(dmg * 0.62);
   let absorbed = 0;
@@ -835,6 +1010,7 @@ function damage(target, amount, source, isSuper){
   if (source && source !== target){
     source.stats.dmg += dmg + absorbed;
   }
+  if (source && source.isPlayer && !isSuper && source.alive && (dmg > 0 || absorbed > 0)) registerComboHit(source);
   if (dmg > 0){
     addPopup(target.x + rnd(-10,10), target.y - 34, String(dmg), target.isPlayer ? '#ff7583' : (source && source.isPlayer ? '#fff2a8' : '#ffffff'), dmg >= 900 ? 1.22 : 1);
   } else if (absorbed > 0){
@@ -855,6 +1031,8 @@ function killEntity(e, killer){
   if (!e.alive) return;
   e.alive = false; e.hp = 0; e.stats.deaths++;
   e.dash = null; e.spin = null; e.kx = e.ky = 0; e.mvx = e.mvy = 0;
+  e.fever = null; e.invulnT = 0;
+  if (e.isPlayer) resetCombo(true);   // 콤보 카운터 초기화(충전된 필살기는 유지)
   if (killer && killer.alive && killer !== e){
     killer.stats.kills++;
     if (killer.isPlayer) { addPopup(e.x, e.y - 52, '처치! +1', '#5ef2a6', 1.15); }
@@ -875,7 +1053,7 @@ function killEntity(e, killer){
       G.gems.push({ id: G.gid++, x: e.x, y: e.y, vx: Math.cos(a)*v, vy: Math.sin(a)*v, delay: 0.95, bob: Math.random()*6, scatter: true });
     }
     if (n > 0) addPopup(e.x, e.y - 70, '💎 ' + n + '개 떨어짐!', '#7fe0ff', 0.95);
-    e.respawnT = 3.0;
+    e.respawnT = (e.isPlayer && G.quizOn) ? QUIZ_GEM_TIME : 3.0;
     if (e.isPlayer) onPlayerDeathGem(e);
   } else if (G.mode === 'showdown'){
     // 파워 큐브 드롭
@@ -918,6 +1096,7 @@ function fireBasic(e, aim){
   e.reloadT = d.reload;
   e.facing = ang;
   e.attackAnim = 0.16;
+  e.atkSeq = (e.atkSeq || 0) + 1;   // 이번 공격 1회는 콤보 1회로 센다
   e.revealT = Math.max(e.revealT, 1.35);
   const loud = e.isPlayer || nearPlayer(e, 760);
   const pal = sidePal(e);
@@ -1015,8 +1194,49 @@ function castSuper(e, aim){
   return true;
 }
 
+/* ---------------- 콤보 필살기 「스타 버스트」 ---------------- */
+function castHyper(e){
+  if (!e || !e.alive || !G.combo.ready || G.intro > 0 || G.frozen) return false;
+  const c = G.combo;
+  c.ready = false; c.n = 0; c.t = 0; c.casts = (c.casts || 0) + 1;
+  e.stats.hypers = (e.stats.hypers || 0) + 1;
+  // 피버: 이동속도·공격력·재장전 버프 + 짧은 무적
+  e.fever = { t: HYPER.feverT, max: HYPER.feverT };
+  e.invulnT = Math.max(e.invulnT || 0, HYPER.invulnT);
+  e.attackAnim = 0.25;
+  e.revealT = Math.max(e.revealT, 2.2);
+  G.flash = 1; G.flashColor = '255,236,150';
+  shake(15);
+  SFX.play('hyper_cast');
+  const pal = sidePal(e);
+  addRing(e.x, e.y, HYPER.radius, '#ffe28a', 0.55, 12);
+  addRing(e.x, e.y, HYPER.radius*0.7, '#fff6c2', 0.42, 6);
+  addRing(e.x, e.y, HYPER.radius*1.18, '#ff8fd0', 0.68, 4);
+  addRing(e.x, e.y, 70, pal.light || '#fff', 0.3, 5);
+  addParticles(e.x, e.y, 48, ['#ffe28a','#fff6c2','#ff8fd0','#a67cff','#fff'], 640, 0.72, 6);
+  // 전방위 별빛 충격파: 반경 안의 모든 적·상자
+  for (const o of G.entities){
+    if (!o.alive || o === e || sameTeam(o, e)) continue;
+    const dd = Math.hypot(o.x - e.x, o.y - e.y);
+    if (dd <= HYPER.radius + o.r*0.5){
+      damage(o, HYPER.dmg, e, true);
+      const a = Math.atan2(o.y - e.y, o.x - e.x) || 0;
+      o.kx += Math.cos(a)*HYPER.knock; o.ky += Math.sin(a)*HYPER.knock;
+      if (o.alive) addPopup(o.x, o.y - 60, '⭐ 충격파!', '#ffe28a', 1.0);
+    }
+  }
+  if (G.mode === 'showdown'){
+    for (const b of G.boxes){
+      if (b.alive && Math.hypot(b.x - e.x, b.y - e.y) <= HYPER.radius + b.r) damageBox(b, HYPER.dmg, e, true);
+    }
+  }
+  if (e.isPlayer) announce('🌟 콤보 필살기! 스타 버스트!', 'gold', 1500);
+  return true;
+}
+
 function damageBox(b, dmg, owner, isSuper){
   if (!b.alive) return;
+  if (owner && owner.isPlayer && !isSuper) registerComboHit(owner);
   const real = Math.round(dmg * (owner ? dmgMul(owner) : 1));
   b.hp -= real; b.hitFlash = 0.12;
   if (owner && owner.isPlayer) addPopup(b.x + rnd(-8,8), b.y - 26 - b.r, String(real), '#ffe28a', 0.85);
@@ -1222,11 +1442,14 @@ function setupMatch(mode, brawlerId, opt){
   G.particles = []; G.popups = []; G.rings = []; G.slashes = [];
   G.cd = [-1, -1]; G.teamGems = [0, 0]; G.gemTimer = 0.8;
   G.playerOutT = -1; G.reviveUsed = false; G.quiz = null;
+  G.combo = { n: 0, t: 0, max: COMBO_WINDOW, need: COMBO_NEED, ready: false, seq: 0, casts: 0 };
   G.pid = 1; G.bid = 1; G.gid = 1;
+  const timeMin = TIME_OPTIONS.indexOf(opt.timeMin) >= 0 ? opt.timeMin : 5;
+  G.timeMin = timeMin;
   loadMap(mode);
   const names = pickBotNames(6);
   if (mode === 'gem'){
-    G.matchTime = 180;
+    G.matchTime = timeMin * 60;
     const spB = MAPS.gem.spawnsBlue, spR = MAPS.gem.spawnsRed;
     const pb = tileToWorld(spB[1][0], spB[1][1]);
     const player = makeEntity({ brawler: brawlerId, name: '나', isPlayer: true, team: 0, x: pb.x, y: pb.y, facing: 0, spawnIdx: 1 });
@@ -1260,10 +1483,11 @@ function setupMatch(mode, brawlerId, opt){
         G.boxes.push({ id: G.bid++, x: (x+0.5)*T, y: (y+0.5)*T, r: 25, hp: 2600, maxHp: 2600, alive: true, hitFlash: 0 });
       }
     }
-    // 독구름
+    // 독구름: 선택한 전투 시간에 비례해 대기·진행 속도 조절 (3분 18/54초 · 5분 30/90초 · 7분 42/126초 · 10분 60/180초)
     const cx = G.center.x, cy = G.center.y;
     const r0 = Math.hypot(G.map.w*T/2, G.map.h*T/2) + 40;
-    G.poison = { phase: 'wait', t: 0, cx, cy, r: r0, r0, r1: 150, elapsed: 0, tick: 0, DUR: 70 };
+    const WAIT = Math.round(timeMin * 6), DUR = Math.round(timeMin * 18);
+    G.poison = { phase: 'wait', t: 0, cx, cy, r: r0, r0, r1: 150, elapsed: 0, tick: 0, DUR: DUR, WAIT: WAIT, timeMin: timeMin };
   }
   // 카메라 초기 위치
   const p = G.entities[0];
@@ -1295,7 +1519,7 @@ function respawnEntity(e, opt){
   e.x = sp.x; e.y = sp.y;
   e.cubes = e.cubes || 0;
   e.maxHp = effMaxHp(e); e.hp = e.maxHp;
-  e.alive = true; e.reloadT = 0; e.super = 0; e.dash = null; e.spin = null; e.kx = e.ky = 0; e.mvx = e.mvy = 0;
+  e.alive = true; e.reloadT = 0; e.super = 0; e.dash = null; e.spin = null; e.kx = e.ky = 0; e.mvx = e.mvy = 0; e.fever = null; e.invulnT = 0; e.atkSeq = 0;
   e.revealT = 0; e.hitFlash = 0; e.lastDmgT = 99; e.inBush = false; e.facing = e.team === 1 ? Math.PI : 0;
   e.shield = opt.shield || 1400; e.shieldT = 2.6; e.spawnProtect = opt.protect != null ? opt.protect : 1.0;
   e.ai.path = null; e.ai.think = 0; e.ai.goal = null;
@@ -1310,6 +1534,7 @@ const Input = BA.Input = {
   keys: {}, joy: { id: null, bx: 0, by: 0, kx: 0, ky: 0, dx: 0, dy: 0, mag: 0 },
   atk: { id: null, sx: 0, sy: 0, ex: 0, ey: 0, t0: 0, drag: false },
   sup: { id: null, sx: 0, sy: 0, ex: 0, ey: 0, t0: 0, drag: false },
+  hypId: null, hyperKey: false,
   mouse: { x: 0, y: 0, down: false, active: false },
   hasTouch: false, supKey: false
 };
@@ -1435,6 +1660,12 @@ function updatePlayerControl(e, dt){
     Input.supKey = false;
     if (e.super >= 100){ castSuper(e, computeSuperAim(e)); }
   }
+  // 콤보 필살기 키 (R / F)
+  if (Input.hyperKey){
+    Input.hyperKey = false;
+    if (G.combo.ready) castHyper(e);
+    else addPopup(e.x, e.y - 54, '5콤보를 모으면 발동!', '#ffe28a', 0.85);
+  }
 }
 
 /* ---------------- 포인터 입력 처리 ---------------- */
@@ -1466,6 +1697,11 @@ function handlePointerDown(ev){
   }
   if (closest('#btnSuper')){
     if (Input.sup.id === null){ Input.sup.id = ev.pointerId; Input.sup.sx = Input.sup.ex = ev.clientX; Input.sup.sy = Input.sup.ey = ev.clientY; Input.sup.t0 = performance.now(); Input.sup.drag = false; if (BA.events.onBtn) BA.events.onBtn('sup', true); }
+    try{ ev.preventDefault(); }catch(err){}
+    return;
+  }
+  if (closest('#btnHyper')){
+    if (Input.hypId === null){ Input.hypId = ev.pointerId; if (BA.events.onBtn) BA.events.onBtn('hyp', true); }
     try{ ev.preventDefault(); }catch(err){}
     return;
   }
@@ -1534,10 +1770,19 @@ function handlePointerUp(ev){
     pdReset(Input.sup); if (BA.events.onBtn) BA.events.onBtn('sup', false);
     return;
   }
+  if (ev.pointerId === Input.hypId){
+    const p = G.entities[0];
+    Input.hypId = null; if (BA.events.onBtn) BA.events.onBtn('hyp', false);
+    if (!isCancel && G.state === 'play' && !G.paused && !G.frozen && p && p.alive){
+      if (G.combo.ready) castHyper(p);
+      else addPopup(p.x, p.y - 54, '5콤보를 모으면 발동!', '#ffe28a', 0.85);
+    }
+    return;
+  }
 }
 function clearAllInput(){
-  Input.keys = {}; joyReset(); pdReset(Input.atk); pdReset(Input.sup); Input.mouse.down = false; Input.supKey = false;
-  if (BA.events.onBtn){ BA.events.onBtn('atk', false); BA.events.onBtn('sup', false); }
+  Input.keys = {}; joyReset(); pdReset(Input.atk); pdReset(Input.sup); Input.hypId = null; Input.hyperKey = false; Input.mouse.down = false; Input.supKey = false;
+  if (BA.events.onBtn){ BA.events.onBtn('atk', false); BA.events.onBtn('sup', false); BA.events.onBtn('hyp', false); }
 }
 BA.clearAllInput = clearAllInput;
 
@@ -1786,7 +2031,7 @@ function updateShowdown(dt){
   const p = G.poison;
   p.t += dt;
   if (p.phase === 'wait'){
-    if (p.t >= 18){
+    if (p.t >= (p.WAIT != null ? p.WAIT : 18)){
       p.phase = 'closing'; p.t = 0; p.elapsed = 0;
       SFX.play('announce');
       announce('☠️ 독구름이 다가와요! 가운데로!', 'red', 2400);
@@ -1861,7 +2106,7 @@ function openQuiz(info){
 function onPlayerDeathGem(e){
   if (G.quizOn && !G.quizUsedThisRespawn){
     G.quizUsedThisRespawn = false;
-    openQuiz({ kind: 'gem', q: pickQuiz(), time: 3.0, maxTime: 3.0 });
+    openQuiz({ kind: 'gem', q: pickQuiz(), time: QUIZ_GEM_TIME, maxTime: QUIZ_GEM_TIME });
   }
 }
 function onPlayerEliminated(e){
@@ -1869,7 +2114,7 @@ function onPlayerEliminated(e){
   if (canRevive){
     G.reviveUsed = true;
     G.frozen = true;
-    G.quiz = { kind: 'showdown', q: pickQuiz(), time: 7.0, maxTime: 7.0 };
+    G.quiz = { kind: 'showdown', q: pickQuiz(), time: QUIZ_SD_TIME, maxTime: QUIZ_SD_TIME };
     if (BA.events.onQuiz) BA.events.onQuiz(G.quiz);
   } else {
     if (!G.over) G.playerOutT = 1.1;
@@ -1891,7 +2136,11 @@ BA.quizAnswer = function(idx){
         player._quizBonus = true;
       }
       SFX.play('quiz_ok');
-    } else { SFX.play('quiz_no'); }
+    } else {
+      SFX.play('quiz_no');
+      // 오답이면 15초를 다 기다리지 않도록 남은 리스폰 대기를 3초로 줄인다
+      if (player && !player.alive && player.respawnT > 3.0) player.respawnT = 3.0;
+    }
     closeQuiz();
     return ok;
   }
@@ -1927,15 +2176,24 @@ BA.quizTimeout = function(){
     closeQuiz();
     if (G.playerOutT < 0 && !G.over) G.playerOutT = 0.9;
     SFX.play('quiz_no');
+  } else {
+    // gem: 제한 시간 종료 → 리스폰 대기가 0 이 되면 자동 부활 (step 에서 closeQuiz)
+    SFX.play('quiz_no');
   }
-  // gem 은 리스폰 타이머가 알아서 처리
 };
-BA.quizDial = function(){ // 퀴즈 타이머 감소 (showdown: 7초)
+let _quizLast = 0;
+BA.quizDial = function(){ // 퀴즈 타이머 감소 (실제 경과 시간 기준: 쇼다운 15초 / 젬은 리스폰 타이머와 동기)
   const qz = G.quiz;
-  if (!qz) return;
+  if (!qz){ _quizLast = 0; return; }
+  const now = performance.now();
+  let dt = _quizLast ? (now - _quizLast)/1000 : 1/60;
+  _quizLast = now;
+  if (dt < 0) dt = 0; if (dt > 0.12) dt = 0.12;
   if (qz.kind === 'showdown'){
-    qz.time -= 1/60;
-    if (qz.time <= 0) BA.quizTimeout();
+    if (!G.paused){
+      qz.time = Math.max(0, qz.time - dt);
+      if (qz.time <= 0) BA.quizTimeout();
+    }
   } else {
     qz.time = Math.max(0, G.entities[0] ? G.entities[0].respawnT : 0);
   }
@@ -1981,12 +2239,14 @@ function step(dt){
       continue;
     }
     // 타이머
-    if (e.reloadT > 0) e.reloadT = Math.max(0, e.reloadT - dt);
+    if (e.reloadT > 0) e.reloadT = Math.max(0, e.reloadT - dt * (e.fever ? HYPER.reloadMul : 1));
     if (e.revealT > 0) e.revealT -= dt;
     if (e.hitFlash > 0) e.hitFlash -= dt;
     if (e.attackAnim > 0) e.attackAnim -= dt;
     if (e.spawnProtect > 0) e.spawnProtect = Math.max(0, e.spawnProtect - dt);
     if (e.shieldT > 0){ e.shieldT -= dt; if (e.shieldT <= 0) e.shield = 0; }
+    if (e.fever){ e.fever.t -= dt; if (e.fever.t <= 0){ e.fever = null; if (e.isPlayer) addPopup(e.x, e.y - 50, '피버 종료', '#dfe6ff', 0.8); } }
+    if (e.invulnT > 0) e.invulnT = Math.max(0, e.invulnT - dt);
     e.lastDmgT += dt;
     if (e.lastDmgT > 5 && e.hp < e.maxHp) e.hp = Math.min(e.maxHp, e.hp + e.maxHp*0.16*dt);
     e.inBush = isBushAt(e.x, e.y);
@@ -2021,7 +2281,7 @@ function step(dt){
       if (dr.t <= 0) e.dash = null;
     } else {
       const spinMul = e.spin ? 1.3 : 1;
-      const sp = d.speed * spinMul;
+      const sp = d.speed * spinMul * (e.fever ? HYPER.speedMul : 1);
       const acc = Math.min(1, dt*14);
       e.mvx += (e.moveX*sp - e.mvx) * acc;
       e.mvy += (e.moveY*sp - e.mvy) * acc;
@@ -2061,6 +2321,16 @@ function step(dt){
   updateBeams(dt);
   updatePickups(dt);
 
+  // 콤보 유지 타이머 (충전 완료 상태에서는 줄어들지 않음)
+  {
+    const cb = G.combo;
+    if (cb.ready) cb.t = cb.max;
+    else if (cb.t > 0){
+      cb.t -= dt;
+      if (cb.t <= 0){ cb.t = 0; cb.n = 0; }
+    }
+  }
+
   if (G.mode === 'gem') updateGemMode(dt); else updateShowdown(dt);
 
   // 상자 타격 플래시
@@ -2080,6 +2350,7 @@ function step(dt){
 function updateFX(dt){
   G.shake *= Math.exp(-9*dt);
   if (G.shake < 0.2) G.shake = 0;
+  if (G.flash > 0) G.flash = Math.max(0, G.flash - dt*2.4);
   for (let i = G.particles.length - 1; i >= 0; i--){
     const p = G.particles[i]; p.t += dt;
     if (p.t >= p.life){ G.particles.splice(i, 1); continue; }
@@ -2144,7 +2415,7 @@ BA.resize = function(w, h, dpr){
 /* ---------------- 공개 API ---------------- */
 BA.Engine = {
   setupMatch, step, updateCamera, endMatch,
-  fireBasic, castSuper, damage, killEntity, damageBox,
+  fireBasic, castSuper, castHyper, damage, killEntity, damageBox,
   findPathTile, walkableLine, isHiddenFrom, nearestEnemyOf, autoAimFor,
   refreshHpbar: null
 };
@@ -2159,11 +2430,40 @@ BA.endToTitle = function(){
 };
 BA.pause = function(on){ if (G.state !== 'play') return; G.paused = !!on; clearAllInput(); };
 
+/* ---------------- 실시간 순위 계산 (HUD · 검증용) ---------------- */
+BA.computeRanking = function(){
+  const ents = G.entities;
+  if (!ents || !ents.length) return { mode: G.mode, top: [], me: null, extra: null, total: 0, aliveCount: 0 };
+  const fmt = (e, rank, alive, out) => ({ rank, id: e.id, name: e.name, isPlayer: e.isPlayer, team: e.team, brawler: e.brawler, alive, out: out || false, gems: e.alive ? e.gems : 0, kills: e.stats.kills, cubes: e.cubes, dmg: Math.round(e.stats.dmg) });
+  if (G.mode === 'gem'){
+    // 보유 보석 → 킬 → 가한 피해 순
+    const sorted = ents.map(e => ({ e, gems: e.alive ? e.gems : 0, kills: e.stats.kills, dmg: e.stats.dmg, alive: e.alive }))
+      .sort((a, b) => (b.gems - a.gems) || (b.kills - a.kills) || (b.dmg - a.dmg) || (a.e.id - b.e.id));
+    const rows = sorted.map((r, i) => fmt(r.e, i + 1, r.alive, false));
+    const me = rows.find(r => r.isPlayer) || null;
+    return { mode: 'gem', top: rows.slice(0, 3), me, extra: (me && me.rank > 3) ? me : null, total: rows.length, aliveCount: rows.filter(r => r.alive).length };
+  }
+  // 쇼다운: 생존자(파워 큐브 → 킬 → 피해) 먼저, 탈락자는 탈락 순위 순(회색 처리)
+  const alive = ents.filter(e => e.alive).slice()
+    .sort((a, b) => (b.cubes - a.cubes) || (b.stats.kills - a.stats.kills) || (b.stats.dmg - a.stats.dmg) || (a.id - b.id));
+  const dead = ents.filter(e => !e.alive).slice()
+    .sort((a, b) => ((a.rank || 99) - (b.rank || 99)) || (a.id - b.id));
+  const rows = [];
+  alive.forEach((e, i) => rows.push(fmt(e, i + 1, true, false)));
+  dead.forEach(e => rows.push(fmt(e, e.rank || (rows.length + 1), false, true)));
+  const me = rows.find(r => r.isPlayer) || null;
+  return { mode: 'showdown', top: rows.slice(0, 3), me, extra: (me && me.rank > 3) ? me : null, total: rows.length, aliveCount: alive.length };
+};
+
 /* 디버그/검증용 (테스트에서만 사용) */
 BA.debug = {
   teleport(x, y){ const p = G.entities[0]; if (p){ p.x = x; p.y = y; G.cam.x = x; G.cam.y = y; } },
   teleportTile(tx, ty){ BA.debug.teleport(tx*T, ty*T); },
   giveSuper(v){ const p = G.entities[0]; if (p) p.super = v == null ? 100 : v; },
+  giveHyper(v){ const c = G.combo; if (v === false){ c.ready = false; c.n = 0; c.t = 0; } else { c.ready = true; c.n = c.need; c.t = c.max; } },
+  setCombo(n){ const c = G.combo; c.n = Math.max(0, Math.min(c.need, n | 0)); c.t = c.n > 0 ? c.max : 0; c.ready = c.n >= c.need; },
+  setPlayerFever(t){ const p = G.entities[0]; if (p){ const v = t == null ? HYPER.feverT : t; p.fever = v > 0 ? { t: v, max: HYPER.feverT } : null; } },
+  setInvuln(t){ const p = G.entities[0]; if (p) p.invulnT = Math.max(0, t || 0); },
   setTeamGems(team, n){
     const list = G.entities.filter(e => e.team === team && e.alive);
     for (const e of G.entities) if (e.team === team) e.gems = 0;
@@ -2186,12 +2486,15 @@ BA.debug = {
     const p = G.entities[0];
     return {
       state: G.state, mode: G.mode, paused: G.paused, frozen: G.frozen, intro: G.intro, time: G.time,
-      cd: G.cd.slice(), teamGems: G.teamGems.slice(), matchTime: G.matchTime, over: G.over ? Object.assign({}, G.over) : null,
-      poison: G.poison ? { phase: G.poison.phase, r: G.poison.r, elapsed: G.poison.elapsed, t: G.poison.t } : null,
+      cd: G.cd.slice(), teamGems: G.teamGems.slice(), matchTime: G.matchTime, timeMin: G.timeMin, over: G.over ? Object.assign({}, G.over) : null,
+      poison: G.poison ? { phase: G.poison.phase, r: G.poison.r, elapsed: G.poison.elapsed, t: G.poison.t, wait: G.poison.WAIT, dur: G.poison.DUR } : null,
+      gemTimer: G.gemTimer,
+      combo: { n: G.combo.n, t: Math.round(G.combo.t*100)/100, max: G.combo.max, need: G.combo.need, ready: G.combo.ready, casts: G.combo.casts, seq: G.combo.seq },
+      hyperReady: G.combo.ready,
       gems: G.gems.length, cubes: G.cubes.length, boxes: G.boxes.filter(b => b.alive).length,
       projectiles: G.projectiles.length,
-      player: p ? { x: p.x, y: p.y, hp: p.hp, maxHp: p.maxHp, alive: p.alive, super: p.super, gems: p.gems, cubes: p.cubes, reloadT: p.reloadT, inBush: p.inBush, shield: p.shield, respawnT: p.respawnT, rank: p.rank, facing: p.facing, kills: p.stats.kills, deaths: p.stats.deaths, dmg: Math.round(p.stats.dmg), shots: p.stats.shots, hits: p.stats.hits } : null,
-      ents: G.entities.map(e => ({ id: e.id, name: e.name, brawler: e.brawler, team: e.team, isPlayer: e.isPlayer, x: Math.round(e.x), y: Math.round(e.y), hp: Math.round(e.hp), maxHp: e.maxHp, alive: e.alive, super: e.super, gems: e.gems, cubes: e.cubes, inBush: e.inBush, shield: e.shield, respawnT: e.respawnT, rank: e.rank, facing: e.facing }))
+      player: p ? { x: p.x, y: p.y, hp: p.hp, maxHp: p.maxHp, alive: p.alive, super: p.super, gems: p.gems, cubes: p.cubes, reloadT: p.reloadT, inBush: p.inBush, shield: p.shield, respawnT: p.respawnT, rank: p.rank, facing: p.facing, kills: p.stats.kills, deaths: p.stats.deaths, dmg: Math.round(p.stats.dmg), shots: p.stats.shots, hits: p.stats.hits, fever: p.fever ? Math.round(p.fever.t*100)/100 : 0, invulnT: Math.round((p.invulnT||0)*100)/100, hypers: p.stats.hypers, mvx: Math.round(p.mvx), mvy: Math.round(p.mvy), kx: Math.round(p.kx), ky: Math.round(p.ky) } : null,
+      ents: G.entities.map(e => ({ id: e.id, name: e.name, brawler: e.brawler, team: e.team, isPlayer: e.isPlayer, x: Math.round(e.x), y: Math.round(e.y), hp: Math.round(e.hp), maxHp: e.maxHp, alive: e.alive, super: e.super, gems: e.gems, cubes: e.cubes, inBush: e.inBush, shield: e.shield, respawnT: e.respawnT, rank: e.rank, facing: e.facing, kills: e.stats.kills, fever: e.fever ? Math.round(e.fever.t*100)/100 : 0, invulnT: Math.round((e.invulnT||0)*100)/100 }))
     };
   }
 };
@@ -2207,6 +2510,10 @@ function bindGlobalInput(){
     const c = ev.code;
     if (c === 'KeyE' || c === 'ShiftLeft' || c === 'ShiftRight' || c === 'KeyQ'){
       if (!ev.repeat){ Input.supKey = true; }
+      ev.preventDefault(); return;
+    }
+    if (c === 'KeyR' || c === 'KeyF'){
+      if (!ev.repeat){ Input.hyperKey = true; }
       ev.preventDefault(); return;
     }
     if (c === 'Space' || c.startsWith('Arrow')) ev.preventDefault();
@@ -2837,6 +3144,12 @@ function renderGame(t){
 
   ctx.restore();
 
+  /* --- 콤보 필살기 플래시 --- */
+  if (G.flash > 0){
+    ctx.fillStyle = 'rgba(' + (G.flashColor || '255,236,150') + ',' + Math.min(0.55, G.flash*0.5).toFixed(3) + ')';
+    ctx.fillRect(0, 0, W, H);
+  }
+
   /* --- 화면 공간: 독구름 밖 경고 비네트 --- */
   if (G.mode === 'showdown' && G.poison && G.poison.phase !== 'wait' && player && player.alive && player.inPoison){
     const vg = ctx.createRadialGradient(W/2, H/2, Math.min(W,H)*0.3, W/2, H/2, Math.max(W,H)*0.72);
@@ -2924,6 +3237,36 @@ function drawEntity(e, t, inBushPass){
     ctx.strokeStyle = pal.light;
     ctx.beginPath(); ctx.arc(0, 0, 86, -t*9 % 6.283, (-t*9 % 6.283) + 2.0); ctx.stroke();
     ctx.globalAlpha = 1;
+  }
+  // 콤보 필살기 피버: 별빛 오라 + 회전하는 별
+  if (e.fever){
+    ctx.save();
+    const fp = 0.5 + 0.5*Math.sin(t*15 + e.id);
+    const fg = ctx.createRadialGradient(0, 0, 10, 0, 0, 62);
+    fg.addColorStop(0, 'rgba(255,246,194,.62)'); fg.addColorStop(0.5, 'rgba(255,212,71,.34)'); fg.addColorStop(1, 'rgba(255,120,80,0)');
+    ctx.globalAlpha = 0.75 + 0.25*fp;
+    ctx.fillStyle = fg; ctx.beginPath(); ctx.arc(0, 0, 62, 0, 6.283); ctx.fill();
+    ctx.globalAlpha = 0.85;
+    ctx.strokeStyle = '#fff6c2'; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.arc(0, 0, 34 + Math.sin(t*12)*2.5, 0, 6.283); ctx.stroke();
+    ctx.strokeStyle = '#ff8fd0'; ctx.lineWidth = 3;
+    for (let i = 0; i < 2; i++){
+      const a0 = t*7 + i*Math.PI;
+      ctx.beginPath(); ctx.arc(0, 0, 43, a0 % 6.283, (a0 % 6.283) + 1.9); ctx.stroke();
+    }
+    for (let i = 0; i < 4; i++){
+      const a = t*4.5 + i*Math.PI/2;
+      ctx.fillStyle = i % 2 ? '#fff6c2' : '#ffd447';
+      starPath(ctx, Math.cos(a)*50, Math.sin(a)*50, 7.5, 3.2, 5, a*1.5); ctx.fill();
+    }
+    ctx.restore();
+  }
+  // 피버 시작 무적 반짝 링
+  if (e.invulnT > 0){
+    ctx.save(); ctx.globalAlpha = 0.7 + 0.3*Math.sin(t*20);
+    ctx.strokeStyle = '#fffbe0'; ctx.lineWidth = 3; ctx.setLineDash([8, 6]);
+    ctx.beginPath(); ctx.arc(0, 0, 31, 0, 6.283); ctx.stroke(); ctx.setLineDash([]);
+    ctx.restore();
   }
   // 본체 (회전)
   ctx.save();
@@ -3171,7 +3514,8 @@ const $ = id => document.getElementById(id);
 const clamp = (v,a,b) => v < a ? a : (v > b ? b : v);
 
 const SAVE_KEY = 'sb_arena_v1';
-const prefs = { mode: 'gem', brawler: 'ruby', quizOn: true, muted: false };
+const TIME_OPTS = [3, 5, 7, 10];
+const prefs = { mode: 'gem', brawler: 'ruby', quizOn: true, muted: false, timeMin: 5 };
 try{
   const raw = localStorage.getItem(SAVE_KEY);
   if (raw){
@@ -3181,6 +3525,7 @@ try{
       if (BRAWLERS[o.brawler]) prefs.brawler = o.brawler;
       if (typeof o.quizOn === 'boolean') prefs.quizOn = o.quizOn;
       if (typeof o.muted === 'boolean') prefs.muted = o.muted;
+      if (TIME_OPTS.indexOf(o.timeMin) >= 0) prefs.timeMin = o.timeMin;
     }
   }
 }catch(e){}
@@ -3188,8 +3533,9 @@ function savePrefs(){ try{ localStorage.setItem(SAVE_KEY, JSON.stringify(prefs))
 
 const els = {};
 ['screenTitle','screenGame','screenResult','bgCanvas','gameCanvas','hudCenter','hudTimer','announce',
- 'touchUI','joyHint','joyBase','joyKnob','btnSuper','btnAttack','superPct','pcHint',
- 'quizModal','quizTitle','quizSub','quizQ','quizOpts','quizBar','pauseModal','btnResume','btnRestart','btnQuit',
+ 'touchUI','joyHint','joyBase','joyKnob','btnSuper','btnHyper','btnAttack','superPct','hyperPct','pcHint',
+ 'rankBox','rkList','rkSub','comboHud','cmbNum','cmbLabel','cmbFill','cmbHint','timeSeg',
+ 'quizModal','quizTitle','quizSub','quizQ','quizOpts','quizBar','quizTimeTxt','pauseModal','btnResume','btnRestart','btnQuit',
  'btnPause','btnMute','btnPlay','optQuiz','optSound','brawlerList','resultCard','resRibbon','resTitle','resSub','resStats','mvpBox',
  'btnAgain','btnHome','modeGem','modeShowdown'].forEach(id => els[id] = $(id));
 
@@ -3246,6 +3592,13 @@ function syncOptions(){
   G.quizOn = prefs.quizOn; G.muted = prefs.muted;
   SFX.setMuted(prefs.muted);
 }
+function syncTimeSeg(){
+  document.querySelectorAll('#timeSeg .tseg').forEach(function(b){
+    const on = parseInt(b.dataset.min, 10) === prefs.timeMin;
+    b.classList.toggle('sel', on);
+    b.setAttribute('aria-checked', on ? 'true' : 'false');
+  });
+}
 
 /* ---------------- 게임 시작 / 종료 ---------------- */
 function startGame(mode, brawler){
@@ -3256,7 +3609,7 @@ function startGame(mode, brawler){
   G.quizOn = prefs.quizOn; G.muted = prefs.muted; G.brawlerId = brawler;
   showScreen('game');
   els.announce.innerHTML = '';
-  BA.startMatch(mode, brawler);
+  BA.startMatch(mode, brawler, { timeMin: prefs.timeMin });
   BA.Render.resize();
   BA.Render.bgStop();
   BA.Render.startLoop();
@@ -3267,6 +3620,10 @@ function startGame(mode, brawler){
   els.btnSuper.classList.remove('ready');
   els.btnSuper.style.setProperty('--chg', 0);
   els.superPct.textContent = '0%';
+  els.btnHyper.classList.remove('ready', 'held');
+  els.btnHyper.style.setProperty('--chg', 0);
+  els.hyperPct.textContent = '0/5';
+  els.comboHud.classList.remove('on', 'ready');
 }
 function toTitle(){
   BA.endToTitle();
@@ -3300,9 +3657,36 @@ function buildHud(mode){
   hud.blue = $('hudBlue'); hud.red = $('hudRed'); hud.mine = $('hudMine');
   hud.alive = $('hudAlive'); hud.cubes = $('hudCubes');
   hud.cdChip = $('cdChip'); hud.cdNum = $('cdNum');
-  hud.cache = {};
+  hud.cache = {}; hud.lastSuper = -1; hud.lastHyper = ''; hud.lastCombo = ''; hud.rkKey = '';
 }
 function setTxt(el, v){ if (el && el._v !== v){ el._v = v; el.textContent = v; } }
+function escHtml(s){ return String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+function teamDotColor(r){ if (r.isPlayer) return '#d9ff3f'; if (hud.mode === 'gem' && r.team === 0) return '#38bdf8'; return '#ef4444'; }
+function renderRank(){
+  if (!els.rankBox || !els.rkList) return;
+  const rk = BA.computeRanking();
+  if (!rk || !rk.top || !rk.top.length) return;
+  const mk = (r) => {
+    const cls = 'rk-row' + (r.isPlayer ? ' me' : '') + (r.out ? ' out' : '');
+    const val = rk.mode === 'gem'
+      ? '💎' + r.gems + (r.kills > 0 ? ' ⚔' + r.kills : '')
+      : (r.out ? '☠' : '🔥' + r.cubes + (r.kills > 0 ? ' ⚔' + r.kills : ''));
+    return { cls: cls, no: r.rank, dot: teamDotColor(r), name: r.name, val: val };
+  };
+  const rows = rk.top.map(mk);
+  if (rk.extra && rk.me && !rk.top.some(r => r.isPlayer)) rows.push(null, mk(rk.me));
+  const key = rk.mode + '|' + rows.map(r => r === null ? '-' : [r.no, r.name, r.val, r.cls, r.dot].join(',')).join(';');
+  if (hud.rkKey === key) return;
+  hud.rkKey = key;
+  let html = '';
+  rows.forEach(function(r){
+    if (r === null){ html += '<div class="rk-sep"></div>'; return; }
+    html += '<div class="' + r.cls + '"><span class="rk-no">' + r.no + '</span><span class="rk-dot" style="background:' + r.dot + '"></span><span class="rk-name">' + escHtml(r.name) + '</span><span class="rk-val">' + r.val + '</span></div>';
+  });
+  els.rkList.innerHTML = html;
+  const sub = rk.mode === 'gem' ? (rk.total + '명') : ('생존 ' + rk.aliveCount + '/' + rk.total);
+  if (els.rkSub.textContent !== sub) els.rkSub.textContent = sub;
+}
 function updateHud(){
   if (G.state !== 'play') return;
   const p = G.entities[0];
@@ -3323,11 +3707,12 @@ function updateHud(){
     setTxt(hud.cubes, String(p ? p.cubes : 0));
     const po = G.poison;
     if (po){
+      const waitT = (po.WAIT != null ? po.WAIT : 18);
       if (po.phase === 'wait'){
         if (hud.cdChip.hasAttribute('hidden')) hud.cdChip.removeAttribute('hidden');
         hud.cdChip.classList.remove('red');
-        setTxt(hud.cdNum, fmtTime(18 - po.t));
-        setTxt(els.hudTimer, '☠ ' + fmtTime(18 - po.t));
+        setTxt(hud.cdNum, fmtTime(waitT - po.t));
+        setTxt(els.hudTimer, '☠ ' + fmtTime(waitT - po.t));
       } else {
         if (hud.cdChip.hasAttribute('hidden')) hud.cdChip.removeAttribute('hidden');
         hud.cdChip.classList.add('red');
@@ -3346,10 +3731,39 @@ function updateHud(){
       els.btnSuper.classList.toggle('ready', sv >= 100);
     }
   }
-  // 퀴즈 타이머 바
+  // 콤보 카운터 + 콤보 타이머 게이지 + 필살기 버튼
+  const cb = G.combo;
+  if (cb){
+    const ready = !!cb.ready;
+    const show = ready || cb.n >= 2;
+    els.comboHud.classList.toggle('on', show);
+    els.comboHud.classList.toggle('ready', ready);
+    const ckey = [show, ready, cb.n, Math.round(cb.t*10)].join('|');
+    if (hud.lastCombo !== ckey){
+      hud.lastCombo = ckey;
+      if (show){
+        els.cmbNum.textContent = ready ? String(cb.need) : String(cb.n);
+        els.cmbLabel.textContent = ready ? 'MAX!' : 'COMBO!';
+        els.cmbFill.style.width = (ready ? 100 : clamp(cb.t / cb.max, 0, 1) * 100).toFixed(1) + '%';
+        els.cmbHint.textContent = ready ? '🌟 필살기 준비! 버튼·R/F 발동' : '이어서 맞히면 콤보 유지! (5콤보 → 필살기)';
+      }
+    }
+    const hv = ready ? 100 : Math.round(cb.n / cb.need * 100);
+    const hk = hv + '|' + ready;
+    if (hud.lastHyper !== hk){
+      hud.lastHyper = hk;
+      els.btnHyper.style.setProperty('--chg', hv);
+      els.btnHyper.classList.toggle('ready', ready);
+      els.hyperPct.textContent = ready ? 'READY!' : cb.n + '/' + cb.need;
+    }
+  }
+  // 실시간 순위
+  renderRank();
+  // 퀴즈 타이머 바 + 남은 시간 숫자
   if (G.quiz){
     const frac = clamp(G.quiz.time / G.quiz.maxTime, 0, 1);
     els.quizBar.style.width = (frac*100).toFixed(1) + '%';
+    if (els.quizTimeTxt) setTxt(els.quizTimeTxt, String(Math.max(0, Math.ceil(G.quiz.time))));
     if (G.quiz.kind === 'gem' && p) G.quiz.time = Math.max(0, p.respawnT);
   }
 }
@@ -3386,7 +3800,7 @@ function onJoy(active, bx, by, kx, ky){
   els.joyHint.style.opacity = '0';
 }
 function onBtn(kind, on){
-  const el = kind === 'atk' ? els.btnAttack : els.btnSuper;
+  const el = kind === 'atk' ? els.btnAttack : (kind === 'sup' ? els.btnSuper : els.btnHyper);
   el.classList.toggle('held', !!on);
 }
 
@@ -3396,7 +3810,7 @@ function openQuiz(info){
   quizLocked = false;
   const q = info.q;
   els.quizTitle.textContent = info.kind === 'gem' ? '⚡ 부활 찬스!' : '💫 별빛 부활 퀴즈!';
-  els.quizSub.textContent = info.kind === 'gem' ? '맞히면 바로 부활 + 강화 실드! (초4 ' + q.tag + ')' : '맞히면 한 번 더 살아나요! (초4 ' + q.tag + ')';
+  els.quizSub.textContent = info.kind === 'gem' ? '15초 안에 맞히면 바로 부활 + 강화 실드! (초4 ' + q.tag + ')' : '15초 안에 맞히면 한 번 더 살아나요! (초4 ' + q.tag + ')';
   els.quizQ.textContent = q.q;
   els.quizOpts.innerHTML = '';
   q.opts.forEach(function(opt, i){
@@ -3408,6 +3822,7 @@ function openQuiz(info){
     els.quizOpts.appendChild(b);
   });
   els.quizBar.style.width = '100%';
+  if (els.quizTimeTxt) els.quizTimeTxt.textContent = String(Math.ceil(info.time));
   els.quizModal.classList.add('open');
 }
 function closeQuizUI(){
@@ -3473,6 +3888,14 @@ function bindUI(){
 
   els.modeGem.addEventListener('click', function(){ SFX.resume(); SFX.play('click'); setMode('gem'); });
   els.modeShowdown.addEventListener('click', function(){ SFX.resume(); SFX.play('click'); setMode('showdown'); });
+  document.querySelectorAll('#timeSeg .tseg').forEach(function(b){
+    b.addEventListener('click', function(){
+      const n = parseInt(b.dataset.min, 10);
+      if (TIME_OPTS.indexOf(n) < 0) return;
+      prefs.timeMin = n; savePrefs(); syncTimeSeg();
+      SFX.resume(); SFX.play('click');
+    });
+  });
   els.optQuiz.addEventListener('click', function(){
     prefs.quizOn = !prefs.quizOn; savePrefs(); syncOptions();
     SFX.resume(); SFX.play('click');
@@ -3498,9 +3921,15 @@ function bindUI(){
   els.btnHome.addEventListener('click', function(){ SFX.play('click'); toTitle(); });
 
   // 버튼은 터치에서도 'click' 반응을 위해 포커스 해제
-  [els.btnAttack, els.btnSuper].forEach(function(b){
+  [els.btnAttack, els.btnSuper, els.btnHyper].forEach(function(b){
     b.addEventListener('contextmenu', function(e){ e.preventDefault(); });
     b.addEventListener('click', function(e){ e.preventDefault(); });
+  });
+  // PC 마우스로 필살기 버튼 클릭도 발동 (터치 탭은 pointerup 에서 처리)
+  els.btnHyper.addEventListener('click', function(){
+    if (G.state !== 'play' || G.paused || G.frozen) return;
+    const p = G.entities[0];
+    if (p && p.alive && G.combo.ready) BA.Engine.castHyper(p);
   });
 
   window.addEventListener('resize', onResize);
@@ -3567,6 +3996,7 @@ function init(){
   syncOptions();
   buildBrawlerCards();
   setMode(prefs.mode);
+  syncTimeSeg();
   bindUI();
   BA.bindGlobalInput();
   bindIosGuards();
