@@ -33,10 +33,10 @@ input{font-size:20px;padding:10px 14px;border-radius:14px;border:3px solid #ffd4
 #killlog{top:calc(8px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);font-size:14px;text-align:center;pointer-events:none;max-width:40vw}
 #killlog div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #killlog div{background:rgba(0,0,0,.45);border-radius:10px;padding:3px 10px;margin:2px}
-#joy{position:absolute;left:calc(18px + env(safe-area-inset-left));bottom:calc(22px + env(safe-area-inset-bottom));width:clamp(116px,24vmin,168px);height:clamp(116px,24vmin,168px);border-radius:50%;background:rgba(255,255,255,.16);border:3px solid rgba(255,255,255,.45);z-index:6}
+#joy{position:absolute;touch-action:none;left:calc(18px + env(safe-area-inset-left));bottom:calc(22px + env(safe-area-inset-bottom));width:clamp(116px,24vmin,168px);height:clamp(116px,24vmin,168px);border-radius:50%;background:rgba(255,255,255,.16);border:3px solid rgba(255,255,255,.45);z-index:6}
 #knob{position:absolute;left:50%;top:50%;width:46%;height:46%;border-radius:50%;background:rgba(255,255,255,.75);transform:translate(-50%,-50%)}
-#atk{position:absolute;right:calc(20px + env(safe-area-inset-right));bottom:calc(22px + env(safe-area-inset-bottom));width:clamp(104px,22vmin,152px);height:clamp(104px,22vmin,152px);border-radius:50%;border:4px solid rgba(255,255,255,.6);background:radial-gradient(circle at 35% 30%,#ffa8a8,#e03131 70%);color:#fff;font-size:clamp(30px,7vmin,46px);z-index:6}
-#ult{position:absolute;right:calc(20px + env(safe-area-inset-right) + clamp(104px,22vmin,152px) - 34px);bottom:calc(22px + env(safe-area-inset-bottom) + clamp(104px,22vmin,152px) - 26px);width:clamp(66px,14vmin,92px);height:clamp(66px,14vmin,92px);border-radius:50%;border:4px solid rgba(255,255,255,.5);background:radial-gradient(circle at 35% 30%,#e5dbff,#7048e8 70%);color:#fff;font-size:clamp(24px,5.5vmin,36px);z-index:6;opacity:.45}
+#atk{position:absolute;touch-action:none;right:calc(20px + env(safe-area-inset-right));bottom:calc(22px + env(safe-area-inset-bottom));width:clamp(104px,22vmin,152px);height:clamp(104px,22vmin,152px);border-radius:50%;border:4px solid rgba(255,255,255,.6);background:radial-gradient(circle at 35% 30%,#ffa8a8,#e03131 70%);color:#fff;font-size:clamp(30px,7vmin,46px);z-index:6}
+#ult{position:absolute;touch-action:none;right:calc(20px + env(safe-area-inset-right) + clamp(104px,22vmin,152px) - 34px);bottom:calc(22px + env(safe-area-inset-bottom) + clamp(104px,22vmin,152px) - 26px);width:clamp(66px,14vmin,92px);height:clamp(66px,14vmin,92px);border-radius:50%;border:4px solid rgba(255,255,255,.5);background:radial-gradient(circle at 35% 30%,#e5dbff,#7048e8 70%);color:#fff;font-size:clamp(24px,5.5vmin,36px);z-index:6;opacity:.45}
 #ult.ready{opacity:1;animation:pulse .55s infinite alternate;border-color:#ffd43b}
 @keyframes pulse{from{transform:scale(1)}to{transform:scale(1.14);box-shadow:0 0 34px #ffd43b}}
 #quiz{position:fixed;inset:0;z-index:20;display:none;align-items:center;justify-content:center;background:rgba(10,5,30,.55)}
@@ -186,13 +186,19 @@ let S=null; // state
 function inWall(x,y,r){for(const w of WALLS){if(x+r>w[0]&&x-r<w[0]+w[2]&&y+r>w[1]&&y-r<w[1]+w[3])return w}return null}
 function moveEnt(e,dx,dy,dt){
  let nx=clamp(e.x+dx*dt,34,WORLD.w-34),ny=clamp(e.y+dy*dt,34,WORLD.h-34);
+ // 어떤 이유로든 벽 안에 들어가 있으면 빠져나오는 움직임은 막지 않아요 (자리에서 영원히 갇히는 오류 방지)
+ if(inWall(e.x,e.y,26)){e.x=nx;e.y=ny;return}
  if(!inWall(nx,e.y,26))e.x=nx; if(!inWall(e.x,ny,26))e.y=ny;
 }
+// 시작 위치는 벽(책상·책장)과 겹치지 않는 안전한 자리만 써요.
+// 예전엔 원형 배치라 0번(내 캐릭터)이 오른쪽 책장 안에 스폰돼 움직일 수 없었어요.
+const SPAWNS=[[190,210],[1510,210],[190,940],[1510,940],[850,270],[850,880]];
 function makePlayer(id,name,brawler,hat,isBot,total){
- const b=BRAWLERS[brawler];const ang=(id/Math.max(2,total||6))*Math.PI*2;
+ const b=BRAWLERS[brawler];
  const pc=PLAYER_COLORS[id%PLAYER_COLORS.length];
- return{id,name,brawler,hat:hat||"",bot:!!isBot,color:pc.c,colorName:pc.name,x:WORLD.w/2+Math.cos(ang)*640,y:WORLD.h/2+Math.sin(ang)*420,
- hp:b.hp,maxhp:b.hp,face:ang+Math.PI,ammo:3,reloadT:0,cool:0,ult:0,cubes:0,kills:0,alive:true,stun:0,shield:0,
+ const sp=SPAWNS[id%SPAWNS.length];
+ return{id,name,brawler,hat:hat||"",bot:!!isBot,color:pc.c,colorName:pc.name,x:sp[0],y:sp[1],
+ hp:b.hp,maxhp:b.hp,face:Math.atan2(WORLD.h/2-sp[1],WORLD.w/2-sp[0]),ammo:3,reloadT:0,cool:0,ult:0,cubes:0,kills:0,alive:true,stun:0,shield:0,
  input:{mx:0,my:0,fire:false,ult:false},aiT:rnd(0,.4),tx:0,ty:0,flash:0,swing:0,place:0};
 }
 function newMatch(humans,total){ // humans:[{id,name,brawler,hat}], total: 총 인원 2~6
@@ -309,8 +315,10 @@ function stepSim(dt){
    if(p.bot)botThink(p,dt);
    const b=BRAWLERS[p.brawler];
    if(p.stun<=0&&p.shield<=0){
-     const m=Math.hypot(p.input.mx,p.input.my);
-     if(m>.12){moveEnt(p,p.input.mx/m*b.speed*clamp(m,0,1),p.input.my/m*b.speed*clamp(m,0,1),dt);if(!p.input.fire)p.face=Math.atan2(p.input.my,p.input.mx)}
+     // 입력값이 비어 있거나 이상해도(NaN 등) 이동이 멈추지 않게 숫자로 정리해요
+     const imx=clamp(+p.input.mx||0,-1,1),imy=clamp(+p.input.my||0,-1,1);
+     const m=Math.hypot(imx,imy);
+     if(m>.08){moveEnt(p,imx/m*b.speed*clamp(m,0,1),imy/m*b.speed*clamp(m,0,1),dt);if(!p.input.fire)p.face=Math.atan2(imy,imx)}
      if(p.input.fire)fire(p);
      if(p.input.ult){useUlt(p);p.input.ult=false}
    }
@@ -377,20 +385,28 @@ const input={mx:0,my:0,fire:false,ult:false};
 (function joystick(){
  const joy=$("joy"),knob=$("knob");let pid=null;
  function set(e){const r=joy.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let dx=(e.clientX-cx)/(r.width/2),dy=(e.clientY-cy)/(r.height/2);const m=Math.hypot(dx,dy);if(m>1){dx/=m;dy/=m}input.mx=dx;input.my=dy;knob.style.transform=`translate(calc(-50% + ${dx*r.width*.27}px),calc(-50% + ${dy*r.height*.27}px))`}
- joy.addEventListener("pointerdown",e=>{pid=e.pointerId;joy.setPointerCapture(pid);set(e)});
- joy.addEventListener("pointermove",e=>{if(e.pointerId===pid)set(e)});
+ joy.addEventListener("pointerdown",e=>{e.preventDefault();pid=e.pointerId;try{joy.setPointerCapture(pid)}catch(err){}set(e)});
+ joy.addEventListener("pointermove",e=>{if(e.pointerId===pid){e.preventDefault();set(e)}});
  const end=e=>{if(e.pointerId===pid){pid=null;input.mx=input.my=0;knob.style.transform="translate(-50%,-50%)"}};
  joy.addEventListener("pointerup",end);joy.addEventListener("pointercancel",end);
  const atk=$("atk");atk.addEventListener("pointerdown",e=>{e.preventDefault();input.fire=true});["pointerup","pointercancel","pointerleave"].forEach(t=>atk.addEventListener(t,()=>input.fire=false));
  $("ult").addEventListener("pointerdown",e=>{e.preventDefault();input.ult=true;sfx(880,.15,"sawtooth",.06)});
- const keys={};addEventListener("keydown",e=>{keys[e.key]=true;if(e.key===" ")input.fire=true;if(e.key==="e"||e.key==="E")input.ult=true;upd()});
- addEventListener("keyup",e=>{keys[e.key]=false;if(e.key===" ")input.fire=false;upd()});
+ const keys={};
+ const keyName=e=>e.key.length===1?e.key.toLowerCase():e.key;
+ const typing=()=>{const t=document.activeElement;return t&&(t.tagName==="INPUT"||t.tagName==="TEXTAREA")};
+ addEventListener("keydown",e=>{if(typing())return;const k=keyName(e);
+   if(["ArrowRight","ArrowLeft","ArrowDown","ArrowUp"," "].includes(k))e.preventDefault();
+   keys[k]=true;if(k===" ")input.fire=true;if(k==="e")input.ult=true;upd()});
+ addEventListener("keyup",e=>{const k=keyName(e);keys[k]=false;if(k===" ")input.fire=false;upd()});
+ addEventListener("blur",()=>{for(const k in keys)keys[k]=false;input.mx=input.my=0;input.fire=false});
  function upd(){if(pid!==null)return;input.mx=(keys.ArrowRight||keys.d?1:0)-(keys.ArrowLeft||keys.a?1:0);input.my=(keys.ArrowDown||keys.s?1:0)-(keys.ArrowUp||keys.w?1:0)}
  document.addEventListener("gesturestart",e=>e.preventDefault());
  let lastTouch=0;document.addEventListener("touchend",e=>{const n=Date.now();if(n-lastTouch<320)e.preventDefault();lastTouch=n},{passive:false});
 })();
 function myName(){const n=$("nick").value.trim()||"브롤러";localStorage.setItem("schoolBrawlNick",n);return n}
 function startView(id){myId=id;ended=false;killFeed=[];particles=[];floats=[];quizStreak=0;usedQ.clear();quizCorrect=0;
+ if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
+ input.mx=input.my=0;input.fire=false;input.ult=false;
  $("lobby").style.display="none";$("game").style.display="block";resize();setTimeout(resize,120);toast("🔥 쇼다운 시작! 최후의 1인이 돼요!",2200);sfx(523,.15);setTimeout(()=>sfx(784,.2),160);
  requestAnimationFrame(frame);}
 let lastT=0,sendT=0,hudT=0,lastHud="",lastRank="";
@@ -609,7 +625,7 @@ renderSizeSel();
 $("soloBtn").onclick=()=>{mode="solo";roomMax=sizeSel;newMatch([{id:0,name:myName(),brawler:myBrawler,hat:myHat}],sizeSel);startView(0)};
 function showRoom(code,isHost){
  $("roomInfo").style.display="block";$("roomCodeTxt").textContent=code;
- const url=new URL(location.href);url.search="?room="+code+"&v=18";
+ const url=new URL(location.href);url.search="?room="+code+"&v=19";
  $("qrBox").innerHTML="";new QRCode($("qrBox"),{text:url.toString(),width:210,height:210});
  $("startBtn").style.display=isHost?"inline-block":"none";
 }
