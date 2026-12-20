@@ -157,6 +157,37 @@ h1.logo span{background:linear-gradient(90deg,#ffe37a 0%,#ffb347 45%,#ff6b81 100
   box-shadow:0 0 20px rgba(90,180,255,.6)}
 .shield-chip.show{display:flex}
 
+/* ============ 새 흥미 요소: 파워 칩 · 돌발 미션 · 콤보 핫 · 황금 배너 ============ */
+.power-chips{position:absolute;left:12px;bottom:48px;display:flex;flex-direction:column;gap:5px;align-items:flex-start;z-index:5;pointer-events:none}
+.power-chip{display:none;align-items:center;gap:5px;padding:5px 11px;border-radius:999px;font-weight:900;font-size:12.5px;color:#fff;white-space:nowrap;box-shadow:0 0 16px rgba(0,0,0,.35)}
+.power-chip.show{display:flex;animation:comboPop .2s ease}
+.power-chip b{font-variant-numeric:tabular-nums}
+.power-chip.magnet{background:rgba(200,70,30,.88);border:1.5px solid #ffb38a}
+.power-chip.turbo{background:rgba(190,140,0,.9);border:1.5px solid #fff09a;color:#fffbe6}
+.power-chip.starshield{background:rgba(40,80,170,.9);border:1.5px solid #ffe98a;color:#fff7d1;box-shadow:0 0 18px rgba(255,225,120,.55)}
+.mission-box{position:absolute;left:50%;top:10px;transform:translateX(-50%);display:none;flex-direction:column;gap:3px;min-width:190px;max-width:min(56%,430px);
+  padding:7px 14px 8px;border-radius:16px;background:linear-gradient(180deg,rgba(40,26,110,.92),rgba(16,12,60,.92));border:2px solid var(--gold);z-index:6;pointer-events:none;
+  box-shadow:0 0 22px rgba(255,212,71,.4);backdrop-filter:blur(3px)}
+.mission-box.show{display:flex;animation:missionPop .28s ease}
+.mission-box.done{border-color:#8dffc0;box-shadow:0 0 28px rgba(141,255,192,.75)}
+.mission-box.fail{opacity:.65;border-color:#a9b3df}
+.mission-head{display:flex;align-items:center;gap:6px;white-space:nowrap;overflow:hidden}
+.m-tag{flex:0 0 auto;font-size:11px;font-weight:900;color:#3a2000;background:linear-gradient(90deg,#ffe37a,#ffb347);border-radius:999px;padding:2px 8px;letter-spacing:-.2px}
+#missionText{font-size:clamp(13px,1.7vw,16px);font-weight:900;color:#fff;overflow:hidden;text-overflow:ellipsis}
+.mission-meta{display:flex;align-items:center;gap:8px}
+#missionProg{font-size:12px;font-weight:900;color:#ffe98a;flex:0 0 auto;font-variant-numeric:tabular-nums}
+.m-bar{flex:1;height:6px;border-radius:999px;background:rgba(255,255,255,.14);overflow:hidden}
+.m-bar i{display:block;height:100%;width:100%;border-radius:999px;background:linear-gradient(90deg,#ffd447,#ff8a3d);transition:width .12s linear}
+.mission-box.done .m-bar i{background:#8dffc0}
+.combo-badge.hot{border-color:#ff8a3d;box-shadow:0 0 18px rgba(255,140,60,.55);animation:comboHot .45s infinite alternate}
+.stage-banner.gold{border-color:#ffe98a;background:linear-gradient(90deg,rgba(255,212,71,.96),rgba(255,150,40,.96));color:#3a2000;text-shadow:0 1px 0 rgba(255,255,255,.5);box-shadow:0 0 50px rgba(255,210,90,.8)}
+@keyframes missionPop{0%{opacity:0;transform:translateX(-50%) translateY(-10px) scale(.86)}100%{opacity:1;transform:translateX(-50%) translateY(0) scale(1)}}
+@keyframes comboHot{from{filter:brightness(1)}to{filter:brightness(1.28)}}
+@media (max-width:640px){
+  .mission-box{top:52px;max-width:88vw;padding:6px 11px 7px}
+  .power-chips{bottom:46px}
+}
+
 /* ============ 모달 ============ */
 .modal{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(4,7,24,.8);backdrop-filter:blur(5px);z-index:60;touch-action:manipulation}
 .modal.open{display:flex;animation:fadeIn .15s ease}
@@ -450,7 +481,7 @@ h1.logo span{background:linear-gradient(90deg,#ffe37a 0%,#ffb347 45%,#ff6b81 100
         <button class="menu-card mc-shop" id="btnShop"><span class="mc-ico">🛍️</span><span class="mc-txt"><b>상점 · 강화</b><small>스킨 해금 & 자석·쉴드·2배 점수</small></span></button>
         <button class="menu-card mc-tree" id="btnTree"><span class="mc-ico">🎄</span><span class="mc-txt"><b>트리 꾸미기</b><small>나만의 크리스마스 트리 꾸미기</small></span></button>
       </nav>
-      <p class="title-hint">🖐️ 드래그·방향키로 이동 &nbsp;·&nbsp; 🎁 스페이스바·버튼으로 선물 투하 &nbsp;·&nbsp; 🎵 8비트 캐럴</p>
+      <p class="title-hint">🖐️ 드래그·방향키 이동 &nbsp;·&nbsp; 🎁 스페이스바·버튼 투하 &nbsp;·&nbsp; 🌟 황금 굴뚝 ×3 &nbsp;·&nbsp; 🧲⚡🌟 하늘 아이템 &nbsp;·&nbsp; ⚡ 돌발 미션</p>
     </div>
   </section>
 
@@ -475,6 +506,15 @@ h1.logo span{background:linear-gradient(90deg,#ffe37a 0%,#ffb347 45%,#ff6b81 100
       <div class="countdown" id="countdown">3</div>
       <div class="room-board" id="roomBoard"></div>
       <div class="shield-chip" id="shieldChip">🛡️ 보호막 <b id="shieldTime">0</b>초</div>
+      <div class="power-chips" id="powerChips">
+        <div class="power-chip magnet" id="magnetChip">🧲 선물 자석 <b id="magnetTime">0</b>초</div>
+        <div class="power-chip turbo" id="turboChip">⚡ 터보 연사 <b id="turboTime">0</b>초</div>
+        <div class="power-chip starshield" id="starShieldChip">🌟 별빛 보호막</div>
+      </div>
+      <div class="mission-box" id="missionBox" aria-live="polite">
+        <div class="mission-head"><span class="m-tag">⚡ 돌발 미션!</span><span id="missionText"></span></div>
+        <div class="mission-meta"><span id="missionProg">0/0</span><div class="m-bar"><i id="missionBar"></i></div></div>
+      </div>
       <button class="drop-btn" id="btnDrop" aria-label="선물 투하">🎁<span>선물 투하!</span></button>
     </div>
   </section>
@@ -995,6 +1035,33 @@ SPR_SVG.item_shield = svgDoc('0 0 80 80', `
   <circle cx="40" cy="40" r="4.5" fill="#fff"/>
 `);
 
+/* ---- 하늘 아이템 3종: 선물 자석 · 터보 연사 · 별빛 보호막 ---- */
+SPR_SVG.item_magnet = svgDoc('0 0 80 80', `
+  <defs><linearGradient id="mg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff8a7a"/><stop offset="1" stop-color="#c41d2c"/></linearGradient></defs>
+  <circle cx="40" cy="40" r="35" fill="rgba(255,150,110,.2)"/>
+  <path d="M22 18 V46 A18 18 0 0 0 58 46 V18" fill="none" stroke="url(#mg)" stroke-width="15" stroke-linecap="butt"/>
+  <path d="M22 18 V46 A18 18 0 0 0 36 63" fill="none" stroke="#ffb3a8" stroke-width="4" opacity=".55" stroke-linecap="round"/>
+  <rect x="14.5" y="8" width="15" height="16" rx="2" fill="#eef3ff" stroke="#8a98c8" stroke-width="2.5"/>
+  <rect x="50.5" y="8" width="15" height="16" rx="2" fill="#eef3ff" stroke="#8a98c8" stroke-width="2.5"/>
+  <path d="M26 10 V22 M35 10 V22 M45 10 V22 M54 10 V22" stroke="#b6c4e6" stroke-width="2" opacity=".8"/>
+  <g fill="#fff"><path d="M64 30 l2 5 5 .7 -3.7 3.6 .8 5 -4.1 -2.5 -4.1 2.5 .8 -5 -3.7 -3.6 5 -.7z"/><path d="M14 58 l1.6 4 4 .6 -3 2.9 .7 4 -3.3 -2 -3.3 2 .7 -4 -3 -2.9 4 -.6z" opacity=".9"/></g>
+`);
+SPR_SVG.item_turbo = svgDoc('0 0 80 80', `
+  <defs><linearGradient id="tg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff9c4"/><stop offset=".5" stop-color="#ffe45c"/><stop offset="1" stop-color="#ff9f1f"/></linearGradient></defs>
+  <circle cx="40" cy="40" r="34" fill="rgba(255,228,92,.2)"/>
+  <circle cx="40" cy="40" r="33" fill="none" stroke="#ffe45c" stroke-width="3" stroke-dasharray="6 5"/>
+  <path d="M46 5 L17 45 H35 L29 75 L63 31 H44 Z" fill="url(#tg)" stroke="#c9860a" stroke-width="3.2" stroke-linejoin="round"/>
+  <path d="M43 14 L27 40" stroke="#fff" stroke-width="3.2" opacity=".8" stroke-linecap="round"/>
+  <g fill="#fff7d1"><circle cx="14" cy="16" r="2.2"/><circle cx="68" cy="20" r="2"/><circle cx="67" cy="60" r="2.2"/></g>
+`);
+SPR_SVG.item_starShield = svgDoc('0 0 80 80', `
+  <defs><linearGradient id="ssg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c9ecff"/><stop offset=".55" stop-color="#6fb8ff"/><stop offset="1" stop-color="#3a6fe0"/></linearGradient></defs>
+  <circle cx="40" cy="40" r="35" fill="rgba(255,233,138,.22)"/>
+  <path d="M40 6 L69 16 V40 C69 58 55 70 40 77 C25 70 11 58 11 40 V16 Z" fill="url(#ssg)" stroke="#fff3b0" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M40 20 L45 32 L58 33 L48 42 L51 55 L40 48 L29 55 L32 42 L22 33 L35 32 Z" fill="#ffe98a" stroke="#c9860a" stroke-width="2.2" stroke-linejoin="round"/>
+  <g fill="#fff"><circle cx="15" cy="13" r="2.4"/><circle cx="68" cy="12" r="2"/><circle cx="70" cy="58" r="2.2"/><circle cx="10" cy="52" r="1.8"/></g>
+`);
+
 /* ---- 장애물 ---- */
 SPR_SVG.obs_drone = svgDoc('0 0 100 100', `
   <defs><linearGradient id="dg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8ee65a"/><stop offset="1" stop-color="#3f9e25"/></linearGradient></defs>
@@ -1035,6 +1102,31 @@ SPR_SVG.obs_bomb = svgDoc('0 0 100 100', `
   <circle cx="42" cy="56" r="2.6" fill="#2b2f55"/><circle cx="58" cy="56" r="2.6" fill="#2b2f55"/>
   <path d="M38 73 Q50 67 62 73" stroke="#2b2f55" stroke-width="4" fill="none" stroke-linecap="round"/>
   <path d="M34 30 Q46 22 58 26" stroke="#fff" stroke-width="4" fill="none" opacity=".7" stroke-linecap="round"/>
+`);
+/* 새 방해 요소: 까마귀 · 돌풍 먹구름 */
+SPR_SVG.obs_crow = svgDoc('0 0 100 100', `
+  <defs><linearGradient id="crg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3f4578"/><stop offset="1" stop-color="#14162e"/></linearGradient></defs>
+  <path d="M22 48 Q6 30 4 12 Q22 24 36 40 Z" fill="#1d2040" stroke="#0c0e24" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M74 46 Q90 28 94 10 Q76 24 62 38 Z" fill="#1d2040" stroke="#0c0e24" stroke-width="3" stroke-linejoin="round"/>
+  <ellipse cx="49" cy="54" rx="24" ry="20" fill="url(#crg)" stroke="#0c0e24" stroke-width="3.5"/>
+  <circle cx="47" cy="36" r="14" fill="#23264c" stroke="#0c0e24" stroke-width="3"/>
+  <path d="M34 37 L15 43 L34 46 Z" fill="#ff9f1f" stroke="#c96a00" stroke-width="2.5" stroke-linejoin="round"/>
+  <circle cx="46" cy="32" r="3.6" fill="#fff"/><circle cx="45" cy="32" r="1.8" fill="#111"/>
+  <path d="M56 24 Q66 15 73 20 Q64 26 58 31 Z" fill="#2b2f5a" stroke="#0c0e24" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M40 71 L36 82 M52 71 L56 82" stroke="#ff9f1f" stroke-width="4" stroke-linecap="round"/>
+  <path d="M34 55 Q50 64 66 54" stroke="#555c98" stroke-width="3" fill="none" stroke-linecap="round" opacity=".75"/>
+`);
+SPR_SVG.obs_storm = svgDoc('0 0 110 110', `
+  <defs><linearGradient id="stg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7a58cc"/><stop offset="1" stop-color="#2a1c5e"/></linearGradient></defs>
+  <g fill="url(#stg)" stroke="#1a1240" stroke-width="3.5">
+    <circle cx="32" cy="50" r="21"/><circle cx="56" cy="36" r="25"/><circle cx="84" cy="50" r="21"/>
+    <rect x="20" y="50" width="78" height="25" rx="12.5"/>
+  </g>
+  <path d="M24 54 Q42 42 60 54 Q78 66 96 54" stroke="#d9c2ff" stroke-width="4" fill="none" stroke-linecap="round" opacity=".85"/>
+  <path d="M28 66 Q46 56 64 66 Q80 74 94 66" stroke="#9b7ae6" stroke-width="3" fill="none" stroke-linecap="round" opacity=".65"/>
+  <path d="M54 72 L42 88 H54 L46 104 H68 L58 88 H70 Z" fill="#ffe45c" stroke="#c9860a" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M32 44 L42 48 L34 51 Z M80 44 L70 48 L78 51 Z" fill="#fff"/>
+  <circle cx="46" cy="48" r="2.2" fill="#fff"/><circle cx="66" cy="48" r="2.2" fill="#fff"/>
 `);
 
 /* 이미지 로딩 */
@@ -1142,6 +1234,16 @@ const S = A.sfx = {
   error(){ tone({ f: 180, dur: 0.15, type: 'square', vol: 0.09 }); tone({ f: 140, dur: 0.2, type: 'square', vol: 0.09, delay: 0.13 }); },
   win(){ seq([523, 659, 784, 1046, 1318, 1568], 'square', 0.1, 0.1); tone({ f: 2093, dur: 0.5, type: 'triangle', vol: 0.11, delay: 0.62 }); },
   orn(){ tone({ f: 1175, dur: 0.06, type: 'triangle', vol: 0.09 }); tone({ f: 1568, dur: 0.1, type: 'triangle', vol: 0.08, delay: 0.04 }); },
+  /* 새 흥미 요소 효과음 */
+  goldAlert(){ seq([988, 1319, 1568], 'triangle', 0.09, 0.065); },
+  goldChim(){ seq([784, 988, 1175, 1568, 1976, 2637], 'square', 0.09, 0.05); tone({ f: 2093, dur: 0.34, type: 'triangle', vol: 0.1, delay: 0.36 }); noise(0.4, 0.05, 0.02, 5200, 'highpass'); },
+  magnet(){ tone({ f: 440, to: 880, dur: 0.2, type: 'sine', vol: 0.12 }); tone({ f: 880, dur: 0.12, type: 'triangle', vol: 0.09, delay: 0.15 }); },
+  turbo(){ tone({ f: 660, to: 1980, dur: 0.18, type: 'square', vol: 0.09 }); tone({ f: 1980, to: 2640, dur: 0.14, type: 'square', vol: 0.07, delay: 0.1 }); },
+  starShield(){ seq([1046, 1318, 1568, 2093], 'triangle', 0.1, 0.05); tone({ f: 2637, dur: 0.22, type: 'sine', vol: 0.08, delay: 0.2 }); },
+  missionAlert(){ seq([784, 1046, 1318], 'triangle', 0.09, 0.055); },
+  mission(){ seq([659, 784, 988, 1318, 1568], 'square', 0.09, 0.06); tone({ f: 2093, dur: 0.32, type: 'triangle', vol: 0.1, delay: 0.3 }); },
+  combo(){ tone({ f: 523, to: 1046, dur: 0.12, type: 'square', vol: 0.09 }); tone({ f: 1046, to: 1568, dur: 0.16, type: 'square', vol: 0.08, delay: 0.08 }); },
+  slow(){ tone({ f: 330, to: 130, dur: 0.3, type: 'triangle', vol: 0.1 }); noise(0.2, 0.06, 0, 900, 'bandpass'); },
 };
 
 /* ---------- 8비트 징글벨 BGM ---------- */
@@ -1223,10 +1325,15 @@ let canvas = null, ctx = null;
 let rafId = null, lastTs = 0;
 let lastFrameWall = 0, loopFails = 0, watchdogTimer = null, quizMode = null;
 const QUIZ_BONUS = X.QUIZ_BONUS = {stage: 150, gold: 120};
-const ITEM_SIZE = {gift: 52, bell: 56, candy: 52, gold: 62, shield: 56};
-const ITEM_GLOW = {gift:'rgba(255,120,140,.28)', bell:'rgba(255,212,71,.55)', candy:'rgba(255,255,255,.3)', gold:'rgba(255,220,90,.65)', shield:'rgba(120,200,255,.6)'};
+const ITEM_SIZE = {gift: 52, bell: 56, candy: 52, gold: 62, shield: 56, magnet: 58, turbo: 58, starShield: 58};
+const ITEM_GLOW = {gift:'rgba(255,120,140,.28)', bell:'rgba(255,212,71,.55)', candy:'rgba(255,255,255,.3)', gold:'rgba(255,220,90,.65)', shield:'rgba(120,200,255,.6)', magnet:'rgba(255,130,90,.55)', turbo:'rgba(255,235,90,.6)', starShield:'rgba(255,230,140,.65)'};
 const OBS_SIZE = {drone: 76, cloud: 92, bomb: 64};
 const OBS_R = {drone: 26, cloud: 32, bomb: 22};
+/* 새 흥미 요소 상수 */
+const SKY_ITEMS = ['magnet', 'turbo', 'starShield'];
+const SKY_ITEM_TIME = {magnet: 8, turbo: 7};
+const HAZ_SIZE = {crow: 70, storm: 98};
+const HAZ_R = {crow: 26, storm: 34};
 const HOUSE_STYLES = [
   {body:'#f2f4ff', body2:'#c6d1f2', roof:'#d13b4c', roof2:'#8f1f31', win:'#ffe07a', door:'#7a4a2a'},
   {body:'#fff0d6', body2:'#e3c79b', roof:'#2f8d62', roof2:'#1c5540', win:'#ffe07a', door:'#8a5b33'},
@@ -1257,6 +1364,13 @@ G.stage = 1; G.stageTime = 0; G.stageDur = 25; G.remaining = 25; G.runTime = 0;
 G.dropCd = 0; G.shake = 0; G.flash = 0; G.flashColor = '#ff4d5e';
 G.speed = 0; G.worldX = 0; G.animTime = 0;
 G.trailTimer = 0; G.over = false;
+/* 새 흥미 요소 상태 */
+G.hazards = []; G.fx = [];
+G.goldChimTimer = 0; G.goldChimDelivered = 0;
+G.skyTimer = 0; G.hazardTimer = 0;
+G.magnetTime = 0; G.turboTime = 0; G.starShield = 0; G.slow = 0;
+G.mission = null; G.missionCooldown = 0; G.missionsDone = 0; G.lastMissionId = '';
+G.streak = 0; G.itemPicked = 0;
 
 /* ================= 크기/레이아웃 ================= */
 G.resize = function(){
@@ -1290,6 +1404,7 @@ G.resize = function(){
     G.nextHouseX *= rx;
     G.items.forEach(it => { it.x *= rx; it.y *= ry; it.baseY *= ry; });
     G.obstacles.forEach(o => { o.x *= rx; o.y *= ry; o.baseY *= ry; });
+    G.hazards.forEach(o => { o.x *= rx; o.y *= ry; o.baseY *= ry; });
     G.gifts.forEach(g => { g.x *= rx; g.y *= ry; });
     G.player.y = U.clamp(G.player.y, G.playerMinY, G.playerMaxY);
     G.player.x = U.clamp(G.player.x, 84 * k, cw - 84 * k);
@@ -1345,6 +1460,14 @@ function resetRun(cfg){
   G.obsTimer = cfg.mode === 'room' ? 2.0 : 2.5;
   G.itemTimer = 0.7;
   G.trailTimer = 0;
+  /* 새 흥미 요소 초기화 */
+  G.hazards = []; G.fx = [];
+  G.goldChimTimer = 4.6 + rng() * 1.6; G.goldChimDelivered = 0;
+  G.skyTimer = 4.2 + rng() * 1.8;
+  G.hazardTimer = 7.5 + rng() * 2.5;
+  G.magnetTime = 0; G.turboTime = 0; G.starShield = 0; G.slow = 0;
+  G.mission = null; G.missionCooldown = 7 + rng() * 3; G.missionsDone = 0; G.lastMissionId = '';
+  G.streak = 0; G.itemPicked = 0;
   G.nextHouseX = G.cw * 0.42;
   // 첫 집들 미리 배치
   spawnHouse(); spawnHouse();
@@ -1355,7 +1478,7 @@ function resetRun(cfg){
   G.animTime = 0;
   syncHud(true);
 }
-function spawnHouse(){
+function spawnHouse(gold){
   const rng = G.rng, k = G.k;
   const w = G.houseW;
   const side = rng() < 0.5 ? 'L' : 'R';
@@ -1363,9 +1486,11 @@ function spawnHouse(){
     x: G.nextHouseX, w, v: Math.floor(rng() * HOUSE_STYLES.length), chimSide: side,
     chimX: G.nextHouseX + (side === 'L' ? w * 0.28 : w * 0.72),
     delivered: false, glow: 0, seed: rng() * 9, peak: (rng() - 0.5) * 10,
+    gold: !!gold, goldSeen: false,
   };
   G.houses.push(h);
   G.nextHouseX += w + (105 + rng() * 135) * k;
+  return h;
 }
 
 G.startSolo = function(){
@@ -1504,6 +1629,9 @@ function update(dt){
   G.invuln = Math.max(0, G.invuln - dt);
   G.dropCd = Math.max(0, G.dropCd - dt);
   if (G.shield > 0) G.shield = Math.max(0, G.shield - dt);
+  if (G.magnetTime > 0) G.magnetTime = Math.max(0, G.magnetTime - dt);
+  if (G.turboTime > 0) G.turboTime = Math.max(0, G.turboTime - dt);
+  if (G.slow > 0) G.slow = Math.max(0, G.slow - dt);
   if (G.feverTime > 0){
     G.feverTime -= dt;
     if (G.feverTime <= 0){ G.feverTime = 0; G.fever = 0; setFeverUi(false); }
@@ -1529,10 +1657,25 @@ function update(dt){
   for (const h of G.houses){
     h.x -= G.speed * dt; h.chimX -= G.speed * dt;
     if (h.glow > 0) h.glow = Math.max(0, h.glow - dt * 1.6);
+    if (h.gold && !h.goldSeen && h.x < cw - 24 * k){
+      h.goldSeen = true;
+      showBanner('🌟 황금 굴뚝 등장! 맞히면 ×3 🌟', 'gold');
+      X.Audio.sfx.goldAlert();
+    }
   }
   G.nextHouseX -= G.speed * dt;
-  while (G.houses.length && G.houses[0].x + G.houses[0].w < -40 * k) G.houses.shift();
+  while (G.houses.length && G.houses[0].x + G.houses[0].w < -40 * k){
+    const gone = G.houses.shift();
+    if (gone.gold && !gone.delivered) G.goldChimTimer = Math.min(G.goldChimTimer, 4 + G.rng() * 2.5);
+  }
   while (G.nextHouseX < cw + 420 * k) spawnHouse();
+  // 🌟 황금 굴뚝: 일정 주기로 등장 (미배달 황금 굴뚝이 화면에 없을 때만)
+  G.goldChimTimer -= dt;
+  const goldActive = G.houses.some(h => h.gold && !h.delivered && h.x + h.w > -20 * k);
+  if (G.goldChimTimer <= 0 && !goldActive){
+    spawnHouse(true);
+    G.goldChimTimer = 12 + G.rng() * 5;
+  }
 
   // 눈송이
   for (const f of G.snow){
@@ -1546,6 +1689,12 @@ function update(dt){
   G.goldTimer -= dt;
   const hasGold = G.items.some(i => i.type === 'gold');
   if (G.goldTimer <= 0 && !hasGold){ spawnItem('gold'); G.goldTimer = 9 + G.rng() * 4; }
+  // 🧲⚡🌟 하늘 아이템 등장 타이머
+  G.skyTimer -= dt;
+  if (G.skyTimer <= 0){
+    spawnSkyItem();
+    G.skyTimer = (G.cfg.mode === 'room' ? 11 : 13) + G.rng() * 5;
+  }
   const p = G.player;
   const magnetBase = G.upg.magnet;
   const magnetR = G.feverTime > 0 ? 99999 : (70 + magnetBase * 30) * k;
@@ -1570,6 +1719,33 @@ function update(dt){
   for (let i = G.gifts.length - 1; i >= 0; i--){
     const g = G.gifts[i];
     g.y += G.fallSpeed * dt; g.rot += dt * 5;
+    // 🧲 선물 자석: 가까운 굴뚝 쪽으로 휘어져 명중!
+    if (G.magnetTime > 0){
+      let best = null, bestDx = 1e9;
+      for (const h of G.houses){
+        if (h.delivered || h.x + h.w < -10 * k || h.x > cw + 10 * k) continue;
+        const dx = Math.abs(h.chimX - g.x);
+        if (dx < bestDx){ bestDx = dx; best = h; }
+      }
+      if (best && bestDx < 360 * k){
+        g.x += U.clamp(best.chimX - g.x, -660 * k * dt, 660 * k * dt);
+        g.magX = best.chimX;
+      } else g.magX = null;
+    } else g.magX = null;
+    // 선물로 하늘 아이템 맞히면 획득!
+    let giftGone = false;
+    for (let j = G.items.length - 1; j >= 0; j--){
+      const it = G.items[j];
+      if (!(it.type === 'magnet' || it.type === 'turbo' || it.type === 'starShield')) continue;
+      if (U.dist(g.x, g.y, it.x, it.y) < (it.r + 22 * k)){ collectItem(it, j); G.gifts.splice(i, 1); giftGone = true; break; }
+    }
+    if (giftGone) continue;
+    // 선물로 까마귀·먹구름 쫓아내기!
+    for (let j = G.hazards.length - 1; j >= 0; j--){
+      const hz = G.hazards[j];
+      if (U.dist(g.x, g.y, hz.x, hz.y) < (hz.r + 20) * k){ defeatHazard(hz, j, { gift: true }); G.gifts.splice(i, 1); giftGone = true; break; }
+    }
+    if (giftGone) continue;
     if (g.y >= G.chimTopY){
       // 굴뚝 판정
       let hit = null, bestDx = 1e9;
@@ -1612,6 +1788,9 @@ function update(dt){
         destroyObstacle(o, i, '피버 스매시! +50', 50);
       } else if (G.shield > 0){
         destroyObstacle(o, i, '🛡️ 방어! +30', 30);
+      } else if (G.starShield > 0){
+        blockWithStarShield(o.x, o.y);
+        destroyObstacle(o, i, '🌟 별빛 보호막! +40', 40);
       } else if (G.invuln > 0){
         // 무적 시간엔 통과
       } else {
@@ -1621,13 +1800,44 @@ function update(dt){
     }
   }
 
+  // 새 방해 요소: 까마귀 · 돌풍 먹구름 (닿으면 콤보 끊김+감속, 보호막 방어, 선물로 쫓아내면 보너스!)
+  G.hazardTimer -= dt;
+  const maxHaz = 2;
+  if (G.hazardTimer <= 0){
+    if (G.hazards.length < maxHaz) spawnHazard();
+    G.hazardTimer = (G.cfg.mode === 'room' ? 8.5 : 9.5) + G.rng() * 4.5;
+  }
+  for (let i = G.hazards.length - 1; i >= 0; i--){
+    const hz = G.hazards[i];
+    hz.x -= G.speed * hz.spd * dt;
+    hz.y = hz.baseY + Math.sin(G.animTime * hz.bobF + hz.ph) * hz.bobA * k;
+    hz.t += dt;
+    if (hz.x < -80 * k){ G.hazards.splice(i, 1); continue; }
+    const rrH = p.r * 0.72 * skinHitMul + hz.r * k * 0.82;
+    if (!hz.hit && U.dist(hz.x, hz.y, p.x, p.y) < rrH){
+      if (G.feverTime > 0){ defeatHazard(hz, i, { pts: 50, text: '💥 피버 스매시! +50' }); }
+      else if (G.shield > 0){ defeatHazard(hz, i, { pts: 30, text: '🛡️ 방어! +30' }); }
+      else if (G.starShield > 0){ blockWithStarShield(hz.x, hz.y); defeatHazard(hz, i, { pts: 40, text: '🌟 별빛 보호막! +40' }); }
+      else if (G.invuln > 0){ // 무적 시간엔 통과
+      } else { touchHazard(hz); G.hazards.splice(i, 1); }
+    }
+  }
+
   // 트레일/파티클/팝업
   G.trailTimer -= dt;
   if (G.trailTimer <= 0 && G.state === 'play'){
     G.trailTimer = 0.028;
-    const fr = G.feverTime > 0;
-    G.particles.push({ x: p.x - p.face * 46 * k + (Math.random() - 0.5) * 16 * k, y: p.y + (Math.random() - 0.5) * 22 * k, vx: -G.speed * 0.25 - 40 * k, vy: (Math.random() - 0.5) * 30 * k, g: 0, life: fr ? 0.7 : 0.5, max: fr ? 0.7 : 0.5, size: (fr ? 5 : 3.2) * k * (0.7 + Math.random()), color: fr ? `hsl(${(G.animTime * 260 + Math.random() * 60) % 360},100%,68%)` : (Math.random() < 0.3 ? '#fff3b0' : '#9fc0ff'), shape: 'star', rot: Math.random() * 6, vr: 2, alpha: 0.9 });
+    const fr = G.feverTime > 0, tb = G.turboTime > 0, mg = G.magnetTime > 0;
+    const trailCol = fr ? `hsl(${(G.animTime * 260 + Math.random() * 60) % 360},100%,68%)` : tb ? (Math.random() < 0.6 ? '#ffe45c' : '#fff7d1') : mg ? (Math.random() < 0.45 ? '#ffb38a' : '#ffd9c2') : (Math.random() < 0.3 ? '#fff3b0' : '#9fc0ff');
+    G.particles.push({ x: p.x - p.face * 46 * k + (Math.random() - 0.5) * 16 * k, y: p.y + (Math.random() - 0.5) * 22 * k, vx: -G.speed * 0.25 - 40 * k, vy: (Math.random() - 0.5) * 30 * k, g: 0, life: fr ? 0.7 : 0.5, max: fr ? 0.7 : 0.5, size: (fr ? 5 : tb ? 4.2 : 3.2) * k * (0.7 + Math.random()), color: trailCol, shape: 'star', rot: Math.random() * 6, vr: 2, alpha: 0.9 });
   }
+  // 지연 폭죽 큐 (황금 굴뚝 ×3)
+  for (let i = G.fx.length - 1; i >= 0; i--){
+    const f = G.fx[i]; f.t -= dt;
+    if (f.t <= 0){ burst(f.x, f.y, 18, f.pal); G.fx.splice(i, 1); }
+  }
+  // 돌발 미션
+  updateMission(dt);
   updateParticles(dt);
   updatePops(dt);
   syncHud(false);
@@ -1642,14 +1852,14 @@ function movePlayer(dt){
   if (G.keys.left) mx -= 1; if (G.keys.right) mx += 1;
   if (G.keys.up) my -= 1; if (G.keys.down) my += 1;
   if (mx || my){
-    const spd = 560 * k;
+    const spd = 560 * k * (G.slow > 0 ? 0.52 : 1);
     const len = Math.hypot(mx, my) || 1;
     p.x += mx / len * spd * dt; p.y += my / len * spd * dt;
     p.vx = mx / len * spd; p.vy = my / len * spd;
     if (mx < 0) p.face = -1; else if (mx > 0) p.face = 1;
     if (G.drag.active){ G.drag.active = false; }
   } else if (G.drag.active){
-    const ease = 1 - Math.exp(-20 * dt);
+    const ease = 1 - Math.exp(-(G.slow > 0 ? 9 : 20) * dt);
     const nx = p.x + (G.drag.tx - p.x) * ease;
     const ny = p.y + (G.drag.ty - p.y) * ease;
     p.vx = (nx - p.x) / Math.max(dt, 0.001); p.vy = (ny - p.y) / Math.max(dt, 0.001);
@@ -1679,7 +1889,27 @@ function spawnItem(forceType){
     else type = 'shield';
   }
   const y = G.playerMinY + 16 * k + rng() * Math.max(30, (G.playerMaxY - G.playerMinY - 30 * k));
-  G.items.push({ type, x: G.cw + 40 * k, baseY: y, y, ph: rng() * 6.28, r: (type === 'gold' ? 30 : type === 'shield' ? 26 : 24) * k, spin: 0 });
+  const isSky = type === 'magnet' || type === 'turbo' || type === 'starShield';
+  G.items.push({ type, x: G.cw + 40 * k, baseY: y, y, ph: rng() * 6.28, r: (type === 'gold' ? 30 : type === 'shield' ? 26 : isSky ? 30 : 24) * k, spin: 0 });
+}
+function spawnSkyItem(){
+  const rng = G.rng;
+  const onScreen = G.items.filter(it => SKY_ITEMS.includes(it.type)).map(it => it.type);
+  let pool = SKY_ITEMS.filter(t => !onScreen.includes(t));
+  if (!pool.length) pool = SKY_ITEMS;
+  const type = pool[Math.floor(rng() * pool.length)];
+  spawnItem(type);
+}
+function spawnHazard(){
+  const k = G.k, rng = G.rng;
+  const type = rng() < 0.55 ? 'crow' : 'storm';
+  const y = G.playerMinY + 26 * k + rng() * Math.max(30, (G.playerMaxY - G.playerMinY - 52 * k));
+  G.hazards.push({
+    type, x: G.cw + 80 * k, baseY: y, y, r: HAZ_R[type],
+    spd: type === 'crow' ? 1.5 : 1.06,
+    bobA: type === 'crow' ? 16 : 10, bobF: type === 'crow' ? 5.2 : 1.9,
+    ph: rng() * 6.28, t: 0, seed: rng() * 9, hit: false,
+  });
 }
 function spawnObstacle(){
   const k = G.k, rng = G.rng;
@@ -1726,11 +1956,16 @@ function setFeverUi(on){
 function collectItem(it, idx){
   const k = G.k, p = G.player;
   G.items.splice(idx, 1);
+  G.itemPicked++;
+  missionEvent('item');
   let pts = 0, txt = '';
   if (it.type === 'gift'){ pts = addScore(10); gainFever(4); X.Audio.sfx.collect(); txt = `+${pts}`; burst(it.x, it.y, 7, ['#ff8a96','#ffd447','#fff']); }
   else if (it.type === 'candy'){ pts = addScore(20); gainFever(8); X.Audio.sfx.candy(); txt = `+${pts}`; burst(it.x, it.y, 8, ['#ff6b78','#fff','#ffd447']); }
   else if (it.type === 'bell'){ pts = addScore(40); gainFever(15); X.Audio.sfx.bell(); txt = `+${pts}`; burst(it.x, it.y, 12, ['#ffd447','#fff3b0','#ffb300']); }
   else if (it.type === 'shield'){ pts = addScore(15); G.shield = 6 + G.upg.shield * 2.5; X.Audio.sfx.shield(); txt = '🛡️ 보호막!'; burst(it.x, it.y, 12, ['#9fdcff','#fff','#5bb8ff']); popText(it.x, it.y - 16 * k, '+15', '#9fdcff', 17); }
+  else if (it.type === 'magnet'){ pts = addScore(15); G.magnetTime = SKY_ITEM_TIME.magnet; X.Audio.sfx.magnet(); txt = '🧲 선물 자석!'; burst(it.x, it.y, 14, ['#ff9a7a','#ffd447','#fff']); popText(it.x, it.y - 16 * k, '+15', '#ffb38a', 17); }
+  else if (it.type === 'turbo'){ pts = addScore(15); G.turboTime = SKY_ITEM_TIME.turbo; X.Audio.sfx.turbo(); txt = '⚡ 터보 연사!'; burst(it.x, it.y, 14, ['#ffe45c','#fff3b0','#fff']); popText(it.x, it.y - 16 * k, '+15', '#ffe98a', 17); }
+  else if (it.type === 'starShield'){ pts = addScore(15); G.starShield = 1; X.Audio.sfx.starShield(); txt = '🌟 별빛 보호막!'; burst(it.x, it.y, 16, ['#ffe98a','#c9ecff','#fff']); popText(it.x, it.y - 16 * k, '+15', '#ffe98a', 17); }
   else if (it.type === 'gold'){
     if (G.cfg.mode === 'solo' && G.cfg.quizMode !== 'none'){
       pts = addScore(50, { raw: true });
@@ -1751,13 +1986,20 @@ function collectItem(it, idx){
       return;
     }
   }
-  if (txt) popText(it.x, it.y - 14 * k, txt, it.type === 'bell' ? '#ffd447' : '#ffffff', it.type === 'bell' ? 20 : 16);
+  if (txt){
+    const bigSky = it.type === 'bell' || it.type === 'magnet' || it.type === 'turbo' || it.type === 'starShield';
+    const col = bigSky ? '#ffd447' : it.type === 'magnet' ? '#ffb38a' : '#ffffff';
+    popText(it.x, it.y - 14 * k, txt, it.type === 'magnet' ? '#ffb38a' : col, bigSky ? 20 : 16);
+  }
 }
 function deliver(h, perfect, gx){
   const k = G.k;
+  const isGold = !!h.gold;
   h.delivered = true; h.glow = 1;
+  const prevCombo = G.combo;
   G.combo = perfect ? G.combo + 2 : G.combo + 1;
   G.maxCombo = Math.max(G.maxCombo, G.combo);
+  G.streak++;
   const base = perfect ? 100 : 60;
   const mult = 1 + Math.min(G.combo, 20) * 0.08;
   let pts = Math.round(base * mult);
@@ -1766,11 +2008,19 @@ function deliver(h, perfect, gx){
   if (dblChance > 0 && Math.random() < dblChance){ dbl = true; }
   pts = addScore(pts, { raw: false });
   if (dbl){ G.score += pts; pts *= 2; }
-  gainFever(perfect ? 14 : 7);
+  if (isGold){ G.score += pts * 2; pts *= 3; G.goldChimDelivered++; G.goldChimTimer = 9 + G.rng() * 4; }
+  gainFever(isGold ? (perfect ? 42 : 28) : (perfect ? 14 : 7));
   if (perfect) G.perfect++; else G.good++;
   G.delivered++;
   // 이펙트
-  if (perfect){
+  if (isGold){
+    X.Audio.sfx.goldChim();
+    fireworks(h.chimX, G.chimTopY - 6 * k);
+    popText(h.chimX, G.chimTopY - 42 * k, `🌟 황금 굴뚝 ${perfect ? 'PERFECT' : 'GOOD'}! ×3 +${pts}`, '#ffe98a', 26, true);
+    popText(h.chimX, G.chimTopY - 78 * k, '🎆 ×3 보너스! 🎆', '#ffd447', 21, true, 0.16);
+    G.flash = Math.max(G.flash, 0.22); G.flashColor = '#ffe98a';
+    G.shake = Math.max(G.shake, 0.25);
+  } else if (perfect){
     X.Audio.sfx.perfect();
     burst(h.chimX, G.chimTopY, 22, ['#ffd447','#fff3b0','#ff8a3d','#fff']);
     popText(h.chimX, G.chimTopY - 34 * k, `PERFECT! +${pts}`, '#ffd447', perfect ? 24 : 20, true);
@@ -1782,11 +2032,14 @@ function deliver(h, perfect, gx){
   }
   if (dbl) popText(h.chimX, G.chimTopY - 62 * k, '✨ 2배 찬스! ✨', '#ffb3ff', 19, true, 0.18);
   if (G.combo >= 3) popText(h.chimX + 20 * k, G.chimTopY - 14 * k, `COMBO ×${G.combo}`, '#ff9f6b', 15, false, 0.05);
+  if (Math.floor(G.combo / 5) > Math.floor(prevCombo / 5)) comboCelebrate(G.combo);
+  missionEvent('deliver', { perfect, gold: isGold });
   syncHud(true);
 }
 function missHit(x, y){
   const k = G.k;
-  G.combo = 0;
+  G.combo = 0; G.streak = 0;
+  missionEvent('miss');
   X.Audio.sfx.miss();
   puff(x, y, '#dfe6ff', 7);
   popText(x, y - 18 * k, '아깝다!', '#c9d1f7', 16);
@@ -1794,7 +2047,8 @@ function missHit(x, y){
 }
 function hitPlayer(o){
   const k = G.k, p = G.player;
-  G.hearts -= 1; G.combo = 0;
+  G.hearts -= 1; G.combo = 0; G.streak = 0;
+  missionEvent('miss');
   G.score = Math.max(0, G.score - 20);
   G.invuln = 1.8; G.shake = 0.5; G.flash = 0.35; G.flashColor = '#ff4d5e';
   X.Audio.sfx.hit();
@@ -1810,6 +2064,39 @@ function destroyObstacle(o, idx, text, pts){
   burst(o.x, o.y, 16, ['#ffd447','#ff8a96','#8fe3ff','#fff']);
   popText(o.x, o.y - 20 * k, `${text}`, '#ffd447', 17);
   X.Audio.sfx.smash();
+  syncHud(true);
+}
+function blockWithStarShield(x, y){
+  const k = G.k;
+  G.starShield = 0; G.invuln = 1.6;
+  burst(x, y, 24, ['#ffe98a','#c9ecff','#fff','#5bb8ff']);
+  puff(x, y, '#ffe98a', 8);
+  G.flash = Math.max(G.flash, 0.14); G.flashColor = '#ffe98a';
+  syncHud(true);
+}
+function defeatHazard(hz, idx, opts){
+  const o = opts || {};
+  if (idx >= 0 && G.hazards[idx] === hz) G.hazards.splice(idx, 1);
+  else { const k2 = G.hazards.indexOf(hz); if (k2 >= 0) G.hazards.splice(k2, 1); }
+  const k = G.k;
+  const name = hz.type === 'crow' ? '까마귀' : '먹구름';
+  const emoji = hz.type === 'crow' ? '🐦' : '🌩️';
+  const got = addScore(o.pts != null ? o.pts : 80);
+  gainFever(o.fever != null ? o.fever : 10);
+  burst(hz.x, hz.y, 18, hz.type === 'crow' ? ['#ffffff','#ffd447','#5bb8ff'] : ['#c9a6ff','#ffe45c','#fff']);
+  popText(hz.x, hz.y - 20 * k, o.text ? o.text : `${emoji} ${name} 격퇴! +${got}`, '#ffd447', 17);
+  X.Audio.sfx.smash();
+  if (o.gift) missionEvent('pest', { gift: true });
+  syncHud(true);
+}
+function touchHazard(hz){
+  const k = G.k, p = G.player;
+  G.combo = 0; G.streak = 0; G.slow = 1.6; G.shake = 0.25;
+  const name = hz.type === 'crow' ? '까마귀' : '먹구름';
+  X.Audio.sfx.slow();
+  puff(p.x, p.y, hz.type === 'crow' ? '#2b2f5a' : '#6a4bb8', 10);
+  popText(p.x, p.y - 44 * k, `🌀 ${name}! 콤보 끊김·감속`, '#ffb3d1', 16);
+  missionEvent('miss');
   syncHud(true);
 }
 function collapse(){
@@ -1879,7 +2166,10 @@ function advanceStage(){
   G.drag.active = false; G.drag.id = null;
   G.keys.left = G.keys.right = G.keys.up = G.keys.down = false;
   // 다음 구역 준비
-  G.obstacles.length = 0; G.gifts.length = 0; G.items.length = 0;
+  G.obstacles.length = 0; G.gifts.length = 0; G.items.length = 0; G.hazards.length = 0; G.fx.length = 0;
+  G.mission = null; G.missionCooldown = 6 + G.rng() * 3; hideMissionBox();
+  G.slow = 0; G.hazardTimer = 6 + G.rng() * 3;
+  if (!G.houses.some(h => h.gold && !h.delivered && h.x + h.w > -20 * G.k)) G.goldChimTimer = Math.min(G.goldChimTimer, 4 + G.rng() * 2);
   G.obsTimer = 2.3; G.itemTimer = 0.4; G.goldTimer = 6 + G.rng() * 3;
   const st = X.STAGES[G.stage - 1];
   showBanner(`${st.icon} ${G.stage}구역 · ${st.name}`, '');
@@ -1889,6 +2179,7 @@ function finishRun(reason){
   if (G.over) return;
   G.over = true;
   G.state = 'done';
+  G.mission = null; hideMissionBox();
   G.keys.left = G.keys.right = G.keys.up = G.keys.down = false; G.drag.active = false; G.drag.id = null;
   const res = X.Game.awardStars(G.score, { quizOk: G.quizzesOk, quizTotal: G.quizzesTotal });
   stopLoop();
@@ -1907,10 +2198,158 @@ G.awardStars = function(score, extra){
 };
 G.forceStop = function(){ stopLoop(); };
 
+/* ================= 돌발 미션 · 콤보 연출 ================= */
+const MISSION_DEFS = [
+  { id: 'streak3', text: '3연속 명중! (미스 없이)', goal: 3, time: 14, stars: 1, score: 120, dprog: () => Math.min(3, G.streak) },
+  { id: 'gold1',   text: '황금 굴뚝 1번 넣기!', goal: 1, time: 18, stars: 2, score: 220,
+    start: () => { if (!G.houses.some(h => h.gold && !h.delivered && h.x > -30 * G.k)) G.goldChimTimer = Math.min(G.goldChimTimer, 0.2); } },
+  { id: 'pest1',   text: '까마귀·먹구름 선물로 쫓아내기!', goal: 1, time: 16, stars: 1, score: 160,
+    start: () => { G.hazardTimer = Math.min(G.hazardTimer, 0.25); } },
+  { id: 'item3',   text: '아이템 3개 줍기!', goal: 3, time: 12, stars: 1, score: 100 },
+  { id: 'perfect2', text: 'PERFECT 2번!', goal: 2, time: 13, stars: 1, score: 130 },
+  { id: 'deliver4', text: '선물 4개 배달!', goal: 4, time: 13, stars: 1, score: 110 },
+  { id: 'combo5',  text: '5콤보 달성!', goal: 5, time: 14, stars: 2, score: 180, dprog: () => Math.min(5, G.combo) },
+];
+let hideMissionTimer = null;
+function missionBoxEl(){ return $('missionBox'); }
+function hideMissionBox(){
+  clearTimeout(hideMissionTimer);
+  const box = missionBoxEl(); if (!box) return;
+  box.classList.remove('show', 'done', 'fail');
+}
+function startMission(){
+  const pool = MISSION_DEFS.filter(m => m.id !== G.lastMissionId);
+  const def = pool[Math.floor(G.rng() * pool.length)] || MISSION_DEFS[0];
+  G.lastMissionId = def.id;
+  G.mission = { id: def.id, text: def.text, goal: def.goal, prog: 0, timeLeft: def.time, total: def.time, stars: def.stars, score: def.score, def };
+  if (def.dprog) G.mission.prog = U.clamp(def.dprog(), 0, def.goal);
+  if (def.start) def.start();
+  clearTimeout(hideMissionTimer);
+  X.Audio.sfx.missionAlert();
+  const box = missionBoxEl();
+  if (box){ box.classList.remove('done', 'fail'); box.classList.add('show'); }
+  const mt = $('missionText'); if (mt) mt.textContent = def.text;
+  syncMissionUi(true);
+}
+function updateMission(dt){
+  if (G.mission){
+    const m = G.mission;
+    if (m.def && m.def.dprog){
+      m.prog = U.clamp(m.def.dprog(), 0, m.goal);
+      if (m.prog >= m.goal){ completeMission(); return; }
+    }
+    m.timeLeft -= dt;
+    if (m.timeLeft <= 0){ failMission(); return; }
+    syncMissionUi(false);
+  } else {
+    G.missionCooldown -= dt;
+    if (G.missionCooldown <= 0 && G.state === 'play') startMission();
+  }
+}
+function missionEvent(kind, data){
+  const m = G.mission; if (!m) return;
+  if (kind === 'miss'){
+    if (m.id === 'streak3'){ m.prog = 0; syncMissionUi(true); }
+    return;
+  }
+  if (m.id === 'streak3' && kind === 'deliver') m.prog = Math.min(m.goal, G.streak);
+  else if (m.id === 'gold1' && kind === 'deliver' && data && data.gold) m.prog++;
+  else if (m.id === 'perfect2' && kind === 'deliver' && data && data.perfect) m.prog++;
+  else if (m.id === 'deliver4' && kind === 'deliver') m.prog++;
+  else if (m.id === 'item3' && kind === 'item') m.prog++;
+  else if (m.id === 'pest1' && kind === 'pest' && data && data.gift) m.prog++;
+  else if (m.id === 'combo5' && kind === 'deliver') m.prog = Math.min(m.goal, G.combo);
+  else return;
+  if (m.prog >= m.goal) completeMission();
+  else syncMissionUi(true);
+}
+function completeMission(){
+  const m = G.mission; if (!m) return;
+  G.mission = null; G.missionsDone++;
+  const d = X.Save.data;
+  d.stars += m.stars; X.Save.persist();
+  if (X.UI && X.UI.refreshStars) X.UI.refreshStars();
+  const pts = addScore(m.score, { raw: true });
+  gainFever(25);
+  X.Audio.sfx.mission();
+  const p = G.player, k = G.k;
+  popText(p.x, p.y - 116 * k, `🎉 미션 성공! +${pts} · ⭐+${m.stars}`, '#ffe98a', 22, true);
+  for (let i = 0; i < 22; i++){
+    const a = i / 22 * 6.283, s = (180 + Math.random() * 120) * k;
+    G.particles.push({ x: p.x, y: p.y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, g: 80 * k, life: 0.8, max: 0.8, size: (4 + Math.random() * 4) * k, color: ['#ffe98a','#ffd447','#8dffc0','#8fe3ff','#fff'][i % 5], shape: 'star', rot: Math.random() * 6, vr: 4, alpha: 1 });
+  }
+  G.flash = Math.max(G.flash, 0.18); G.flashColor = '#ffe98a';
+  const box = missionBoxEl();
+  if (box) box.classList.add('done');
+  const mt = $('missionText'); if (mt) mt.textContent = `✅ 미션 성공! ⭐+${m.stars} · +${pts}점`;
+  const mp = $('missionProg'); if (mp) mp.textContent = `${m.goal}/${m.goal}`;
+  const mb = $('missionBar'); if (mb) mb.style.width = '100%';
+  clearTimeout(hideMissionTimer);
+  hideMissionTimer = setTimeout(() => { if (!G.mission) hideMissionBox(); }, 1700);
+  G.missionCooldown = 5 + G.rng() * 3;
+  syncHud(true);
+}
+function failMission(){
+  const m = G.mission; if (!m) return;
+  G.mission = null;
+  const p = G.player, k = G.k;
+  X.Audio.sfx.error();
+  popText(p.x, p.y - 54 * k, '⏰ 미션 시간 초과!', '#c9d1f7', 16);
+  const box = missionBoxEl();
+  if (box) box.classList.add('fail');
+  const mt = $('missionText'); if (mt) mt.textContent = '⏰ 시간 초과! 다음 미션을 기다려요';
+  clearTimeout(hideMissionTimer);
+  hideMissionTimer = setTimeout(() => { if (!G.mission) hideMissionBox(); }, 1000);
+  G.missionCooldown = 4 + G.rng() * 3;
+}
+const missionCache = {};
+function syncMissionUi(force){
+  if (force){ for (const kk in missionCache) delete missionCache[kk]; }
+  const box = missionBoxEl(); if (!box) return;
+  const m = G.mission;
+  if (!m){
+    if (!box.classList.contains('done') && !box.classList.contains('fail')){
+      if (missionCache.show !== false){ missionCache.show = false; box.classList.remove('show'); }
+    }
+    return;
+  }
+  if (box.classList.contains('done') || box.classList.contains('fail')) box.classList.remove('done', 'fail');
+  if (missionCache.show !== true){ missionCache.show = true; box.classList.add('show'); }
+  const txt = $('missionText'); if (txt && missionCache.text !== m.text){ missionCache.text = m.text; txt.textContent = m.text; }
+  const progStr = `${Math.min(m.prog, m.goal)}/${m.goal}`;
+  const pr = $('missionProg'); if (pr && missionCache.prog !== progStr){ missionCache.prog = progStr; pr.textContent = progStr; }
+  const pct = Math.round(U.clamp(m.timeLeft / m.total, 0, 1) * 100);
+  const bar = $('missionBar'); if (bar && missionCache.bar !== pct){ missionCache.bar = pct; bar.style.width = pct + '%'; }
+}
+function fireworks(x, y){
+  const k = G.k;
+  const palettes = [
+    ['#ffd447','#fff3b0','#fff'], ['#ff5d7a','#ff8a96','#fff'], ['#5bb8ff','#8fe3ff','#fff'],
+    ['#8dffc0','#5ef2c2','#fff'], ['#c9a6ff','#a67cff','#fff'],
+  ];
+  burst(x, y, 30, ['#ffd447','#fff3b0','#ff8a3d','#fff']);
+  for (let i = 0; i < 5; i++){
+    const px = U.clamp(x + (Math.random() - 0.5) * 190 * k, 60 * k, G.cw - 60 * k);
+    const py = U.clamp(y - (20 + Math.random() * 130) * k, 30 * k, y);
+    G.fx.push({ t: 0.05 + i * 0.07, x: px, y: py, pal: palettes[i % palettes.length] });
+  }
+}
+function comboCelebrate(c){
+  const k = G.k, p = G.player;
+  X.Audio.sfx.combo();
+  G.flash = Math.max(G.flash, 0.14); G.flashColor = '#ffe98a';
+  G.shake = Math.max(G.shake, 0.18);
+  for (let i = 0; i < 26; i++){
+    const a = i / 26 * 6.283 + Math.random() * 0.2, s = (170 + Math.random() * 170) * k;
+    G.particles.push({ x: p.x, y: p.y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 30 * k, g: 90 * k, life: 0.85, max: 0.85, size: (3.6 + Math.random() * 4) * k, color: `hsl(${(i * 14 + c * 23) % 360},100%,66%)`, shape: 'star', rot: Math.random() * 6, vr: 5, alpha: 1 });
+  }
+  popText(U.clamp(p.x, 90 * k, G.cw - 90 * k), p.y - 88 * k, `🔥 ${c} COMBO!! 화려한 연속 배달!`, '#ff9f6b', 22, true);
+}
+
 /* ================= 입력 ================= */
 G.dropGift = function(){
   if (G.state !== 'play' || G.dropCd > 0) return;
-  G.dropCd = 0.24;
+  G.dropCd = G.turboTime > 0 ? 0.075 : 0.24;
   const k = G.k, p = G.player;
   G.gifts.push({ x: p.x + p.face * 10 * k, y: p.y + 30 * k, rot: 0, ph: Math.random() * 6 });
   X.Audio.sfx.drop();
@@ -2073,6 +2512,8 @@ function syncHud(force){
   if (cb){
     const show = G.combo >= 2;
     if (hudCache.comboShow !== show){ hudCache.comboShow = show; cb.classList.toggle('show', show); }
+    const hot = show && G.combo >= 5;
+    if (hudCache.comboHot !== hot){ hudCache.comboHot = hot; cb.classList.toggle('hot', hot); }
     if (show){
       setText('comboNum', String(G.combo));
       setText('comboMul', '×' + (1 + Math.min(G.combo, 20) * 0.08).toFixed(2));
@@ -2085,8 +2526,27 @@ function syncHud(force){
     if (hudCache.shieldOn !== on){ hudCache.shieldOn = on; sc.classList.toggle('show', on); }
     if (on) setText('shieldTime', String(Math.ceil(G.shield)));
   }
+  // 파워 칩 (🧲 선물 자석 · ⚡ 터보 연사 · 🌟 별빛 보호막)
+  const mch = $('magnetChip');
+  if (mch){
+    const on = G.magnetTime > 0;
+    if (hudCache.magnetOn !== on){ hudCache.magnetOn = on; mch.classList.toggle('show', on); }
+    if (on) setText('magnetTime', String(Math.ceil(G.magnetTime)));
+  }
+  const tch = $('turboChip');
+  if (tch){
+    const on = G.turboTime > 0;
+    if (hudCache.turboOn !== on){ hudCache.turboOn = on; tch.classList.toggle('show', on); }
+    if (on) setText('turboTime', String(Math.ceil(G.turboTime)));
+  }
+  const sch = $('starShieldChip');
+  if (sch){
+    const on = G.starShield > 0;
+    if (hudCache.starShieldOn !== on){ hudCache.starShieldOn = on; sch.classList.toggle('show', on); }
+  }
   const dropBtn = $('btnDrop');
   if (dropBtn){ const cool = G.dropCd > 0.05; if (hudCache.cool !== cool){ hudCache.cool = cool; dropBtn.classList.toggle('cool', cool); } }
+  syncMissionUi(false);
 }
 let bannerTimer = null;
 function showBanner(text, cls){
@@ -2267,6 +2727,7 @@ function render(dt){
   drawItems(t);
   drawGifts(t);
   drawObstacles(t);
+  drawHazards(t);
   drawPlayer(t);
   drawParticles();
   drawPops();
@@ -2349,15 +2810,40 @@ function drawHouse(h, t){
     ctx.beginPath(); ctx.arc(h.chimX + Math.sin(p * 5 + h.seed) * 8 * k, G.chimTopY - 8 * k - p * 46 * k, (4 + p * 9) * k, 0, 6.3); ctx.fill();
   }
   ctx.globalAlpha = 1;
-  // 굴뚝 몸통
+  // 굴뚝 몸통 (🌟 황금 굴뚝은 반짝이는 금빛 + ×3 배지)
   const cx = h.chimX, cw_ = G.chimW, ct = G.chimTopY;
-  rr(cx - cw_ / 2, ct, cw_, bt + 14 * k - ct, 3 * k); ctx.fillStyle = '#b0603f'; ctx.fill();
-  ctx.strokeStyle = '#6f3320'; ctx.lineWidth = 2.5 * k; ctx.stroke();
-  ctx.strokeStyle = 'rgba(111,51,32,.5)'; ctx.lineWidth = 1.4 * k;
-  for (let by = ct + 13 * k; by < bt + 10 * k; by += 10 * k){ ctx.beginPath(); ctx.moveTo(cx - cw_ / 2 + 1 * k, by); ctx.lineTo(cx + cw_ / 2 - 1 * k, by); ctx.stroke(); }
-  // 굴뚝 위 눈 + 입구
-  rr(cx - cw_ / 2 - 3 * k, ct - 2 * k, cw_ + 6 * k, 7 * k, 3 * k); ctx.fillStyle = '#f4f9ff'; ctx.fill();
-  rr(cx - cw_ / 2 + 5 * k, ct + 3 * k, cw_ - 10 * k, 5 * k, 2.5 * k); ctx.fillStyle = 'rgba(60,25,20,.88)'; ctx.fill();
+  if (h.gold){
+    const pulse = 0.7 + 0.3 * Math.sin(t * 5 + h.seed);
+    const ggg = ctx.createRadialGradient(cx, ct, 2 * k, cx, ct, 95 * k);
+    ggg.addColorStop(0, `rgba(255,230,120,${0.55 * pulse})`); ggg.addColorStop(1, 'rgba(255,230,120,0)');
+    ctx.fillStyle = ggg; ctx.beginPath(); ctx.arc(cx, ct, 95 * k, 0, 6.3); ctx.fill();
+    const cgr = ctx.createLinearGradient(cx - cw_ / 2, 0, cx + cw_ / 2, 0);
+    cgr.addColorStop(0, '#ffe98a'); cgr.addColorStop(.45, '#ffd447'); cgr.addColorStop(1, '#e08a00');
+    rr(cx - cw_ / 2, ct, cw_, bt + 14 * k - ct, 3 * k); ctx.fillStyle = cgr; ctx.fill();
+    ctx.strokeStyle = '#a86200'; ctx.lineWidth = 2.5 * k; ctx.stroke();
+    ctx.strokeStyle = 'rgba(168,98,0,.5)'; ctx.lineWidth = 1.4 * k;
+    for (let by = ct + 13 * k; by < bt + 10 * k; by += 10 * k){ ctx.beginPath(); ctx.moveTo(cx - cw_ / 2 + 1 * k, by); ctx.lineTo(cx + cw_ / 2 - 1 * k, by); ctx.stroke(); }
+    rr(cx - cw_ / 2 - 3 * k, ct - 2 * k, cw_ + 6 * k, 7 * k, 3 * k); ctx.fillStyle = '#fff7d1'; ctx.fill();
+    rr(cx - cw_ / 2 + 5 * k, ct + 3 * k, cw_ - 10 * k, 5 * k, 2.5 * k); ctx.fillStyle = 'rgba(90,40,0,.9)'; ctx.fill();
+    for (let i = 0; i < 5; i++){
+      const ang = t * 1.7 + i * 1.2566;
+      const sx2 = cx + Math.cos(ang) * cw_ * 0.95, sy2 = ct - 6 * k + Math.sin(ang) * 20 * k;
+      const tw = 0.55 + 0.45 * Math.sin(t * 6 + i * 1.9);
+      drawStarShape(sx2, sy2, (4.5 + 2 * tw) * k, (2 + tw) * k, 4, i % 2 ? '#fff7d1' : '#ffd447', ang);
+    }
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
+    ctx.font = `900 ${Math.round(21 * k)}px 'Noto Sans KR','Malgun Gothic',sans-serif`;
+    ctx.strokeStyle = 'rgba(40,20,0,.9)'; ctx.lineWidth = Math.max(3, 5 * k);
+    ctx.strokeText('×3', cx, ct - 30 * k);
+    ctx.fillStyle = '#ffe98a'; ctx.fillText('×3', cx, ct - 30 * k);
+  } else {
+    rr(cx - cw_ / 2, ct, cw_, bt + 14 * k - ct, 3 * k); ctx.fillStyle = '#b0603f'; ctx.fill();
+    ctx.strokeStyle = '#6f3320'; ctx.lineWidth = 2.5 * k; ctx.stroke();
+    ctx.strokeStyle = 'rgba(111,51,32,.5)'; ctx.lineWidth = 1.4 * k;
+    for (let by = ct + 13 * k; by < bt + 10 * k; by += 10 * k){ ctx.beginPath(); ctx.moveTo(cx - cw_ / 2 + 1 * k, by); ctx.lineTo(cx + cw_ / 2 - 1 * k, by); ctx.stroke(); }
+    rr(cx - cw_ / 2 - 3 * k, ct - 2 * k, cw_ + 6 * k, 7 * k, 3 * k); ctx.fillStyle = '#f4f9ff'; ctx.fill();
+    rr(cx - cw_ / 2 + 5 * k, ct + 3 * k, cw_ - 10 * k, 5 * k, 2.5 * k); ctx.fillStyle = 'rgba(60,25,20,.88)'; ctx.fill();
+  }
 
   if (h.delivered){
     const tw = 0.75 + 0.25 * Math.sin(t * 6 + h.seed);
@@ -2395,9 +2881,18 @@ function drawItems(t){
     const gg = ctx.createRadialGradient(it.x, it.y, 2 * k, it.x, it.y, sz * 0.86);
     gg.addColorStop(0, ITEM_GLOW[it.type]); gg.addColorStop(1, 'rgba(0,0,0,0)');
     ctx.fillStyle = gg; ctx.beginPath(); ctx.arc(it.x, it.y, sz * 0.86, 0, 6.3); ctx.fill();
+    const isSkyItem = it.type === 'magnet' || it.type === 'turbo' || it.type === 'starShield';
+    if (isSkyItem){
+      // 하늘 아이템은 반짝이는 점선 고리로 표시
+      ctx.save(); ctx.translate(it.x, it.y); ctx.rotate(t * 1.6 + it.ph);
+      ctx.strokeStyle = it.type === 'magnet' ? 'rgba(255,170,120,.85)' : it.type === 'turbo' ? 'rgba(255,235,110,.9)' : 'rgba(255,233,150,.9)';
+      ctx.lineWidth = 3 * k; ctx.setLineDash([7 * k, 5 * k]);
+      ctx.beginPath(); ctx.arc(0, 0, sz * 0.68, 0, 6.3); ctx.stroke();
+      ctx.setLineDash([]); ctx.restore();
+    }
     const img = X.SPR['item_' + it.type];
     ctx.save(); ctx.translate(it.x, it.y);
-    if (it.type === 'gold'){ ctx.rotate(Math.sin(t * 3) * 0.1); const sc = 1 + 0.06 * Math.sin(t * 5); ctx.scale(sc, sc); }
+    if (it.type === 'gold' || isSkyItem){ ctx.rotate(Math.sin(t * 3 + it.ph) * 0.12); const sc = 1 + 0.07 * Math.sin(t * 5 + it.ph); ctx.scale(sc, sc); }
     else if (it.type === 'gift') ctx.rotate(Math.sin(t * 2.4 + it.ph) * 0.14);
     else if (it.type === 'candy') ctx.rotate(Math.sin(t * 2 + it.ph) * 0.18);
     else if (it.type === 'bell') ctx.rotate(Math.sin(t * 6 + it.ph) * 0.22);
@@ -2411,8 +2906,14 @@ function drawGifts(t){
     // 조준 점선
     ctx.strokeStyle = 'rgba(255,255,255,.3)'; ctx.lineWidth = 2 * k; ctx.setLineDash([4 * k, 6 * k]);
     ctx.beginPath(); ctx.moveTo(g.x, g.y + 14 * k); ctx.lineTo(g.x, G.chimTopY); ctx.stroke(); ctx.setLineDash([]);
+    // 🧲 선물 자석: 굴뚝으로 휘어지는 유도선
+    if (g.magX != null && G.magnetTime > 0){
+      ctx.strokeStyle = 'rgba(255,150,110,.6)'; ctx.lineWidth = 3 * k; ctx.setLineDash([6 * k, 5 * k]);
+      ctx.beginPath(); ctx.moveTo(g.x, g.y); ctx.quadraticCurveTo((g.x + g.magX) / 2, g.y + 30 * k, g.magX, G.chimTopY); ctx.stroke(); ctx.setLineDash([]);
+    }
     const img = X.SPR.item_gift, sz = 44 * k;
     ctx.save(); ctx.translate(g.x, g.y); ctx.rotate(Math.sin(g.rot * 2) * 0.3);
+    if (G.turboTime > 0){ ctx.shadowColor = '#ffe45c'; ctx.shadowBlur = 14 * k; }
     if (img && img.complete) ctx.drawImage(img, -sz / 2, -sz / 2, sz, sz);
     ctx.restore();
   }
@@ -2427,6 +2928,21 @@ function drawObstacles(t){
     if (o.type === 'drone') ctx.rotate(Math.sin(o.t * 5) * 0.08);
     else if (o.type === 'bomb') ctx.rotate(Math.sin(o.t * 2.2) * 0.18);
     ctx.globalAlpha = 0.9;
+    if (img && img.complete) ctx.drawImage(img, -sz / 2, -sz / 2, sz, sz);
+    ctx.restore();
+  }
+}
+function drawHazards(t){
+  const k = G.k;
+  for (const hz of G.hazards){
+    const sz = HAZ_SIZE[hz.type] * k;
+    const img = X.SPR['obs_' + hz.type];
+    const aura = ctx.createRadialGradient(hz.x, hz.y, 2 * k, hz.x, hz.y, sz * 0.72);
+    aura.addColorStop(0, hz.type === 'crow' ? 'rgba(60,60,120,.3)' : 'rgba(150,90,255,.32)'); aura.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = aura; ctx.beginPath(); ctx.arc(hz.x, hz.y, sz * 0.72, 0, 6.3); ctx.fill();
+    ctx.save(); ctx.translate(hz.x, hz.y);
+    if (hz.type === 'crow') ctx.rotate(Math.sin(hz.t * 9) * 0.1);
+    else { const sc = 1 + 0.05 * Math.sin(hz.t * 4); ctx.scale(sc, sc); ctx.rotate(Math.sin(hz.t * 2.4) * 0.08); }
     if (img && img.complete) ctx.drawImage(img, -sz / 2, -sz / 2, sz, sz);
     ctx.restore();
   }
@@ -2471,6 +2987,34 @@ function drawPlayer(t){
   // 피버 중 루돌프 불빛
   if (G.feverTime > 0){
     ctx.fillStyle = 'rgba(255,80,110,.85)'; ctx.beginPath(); ctx.arc(p.x + p.face * 58 * k, py + 2 * k, 5 * k, 0, 6.3); ctx.fill();
+  }
+  // 🌟 별빛 보호막: 1회 무효 + 무적 반짝임
+  if (G.starShield > 0){
+    const r = (60 + Math.sin(t * 5) * 3) * k;
+    ctx.save();
+    ctx.strokeStyle = 'rgba(255,233,150,.95)'; ctx.lineWidth = 4 * k; ctx.beginPath(); ctx.arc(p.x, py, r, 0, 6.3); ctx.stroke();
+    ctx.strokeStyle = 'rgba(160,215,255,.75)'; ctx.lineWidth = 2.5 * k; ctx.setLineDash([8 * k, 8 * k]); ctx.lineDashOffset = -t * 40 * k; ctx.beginPath(); ctx.arc(p.x, py, r - 6 * k, 0, 6.3); ctx.stroke(); ctx.setLineDash([]);
+    for (let i = 0; i < 6; i++){
+      const ang = t * 1.8 + i * 1.047;
+      const sx2 = p.x + Math.cos(ang) * r, sy2 = py + Math.sin(ang) * r;
+      const tw = 0.6 + 0.4 * Math.sin(t * 7 + i * 2.1);
+      drawStarShape(sx2, sy2, (6 * tw) * k, (2.6 * tw) * k, 4, i % 2 ? '#fff7d1' : '#ffe98a', ang);
+    }
+    ctx.restore();
+  }
+  // ⚡ 터보 연사 표시
+  if (G.turboTime > 0 && G.feverTime <= 0){
+    ctx.save(); ctx.globalAlpha = 0.6;
+    ctx.strokeStyle = '#ffe45c'; ctx.lineWidth = 3 * k; ctx.setLineDash([10 * k, 8 * k]); ctx.lineDashOffset = -t * 90 * k;
+    ctx.beginPath(); ctx.arc(p.x, py, 52 * k, 0, 6.3); ctx.stroke(); ctx.setLineDash([]); ctx.restore();
+  }
+  // 🌀 감속(방해 요소 충돌) 표시
+  if (G.slow > 0){
+    ctx.save();
+    ctx.strokeStyle = `rgba(190,120,255,${0.5 + 0.25 * Math.sin(t * 12)})`; ctx.lineWidth = 3.5 * k;
+    ctx.setLineDash([9 * k, 7 * k]); ctx.lineDashOffset = t * 30 * k;
+    ctx.beginPath(); ctx.ellipse(p.x, py + 46 * k, 42 * k, 11 * k, 0, 0, 6.3); ctx.stroke();
+    ctx.setLineDash([]); ctx.restore();
   }
 }
 function drawParticles(){
