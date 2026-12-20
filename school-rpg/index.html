@@ -47,8 +47,10 @@ input{font-size:20px;padding:10px 14px;border-radius:14px;border:3px solid #ffd4
 #killlog div{background:rgba(0,0,0,.45);border-radius:10px;padding:3px 10px;margin:2px}
 #joy{position:absolute;touch-action:none;left:calc(18px + env(safe-area-inset-left));bottom:calc(22px + env(safe-area-inset-bottom));width:clamp(132px,27vmin,184px);height:clamp(132px,27vmin,184px);border-radius:50%;background:rgba(255,255,255,.16);border:3px solid rgba(255,255,255,.45);z-index:6}
 #knob{position:absolute;left:50%;top:50%;width:46%;height:46%;border-radius:50%;background:rgba(255,255,255,.75);transform:translate(-50%,-50%)}
-#atk{position:absolute;touch-action:none;right:calc(20px + env(safe-area-inset-right));bottom:calc(22px + env(safe-area-inset-bottom));width:clamp(116px,24vmin,164px);height:clamp(116px,24vmin,164px);border-radius:50%;border:4px solid rgba(255,255,255,.6);background:radial-gradient(circle at 35% 30%,#ffa8a8,#e03131 70%);color:#fff;font-size:clamp(32px,7.5vmin,50px);z-index:6}
-#ult{position:absolute;touch-action:none;right:calc(20px + env(safe-area-inset-right) + clamp(104px,22vmin,152px) - 34px);bottom:calc(22px + env(safe-area-inset-bottom) + clamp(104px,22vmin,152px) - 26px);width:clamp(66px,14vmin,92px);height:clamp(66px,14vmin,92px);border-radius:50%;border:4px solid rgba(255,255,255,.5);background:radial-gradient(circle at 35% 30%,#e5dbff,#7048e8 70%);color:#fff;font-size:clamp(24px,5.5vmin,36px);z-index:6;opacity:.45}
+#atk{position:absolute;touch-action:none;pointer-events:auto;-webkit-touch-callout:none;cursor:pointer;right:calc(20px + env(safe-area-inset-right));bottom:calc(22px + env(safe-area-inset-bottom));width:clamp(116px,24vmin,164px);height:clamp(116px,24vmin,164px);border-radius:50%;border:4px solid rgba(255,255,255,.6);background:radial-gradient(circle at 35% 30%,#ffa8a8,#e03131 70%);color:#fff;font-size:clamp(32px,7.5vmin,50px);z-index:10}
+#ult{position:absolute;touch-action:none;pointer-events:auto;-webkit-touch-callout:none;cursor:pointer;right:calc(20px + env(safe-area-inset-right) + clamp(104px,22vmin,152px) - 34px);bottom:calc(22px + env(safe-area-inset-bottom) + clamp(104px,22vmin,152px) - 26px);width:clamp(66px,14vmin,92px);height:clamp(66px,14vmin,92px);border-radius:50%;border:4px solid rgba(255,255,255,.5);background:radial-gradient(circle at 35% 30%,#e5dbff,#7048e8 70%);color:#fff;font-size:clamp(24px,5.5vmin,36px);z-index:10;opacity:.45}
+#atk.pressed{transform:scale(.9);filter:brightness(1.35);border-color:#ffd43b}
+#ult.pressed{filter:brightness(1.4);border-color:#ffd43b}
 #ult.ready{opacity:1;animation:pulse .55s infinite alternate;border-color:#ffd43b}
 @keyframes pulse{from{transform:scale(1)}to{transform:scale(1.14);box-shadow:0 0 34px #ffd43b}}
 #quiz{position:fixed;inset:0;z-index:20;display:none;align-items:center;justify-content:center;background:rgba(10,5,30,.55)}
@@ -95,7 +97,7 @@ input{font-size:20px;padding:10px 14px;border-radius:14px;border:3px solid #ffd4
 </div></div>
 <div id="game"><canvas id="cv"></canvas>
 <div class="hud" id="hudTL"></div><div class="hud" id="killlog"></div><div class="hud" id="rank"></div>
-<div id="joy"><div id="knob"></div></div><button id="ult">⚡</button><button id="atk">💥</button></div>
+<div id="joy"><div id="knob"></div></div><button type="button" id="ult" aria-label="궁극기">⚡</button><button type="button" id="atk" aria-label="공격">💥</button></div>
 <div id="toast"></div>
 <div id="quiz"><div class="qbox"><h2>💎 파워큐브 문제!</h2><div id="qtimer"><i></i></div>
 <div class="small" id="qmeta"></div><div class="q" id="qtext"></div><div class="opts" id="qopts"></div>
@@ -305,8 +307,9 @@ function fire(p){
    let bc=null,bd=b.range+60;for(const c of S.crates){if(c.hp>0){const d=dist(p,c);if(d<bd){bd=d;bc=c}}}
    if(bc)ang=Math.atan2(bc.y-p.y,bc.x-p.x);
  }
- if(p.bot){const ae=b.id==="ruler"?.18:b.id==="paint"?.18:.16;ang+=rnd(-ae,ae)} // 봇 조준 오차 크게p.face=ang;p.ammo--;p.cool=.32;if(p.reloadT<=0)p.reloadT=b.reload;
- ev({k:"shot",x:p.x,y:p.y,c:b.color,b:p.brawler});
+ if(p.bot){const ae=b.id==="ruler"?.18:b.id==="paint"?.18:.16;ang+=rnd(-ae,ae)} // 봇 조준 오차 크게
+ p.face=ang;p.ammo--;p.cool=.32;if(p.reloadT<=0)p.reloadT=b.reload;
+ ev({k:"shot",pid:p.id,x:p.x,y:p.y,c:b.color,b:p.brawler});
  if(b.melee){
    p.swing=.22;ev({k:"swing",x:p.x,y:p.y,a:ang,c:b.color});
    for(const q of S.players){if(q.alive&&q!==p&&dist(p,q)<b.range+26){const da=Math.abs(((Math.atan2(q.y-p.y,q.x-p.x)-ang+Math.PI*3)%(Math.PI*2))-Math.PI);if(da<1.15)hurt(q,b.dmg*dmgMul(p),p,Math.cos(ang)*54,Math.sin(ang)*54)}}
@@ -454,7 +457,10 @@ addEventListener("resize",queueResize);
 addEventListener("orientationchange",()=>{setTimeout(()=>resize(true),60);setTimeout(()=>resize(true),300)});
 if(window.visualViewport)visualViewport.addEventListener("resize",queueResize);
 resize(true);
-const input={mx:0,my:0,fire:false,ult:false};
+const input={mx:0,my:0,fire:false,fireTap:false,fireTapT:0,ult:false};
+// 짧게 톡 눌렀다 떼도 프레임 사이에 입력이 사라지지 않게 잠깐 기억해요
+function latchFire(){input.fireTap=true;input.fireTapT=performance.now()}
+function fireWanted(){return input.fire||(input.fireTap&&performance.now()-input.fireTapT<450)}
 (function joystick(){
  const joy=$("joy"),knob=$("knob");let pid=null,ox=0,oy=0;
  // 동적 원점: 엄지가 닿은 자리가 중심이라 짧게 밀어도 방향이 바로 잡혀요.
@@ -469,25 +475,37 @@ const input={mx:0,my:0,fire:false,ult:false};
   pid=e.pointerId;ox=e.clientX;oy=e.clientY;try{joy.setPointerCapture(pid)}catch(err){}set(e)});
  joy.addEventListener("pointermove",e=>{if(e.pointerId===pid){e.preventDefault();set(e)}});
  const end=e=>{if(e.pointerId===pid){pid=null;input.mx=input.my=0;knob.style.transform="translate(-50%,-50%)"}};
- joy.addEventListener("pointerup",end);joy.addEventListener("pointercancel",end);
+ joy.addEventListener("pointerup",end);joy.addEventListener("pointercancel",end);joy.addEventListener("lostpointercapture",end);
+ addEventListener("blur",()=>{pid=null;input.mx=input.my=0;knob.style.transform="translate(-50%,-50%)"});
  // 공격/궁극기 버튼은 각자 포인터를 따로 잡아요. 손가락이 버튼 밖으로 살짝 미끄러져도
  // (pointerleave) 공격이 끊기지 않고, 조이스틱 손가락과 서로 간섭하지 않아요.
- function holdBtn(id,on,off){const el=$(id);let bid=null;
-  el.addEventListener("pointerdown",e=>{e.preventDefault();if(bid!==null)return;bid=e.pointerId;
-   try{el.setPointerCapture(bid)}catch(err){}on()});
-  const done=e=>{if(e.pointerId===bid){bid=null;if(off)off()}};
-  el.addEventListener("pointerup",done);el.addEventListener("pointercancel",done)}
- holdBtn("atk",()=>input.fire=true,()=>input.fire=false);
- holdBtn("ult",()=>{input.ult=true;sfx(880,.15,"sawtooth",.06)});
+ // 누른 손가락을 집합으로 관리해요. 종료 이벤트를 한 번 놓쳐도(앱 전환·퀴즈 팝업 등)
+ // 버튼이 영구히 막히지 않고, 두 손가락이 닿아도 한쪽을 떼면 나머지가 계속 눌린 상태예요.
+ function holdBtn(id,on,off){const el=$(id);const active=new Set();
+  const sync=()=>{el.classList.toggle("pressed",active.size>0);if(active.size)on();else if(off)off()};
+  const down=(key,e)=>{if(e)e.preventDefault();if(active.has(key))return;active.add(key);sync()};
+  const up=key=>{if(active.delete(key))sync()};
+  el.addEventListener("pointerdown",e=>{try{el.setPointerCapture(e.pointerId)}catch(err){}down("p"+e.pointerId,e)});
+  for(const t of["pointerup","pointercancel","lostpointercapture"])el.addEventListener(t,e=>up("p"+e.pointerId));
+  // pointer 이벤트가 불안정한 브라우저용 touch 폴백 (둘 다 와도 집합이라 중복 없음)
+  el.addEventListener("touchstart",e=>{e.preventDefault();for(const t of e.changedTouches)down("t"+t.identifier)},{passive:false});
+  const touchEnd=e=>{for(const t of e.changedTouches)up("t"+t.identifier)};
+  el.addEventListener("touchend",touchEnd);el.addEventListener("touchcancel",touchEnd);
+  const reset=()=>{if(active.size){active.clear();sync()}};
+  addEventListener("blur",reset);
+  document.addEventListener("visibilitychange",()=>{if(document.hidden)reset()});
+  return reset}
+ const resetAtk=holdBtn("atk",()=>{input.fire=true;latchFire()},()=>input.fire=false);
+ const resetUlt=holdBtn("ult",()=>{input.ult=true;sfx(880,.15,"sawtooth",.06)});
  document.addEventListener("contextmenu",e=>{if(mode)e.preventDefault()});
  const keys={};
  const keyName=e=>e.key.length===1?e.key.toLowerCase():e.key;
  const typing=()=>{const t=document.activeElement;return t&&(t.tagName==="INPUT"||t.tagName==="TEXTAREA")};
  addEventListener("keydown",e=>{if(typing())return;const k=keyName(e);
    if(["ArrowRight","ArrowLeft","ArrowDown","ArrowUp"," "].includes(k))e.preventDefault();
-   keys[k]=true;if(k===" ")input.fire=true;if(k==="e")input.ult=true;upd()});
+   keys[k]=true;if(k===" "){input.fire=true;latchFire()}if(k==="e")input.ult=true;upd()});
  addEventListener("keyup",e=>{const k=keyName(e);keys[k]=false;if(k===" ")input.fire=false;upd()});
- addEventListener("blur",()=>{for(const k in keys)keys[k]=false;input.mx=input.my=0;input.fire=false});
+ addEventListener("blur",()=>{for(const k in keys)keys[k]=false;input.mx=input.my=0;input.fire=false;input.fireTap=false});
  function upd(){if(pid!==null)return;input.mx=(keys.ArrowRight||keys.d?1:0)-(keys.ArrowLeft||keys.a?1:0);input.my=(keys.ArrowDown||keys.s?1:0)-(keys.ArrowUp||keys.w?1:0)}
  document.addEventListener("gesturestart",e=>e.preventDefault());
  let lastTouch=0;document.addEventListener("touchend",e=>{const n=Date.now();if(n-lastTouch<320)e.preventDefault();lastTouch=n},{passive:false});
@@ -497,7 +515,7 @@ let lastT=0,sendT=0,hudT=0,lastHud="",lastRank="",frameRunning=false;
 function startView(id,info){myId=id;ended=false;killFeed=[];particles=[];floats=[];quizStreak=0;usedQ.clear();quizCorrect=0;
  cam.init=false;shake=0;netBuf=[];netInterval=1/30;netOffset=null;simAcc=0;simPrev=null;simCurr=null;lastT=0;hudT=0;lastHud="";lastRank="";
  if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
- input.mx=input.my=0;input.fire=false;input.ult=false;
+ input.mx=input.my=0;input.fire=false;input.fireTap=false;input.ult=false;
  $("lobby").style.display="none";$("game").style.display="block";resize(true);setTimeout(()=>resize(true),120);const _m=(info&&info.minutes)||(S&&S.minutes)||timeSel,_g=(info&&info.killGoal)||killGoalOf(_m);toast(`🔥 쇼다운 시작! ${_m}분, 먼저 ${_g}킬이면 우승!`,2200);sfx(523,.15);setTimeout(()=>sfx(784,.2),160);
  if(!frameRunning){frameRunning=true;requestAnimationFrame(frame)}}
 // 게스트: 방장이 1초에 15번 보내주는 상태를 그대로 갈아끼우면 뚝뚝 끊겨 보여요.
@@ -556,7 +574,7 @@ function frame(ts){
  const rawDt=lastT?(ts-lastT)/1000:1/60;lastT=ts;
  const dt=clamp(rawDt,0,1/30); // 오래 멈췄다 돌아와도 한 번에 확 뛰지 않게
  if(mode==="host"||mode==="solo"){
-   const me=S.players[myId];if(me)me.input=me.alive?{mx:input.mx,my:input.my,fire:input.fire,ult:input.ult}:{mx:0,my:0,fire:false,ult:false};
+   const me=S.players[myId];if(me)me.input=me.alive?{mx:input.mx,my:input.my,fire:fireWanted(),ult:input.ult}:{mx:0,my:0,fire:false,ult:false};
    // 시뮬레이션은 항상 1/60 고정 스텝으로 돌리고, 화면은 두 스텝 사이를 보간해요.
    // 프레임 시간이 들쭉날쭉해도(기기 부하·120Hz·30Hz) 캐릭터 속도가 일정하게 보여요.
    simAcc+=clamp(rawDt,0,.12);
@@ -569,12 +587,13 @@ function frame(ts){
      simAcc-=SIM_STEP;steps++;
    }
    if(steps>=7&&simAcc>=SIM_STEP)simAcc=0; // 밀린 시간은 버려서 한 번에 확 뛰지 않게
-   if(steps>0)input.ult=false; // 궁극기 입력은 스텝이 실제로 돈 뒤에만 비워요 (120Hz에서 유실 방지)
+   if(steps>0){input.ult=false; // 궁극기 입력은 스텝이 실제로 돈 뒤에만 비워요 (120Hz에서 유실 방지)
+   if(frameEvents.some(e=>e.k==="shot"&&e.pid===myId)||performance.now()-input.fireTapT>=450)input.fireTap=false}
    view=mixView(simPrev,simCurr,clamp(simAcc/SIM_STEP,0,1));
    handleEvents(frameEvents);
    if(mode==="host"){netEvents.push(...frameEvents);sendT-=dt;if(sendT<=0){sendT=1/30;const payload={...simCurr,events:netEvents.splice(0)};for(const k in conns)try{conns[k].send({type:"state",view:payload})}catch(e){}}}
  }else if(mode==="guest"){
-   sendT-=dt;if(sendT<=0&&hostConn){sendT=1/60;try{hostConn.send({type:"input",input:{mx:input.mx,my:input.my,fire:input.fire,ult:input.ult}})}catch(e){}input.ult=false}
+   sendT-=dt;if(sendT<=0&&hostConn){sendT=1/60;try{hostConn.send({type:"input",input:{mx:input.mx,my:input.my,fire:fireWanted(),ult:input.ult}})}catch(e){}input.ult=false;if(performance.now()-input.fireTapT>=450)input.fireTap=false}
    view=interpolatedView(ts);
  }
  if(view)draw(dt);
@@ -820,13 +839,13 @@ function renderTimeSel(){
      for(const k in conns)try{conns[k].send({type:"lobby",humans:lobbyHumans,max:roomMax,minutes:timeSel})}catch(e){}}
  });
  $("timeInfo").textContent=`⏰ ${timeSel}분 경기 · 먼저 ${killGoalOf(timeSel)}킬이면 우승! 시간이 끝나면 킬 수 기준(동률이면 데스 적은 순)으로 순위가 정해져요 · 죽어도 경기 시간 동안 계속 부활해요`;
- $("subTxt").textContent=`학교 운동장 쇼다운! ${timeSel}분 동안 가장 많이 쓰러뜨리면 우승! 죽어도 3초 뒤 부활 — 경기 시간 동안 횟수 제한 없이 계속 부활해요! (v26)`;
+ $("subTxt").textContent=`학교 운동장 쇼다운! ${timeSel}분 동안 가장 많이 쓰러뜨리면 우승! 죽어도 3초 뒤 부활 — 경기 시간 동안 횟수 제한 없이 계속 부활해요! (v27)`;
 }
 renderTimeSel();
 $("soloBtn").onclick=()=>{mode="solo";roomMax=sizeSel;newMatch([{id:0,name:myName(),brawler:myBrawler,hat:myHat}],sizeSel,timeSel);startView(0)};
 function showRoom(code,isHost){
  $("roomInfo").style.display="block";$("roomCodeTxt").textContent=code;
- const url=new URL(location.href);url.search="?room="+code+"&v=26";
+ const url=new URL(location.href);url.search="?room="+code+"&v=27";
  $("qrBox").innerHTML="";new QRCode($("qrBox"),{text:url.toString(),width:210,height:210});
  $("startBtn").style.display=isHost?"inline-block":"none";
 }
