@@ -28,12 +28,14 @@ input{font-size:20px;padding:10px 14px;border-radius:14px;border:3px solid #ffd4
 .hats button.sel{border-color:#ffd43b;background:rgba(255,212,59,.35)}.hats button:disabled{opacity:.35}
 .hud{position:absolute;z-index:5;font-weight:900;text-shadow:0 2px 3px rgba(0,0,0,.7)}
 #hudTL{top:calc(8px + env(safe-area-inset-top));left:calc(10px + env(safe-area-inset-left));font-size:15px;max-width:44vw;line-height:1.4;pointer-events:none;background:rgba(0,0,0,.35);padding:6px 10px;border-radius:12px}
-#rank{top:calc(8px + env(safe-area-inset-top));right:calc(8px + env(safe-area-inset-right));max-width:36vw;line-height:1.5;pointer-events:none;background:rgba(255,255,255,.8);color:#222;text-shadow:none;border-radius:12px;padding:6px 9px;font-size:13px;max-height:46dvh;overflow:hidden;min-width:118px}
+#rank{top:calc(8px + env(safe-area-inset-top));right:calc(8px + env(safe-area-inset-right));width:min(306px,62vw);min-width:222px;line-height:1.5;pointer-events:none;background:rgba(255,255,255,.88);color:#222;text-shadow:none;border-radius:12px;padding:6px 9px;font-size:13px;max-height:46dvh;overflow:hidden}
 #rank b{color:#d6336c}
-#rank .rhead,#rank .rrow{display:grid;grid-template-columns:24px 1fr 40px 44px;gap:4px;align-items:center;padding:2px 4px;border-radius:8px}
+#rank .rhead,#rank .rrow{display:grid;grid-template-columns:30px minmax(76px,1fr) 38px 42px;gap:4px;align-items:center;padding:2px 4px;border-radius:8px}
 #rank .rhead{font-weight:900;color:#7048e8;border-bottom:2px solid rgba(112,72,232,.35);margin-bottom:2px}
 #rank .rrow.me{background:#ffd43b;outline:2px solid #f08c00}
-#rank .rrow .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#rank .rrow .nm{display:flex;align-items:center;min-width:0;font-weight:800}
+#rank .rrow .nm .dot{flex:0 0 auto}
+#rank .rrow .nmtxt{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 #rank .rrow .kd{text-align:right;font-variant-numeric:tabular-nums}
 .ebox .final{margin:10px auto 4px;max-width:380px;text-align:left;font-size:16px}
 .ebox .final .rrow{display:grid;grid-template-columns:30px 1fr 52px 56px;gap:4px;padding:3px 8px;border-radius:8px;font-weight:800}
@@ -65,7 +67,8 @@ input{font-size:20px;padding:10px 14px;border-radius:14px;border:3px solid #ffd4
 .dot{display:inline-block;width:14px;height:14px;border-radius:50%;border:2px solid #fff;vertical-align:-2px;margin-right:5px}
 @media (max-width:700px){
  #killlog{top:calc(64px + env(safe-area-inset-top));max-width:64vw;font-size:12px}
- #rank{font-size:12px;min-width:104px;max-height:36dvh}
+ #rank{font-size:12px;width:min(258px,64vw);min-width:202px;max-height:36dvh}
+ #rank .rhead,#rank .rrow{grid-template-columns:27px minmax(62px,1fr) 34px 38px;gap:3px}
  #hudTL{font-size:13px;max-width:52vw}
  .opts{grid-template-columns:1fr}
  .opts button{padding:12px 8px;font-size:18px}
@@ -216,7 +219,7 @@ function makePlayer(id,name,brawler,hat,isBot,total){
  const b=BRAWLERS[brawler];
  const pc=PLAYER_COLORS[id%PLAYER_COLORS.length];
  const sp=SPAWNS[id%SPAWNS.length];
- return{id,name,brawler,hat:hat||"",bot:!!isBot,color:pc.c,colorName:pc.name,x:sp[0],y:sp[1],
+ return{id,name:String(name||"브롤러").slice(0,8),brawler,hat:hat||"",bot:!!isBot,color:pc.c,colorName:pc.name,x:sp[0],y:sp[1],
  hp:b.hp,maxhp:b.hp,face:Math.atan2(WORLD.h/2-sp[1],WORLD.w/2-sp[0]),ammo:3,reloadT:0,cool:0,ult:0,cubes:0,kills:0,deaths:0,alive:true,stun:0,shield:0,freeze:0,respawnT:0,
  input:{mx:0,my:0,fire:false,ult:false},aiT:rnd(.2,.7),tx:0,ty:0,flash:0,swing:0,place:0,kbx:0,kby:0};
 }
@@ -427,8 +430,9 @@ function snapshot(){
 let mode=null,myId=0,view=null,peer=null,conns={},hostConn=null,lobbyHumans=[],roomCode="",netEvents=[],matchStarted=false;
 let particles=[],floats=[],shake=0,shakeT=0,killFeed=[],quizOpen=false,ended=false,myKills=0,myPlace=0,quizCorrect=0;
 let cam={x:0,y:0,init:false}; // 부드럽게 따라가는 카메라
-let netPrev=null,netCurr=null,netRecvAt=0,netInterval=1/15; // 게스트 보간용
-function addShake(amount){if(shake<=.01)shakeT=0;shake=Math.min(6,shake+amount)}
+let netBuf=[],netInterval=1/30,netOffset=null; // 게스트 보간용 스냅샷 버퍼 (호스트 경기 시각 기준)
+let simAcc=0,simPrev=null,simCurr=null;const SIM_STEP=1/60; // 솔로/호스트 고정 스텝+보간용
+function addShake(amount){if(shake<=.01)shakeT=0;shake=Math.min(3.5,shake+amount)}
 const cv=$("cv"),ctx=cv.getContext("2d");
 let viewSize={w:0,h:0,dpr:1};
 function resize(force){
@@ -473,7 +477,7 @@ const input={mx:0,my:0,fire:false,ult:false};
 function myName(){const n=$("nick").value.trim()||"브롤러";localStorage.setItem("schoolBrawlNick",n);return n}
 let lastT=0,sendT=0,hudT=0,lastHud="",lastRank="",frameRunning=false;
 function startView(id,info){myId=id;ended=false;killFeed=[];particles=[];floats=[];quizStreak=0;usedQ.clear();quizCorrect=0;
- cam.init=false;shake=0;netPrev=null;netCurr=null;lastT=0;hudT=0;lastHud="";lastRank="";
+ cam.init=false;shake=0;netBuf=[];netInterval=1/30;netOffset=null;simAcc=0;simPrev=null;simCurr=null;lastT=0;hudT=0;lastHud="";lastRank="";
  if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
  input.mx=input.my=0;input.fire=false;input.ult=false;
  $("lobby").style.display="none";$("game").style.display="block";resize(true);setTimeout(()=>resize(true),120);const _m=(info&&info.minutes)||(S&&S.minutes)||timeSel,_g=(info&&info.killGoal)||killGoalOf(_m);toast(`🔥 쇼다운 시작! ${_m}분, 먼저 ${_g}킬이면 우승!`,2200);sfx(523,.15);setTimeout(()=>sfx(784,.2),160);
@@ -482,38 +486,77 @@ function startView(id,info){myId=id;ended=false;killFeed=[];particles=[];floats=
 // 이전 상태와 새 상태 사이를 이어서 그려요 (약 1/15초 늦게 보이지만 훨씬 부드러워요)
 function pushNetView(v){
  const now=performance.now();
- if(netCurr){const gap=(now-netRecvAt)/1000;if(gap>.02&&gap<.5)netInterval=netInterval*.7+clamp(gap,1/30,.12)*.3;netPrev=netCurr}
- else netPrev=v;
- netCurr=v;netRecvAt=now;view=v;
+ // 도착 시각이 아니라 호스트 경기 시각(v.t)으로 줄 세워요.
+ // 네트워크 도착이 들쭉날쭉해도 캐릭터 속도가 일정하게 보여요.
+ const ht=v.t!=null?v.t*1000:now;
+ const diff=now-ht;
+ if(netOffset==null)netOffset=diff;
+ else netOffset+=(diff-netOffset)*.03; // 완만하게 추정해 렌더 시각이 튀지 않게
+ if(netBuf.length){const gap=(ht-netBuf[netBuf.length-1].t)/1000;if(gap>.005&&gap<.5)netInterval=netInterval*.7+clamp(gap,1/60,.1)*.3}
+ if(netBuf.length&&ht<=netBuf[netBuf.length-1].t)return; // 늦게 도착한 옛 상태는 버려요
+ netBuf.push({t:ht,v});view=v;
+ while(netBuf.length>10||(netBuf.length>2&&ht-netBuf[0].t>700))netBuf.shift();
 }
-function interpolatedView(now){
- if(!netCurr)return view;
- if(!netPrev||netPrev===netCurr)return netCurr;
- const a=clamp((now-netRecvAt)/1000/netInterval,0,1);
- if(a>=1)return netCurr;
+// 두 상태 사이를 이어 그려요. a가 1을 넘으면 같은 속도로 살짝 extrapolate해
+// 패킷이 늦어도 캐릭터가 멈췄다 점프하지 않아요.
+function mixView(prev,curr,a){
+ if(!prev||prev===curr||a===0)return a===0&&prev?{...curr,gas:prev.gas,players:curr.players.map(p=>{const q=prev.players.find(r=>r.id===p.id);return q&&p.alive&&q.alive?{...p,x:q.x,y:q.y,face:q.face}:p}),bullets:prev.bullets,crates:prev.crates,cubes:prev.cubes}:curr;
  const lerp=(u,w)=>u+(w-u)*a;
  const angLerp=(u,w)=>{let d=(w-u)%(Math.PI*2);if(d>Math.PI)d-=Math.PI*2;if(d<-Math.PI)d+=Math.PI*2;return u+d*a};
- const prevP={};for(const p of netPrev.players)prevP[p.id]=p;
- const prevB={};netPrev.bullets.forEach((b,i)=>prevB[b.id||("i"+i)]=b);
+ const prevP={};for(const p of prev.players)prevP[p.id]=p;
+ const prevB={};prev.bullets.forEach((b,i)=>prevB[b.id||("i"+i)]=b);
  const mix=(cur,pre,maxD)=>{if(!pre||Math.hypot(cur.x-pre.x,cur.y-pre.y)>maxD)return cur;return{...cur,x:lerp(pre.x,cur.x),y:lerp(pre.y,cur.y)}};
- return{...netCurr,gas:lerp(netPrev.gas,netCurr.gas),
-  players:netCurr.players.map(p=>{const q=prevP[p.id];
+ const nearest=(cur,list,maxD)=>{let best=null,bd=maxD;for(const q of list){const d=Math.hypot(cur.x-q.x,cur.y-q.y);if(d<bd){bd=d;best=q}}return best};
+ return{...curr,gas:lerp(prev.gas,curr.gas),
+  players:curr.players.map(p=>{const q=prevP[p.id];
     if(!q||!p.alive||!q.alive)return p;
-    const m=mix(p,q,260);return m===p?p:{...m,face:angLerp(q.face,p.face)}}),
-  bullets:netCurr.bullets.map((b,i)=>mix(b,prevB[b.id||("i"+i)],320)),
-  crates:netCurr.crates.map((c,i)=>mix(c,netPrev.crates[i],80)),
-  cubes:netCurr.cubes.map((c,i)=>mix(c,netPrev.cubes[i],80))};
+    const m=mix(p,q,300);return m===p?p:{...m,face:angLerp(q.face,p.face)}}),
+  bullets:curr.bullets.map((b,i)=>mix(b,prevB[b.id||("i"+i)],360)),
+  crates:curr.crates.map(c=>mix(c,nearest(c,prev.crates,90),90)),
+  cubes:curr.cubes.map(c=>mix(c,nearest(c,prev.cubes,90),90))};
+}
+function interpolatedView(now){
+ if(!netBuf.length)return view;
+ const last=netBuf[netBuf.length-1];
+ if(netBuf.length<2)return last.v;
+ // 약간 늦은 시각을 그려서 항상 두 스냅샷 사이를 보간해요 (멈춤-점프 방지)
+ const renderAt=now-(netOffset||0)-55; // 고정 55ms 지연 (지연이 변하면 속도가 출렁여요), 호스트 경기 시각으로 환산
+ if(renderAt<=netBuf[0].t)return netBuf[0].v;
+ if(renderAt>=last.t){ // 패킷이 늦으면 최대 0.8간격까지만 이어서 움직여요
+   const prev=netBuf[netBuf.length-2];
+   const span=Math.max(1,last.t-prev.t);
+   return mixView(prev.v,last.v,1+Math.min((renderAt-last.t)/span,.8));
+ }
+ for(let i=netBuf.length-2;i>=0;i--){
+   const a0=netBuf[i],b0=netBuf[i+1];
+   if(renderAt>=a0.t&&renderAt<b0.t)return mixView(a0.v,b0.v,(renderAt-a0.t)/Math.max(1,b0.t-a0.t));
+ }
+ return last.v;
 }
 function frame(ts){
  requestAnimationFrame(frame);
  const rawDt=lastT?(ts-lastT)/1000:1/60;lastT=ts;
  const dt=clamp(rawDt,0,1/30); // 오래 멈췄다 돌아와도 한 번에 확 뛰지 않게
  if(mode==="host"||mode==="solo"){
-   const me=S.players[myId];if(me){me.input=me.alive?{mx:input.mx,my:input.my,fire:input.fire,ult:input.ult}:{mx:0,my:0,fire:false,ult:false};input.ult=false}
-   stepSim(dt);view=snapshot();handleEvents(view.events);
-   if(mode==="host"){netEvents.push(...view.events);sendT-=dt;if(sendT<=0){sendT=1/15;const payload={...view,events:netEvents.splice(0)};for(const k in conns)try{conns[k].send({type:"state",view:payload})}catch(e){}}}
+   const me=S.players[myId];if(me)me.input=me.alive?{mx:input.mx,my:input.my,fire:input.fire,ult:input.ult}:{mx:0,my:0,fire:false,ult:false};
+   // 시뮬레이션은 항상 1/60 고정 스텝으로 돌리고, 화면은 두 스텝 사이를 보간해요.
+   // 프레임 시간이 들쭉날쭉해도(기기 부하·120Hz·30Hz) 캐릭터 속도가 일정하게 보여요.
+   simAcc+=clamp(rawDt,0,.12);
+   const frameEvents=[];let steps=0;
+   if(!simCurr){simCurr=snapshot();frameEvents.push(...simCurr.events);simCurr.events=[];simPrev=simCurr}
+   while(simAcc>=SIM_STEP&&steps<7){
+     simPrev=simCurr;
+     stepSim(SIM_STEP);
+     simCurr=snapshot();frameEvents.push(...simCurr.events);simCurr.events=[];
+     simAcc-=SIM_STEP;steps++;
+   }
+   if(steps>=7&&simAcc>=SIM_STEP)simAcc=0; // 밀린 시간은 버려서 한 번에 확 뛰지 않게
+   if(steps>0)input.ult=false; // 궁극기 입력은 스텝이 실제로 돈 뒤에만 비워요 (120Hz에서 유실 방지)
+   view=mixView(simPrev,simCurr,clamp(simAcc/SIM_STEP,0,1));
+   handleEvents(frameEvents);
+   if(mode==="host"){netEvents.push(...frameEvents);sendT-=dt;if(sendT<=0){sendT=1/30;const payload={...simCurr,events:netEvents.splice(0)};for(const k in conns)try{conns[k].send({type:"state",view:payload})}catch(e){}}}
  }else if(mode==="guest"){
-   sendT-=dt;if(sendT<=0&&hostConn){sendT=1/15;try{hostConn.send({type:"input",input:{mx:input.mx,my:input.my,fire:input.fire,ult:input.ult}})}catch(e){}input.ult=false}
+   sendT-=dt;if(sendT<=0&&hostConn){sendT=1/30;try{hostConn.send({type:"input",input:{mx:input.mx,my:input.my,fire:input.fire,ult:input.ult}})}catch(e){}input.ult=false}
    view=interpolatedView(ts);
  }
  if(view)draw(dt);
@@ -536,6 +579,26 @@ function handleEvents(evs){
 }
 function renderKill(){$("killlog").innerHTML=killFeed.map(k=>`<div>${k}</div>`).join("")}
 function burst(x,y,n,c,sp){for(let i=0;i<n;i++){const a=rnd(0,6.28),v=rnd(sp*.3,sp);particles.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,t:0,life:rnd(.3,.7),c,r:rnd(3,7)})}}
+let _bg=null;
+function bgCanvas(){ // 운동장·풀숲·벽은 한 번만 그려서 재사용해요 (프레임 드랍 방지)
+ if(_bg)return _bg;
+ const SS=1.5,c=document.createElement("canvas");c.width=WORLD.w*SS;c.height=WORLD.h*SS;
+ const g=c.getContext("2d");g.scale(SS,SS);g.textAlign="center";
+ g.fillStyle="#37b24d";g.fillRect(0,0,WORLD.w,WORLD.h);
+ for(let i=0;i<26;i++){g.fillStyle=i%2?"rgba(255,255,255,.05)":"rgba(0,0,0,.04)";g.fillRect(i*66,0,66,WORLD.h)}
+ g.strokeStyle="rgba(255,255,255,.5)";g.lineWidth=5;
+ g.strokeRect(36,36,WORLD.w-72,WORLD.h-72);
+ g.beginPath();g.arc(WORLD.w/2,WORLD.h/2,150,0,6.29);g.stroke();
+ g.beginPath();g.moveTo(WORLD.w/2,36);g.lineTo(WORLD.w/2,WORLD.h-36);g.stroke();
+ g.font="90px sans-serif";g.fillText("🏫",WORLD.w/2,120);
+ for(const b of BUSHES){g.fillStyle="#2f9e44";roundRectOn(g,b[0],b[1],b[2],b[3],26);g.fill();
+   g.font="30px sans-serif";for(let x=b[0]+24;x<b[0]+b[2]-10;x+=42)for(let y=b[1]+34;y<b[1]+b[3]-6;y+=40)g.fillText("🌿",x,y)}
+ for(const w of WALLS){g.fillStyle="rgba(0,0,0,.25)";roundRectOn(g,w[0]+5,w[1]+7,w[2],w[3],12);g.fill();
+   g.fillStyle=w[4]==="stage"?"#e8590c":w[4]==="shelf"?"#795548":"#fab005";roundRectOn(g,w[0],w[1],w[2],w[3],12);g.fill();
+   g.strokeStyle="rgba(0,0,0,.35)";g.lineWidth=4;roundRectOn(g,w[0],w[1],w[2],w[3],12);g.stroke();
+   g.font="30px sans-serif";g.fillText(w[4]==="stage"?"🎤":w[4]==="shelf"?"📚":"🪑",w[0]+w[2]/2,w[1]+w[3]/2+11)}
+ _bg=c;return c;
+}
 function draw(dt){
  const W=cv.width,H=cv.height,{w:cssW,h:cssH,dpr}=viewSize;ctx.setTransform(1,0,0,1,0,0);
  ctx.fillStyle="#1e5c2e";ctx.fillRect(0,0,W,H);
@@ -550,42 +613,26 @@ function draw(dt){
  // 작은 움직임(4px 이하)은 무시하고(데드존), 나머지는 부드럽게 따라가요
  if(!cam.init||Math.hypot(tgtX-cam.x,tgtY-cam.y)>420){cam.x=tgtX;cam.y=tgtY;cam.init=true}
  else{
-   const dz=v=>Math.abs(v)<=4?0:v-Math.sign(v)*4;
-   const a=1-Math.exp(-9*Math.max(dt,0));
-   cam.x+=dz(tgtX-cam.x)*a;cam.y+=dz(tgtY-cam.y)*a;
+   // 데드존이 있으면 카메라가 멈췄다 따라붙어 출렁여요. 보간된 내 위치를 빠르게 따라가요
+   const a=1-Math.exp(-20*Math.max(dt,0));
+   cam.x+=(tgtX-cam.x)*a;cam.y+=(tgtY-cam.y)*a;
  }
- // 기기 픽셀 격자에 맞춰 배경 무늬가 아른거리지 않게 해요
- const camX=Math.round(cam.x*scale)/scale,camY=Math.round(cam.y*scale)/scale;
+ const camX=cam.x,camY=cam.y; // 픽셀 반올림은 느린 이동에서 계단 떨림을 만들어서 하지 않아요
  // 흔들림은 매 프레임 무작위로 튀지 않고, 작고 빠르게 진동하다 잦아들어요
- shakeT+=dt;shake=Math.max(0,shake-dt*16);
- const shAmp=shake*.34; // 최대 약 2px (예전엔 최대 16px씩 무작위로 점프했어요)
+ shakeT+=dt;shake=Math.max(0,shake-dt*22);
+ const shAmp=shake*.16; // 최대 약 0.6px만 살짝 (화면이 불안정해 보이지 않게)
  const shx=Math.sin(shakeT*44)*shAmp/scaleCss,shy=Math.sin(shakeT*57)*shAmp*.8/scaleCss;
  ctx.translate((-camX+shx)*scale,(-camY+shy)*scale);ctx.scale(scale,scale);
- // 운동장
- ctx.fillStyle="#37b24d";ctx.fillRect(0,0,WORLD.w,WORLD.h);
- for(let i=0;i<26;i++){ctx.fillStyle=i%2?"rgba(255,255,255,.05)":"rgba(0,0,0,.04)";ctx.fillRect(i*66,0,66,WORLD.h)}
- ctx.strokeStyle="rgba(255,255,255,.5)";ctx.lineWidth=5;
- ctx.strokeRect(36,36,WORLD.w-72,WORLD.h-72);
- ctx.beginPath();ctx.arc(WORLD.w/2,WORLD.h/2,150,0,6.29);ctx.stroke();
- ctx.beginPath();ctx.moveTo(WORLD.w/2,36);ctx.lineTo(WORLD.w/2,WORLD.h-36);ctx.stroke();
- ctx.font="90px sans-serif";ctx.textAlign="center";ctx.fillText("🏫",WORLD.w/2,120);
+ ctx.drawImage(bgCanvas(),0,0,WORLD.w,WORLD.h);
  // 독가스
  ctx.beginPath();ctx.rect(-600,-600,WORLD.w+1200,WORLD.h+1200);ctx.arc(WORLD.w/2,WORLD.h/2,view.gas,0,6.29,true);
  ctx.fillStyle="rgba(112,72,232,.42)";ctx.fill();
  ctx.beginPath();ctx.arc(WORLD.w/2,WORLD.h/2,view.gas,0,6.29);ctx.strokeStyle="#b197fc";ctx.lineWidth=8;ctx.stroke();
- // 풀숲
- for(const b of BUSHES){ctx.fillStyle="#2f9e44";roundRect(b[0],b[1],b[2],b[3],26);ctx.fill();
-   ctx.font="30px sans-serif";for(let x=b[0]+24;x<b[0]+b[2]-10;x+=42)for(let y=b[1]+34;y<b[1]+b[3]-6;y+=40)ctx.fillText("🌿",x,y)}
- // 벽/책상
- for(const w of WALLS){ctx.fillStyle="rgba(0,0,0,.25)";roundRect(w[0]+5,w[1]+7,w[2],w[3],12);ctx.fill();
-   ctx.fillStyle=w[4]==="stage"?"#e8590c":w[4]==="shelf"?"#795548":"#fab005";roundRect(w[0],w[1],w[2],w[3],12);ctx.fill();
-   ctx.strokeStyle="rgba(0,0,0,.35)";ctx.lineWidth=4;roundRect(w[0],w[1],w[2],w[3],12);ctx.stroke();
-   ctx.font="30px sans-serif";ctx.fillText(w[4]==="stage"?"🎤":w[4]==="shelf"?"📚":"🪑",w[0]+w[2]/2,w[1]+w[3]/2+11)}
  // 상자
  for(const c of view.crates){ctx.font="54px sans-serif";ctx.fillText("📦",c.x,c.y+19);hpBar(c.x,c.y-38,56,c.hp/c.maxhp,"#fab005")}
  // 큐브
  const bob=Math.sin(performance.now()/220)*5;
- for(const c of view.cubes){ctx.save();ctx.shadowColor="#da77f2";ctx.shadowBlur=22;ctx.font="38px sans-serif";ctx.fillText("💎",c.x,c.y+13+bob);ctx.restore()}
+ for(const c of view.cubes){ctx.beginPath();ctx.arc(c.x,c.y+bob,24,0,6.29);ctx.fillStyle="rgba(218,119,242,.35)";ctx.fill();ctx.font="38px sans-serif";ctx.fillText("💎",c.x,c.y+13+bob)}
  // 총알
  for(const b of view.bullets){ctx.beginPath();ctx.arc(b.x,b.y,b.r,0,6.29);ctx.fillStyle=b.c;ctx.fill();ctx.strokeStyle="#fff";ctx.lineWidth=2;ctx.stroke()}
  // 플레이어
@@ -638,15 +685,16 @@ function draw(dt){
    const hudHtml=`⏰ ${mm}:${ss} · 먼저 ${view.killGoal||10}킬 우승<br>💥 ${me0.kills}킬 ☠️ ${me0.deaths||0}데스 · 💎 ${me0.cubes}<br>⚡ 궁극기 ${Math.round(me0.ult*100)}%${me0.alive?"":`<br>🔁 ${me0.respawn||3}초 뒤 부활해요!`}`;
    if(hudHtml!==lastHud){lastHud=hudHtml;$("hudTL").innerHTML=hudHtml}
    const rank=view.players.slice().sort((a,b)=>(b.kills-a.kills)||((a.deaths||0)-(b.deaths||0))||(b.cubes-a.cubes));
-   const rankHtml="🏆 실시간 점수표 (킬 수 기준)"
+   const rankHtml="<div style=\"white-space:nowrap\">🏆 실시간 점수표</div>"
      +`<div class="rhead"><span>순위</span><span>이름</span><span class="kd">💥킬</span><span class="kd">☠️데스</span></div>`
-     +rank.map((p,i)=>`<div class="rrow${p.id===myId?" me":""}"><span>${i+1}위</span><span class="nm"><span class="dot" style="background:${p.color||"#868e96"}"></span>${p.id===myId?"<b>"+esc(p.name)+" (나)</b>":esc(p.name)}${p.alive?"":" 🔁"+(p.respawn||"")}</span><span class="kd">${p.kills}</span><span class="kd">${p.deaths||0}</span></div>`).join("");
+     +rank.map((p,i)=>`<div class="rrow${p.id===myId?" me":""}"><span>${i+1}위</span><span class="nm"><span class="dot" style="background:${p.color||"#868e96"}"></span><span class="nmtxt">${esc(p.name||"브롤러")}${p.id===myId?" (나)":""}</span>${p.alive?"":"<span> 🔁"+(p.respawn||"")+"</span>"}</span><span class="kd">${p.kills}</span><span class="kd">${p.deaths||0}</span></div>`).join("");
    if(rankHtml!==lastRank){lastRank=rankHtml;$("rank").innerHTML=rankHtml}
  }
  const ultReady=me0.ult>=1;
  if($("ult").classList.contains("ready")!==ultReady)$("ult").className=ultReady?"ready":"";
 }
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+function roundRectOn(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
 function roundRect(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath()}
 function hpBar(x,y,w,frac,c){ctx.fillStyle="rgba(0,0,0,.55)";roundRect(x-w/2,y,w,10,5);ctx.fill();ctx.fillStyle=c;if(frac>0){roundRect(x-w/2+1.5,y+1.5,(w-3)*clamp(frac,0,1),7,4);ctx.fill()}}
 function drawPlayer(p,me){
@@ -725,7 +773,7 @@ function showEnd(){
  $("endTitle").textContent=win?"우승! 킬왕이에요! 👑":`${place}위! 잘 싸웠어요`;
  const finalOrder=view.players.slice().sort((a,b)=>((a.place||99)-(b.place||99))||(b.kills-a.kills)||((a.deaths||0)-(b.deaths||0))||(b.cubes-a.cubes));
  const finalHtml=`<div class="final"><div style="text-align:center;font-weight:900;color:#7048e8">🏆 최종 순위 (킬 수 기준)</div>`
-   +finalOrder.map((p,i)=>`<div class="rrow${p.id===myId?" me":""}"><span>${i+1}위</span><span><span class="dot" style="background:${p.color||"#868e96"}"></span>${esc(p.name)}${p.id===myId?" (나)":""}</span><span>💥${p.kills}킬</span><span>☠️${p.deaths||0}데스</span></div>`).join("")+"</div>";
+   +finalOrder.map((p,i)=>`<div class="rrow${p.id===myId?" me":""}"><span>${i+1}위</span><span><span class="dot" style="background:${p.color||"#868e96"}"></span>${esc(p.name||"브롤러")}${p.id===myId?" (나)":""}</span><span>💥${p.kills}킬</span><span>☠️${p.deaths||0}데스</span></div>`).join("")+"</div>";
  $("endBody").innerHTML=`💥 ${me.kills}킬 · ☠️ ${me.deaths||0}데스 · 💎 큐브 ${me.cubes}개 · 📝 문제 ${quizCorrect}개 정답${finalHtml}⭐ 경험치 +${xpGain} (레벨 ${after})${after>before?"<br>🎉 레벨업! 새 꾸미기가 열렸을지도 몰라요!":""}${win?"<br>💡 힌트 +1개 획득!":""}`;
  $("end").style.display="flex";
  if(win){for(let i=0;i<5;i++)setTimeout(()=>sfx(659+i*130,.25),i*150)}
@@ -753,13 +801,13 @@ function renderTimeSel(){
      for(const k in conns)try{conns[k].send({type:"lobby",humans:lobbyHumans,max:roomMax,minutes:timeSel})}catch(e){}}
  });
  $("timeInfo").textContent=`⏰ ${timeSel}분 경기 · 먼저 ${killGoalOf(timeSel)}킬이면 우승! 시간이 끝나면 킬 수 기준(동률이면 데스 적은 순)으로 순위가 정해져요 · 죽어도 경기 시간 동안 계속 부활해요`;
- $("subTxt").textContent=`학교 운동장 쇼다운! ${timeSel}분 동안 가장 많이 쓰러뜨리면 우승! 죽어도 3초 뒤 부활 — 경기 시간 동안 횟수 제한 없이 계속 부활해요!`;
+ $("subTxt").textContent=`학교 운동장 쇼다운! ${timeSel}분 동안 가장 많이 쓰러뜨리면 우승! 죽어도 3초 뒤 부활 — 경기 시간 동안 횟수 제한 없이 계속 부활해요! (v24)`;
 }
 renderTimeSel();
 $("soloBtn").onclick=()=>{mode="solo";roomMax=sizeSel;newMatch([{id:0,name:myName(),brawler:myBrawler,hat:myHat}],sizeSel,timeSel);startView(0)};
 function showRoom(code,isHost){
  $("roomInfo").style.display="block";$("roomCodeTxt").textContent=code;
- const url=new URL(location.href);url.search="?room="+code+"&v=23";
+ const url=new URL(location.href);url.search="?room="+code+"&v=24";
  $("qrBox").innerHTML="";new QRCode($("qrBox"),{text:url.toString(),width:210,height:210});
  $("startBtn").style.display=isHost?"inline-block":"none";
 }
