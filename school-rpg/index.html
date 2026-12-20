@@ -28,9 +28,11 @@ input{font-size:20px;padding:10px 14px;border-radius:14px;border:3px solid #ffd4
 .hats button.sel{border-color:#ffd43b;background:rgba(255,212,59,.35)}.hats button:disabled{opacity:.35}
 .hud{position:absolute;z-index:5;font-weight:900;text-shadow:0 2px 3px rgba(0,0,0,.7)}
 #hudTL{top:calc(8px + env(safe-area-inset-top));left:calc(10px + env(safe-area-inset-left));font-size:15px;max-width:44vw;line-height:1.4;pointer-events:none;background:rgba(0,0,0,.35);padding:6px 10px;border-radius:12px}
-#rank{top:calc(8px + env(safe-area-inset-top));right:calc(8px + env(safe-area-inset-right));width:min(306px,62vw);min-width:222px;line-height:1.5;pointer-events:none;background:rgba(255,255,255,.88);color:#222;text-shadow:none;border-radius:12px;padding:6px 9px;font-size:13px;max-height:46dvh;overflow:hidden}
+#rank{top:calc(6px + env(safe-area-inset-top));right:calc(6px + env(safe-area-inset-right));width:min(196px,44vw);min-width:172px;line-height:1.35;pointer-events:none;background:rgba(255,255,255,.66);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);color:#222;text-shadow:none;border-radius:10px;padding:4px 6px;font-size:11.5px;max-height:34dvh;overflow:hidden}
 #rank b{color:#d6336c}
-#rank .rhead,#rank .rrow{display:grid;grid-template-columns:30px minmax(76px,1fr) 38px 42px;gap:4px;align-items:center;padding:2px 4px;border-radius:8px}
+#rank .rhead,#rank .rrow{display:grid;grid-template-columns:23px minmax(58px,1fr) 31px 35px;gap:3px;align-items:center;padding:1px 3px;border-radius:6px}
+#rank .rtitle{font-size:11px;font-weight:900;color:#d6336c;white-space:nowrap;line-height:1.3}
+#rank .dot{width:10px;height:10px;margin-right:3px}
 #rank .rhead{font-weight:900;color:#7048e8;border-bottom:2px solid rgba(112,72,232,.35);margin-bottom:2px}
 #rank .rrow.me{background:#ffd43b;outline:2px solid #f08c00}
 #rank .rrow .nm{display:flex;align-items:center;min-width:0;font-weight:800}
@@ -40,7 +42,7 @@ input{font-size:20px;padding:10px 14px;border-radius:14px;border:3px solid #ffd4
 .ebox .final{margin:10px auto 4px;max-width:380px;text-align:left;font-size:16px}
 .ebox .final .rrow{display:grid;grid-template-columns:30px 1fr 52px 56px;gap:4px;padding:3px 8px;border-radius:8px;font-weight:800}
 .ebox .final .rrow.me{background:#ffd43b;outline:2px solid #f08c00}
-#killlog{top:calc(8px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);font-size:14px;text-align:center;pointer-events:none;max-width:40vw}
+#killlog{top:calc(6px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);font-size:13px;text-align:center;pointer-events:none;max-width:32vw}
 #killlog div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #killlog div{background:rgba(0,0,0,.45);border-radius:10px;padding:3px 10px;margin:2px}
 #joy{position:absolute;touch-action:none;left:calc(18px + env(safe-area-inset-left));bottom:calc(22px + env(safe-area-inset-bottom));width:clamp(132px,27vmin,184px);height:clamp(132px,27vmin,184px);border-radius:50%;background:rgba(255,255,255,.16);border:3px solid rgba(255,255,255,.45);z-index:6}
@@ -67,8 +69,8 @@ input{font-size:20px;padding:10px 14px;border-radius:14px;border:3px solid #ffd4
 .dot{display:inline-block;width:14px;height:14px;border-radius:50%;border:2px solid #fff;vertical-align:-2px;margin-right:5px}
 @media (max-width:700px){
  #killlog{top:calc(64px + env(safe-area-inset-top));max-width:64vw;font-size:12px}
- #rank{font-size:12px;width:min(258px,64vw);min-width:202px;max-height:36dvh}
- #rank .rhead,#rank .rrow{grid-template-columns:27px minmax(62px,1fr) 34px 38px;gap:3px}
+ #rank{font-size:11px;width:min(178px,47vw);min-width:162px;max-height:30dvh;padding:3px 5px}
+ #rank .rhead,#rank .rrow{grid-template-columns:21px minmax(50px,1fr) 28px 32px;gap:2px;padding:1px 2px}
  #hudTL{font-size:13px;max-width:52vw}
  .opts{grid-template-columns:1fr}
  .opts button{padding:12px 8px;font-size:18px}
@@ -702,7 +704,7 @@ function draw(dt){
    const hudHtml=`⏰ ${mm}:${ss} · 먼저 ${view.killGoal||10}킬 우승<br>💥 ${me0.kills}킬 ☠️ ${me0.deaths||0}데스 · 💎 ${me0.cubes}<br>⚡ 궁극기 ${Math.round(me0.ult*100)}%${me0.alive?"":`<br>🔁 ${me0.respawn||3}초 뒤 부활해요!`}`;
    if(hudHtml!==lastHud){lastHud=hudHtml;$("hudTL").innerHTML=hudHtml}
    const rank=view.players.slice().sort((a,b)=>(b.kills-a.kills)||((a.deaths||0)-(b.deaths||0))||(b.cubes-a.cubes));
-   const rankHtml="<div style=\"white-space:nowrap\">🏆 실시간 점수표</div>"
+   const rankHtml="<div class=\"rtitle\">🏆 점수표</div>"
      +`<div class="rhead"><span>순위</span><span>이름</span><span class="kd">💥킬</span><span class="kd">☠️데스</span></div>`
      +rank.map((p,i)=>`<div class="rrow${p.id===myId?" me":""}"><span>${i+1}위</span><span class="nm"><span class="dot" style="background:${p.color||"#868e96"}"></span><span class="nmtxt">${esc(p.name||"브롤러")}${p.id===myId?" (나)":""}</span>${p.alive?"":"<span> 🔁"+(p.respawn||"")+"</span>"}</span><span class="kd">${p.kills}</span><span class="kd">${p.deaths||0}</span></div>`).join("");
    if(rankHtml!==lastRank){lastRank=rankHtml;$("rank").innerHTML=rankHtml}
@@ -818,13 +820,13 @@ function renderTimeSel(){
      for(const k in conns)try{conns[k].send({type:"lobby",humans:lobbyHumans,max:roomMax,minutes:timeSel})}catch(e){}}
  });
  $("timeInfo").textContent=`⏰ ${timeSel}분 경기 · 먼저 ${killGoalOf(timeSel)}킬이면 우승! 시간이 끝나면 킬 수 기준(동률이면 데스 적은 순)으로 순위가 정해져요 · 죽어도 경기 시간 동안 계속 부활해요`;
- $("subTxt").textContent=`학교 운동장 쇼다운! ${timeSel}분 동안 가장 많이 쓰러뜨리면 우승! 죽어도 3초 뒤 부활 — 경기 시간 동안 횟수 제한 없이 계속 부활해요! (v25)`;
+ $("subTxt").textContent=`학교 운동장 쇼다운! ${timeSel}분 동안 가장 많이 쓰러뜨리면 우승! 죽어도 3초 뒤 부활 — 경기 시간 동안 횟수 제한 없이 계속 부활해요! (v26)`;
 }
 renderTimeSel();
 $("soloBtn").onclick=()=>{mode="solo";roomMax=sizeSel;newMatch([{id:0,name:myName(),brawler:myBrawler,hat:myHat}],sizeSel,timeSel);startView(0)};
 function showRoom(code,isHost){
  $("roomInfo").style.display="block";$("roomCodeTxt").textContent=code;
- const url=new URL(location.href);url.search="?room="+code+"&v=25";
+ const url=new URL(location.href);url.search="?room="+code+"&v=26";
  $("qrBox").innerHTML="";new QRCode($("qrBox"),{text:url.toString(),width:210,height:210});
  $("startBtn").style.display=isHost?"inline-block":"none";
 }
