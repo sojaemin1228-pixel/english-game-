@@ -45,7 +45,8 @@ input{font-size:20px;padding:10px 14px;border-radius:14px;border:3px solid #ffd4
 #killlog{top:calc(6px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);font-size:13px;text-align:center;pointer-events:none;max-width:32vw}
 #killlog div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #killlog div{background:rgba(0,0,0,.45);border-radius:10px;padding:3px 10px;margin:2px}
-#joy{position:absolute;touch-action:none;left:calc(18px + env(safe-area-inset-left));bottom:calc(22px + env(safe-area-inset-bottom));width:clamp(132px,27vmin,184px);height:clamp(132px,27vmin,184px);border-radius:50%;background:rgba(255,255,255,.16);border:3px solid rgba(255,255,255,.45);z-index:6}
+#joyZone{position:absolute;left:0;bottom:0;width:56%;height:82%;z-index:4;touch-action:none}
+#joy{position:absolute;touch-action:none;pointer-events:none;left:calc(18px + env(safe-area-inset-left));bottom:calc(22px + env(safe-area-inset-bottom));width:clamp(132px,27vmin,184px);height:clamp(132px,27vmin,184px);border-radius:50%;background:rgba(255,255,255,.16);border:3px solid rgba(255,255,255,.45);z-index:6}
 #knob{position:absolute;left:50%;top:50%;width:46%;height:46%;border-radius:50%;background:rgba(255,255,255,.75);transform:translate(-50%,-50%)}
 #atk{position:absolute;touch-action:none;pointer-events:auto;-webkit-touch-callout:none;cursor:pointer;right:calc(20px + env(safe-area-inset-right));bottom:calc(22px + env(safe-area-inset-bottom));width:clamp(116px,24vmin,164px);height:clamp(116px,24vmin,164px);border-radius:50%;border:4px solid rgba(255,255,255,.6);background:radial-gradient(circle at 35% 30%,#ffa8a8,#e03131 70%);color:#fff;font-size:clamp(32px,7.5vmin,50px);z-index:10}
 #ult{position:absolute;touch-action:none;pointer-events:auto;-webkit-touch-callout:none;cursor:pointer;right:calc(20px + env(safe-area-inset-right) + clamp(104px,22vmin,152px) - 34px);bottom:calc(22px + env(safe-area-inset-bottom) + clamp(104px,22vmin,152px) - 26px);width:clamp(66px,14vmin,92px);height:clamp(66px,14vmin,92px);border-radius:50%;border:4px solid rgba(255,255,255,.5);background:radial-gradient(circle at 35% 30%,#e5dbff,#7048e8 70%);color:#fff;font-size:clamp(24px,5.5vmin,36px);z-index:10;opacity:.45}
@@ -97,7 +98,7 @@ input{font-size:20px;padding:10px 14px;border-radius:14px;border:3px solid #ffd4
 </div></div>
 <div id="game"><canvas id="cv"></canvas>
 <div class="hud" id="hudTL"></div><div class="hud" id="killlog"></div><div class="hud" id="rank"></div>
-<div id="joy"><div id="knob"></div></div><button type="button" id="ult" aria-label="궁극기">⚡</button><button type="button" id="atk" aria-label="공격">💥</button></div>
+<div id="joyZone"></div><div id="joy"><div id="knob"></div></div><button type="button" id="ult" aria-label="궁극기">⚡</button><button type="button" id="atk" aria-label="공격">💥</button></div>
 <div id="toast"></div>
 <div id="quiz"><div class="qbox"><h2>💎 파워큐브 문제!</h2><div id="qtimer"><i></i></div>
 <div class="small" id="qmeta"></div><div class="q" id="qtext"></div><div class="opts" id="qopts"></div>
@@ -462,34 +463,46 @@ const input={mx:0,my:0,fire:false,fireTap:false,fireTapT:0,ult:false};
 function latchFire(){input.fireTap=true;input.fireTapT=performance.now()}
 function fireWanted(){return input.fire||(input.fireTap&&performance.now()-input.fireTapT<450)}
 (function controls(){
- // 입력 통일 원칙 (v28): 손가락은 touch 이벤트로만, 마우스·펜은 pointer 이벤트로만 받아요.
+ // 입력 통일 원칙 (v29): 손가락은 touch 이벤트로만, 마우스·펜은 pointer 이벤트로만 받아요.
  // 예전에는 공격 버튼만 touch 폴백이 있고 조이스틱은 pointer만 받아서, 두 손가락을
  // 같이 쓰면 iOS가 조이스틱 pointer를 취소(pointercancel)했을 때 이동이 죽었어요.
  // 같은 손가락을 pointer와 touch로 이중 계산하지 않으니 한쪽을 고쳐도 다른 쪽이 안 깨져요.
- const joy=$("joy"),knob=$("knob");
+ const joy=$("joy"),knob=$("knob"),zone=$("joyZone");
  let joyKey=null,ox=0,oy=0; // 잡은 손가락/마우스 id ("t"+touchId 또는 "p"+pointerId)
- // 동적 원점: 엄지가 닿은 자리가 중심이라 짧게 밀어도 방향이 바로 잡혀요.
- // 기울기 증폭 곡선: 절반만 밀어도 속도 75%쯤 나와서 느리게 느껴지지 않아요.
- function setJoy(x,y){const r=joy.getBoundingClientRect(),rad=r.width*.36;
-  let dx=(x-ox)/rad,dy=(y-oy)/rad;const m=Math.hypot(dx,dy);
-  if(m>1){dx/=m;dy/=m}
-  const mm=Math.min(m,1),eff=mm<.07?0:Math.pow((mm-.07)/.93,.6);
-  input.mx=mm>0?dx/mm*eff:0;input.my=mm>0?dy/mm*eff:0;
-  knob.style.transform=`translate(calc(-50% + ${dx*r.width*.27}px),calc(-50% + ${dy*r.height*.27}px))`}
- function joyStart(key,x,y){joyKey=key;ox=x;oy=y;setJoy(x,y)}
- function joyEnd(key){if(key===joyKey){joyKey=null;input.mx=input.my=0;knob.style.transform="translate(-50%,-50%)"}}
- joy.addEventListener("touchstart",e=>{e.preventDefault();
+ // 플로팅 조이스틱 (v29): 왼쪽 영역 어디를 눌러도 그 자리가 조이스틱 중심이 되고
+ // 베이스 그림도 엄지 위치로 따라와요. 예전에는 고정된 원 안에서만 입력이 됐고,
+ // 원 오른쪽을 눌러 잡고 있으면 동적 원점과 그림이 어긋나 움직이지 않는 것처럼 보였어요.
+ const JOY_RAD=54; // 이만큼 밀면 최고 속도 (짧은 엄지 움직임으로 충분해요)
+ function joyShow(){joy.style.left=ox+"px";joy.style.top=oy+"px";joy.style.bottom="auto";
+  joy.style.transform="translate(-50%,-50%)"}
+ function joyHome(){joy.style.left="";joy.style.top="";joy.style.bottom="";joy.style.transform="";
+  knob.style.transform="translate(-50%,-50%)"}
+ function setJoy(x,y){
+  let dx=x-ox,dy=y-oy;let d=Math.hypot(dx,dy);
+  if(d>JOY_RAD){ // 멀리 밀면 원점이 엄지를 따라 굴러가 방향 전환이 바로바로 돼요
+   ox+=dx/d*(d-JOY_RAD);oy+=dy/d*(d-JOY_RAD);joyShow();
+   dx=x-ox;dy=y-oy;d=Math.hypot(dx,dy)}
+  const eff=d<=7?0:Math.pow(Math.min(1,(d-7)/(JOY_RAD-7)),.62);
+  input.mx=d>0?dx/d*eff:0;input.my=d>0?dy/d*eff:0;
+  const ko=Math.min(d,JOY_RAD)*.9;
+  knob.style.transform=d>0?`translate(calc(-50% + ${dx/d*ko}px),calc(-50% + ${dy/d*ko}px))`:"translate(-50%,-50%)"}
+ function joyStart(key,x,y){joyKey=key;
+  ox=Math.max(46,Math.min((window.innerWidth||1024)-46,x));
+  oy=Math.max(46,Math.min((window.innerHeight||768)-46,y));
+  joyShow();setJoy(x,y)}
+ function joyEnd(key){if(key===joyKey){joyKey=null;input.mx=input.my=0;joyHome()}}
+ zone.addEventListener("touchstart",e=>{e.preventDefault();
   // 잡고 있던 손가락이 이미 화면에서 사라졌으면(종료 이벤트 유실) 새 손가락으로 교체해요
   const alive=[...e.touches].some(t=>"t"+t.identifier===joyKey);
   if(joyKey!==null&&!alive)joyKey=null;
   if(joyKey===null&&e.changedTouches.length){const t=e.changedTouches[0];joyStart("t"+t.identifier,t.clientX,t.clientY)}
  },{passive:false});
- joy.addEventListener("touchmove",e=>{e.preventDefault();
+ zone.addEventListener("touchmove",e=>{e.preventDefault();
   for(const t of e.changedTouches)if("t"+t.identifier===joyKey)setJoy(t.clientX,t.clientY)},{passive:false});
  // 마우스·펜만 pointer로 받아요. 손가락 pointer는 touch가 이미 처리하니 무시해요
- joy.addEventListener("pointerdown",e=>{if(e.pointerType==="touch")return;e.preventDefault();
-  if(joyKey===null){try{joy.setPointerCapture(e.pointerId)}catch(err){}joyStart("p"+e.pointerId,e.clientX,e.clientY)}});
- joy.addEventListener("pointermove",e=>{if(e.pointerType!=="touch"&&"p"+e.pointerId===joyKey){e.preventDefault();setJoy(e.clientX,e.clientY)}});
+ zone.addEventListener("pointerdown",e=>{if(e.pointerType==="touch")return;e.preventDefault();
+  if(joyKey===null){try{zone.setPointerCapture(e.pointerId)}catch(err){}joyStart("p"+e.pointerId,e.clientX,e.clientY)}});
+ zone.addEventListener("pointermove",e=>{if(e.pointerType!=="touch"&&"p"+e.pointerId===joyKey){e.preventDefault();setJoy(e.clientX,e.clientY)}});
  // 종료는 요소가 아니라 window에서 받아요. 손가락이 요소 밖에서 떨어지거나
  // 캡처를 놓쳐도 조이스틱이 영구히 잠기지 않아요.
  addEventListener("touchend",e=>{for(const t of e.changedTouches)joyEnd("t"+t.identifier)},{passive:true});
@@ -526,7 +539,7 @@ function fireWanted(){return input.fire||(input.fireTap&&performance.now()-input
  function upd(){if(joyKey!==null)return;input.mx=(keys.ArrowRight||keys.d?1:0)-(keys.ArrowLeft||keys.a?1:0);input.my=(keys.ArrowDown||keys.s?1:0)-(keys.ArrowUp||keys.w?1:0)}
  function resetAll(){joyKey=null;for(const k in keys)keys[k]=false;
   input.mx=input.my=0;input.fire=false;input.fireTap=false;input.ult=false;
-  knob.style.transform="translate(-50%,-50%)";resetAtk();resetUlt()}
+  joyHome();resetAtk();resetUlt()}
  addEventListener("blur",resetAll);
  document.addEventListener("visibilitychange",()=>{if(document.hidden)resetAll()});
  window.__resetControls=resetAll;
@@ -863,13 +876,13 @@ function renderTimeSel(){
      for(const k in conns)try{conns[k].send({type:"lobby",humans:lobbyHumans,max:roomMax,minutes:timeSel})}catch(e){}}
  });
  $("timeInfo").textContent=`⏰ ${timeSel}분 경기 · 먼저 ${killGoalOf(timeSel)}킬이면 우승! 시간이 끝나면 킬 수 기준(동률이면 데스 적은 순)으로 순위가 정해져요 · 죽어도 경기 시간 동안 계속 부활해요`;
- $("subTxt").textContent=`학교 운동장 쇼다운! ${timeSel}분 동안 가장 많이 쓰러뜨리면 우승! 죽어도 3초 뒤 부활 — 경기 시간 동안 횟수 제한 없이 계속 부활해요! (v28)`;
+ $("subTxt").textContent=`학교 운동장 쇼다운! ${timeSel}분 동안 가장 많이 쓰러뜨리면 우승! 죽어도 3초 뒤 부활 — 경기 시간 동안 횟수 제한 없이 계속 부활해요! (v29)`;
 }
 renderTimeSel();
 $("soloBtn").onclick=()=>{mode="solo";roomMax=sizeSel;newMatch([{id:0,name:myName(),brawler:myBrawler,hat:myHat}],sizeSel,timeSel);startView(0)};
 function showRoom(code,isHost){
  $("roomInfo").style.display="block";$("roomCodeTxt").textContent=code;
- const url=new URL(location.href);url.search="?room="+code+"&v=28";
+ const url=new URL(location.href);url.search="?room="+code+"&v=29";
  $("qrBox").innerHTML="";new QRCode($("qrBox"),{text:url.toString(),width:210,height:210});
  $("startBtn").style.display=isHost?"inline-block":"none";
 }
