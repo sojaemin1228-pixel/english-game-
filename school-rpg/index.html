@@ -43,9 +43,9 @@ input{font-size:20px;padding:10px 14px;border-radius:14px;border:3px solid #ffd4
 #killlog{top:calc(8px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);font-size:14px;text-align:center;pointer-events:none;max-width:40vw}
 #killlog div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #killlog div{background:rgba(0,0,0,.45);border-radius:10px;padding:3px 10px;margin:2px}
-#joy{position:absolute;touch-action:none;left:calc(18px + env(safe-area-inset-left));bottom:calc(22px + env(safe-area-inset-bottom));width:clamp(116px,24vmin,168px);height:clamp(116px,24vmin,168px);border-radius:50%;background:rgba(255,255,255,.16);border:3px solid rgba(255,255,255,.45);z-index:6}
+#joy{position:absolute;touch-action:none;left:calc(18px + env(safe-area-inset-left));bottom:calc(22px + env(safe-area-inset-bottom));width:clamp(132px,27vmin,184px);height:clamp(132px,27vmin,184px);border-radius:50%;background:rgba(255,255,255,.16);border:3px solid rgba(255,255,255,.45);z-index:6}
 #knob{position:absolute;left:50%;top:50%;width:46%;height:46%;border-radius:50%;background:rgba(255,255,255,.75);transform:translate(-50%,-50%)}
-#atk{position:absolute;touch-action:none;right:calc(20px + env(safe-area-inset-right));bottom:calc(22px + env(safe-area-inset-bottom));width:clamp(104px,22vmin,152px);height:clamp(104px,22vmin,152px);border-radius:50%;border:4px solid rgba(255,255,255,.6);background:radial-gradient(circle at 35% 30%,#ffa8a8,#e03131 70%);color:#fff;font-size:clamp(30px,7vmin,46px);z-index:6}
+#atk{position:absolute;touch-action:none;right:calc(20px + env(safe-area-inset-right));bottom:calc(22px + env(safe-area-inset-bottom));width:clamp(116px,24vmin,164px);height:clamp(116px,24vmin,164px);border-radius:50%;border:4px solid rgba(255,255,255,.6);background:radial-gradient(circle at 35% 30%,#ffa8a8,#e03131 70%);color:#fff;font-size:clamp(32px,7.5vmin,50px);z-index:6}
 #ult{position:absolute;touch-action:none;right:calc(20px + env(safe-area-inset-right) + clamp(104px,22vmin,152px) - 34px);bottom:calc(22px + env(safe-area-inset-bottom) + clamp(104px,22vmin,152px) - 26px);width:clamp(66px,14vmin,92px);height:clamp(66px,14vmin,92px);border-radius:50%;border:4px solid rgba(255,255,255,.5);background:radial-gradient(circle at 35% 30%,#e5dbff,#7048e8 70%);color:#fff;font-size:clamp(24px,5.5vmin,36px);z-index:6;opacity:.45}
 #ult.ready{opacity:1;animation:pulse .55s infinite alternate;border-color:#ffd43b}
 @keyframes pulse{from{transform:scale(1)}to{transform:scale(1.14);box-shadow:0 0 34px #ffd43b}}
@@ -374,7 +374,7 @@ function stepSim(dt){
      // 입력값이 비어 있거나 이상해도(NaN 등) 이동이 멈추지 않게 숫자로 정리해요
      const imx=clamp(+p.input.mx||0,-1,1),imy=clamp(+p.input.my||0,-1,1);
      const m=Math.hypot(imx,imy);
-     if(m>.08){const spd=b.speed*(p.bot?.92:1);moveEnt(p,imx/m*spd*clamp(m,0,1),imy/m*spd*clamp(m,0,1),dt);if(!p.input.fire)p.face=Math.atan2(imy,imx)}
+     if(m>.08){const spd=b.speed*(p.bot?.92:1.16);moveEnt(p,imx/m*spd*clamp(m,0,1),imy/m*spd*clamp(m,0,1),dt);if(!p.input.fire)p.face=Math.atan2(imy,imx)}
      if(p.input.fire)fire(p);
      if(p.input.ult){useUlt(p);p.input.ult=false}
    }
@@ -454,14 +454,30 @@ if(window.visualViewport)visualViewport.addEventListener("resize",queueResize);
 resize(true);
 const input={mx:0,my:0,fire:false,ult:false};
 (function joystick(){
- const joy=$("joy"),knob=$("knob");let pid=null;
- function set(e){const r=joy.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let dx=(e.clientX-cx)/(r.width/2),dy=(e.clientY-cy)/(r.height/2);const m=Math.hypot(dx,dy);if(m>1){dx/=m;dy/=m}input.mx=dx;input.my=dy;knob.style.transform=`translate(calc(-50% + ${dx*r.width*.27}px),calc(-50% + ${dy*r.height*.27}px))`}
- joy.addEventListener("pointerdown",e=>{e.preventDefault();pid=e.pointerId;try{joy.setPointerCapture(pid)}catch(err){}set(e)});
+ const joy=$("joy"),knob=$("knob");let pid=null,ox=0,oy=0;
+ // 동적 원점: 엄지가 닿은 자리가 중심이라 짧게 밀어도 방향이 바로 잡혀요.
+ // 기울기 증폭 곡선: 절반만 밀어도 속도 75%쯤 나와서 느리게 느껴지지 않아요.
+ function set(e){const r=joy.getBoundingClientRect(),rad=r.width*.36;
+  let dx=(e.clientX-ox)/rad,dy=(e.clientY-oy)/rad;const m=Math.hypot(dx,dy);
+  if(m>1){dx/=m;dy/=m}
+  const mm=Math.min(m,1),eff=mm<.07?0:Math.pow((mm-.07)/.93,.6);
+  input.mx=mm>0?dx/mm*eff:0;input.my=mm>0?dy/mm*eff:0;
+  knob.style.transform=`translate(calc(-50% + ${dx*r.width*.27}px),calc(-50% + ${dy*r.height*.27}px))`}
+ joy.addEventListener("pointerdown",e=>{e.preventDefault();if(pid!==null)return; // 다른 손가락이 조이스틱을 가로채지 않게
+  pid=e.pointerId;ox=e.clientX;oy=e.clientY;try{joy.setPointerCapture(pid)}catch(err){}set(e)});
  joy.addEventListener("pointermove",e=>{if(e.pointerId===pid){e.preventDefault();set(e)}});
  const end=e=>{if(e.pointerId===pid){pid=null;input.mx=input.my=0;knob.style.transform="translate(-50%,-50%)"}};
  joy.addEventListener("pointerup",end);joy.addEventListener("pointercancel",end);
- const atk=$("atk");atk.addEventListener("pointerdown",e=>{e.preventDefault();input.fire=true});["pointerup","pointercancel","pointerleave"].forEach(t=>atk.addEventListener(t,()=>input.fire=false));
- $("ult").addEventListener("pointerdown",e=>{e.preventDefault();input.ult=true;sfx(880,.15,"sawtooth",.06)});
+ // 공격/궁극기 버튼은 각자 포인터를 따로 잡아요. 손가락이 버튼 밖으로 살짝 미끄러져도
+ // (pointerleave) 공격이 끊기지 않고, 조이스틱 손가락과 서로 간섭하지 않아요.
+ function holdBtn(id,on,off){const el=$(id);let bid=null;
+  el.addEventListener("pointerdown",e=>{e.preventDefault();if(bid!==null)return;bid=e.pointerId;
+   try{el.setPointerCapture(bid)}catch(err){}on()});
+  const done=e=>{if(e.pointerId===bid){bid=null;if(off)off()}};
+  el.addEventListener("pointerup",done);el.addEventListener("pointercancel",done)}
+ holdBtn("atk",()=>input.fire=true,()=>input.fire=false);
+ holdBtn("ult",()=>{input.ult=true;sfx(880,.15,"sawtooth",.06)});
+ document.addEventListener("contextmenu",e=>{if(mode)e.preventDefault()});
  const keys={};
  const keyName=e=>e.key.length===1?e.key.toLowerCase():e.key;
  const typing=()=>{const t=document.activeElement;return t&&(t.tagName==="INPUT"||t.tagName==="TEXTAREA")};
@@ -556,7 +572,7 @@ function frame(ts){
    handleEvents(frameEvents);
    if(mode==="host"){netEvents.push(...frameEvents);sendT-=dt;if(sendT<=0){sendT=1/30;const payload={...simCurr,events:netEvents.splice(0)};for(const k in conns)try{conns[k].send({type:"state",view:payload})}catch(e){}}}
  }else if(mode==="guest"){
-   sendT-=dt;if(sendT<=0&&hostConn){sendT=1/30;try{hostConn.send({type:"input",input:{mx:input.mx,my:input.my,fire:input.fire,ult:input.ult}})}catch(e){}input.ult=false}
+   sendT-=dt;if(sendT<=0&&hostConn){sendT=1/60;try{hostConn.send({type:"input",input:{mx:input.mx,my:input.my,fire:input.fire,ult:input.ult}})}catch(e){}input.ult=false}
    view=interpolatedView(ts);
  }
  if(view)draw(dt);
@@ -607,14 +623,15 @@ function draw(dt){
  const desiredW=cssW>=cssH?980:620;
  const scaleCss=clamp(Math.max(cssW/desiredW,cssH/1280),.42,1.35);
  const scale=scaleCss*dpr,viewW=cssW/scaleCss,viewH=cssH/scaleCss;
- let tgtX=clamp(me.x-viewW/2,0,Math.max(0,WORLD.w-viewW)),tgtY=clamp(me.y-viewH/2,0,Math.max(0,WORLD.h-viewH));
+ const leadX=(me.id===myId?input.mx*42:0),leadY=(me.id===myId?input.my*42:0); // 이동 방향을 살짝 앞질러 봐서 반응이 빠르게 느껴져요
+ let tgtX=clamp(me.x+leadX-viewW/2,0,Math.max(0,WORLD.w-viewW)),tgtY=clamp(me.y+leadY-viewH/2,0,Math.max(0,WORLD.h-viewH));
  if(viewW>WORLD.w)tgtX=(WORLD.w-viewW)/2;if(viewH>WORLD.h)tgtY=(WORLD.h-viewH)/2;
  // 카메라를 내 캐릭터에 딱 붙이면 프레임 시간 지터가 그대로 화면 떨림이 돼요.
  // 작은 움직임(4px 이하)은 무시하고(데드존), 나머지는 부드럽게 따라가요
  if(!cam.init||Math.hypot(tgtX-cam.x,tgtY-cam.y)>420){cam.x=tgtX;cam.y=tgtY;cam.init=true}
  else{
    // 데드존이 있으면 카메라가 멈췄다 따라붙어 출렁여요. 보간된 내 위치를 빠르게 따라가요
-   const a=1-Math.exp(-20*Math.max(dt,0));
+   const a=1-Math.exp(-30*Math.max(dt,0));
    cam.x+=(tgtX-cam.x)*a;cam.y+=(tgtY-cam.y)*a;
  }
  const camX=cam.x,camY=cam.y; // 픽셀 반올림은 느린 이동에서 계단 떨림을 만들어서 하지 않아요
@@ -801,13 +818,13 @@ function renderTimeSel(){
      for(const k in conns)try{conns[k].send({type:"lobby",humans:lobbyHumans,max:roomMax,minutes:timeSel})}catch(e){}}
  });
  $("timeInfo").textContent=`⏰ ${timeSel}분 경기 · 먼저 ${killGoalOf(timeSel)}킬이면 우승! 시간이 끝나면 킬 수 기준(동률이면 데스 적은 순)으로 순위가 정해져요 · 죽어도 경기 시간 동안 계속 부활해요`;
- $("subTxt").textContent=`학교 운동장 쇼다운! ${timeSel}분 동안 가장 많이 쓰러뜨리면 우승! 죽어도 3초 뒤 부활 — 경기 시간 동안 횟수 제한 없이 계속 부활해요! (v24)`;
+ $("subTxt").textContent=`학교 운동장 쇼다운! ${timeSel}분 동안 가장 많이 쓰러뜨리면 우승! 죽어도 3초 뒤 부활 — 경기 시간 동안 횟수 제한 없이 계속 부활해요! (v25)`;
 }
 renderTimeSel();
 $("soloBtn").onclick=()=>{mode="solo";roomMax=sizeSel;newMatch([{id:0,name:myName(),brawler:myBrawler,hat:myHat}],sizeSel,timeSel);startView(0)};
 function showRoom(code,isHost){
  $("roomInfo").style.display="block";$("roomCodeTxt").textContent=code;
- const url=new URL(location.href);url.search="?room="+code+"&v=24";
+ const url=new URL(location.href);url.search="?room="+code+"&v=25";
  $("qrBox").innerHTML="";new QRCode($("qrBox"),{text:url.toString(),width:210,height:210});
  $("startBtn").style.display=isHost?"inline-block":"none";
 }
