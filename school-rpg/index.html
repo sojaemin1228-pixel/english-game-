@@ -1,0 +1,399 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>학교 대탐험 RPG</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;font-family:'Malgun Gothic',sans-serif;background:#1b2a4a;color:#263238;touch-action:manipulation;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+body,button{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#wrap{position:fixed;inset:0}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.panel{position:absolute;background:rgba(255,255,255,.94);border-radius:20px;box-shadow:0 8px 28px rgba(0,0,0,.25);padding:18px}
+#startPanel{left:50%;top:50%;transform:translate(-50%,-50%);width:min(94vw,560px);text-align:center;max-height:94dvh;overflow:auto}
+#startPanel h1{font-size:clamp(30px,6vw,46px);margin:4px 0}
+#startPanel p{font-weight:700;color:#546e7a;margin:6px 0 14px}
+input{font-size:20px;padding:12px;border:3px solid #90caf9;border-radius:14px;width:100%;text-align:center;font-weight:800}
+.bigBtn{display:block;width:100%;padding:16px;margin-top:12px;border:0;border-radius:16px;font-size:22px;font-weight:900;color:#fff;cursor:pointer}
+#soloBtn{background:#43a047}#hostBtn{background:#1e88e5}#joinBtn{background:#fb8c00}
+#roomInfo{display:none;margin-top:14px}#qrBox{display:flex;justify-content:center;margin:10px}#qrBox img,#qrBox canvas{border:8px solid #fff;border-radius:12px}
+#roomCode{font-size:40px;font-weight:900;letter-spacing:6px;color:#1565c0}
+#hud{position:absolute;left:10px;top:10px;background:rgba(255,255,255,.88);border-radius:16px;padding:10px 14px;font-weight:900;min-width:210px;backdrop-filter:blur(4px)}
+#xpBarOuter{height:14px;background:#cfd8dc;border-radius:999px;overflow:hidden;margin-top:6px}
+#xpBar{height:100%;width:0;background:linear-gradient(90deg,#66bb6a,#ffee58);transition:width .4s}
+#questHud{position:absolute;right:10px;top:10px;background:rgba(255,255,255,.88);border-radius:16px;padding:10px 14px;font-weight:900;max-width:46vw;backdrop-filter:blur(4px)}
+#rankHud{position:absolute;right:10px;top:110px;background:rgba(255,255,255,.82);border-radius:16px;padding:8px 12px;font-weight:800;font-size:14px;display:none;max-height:40dvh;overflow:auto;backdrop-filter:blur(4px)}
+#joy{position:absolute;left:22px;bottom:22px;width:clamp(112px,23vmin,164px);height:clamp(112px,23vmin,164px);border-radius:50%;background:rgba(255,255,255,.35);border:3px solid rgba(255,255,255,.7);display:none}
+#knob{position:absolute;left:50%;top:50%;width:46%;height:46%;border-radius:50%;background:rgba(255,255,255,.9);transform:translate(-50%,-50%)}
+#actBtn{position:absolute;right:22px;bottom:22px;width:clamp(112px,23vmin,164px);height:clamp(112px,23vmin,164px);border-radius:50%;border:4px solid #fff;background:rgba(251,140,0,.92);color:#fff;font-size:24px;font-weight:900;display:none;box-shadow:0 8px 20px rgba(0,0,0,.3)}
+#itemBar{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);display:none;gap:8px}
+.itemBtn{border:0;border-radius:999px;padding:10px 16px;font-size:16px;font-weight:900;background:rgba(255,255,255,.92);cursor:pointer}
+#dialog{left:50%;bottom:12px;transform:translateX(-50%);width:min(96vw,680px);display:none;z-index:5}
+#dialog h3{margin:0 0 6px;font-size:24px}#dialog p{font-size:19px;font-weight:700;margin:6px 0 12px}
+#battle{left:50%;top:50%;transform:translate(-50%,-50%);width:min(96vw,640px);display:none;z-index:6;text-align:center}
+#battle h3{margin:0;font-size:26px}
+#bossHpOuter{height:18px;background:#cfd8dc;border-radius:999px;overflow:hidden;margin:10px 0}
+#bossHp{height:100%;background:linear-gradient(90deg,#ef5350,#ab47bc);width:100%;transition:width .4s}
+#qText{font-size:clamp(21px,4vw,28px);font-weight:900;margin:14px 0}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.choice{padding:16px;border:3px solid #90caf9;border-radius:16px;background:#e3f2fd;font-size:20px;font-weight:900;cursor:pointer}
+.choice.good{background:#c8e6c9;border-color:#43a047}.choice.bad{background:#ffcdd2;border-color:#e53935}
+#qMeta{font-weight:900;color:#6a1b9a}
+#toast{position:absolute;left:50%;top:16%;transform:translateX(-50%);background:rgba(38,50,56,.92);color:#fff;padding:14px 24px;border-radius:999px;font-size:22px;font-weight:900;display:none;z-index:9;text-align:center}
+#levelUp{position:absolute;inset:0;display:none;align-items:center;justify-content:center;z-index:10;pointer-events:none}
+#levelUp div{font-size:clamp(44px,10vw,90px);font-weight:900;color:#ffee58;text-shadow:0 4px 0 #f57f17,0 10px 30px rgba(0,0,0,.5);animation:pop .6s ease}
+@keyframes pop{0%{transform:scale(.3) rotate(-8deg)}70%{transform:scale(1.2) rotate(3deg)}100%{transform:scale(1)}}
+.cosRow{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+.cosBtn{font-size:30px;padding:8px 12px;border-radius:14px;border:3px solid #cfd8dc;background:#fff;cursor:pointer}
+.cosBtn.sel{border-color:#fb8c00;background:#fff3e0}.cosBtn.lock{opacity:.35}
+</style>
+<script>document.addEventListener("dblclick",function(e){e.preventDefault()},{passive:false});document.addEventListener("gesturestart",function(e){e.preventDefault()},{passive:false});</script>
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+</head><body>
+<div id="wrap"><canvas id="cv"></canvas>
+<div id="hud" style="display:none"><span id="hudName"></span> <span id="hudLv"></span><div id="xpBarOuter"><div id="xpBar"></div></div><div id="hudHp"></div></div>
+<div id="questHud" style="display:none"></div>
+<div id="rankHud"></div>
+<div id="joy"><div id="knob"></div></div>
+<button id="actBtn">말하기💬</button>
+<div id="itemBar">
+<button class="itemBtn" id="hintBtn">💡 힌트 <span id="hintN"></span></button>
+<button class="itemBtn" id="heartBtn">❤️ 회복 <span id="heartN"></span></button>
+<button class="itemBtn" id="starBtn">⭐ 2배XP <span id="starN"></span></button>
+</div>
+<div class="panel" id="startPanel">
+<div style="font-size:64px">🏫⚔️</div><h1>학교 대탐험 RPG</h1>
+<p>학교 곳곳을 돌아다니며 퀘스트를 깨고<br>운동장의 최종 보스 '숙제 대마왕'을 물리쳐요!</p>
+<input id="nick" maxlength="8" placeholder="닉네임을 정해요">
+<div class="cosRow" id="cosRow"></div>
+<button class="bigBtn" id="soloBtn">🧑 혼자 하기</button>
+<button class="bigBtn" id="hostBtn">👑 방 만들기 (친구 초대)</button>
+<button class="bigBtn" id="joinBtn">🚪 방 코드로 입장</button>
+<div id="roomInfo"><div>방 코드</div><div id="roomCode"></div><div id="qrBox"></div><p id="roomMembers"></p><button class="bigBtn" id="startRoomBtn" style="background:#43a047">▶️ 모두 모였으면 시작!</button></div>
+</div>
+<div class="panel" id="dialog"><h3 id="dlgName"></h3><p id="dlgText"></p><button class="bigBtn" id="dlgBtn" style="background:#1e88e5">퀘스트 시작!</button></div>
+<div class="panel" id="battle"><h3 id="battleTitle"></h3><div id="bossHpOuter"><div id="bossHp"></div></div><div id="qMeta"></div><div id="qText"></div><div class="choices" id="choices"></div></div>
+<div id="toast"></div><div id="levelUp"><div>🎉 레벨업! 🎉</div></div>
+</div>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const cv=$("cv"),ctx=cv.getContext("2d");
+let W=0,H=0;function resize(){W=cv.width=innerWidth;H=cv.height=innerHeight}addEventListener("resize",resize);resize();
+// ===== 문제 은행 (4학년 범위) =====
+const BANK=[
+ // 국어 [난이도, 문제, 보기, 정답index]
+ ["국어",1,"'사과'의 첫소리는 무엇일까요?",["ㅅ","ㄱ","ㅇ","ㅁ"],0],
+ ["국어",1,"다음 중 높임말은 무엇일까요?",["먹어","드세요","먹자","먹니"],1],
+ ["국어",2,"'즐겁다'와 뜻이 비슷한 말은?",["기쁘다","슬프다","졸리다","배고프다"],0],
+ ["국어",2,"문장에서 '누가'에 해당하는 말을 무엇이라 할까요?",["주어","서술어","목적어","부사어"],0],
+ ["국어",3,"'발이 넓다'는 무슨 뜻일까요?",["아는 사람이 많다","발이 크다","빨리 걷는다","신발이 크다"],0],
+ ["국어",3,"다음 중 맞춤법이 바른 것은?",["되요","돼요","됬어요","됀요"],1],
+ ["국어",4,"'호랑이도 제 말 하면 온다'는 무슨 뜻일까요?",["말하던 사람이 마침 나타난다","호랑이가 무섭다","말을 조심하자","동물과 대화한다"],0],
+ ["국어",4,"이야기의 중심 생각을 찾을 때 가장 먼저 볼 것은?",["제목과 반복되는 말","글자 크기","쪽수","그림 색깔"],0],
+ ["사회",1,"우리나라의 수도는 어디일까요?",["서울","부산","대구","인천"],0],
+ ["사회",1,"지도에서 위쪽은 어느 방향일까요?",["북쪽","남쪽","동쪽","서쪽"],0],
+ ["사회",2,"우리 고장의 옛이야기를 알 수 있는 곳은?",["박물관","놀이터","시장","주차장"],0],
+ ["사회",2,"촌락과 도시 중 인구가 많은 곳은?",["도시","촌락","산골","섬"],0],
+ ["사회",3,"문화재를 지키는 까닭으로 알맞은 것은?",["조상의 지혜를 알 수 있어서","비싸서","크기 때문에","색이 예뻐서"],0],
+ ["사회",3,"지역마다 특산물이 다른 까닭은?",["기후와 땅이 달라서","사람이 게을러서","돈이 많아서","학교가 달라서"],0],
+ ["사회",4,"민주주의에서 대표를 뽑는 방법은?",["선거","제비뽑기","가위바위보","추첨"],0],
+ ["사회",4,"우리나라에서 법을 만드는 기관은?",["국회","법원","경찰서","학교"],0],
+ ["과학",1,"식물이 자라는 데 꼭 필요한 것은?",["햇빛과 물","과자","장난감","책"],0],
+ ["과학",1,"자석에 붙는 것은 무엇일까요?",["철 못","나무 젓가락","종이","고무 지우개"],0],
+ ["과학",2,"물이 얼면 무엇이 될까요?",["얼음","수증기","안개","이슬"],0],
+ ["과학",2,"지구가 태양 주위를 도는 것을 무엇이라 할까요?",["공전","자전","회전","진동"],0],
+ ["과학",3,"소리가 나는 물체는 공통으로 무엇을 할까요?",["떤다","빛난다","녹는다","얼어붙는다"],0],
+ ["과학",3,"화산이 분출할 때 나오는 뜨거운 물질은?",["용암","얼음","모래","비"],0],
+ ["과학",4,"식물의 잎에서 양분을 만드는 작용은?",["광합성","호흡","증산","발아"],0],
+ ["과학",4,"달의 모양이 바뀌어 보이는 까닭은?",["태양 빛을 받는 부분이 달라 보여서","달이 커졌다 작아져서","구름이 가려서","달이 색을 바꿔서"],0]
+];
+function mathQ(lv){
+ const r=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+ let q,a,opts;
+ if(lv===1){const x=r(12,89),y=r(11,79);q=x+" + "+y+" = ?";a=x+y;}
+ else if(lv===2){const x=r(13,49),y=r(3,9);q=x+" × "+y+" = ?";a=x*y;}
+ else if(lv===3){const x=r(3,9),y=r(4,9),z=r(2,9);q="분수 "+x+"/"+(x+y)+" 와 "+z+"/"+(z+y)+" 중 더 큰 것은? (분모가 같아요)";a=null;
+   const big=x>z?x+"/"+(x+y):z+"/"+(z+y),small=x>z?z+"/"+(z+y):x+"/"+(x+y);
+   return{sub:"수학",lv:lv,q:q,choices:shuffle([big,small,"같아요","알 수 없어요"]),ans:0,_fix:big};}
+ else{const x=r(24,96),y=r(3,8);q=x+" ÷ "+y+" 의 몫과 나머지를 구하면? (몫, 나머지)";a=null;
+   const m=Math.floor(x/y),n=x%y;const good=m+", "+n;
+   return{sub:"수학",lv:lv,q:q,choices:shuffle([good,(m+1)+", "+n,m+", "+(n+1),(m-1)+", "+n]),ans:0,_fix:good};}
+ opts=shuffle([a,a+r(1,9),a-r(1,9),a+10]);
+ return{sub:"수학",lv:lv,q:q,choices:opts.map(String),ans:opts.indexOf(a)};
+}
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const usedQ=new Set();
+function pickQ(lv){
+ for(let t=0;t<40;t++){
+  if(Math.random()<0.4){const key="m"+lv+"-"+Math.random();return mathQ(lv);}
+  let pool=BANK.filter(b=>b[1]===lv&&!usedQ.has(b[2]));
+  if(!pool.length)pool=BANK.filter(b=>!usedQ.has(b[2]));
+  if(!pool.length){usedQ.clear();pool=BANK.filter(b=>b[1]===lv);}
+  const b=pool[Math.floor(Math.random()*pool.length)];usedQ.add(b[2]);
+  const ch=shuffle(b[3].map((c,i)=>({c:c,ok:i===b[4]})));
+  return{sub:b[0],lv:b[1],q:b[2],choices:ch.map(x=>x.c),ans:ch.findIndex(x=>x.ok)};
+ }
+ return mathQ(lv);
+}
+// ===== 상태 =====
+const COS=[["🧢",1],["🎩",2],["👑",3],["🦄",4],["🚀",5],["🌈",6]];
+let save={level:1,xp:0,cos:0};
+try{const s=JSON.parse(localStorage.getItem("schoolRpgSave")||"null");if(s)save=s;}catch(e){}
+let me={name:"용사",x:480,y:430,hp:100,maxHp:100,level:save.level,xp:save.xp,cos:save.cos,quests:0};
+let items={hint:2,heart:1,star:1},doubleXp=false,streak=0,diff=1;
+const DIFFN=["","🌱 쉬움","⭐ 보통","🔥 어려움","👑 도전"];
+function xpNeed(lv){return 40+lv*30}
+function persist(){save={level:me.level,xp:me.xp,cos:me.cos};try{localStorage.setItem("schoolRpgSave",JSON.stringify(save))}catch(e){}}
+function gainXp(n){
+ if(doubleXp){n*=2;doubleXp=false;toast("⭐ 2배 경험치 적용!");}
+ me.xp+=n;
+ while(me.xp>=xpNeed(me.level)){me.xp-=xpNeed(me.level);me.level++;me.maxHp+=10;me.hp=me.maxHp;levelUpFx();}
+ persist();updateHud();sendState();
+}
+function levelUpFx(){
+ const el=$("levelUp");el.style.display="flex";setTimeout(()=>el.style.display="none",1800);
+ const unlock=COS.find(c=>c[1]===me.level);
+ toast("🎉 레벨 "+me.level+" 달성!"+(unlock?" 꾸미기 "+unlock[0]+" 해금!":""));
+ confetti();
+}
+let parts=[];
+function confetti(){for(let i=0;i<90;i++)parts.push({x:W/2,y:H/3,vx:(Math.random()-.5)*12,vy:-Math.random()*10-3,c:["#ef5350","#ffee58","#66bb6a","#42a5f5","#ab47bc"][i%5],life:70});}
+let toastT=null;
+function toast(msg){const t=$("toast");t.textContent=msg;t.style.display="block";clearTimeout(toastT);toastT=setTimeout(()=>t.style.display="none",2600);}
+// ===== 맵/NPC =====
+const WORLD={w:960,h:640};
+const ZONES=[
+ {name:"교실",emoji:"🏫",x:30,y:30,w:280,h:200,color:"#ffe0b2"},
+ {name:"도서관",emoji:"📚",x:650,y:30,w:280,h:200,color:"#c8e6c9"},
+ {name:"급식실",emoji:"🍱",x:30,y:410,w:280,h:200,color:"#f8bbd0"},
+ {name:"과학실",emoji:"🔬",x:650,y:410,w:280,h:200,color:"#bbdefb"},
+ {name:"운동장",emoji:"⚽",x:340,y:220,w:280,h:200,color:"#dcedc8"}
+];
+const NPCS=[
+ {id:"teacher",name:"담임 선생님",emoji:"👩‍🏫",x:170,y:150,zone:"교실",quest:"교실 퀘스트",talk:"교실 책상이 어질러졌어요! 문제를 풀어 정리해 주세요!",done:false,reward:"hint"},
+ {id:"librarian",name:"사서 선생님",emoji:"🦉",x:790,y:150,zone:"도서관",quest:"도서관 퀘스트",talk:"책 속 지식이 빠져나갔어요! 문제를 풀어 되찾아 주세요!",done:false,reward:"star"},
+ {id:"cook",name:"급식 선생님",emoji:"👩‍🍳",x:170,y:520,zone:"급식실",quest:"급식실 퀘스트",talk:"오늘 급식 재료가 섞였어요! 문제를 풀어 도와주세요!",done:false,reward:"heart"},
+ {id:"scientist",name:"과학 선생님",emoji:"🧑‍🔬",x:790,y:520,zone:"과학실",quest:"과학실 퀘스트",talk:"실험이 폭주하고 있어요! 문제를 풀어 멈춰 주세요!",done:false,reward:"hint"},
+ {id:"boss",name:"숙제 대마왕",emoji:"👹",x:480,y:320,zone:"운동장",quest:"최종 보스 배틀",talk:"크하하! 퀘스트 4개를 모두 깨야 나에게 도전할 수 있다!",done:false,boss:true}
+];
+let playing=false,nearNpc=null,battle=null;
+function updateHud(){
+ $("hudName").textContent=COS[me.cos][0]+" "+me.name;
+ $("hudLv").textContent="Lv."+me.level;
+ $("xpBar").style.width=Math.min(100,me.xp/xpNeed(me.level)*100)+"%";
+ $("hudHp").textContent="❤️ "+me.hp+"/"+me.maxHp+" · 퀘스트 "+me.quests+"/4"+(NPCS[4].done?" · 👹 격파!":"");
+ $("questHud").textContent=me.quests<4?"🎯 퀘스트 "+me.quests+"/4 — ❗ 표시 선생님을 찾아가요!":(NPCS[4].done?"🏆 학교를 구했어요! 자유 탐험 중":"👹 운동장에서 최종 보스에 도전하세요!");
+ $("hintN").textContent="×"+items.hint;$("heartN").textContent="×"+items.heart;$("starN").textContent="×"+items.star;
+}
+function draw(){
+ ctx.fillStyle="#a5d6a7";ctx.fillRect(0,0,W,H);
+ const s=Math.min(W/WORLD.w,H/WORLD.h),ox=(W-WORLD.w*s)/2,oy=(H-WORLD.h*s)/2;
+ ctx.save();ctx.translate(ox,oy);ctx.scale(s,s);
+ ctx.fillStyle="#8bc34a";ctx.fillRect(0,0,WORLD.w,WORLD.h);
+ for(const z of ZONES){
+  ctx.fillStyle=z.color;ctx.beginPath();ctx.roundRect(z.x,z.y,z.w,z.h,24);ctx.fill();
+  ctx.strokeStyle="rgba(0,0,0,.15)";ctx.lineWidth=4;ctx.stroke();
+  ctx.font="34px sans-serif";ctx.textAlign="center";ctx.fillText(z.emoji,z.x+z.w/2,z.y+44);
+  ctx.fillStyle="#37474f";ctx.font="900 26px sans-serif";ctx.fillText(z.name,z.x+z.w/2,z.y+80);
+ }
+ // 길
+ ctx.strokeStyle="rgba(255,255,255,.55)";ctx.lineWidth=34;ctx.beginPath();ctx.moveTo(480,130);ctx.lineTo(480,320);ctx.moveTo(170,320);ctx.lineTo(790,320);ctx.moveTo(480,320);ctx.lineTo(480,520);ctx.stroke();
+ for(const n of NPCS){
+  ctx.font="52px sans-serif";ctx.textAlign="center";
+  ctx.fillText(n.emoji,n.x,n.y);
+  ctx.font="900 17px sans-serif";ctx.fillStyle="#263238";ctx.fillText(n.name,n.x,n.y+28);
+  if(!n.done){ctx.font="30px sans-serif";ctx.fillText(n.boss?"👑":"❗",n.x+34,n.y-38+Math.sin(Date.now()/300)*5);}
+  else{ctx.font="26px sans-serif";ctx.fillText("✅",n.x+34,n.y-34);}
+ }
+ // 다른 친구들
+ for(const id in peers){const p=peers[id];if(p.x==null)continue;ctx.font="44px sans-serif";ctx.fillText(COS[p.cos||0][0],p.x,p.y-26);ctx.font="40px sans-serif";ctx.fillText("🧑",p.x,p.y);ctx.font="900 15px sans-serif";ctx.fillStyle="#1565c0";ctx.fillText(p.name,p.x,p.y+24);}
+ // 나
+ ctx.font="44px sans-serif";ctx.fillText(COS[me.cos][0],me.x,me.y-28);
+ ctx.font="46px sans-serif";ctx.fillText("🧑",me.x,me.y);
+ ctx.font="900 16px sans-serif";ctx.fillStyle="#b71c1c";ctx.fillText(me.name+" Lv."+me.level,me.x,me.y+26);
+ ctx.restore();
+ for(let i=parts.length-1;i>=0;i--){const p=parts[i];ctx.fillStyle=p.c;ctx.fillRect(p.x,p.y,9,9);p.x+=p.vx;p.y+=p.vy;p.vy+=0.35;if(--p.life<=0)parts.splice(i,1);}
+}
+let joyVec={x:0,y:0},keys={};
+addEventListener("keydown",e=>keys[e.key]=true);addEventListener("keyup",e=>keys[e.key]=false);
+function step(){
+ if(playing&&!battle){
+  let dx=joyVec.x,dy=joyVec.y;
+  if(keys.ArrowLeft||keys.a)dx-=1;if(keys.ArrowRight||keys.d)dx+=1;
+  if(keys.ArrowUp||keys.w)dy-=1;if(keys.ArrowDown||keys.s)dy+=1;
+  const m=Math.hypot(dx,dy);if(m>0.1){me.x+=dx/m*4.2;me.y+=dy/m*4.2;}
+  me.x=Math.max(30,Math.min(WORLD.w-30,me.x));me.y=Math.max(50,Math.min(WORLD.h-20,me.y));
+  nearNpc=null;let best=95;
+  for(const n of NPCS){const d=Math.hypot(me.x-n.x,me.y-n.y);if(d<best){best=d;nearNpc=n;}}
+  $("actBtn").textContent=nearNpc?(nearNpc.done?"말하기💬":"퀘스트❗"):"말하기💬";
+  if(Math.random()<0.15)sendState();
+ }
+ draw();requestAnimationFrame(step);
+}
+requestAnimationFrame(step);
+// 조이스틱
+const joy=$("joy"),knob=$("knob");let joyId=null;
+function joyMove(e){
+ const r=joy.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
+ let dx=e.clientX-cx,dy=e.clientY-cy;const m=Math.hypot(dx,dy),max=r.width/2;
+ if(m>max){dx*=max/m;dy*=max/m;}
+ knob.style.transform="translate(calc(-50% + "+dx+"px),calc(-50% + "+dy+"px))";
+ joyVec={x:dx/max,y:dy/max};
+}
+joy.addEventListener("pointerdown",e=>{joyId=e.pointerId;joy.setPointerCapture(joyId);joyMove(e);});
+joy.addEventListener("pointermove",e=>{if(e.pointerId===joyId)joyMove(e);});
+function joyEnd(e){if(e.pointerId!==joyId)return;joyId=null;joyVec={x:0,y:0};knob.style.transform="translate(-50%,-50%)";}
+joy.addEventListener("pointerup",joyEnd);joy.addEventListener("pointercancel",joyEnd);
+// ===== 대화/배틀 =====
+$("actBtn").onclick=()=>{
+ if(!nearNpc){toast("선생님 가까이 가서 눌러요!");return;}
+ const n=nearNpc;
+ $("dlgName").textContent=n.emoji+" "+n.name;
+ if(n.done){$("dlgText").textContent="고마워요, "+me.name+" 용사! 학교가 평화로워졌어요. 🎉";$("dlgBtn").textContent="닫기";$("dlgBtn").onclick=()=>$("dialog").style.display="none";}
+ else if(n.boss&&me.quests<4){$("dlgText").textContent=n.talk+" (지금 퀘스트 "+me.quests+"/4)";$("dlgBtn").textContent="알겠어요!";$("dlgBtn").onclick=()=>$("dialog").style.display="none";}
+ else{$("dlgText").textContent=n.talk;$("dlgBtn").textContent=n.boss?"👹 보스 배틀 시작!":"⚔️ 퀘스트 시작! (문제 3개)";
+  $("dlgBtn").onclick=()=>{$("dialog").style.display="none";startBattle(n);};}
+ $("dialog").style.display="block";
+};
+function startBattle(npc){
+ battle={npc:npc,total:npc.boss?5:3,idx:0,correct:0,hp:npc.boss?100:60,maxHp:npc.boss?100:60};
+ $("battleTitle").textContent=npc.emoji+" "+npc.quest;
+ $("battle").style.display="block";nextQ();
+}
+function nextQ(){
+ if(!battle)return;
+ if(battle.idx>=battle.total||battle.hp<=0)return endBattle(true);
+ const q=pickQ(diff);battle.q=q;
+ $("bossHp").style.width=Math.max(0,battle.hp/battle.maxHp*100)+"%";
+ $("qMeta").textContent=q.sub+" · "+DIFFN[diff]+" · 문제 "+(battle.idx+1)+"/"+battle.total+" · 연속 정답 "+streak;
+ $("qText").textContent=q.q;
+ const box=$("choices");box.innerHTML="";
+ const order=q._fix?q.choices.map((c,i)=>({c:c,ok:c===q._fix})):q.choices.map((c,i)=>({c:c,ok:i===q.ans}));
+ order.forEach(o=>{
+  const b=document.createElement("button");b.className="choice";b.textContent=o.c;
+  b.onclick=()=>answer(b,o.ok);box.appendChild(b);
+ });
+}
+function answer(btn,ok){
+ if(!battle||battle.lock)return;battle.lock=true;
+ if(ok){
+  btn.classList.add("good");streak++;battle.correct++;
+  const dmg=battle.npc.boss?20:34;battle.hp-=dmg;
+  gainXp(10+diff*5);
+  if(streak>=2&&diff<4){diff++;streak=0;toast("🔥 난이도 상승! "+DIFFN[diff]);}
+ }else{
+  btn.classList.add("bad");streak=0;if(diff>1)diff--;
+  me.hp=Math.max(1,me.hp-10);updateHud();
+  toast("앗! ❤️ -10 · 정답을 확인해요");
+  [...$("choices").children].forEach((c,i)=>{const q=battle.q;const isOk=q._fix?c.textContent===q._fix:i===q.ans;if(isOk)c.classList.add("good");});
+ }
+ battle.idx++;
+ setTimeout(()=>{if(battle){battle.lock=false;nextQ();}},1100);
+}
+function endBattle(win){
+ const npc=battle.npc,correct=battle.correct;battle=null;
+ $("battle").style.display="none";
+ if(correct>=Math.ceil((npc.boss?5:3)/2)){
+  if(!npc.done){npc.done=true;if(!npc.boss)me.quests++;}
+  let rewardMsg="";
+  if(npc.reward){items[npc.reward]++;rewardMsg=" 아이템 획득!";}
+  gainXp(npc.boss?120:50);confetti();
+  toast(npc.boss?"🏆 숙제 대마왕을 물리쳤어요! 학교 대탐험 완료!":"✅ "+npc.quest+" 완료!"+rewardMsg);
+ }else{
+  toast("아쉬워요! 다시 도전해 보세요 💪");
+ }
+ updateHud();sendState();
+}
+// 아이템
+$("hintBtn").onclick=()=>{
+ if(!battle||!battle.q){toast("배틀 중에 쓸 수 있어요!");return;}
+ if(items.hint<=0){toast("힌트가 없어요!");return;}
+ items.hint--;const q=battle.q;
+ const wrong=[...$("choices").children].filter(c=>q._fix?c.textContent!==q._fix:true);
+ // 오답 2개 지우기
+ let removed=0;
+ [...$("choices").children].forEach((c,i)=>{const isOk=q._fix?c.textContent===q._fix:i===q.ans;if(!isOk&&removed<2){c.style.opacity=.25;c.disabled=true;removed++;}});
+ updateHud();toast("💡 오답 2개를 지웠어요!");
+};
+$("heartBtn").onclick=()=>{if(items.heart<=0){toast("회복 아이템이 없어요!");return;}items.heart--;me.hp=me.maxHp;updateHud();toast("❤️ 체력 가득 회복!");};
+$("starBtn").onclick=()=>{if(items.star<=0){toast("2배 아이템이 없어요!");return;}items.star--;doubleXp=true;updateHud();toast("⭐ 다음 경험치 2배!");};
+// ===== 꾸미기 =====
+function renderCos(){
+ const row=$("cosRow");row.innerHTML="";
+ COS.forEach((c,i)=>{
+  const b=document.createElement("button");b.className="cosBtn"+(me.cos===i?" sel":"")+(me.level<c[1]?" lock":"");
+  b.textContent=c[0];b.title="레벨 "+c[1]+" 해금";
+  b.onclick=()=>{if(me.level<c[1]){toast("레벨 "+c[1]+"에 해금돼요!");return;}me.cos=i;persist();renderCos();};
+  row.appendChild(b);
+ });
+}
+renderCos();
+// ===== 시작/방 (PeerJS) =====
+let peer=null,conns={},peers={},isHost=false,roomCode=null;
+function myName(){return ($("nick").value.trim()||"용사").slice(0,8);}
+function begin(){
+ me.name=myName();playing=true;
+ $("startPanel").style.display="none";
+ $("hud").style.display="block";$("questHud").style.display="block";
+ joy.style.display="block";$("actBtn").style.display="block";$("itemBar").style.display="flex";
+ updateHud();toast("🏫 학교 대탐험 시작! ❗ 선생님을 찾아가요");
+}
+$("soloBtn").onclick=begin;
+function sendState(){
+ const data={type:"state",name:me.name,x:me.x,y:me.y,level:me.level,quests:me.quests,cos:me.cos};
+ if(isHost){peers["me"]=data;broadcast({type:"peers",peers:peers});renderRank();}
+ else{for(const id in conns)try{conns[id].send(data)}catch(e){}}
+}
+function broadcast(data){for(const id in conns)try{conns[id].send(data)}catch(e){}}
+function renderRank(){
+ const list=Object.values(peers).sort((a,b)=>(b.quests-a.quests)||(b.level-a.level));
+ if(list.length<2){$("rankHud").style.display="none";return;}
+ $("rankHud").style.display="block";
+ $("rankHud").innerHTML="🏆 실시간 순위<br>"+list.map((p,i)=>(i+1)+". "+p.name+" Lv."+p.level+" 퀘스트 "+p.quests+"/4").join("<br>");
+}
+$("hostBtn").onclick=()=>{
+ me.name=myName();isHost=true;
+ roomCode=String(Math.floor(1000+Math.random()*9000));
+ peer=new Peer("school-rpg-"+roomCode);
+ peer.on("open",()=>{
+  $("roomInfo").style.display="block";$("roomCode").textContent=roomCode;
+  const url=location.origin+location.pathname+"?room="+roomCode+"&v=15";
+  $("qrBox").innerHTML="";new QRCode($("qrBox"),{text:url,width:220,height:220});
+  peers["me"]={name:me.name,x:me.x,y:me.y,level:me.level,quests:0,cos:me.cos};
+  $("roomMembers").textContent="친구가 QR을 찍거나 코드 "+roomCode+" 로 입장해요 (최대 30명)";
+ });
+ peer.on("connection",conn=>{
+  if(Object.keys(conns).length>=29){conn.on("open",()=>conn.send({type:"full"}));return;}
+  conns[conn.peer]=conn;
+  conn.on("data",d=>{
+   if(d.type==="state"){peers[conn.peer]=d;broadcast({type:"peers",peers:peers});renderRank();
+    $("roomMembers").textContent="입장한 친구: "+Object.values(peers).map(p=>p.name).join(", ");}
+  });
+  conn.on("close",()=>{delete conns[conn.peer];delete peers[conn.peer];broadcast({type:"peers",peers:peers});renderRank();});
+ });
+ peer.on("error",e=>{if(e.type==="unavailable-id"){$("hostBtn").click();}else toast("방 만들기 오류: "+e.type);});
+};
+$("startRoomBtn").onclick=()=>{broadcast({type:"start"});begin();sendState();};
+function joinRoom(code){
+ me.name=myName();roomCode=code;peer=new Peer();
+ peer.on("open",()=>{
+  const conn=peer.connect("school-rpg-"+code,{reliable:true});
+  conns["host"]=conn;
+  conn.on("open",()=>{toast("🚪 방에 입장했어요! 선생님이 시작하면 출발해요");sendState();});
+  conn.on("data",d=>{
+   if(d.type==="start"&&!playing){begin();}
+   if(d.type==="peers"){peers=d.peers;renderRank();}
+   if(d.type==="full")toast("방이 가득 찼어요 (최대 30명)");
+  });
+  conn.on("error",()=>toast("방을 찾지 못했어요. 코드를 확인해요"));
+ });
+ peer.on("error",e=>toast("입장 오류: "+e.type));
+}
+$("joinBtn").onclick=()=>{
+ const code=prompt("방 코드 4자리를 입력해요");
+ if(code&&/^\d{4}$/.test(code.trim()))joinRoom(code.trim());
+ else if(code)toast("4자리 숫자를 입력해요");
+};
+const params=new URLSearchParams(location.search);
+if(params.get("room")){const c=params.get("room");if(/^\d{4}$/.test(c)){toast("닉네임을 정하고 입장 버튼을 눌러요!");$("joinBtn").textContent="🚪 코드 "+c+" 방 입장하기";$("joinBtn").onclick=()=>joinRoom(c);}}
+updateHud();
+</script></body></html>
