@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>초등 4학년 특별 게임 게시판</title>
-<meta name="description" content="초등 4학년을 위한 4종 게임 게시판 — 초4 수학 마블, 별빛 왕국 용사단 RPG, 산타의 밤하늘 선물 대작전, 별빛 브롤 아레나">
+<meta name="description" content="초등 4학년을 위한 5종 게임 게시판 — 초4 수학 마블, 별빛 왕국 용사단 RPG, 산타의 밤하늘 선물 대작전, 별빛 브롤 아레나, 겨울방학 안전 대작전">
 <meta name="theme-color" content="#edf6ff">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8E%AE%3C/text%3E%3C/svg%3E">
 <style>
@@ -14,6 +14,7 @@
   --rpg:#553cd8; --rpg2:#9e91ff; --rpg-bg:#f2f0ff; --rpg-bd:rgba(85,60,216,.22); --rpg-sh:rgba(85,60,216,.30); --rpg-glow:rgba(158,145,255,.30);
   --xmas:#0f8a55; --xmas2:#43cf8e; --xmas-bg:#effaf3; --xmas-bd:rgba(15,138,85,.22); --xmas-sh:rgba(15,138,85,.28); --xmas-glow:rgba(67,207,142,.30);
   --brawl:#d9480f; --brawl2:#ffb347; --brawl-bg:#fff6ec; --brawl-bd:rgba(217,72,15,.24); --brawl-sh:rgba(217,72,15,.32); --brawl-glow:rgba(255,179,71,.36);
+  --winter:#0a78d1; --winter2:#5fd0ff; --winter-bg:#eef9ff; --winter-bd:rgba(10,120,209,.24); --winter-sh:rgba(10,120,209,.30); --winter-glow:rgba(95,208,255,.36);
 }
 *{box-sizing:border-box}
 html,body{margin:0}
@@ -45,7 +46,7 @@ body{
   box-shadow:0 12px 34px rgba(80,110,170,.13);
   padding:13px 20px 12px;
 }
-.hero::before{content:'';position:absolute;left:0;right:0;top:0;height:5px;background:linear-gradient(90deg,#2fa866 0%,#ffd166 28%,#e84a6f 52%,#7c5cff 78%,#2fa866 100%)}
+.hero::before{content:'';position:absolute;left:0;right:0;top:0;height:5px;background:linear-gradient(90deg,#e84a6f 0%,#7c5cff 22%,#2fa866 44%,#ffb347 66%,#2fa9e6 86%,#e84a6f 100%)}
 .eyebrow{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;font-weight:800;letter-spacing:.02em;color:#3b6a8f;background:#fff;border:1px solid rgba(120,170,220,.35);border-radius:999px;padding:4px 12px;box-shadow:0 2px 8px rgba(100,140,200,.10)}
 .eyebrow .fk{color:#5aa7e0;font-size:12px}
 h1{font-size:clamp(25px,3.3vw,42px);line-height:1.2;font-weight:900;letter-spacing:-.025em;margin:8px 0 4px;word-break:keep-all}
@@ -53,9 +54,10 @@ h1 .gm{margin-right:6px}
 .sub{font-size:clamp(14px,1.7vw,19px);font-weight:700;color:var(--sub);margin:0;word-break:keep-all;line-height:1.45}
 
 /* ===== 카드 게시판 ===== */
-main.board{position:relative;z-index:1;max-width:1280px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(292px,1fr));gap:18px;align-items:stretch}
+/* 5종 카드: 6열 그리드에 카드가 2열씩 → 1행 3장 + 2행 2장(가운데 정렬) */
+main.board{position:relative;z-index:1;max-width:1280px;margin:0 auto;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:18px;align-items:stretch}
 .card{
-  position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;
+  position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;grid-column:span 2;
   padding:18px 18px 18px;border-radius:28px;overflow:hidden;
   background:linear-gradient(180deg,#ffffff 0%,var(--bg) 100%);
   border:1.5px solid var(--bd);
@@ -66,6 +68,9 @@ main.board{position:relative;z-index:1;max-width:1280px;margin:0 auto;display:gr
 .card.c-rpg{--bg:var(--rpg-bg);--ac:var(--rpg);--ac2:var(--rpg2);--bd:var(--rpg-bd);--sh:var(--rpg-sh);--glow:var(--rpg-glow)}
 .card.c-xmas{--bg:var(--xmas-bg);--ac:var(--xmas);--ac2:var(--xmas2);--bd:var(--xmas-bd);--sh:var(--xmas-sh);--glow:var(--xmas-glow)}
 .card.c-brawl{--bg:var(--brawl-bg);--ac:var(--brawl);--ac2:var(--brawl2);--bd:var(--brawl-bd);--sh:var(--brawl-sh);--glow:var(--brawl-glow)}
+.card.c-winter{--bg:var(--winter-bg);--ac:var(--winter);--ac2:var(--winter2);--bd:var(--winter-bd);--sh:var(--winter-sh);--glow:var(--winter-glow)}
+.card:nth-child(4){grid-column:2 / span 2}
+.card:nth-child(5){grid-column:4 / span 2}
 .card::before{content:'';position:absolute;left:0;right:0;top:0;height:6px;background:linear-gradient(90deg,var(--ac2),var(--ac))}
 .card::after{content:'';position:absolute;width:240px;height:240px;right:-84px;top:-104px;border-radius:50%;background:radial-gradient(circle,var(--glow),transparent 70%);pointer-events:none}
 .no{position:absolute;top:16px;right:14px;font-size:10.5px;font-weight:900;letter-spacing:.14em;color:var(--ac);background:rgba(255,255,255,.9);border:1px solid var(--bd);border-radius:999px;padding:4px 9px}
@@ -115,6 +120,12 @@ html,body{touch-action:manipulation;-webkit-tap-highlight-color:transparent;over
 body,button,a,[role="button"],canvas{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 a{touch-action:manipulation}
 
+@media (max-width:960px){
+  /* 태블릿·중간 폭: 4열 그리드에 2열씩 → 2+2+1(마지막 카드 가운데) */
+  main.board{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .card:nth-child(4){grid-column:auto}
+  .card:nth-child(5){grid-column:2 / span 2}
+}
 @media (max-width:640px){
   body{padding:12px 13px 20px}
   .hero{padding:14px 13px 12px;border-radius:24px;margin-bottom:13px}
@@ -122,6 +133,7 @@ a{touch-action:manipulation}
   h1{font-size:23.5px;margin:7px 0 5px}
   .sub{font-size:13.5px}
   main.board{gap:14px;grid-template-columns:1fr}
+  .card,.card:nth-child(4),.card:nth-child(5){grid-column:auto}
   .card{padding:16px 14px 15px;border-radius:24px}
   .card h2{font-size:20.5px}
   .desc{font-size:14px}
@@ -154,7 +166,7 @@ a{touch-action:manipulation}
 </div>
 
 <header class="hero">
-  <div class="eyebrow"><span class="fk">❄</span> 2026 겨울 · 4학년 특별 게임 4종 <span class="fk">❄</span></div>
+  <div class="eyebrow"><span class="fk">❄</span> 2026 겨울 · 4학년 특별 게임 5종 <span class="fk">❄</span></div>
   <h1><span class="gm" aria-hidden="true">🎮</span>초등 4학년 특별 게임 게시판</h1>
   <p class="sub">원하는 게임을 골라 QR을 찍거나 버튼을 눌러 바로 시작해요!</p>
 </header>
@@ -261,10 +273,39 @@ a{touch-action:manipulation}
     <a class="go" href="https://sojaemin1228-pixel.github.io/english-game-/brawl-arena/" aria-label="별빛 브롤 아레나 바로 시작하기">▶ 바로 시작하기</a>
   </article>
 
+  <article class="card c-winter" aria-labelledby="t-winter">
+    <span class="no">GAME 05</span>
+    <div class="badge" aria-hidden="true">
+      <svg viewBox="0 0 96 96" xmlns="http://www.w3.org/2000/svg">
+        <defs><linearGradient id="bg-winter" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7fe3ff"/><stop offset="1" stop-color="#0a6fd0"/></linearGradient></defs>
+        <rect x="2" y="2" width="92" height="92" rx="27" fill="url(#bg-winter)"/>
+        <circle cx="74" cy="18" r="24" fill="#fff" opacity=".14"/>
+        <path d="M48 20 L72 29 V50 C72 63 62 72.5 48 79 C34 72.5 24 63 24 50 V29 Z" fill="#fff"/>
+        <path d="M48 26 L66 33 V50 C66 59.5 59 67 48 72 C37 67 30 59.5 30 50 V33 Z" fill="none" stroke="#0a6fd0" stroke-opacity=".25" stroke-width="2"/>
+        <g stroke="#0a6fd0" stroke-width="2.6" stroke-linecap="round" fill="none">
+          <path d="M48 33 V61"/>
+          <path d="M35.5 39.8 L60.5 54.2"/>
+          <path d="M60.5 39.8 L35.5 54.2"/>
+          <path d="M44 36.5 L48 32.5 L52 36.5"/>
+          <path d="M44 57.5 L48 61.5 L52 57.5"/>
+        </g>
+        <circle cx="48" cy="47" r="3.4" fill="#7fe3ff"/>
+        <path d="M18 69l1.6 3.6 3.9.5-2.9 2.6.8 3.8-3.4-1.9-3.4 1.9.8-3.8-2.9-2.6 3.9-.5z" fill="#fff" opacity=".88"/>
+        <circle cx="80" cy="68" r="2.6" fill="#fff" opacity=".82"/>
+      </svg>
+    </div>
+    <h2 id="t-winter"><span class="em" aria-hidden="true">❄️</span>겨울방학 안전 대작전</h2>
+    <p class="desc">빙판길·화재·눈썰매·온라인! 4대 안전 스테이지를 통과하고 안전 배지와 인증 카드를 모아요</p>
+    <div class="tags"><span class="tag">겨울 안전교육 · 4스테이지</span><span class="tag">혼자 하기 · 안전 배지</span></div>
+    <div class="qr-tile"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 45 45" shape-rendering="crispEdges" role="img" aria-label="겨울방학 안전 대작전 게임 QR 코드"><rect width="45" height="45" fill="#ffffff"/><path fill="#121a33" d="M2 2h7v1h-7zM14 2h1v1h-1zM17 2h1v1h-1zM20 2h2v1h-2zM24 2h1v1h-1zM26 2h1v1h-1zM32 2h1v1h-1zM36 2h7v1h-7zM2 3h1v1h-1zM8 3h1v1h-1zM10 3h2v1h-2zM14 3h1v1h-1zM18 3h1v1h-1zM21 3h1v1h-1zM30 3h2v1h-2zM33 3h1v1h-1zM36 3h1v1h-1zM42 3h1v1h-1zM2 4h1v1h-1zM4 4h3v1h-3zM8 4h1v1h-1zM11 4h1v1h-1zM14 4h4v1h-4zM19 4h2v1h-2zM23 4h1v1h-1zM25 4h2v1h-2zM34 4h1v1h-1zM36 4h1v1h-1zM38 4h3v1h-3zM42 4h1v1h-1zM2 5h1v1h-1zM4 5h3v1h-3zM8 5h1v1h-1zM10 5h3v1h-3zM15 5h1v1h-1zM18 5h2v1h-2zM22 5h2v1h-2zM26 5h1v1h-1zM29 5h2v1h-2zM32 5h1v1h-1zM34 5h1v1h-1zM36 5h1v1h-1zM38 5h3v1h-3zM42 5h1v1h-1zM2 6h1v1h-1zM4 6h3v1h-3zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM15 6h1v1h-1zM18 6h1v1h-1zM20 6h1v1h-1zM22 6h1v1h-1zM25 6h1v1h-1zM27 6h2v1h-2zM30 6h4v1h-4zM36 6h1v1h-1zM38 6h3v1h-3zM42 6h1v1h-1zM2 7h1v1h-1zM8 7h1v1h-1zM15 7h4v1h-4zM20 7h3v1h-3zM28 7h1v1h-1zM32 7h1v1h-1zM36 7h1v1h-1zM42 7h1v1h-1zM2 8h7v1h-7zM10 8h1v1h-1zM12 8h1v1h-1zM14 8h1v1h-1zM16 8h1v1h-1zM18 8h1v1h-1zM20 8h1v1h-1zM22 8h1v1h-1zM24 8h1v1h-1zM26 8h1v1h-1zM28 8h1v1h-1zM30 8h1v1h-1zM32 8h1v1h-1zM34 8h1v1h-1zM36 8h7v1h-7zM10 9h1v1h-1zM13 9h2v1h-2zM18 9h1v1h-1zM20 9h2v1h-2zM23 9h1v1h-1zM25 9h1v1h-1zM27 9h1v1h-1zM30 9h1v1h-1zM3 10h1v1h-1zM5 10h4v1h-4zM10 10h3v1h-3zM15 10h1v1h-1zM17 10h1v1h-1zM19 10h2v1h-2zM22 10h1v1h-1zM24 10h3v1h-3zM28 10h4v1h-4zM34 10h3v1h-3zM38 10h2v1h-2zM41 10h1v1h-1zM3 11h2v1h-2zM6 11h2v1h-2zM9 11h1v1h-1zM12 11h3v1h-3zM23 11h2v1h-2zM28 11h2v1h-2zM32 11h2v1h-2zM35 11h1v1h-1zM37 11h2v1h-2zM3 12h1v1h-1zM7 12h2v1h-2zM13 12h1v1h-1zM17 12h1v1h-1zM20 12h2v1h-2zM25 12h1v1h-1zM27 12h4v1h-4zM38 12h1v1h-1zM40 12h2v1h-2zM2 13h3v1h-3zM6 13h2v1h-2zM9 13h6v1h-6zM16 13h2v1h-2zM19 13h1v1h-1zM22 13h2v1h-2zM26 13h1v1h-1zM31 13h1v1h-1zM33 13h2v1h-2zM37 13h1v1h-1zM39 13h1v1h-1zM2 14h1v1h-1zM4 14h6v1h-6zM15 14h1v1h-1zM17 14h1v1h-1zM20 14h3v1h-3zM25 14h2v1h-2zM28 14h2v1h-2zM34 14h1v1h-1zM36 14h1v1h-1zM41 14h2v1h-2zM2 15h5v1h-5zM11 15h2v1h-2zM18 15h2v1h-2zM24 15h1v1h-1zM27 15h2v1h-2zM32 15h1v1h-1zM34 15h1v1h-1zM36 15h4v1h-4zM42 15h1v1h-1zM4 16h1v1h-1zM7 16h2v1h-2zM10 16h4v1h-4zM16 16h1v1h-1zM18 16h5v1h-5zM24 16h3v1h-3zM28 16h2v1h-2zM32 16h8v1h-8zM42 16h1v1h-1zM2 17h1v1h-1zM4 17h1v1h-1zM7 17h1v1h-1zM9 17h2v1h-2zM13 17h1v1h-1zM16 17h4v1h-4zM22 17h2v1h-2zM25 17h1v1h-1zM30 17h1v1h-1zM34 17h2v1h-2zM40 17h3v1h-3zM2 18h1v1h-1zM5 18h1v1h-1zM8 18h1v1h-1zM10 18h2v1h-2zM13 18h3v1h-3zM17 18h1v1h-1zM19 18h3v1h-3zM26 18h2v1h-2zM29 18h1v1h-1zM33 18h3v1h-3zM3 19h1v1h-1zM6 19h1v1h-1zM9 19h9v1h-9zM19 19h1v1h-1zM23 19h2v1h-2zM29 19h2v1h-2zM32 19h4v1h-4zM38 19h4v1h-4zM2 20h1v1h-1zM6 20h1v1h-1zM8 20h2v1h-2zM12 20h4v1h-4zM19 20h2v1h-2zM24 20h6v1h-6zM33 20h1v1h-1zM35 20h1v1h-1zM37 20h3v1h-3zM41 20h2v1h-2zM2 21h2v1h-2zM5 21h3v1h-3zM10 21h1v1h-1zM12 21h1v1h-1zM14 21h6v1h-6zM21 21h1v1h-1zM23 21h1v1h-1zM27 21h1v1h-1zM30 21h4v1h-4zM38 21h1v1h-1zM40 21h1v1h-1zM42 21h1v1h-1zM5 22h1v1h-1zM8 22h1v1h-1zM11 22h3v1h-3zM15 22h1v1h-1zM17 22h2v1h-2zM20 22h1v1h-1zM22 22h2v1h-2zM26 22h2v1h-2zM36 22h1v1h-1zM39 22h4v1h-4zM3 23h1v1h-1zM10 23h3v1h-3zM14 23h1v1h-1zM16 23h1v1h-1zM18 23h4v1h-4zM24 23h4v1h-4zM29 23h1v1h-1zM31 23h4v1h-4zM37 23h3v1h-3zM2 24h1v1h-1zM4 24h3v1h-3zM8 24h1v1h-1zM10 24h1v1h-1zM15 24h2v1h-2zM20 24h2v1h-2zM23 24h1v1h-1zM25 24h1v1h-1zM28 24h2v1h-2zM34 24h2v1h-2zM38 24h3v1h-3zM2 25h1v1h-1zM4 25h1v1h-1zM9 25h3v1h-3zM15 25h1v1h-1zM17 25h1v1h-1zM21 25h1v1h-1zM24 25h1v1h-1zM28 25h1v1h-1zM30 25h2v1h-2zM34 25h2v1h-2zM37 25h3v1h-3zM41 25h2v1h-2zM2 26h1v1h-1zM6 26h1v1h-1zM8 26h1v1h-1zM10 26h2v1h-2zM13 26h2v1h-2zM18 26h1v1h-1zM20 26h1v1h-1zM22 26h2v1h-2zM30 26h1v1h-1zM34 26h1v1h-1zM36 26h2v1h-2zM41 26h2v1h-2zM2 27h1v1h-1zM4 27h1v1h-1zM7 27h1v1h-1zM9 27h2v1h-2zM12 27h2v1h-2zM16 27h1v1h-1zM23 27h4v1h-4zM28 27h5v1h-5zM34 27h1v1h-1zM36 27h3v1h-3zM40 27h3v1h-3zM2 28h3v1h-3zM8 28h2v1h-2zM14 28h2v1h-2zM17 28h1v1h-1zM19 28h1v1h-1zM23 28h1v1h-1zM28 28h2v1h-2zM32 28h3v1h-3zM36 28h1v1h-1zM38 28h2v1h-2zM42 28h1v1h-1zM2 29h1v1h-1zM4 29h1v1h-1zM6 29h1v1h-1zM9 29h2v1h-2zM13 29h1v1h-1zM16 29h4v1h-4zM21 29h4v1h-4zM26 29h1v1h-1zM28 29h1v1h-1zM30 29h1v1h-1zM33 29h1v1h-1zM35 29h3v1h-3zM39 29h4v1h-4zM5 30h2v1h-2zM8 30h2v1h-2zM12 30h2v1h-2zM16 30h3v1h-3zM23 30h3v1h-3zM27 30h1v1h-1zM29 30h1v1h-1zM33 30h1v1h-1zM37 30h1v1h-1zM39 30h1v1h-1zM2 31h1v1h-1zM4 31h2v1h-2zM7 31h1v1h-1zM9 31h1v1h-1zM11 31h1v1h-1zM13 31h6v1h-6zM20 31h1v1h-1zM23 31h1v1h-1zM25 31h3v1h-3zM33 31h3v1h-3zM38 31h3v1h-3zM2 32h3v1h-3zM8 32h1v1h-1zM10 32h1v1h-1zM14 32h2v1h-2zM17 32h2v1h-2zM21 32h1v1h-1zM23 32h1v1h-1zM25 32h1v1h-1zM27 32h2v1h-2zM30 32h2v1h-2zM33 32h3v1h-3zM37 32h2v1h-2zM40 32h1v1h-1zM42 32h1v1h-1zM2 33h2v1h-2zM6 33h1v1h-1zM9 33h1v1h-1zM12 33h3v1h-3zM21 33h3v1h-3zM26 33h2v1h-2zM29 33h2v1h-2zM33 33h1v1h-1zM36 33h1v1h-1zM38 33h1v1h-1zM40 33h3v1h-3zM2 34h2v1h-2zM5 34h4v1h-4zM11 34h1v1h-1zM15 34h2v1h-2zM20 34h1v1h-1zM22 34h3v1h-3zM28 34h1v1h-1zM30 34h2v1h-2zM33 34h6v1h-6zM40 34h1v1h-1zM10 35h2v1h-2zM14 35h3v1h-3zM18 35h4v1h-4zM25 35h1v1h-1zM27 35h4v1h-4zM32 35h1v1h-1zM34 35h1v1h-1zM38 35h4v1h-4zM2 36h7v1h-7zM13 36h1v1h-1zM15 36h7v1h-7zM23 36h5v1h-5zM29 36h6v1h-6zM36 36h1v1h-1zM38 36h2v1h-2zM41 36h1v1h-1zM2 37h1v1h-1zM8 37h1v1h-1zM10 37h1v1h-1zM12 37h1v1h-1zM17 37h1v1h-1zM19 37h2v1h-2zM23 37h2v1h-2zM27 37h1v1h-1zM31 37h1v1h-1zM34 37h1v1h-1zM38 37h2v1h-2zM2 38h1v1h-1zM4 38h3v1h-3zM8 38h1v1h-1zM10 38h1v1h-1zM14 38h1v1h-1zM18 38h4v1h-4zM23 38h1v1h-1zM26 38h2v1h-2zM29 38h11v1h-11zM41 38h2v1h-2zM2 39h1v1h-1zM4 39h3v1h-3zM8 39h1v1h-1zM10 39h2v1h-2zM14 39h3v1h-3zM18 39h8v1h-8zM28 39h4v1h-4zM33 39h2v1h-2zM37 39h1v1h-1zM39 39h2v1h-2zM2 40h1v1h-1zM4 40h3v1h-3zM8 40h1v1h-1zM11 40h1v1h-1zM14 40h1v1h-1zM17 40h1v1h-1zM22 40h2v1h-2zM28 40h8v1h-8zM37 40h2v1h-2zM40 40h1v1h-1zM42 40h1v1h-1zM2 41h1v1h-1zM8 41h1v1h-1zM10 41h3v1h-3zM14 41h1v1h-1zM16 41h1v1h-1zM18 41h1v1h-1zM21 41h1v1h-1zM23 41h2v1h-2zM26 41h1v1h-1zM28 41h1v1h-1zM32 41h1v1h-1zM35 41h2v1h-2zM38 41h3v1h-3zM42 41h1v1h-1zM2 42h7v1h-7zM11 42h1v1h-1zM16 42h5v1h-5zM22 42h3v1h-3zM27 42h3v1h-3zM33 42h2v1h-2zM38 42h1v1h-1z"/></svg></div>
+    <p class="scan"><span aria-hidden="true">📱</span> QR을 찍어 바로 접속</p>
+    <a class="go" href="https://sojaemin1228-pixel.github.io/english-game-/winter-safety/" aria-label="겨울방학 안전 대작전 바로 시작하기">▶ 바로 시작하기</a>
+  </article>
+
 </main>
 
 <footer>
-  <p><span class="fk" aria-hidden="true">❄</span> 4종 게임 모두 무료 · QR을 찍거나 버튼을 눌러 바로 시작해요 · 진행 기록은 각 기기에 자동 저장됩니다 <span class="fk" aria-hidden="true">❄</span></p>
+  <p><span class="fk" aria-hidden="true">❄</span> 5종 게임 모두 무료 · QR을 찍거나 버튼을 눌러 바로 시작해요 · 진행 기록은 각 기기에 자동 저장됩니다 <span class="fk" aria-hidden="true">❄</span></p>
 </footer>
 
 <script>
