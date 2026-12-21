@@ -111,7 +111,7 @@ h1.logo{font-size:clamp(28px,4.2vw,46px);line-height:1.12;font-weight:900;letter
   box-shadow:0 4px 12px rgba(0,0,0,.3);touch-action:manipulation}
 .icon-btn:active{transform:scale(.94)}
 .hud-center{position:relative;display:flex;align-items:center;justify-content:center;gap:10px;min-height:46px;padding:6px 16px;border-radius:16px;
-  background:rgba(10,16,48,.78);border:1.5px solid var(--line);box-shadow:0 6px 16px rgba(0,0,0,.3);backdrop-filter:blur(4px);white-space:nowrap}
+  background:rgba(10,16,48,.9);border:1.5px solid var(--line);box-shadow:0 6px 16px rgba(0,0,0,.3);white-space:nowrap}
 .hud-center .stat{display:flex;align-items:center;gap:6px;font-size:15px;font-weight:800;color:var(--dim)}
 .hud-center .stat b{font-size:24px;font-weight:900;color:#fff;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
 .hud-center .stat.blue b{color:#6cc6ff}
@@ -139,7 +139,7 @@ h1.logo{font-size:clamp(28px,4.2vw,46px);line-height:1.12;font-weight:900;letter
 
 /* 실시간 순위 (우측 상단, 타이머 아래 · 조작 요소와 겹치지 않는 컴팩트 박스) */
 #rankBox{position:absolute;top:calc(60px + var(--safe-t));right:calc(10px + var(--safe-r));z-index:5;width:178px;padding:5px 5px 4px;border-radius:13px;
-  background:rgba(10,16,48,.82);border:1.5px solid var(--line);box-shadow:0 6px 16px rgba(0,0,0,.32);backdrop-filter:blur(4px);
+  background:rgba(10,16,48,.92);border:1.5px solid var(--line);box-shadow:0 6px 16px rgba(0,0,0,.32);
   pointer-events:none;display:flex;flex-direction:column;gap:2px;font-variant-numeric:tabular-nums}
 #rankBox .rk-head{display:flex;align-items:center;justify-content:space-between;gap:4px;padding:0 3px 2px;font-size:10.5px;font-weight:900;color:#ffe28a;letter-spacing:.01em;line-height:1.2;white-space:nowrap}
 #rankBox .rk-head small{font-size:9px;font-weight:800;color:var(--dim)}
@@ -157,7 +157,7 @@ h1.logo{font-size:clamp(28px,4.2vw,46px);line-height:1.12;font-weight:900;letter
 /* 콤보 카운터 + 타이머 게이지 */
 #comboHud{position:absolute;left:50%;bottom:calc(36px + var(--safe-b));transform:translateX(-50%);z-index:5;pointer-events:none;
   display:none;flex-direction:column;align-items:center;gap:3px;min-width:124px;max-width:190px;padding:5px 12px 6px;border-radius:14px;
-  background:rgba(10,16,48,.82);border:1.5px solid rgba(255,226,122,.5);box-shadow:0 6px 18px rgba(0,0,0,.35);backdrop-filter:blur(4px)}
+  background:rgba(10,16,48,.92);border:1.5px solid rgba(255,226,122,.5);box-shadow:0 6px 18px rgba(0,0,0,.35)}
 #comboHud.on{display:flex}
 #comboHud .cmb-main{display:flex;align-items:baseline;gap:5px;line-height:1;white-space:nowrap}
 #comboHud .cmb-num{font-size:22px;font-weight:900;color:#ffe28a;text-shadow:0 2px 0 rgba(80,30,0,.6);font-variant-numeric:tabular-nums}
@@ -218,7 +218,7 @@ h1.logo{font-size:clamp(28px,4.2vw,46px);line-height:1.12;font-weight:900;letter
 #pcHint{position:absolute;left:50%;bottom:calc(8px + var(--safe-b));transform:translateX(-50%);font-size:11.5px;font-weight:700;color:rgba(255,255,255,.5);pointer-events:none;white-space:nowrap;z-index:4}
 
 /* 퀴즈 모달 */
-.modal{position:absolute;inset:0;z-index:30;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(4,7,24,.72);backdrop-filter:blur(4px);touch-action:manipulation}
+.modal{position:absolute;inset:0;z-index:30;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(4,7,24,.9);touch-action:manipulation}
 .modal.open{display:flex}
 .modal-card{width:100%;max-width:440px;border-radius:24px;padding:16px 16px 14px;background:linear-gradient(180deg,#1d2866,#131a4a);border:2px solid rgba(255,255,255,.2);
   box-shadow:0 24px 60px rgba(0,0,0,.6);text-align:center;touch-action:manipulation}
@@ -1145,7 +1145,7 @@ function addParticles(x, y, n, color, spd, life, size){
     const a = Math.random()*Math.PI*2, v = rnd(spd*0.35, spd);
     G.particles.push({ x, y, vx: Math.cos(a)*v, vy: Math.sin(a)*v, life: life || 0.45, t: 0, color: Array.isArray(color) ? color[i % color.length] : color, size: size || 4 });
   }
-  if (G.particles.length > 260) G.particles.splice(0, G.particles.length - 260);
+  if (G.particles.length > 180) G.particles.splice(0, G.particles.length - 180);
 }
 function shake(amt){ G.shake = Math.max(G.shake, amt); }
 function nearPlayer(e, d){
@@ -3120,7 +3120,7 @@ function starPath(c, x, y, r1, r2, n, rot){
 /* ================= 배경 캔버스 (타이틀/결과) ================= */
 let bgW = 0, bgH = 0, bgDpr = 1, bgT = 0, bgRaf = null, bgStars = [], bgBits = [];
 function bgResize(){
-  bgDpr = Math.min(window.devicePixelRatio || 1, 2);
+  bgDpr = Math.min(window.devicePixelRatio || 1, 1.25);
   bgW = window.innerWidth; bgH = window.innerHeight;
   bgCanvas.width = Math.round(bgW*bgDpr); bgCanvas.height = Math.round(bgH*bgDpr);
   bgStars = [];
@@ -3178,6 +3178,17 @@ function bgStart(){ if (!bgRaf){ bgLast = 0; bgRaf = requestAnimationFrame(bgLoo
 function bgStop(){ if (bgRaf){ cancelAnimationFrame(bgRaf); bgRaf = null; } }
 
 /* ================= 브롤러 외형 (로컬 좌표: +x 가 앞) ================= */
+/* 몸통 원형 그라디언트는 좌표·색이 고정이므로 한 번만 만들어 재사용 */
+const bodyGradCache = {};
+function bodyGrad(c, id, s0, s1, s2){
+  let g = bodyGradCache[id];
+  if (!g){
+    g = c.createRadialGradient(-6,-8,3, 0,0,23);
+    g.addColorStop(0, s0); g.addColorStop(0.55, s1); g.addColorStop(1, s2);
+    bodyGradCache[id] = g;
+  }
+  return g;
+}
 function drawBrawlerBody(c, id, t, opt){
   opt = opt || {};
   const bob = Math.sin(t*9 + (opt.seed || 0))*1.4;
@@ -3191,8 +3202,7 @@ function drawBrawlerBody(c, id, t, opt){
     c.fillStyle = '#ffd166';
     c.beginPath(); c.moveTo(-14,-8); c.lineTo(-32,-2); c.lineTo(-16,4); c.closePath(); c.fill();
     // 몸통
-    const g = c.createRadialGradient(-6,-8,3, 0,0,23);
-    g.addColorStop(0,'#ff9a6a'); g.addColorStop(0.55,'#ff5a3c'); g.addColorStop(1,'#b02c10');
+    const g = bodyGrad(c, 'ruby', '#ff9a6a', '#ff5a3c', '#b02c10');
     c.fillStyle = g; c.beginPath(); c.arc(0,0,21,0,6.283); c.fill();
     c.lineWidth = 2.4; c.strokeStyle = '#7a1c06'; c.stroke();
     // 어깨 패드
@@ -3214,8 +3224,7 @@ function drawBrawlerBody(c, id, t, opt){
     // 번개 장식
     c.fillStyle = '#ffe45c';
     c.beginPath(); c.moveTo(-22,-4); c.lineTo(-36,4); c.lineTo(-27,5); c.lineTo(-34,14); c.lineTo(-16,4); c.lineTo(-24,2); c.closePath(); c.fill();
-    const g = c.createRadialGradient(-6,-8,3, 0,0,23);
-    g.addColorStop(0,'#8fd6ff'); g.addColorStop(0.55,'#2f9bff'); g.addColorStop(1,'#0e3f8a');
+    const g = bodyGrad(c, 'bolt', '#8fd6ff', '#2f9bff', '#0e3f8a');
     c.fillStyle = g; c.beginPath(); c.arc(0,0,20,0,6.283); c.fill();
     c.lineWidth = 2.4; c.strokeStyle = '#0a2a5e'; c.stroke();
     // 쌍권총
@@ -3230,8 +3239,7 @@ function drawBrawlerBody(c, id, t, opt){
     // 분홍 모히칸
     c.fillStyle = '#ff8fd0';
     c.beginPath(); c.moveTo(-18,0); c.lineTo(-4,-6); c.lineTo(2,0); c.lineTo(-4,6); c.closePath(); c.fill();
-    const g = c.createRadialGradient(-6,-8,3, 0,0,23);
-    g.addColorStop(0,'#d6b4ff'); g.addColorStop(0.55,'#a66bff'); g.addColorStop(1,'#5a2bb0');
+    const g = bodyGrad(c, 'bomb', '#d6b4ff', '#a66bff', '#5a2bb0');
     c.fillStyle = g; c.beginPath(); c.arc(0,0,21,0,6.283); c.fill();
     c.lineWidth = 2.4; c.strokeStyle = '#3a1a78'; c.stroke();
     // 눈
@@ -3251,8 +3259,7 @@ function drawBrawlerBody(c, id, t, opt){
     // 망토/방패 휘장
     c.fillStyle = '#ffd447';
     c.beginPath(); c.arc(0,0,21, Math.PI*0.62, Math.PI*1.38); c.arc(0,0,13, Math.PI*1.38, Math.PI*0.62, true); c.closePath(); c.fill();
-    const g = c.createRadialGradient(-6,-8,3, 0,0,23);
-    g.addColorStop(0,'#8ff5f0'); g.addColorStop(0.55,'#22c7c7'); g.addColorStop(1,'#0a6474');
+    const g = bodyGrad(c, 'tita', '#8ff5f0', '#22c7c7', '#0a6474');
     c.fillStyle = g; c.beginPath(); c.arc(0,0,21,0,6.283); c.fill();
     c.lineWidth = 2.4; c.strokeStyle = '#074c5a'; c.stroke();
     // 방패 (왼쪽)
@@ -3277,7 +3284,7 @@ function drawBrawlerBody(c, id, t, opt){
 /* ================= 게임 캔버스 렌더 ================= */
 function resizeGame(){
   const W = window.innerWidth, H = window.innerHeight;
-  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const dpr = Math.min(window.devicePixelRatio || 1, 1.5);   // 태블릿 DPR 2~3 배수를 1.5로 제한 (픽셀 4~9배 폭증 방지)
   canvas.width = Math.round(W*dpr); canvas.height = Math.round(H*dpr);
   BA.resize(W, H, dpr);
 }
@@ -3318,6 +3325,43 @@ function palOfOwner(owner, team){
   return BA.TEAM_PAL.enemy;
 }
 function teamColor(e){ return palOfEntity(e).main; }
+
+/* ---- 글로우 스프라이트 캐시: 매 프레임 방사형 그라디언트를 새로 만들지 않는다 ---- */
+const glowCache = {};
+function glowSprite(rgb, coreRgb){
+  const key = rgb + '|' + (coreRgb || '');
+  let c = glowCache[key];
+  if (c) return c;
+  c = document.createElement('canvas'); c.width = c.height = 64;
+  const g = c.getContext('2d');
+  const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+  if (coreRgb){
+    gr.addColorStop(0, 'rgba(' + coreRgb + ',1)');
+    gr.addColorStop(0.4, 'rgba(' + rgb + ',.55)');
+    gr.addColorStop(1, 'rgba(' + rgb + ',0)');
+  } else {
+    gr.addColorStop(0, 'rgba(' + rgb + ',1)');
+    gr.addColorStop(0.45, 'rgba(' + rgb + ',.5)');
+    gr.addColorStop(1, 'rgba(' + rgb + ',0)');
+  }
+  g.fillStyle = gr; g.fillRect(0, 0, 64, 64);
+  glowCache[key] = c;
+  return c;
+}
+function drawGlow(x, y, r, rgb, alpha, coreRgb){
+  if (alpha <= 0 || r <= 0) return;
+  const prev = ctx.globalAlpha;
+  ctx.globalAlpha = prev * Math.min(1, alpha);
+  ctx.drawImage(glowSprite(rgb, coreRgb), x - r, y - r, r * 2, r * 2);
+  ctx.globalAlpha = prev;
+}
+
+/* 로컬 좌표 고정 그라디언트 캐시 */
+const spinAuraCache = {};
+const pillGradCache = {};
+const hpGradCache = {};
+let feverAuraGrad = null;
+let gemBodyGrad = null, cubeBodyGrad = null;
 
 function renderGame(t){
   if (G.state !== 'play' || !G.map) return;
@@ -3360,10 +3404,7 @@ function renderGame(t){
   if (G.mine){
     const mx = G.mine.x, my = G.mine.y;
     const pulse = 0.5 + 0.5*Math.sin(t*3.2);
-    const g = ctx.createRadialGradient(mx, my, 8, mx, my, 86);
-    g.addColorStop(0, 'rgba(120,220,255,' + (0.30 + pulse*0.18).toFixed(2) + ')');
-    g.addColorStop(1, 'rgba(120,220,255,0)');
-    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(mx, my, 86, 0, 6.283); ctx.fill();
+    drawGlow(mx, my, 86, '120,220,255', 0.42 + pulse*0.22);
     ctx.fillStyle = '#0d1338'; ctx.beginPath(); ctx.arc(mx, my, 54, 0, 6.283); ctx.fill();
     ctx.strokeStyle = '#4fe3ff'; ctx.lineWidth = 4; ctx.stroke();
     ctx.strokeStyle = 'rgba(79,227,255,' + (0.35 + pulse*0.4).toFixed(2) + ')'; ctx.lineWidth = 2;
@@ -3400,10 +3441,10 @@ function renderGame(t){
       const up = ty > 0 && mp.rows[ty-1][tx] === '#';
       ctx.fillStyle = '#0b0f2c';
       rr(ctx, px + 2, py + 2, T - 4, T - 4, 10); ctx.fill();
-      const gg = ctx.createLinearGradient(px, py, px, py + T);
-      gg.addColorStop(0, '#5a4bc4'); gg.addColorStop(0.5, '#3c2f96'); gg.addColorStop(1, '#2a2070');
-      ctx.fillStyle = gg;
+      ctx.fillStyle = '#3c2f96';
       rr(ctx, px + 3, py + (up ? 3 : 4), T - 6, T - (up ? 6 : 8), 9); ctx.fill();
+      ctx.fillStyle = 'rgba(122,107,226,.35)';
+      rr(ctx, px + 3, py + (up ? 3 : 4), T - 6, Math.max(6, T * 0.2), 8); ctx.fill();
       // 윗면 하이라이트
       if (!up){
         ctx.fillStyle = 'rgba(255,255,255,.16)';
@@ -3450,16 +3491,16 @@ function renderGame(t){
   for (const g of G.gems){
     if (g.x < vx0 || g.x > vx1 || g.y < vy0 || g.y > vy1) continue;
     const bob = Math.sin(g.bob*3 + g.x*0.01)*3;
-    const glow = ctx.createRadialGradient(g.x, g.y + bob, 2, g.x, g.y + bob, 26);
-    glow.addColorStop(0, 'rgba(120,230,255,.5)'); glow.addColorStop(1, 'rgba(120,230,255,0)');
-    ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(g.x, g.y + bob, 26, 0, 6.283); ctx.fill();
+    drawGlow(g.x, g.y + bob, 26, '120,230,255', 0.6);
     ctx.save(); ctx.translate(g.x, g.y + bob); ctx.translate(0, 12);
     ctx.fillStyle = 'rgba(0,0,0,.28)'; ctx.beginPath(); ctx.ellipse(0, 0, 10, 4.5, 0, 0, 6.283); ctx.fill();
     ctx.restore();
     ctx.save(); ctx.translate(g.x, g.y + bob);
-    const gg = ctx.createLinearGradient(-10, -12, 10, 12);
-    gg.addColorStop(0, '#c8f6ff'); gg.addColorStop(0.5, '#4fe3ff'); gg.addColorStop(1, '#ff6fd0');
-    ctx.fillStyle = gg;
+    if (!gemBodyGrad){
+      gemBodyGrad = ctx.createLinearGradient(-10, -12, 10, 12);
+      gemBodyGrad.addColorStop(0, '#c8f6ff'); gemBodyGrad.addColorStop(0.5, '#4fe3ff'); gemBodyGrad.addColorStop(1, '#ff6fd0');
+    }
+    ctx.fillStyle = gemBodyGrad;
     ctx.beginPath(); ctx.moveTo(0, -13); ctx.lineTo(10, -1); ctx.lineTo(0, 13); ctx.lineTo(-10, -1); ctx.closePath(); ctx.fill();
     ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.6; ctx.stroke();
     ctx.strokeStyle = 'rgba(255,255,255,.7)'; ctx.lineWidth = 1.2;
@@ -3468,15 +3509,15 @@ function renderGame(t){
   }
   for (const c of G.cubes){
     const rot = t*2 + c.t;
-    const glow = ctx.createRadialGradient(c.x, c.y, 2, c.x, c.y, 28);
-    glow.addColorStop(0, 'rgba(120,255,170,.5)'); glow.addColorStop(1, 'rgba(120,255,170,0)');
-    ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(c.x, c.y, 28, 0, 6.283); ctx.fill();
+    drawGlow(c.x, c.y, 28, '120,255,170', 0.6);
     ctx.save(); ctx.translate(c.x, c.y + Math.sin(c.t*4)*2.5);
     ctx.fillStyle = 'rgba(0,0,0,.28)'; ctx.beginPath(); ctx.ellipse(0, 12, 10, 4.5, 0, 0, 6.283); ctx.fill();
     ctx.rotate(Math.sin(rot)*0.25);
-    const gg = ctx.createLinearGradient(-12, -12, 12, 12);
-    gg.addColorStop(0, '#d8ffe8'); gg.addColorStop(0.45, '#45e08a'); gg.addColorStop(1, '#0f8a4c');
-    ctx.fillStyle = gg; rr(ctx, -12, -12, 24, 24, 6); ctx.fill();
+    if (!cubeBodyGrad){
+      cubeBodyGrad = ctx.createLinearGradient(-12, -12, 12, 12);
+      cubeBodyGrad.addColorStop(0, '#d8ffe8'); cubeBodyGrad.addColorStop(0.45, '#45e08a'); cubeBodyGrad.addColorStop(1, '#0f8a4c');
+    }
+    ctx.fillStyle = cubeBodyGrad; rr(ctx, -12, -12, 24, 24, 6); ctx.fill();
     ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke();
     ctx.fillStyle = '#fff'; starPath(ctx, 0, 0, 7, 3, 5, 0); ctx.fill();
     ctx.restore();
@@ -3553,9 +3594,7 @@ function renderGame(t){
       ctx.beginPath(); ctx.arc(p.tx, p.ty, p.blastR, 0, 6.283); ctx.fill();
       // 바닥 착탄 그림자 글로우
       ctx.save(); ctx.globalAlpha = 0.6;
-      const sg = ctx.createRadialGradient(p.x, p.y, 2, p.x, p.y, p.r*2.4);
-      sg.addColorStop(0, 'rgba(' + pal.glow + ',.55)'); sg.addColorStop(1, 'rgba(' + pal.glow + ',0)');
-      ctx.fillStyle = sg; ctx.beginPath(); ctx.arc(p.x, p.y, p.r*2.4, 0, 6.283); ctx.fill();
+      drawGlow(p.x, p.y, p.r*2.4, pal.glow, 0.62);
       ctx.restore();
       // 폭탄 본체
       const bx = p.x, by = p.y - p.z;
@@ -3583,15 +3622,7 @@ function renderGame(t){
         ctx.lineTo(p.x, p.y); ctx.stroke(); ctx.globalAlpha = 1;
       }
       const halo = p.r*(hostile ? 2.8 : 2.2);
-      const gg = ctx.createRadialGradient(p.x, p.y, 1, p.x, p.y, halo);
-      if (hostile){
-        gg.addColorStop(0, '#fff4ec'); gg.addColorStop(0.30, '#ffb49c'); gg.addColorStop(0.55, '#ff3b30');
-        gg.addColorStop(0.80, 'rgba(239,68,68,.55)'); gg.addColorStop(1, 'rgba(239,68,68,0)');
-      } else {
-        gg.addColorStop(0, '#ffffff'); gg.addColorStop(0.38, pal.light); gg.addColorStop(0.70, pal.main);
-        gg.addColorStop(1, 'rgba(' + pal.glow + ',0)');
-      }
-      ctx.fillStyle = gg; ctx.beginPath(); ctx.arc(p.x, p.y, halo, 0, 6.283); ctx.fill();
+      drawGlow(p.x, p.y, halo, pal.glow, 1, hostile ? '255,244,236' : '255,255,255');
       // 코어 + 팀 컬러 테두리
       ctx.fillStyle = hostile ? '#fff0e6' : '#ffffff';
       ctx.beginPath(); ctx.arc(p.x, p.y, p.r*0.68, 0, 6.283); ctx.fill();
@@ -3747,11 +3778,7 @@ function drawEntity(e, t, inBushPass){
   // 은은한 바닥 글로우
   ctx.save();
   ctx.translate(0, 15); ctx.scale(1, 0.46);
-  const gr = ctx.createRadialGradient(0, 0, 10, 0, 0, 54);
-  gr.addColorStop(0, 'rgba(' + pal.glow + ',' + (hostile ? 0.52 : 0.46) + ')');
-  gr.addColorStop(0.58, 'rgba(' + pal.glow + ',0.22)');
-  gr.addColorStop(1, 'rgba(' + pal.glow + ',0)');
-  ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(0, 0, 54, 0, 6.283); ctx.fill();
+  drawGlow(0, 0, 54, pal.glow, hostile ? 0.62 : 0.56);
   ctx.restore();
   // 어두운 받침 링
   ctx.strokeStyle = 'rgba(5,8,26,.8)'; ctx.lineWidth = 8.5;
@@ -3798,10 +3825,14 @@ function drawEntity(e, t, inBushPass){
   if (e.spin){
     // 방어 오라: 은은한 돔 + 회전하는 방패 링 (받는 피해 감소)
     const ap = 0.5 + 0.5*Math.sin(t*10 + e.id);
-    const ag = ctx.createRadialGradient(0, 0, 14, 0, 0, 58);
-    ag.addColorStop(0, 'rgba(210,255,255,.34)');
-    ag.addColorStop(0.6, 'rgba(' + pal.glow + ',.18)');
-    ag.addColorStop(1, 'rgba(' + pal.glow + ',0)');
+    let ag = spinAuraCache[pal.glow];
+    if (!ag){
+      ag = ctx.createRadialGradient(0, 0, 14, 0, 0, 58);
+      ag.addColorStop(0, 'rgba(210,255,255,.34)');
+      ag.addColorStop(0.6, 'rgba(' + pal.glow + ',.18)');
+      ag.addColorStop(1, 'rgba(' + pal.glow + ',0)');
+      spinAuraCache[pal.glow] = ag;
+    }
     ctx.save();
     ctx.globalAlpha = 0.78 + 0.22*ap;
     ctx.fillStyle = ag; ctx.beginPath(); ctx.arc(0, 0, 58, 0, 6.283); ctx.fill();
@@ -3820,10 +3851,12 @@ function drawEntity(e, t, inBushPass){
   if (e.fever){
     ctx.save();
     const fp = 0.5 + 0.5*Math.sin(t*15 + e.id);
-    const fg = ctx.createRadialGradient(0, 0, 10, 0, 0, 62);
-    fg.addColorStop(0, 'rgba(255,246,194,.62)'); fg.addColorStop(0.5, 'rgba(255,212,71,.34)'); fg.addColorStop(1, 'rgba(255,120,80,0)');
+    if (!feverAuraGrad){
+      feverAuraGrad = ctx.createRadialGradient(0, 0, 10, 0, 0, 62);
+      feverAuraGrad.addColorStop(0, 'rgba(255,246,194,.62)'); feverAuraGrad.addColorStop(0.5, 'rgba(255,212,71,.34)'); feverAuraGrad.addColorStop(1, 'rgba(255,120,80,0)');
+    }
     ctx.globalAlpha = 0.75 + 0.25*fp;
-    ctx.fillStyle = fg; ctx.beginPath(); ctx.arc(0, 0, 62, 0, 6.283); ctx.fill();
+    ctx.fillStyle = feverAuraGrad; ctx.beginPath(); ctx.arc(0, 0, 62, 0, 6.283); ctx.fill();
     ctx.globalAlpha = 0.85;
     ctx.strokeStyle = '#fff6c2'; ctx.lineWidth = 4;
     ctx.beginPath(); ctx.arc(0, 0, 34 + Math.sin(t*12)*2.5, 0, 6.283); ctx.stroke();
@@ -3893,12 +3926,18 @@ function drawEntity(e, t, inBushPass){
   const ppx = e.x - tw/2 - padX;
   ctx.fillStyle = 'rgba(5,8,26,.88)';
   rr(ctx, ppx - 1.6, py - 1.6, tw + padX*2 + 3.2, ph + 3.2, 9); ctx.fill();
-  const pg = ctx.createLinearGradient(0, py, 0, py + ph);
-  if (role === 'player'){ pg.addColorStop(0, '#f0ff8a'); pg.addColorStop(1, '#8fd91e'); }
-  else if (role === 'ally'){ pg.addColorStop(0, '#3b9bff'); pg.addColorStop(1, '#1d4ed8'); }
-  else { pg.addColorStop(0, '#ff5f4f'); pg.addColorStop(1, '#b91c1c'); }
+  let pg = pillGradCache[role];
+  if (!pg){
+    pg = ctx.createLinearGradient(0, 0, 0, ph);
+    if (role === 'player'){ pg.addColorStop(0, '#f0ff8a'); pg.addColorStop(1, '#8fd91e'); }
+    else if (role === 'ally'){ pg.addColorStop(0, '#3b9bff'); pg.addColorStop(1, '#1d4ed8'); }
+    else { pg.addColorStop(0, '#ff5f4f'); pg.addColorStop(1, '#b91c1c'); }
+    pillGradCache[role] = pg;
+  }
+  ctx.save(); ctx.translate(0, py);
   ctx.fillStyle = pg;
-  rr(ctx, ppx, py, tw + padX*2, ph, 8); ctx.fill();
+  rr(ctx, ppx, 0, tw + padX*2, ph, 8); ctx.fill();
+  ctx.restore();
   ctx.strokeStyle = role === 'player' ? '#fffbd0' : (role === 'ally' ? '#bae6fd' : '#ffd2ca');
   ctx.lineWidth = 1.6;
   rr(ctx, ppx, py, tw + padX*2, ph, 8); ctx.stroke();
@@ -3911,11 +3950,17 @@ function drawEntity(e, t, inBushPass){
   ctx.strokeStyle = pal.main; ctx.lineWidth = 1.8;
   rr(ctx, bx - 2, by - 2, bw + 4, bh + 4, 4.8); ctx.stroke();
   const frac = Math.max(0, e.hp / e.maxHp);
-  const gg = ctx.createLinearGradient(bx, 0, bx + bw, 0);
-  gg.addColorStop(0, pal.hp1); gg.addColorStop(1, pal.hp2);
-  ctx.fillStyle = gg;
+  let gg = hpGradCache[pal.key];
+  if (!gg){
+    gg = ctx.createLinearGradient(0, 0, bw, 0);
+    gg.addColorStop(0, pal.hp1); gg.addColorStop(1, pal.hp2);
+    hpGradCache[pal.key] = gg;
+  }
   if (frac > 0){
-    rr(ctx, bx, by, Math.max(2, bw*frac), bh, 4); ctx.fill();
+    ctx.save(); ctx.translate(bx, 0);
+    ctx.fillStyle = gg;
+    rr(ctx, 0, by, Math.max(2, bw*frac), bh, 4); ctx.fill();
+    ctx.restore();
     ctx.fillStyle = 'rgba(255,255,255,.26)';
     rr(ctx, bx + 1.5, by + 1.2, Math.max(1, bw*frac - 3), bh*0.38, 2); ctx.fill();
   }
@@ -5059,7 +5104,7 @@ function startSnapLoop(){
         guestDisconnected(e.pid);
       }
     }
-  }, 60);
+  }, 80);
 }
 function stopSnapLoop(){ if (MP.snapTimer){ clearInterval(MP.snapTimer); MP.snapTimer = null; } }
 

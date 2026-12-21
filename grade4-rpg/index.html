@@ -182,7 +182,7 @@ h1,h2,h3,h4,p{margin:0;}
 .battle-top .icon-btn{width:40px;height:40px;font-size:1rem;background:rgba(8,12,40,.72);border-color:rgba(255,255,255,.3);}
 
 .enemy-zone{position:absolute;right:3%;top:12%;z-index:4;display:flex;flex-direction:column;align-items:flex-end;gap:4px;width:min(52%,340px);}
-.enemy-plate{width:min(100%,240px);display:flex;flex-direction:column;gap:3px;padding:6px 10px;border-radius:16px;background:rgba(12,16,50,.72);border:1px solid rgba(255,255,255,.2);backdrop-filter:blur(2px);}
+.enemy-plate{width:min(100%,240px);display:flex;flex-direction:column;gap:3px;padding:6px 10px;border-radius:16px;background:rgba(12,16,50,.9);border:1px solid rgba(255,255,255,.2);}
 .enemy-name-row{display:flex;align-items:center;gap:6px;font-size:clamp(.88rem,1.8vw,1.12rem);font-weight:900;}
 #enemy-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 .enemy-tag{font-size:.62rem;padding:1px 7px;border-radius:999px;background:rgba(255,255,255,.16);color:#dfe3ff;flex:0 0 auto;}
@@ -200,7 +200,7 @@ h1,h2,h3,h4,p{margin:0;}
 .hero-pet{width:clamp(54px,11vw,92px);aspect-ratio:1;margin-bottom:8%;filter:drop-shadow(0 4px 6px rgba(0,0,0,.5));animation:heroFloat 2.6s ease-in-out infinite;}
 .hero-pet svg{width:100%;height:100%;}
 .hero-pet.empty{visibility:hidden;}
-.hero-plate{width:min(100%,250px);display:flex;flex-direction:column;gap:4px;padding:6px 10px;border-radius:16px;background:rgba(12,16,50,.74);border:1px solid rgba(255,255,255,.2);backdrop-filter:blur(2px);}
+.hero-plate{width:min(100%,250px);display:flex;flex-direction:column;gap:4px;padding:6px 10px;border-radius:16px;background:rgba(12,16,50,.92);border:1px solid rgba(255,255,255,.2);}
 .hero-name-row{display:flex;align-items:center;gap:5px;font-size:.84rem;font-weight:900;flex-wrap:wrap;}
 .lv-chip{padding:1px 7px;border-radius:999px;background:linear-gradient(180deg,#ffe985,#ffb328);color:#2b1c00;font-size:.68rem;font-weight:900;}
 #battle-nick{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:110px;}
@@ -287,7 +287,7 @@ h1,h2,h3,h4,p{margin:0;}
 .item-pop-head{display:flex;align-items:center;justify-content:space-between;font-size:.82rem;color:#c9ceff;font-weight:800;}
 
 /* ============ Modals ============ */
-.modal-backdrop{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:12px;background:rgba(4,6,22,.74);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);animation:backIn .18s ease-out;}
+.modal-backdrop{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:12px;background:rgba(4,6,22,.9);animation:backIn .18s ease-out;}
 @keyframes backIn{from{opacity:0;}to{opacity:1;}}
 .modal{position:relative;width:min(760px,100%);max-height:min(94dvh,860px);display:flex;flex-direction:column;border-radius:24px;background:linear-gradient(180deg,#2c347c 0%,#1a2058 45%,#121742 100%);border:2px solid rgba(255,255,255,.2);box-shadow:0 24px 70px rgba(0,0,0,.7), inset 0 2px 0 rgba(255,255,255,.14);animation:modalIn .22s cubic-bezier(.2,1.2,.4,1);overflow:hidden;}
 @keyframes modalIn{from{opacity:0;transform:translateY(18px) scale(.95);}to{opacity:1;transform:translateY(0) scale(1);}}
