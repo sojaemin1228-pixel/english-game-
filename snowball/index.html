@@ -593,10 +593,10 @@ function renderHud(){if(!S)return;const me=S.players.find(p=>p.id===myId);
 let lastHud=0;
 function loop(now){raf=requestAnimationFrame(loop);const dt=Math.min(.05,(now-lastTick)/1000||.016);lastTick=now;
  if(!S){draw(now);return}
- if(isHost){step(dt);if(mode==="multi"&&now-lastSent>100){lastSent=now;broadcast()}
+ if(isHost){step(dt);if(mode==="multi"&&now-lastSent>125){lastSent=now;broadcast()}
   if(now-lastHud>250){lastHud=now;renderHud()}}
  else{readKeys();
-  if(now-lastSent>90){lastSent=now;hostConn&&hostConn.send({t:"input",pid:myId,input:{mx:joyVec.x,my:joyVec.y,throw:myInput.throw,use:myInput.use}});myInput.throw=false;myInput.use=null}}
+  if(now-lastSent>100){lastSent=now;hostConn&&hostConn.send({t:"input",pid:myId,input:{mx:joyVec.x,my:joyVec.y,throw:myInput.throw,use:myInput.use}});myInput.throw=false;myInput.use=null}}
  draw(now)}
 function renderResult(){if(!S)return;showGame();$("game").classList.add("hidden");document.body.classList.remove("playing");const el=$("result");el.classList.remove("hidden");
  const sorted=S.players.slice().sort((a,b)=>b.score-a.score);

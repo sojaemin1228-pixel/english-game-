@@ -795,7 +795,7 @@ function setOther(id,info){const o=others[id];
 function broadcastPos(force){if(!inRoom)return;const msg={t:"pos",info:myInfo()};
  if(isHost)Object.values(conns).forEach(c=>c.open&&c.send(msg));
  else if(hostConn&&hostConn.open)hostConn.send(msg)}
-setInterval(()=>broadcastPos(),180);
+setInterval(()=>broadcastPos(),220);
 function sendBossDamage(dmg){if(isHost){bossShared=Math.max(0,(bossShared??220)-dmg);syncBoss()}
  else if(hostConn&&hostConn.open)hostConn.send({t:"bossDmg",dmg})}
 function syncBoss(){Object.values(conns).forEach(c=>c.open&&c.send({t:"boss",hp:bossShared}))}
@@ -892,7 +892,7 @@ buildOptRows();renderProfile();
 $("nameIn").addEventListener("input",drawPreview);
 $("resetBtn").onclick=()=>{if(confirm("레벨·골드·꾸미기 등 저장된 모험을 모두 지우고 처음부터 시작할까요?")){
  try{localStorage.removeItem(SAVE_KEY)}catch(e){}location.reload()}};
-setInterval(()=>{if($("home").classList.contains("on"))drawPreview()},120);
+setInterval(()=>{if($("home").classList.contains("on"))drawPreview()},200);
 const roomParam=new URLSearchParams(location.search).get("room");
 if(roomParam&&/^\d{4}$/.test(roomParam)){$("codeIn").value=roomParam;
  document.querySelector(".sub").textContent="친구 방 초대! 이름과 아바타를 정하고 '코드로 입장'을 눌러요 👇"}
