@@ -318,9 +318,12 @@ $("joinBtn").onclick=()=>{const code=$("joinCode").value.trim();if(code.length!=
  showLobby();$("startBtn").style.display="none";$("fillBots").parentElement.style.display="none";$("lobbyNote").textContent="방에 들어가는 중이에요…";
  peer=new Peer();peer.on("open",()=>{hostConn=peer.connect("cs4-snowball-v2-"+code,{reliable:true});
   hostConn.on("open",()=>hostConn.send({t:"join",id:myId,name:myName(),emoji:selEmoji,cos:myCos(),lv:profile.lv}));
-  hostConn.on("data",d=>{if(d.t==="state"){S=d.S;trackMyExp();
+  hostConn.on("data",d=>{if(d.t==="state"){const prev=S;S=d.S;
+    if(prev&&prev.players)S.players.forEach(p=>{const o=prev.players.find(q=>q.id===p.id);
+     if(o){p._tx=p.x;p._ty=p.y;p.x=o.x;p.y=o.y}});
+    trackMyExp();
     if(S.phase==="playing"&&$("game").classList.contains("hidden"))showGame();
-    if(S.phase==="end")renderResult();else if(S.phase==="lobby")renderLobby();else renderHud()}
+    if(S.phase==="end")renderResult();else if(S.phase==="lobby")renderLobby();else if(performance.now()-lastHud>250){lastHud=performance.now();renderHud()}}
    if(d.t==="full")$("lobbyNote").textContent="방이 가득 찼어요(최대 12명)."});});
  peer.on("error",()=>{$("lobbyNote").textContent="방을 찾지 못했어요. 코드를 확인해 주세요."})};
 function trackMyExp(){if(isHost||!S)return;const me=S.players.find(p=>p.id===myId);if(!me)return;
@@ -344,13 +347,22 @@ function startMatch(){S.phase="playing";S.timeLeft=gameSec;S.balls=[];S.items=[]
  matchExp=0;seenHits=0;seenKos=0;resultAwarded=false;seenUltimate=false;
  showGame();broadcast();renderHud();beep(880,.2,"triangle");
  toast(Core.DIFFS[S.diff].label+(S.challenge?" · 🔥 도전 모드":"")+" 시작!",2000)}
-function broadcast(){if(mode!=="multi"||!isHost)return;Object.values(conns).forEach(c=>{try{c.send({t:"state",S})}catch(e){}})}
+function slimState(){const r1=v=>Math.round(v*10)/10;
+ return{phase:S.phase,timeLeft:r1(S.timeLeft),diff:S.diff,challenge:S.challenge,msg:S.msg||"",
+  players:S.players.map(p=>({id:p.id,name:p.name,emoji:p.emoji,bot:p.bot,cos:p.cos,lv:p.lv,
+   x:Math.round(p.x),y:Math.round(p.y),hp:Math.round(p.hp),maxHp:p.maxHp,score:p.score,hits:p.hits,kos:p.kos,
+   frozen:r1(Math.max(0,p.frozen)),power:r1(Math.max(0,p.power)),shieldHp:Math.round(p.shieldHp),
+   boostT:r1(Math.max(0,p.boostT)),combo:p.combo,comboT:r1(Math.max(0,p.comboT)),ultimate:p.ultimate,face:p.face,inv:p.inv})),
+  balls:S.balls.map(b=>({x:Math.round(b.x),y:Math.round(b.y),vx:Math.round(b.vx),vy:Math.round(b.vy),owner:b.owner,color:b.color,power:b.power,big:b.big})),
+  items:S.items.map(it=>({x:Math.round(it.x),y:Math.round(it.y),kind:it.kind}))}}
+function broadcast(){if(mode!=="multi"||!isHost||!Object.keys(conns).length)return;const msg={t:"state",S:slimState()};
+ Object.values(conns).forEach(c=>{try{c.send(msg)}catch(e){}})}
 function hostData(c,d){
  if(d.t==="join"){const ex=S.players.find(p=>p.name===d.name&&!p.bot);
   if(ex){ex.id=d.id;ex.cos=d.cos||ex.cos;ex.lv=d.lv||ex.lv;conns[d.id]=c}
   else{if(S.players.filter(p=>!p.bot).length>=12){c.send({t:"full"});return}
    S.players.push(mkPlayer(d.id,d.name,d.emoji||EMOJIS[1],false,S.players.length,d.cos,d.lv));conns[d.id]=c}
-  ensureUniqueEyeColors(S.players);renderLobby();c.send({t:"state",S});broadcast();return}
+  ensureUniqueEyeColors(S.players);renderLobby();c.send({t:"state",S:slimState()});broadcast();return}
  if(d.t==="input")inputs[d.pid]=d.input;
 }
 
@@ -487,7 +499,7 @@ function step(dt){if(!S||S.phase!=="playing")return;const d=Core.DIFFS[S.diff];
     return false}return true});
  });
  S.balls=S.balls.filter(b=>{b.x+=b.vx*dt;b.y+=b.vy*dt;b.life-=dt;
-  particles.push({x:b.x-b.vx*.018,y:b.y-b.vy*.018,vx:-b.vx*.06+(Math.random()-.5)*24,vy:-b.vy*.06+(Math.random()-.5)*24,life:.34,color:b.big?"#ffd740":(b.power?"#ffb300":ballColor(b)),r:b.big?10:(b.power?6:5),grav:0});
+  if(Math.random()<.5)particles.push({x:b.x-b.vx*.018,y:b.y-b.vy*.018,vx:-b.vx*.06+(Math.random()-.5)*24,vy:-b.vy*.06+(Math.random()-.5)*24,life:.34,color:b.big?"#ffd740":(b.power?"#ffb300":ballColor(b)),r:b.big?10:(b.power?6:5),grav:0});
   if(b.life<=0||b.x<8||b.x>W-8||b.y<8||b.y>H-8){
    if(b.big)ultExplode(b,null);
    return false}
@@ -505,7 +517,8 @@ const cv=$("arena"),ctx=cv.getContext("2d");
 const trees=[[70,80],[900,90],[80,500],[905,495],[490,66],[180,300],[800,310]];
 const flakes=Array.from({length:70},()=>({x:Math.random()*W,y:Math.random()*H,r:1.5+Math.random()*2.5,s:22+Math.random()*38,ph:Math.random()*7}));
 function draw(now){ctx.clearRect(0,0,W,H);
- const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,"#274b8f");g.addColorStop(.55,"#5b9bd5");g.addColorStop(1,"#9fd0f7");ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+ if(!draw._g){draw._g=ctx.createLinearGradient(0,0,0,H);draw._g.addColorStop(0,"#274b8f");draw._g.addColorStop(.55,"#5b9bd5");draw._g.addColorStop(1,"#9fd0f7")}
+ ctx.fillStyle=draw._g;ctx.fillRect(0,0,W,H);
  ctx.fillStyle="rgba(255,255,255,.35)";[[240,150,150],[740,420,180],[520,250,120]].forEach(([x,y,r])=>{ctx.beginPath();ctx.ellipse(x,y,r,r*.42,0,0,7);ctx.fill()});
  ctx.font="52px serif";ctx.textAlign="center";trees.forEach(([x,y])=>ctx.fillText("🌲",x,y));
  ctx.font="34px serif";ctx.fillText("⛄",W/2,92);ctx.fillText("🏔️",60,570);ctx.fillText("🏔️",925,570);
@@ -565,7 +578,7 @@ function draw(now){ctx.clearRect(0,0,W,H);
    if(p.frozen>0){ctx.font="bold 18px sans-serif";ctx.lineWidth=5;ctx.strokeStyle="rgba(255,255,255,.92)";ctx.strokeText("얼음! "+Math.ceil(p.frozen),p.x,p.y+58);ctx.fillStyle="#01579b";ctx.fillText("얼음! "+Math.ceil(p.frozen),p.x,p.y+58)}
   })}
  particles=particles.filter(pt=>pt.life>0);
- if(particles.length>200)particles=particles.slice(-200);
+ if(particles.length>140)particles=particles.slice(-140);
  particles.forEach(pt=>{pt.x+=pt.vx/60;pt.y+=pt.vy/60;pt.vy+=(pt.grav===undefined?500:pt.grav)/60;pt.life-=1/60;
   if(pt.emoji){ctx.font="20px serif";ctx.fillText(pt.emoji,pt.x,pt.y)}
   else{ctx.save();ctx.globalAlpha=Math.max(.25,Math.min(1,pt.life*2));ctx.beginPath();ctx.arc(pt.x,pt.y,pt.r||5,0,7);ctx.fillStyle=pt.color;ctx.fill();ctx.strokeStyle="rgba(255,255,255,.8)";ctx.lineWidth=1.5;ctx.stroke();ctx.restore()}});
@@ -576,27 +589,36 @@ function draw(now){ctx.clearRect(0,0,W,H);
 }
 function renderHud(){if(!S)return;const me=S.players.find(p=>p.id===myId);
  const t=Math.max(0,Math.ceil(S.timeLeft)),need=Core.expNeed(profile.lv);
- $("hud").innerHTML="<span>⏰ "+Math.floor(t/60)+":"+String(t%60).padStart(2,"0")+"</span>"
+ const hudHtml="<span>⏰ "+Math.floor(t/60)+":"+String(t%60).padStart(2,"0")+"</span>"
   +"<span>"+Core.DIFFS[S.diff].label+(S.challenge?" 🔥도전":"")+"</span>"
   +'<span class="lvbadge">⭐ Lv.'+profile.lv+'</span>'
   +'<span><span id="hudXp"><i style="width:'+Math.min(100,profile.exp/need*100)+'%"></i></span> '+profile.exp+"/"+need+"</span>"
   +(me?"<span>🏆 "+me.score+"점</span><span>❤️ "+Math.max(0,Math.round(me.hp))+"/"+me.maxHp+(me.shieldHp>0?" 🛡️"+Math.round(me.shieldHp):"")+"</span><span>🎯 "+me.hits+"</span>"
   +'<span style="'+(me.ultimate?"background:linear-gradient(135deg,#ffb300,#fb8c00);color:#fff":"")+'">'
   +(me.ultimate?"☄️ 필살기 준비 완료!":"🔥 콤보 "+"●".repeat(Math.min(Core.COMBO_GOAL,me.combo||0))+"○".repeat(Math.max(0,Core.COMBO_GOAL-(me.combo||0)))+" "+(me.combo||0)+"/"+Core.COMBO_GOAL)+"</span>":"");
+ if(renderHud._h!==hudHtml){renderHud._h=hudHtml;$("hud").innerHTML=hudHtml}
  const tb=$("throwBtn");
  if(me&&me.ultimate){if(!tb.classList.contains("ultimate")){tb.classList.add("ultimate");tb.innerHTML="☄️<br>필살기!"}}
  else if(tb.classList.contains("ultimate")){tb.classList.remove("ultimate");tb.innerHTML="❄️<br>던지기"}
  if(me)for(const kind in itemBtns){const b=itemBtns[kind],n=me.inv[kind]||0;
   b.textContent=b.dataset.label+" × "+n;b.disabled=n<=0}
  const sorted=S.players.slice().sort((a,b)=>b.score-a.score);
- $("ranks").innerHTML=sorted.map((p,i)=>'<div class="rank"><span>'+(i+1)+'위 <span style="display:inline-block;width:16px;height:16px;border-radius:50%;background:'+((p.cos&&p.cos.eye)||EYE_COLORS[0].v)+';border:2px solid #fff;box-shadow:0 0 0 2px '+((p.cos&&p.cos.eye)||EYE_COLORS[0].v)+';vertical-align:-2px"></span> '+(p.cos&&p.cos.hat||"")+p.emoji+" "+esc(p.name)+" <small>Lv."+(p.lv||1)+"</small>"+(p.bot?" 🤖":"")+'</span><span>'+p.score+"점 · 얼리기 "+p.kos+"</span></div>").join("")}
+ const rankHtml=sorted.map((p,i)=>'<div class="rank"><span>'+(i+1)+'위 <span style="display:inline-block;width:16px;height:16px;border-radius:50%;background:'+((p.cos&&p.cos.eye)||EYE_COLORS[0].v)+';border:2px solid #fff;box-shadow:0 0 0 2px '+((p.cos&&p.cos.eye)||EYE_COLORS[0].v)+';vertical-align:-2px"></span> '+(p.cos&&p.cos.hat||"")+p.emoji+" "+esc(p.name)+" <small>Lv."+(p.lv||1)+"</small>"+(p.bot?" 🤖":"")+'</span><span>'+p.score+"점 · 얼리기 "+p.kos+"</span></div>").join("");
+ if(renderHud._r!==rankHtml){renderHud._r=rankHtml;$("ranks").innerHTML=rankHtml}}
 let lastHud=0;
 function loop(now){raf=requestAnimationFrame(loop);const dt=Math.min(.05,(now-lastTick)/1000||.016);lastTick=now;
  if(!S){draw(now);return}
- if(isHost){step(dt);if(mode==="multi"&&now-lastSent>125){lastSent=now;broadcast()}
+ if(isHost){step(dt);if(mode==="multi"&&now-lastSent>100){lastSent=now;broadcast()}
   if(now-lastHud>250){lastHud=now;renderHud()}}
  else{readKeys();
-  if(now-lastSent>100){lastSent=now;hostConn&&hostConn.send({t:"input",pid:myId,input:{mx:joyVec.x,my:joyVec.y,throw:myInput.throw,use:myInput.use}});myInput.throw=false;myInput.use=null}}
+  if(S&&S.phase==="playing"){const k=Math.min(1,dt*16);
+   S.players.forEach(p=>{if(p._tx!==undefined){p.x+=(p._tx-p.x)*k;p.y+=(p._ty-p.y)*k}});
+   S.balls.forEach(b=>{b.x+=b.vx*dt;b.y+=b.vy*dt});
+   S.timeLeft=Math.max(0,S.timeLeft-dt)}
+  if(now-lastSent>80){const inp={mx:Math.round(joyVec.x*20)/20,my:Math.round(joyVec.y*20)/20,throw:myInput.throw,use:myInput.use};
+   const key=inp.mx+","+inp.my+","+(inp.throw?1:0)+","+(inp.use||"");
+   if(key!==loop._ik||now-lastSent>300){loop._ik=key;lastSent=now;hostConn&&hostConn.send({t:"input",pid:myId,input:inp})}
+   myInput.throw=false;myInput.use=null}}
  draw(now)}
 function renderResult(){if(!S)return;showGame();$("game").classList.add("hidden");document.body.classList.remove("playing");const el=$("result");el.classList.remove("hidden");
  const sorted=S.players.slice().sort((a,b)=>b.score-a.score);
