@@ -145,7 +145,7 @@ button{cursor:pointer;border:none;background:none;padding:0;color:inherit}
     <span class="logo">🖨️</span>
     <div>
       <h1>선생님 프린트 스튜디오</h1>
-      <p>크리스마스 카드 모아찍기 · A4 한 장에 1장 / 2장 / 4장 · 재단선·이름표·접는 선</p>
+      <p>크리스마스 카드 인쇄 · A4 한 장 가득 1장 / 2장 / 4장 모아찍기 · 재단선·이름표·접는 선</p>
     </div>
   </div>
   <div class="top-actions">
@@ -178,11 +178,12 @@ button{cursor:pointer;border:none;background:none;padding:0;color:inherit}
       <div class="set-row">
         <div class="set-label">한 장에 몇 장?</div>
         <div class="seg" id="segPer">
-          <button data-per="1">1장</button>
-          <button data-per="2" class="on">2장</button>
+          <button data-per="1" class="on">1장</button>
+          <button data-per="2">2장</button>
           <button data-per="4">4장</button>
         </div>
       </div>
+      <p class="hint" id="perHint" style="margin:-2px 0 9px">기본 <b>1장</b>은 카드 한 장이 <b>A4 한 장 가득</b> 차게 인쇄돼요. 2장·4장은 한 장에 모아찍기예요.</p>
       <div class="set-row">
         <div class="set-label">A4 방향</div>
         <div class="seg" id="segOrient">
@@ -199,6 +200,7 @@ button{cursor:pointer;border:none;background:none;padding:0;color:inherit}
       <div class="count-line" id="pageCount">카드를 불러오면 인쇄할 쪽 수가 여기에 나와요.</div>
       <button class="btn btn-big btn-green" id="btnPrint">🖨️ 한 번에 인쇄하기</button>
       <p class="hint">인쇄 창이 열리면 <b>용지 A4 · 여백 없음 · 배경 그래픽 켜기</b>인지 확인해요. (보통 자동으로 설정돼요)</p>
+      <p class="hint">1장/쪽은 카드가 A4 한 장을 꽉 채우고, 2장·4장/쪽은 A4 한 장에 모아찍어요. 반접이 카드는 가로 방향과 잘 맞아요.</p>
     </section>
 
     <section class="card">
@@ -218,7 +220,7 @@ button{cursor:pointer;border:none;background:none;padding:0;color:inherit}
 
   <main class="right">
     <div class="preview-bar no-print">
-      <div class="pb-title">🖨️ 인쇄 미리보기 <span style="font-weight:700;font-size:12px;color:#8a97a8;margin-left:6px">위 화면 그대로 A4에 인쇄돼요</span></div>
+      <div class="pb-title">🖨️ 인쇄 미리보기 <span style="font-weight:700;font-size:12px;color:#8a97a8;margin-left:6px">A4 1장 기준 그대로 인쇄돼요</span></div>
       <div class="pb-right">
         <span id="pbInfo"></span>
         <label>화면 크기
@@ -261,7 +263,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
 var T_LS = 'xmas_teacher_v1';
 var TAU = Math.PI * 2;
 var L_LINK = 'xmas_card_upload_link_v1';
-var tstate = { per: 2, orient: 'portrait', cut: true, names: true, fold: true };
+var tstate = { per: 1, orient: 'portrait', cut: true, names: true, fold: true }; /* 기본: A4 한 장 가득 1장/쪽 */
 var students = [];
 var nextSid = 1;
 var zoomVal = 0.85;
@@ -367,10 +369,11 @@ function makeSampleCanvas(spec, i){
 function canvasToBlob(c){ return new Promise(function(res){ c.toBlob(res, 'image/png'); }); }
 async function addSampleCards(){
   students = students.filter(function(s){ return !s.sig || s.sig.indexOf('sample-') !== 0; });
+  /* 스튜디오 A4 내보내기와 같은 크기: 세로 1754×2480 · 가로 2480×1754 · 반접이 3508×2480 */
   var specs = [
-    { w: 1748, h: 2480, bg: ['#c8233a', '#4c0715'], accent: '#ffe6a8', soft: 'rgba(255,255,255,.10)', title: 'Merry Christmas', sub: '클래식 레드 리스', num: '03', name: '김하늘' },
-    { w: 2480, h: 1748, bg: ['#0f1c47', '#3b4f93'], accent: '#fff3c4', soft: 'rgba(255,255,255,.12)', title: 'Merry Christmas', sub: '밤하늘 눈꽃 마을', num: '07', name: '이준서' },
-    { w: 1748, h: 2480, bg: ['#ffd6e2', '#c8efe4'], accent: '#c2185b', soft: 'rgba(255,255,255,.5)', title: '행복한 성탄절!', sub: '파스텔 캔디 케인', num: '12', name: '박서연' },
+    { w: 1754, h: 2480, bg: ['#c8233a', '#4c0715'], accent: '#ffe6a8', soft: 'rgba(255,255,255,.10)', title: 'Merry Christmas', sub: '클래식 레드 리스', num: '03', name: '김하늘' },
+    { w: 2480, h: 1754, bg: ['#0f1c47', '#3b4f93'], accent: '#fff3c4', soft: 'rgba(255,255,255,.12)', title: 'Merry Christmas', sub: '밤하늘 눈꽃 마을', num: '07', name: '이준서' },
+    { w: 1754, h: 2480, bg: ['#ffd6e2', '#c8efe4'], accent: '#c2185b', soft: 'rgba(255,255,255,.5)', title: '행복한 성탄절!', sub: '파스텔 캔디 케인', num: '12', name: '박서연' },
     { w: 3508, h: 2480, bg: ['#fff5e0', '#e8c493'], accent: '#9c1a1a', soft: 'rgba(255,255,255,.55)', title: '', sub: '반접이 카드(앞면 | 안쪽)', num: '21', name: '최민준' }
   ];
   for(var i=0;i<specs.length;i++){
@@ -422,10 +425,13 @@ function renderList(){
 /* ── A4 페이지 레이아웃(단위 mm) ── */
 function computeGeom(){
   var pw = tstate.orient === 'portrait' ? 210 : 297, ph = tstate.orient === 'portrait' ? 297 : 210;
-  var margin = 8, gap = 4, per = tstate.per, cols, rows;
-  if(per === 1){ cols = 1; rows = 1; }
-  else if(per === 2){ if(tstate.orient === 'portrait'){ cols = 1; rows = 2; } else { cols = 2; rows = 1; } }
-  else { cols = 2; rows = 2; }
+  var per = tstate.per, cols, rows, margin, gap;
+  if(per === 1){ cols = 1; rows = 1; margin = 0; gap = 0; } /* A4 한 장 가득 */
+  else {
+    margin = 8; gap = 4;
+    if(per === 2){ if(tstate.orient === 'portrait'){ cols = 1; rows = 2; } else { cols = 2; rows = 1; } }
+    else { cols = 2; rows = 2; }
+  }
   var cw = (pw - margin * 2 - (cols - 1) * gap) / cols;
   var ch = (ph - margin * 2 - (rows - 1) * gap) / rows;
   return { pw: pw, ph: ph, margin: margin, gap: gap, cols: cols, rows: rows, cw: cw, ch: ch, per: per };
@@ -436,7 +442,7 @@ function updatePageStyle(){
 }
 function cellHtml(st, g){
   var labelH = tstate.names ? 7.5 : 0;
-  var pad = 2;
+  var pad = g.per === 1 ? 0 : 2; /* 1장/쪽은 A4 가장자리까지 꽉 채움 */
   var maxW = g.cw - pad * 2, maxH = g.ch - labelH - pad * 2;
   var ar = st.img.naturalWidth / st.img.naturalHeight;
   var iw = maxW, ih = iw / ar;
@@ -445,7 +451,7 @@ function cellHtml(st, g){
   var showFold = tstate.fold && st.fold;
   var html = '<div class="cell-in">';
   if(tstate.names) html += '<div class="nametag"><span class="nt" contenteditable="true" spellcheck="false" data-sid="' + st.id + '">' + esc(st.label) + '</span></div>';
-  html += '<div class="imgbox ' + (tstate.cut ? 'cut' : '') + '" style="width:' + iw.toFixed(1) + 'mm;height:' + ih.toFixed(1) + 'mm">';
+  html += '<div class="imgbox ' + ((tstate.cut && g.per > 1) ? 'cut' : '') + '" style="width:' + iw.toFixed(1) + 'mm;height:' + ih.toFixed(1) + 'mm">';
   html += '<img src="' + st.url + '" alt="">';
   if(showFold && isWide) html += '<div class="foldline"><span>접는 선</span></div>';
   html += '</div></div>';
@@ -481,7 +487,7 @@ function renderPages(){
   // counts
   var info = students.length ? ('총 <b>' + students.length + '장</b> · A4 <b>' + pageCount + '쪽</b>') : '카드를 불러오면 여기에 나와요';
   $('pbInfo').innerHTML = info;
-  if(students.length) $('pageCount').innerHTML = info + ' · 한 장에 ' + per + '장 (' + (tstate.orient === 'portrait' ? '세로' : '가로') + ')';
+  if(students.length) $('pageCount').innerHTML = info + ' · ' + (per === 1 ? 'A4 한 장 가득 1장' : '한 장에 ' + per + '장') + ' (' + (tstate.orient === 'portrait' ? '세로' : '가로') + ')';
   else $('pageCount').textContent = '카드를 불러오면 인쇄할 쪽 수가 여기에 나와요.';
 }
 function syncControls(){

@@ -200,12 +200,20 @@ textarea#textInput:focus{outline:none;border-color:#d92b2b}
 /* print-only area */
 #printArea{display:none}
 #printSheetStyle{display:none}
+/* A4 한 장 가득: 세로 210×297mm · 가로/반접이 297×210mm (@page margin 0) */
+#printInner{margin:0;padding:0}
+#printArea .print-sheet{position:relative;overflow:hidden;margin:0;padding:0;line-height:0}
+#printArea .print-sheet.print-port{width:210mm;height:297mm}
+#printArea .print-sheet.print-land{width:297mm;height:210mm}
+#printArea .print-sheet img{display:block;width:100%;height:100%;max-width:none !important}
 .toggle-btn.dim{opacity:.38}
 
 @media print{
   html,body{position:static !important;height:auto !important;width:auto !important;overflow:visible !important;background:#fff !important;margin:0 !important;padding:0 !important}
   #app,#photoInput,#modalBack,#toast{display:none !important}
-  #printArea{display:block !important}
+  #printArea{display:block !important;position:static !important;margin:0 !important;padding:0 !important}
+  #printInner{display:block !important;margin:0 !important;padding:0 !important}
+  #printArea .print-sheet{break-inside:avoid;page-break-inside:avoid}
   #printArea img{max-width:none !important}
 }
 
@@ -2491,16 +2499,16 @@ function makeThumb(kind, id, w, h){
 
 function renderTemplatePanel(body){
   var p = activePanel();
-  var html = '<div class="sec"><div class="sec-title">카드 모양 <small>' + (state.format === 'fold' ? '앞면·안쪽 따로 꾸미기' : '한 장짜리 엽서') + '</small></div>' +
+  var html = '<div class="sec"><div class="sec-title">카드 모양 <small>' + (state.format === 'fold' ? 'A4 반접기 · 앞면·안쪽 따로 꾸미기' : 'A4 한 장짜리 엽서') + '</small></div>' +
     '<div class="seg" style="width:100%">' +
-    '<button data-fmt="postcard" class="' + (state.format === 'postcard' ? 'on' : '') + '" style="flex:1">💌 엽서형</button>' +
-    '<button data-fmt="fold" class="' + (state.format === 'fold' ? 'on' : '') + '" style="flex:1">📖 반접이 카드</button></div>';
+    '<button data-fmt="postcard" class="' + (state.format === 'postcard' ? 'on' : '') + '" style="flex:1;padding:8px 6px;font-size:12.5px">💌 엽서형 (A4)</button>' +
+    '<button data-fmt="fold" class="' + (state.format === 'fold' ? 'on' : '') + '" style="flex:1;padding:8px 6px;font-size:12.5px">📖 반접이 (A4 반접기)</button></div>';
   if(state.format === 'postcard'){
     html += '<div class="seg" style="width:100%;margin-top:8px">' +
-      '<button data-or="portrait" class="' + (state.orientation === 'portrait' ? 'on' : '') + '" style="flex:1">↕ 세로 (A5)</button>' +
-      '<button data-or="landscape" class="' + (state.orientation === 'landscape' ? 'on' : '') + '" style="flex:1">↔ 가로 (A5)</button></div>';
+      '<button data-or="portrait" class="' + (state.orientation === 'portrait' ? 'on' : '') + '" style="flex:1">↕ 세로 (A4)</button>' +
+      '<button data-or="landscape" class="' + (state.orientation === 'landscape' ? 'on' : '') + '" style="flex:1">↔ 가로 (A4)</button></div>';
   } else {
-    html += '<div class="note" style="margin-top:8px">반접이 카드는 A5 세로 2면이에요. 위쪽 <b>앞면 / 안쪽</b> 탭을 눌러 따로 꾸미고, 인쇄한 뒤 가운데 점선을 따라 반 접어요!<br>저장되는 파일 이름 끝에는 <b>_반접이</b>가 붙어서, 선생님 인쇄기에서 접는 선이 자동으로 들어가요.</div>';
+    html += '<div class="note" style="margin-top:8px">반접이 카드는 <b>A4 가로 한 장</b>을 반 접어 쓰는 카드예요. 위쪽 <b>앞면 / 안쪽</b> 탭을 눌러 따로 꾸미고, 인쇄한 뒤 가운데 점선을 따라 반 접어요!<br>저장되는 파일 이름 끝에는 <b>_반접이</b>가 붙어서, 선생님 인쇄기에서 접는 선이 자동으로 들어가요.</div>';
   }
   html += '</div>';
   html += '<div class="sec"><div class="sec-title">크리스마스 배경 <small>' + TEMPLATES.length + '종</small></div><div class="opt-grid">';
@@ -2773,10 +2781,10 @@ function openHelp(){
     '<h3>🎄 크리스마스 카드 만드는 법</h3>' +
     '<p class="msub">태블릿에서 손가락으로 쓱쓱 꾸미고, 선생님께 제출해요!</p>' +
     '<div class="steps-box">' +
-    '<div class="step-item"><span class="step-num">1</span><div><b>배경 고르기</b> — 마음에 드는 크리스마스 배경·프레임·반짝 효과를 골라요. 엽서형(가로/세로)과 반접이 카드(앞면·안쪽)를 고를 수 있어요.</div></div>' +
+    '<div class="step-item"><span class="step-num">1</span><div><b>배경 고르기</b> — 마음에 드는 크리스마스 배경·프레임·반짝 효과를 골라요. A4 엽서형(가로/세로)과 반접이 카드(A4 반접기·앞면/안쪽)를 고를 수 있어요.</div></div>' +
     '<div class="step-item"><span class="step-num">2</span><div><b>스티커·글자·그리기·사진</b> — 스티커를 누르면 카드에 붙어요. 스티커·글자를 손가락으로 끌어 옮기고, 🟠 모서리 핸들로 크기, 🔵 위쪽 핸들로 회전! 아래 버튼으로 앞으로/뒤로/복사/삭제도 해요.</div></div>' +
     '<div class="step-item"><span class="step-num">3</span><div><b>자동 저장</b> — 꾸미는 동안 자동으로 저장돼요. 실수로 새로고침해도 그대로 남아 있어요. [↶ 실행취소]로 되돌릴 수 있어요.</div></div>' +
-    '<div class="step-item"><span class="step-num">4</span><div><b>완성 &amp; 제출</b> — 번호와 이름을 적고 [카드 저장하고 제출]을 누르면 고해상도 PNG가 저장돼요. [바로 인쇄]로 종이에 뽑거나, 선생님이 알려준 곳에 올려요!</div></div>' +
+    '<div class="step-item"><span class="step-num">4</span><div><b>완성 &amp; 제출</b> — 번호와 이름을 적고 [카드 저장하고 제출]을 누르면 고해상도 PNG가 저장돼요. [바로 인쇄]로 <b>A4 한 장 가득</b> 뽑거나, 선생님이 알려준 곳에 올려요!</div></div>' +
     '</div>' +
     '<div class="modal-actions"><button class="btn-green" id="helpOk">확인, 시작할게요! 🎅</button></div>'
   );
@@ -2825,7 +2833,7 @@ function openPreview(){
   var ex;
   try{ ex = buildExportCanvas(); } catch(e){ toast('미리보기를 만들지 못했어요. 다시 해 주세요.'); return; }
   lastExport = ex;
-  var cap = ex.kind === 'fold' ? '왼쪽 = 앞면(표지), 오른쪽 = 안쪽 메시지 · 가운데 점선을 따라 반 접으면 완성!' : (ex.kind === 'postcard-landscape' ? '가로 A5 엽서 · 실제 인쇄될 모습 그대로예요.' : '세로 A5 엽서 · 실제 인쇄될 모습 그대로예요.');
+  var cap = ex.kind === 'fold' ? 'A4 가로 한 장 · 왼쪽 = 앞면(표지), 오른쪽 = 안쪽 메시지 · 가운데 점선을 따라 반 접으면 완성!' : (ex.kind === 'postcard-landscape' ? '가로 A4 엽서 (297×210mm) · 실제 인쇄될 모습 그대로예요.' : '세로 A4 엽서 (210×297mm) · 실제 인쇄될 모습 그대로예요.');
   openModal(
     '<h3>👀 완성 미리보기</h3><p class="msub">실제 인쇄될 모습 그대로 확인해요.</p>' +
     '<div class="preview-wrap"><div class="pv-imgwrap"><img src="' + previewDataUrl(ex) + '" alt="완성 미리보기">' + (ex.kind === 'fold' ? '<div class="pv-fold"><span>접는 선</span></div>' : '') + '</div></div>' +
@@ -2857,15 +2865,16 @@ function printExport(ex, noPrint){
   var dataUrl;
   try{ dataUrl = ex.canvas.toDataURL('image/png'); } catch(e){ toast('인쇄 준비 실패'); return; }
   var style = $('printSheetStyle'), inner = $('printInner');
+  /* A4 한 장 가득: 세로 210×297mm · 가로/반접이 297×210mm (@page margin 0) */
   if(ex.kind === 'fold'){
     style.textContent = '@page{size:A4 landscape;margin:0}';
-    inner.innerHTML = '<div style="width:297mm;height:210mm;display:flex;align-items:center;justify-content:center"><div style="position:relative;width:296mm;height:210mm"><img src="' + dataUrl + '" style="width:296mm;height:210mm;display:block"><div class="foldline-p"><span>접는 선</span></div></div></div>';
+    inner.innerHTML = '<div class="print-sheet print-land"><img src="' + dataUrl + '" alt=""><div class="foldline-p"><span>접는 선</span></div></div>';
   } else if(ex.kind === 'postcard-landscape'){
-    style.textContent = '@page{size:A4 portrait;margin:0}';
-    inner.innerHTML = '<div style="width:210mm;height:297mm;display:flex;align-items:center;justify-content:center"><img src="' + dataUrl + '" style="width:210mm;height:148.5mm;display:block"></div>';
+    style.textContent = '@page{size:A4 landscape;margin:0}';
+    inner.innerHTML = '<div class="print-sheet print-land"><img src="' + dataUrl + '" alt=""></div>';
   } else {
     style.textContent = '@page{size:A4 portrait;margin:0}';
-    inner.innerHTML = '<div style="width:210mm;height:297mm;display:flex;align-items:center;justify-content:center"><img src="' + dataUrl + '" style="width:148.5mm;height:210mm;display:block"></div>';
+    inner.innerHTML = '<div class="print-sheet print-port"><img src="' + dataUrl + '" alt=""></div>';
   }
   var img = inner.querySelector('img'), done = false;
   var go = function(){ if(done) return; done = true; if(noPrint) return; setTimeout(function(){ try{ window.print(); }catch(e){} }, 150); };
