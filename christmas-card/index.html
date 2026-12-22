@@ -93,10 +93,11 @@ input[type=range]{width:100%;height:40px;accent-color:#e53935}
 @media print{
  body>*{display:none!important}
  #printArea{display:block!important}
- .print-page{page-break-after:always;text-align:center;padding:6mm}
- .print-page img{max-width:100%;max-height:92vh}
- .print-page .cap{font-size:14pt;font-weight:900;color:#333;margin-top:4mm;font-family:'Malgun Gothic',sans-serif}
- @page{size:A4 portrait;margin:8mm}
+ .print-page{page-break-after:always;page-break-inside:avoid;text-align:center;padding:0;height:285mm;overflow:hidden}
+ .print-page:last-child{page-break-after:auto}
+ .print-page img{width:198mm;height:277.2mm;object-fit:contain;display:block;margin:0 auto}
+ .print-page .cap{font-size:13pt;font-weight:900;color:#333;margin-top:2mm;line-height:1.2;font-family:'Malgun Gothic',sans-serif}
+ @page{size:A4 portrait;margin:6mm}
 }
 @media (orientation:portrait){
  main{flex-direction:column}
@@ -870,11 +871,14 @@ function dataUrlToBytes(url){
 function loadImg(src){return new Promise((res,rej)=>{const im=new Image();
  im.onload=()=>res(im);im.onerror=rej;im.src=src})}
 async function cardPageJpeg(card){
+ // A4(210x297mm) 비율 1:1.414 페이지 캔버스. 카드(1:1.4)가 왜곡·잘림 없이 꽉 차게 들어간다.
  const im=await loadImg(card.img);
- const w=1200,strip=90,h=Math.round(w*im.height/im.width)+strip;
+ const w=1240,h=1754,strip=84;
  const cv=document.createElement('canvas');cv.width=w;cv.height=h;
  const c=cv.getContext('2d');c.fillStyle='#ffffff';c.fillRect(0,0,w,h);
- c.drawImage(im,0,0,w,h-strip);
+ const availH=h-strip,scale=Math.min(w/im.width,availH/im.height);
+ const dw=im.width*scale,dh=im.height*scale;
+ c.drawImage(im,(w-dw)/2,0,dw,dh);
  c.fillStyle='#333333';c.font='700 44px "Malgun Gothic",sans-serif';
  c.textAlign='center';c.textBaseline='middle';
  c.fillText((card.num?card.num+'번 ':'')+card.name,w/2,h-strip/2);
@@ -884,7 +888,7 @@ function buildPdf(pages){ // pages: [{jpeg,w,h}]
  const push=data=>{const b=typeof data==='string'?enc.encode(data):data;
   chunks.push(b);len+=b.length};
  const obj=(num,body)=>{offsets[num]=len;push(num+' 0 obj\n');push(body);push('\nendobj\n')};
- const pageW=595.28,pageH=841.89,margin=30;
+ const pageW=595.28,pageH=841.89,margin=17; // A4 210x297mm, 여백 약 6mm
  const n=pages.length;
  const kids=pages.map((_,i)=>(4+i*3)+' 0 R').join(' ');
  push('%PDF-1.4\n%\xe2\xe3\xcf\xd3\n');
