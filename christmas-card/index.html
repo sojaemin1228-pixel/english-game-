@@ -734,6 +734,7 @@ $('sendBtn').onclick=async()=>{
 // ---------- 선생님 화면 ----------
 const received=new Map();let teacherPeer=null,mySlot=null,viewKey=null,teacherStarted=false;
 const teacherConns=new Map(); // peerId -> conn (다른 선생님 화면)
+let scanTimer=null;
 $('teacherBtn').onclick=()=>{$('editor').style.display='none';$('teacher').style.display='block';
  if(!teacherStarted){teacherStarted=true;startTeacher()}};
 $('backBtn').onclick=()=>{$('teacher').style.display='none';$('editor').style.display='flex';fitCard()};
@@ -759,7 +760,7 @@ function claimSlot(slot){
   mySlot=slot;
   $('teacherStatus').textContent='✅ 연결됐어요! 학생 제출을 기다리는 중... (받은 카드 '+received.size+'장)';
   scanTeachers();
-  setInterval(scanTeachers,20000)});
+  if(!scanTimer)scanTimer=setInterval(scanTeachers,5000)});
  peer.on('connection',conn=>handleTeacherConn(conn));
  peer.on('disconnected',()=>{try{peer.reconnect()}catch(e){}});
  peer.on('error',err=>{
@@ -772,8 +773,9 @@ function claimSlot(slot){
 function isTeacherPeer(id){return typeof id==='string'&&id.indexOf(TEACHER_PREFIX)===0}
 function scanTeachers(){
  if(!teacherPeer||mySlot===null)return;
- for(let slot=0;slot<TEACHER_SLOTS;slot++){
-  if(slot===mySlot)continue;
+ // 연결은 낮은 번호 자리가 높은 자리로만 건다(양쪽이 동시에 걸어 서로 끊는 충돌 방지).
+ // 새 화면이 높은 자리에 들어오면 기존 화면이 5초 안에 발견해 연결한다.
+ for(let slot=mySlot+1;slot<TEACHER_SLOTS;slot++){
   const id=teacherId(slot);
   if(teacherConns.has(id))continue;
   try{const conn=teacherPeer.connect(id,{reliable:true});handleTeacherConn(conn)}catch(e){}}}
@@ -784,7 +786,8 @@ function handleTeacherConn(conn){
     try{conn.close()}catch(e){}return}
    teacherConns.set(conn.peer,conn);
    $('teacherStatus').textContent='🔗 다른 선생님 화면과 연결됐어요. 카드를 주고받는 중...';
-   try{conn.send({type:'sync-request'})}catch(e){}}});
+   try{conn.send({type:'hello',clearTs:clearTs(),deleted:tombstones()});
+       conn.send({type:'sync-request'})}catch(e){}}});
  conn.on('data',async d=>{
   if(!d)return;
   if(d.type==='card'&&d.img){ // 학생 제출
@@ -795,15 +798,37 @@ function handleTeacherConn(conn){
   else if(d.type==='sync-request'&&isTeacherPeer(conn.peer)){
    sendGalleryTo(conn)}
   else if(d.type==='sync-card'&&d.card&&d.card.img){
-   await acceptCard(d.card,conn);
+   await acceptCard(d.card,conn,true);
    try{conn.send({type:'sync-ack',key:d.card.key})}catch(e){}}
   else if(d.type==='sync-ack'){const q=syncQueues.get(conn.peer);
    if(q&&q.waiting===d.key){q.waiting=null;pumpSync(conn)}}
+  else if(d.type==='hello'&&isTeacherPeer(conn.peer)){
+   if(d.clearTs)await applyClear(d.clearTs);
+   if(d.deleted)for(const k in d.deleted)await applyDelete(k,d.deleted[k])}
+  else if(d.type==='delete-card'&&isTeacherPeer(conn.peer))await applyDelete(d.key,d.ts||Date.now());
+  else if(d.type==='clear-cards'&&isTeacherPeer(conn.peer))await applyClear(d.ts||Date.now());
   else if(d.type==='sync-done'){
    $('teacherStatus').textContent='✅ 동기화 완료! 받은 카드 '+received.size+'장 (다른 화면 '+d.count+'장)'}});
  conn.on('close',()=>{if(teacherConns.get(conn.peer)===conn)teacherConns.delete(conn.peer)});
  conn.on('error',()=>{if(teacherConns.get(conn.peer)===conn)teacherConns.delete(conn.peer)})}
-async function acceptCard(card,fromConn){
+function tombstones(){try{return JSON.parse(localStorage.getItem('xmas-deleted')||'{}')}catch(e){return{}}}
+function clearTs(){return +localStorage.getItem('xmas-clear-ts')||0}
+async function applyDelete(key,ts){
+ const del=tombstones();if(ts>(del[key]||0)){del[key]=ts;
+  try{localStorage.setItem('xmas-deleted',JSON.stringify(del))}catch(e){}}
+ const cur=received.get(key);
+ if(cur&&(cur.ts||0)<=ts){received.delete(key);await idbDeleteCard(key);renderGallery()}}
+async function applyClear(ts){
+ if(ts>clearTs()){try{localStorage.setItem('xmas-clear-ts',String(ts))}catch(e){}}
+ let changed=false;
+ for(const [key,card] of [...received])if((card.ts||0)<=ts){
+  received.delete(key);await idbDeleteCard(key);changed=true}
+ if(changed)renderGallery()}
+function broadcastTeacher(msg){teacherConns.forEach(c=>{if(c.open){try{c.send(msg)}catch(e){}}})}
+async function acceptCard(card,fromConn,fromSync){
+ if(fromSync){ // 지운 카드는 옛 갤러리 동기화로 되살아나지 않게 막는다
+  if((card.ts||0)<=clearTs())return false;
+  const del=tombstones();if((card.ts||0)<=(del[card.key]||0))return false}
  const cur=received.get(card.key);
  if(cur&&(cur.ts||0)>=(card.ts||0))return false;
  received.set(card.key,card);
@@ -846,12 +871,14 @@ function openView(key){viewKey=key;const card=received.get(key);if(!card)return;
 $('viewClose').onclick=()=>$('viewModal').classList.remove('open');
 $('viewDownload').onclick=()=>{const card=received.get(viewKey);if(card)
  download(card.img,(card.num?card.num+'번_':'')+card.name+'_크리스마스카드.jpg')};
-$('viewDelete').onclick=async()=>{received.delete(viewKey);await idbDeleteCard(viewKey);
+$('viewDelete').onclick=async()=>{const ts=Date.now();
+ await applyDelete(viewKey,ts);broadcastTeacher({type:'delete-card',key:viewKey,ts});
  renderGallery();$('viewModal').classList.remove('open')};
 $('clearAllBtn').onclick=async()=>{
  if(!received.size){alert('지울 카드가 없어요.');return}
  if(!confirm('받은 카드 '+received.size+'장을 모두 지울까요?\n인쇄/PDF 저장을 마쳤는지 확인하세요.'))return;
- received.clear();await idbClearCards();renderGallery();
+ const ts=Date.now();await applyClear(ts);await idbClearCards();
+ broadcastTeacher({type:'clear-cards',ts});renderGallery();
  $('teacherStatus').textContent='🗑️ 받은 카드를 모두 지웠어요.'};
 function printCards(cards){
  if(!cards.length){alert('아직 받은 카드가 없어요.');return}
