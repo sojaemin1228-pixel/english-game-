@@ -156,6 +156,8 @@ button{cursor:pointer;border:none;background:none;padding:0;color:inherit}
 .live-box.warn .live-box-text b{color:#9a2626}
 .live-box-text span{font-size:11.5px;font-weight:700;color:#6b7f8f}
 .live-box-text code{background:#e6eef7;border-radius:6px;padding:1px 5px;font-size:11px;color:#28486e}
+.live-box-text .live-diag{display:none;margin-top:3px;font-size:11.5px;font-weight:800;color:#a35a1c;line-height:1.35;word-break:keep-all}
+.live-box.warn .live-box-text .live-diag{color:#a12929}
 
 .right-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;background:#fff;border:1px solid #e3e9f2;border-radius:14px;padding:8px 10px;box-shadow:0 2px 8px rgba(30,50,90,.06);position:sticky;top:68px;z-index:15}
 .view-tabs{display:inline-flex;background:#e9eef5;border-radius:12px;padding:3px;gap:3px;flex-wrap:wrap}
@@ -241,7 +243,7 @@ button{cursor:pointer;border:none;background:none;padding:0;color:inherit}
     <div class="live-pill connecting" id="livePill" title="실시간 제출 상태">
       <i class="live-dot"></i><span id="liveStatusText">📡 실시간 제출 연결 준비 중…</span>
     </div>
-    <a class="ghost-link" href="index.html">🎄 학생용 카드 스튜디오 열기</a>
+    <a class="ghost-link" href="index.html" target="_blank" rel="noopener">🎄 학생용 카드 스튜디오 열기</a>
   </div>
 </header>
 
@@ -254,6 +256,7 @@ button{cursor:pointer;border:none;background:none;padding:0;color:inherit}
         <div class="live-box-text">
           <b id="liveHead">실시간 제출 연결 준비 중…</b>
           <span id="liveSub">우리 반 방: <code id="liveRoom">—</code></span>
+          <span id="liveDiag" class="live-diag" style="display:none"></span>
         </div>
       </div>
       <p class="hint">학생이 <b>[📨 선생님께 제출하기]</b>를 누르면 이 화면에 바로 도착해요. 받은 카드는 이 브라우저(IndexedDB)에 자동 저장되어 <b>새로고침해도 그대로 남아 있어요.</b></p>
@@ -1055,20 +1058,53 @@ function loadLiveFromDb(){
   });
 }
 
-/* ── 실시간 제출 수신 (PeerJS) ── */
-var live = { peer: null, conns: [], state: 'connecting', retryTimer: null, retryNo: 0 };
+/* ── 실시간 제출 수신 (PeerJS) ──
+   끊김 · 방 ID 충돌 · 중계 서버 무응답에서 스스로 복구한다.
+   · 끊기면 같은 Peer로 reconnect() → 이미 열린 학생 데이터 연결은 유지
+   · 방 ID 충돌(unavailable-id)이면 원인을 표시하고, 방을 쥔 다른 창이 닫힐 때까지 차분히 재시도
+   · 재연결이 여러 번 실패하면 새 Peer 인스턴스로 깨끗하게 재생성
+   · 탭 복귀(visibilitychange) · 인터넷 복구(online) · bfcache 복원(pageshow) 시 즉시 점검 */
+var LIVE_OPEN_TIMEOUT = 8000;      /* 새 Peer가 OPEN 될 때까지 기다리는 시간 */
+var LIVE_RECONNECT_WATCH = 6000;   /* reconnect() 결과를 기다리는 시간 */
+var LIVE_MAX_INPLACE = 3;          /* 같은 Peer로 재시도할 최대 횟수 */
+var LIVE_CONFLICT_DELAYS = [1200, 2500, 4000, 5000];
+var live = {
+  peer: null, conns: [], state: 'connecting', retryTimer: null, retryNo: 0,
+  gen: 0, reason: '', lastCode: '', reconnects: 0, conflictNo: 0, openedAt: 0
+};
 var pendingSubs = {};
 var liveLog = [];
-function logLive(x){ try{ liveLog.push(Date.now() + ' ' + x); if(liveLog.length > 80) liveLog.shift(); }catch(e){} }
+function logLive(x){ try{ liveLog.push(Date.now() + ' ' + x); if(liveLog.length > 120) liveLog.shift(); }catch(e){} }
 function liveCount(){ var n = 0; for(var i=0;i<students.length;i++) if(students[i].live) n++; return n; }
 function liveOnlineText(){ return '🟢 실시간 제출 받는 중 · 현재 ' + liveCount() + '명 제출'; }
-function setLiveState(state, text){
+function liveReasonLabel(r){
+  if(r === 'id-conflict') return '방 ID 충돌(다른 탭 열림)';
+  if(r === 'offline') return '인터넷 끊김';
+  if(r === 'timeout') return '중계 서버 응답 없음(시간 초과)';
+  if(r === 'server') return '중계 서버(0.peerjs.com) 연결 실패';
+  if(r === 'reconnecting') return '중계 서버 연결 끊김 — 자동 재연결 중';
+  if(r === 'no-lib') return 'PeerJS 라이브러리 없음';
+  if(r === 'fatal') return '이 브라우저에서 실시간 연결 지원 안 됨';
+  return '';
+}
+function liveDiagLine(){
+  var l = liveReasonLabel(live.reason);
+  if(!l) return '';
+  return '원인: ' + l + (live.lastCode ? ' (' + live.lastCode + ')' : '');
+}
+function setLiveDiag(txt){
+  var d = $('liveDiag'); if(!d) return;
+  d.textContent = live.state === 'on' ? '' : (txt || '');
+  d.style.display = (live.state === 'on' || !txt) ? 'none' : 'block';
+}
+function setLiveState(state, text, diag){
   live.state = state;
   var pill = $('livePill'), box = $('liveBox'), stxt = $('liveStatusText'), head = $('liveHead');
   if(pill) pill.className = 'live-pill ' + state;
   if(box) box.className = 'live-box ' + state;
   if(stxt) stxt.textContent = text;
   if(head) head.textContent = text;
+  setLiveDiag(diag !== undefined ? diag : (state === 'on' ? '' : liveDiagLine()));
   updateLiveSub();
 }
 function updateLiveSub(){
@@ -1076,7 +1112,7 @@ function updateLiveSub(){
   sub.innerHTML = '우리 반 방: <code>' + esc(ROOM) + '</code> · 받은 카드 ' + liveCount() + '명';
 }
 function updateLiveUI(){
-  if(live.state === 'on') setLiveState('on', liveOnlineText());
+  if(live.state === 'on') setLiveState('on', liveOnlineText(), '');
   else updateLiveSub();
 }
 function attachLiveConn(peer, conn){
@@ -1148,54 +1184,159 @@ function acceptLiveCard(meta, blob, conn, sid){
   }).catch(function(err){ logLive('accept-error ' + (err && err.message)); try{ URL.revokeObjectURL(url); }catch(e){} try{ conn.send({ t: 'ack', sid: sid, received: false, ok: false, error: 'bad-image' }); }catch(e){} });
 }
 function stopLivePeer(){
+  live.gen++;                                   /* 이전 Peer의 이벤트 핸들러를 모두 무효화 */
   if(live.retryTimer){ clearTimeout(live.retryTimer); live.retryTimer = null; }
-  if(live.peer){ try{ live.peer.destroy(); }catch(e){} live.peer = null; }
+  var p = live.peer; live.peer = null;
+  if(p){ try{ p.destroy(); }catch(e){} }
   live.conns = [];
   pendingSubs = {};
 }
-function scheduleLiveRetry(delay){
-  if(live.retryTimer) return;
-  live.retryNo++;
-  live.retryTimer = setTimeout(function(){ live.retryTimer = null; startLive(); }, delay || Math.min(9000, 1500 + live.retryNo * 1200));
-}
-function startLive(){
-  stopLivePeer();
-  if($('liveRoom')) $('liveRoom').textContent = ROOM;
-  if(typeof Peer === 'undefined'){
-    setLiveState('warn', '⚠️ 연결 도구를 불러오지 못했어요. 새로고침해 주세요.');
-    return;
-  }
-  setLiveState('connecting', '📡 실시간 제출 연결 중…');
-  var peer;
-  try{ peer = new Peer(roomPeerId()); }catch(e){ setLiveState('warn', '⚠️ 실시간 연결을 시작하지 못했어요. 잠시 후 다시 시도해요.'); scheduleLiveRetry(4000); return; }
-  live.peer = peer;
-  peer.on('open', function(){
-    if(live.peer !== peer) return;
-    if(live.retryTimer){ clearTimeout(live.retryTimer); live.retryTimer = null; }
-    live.retryNo = 0;
-    setLiveState('on', liveOnlineText());
-  });
-  peer.on('connection', function(conn){ attachLiveConn(peer, conn); });
-  peer.on('disconnected', function(){
-    if(live.peer !== peer) return;
+function showLiveProblem(){
+  var r = live.reason;
+  if(r === 'id-conflict'){
+    setLiveState('warn', '⚠️ 같은 방을 다른 창(탭)에서 열고 있어요. 그 창을 닫으면 자동으로 이어져요.');
+  } else if(r === 'offline'){
+    setLiveState('warn', '📶 인터넷 연결이 끊겨 있어요. 연결되면 자동으로 다시 연결해요.');
+  } else if(r === 'timeout'){
+    setLiveState('warn', '⚠️ 중계 서버 응답이 없어요. 다시 연결하는 중…');
+  } else if(r === 'server'){
+    setLiveState('warn', '⚠️ 중계 서버(0.peerjs.com)와 연결이 끊겼어요. 다시 연결하는 중…');
+  } else if(r === 'reconnecting'){
     setLiveState('connecting', '📡 연결이 끊겨 다시 연결하는 중…');
-    try{ peer.reconnect(); }catch(e){}
-    scheduleLiveRetry(6000);
+  } else if(r === 'no-lib'){
+    setLiveState('warn', '⚠️ 연결 도구를 불러오지 못했어요. 새로고침해 주세요.');
+  } else if(r === 'fatal'){
+    setLiveState('warn', '⚠️ 이 브라우저에서는 실시간 연결을 쓸 수 없어요. [💾 기기 PNG 저장]을 이용해 주세요.');
+  }
+}
+function queueLiveRetry(delay){
+  if(live.retryTimer){ clearTimeout(live.retryTimer); live.retryTimer = null; }
+  live.retryNo++;
+  var gen = live.gen;
+  live.retryTimer = setTimeout(function(){ live.retryTimer = null; liveRetryTick(gen); }, delay);
+}
+function nextConflictDelay(){
+  var i = Math.min(Math.max(live.conflictNo - 1, 0), LIVE_CONFLICT_DELAYS.length - 1);
+  return LIVE_CONFLICT_DELAYS[i];
+}
+function openNewPeer(){
+  var gen = live.gen;
+  if(live.reason === 'id-conflict') setLiveState('connecting', '📡 방 ID가 풀리길 기다리며 다시 연결하는 중…');
+  else setLiveState('connecting', '📡 실시간 제출 연결 중…');
+  var peer;
+  try{ peer = new Peer(roomPeerId(), { debug: 0, pingInterval: 5000 }); }
+  catch(e){
+    live.reason = 'fatal'; live.lastCode = 'constructor';
+    showLiveProblem(); queueLiveRetry(4000); return;
+  }
+  live.peer = peer;
+  /* OPEN 되기까지 8초 제한 — 중계 서버가 막히거나 응답이 없으면 원인을 보여 주고 다음 시도 */
+  queueLiveRetry(LIVE_OPEN_TIMEOUT);
+
+  peer.on('open', function(){
+    if(live.gen !== gen || live.peer !== peer) return;
+    if(live.retryTimer){ clearTimeout(live.retryTimer); live.retryTimer = null; }
+    live.retryNo = 0; live.reconnects = 0; live.conflictNo = 0;
+    live.reason = ''; live.lastCode = ''; live.openedAt = Date.now();
+    logLive('open ' + (peer.id || ''));
+    setLiveState('on', liveOnlineText(), '');
+  });
+  peer.on('connection', function(conn){ if(live.gen === gen) attachLiveConn(peer, conn); });
+  peer.on('disconnected', function(){
+    if(live.gen !== gen || live.peer !== peer) return;
+    logLive('disconnected');
+    if(live.reason === 'id-conflict' || live.reason === 'fatal') return;   /* 충돌 안내를 덮어쓰지 않는다 */
+    live.reason = (navigator.onLine === false) ? 'offline' : 'reconnecting';
+    showLiveProblem();
+    queueLiveRetry(1000);
   });
   peer.on('error', function(err){
-    if(live.peer !== peer) return;
+    if(live.gen !== gen || live.peer !== peer) return;
     var t = (err && err.type) || 'error';
+    logLive('error ' + t + ' ' + ((err && err.message) || ''));
+    if(t === 'peer-unavailable') return;              /* 다른 Peer 없음 — 수신 대기와 무관 */
+    live.lastCode = t;
     if(t === 'unavailable-id'){
-      setLiveState('warn', '⚠️ 같은 방을 다른 창에서 열고 있어요. 잠시 후 다시 연결해요.');
-      scheduleLiveRetry(5000);
-    } else if(t === 'peer-unavailable'){
-      /* 다른 Peer를 찾지 못한 오류는 수신 대기에 영향 없음 */
-    } else {
-      setLiveState('warn', '⚠️ 실시간 연결에 문제가 생겼어요. 다시 연결하는 중…');
-      scheduleLiveRetry(3000);
+      live.reason = 'id-conflict';
+      live.conflictNo++;
+      showLiveProblem();
+      queueLiveRetry(nextConflictDelay());
+      return;
     }
+    if(t === 'browser-incompatible' || t === 'ssl-unavailable' || t === 'invalid-id' || t === 'invalid-key'){
+      live.reason = 'fatal'; showLiveProblem(); return;
+    }
+    /* network · socket-error · socket-closed · server-error 등 →
+       PeerJS가 곧바로 disconnect() 또는 destroy()를 불러 'disconnected'/'close'가 이어진다.
+       그 이벤트가 재시도를 맡고, 혹시 안 오면 1.2초 뒤 안전하게 다시 시도한다. */
+    live.reason = (navigator.onLine === false) ? 'offline' : 'server';
+    showLiveProblem();
+    if(!live.retryTimer) queueLiveRetry(1200);
   });
-  peer.on('close', function(){ if(live.peer === peer) live.peer = null; });
+  peer.on('close', function(){
+    if(live.gen !== gen) return;                      /* 우리가 버린 Peer */
+    if(live.peer === peer) live.peer = null;
+    logLive('close');
+    if(live.reason === 'fatal') return;
+    if(!live.retryTimer) queueLiveRetry(live.reason === 'id-conflict' ? nextConflictDelay() : 1200);
+  });
+}
+function liveRetryTick(gen){
+  if(live.gen !== gen) return;
+  var peer = live.peer;
+  if(live.state === 'on' && peer && peer.open) return;
+  if(navigator.onLine === false){
+    live.reason = 'offline'; live.lastCode = live.lastCode || 'offline';
+    showLiveProblem(); queueLiveRetry(2500); return;
+  }
+  if(live.reason === 'fatal' || live.reason === 'no-lib'){ showLiveProblem(); return; }
+  if(!peer || peer.destroyed || live.reason === 'id-conflict'){
+    if(peer){ try{ peer.destroy(); }catch(e){} }
+    live.peer = null; live.reconnects = 0;
+    openNewPeer();
+    return;
+  }
+  if(peer.open){
+    live.reason = ''; live.lastCode = ''; live.retryNo = 0; live.reconnects = 0;
+    setLiveState('on', liveOnlineText(), ''); return;
+  }
+  if(peer.disconnected){
+    if(live.reconnects >= LIVE_MAX_INPLACE){
+      /* 여러 번 재연결 실패 → 새 Peer 인스턴스로 깨끗하게 재생성 */
+      try{ peer.destroy(); }catch(e){}
+      if(live.peer === peer) live.peer = null;
+      live.reconnects = 0; live.reason = 'timeout'; live.lastCode = 'reconnect-failed';
+      showLiveProblem(); queueLiveRetry(LIVE_CONFLICT_DELAYS[0]); return;
+    }
+    live.reconnects++;
+    try{ peer.reconnect(); }catch(e){}
+    logLive('reconnect#' + live.reconnects);
+    queueLiveRetry(LIVE_RECONNECT_WATCH);
+    return;
+  }
+  /* disconnected=false, open=false → reconnect 시도가 진행 중(또는 멈춤). 6초 더 기다려 보고 반복되면 새 Peer로 */
+  live.reconnects++;
+  if(live.reconnects >= LIVE_MAX_INPLACE){
+    try{ peer.destroy(); }catch(e){}
+    if(live.peer === peer) live.peer = null;
+    live.reconnects = 0; live.reason = 'timeout'; live.lastCode = 'reconnect-failed';
+    showLiveProblem(); queueLiveRetry(LIVE_CONFLICT_DELAYS[0]); return;
+  }
+  queueLiveRetry(LIVE_RECONNECT_WATCH);
+}
+function startLive(manual){
+  stopLivePeer();
+  if($('liveRoom')) $('liveRoom').textContent = ROOM;
+  live.retryNo = 0; live.reconnects = 0; live.conflictNo = 0; live.openedAt = 0;
+  if(manual){ live.reason = ''; live.lastCode = ''; logLive('manual-start'); }
+  if(typeof Peer === 'undefined'){
+    live.reason = 'no-lib'; showLiveProblem(); return;
+  }
+  if(navigator.onLine === false){
+    live.reason = 'offline'; live.lastCode = 'offline';
+    showLiveProblem(); queueLiveRetry(2500); return;
+  }
+  openNewPeer();
 }
 
 /* ── 학생 목록 ── */
@@ -1708,7 +1849,45 @@ function initTeacher(){
   $('qrClose').onclick = closeQr; $('qrOk').onclick = closeQr; $('qrCopy').onclick = function(){ copyText($('qrUrl').textContent); };
   $('qrModal').addEventListener('click', function(e){ if(e.target === $('qrModal')) closeQr(); });
 
-  $('btnLiveRetry').onclick = function(){ live.retryNo = 0; startLive(); toastT('실시간 제출 연결을 다시 시작해요!'); };
+  $('btnLiveRetry').onclick = function(){ startLive(true); toastT('실시간 제출 연결을 새로 시작해요!'); };
+
+  /* 탭으로 돌아오거나 인터넷이 복구되면 즉시 연결 상태를 점검·복구한다 */
+  window.addEventListener('online', function(){
+    logLive('online');
+    if(live.state === 'on' && live.peer && live.peer.open) return;
+    if(live.reason === 'fatal') return;
+    if(live.retryTimer){ clearTimeout(live.retryTimer); live.retryTimer = null; }
+    live.retryNo = Math.min(live.retryNo, 1);
+    liveRetryTick(live.gen);
+  });
+  window.addEventListener('offline', function(){
+    logLive('offline');
+    if(live.state !== 'on'){ live.reason = 'offline'; live.lastCode = 'offline'; showLiveProblem(); }
+  });
+  document.addEventListener('visibilitychange', function(){
+    if(document.visibilityState !== 'visible') return;
+    if(live.state === 'on' && live.peer && live.peer.open) return;
+    logLive('visible-check ' + live.state);
+    if(live.reason === 'fatal') return;
+    if(live.retryTimer){ clearTimeout(live.retryTimer); live.retryTimer = null; }
+    live.retryNo = Math.min(live.retryNo, 1);
+    liveRetryTick(live.gen);
+  });
+  window.addEventListener('pageshow', function(e){
+    if(e && e.persisted){ logLive('pageshow-bfcache'); startLive(true); }
+  });
+  /* 20초마다 안전 점검: 'on'인데 실제 소켓이 죽어 있으면 복구를 시작한다 */
+  setInterval(function(){
+    if(document.visibilityState !== 'visible') return;
+    if(live.reason === 'fatal' || live.reason === 'no-lib') return;
+    if(live.state === 'on' && (!live.peer || !live.peer.open)){
+      logLive('watchdog-down');
+      live.reason = (navigator.onLine === false) ? 'offline' : 'reconnecting';
+      showLiveProblem();
+      if(live.retryTimer){ clearTimeout(live.retryTimer); live.retryTimer = null; }
+      queueLiveRetry(200);
+    }
+  }, 20000);
 
   document.addEventListener('keydown', function(e){
     if($('lightbox').classList.contains('hidden')) return;
@@ -1735,6 +1914,10 @@ function initTeacher(){
     getRoom: function(){ return ROOM; },
     getPeerId: function(){ return roomPeerId(); },
     getLiveState: function(){ return live.state; },
+    getLiveReason: function(){ return live.reason; },
+    getLiveCode: function(){ return live.lastCode; },
+    getLiveDetail: function(){ return { state: live.state, reason: live.reason, code: live.lastCode, reconnects: live.reconnects, retryNo: live.retryNo, open: !!(live.peer && live.peer.open), hasPeer: !!live.peer }; },
+    liveRetryTick: function(){ liveRetryTick(live.gen); },
     getLiveCount: liveCount,
     getLiveLog: function(){ return liveLog.slice(); },
     addSample: addSampleCards, renderAll: renderAll, studentUrl: studentUrl,

@@ -2924,8 +2924,11 @@ function getRoomId(){
 }
 function teacherPeerId(){ return 'xmascard-v1-' + getRoomId(); }
 
-var liveSub = { busy: false, peer: null, conn: null, sid: null, timer: null, cancelled: 0, last: null };
+var liveSub = { busy: false, peer: null, conn: null, sid: null, timer: null, cancelled: 0, last: null, deadline: 0 };
 var LIVE_CHUNK = 48 * 1024;
+var LIVE_ATTEMPT_TIMEOUT = 8000;    /* 한 번 시도(연결→전송→확인)의 최대 대기 */
+var LIVE_TOTAL_TIMEOUT = 11500;     /* [제출하기]를 누른 뒤 실패 안내까지 최대 (약 12초) */
+var LIVE_RETRY_BUDGET = 2200;       /* 자동 재시도에 남겨 둘 최소 시간 */
 
 function destroyLivePeer(){
   if(liveSub.timer){ clearTimeout(liveSub.timer); liveSub.timer = null; }
@@ -3028,6 +3031,7 @@ function startLiveSubmit(){
       };
       liveSub.last = { meta: meta, buf: buf, chunks: chunks };
       liveSub.cancelled = 0;
+      liveSub.deadline = Date.now() + LIVE_TOTAL_TIMEOUT;
       var sid = makeLiveSid();
       liveSub.sid = sid;
       runSubmitAttempt(sid, meta, buf, chunks, 1);
@@ -3042,6 +3046,7 @@ function retryLiveSubmit(){
   if(liveSub.busy) return;
   if(!liveSub.last){ toast('다시 제출할 카드가 없어요. [완성 & 제출]을 눌러 주세요.'); return; }
   liveSub.cancelled = 0;
+  liveSub.deadline = Date.now() + LIVE_TOTAL_TIMEOUT;
   var sid = makeLiveSid();
   liveSub.sid = sid;
   var rb = $('btnRetryLive'); if(rb){ rb.disabled = true; rb.textContent = '📡 다시 시도하는 중…'; }
@@ -3057,11 +3062,14 @@ function runSubmitAttempt(sid, meta, buf, chunks, attemptNo){
   var btn = $('btnSendLive');
   if(btn){ btn.disabled = true; btn.textContent = '📡 보내는 중…'; }
   subShowStatus((attemptNo > 1 ? '📡 자동으로 다시 연결하고 있어요… (' + (attemptNo - 1) + '/3)' : '📡 선생님 화면에 연결하는 중…'));
+  if(navigator.onLine === false){ failLive(sid, 'offline', attemptNo, meta, buf, chunks); return; }
+  var remain = (liveSub.deadline || (Date.now() + LIVE_ATTEMPT_TIMEOUT)) - Date.now();
+  var timeout = Math.max(1200, Math.min(LIVE_ATTEMPT_TIMEOUT, remain));
   var peer;
   try{ peer = new Peer(); } catch(e){ failLive(sid, 'error', attemptNo, meta, buf, chunks); return; }
   liveSub.peer = peer;
   var settled = false;
-  liveSub.timer = setTimeout(function(){ fail('timeout'); }, 30000);
+  liveSub.timer = setTimeout(function(){ fail('timeout'); }, timeout);
 
   function fail(reason){
     if(settled) return; settled = true;
@@ -3079,12 +3087,13 @@ function runSubmitAttempt(sid, meta, buf, chunks, attemptNo){
 
   peer.on('open', function(){
     if(settled) return;
-    subShowStatus('💌 카드를 선생님께 보내고 있어요…');
+    subShowStatus('📡 선생님 화면을 찾는 중…');
     var conn;
     try{ conn = peer.connect(teacherPeerId(), { reliable: true }); }catch(e){ fail('conn-error'); return; }
     liveSub.conn = conn;
     conn.on('open', function(){
       if(settled) return;
+      subShowStatus('💌 카드를 선생님께 보내고 있어요…');
       try{
         conn.send({ t: 'sub-start', sid: sid, num: meta.num, name: meta.name, fold: meta.fold, orientation: meta.orientation, w: meta.w, h: meta.h, size: meta.size, chunks: chunks, ts: meta.ts });
         for(var i=0;i<chunks;i++){
@@ -3097,19 +3106,31 @@ function runSubmitAttempt(sid, meta, buf, chunks, attemptNo){
       }catch(e){ fail('send-error'); }
     });
     conn.on('data', function(d){
-      if(d && d.t === 'ack' && d.sid === sid && d.received){ succeed(d); }
+      if(settled || !d || d.t !== 'ack' || d.sid !== sid) return;
+      if(d.received) succeed(d);
+      else fail(d.error || 'rejected');          /* 선생님 화면이 카드를 받지 못했다는 응답 */
     });
+    conn.on('close', function(){ if(!settled) fail('conn-closed'); });
     conn.on('error', function(){ if(!settled) fail('conn-error'); });
   });
   peer.on('error', function(err){ if(!settled) fail((err && err.type) || 'error'); });
+  peer.on('disconnected', function(){ if(!settled && !(liveSub.conn && liveSub.conn.open)) fail('network'); });
 }
 
+function liveFailShort(reason){
+  if(reason === 'peer-unavailable') return '선생님 화면을 찾지 못했어요.';
+  if(reason === 'timeout') return '중계 서버 응답이 없어요.';
+  if(reason === 'conn-closed') return '연결이 중간에 끊겼어요.';
+  if(reason === 'network' || reason === 'socket-error' || reason === 'server-error' || reason === 'socket-closed') return '중계 서버 연결이 불안정해요.';
+  return '연결이 잠시 불안정해요.';
+}
 function failLive(sid, reason, attemptNo, meta, buf, chunks){
   if(liveSub.sid !== sid) return;
-  var retryable = (reason === 'peer-unavailable' || reason === 'timeout' || reason === 'network' || reason === 'server-error' || reason === 'socket-error' || reason === 'conn-error');
-  if(retryable && attemptNo < 3){
-    subShowStatus('📡 ' + (reason === 'peer-unavailable' ? '선생님 화면을 찾지 못했어요.' : '연결이 잠시 불안정해요.') + ' 자동으로 다시 시도하고 있어요… (' + attemptNo + '/3)');
-    setTimeout(function(){ if(liveSub.sid === sid && !liveSub.cancelled) runSubmitAttempt(sid, meta, buf, chunks, attemptNo + 1); }, 1400 + attemptNo * 700);
+  var retryable = (reason === 'peer-unavailable' || reason === 'timeout' || reason === 'network' || reason === 'server-error' || reason === 'socket-error' || reason === 'socket-closed' || reason === 'conn-closed' || reason === 'conn-error' || reason === 'send-error' || reason === 'missing-chunk' || reason === 'bad-image');
+  var left = (liveSub.deadline || 0) - Date.now();
+  if(retryable && attemptNo < 3 && left > LIVE_RETRY_BUDGET){
+    subShowStatus('📡 ' + liveFailShort(reason) + ' 자동으로 다시 시도하고 있어요… (' + attemptNo + '/3)');
+    setTimeout(function(){ if(liveSub.sid === sid && !liveSub.cancelled) runSubmitAttempt(sid, meta, buf, chunks, attemptNo + 1); }, 700 + attemptNo * 350);
     return;
   }
   liveSub.busy = false;
@@ -3133,17 +3154,27 @@ function showLiveFail(reason){
   var link = getUploadLink();
   var reasonMsg = reason === 'tool-missing'
     ? '연결 도구를 불러오지 못했어요. [💾 기기 PNG 저장]으로 카드를 저장해 선생님께 보여 주세요.'
-    : (reason === 'peer-unavailable'
-      ? '선생님 화면을 아직 안 여셨거나 연결이 잠시 불안정해요.'
-      : '선생님 화면을 아직 안 여셨거나 연결이 잠시 불안정해요. 인터넷을 확인하고 다시 시도해 주세요.');
+    : reason === 'offline'
+      ? '인터넷 연결이 끊겨 있어요. 연결을 확인한 뒤 다시 시도해 주세요.'
+      : reason === 'peer-unavailable'
+        ? '선생님 화면(선생님 프린트 스튜디오)이 열려 있는지, 같은 주소로 들어왔는지 확인해 주세요.'
+        : reason === 'timeout'
+          ? '선생님 화면(선생님 프린트 스튜디오)이 안 열려 있거나 중계 서버(0.peerjs.com) 응답이 없어요.'
+          : (reason === 'network' || reason === 'socket-error' || reason === 'server-error' || reason === 'socket-closed')
+            ? '중계 서버(0.peerjs.com)와 연결이 끊겼어요.'
+            : (reason === 'conn-closed' || reason === 'conn-error' || reason === 'send-error')
+              ? '선생님 화면으로 보내는 중에 연결이 끊겼어요.'
+              : (reason === 'missing-chunk' || reason === 'bad-image')
+                ? '카드가 선생님 화면에 온전히 도착하지 못했어요.'
+                : '선생님 화면을 아직 안 여셨거나 연결이 잠시 불안정해요.';
   var html = '<div class="success-hero fail"><div class="big-check">📡</div><h3>아직 선생님께 전송하지 못했어요</h3><p>' + reasonMsg + '</p></div>' +
     '<div class="steps-box">' +
-    '<div class="step-item"><span class="step-num">1</span><div><b>선생님 화면</b>(선생님 프린트 스튜디오)이 켜져 있는지 확인해요.</div></div>' +
-    '<div class="step-item"><span class="step-num">2</span><div><b>[🔄 다시 시도]</b>를 눌러 주세요. 연결되면 자동으로 전송돼요.</div></div>' +
-    '<div class="step-item"><span class="step-num">3</span><div>그래도 안 되면 <b>[💾 기기 PNG 저장]</b>으로 카드를 저장해 선생님께 보여 주세요.</div></div>' +
+    '<div class="step-item"><span class="step-num">1</span><div><b>[💾 기기 PNG 저장]</b>을 누르면 카드 파일이 바로 저장돼요. 저장한 파일을 선생님께 보여 주세요.</div></div>' +
+    '<div class="step-item"><span class="step-num">2</span><div>선생님 화면(선생님 프린트 스튜디오)이 켜져 있는지, 같은 방으로 열려 있는지 확인해요.</div></div>' +
+    '<div class="step-item"><span class="step-num">3</span><div>연결이 다시 되면 <b>[🔄 다시 시도]</b>로 선생님 화면에 바로 보낼 수 있어요.</div></div>' +
     '</div>' +
-    '<div class="sub-status" id="subStatus"></div>' +
-    '<div class="modal-actions"><button class="btn-green" id="btnRetryLive">🔄 다시 시도</button><button class="btn-blue" id="btnSaveFail">💾 기기 PNG 저장</button>' + (link ? '<a class="link-btn" id="lnkUploadFail" href="' + escapeHtml(link) + '" target="_blank" rel="noopener">📤 제출 링크로 올리기</a>' : '') + '</div>' +
+    '<div class="sub-status on" id="subStatus">원인 코드: ' + escapeHtml(String(reason || 'error')) + '</div>' +
+    '<div class="modal-actions"><button class="btn-blue" id="btnSaveFail">💾 기기 PNG 저장</button><button class="btn-green" id="btnRetryLive">🔄 다시 시도</button>' + (link ? '<a class="link-btn" id="lnkUploadFail" href="' + escapeHtml(link) + '" target="_blank" rel="noopener">📤 제출 링크로 올리기</a>' : '') + '</div>' +
     '<div class="modal-actions" style="margin-top:8px"><button class="btn-gray" data-close>닫기</button></div>';
   openModal(html);
   $('btnRetryLive').onclick = retryLiveSubmit;
