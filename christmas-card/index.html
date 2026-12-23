@@ -488,10 +488,11 @@ const cardCv=$('card'),ctx=cardCv.getContext('2d');
 function render(){renderScene(ctx,false);updateSelBar();scheduleDraftSave()}
 function exportCanvas(scale){const cv=document.createElement('canvas');cv.width=W*scale;cv.height=H*scale;
  const c=cv.getContext('2d');c.scale(scale,scale);renderScene(c,true);return cv}
-async function ensureFonts(){try{await Promise.race([
+let fontsPromise=null;
+function ensureFonts(){if(!fontsPromise)fontsPromise=(async()=>{try{await Promise.race([
  Promise.all(['Jua','Gaegu','Hi Melody','Nanum Pen Script','Gowun Dodum']
   .map(f=>document.fonts.load('60px "'+f+'"','메리크리스마스'))),
- new Promise(r=>setTimeout(r,2500))])}catch(e){}}
+ new Promise(r=>setTimeout(r,2500))])}catch(e){}})();return fontsPromise}
 
 // ---------- 패널 만들기 ----------
 const tplGrid=$('tplGrid');
@@ -687,12 +688,63 @@ const teacherId=slot=>TEACHER_PREFIX+slot;
 $('inName').value=localStorage.getItem('xmas-name')||'';
 $('inNum').value=localStorage.getItem('xmas-num')||'';
 
-$('submitBtn').onclick=async()=>{await ensureFonts();state.sel=null;render();
+$('submitBtn').onclick=async()=>{warmUp();await ensureFonts();state.sel=null;render();
  $('submitPreview').src=exportCanvas(.6).toDataURL('image/jpeg',.9);
  $('statusMsg').textContent='';$('submitModal').classList.add('open')};
 $('closeSubmit').onclick=()=>$('submitModal').classList.remove('open');
 
 let sending=false;
+// 제출 속도를 위해 모달을 열 때 선생님 화면과 미리 연결해 둔다.
+// 성공한 자리 번호를 기억해 다음 제출·재시도 때 그 자리부터 시도한다.
+let warmPeer=null,warmConn=null,warmSlot=null,warming=false;
+function slotOrder(){
+ const order=[];const saved=parseInt(localStorage.getItem('xmas-slot'));
+ if(saved>=0&&saved<TEACHER_SLOTS)order.push(saved);
+ for(let i=0;i<TEACHER_SLOTS;i++)if(i!==saved)order.push(i);
+ return order}
+function warmUp(){
+ if(typeof Peer==='undefined')return;
+ if(warmConn&&warmConn.open)return;
+ if(warming)return;warming=true;
+ const peer=new Peer();warmPeer=peer;
+ const order=slotOrder();let idx=0,slotTimer=null,settled=false;
+ const fail=()=>{if(settled)return;settled=true;warming=false;
+  clearTimeout(slotTimer);try{peer.destroy()}catch(e){}
+  if(warmPeer===peer){warmPeer=null;warmConn=null;warmSlot=null}};
+ const trySlot=()=>{
+  if(settled)return;
+  if(idx>=order.length){fail();return}
+  const slot=order[idx];
+  let conn;try{conn=peer.connect(teacherId(slot),{reliable:true})}catch(e){idx++;trySlot();return}
+  clearTimeout(slotTimer);
+  slotTimer=setTimeout(()=>{if(!settled&&!(warmConn&&warmConn.open)){idx++;trySlot()}},2200);
+  conn.on('open',()=>{if(settled)return;settled=true;warming=false;clearTimeout(slotTimer);
+   warmConn=conn;warmSlot=slot;
+   try{localStorage.setItem('xmas-slot',String(slot))}catch(e){}
+   conn.on('close',()=>{if(warmConn===conn){warmConn=null;warmSlot=null}});
+   conn.on('error',()=>{if(warmConn===conn){warmConn=null;warmSlot=null}})});
+  conn.on('error',()=>{})};
+ peer.on('open',trySlot);
+ peer.on('error',err=>{
+  if(err&&err.type==='peer-unavailable'){
+   const m=String(err.message||'');
+   if(idx<order.length&&m.indexOf(teacherId(order[idx]))>=0&&!settled){
+    clearTimeout(slotTimer);idx++;trySlot()}
+   return}
+  fail()});
+ setTimeout(()=>{if(!settled&&!(warmConn&&warmConn.open))fail()},20000)}
+function dropWarm(){warming=false;
+ try{if(warmConn)warmConn.close()}catch(e){}
+ try{if(warmPeer)warmPeer.destroy()}catch(e){}
+ warmPeer=null;warmConn=null;warmSlot=null}
+const waitMs=ms=>new Promise(r=>setTimeout(r,ms));
+async function waitWarmConn(ms){
+ const t0=Date.now();
+ while(Date.now()-t0<ms){
+  if(warmConn&&warmConn.open)return warmConn;
+  if(!warming)warmUp();
+  await waitMs(150)}
+ return (warmConn&&warmConn.open)?warmConn:null}
 $('sendBtn').onclick=async()=>{
  if(sending)return;
  const name=$('inName').value.trim(),num=$('inNum').value.trim();
@@ -700,50 +752,34 @@ $('sendBtn').onclick=async()=>{
  if(!name){st.textContent='✏️ 이름을 써 주세요!';return}
  if(typeof Peer==='undefined'){st.innerHTML='😢 연결 도구를 불러오지 못했어요.<br>💾 그림으로 저장해서 선생님께 보여 주세요.';return}
  localStorage.setItem('xmas-name',name);localStorage.setItem('xmas-num',num);
- sending=true;$('sendBtn').textContent='📡 보내는 중...';st.textContent='선생님 화면에 연결하고 있어요...';
+ sending=true;$('sendBtn').textContent='📡 보내는 중...';
+ const t0=Date.now();
+ const tick=setInterval(()=>{if(sending)
+  st.textContent='📡 선생님 화면에 보내고 있어요... '+Math.floor((Date.now()-t0)/1000)+'초'},500);
+ st.textContent='📡 선생님 화면에 보내고 있어요...';
+ warmUp();
  await ensureFonts();state.sel=null;render();
- const img=exportCanvas(1.1).toDataURL('image/jpeg',.85);
+ const img=exportCanvas(1).toDataURL('image/jpeg',.8);
  const payload={type:'card',num,name,img,ts:Date.now()};
- let attempt=0;
- const tryOnce=()=>{
-  attempt++;
-  const peer=new Peer();let done=false,acked=false,slot=0,slotTimer=null,resendTimer=null;
-  const finish=ok=>{
-   if(done)return;done=true;clearTimeout(slotTimer);clearTimeout(resendTimer);
-   if(ok){sending=false;$('sendBtn').textContent='🚀 제출하기';
-    st.innerHTML='🎉 제출 완료! 선생님이 카드를 받았어요.<br>예쁘게 인쇄해 주실 거예요 🎄';
-    setTimeout(()=>{try{peer.destroy()}catch(e){}},800)}
-   else{try{peer.destroy()}catch(e){}
-    if(attempt<4){st.textContent='📡 다시 연결하고 있어요... ('+attempt+'/4) 잠깐만 기다려 주세요';setTimeout(tryOnce,1500+attempt*700)}
-    else{sending=false;$('sendBtn').textContent='🚀 다시 제출하기';
-     st.innerHTML='😢 선생님 화면을 찾을 수 없어요. 선생님 화면이 켜져 있는지 여쭤보고 다시 눌러 주세요.<br>안 되면 💾 그림으로 저장해서 보여 주세요.'}}};
-  const timer=setTimeout(()=>finish(acked),30000);
-  // 빈 자리 7곳에 동시에 연결을 걸면 동시 제출 때 몰리므로 한 자리씩 차례로 시도한다.
-  // 선생님 화면은 보통 0번 자리에 있어 첫 시도에서 바로 닿는다.
-  const trySlot=()=>{
-   if(done)return;
-   if(slot>=TEACHER_SLOTS){clearTimeout(timer);finish(false);return}
-   const conn=peer.connect(teacherId(slot),{reliable:true});
-   let opened=false;
-   clearTimeout(slotTimer);
-   slotTimer=setTimeout(()=>{if(!opened&&!done){slot++;trySlot()}},4500);
-   conn.on('open',()=>{opened=true;clearTimeout(slotTimer);
-    st.textContent='💌 카드를 보내고 있어요...';
-    try{conn.send(payload)}catch(e){}
-    // ack가 안 오면 같은 연결로 한 번 더 보낸다(선생님 쪽 중복은 자동 제외).
-    resendTimer=setTimeout(()=>{if(!acked&&!done){try{conn.send(payload)}catch(e){}}},9000)});
-   conn.on('data',d=>{if(d&&d.type==='ack'){acked=true;clearTimeout(timer);
-     setTimeout(()=>finish(true),350)}});
-   conn.on('error',()=>{})};
-  peer.on('open',trySlot);
-  peer.on('error',err=>{
-   if(err&&err.type==='peer-unavailable'){
-    // 지금 시도 중인 자리가 비어 있으면 다음 자리로 바로 넘어간다.
-    const m=String(err.message||'');
-    if(m.indexOf(teacherId(slot))>=0&&!done){clearTimeout(slotTimer);slot++;trySlot()}
-    return}
-   if(!acked){clearTimeout(timer);finish(false)}})};
- tryOnce()};
+ let ok=false;
+ for(let attempt=1;attempt<=4&&!ok;attempt++){
+  if(attempt>1){dropWarm();warmUp();await waitMs(600)}
+  const conn=await waitWarmConn(attempt===1?9000:7000);
+  if(!conn)continue;
+  ok=await new Promise(resolve=>{
+   let done=false;
+   const finish=v=>{if(done)return;done=true;clearTimeout(resend);clearTimeout(limit);resolve(v)};
+   const onData=d=>{if(d&&d.type==='ack')finish(true)};
+   conn.on('data',onData);
+   try{conn.send(payload)}catch(e){finish(false);return}
+   const resend=setTimeout(()=>{try{conn.send(payload)}catch(e){}},5000);
+   const limit=setTimeout(()=>finish(false),14000)});
+  if(!ok)dropWarm()}
+ clearInterval(tick);sending=false;
+ if(ok){$('sendBtn').textContent='🚀 제출하기';
+  st.innerHTML='🎉 제출 완료! 선생님이 카드를 받았어요.<br>예쁘게 인쇄해 주실 거예요 🎄'}
+ else{$('sendBtn').textContent='🚀 다시 제출하기';
+  st.innerHTML='😢 선생님 화면을 찾을 수 없어요. 선생님 화면이 켜져 있는지 여쭤보고 다시 눌러 주세요.<br>안 되면 💾 그림으로 저장해서 보여 주세요.'}};
 
 // ---------- 선생님 화면 ----------
 const received=new Map();let teacherPeer=null,mySlot=null,viewKey=null,teacherStarted=false;
@@ -781,7 +817,7 @@ function claimSlot(slot){
   mySlot=slot;
   $('teacherStatus').textContent='✅ 연결됐어요! 학생 제출을 기다리는 중... (받은 카드 '+received.size+'장)';
   scanTeachers();
-  if(!scanTimer)scanTimer=setInterval(scanTeachers,5000)});
+  if(!scanTimer)scanTimer=setInterval(scanTeachers,15000)});
  peer.on('connection',conn=>handleTeacherConn(conn));
  peer.on('disconnected',()=>{try{peer.reconnect()}catch(e){}});
  peer.on('error',err=>{
@@ -797,12 +833,12 @@ function scanTeachers(){
  if(!teacherPeer||mySlot===null)return;
  // 연결은 낮은 번호 자리가 높은 자리로만 건다(양쪽이 동시에 걸어 서로 끊는 충돌 방지).
  // 새 화면이 높은 자리에 들어오면 기존 화면이 5초 안에 발견해 연결한다.
- // 단, 빈 자리에 5초마다 다시 연결을 걸면 학생 제출과 몰리므로 자리마다 20초 간격을 둔다.
+ // 단, 빈 자리에 자주 다시 연결을 걸면 학생 제출과 몰리므로 자리마다 45초 간격을 둔다.
  for(let slot=mySlot+1;slot<TEACHER_SLOTS;slot++){
   const id=teacherId(slot);
   if(teacherConns.has(id))continue;
   const last=scanPending.get(id)||0;
-  if(Date.now()-last<20000)continue;
+  if(Date.now()-last<45000)continue;
   scanPending.set(id,Date.now());
   try{const conn=teacherPeer.connect(id,{reliable:true});handleTeacherConn(conn)}catch(e){}}}
 function handleTeacherConn(conn){
@@ -881,17 +917,27 @@ function pumpSync(conn){
  setTimeout(()=>{if(q.waiting===card.key){q.waiting=null;pumpSync(conn)}},15000)}
 function sortedCards(){return[...received.entries()].sort((a,b)=>
  (parseInt(a[1].num)||999)-(parseInt(b[1].num)||999)||a[1].ts-b[1].ts)}
+const galleryEls=new Map(); // key -> {div,imgSrc}
 function renderGallery(){
+ // 카드가 도착할 때마다 전체를 다시 그리면 이미지 재해독으로 선생님 화면이 버벅여
+ // 다음 제출 처리가 늦어진다. 바뀐 카드만 만들고 순서만 맞춘다.
  $('countBadge').textContent='💌 받은 카드 '+received.size+' / 26';
- const g=$('gallery');if(!g)return;g.innerHTML='';
- sortedCards().forEach(([key,card])=>{
-  const div=document.createElement('div');div.className='gcard';
-  const im=document.createElement('img');im.src=card.img;div.appendChild(im);
-  const nm=document.createElement('div');nm.className='nm';
-  nm.textContent=(card.num?card.num+'번 ':'')+card.name;div.appendChild(nm);
-  const tm=document.createElement('div');tm.className='tm';
-  tm.textContent=new Date(card.ts).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'})+' 제출';
-  div.appendChild(tm);div.onclick=()=>openView(key);g.appendChild(div)})}
+ const g=$('gallery');if(!g)return;
+ const sorted=sortedCards(),alive=new Set(sorted.map(e=>e[0]));
+ galleryEls.forEach((rec,key)=>{if(!alive.has(key)){rec.div.remove();galleryEls.delete(key)}});
+ sorted.forEach(([key,card])=>{
+  let rec=galleryEls.get(key);
+  if(!rec){
+   const div=document.createElement('div');div.className='gcard';
+   const im=document.createElement('img');div.appendChild(im);
+   const nm=document.createElement('div');nm.className='nm';div.appendChild(nm);
+   const tm=document.createElement('div');tm.className='tm';div.appendChild(tm);
+   div.onclick=()=>openView(key);
+   rec={div,im,nm,tm,imgSrc:null};galleryEls.set(key,rec)}
+  if(rec.imgSrc!==card.img){rec.im.src=card.img;rec.imgSrc=card.img}
+  rec.nm.textContent=(card.num?card.num+'번 ':'')+card.name;
+  rec.tm.textContent=new Date(card.ts).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'})+' 제출';
+  g.appendChild(rec.div)})}
 function openView(key){viewKey=key;const card=received.get(key);if(!card)return;
  $('viewName').textContent=(card.num?card.num+'번 ':'')+card.name+'의 카드';
  $('viewImg').src=card.img;$('viewModal').classList.add('open')}
