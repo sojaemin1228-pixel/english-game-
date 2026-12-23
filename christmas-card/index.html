@@ -702,33 +702,47 @@ $('sendBtn').onclick=async()=>{
  localStorage.setItem('xmas-name',name);localStorage.setItem('xmas-num',num);
  sending=true;$('sendBtn').textContent='📡 보내는 중...';st.textContent='선생님 화면에 연결하고 있어요...';
  await ensureFonts();state.sel=null;render();
- const img=exportCanvas(1.2).toDataURL('image/jpeg',.92);
+ const img=exportCanvas(1.1).toDataURL('image/jpeg',.85);
  const payload={type:'card',num,name,img,ts:Date.now()};
  let attempt=0;
  const tryOnce=()=>{
   attempt++;
-  const peer=new Peer();let done=false,acked=false,opened=0;
+  const peer=new Peer();let done=false,acked=false,slot=0,slotTimer=null,resendTimer=null;
   const finish=ok=>{
-   if(done)return;done=true;
+   if(done)return;done=true;clearTimeout(slotTimer);clearTimeout(resendTimer);
    if(ok){sending=false;$('sendBtn').textContent='🚀 제출하기';
     st.innerHTML='🎉 제출 완료! 선생님이 카드를 받았어요.<br>예쁘게 인쇄해 주실 거예요 🎄';
     setTimeout(()=>{try{peer.destroy()}catch(e){}},800)}
    else{try{peer.destroy()}catch(e){}
-    if(attempt<3){st.textContent='📡 다시 연결하고 있어요... ('+attempt+'/3)';setTimeout(tryOnce,1800)}
+    if(attempt<4){st.textContent='📡 다시 연결하고 있어요... ('+attempt+'/4) 잠깐만 기다려 주세요';setTimeout(tryOnce,1500+attempt*700)}
     else{sending=false;$('sendBtn').textContent='🚀 다시 제출하기';
      st.innerHTML='😢 선생님 화면을 찾을 수 없어요. 선생님 화면이 켜져 있는지 여쭤보고 다시 눌러 주세요.<br>안 되면 💾 그림으로 저장해서 보여 주세요.'}}};
-  const timer=setTimeout(()=>finish(acked),14000);
-  peer.on('open',()=>{
-   for(let slot=0;slot<TEACHER_SLOTS;slot++){
-    const conn=peer.connect(teacherId(slot),{reliable:true});
-    conn.on('open',()=>{opened++;st.textContent='💌 카드를 보내고 있어요...';
-     try{conn.send(payload)}catch(e){}});
-    conn.on('data',d=>{if(d&&d.type==='ack'){acked=true;clearTimeout(timer);
-      setTimeout(()=>finish(true),350)}});
-    conn.on('error',()=>{})}});
+  const timer=setTimeout(()=>finish(acked),30000);
+  // 빈 자리 7곳에 동시에 연결을 걸면 동시 제출 때 몰리므로 한 자리씩 차례로 시도한다.
+  // 선생님 화면은 보통 0번 자리에 있어 첫 시도에서 바로 닿는다.
+  const trySlot=()=>{
+   if(done)return;
+   if(slot>=TEACHER_SLOTS){clearTimeout(timer);finish(false);return}
+   const conn=peer.connect(teacherId(slot),{reliable:true});
+   let opened=false;
+   clearTimeout(slotTimer);
+   slotTimer=setTimeout(()=>{if(!opened&&!done){slot++;trySlot()}},4500);
+   conn.on('open',()=>{opened=true;clearTimeout(slotTimer);
+    st.textContent='💌 카드를 보내고 있어요...';
+    try{conn.send(payload)}catch(e){}
+    // ack가 안 오면 같은 연결로 한 번 더 보낸다(선생님 쪽 중복은 자동 제외).
+    resendTimer=setTimeout(()=>{if(!acked&&!done){try{conn.send(payload)}catch(e){}}},9000)});
+   conn.on('data',d=>{if(d&&d.type==='ack'){acked=true;clearTimeout(timer);
+     setTimeout(()=>finish(true),350)}});
+   conn.on('error',()=>{})};
+  peer.on('open',trySlot);
   peer.on('error',err=>{
-   if(err&&err.type==='peer-unavailable')return; // 빈 자리, 다른 자리 계속 시도
-   if(!opened){clearTimeout(timer);finish(false)}})};
+   if(err&&err.type==='peer-unavailable'){
+    // 지금 시도 중인 자리가 비어 있으면 다음 자리로 바로 넘어간다.
+    const m=String(err.message||'');
+    if(m.indexOf(teacherId(slot))>=0&&!done){clearTimeout(slotTimer);slot++;trySlot()}
+    return}
+   if(!acked){clearTimeout(timer);finish(false)}})};
  tryOnce()};
 
 // ---------- 선생님 화면 ----------
@@ -778,13 +792,18 @@ function claimSlot(slot){
    try{peer.destroy()}catch(e){}if(teacherPeer===peer)teacherPeer=null;
    setTimeout(()=>{if(mySlot===null&&!teacherPeer)claimSlot(0)},5000)}})}
 function isTeacherPeer(id){return typeof id==='string'&&id.indexOf(TEACHER_PREFIX)===0}
+const scanPending=new Map();
 function scanTeachers(){
  if(!teacherPeer||mySlot===null)return;
  // 연결은 낮은 번호 자리가 높은 자리로만 건다(양쪽이 동시에 걸어 서로 끊는 충돌 방지).
  // 새 화면이 높은 자리에 들어오면 기존 화면이 5초 안에 발견해 연결한다.
+ // 단, 빈 자리에 5초마다 다시 연결을 걸면 학생 제출과 몰리므로 자리마다 20초 간격을 둔다.
  for(let slot=mySlot+1;slot<TEACHER_SLOTS;slot++){
   const id=teacherId(slot);
   if(teacherConns.has(id))continue;
+  const last=scanPending.get(id)||0;
+  if(Date.now()-last<20000)continue;
+  scanPending.set(id,Date.now());
   try{const conn=teacherPeer.connect(id,{reliable:true});handleTeacherConn(conn)}catch(e){}}}
 function handleTeacherConn(conn){
  conn.on('open',()=>{
@@ -800,8 +819,9 @@ function handleTeacherConn(conn){
   if(d.type==='card'&&d.img){ // 학생 제출
    const card={key:(d.num||'')+'|'+(d.name||'이름없음'),num:d.num||'',
     name:d.name||'이름없음',img:d.img,ts:d.ts||Date.now()};
-   await acceptCard(card,conn);
-   try{conn.send({type:'ack'})}catch(e){}}
+   // 저장(IndexedDB)이 늦어져도 학생이 실패로 보지 않게 ack를 먼저 보낸다.
+   try{conn.send({type:'ack'})}catch(e){}
+   await acceptCard(card,conn)}
   else if(d.type==='sync-request'&&isTeacherPeer(conn.peer)){
    sendGalleryTo(conn)}
   else if(d.type==='sync-card'&&d.card&&d.card.img){
