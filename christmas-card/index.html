@@ -735,7 +735,14 @@ $('sendBtn').onclick=async()=>{
 const received=new Map();let teacherPeer=null,mySlot=null,viewKey=null,teacherStarted=false;
 const teacherConns=new Map(); // peerId -> conn (다른 선생님 화면)
 let scanTimer=null;
-$('teacherBtn').onclick=()=>{$('editor').style.display='none';$('teacher').style.display='block';
+$('teacherBtn').onclick=()=>{
+ // 학생이 눌러 갤러리를 지우는 일이 없게 비밀번호를 확인한다(4학년 9반+2026).
+ if(sessionStorage.getItem('xmas-teacher-ok')!=='1'){
+  const pin=prompt('👩‍🏫 선생님 비밀번호 4자리를 입력하세요.');
+  if(pin===null)return;
+  if(pin.trim()!=='4926'){alert('비밀번호가 달라요.');return}
+  sessionStorage.setItem('xmas-teacher-ok','1')}
+ $('editor').style.display='none';$('teacher').style.display='block';
  if(!teacherStarted){teacherStarted=true;startTeacher()}};
 $('backBtn').onclick=()=>{$('teacher').style.display='none';$('editor').style.display='flex';fitCard()};
 function appUrl(){return location.origin+location.pathname}
