@@ -7,16 +7,29 @@
 html,body{margin:0;height:100%;height:100dvh;overflow:hidden;overscroll-behavior:none;font-family:"Apple SD Gothic Neo","Noto Sans KR",sans-serif;background:#bfe8ff}
 #game{position:fixed;inset:0;width:100%;height:100%;display:block}
 .panel{position:fixed;background:rgba(255,255,255,.92);border:3px solid #ffd3e2;border-radius:18px;box-shadow:0 4px 14px rgba(0,0,0,.15);padding:8px 12px;color:#5b3a29;font-weight:700}
-#hud{top:10px;left:10px;font-size:15px;line-height:1.45;max-width:62vw}
-#quest{top:10px;right:10px;font-size:14px;max-width:34vw;text-align:right}
-#hud,#quest,#msg{pointer-events:none}
-#msg{left:50%;transform:translateX(-50%);bottom:118px;font-size:16px;display:none;max-width:92vw;text-align:center;z-index:5}
-.btn{position:fixed;border:3px solid #fff;border-radius:50%;color:#fff;font-weight:900;box-shadow:0 4px 12px rgba(0,0,0,.25);z-index:6;padding:0;cursor:pointer;transition:transform .08s ease,filter .08s ease}
+#hud{top:10px;left:10px;font-size:14px;line-height:1.42;max-width:56vw;z-index:7}
+#quest{top:10px;right:10px;font-size:13px;max-width:36vw;text-align:right;z-index:7;line-height:1.4}
+#hud,#quest,#msg,#combo{pointer-events:none}
+#mini{position:fixed;top:10px;left:50%;transform:translateX(-50%);width:132px;height:92px;background:rgba(255,255,255,.82);border:3px solid #fff;border-radius:14px;box-shadow:0 3px 10px rgba(0,0,0,.2);z-index:6;pointer-events:none}
+#msg{left:50%;transform:translateX(-50%);bottom:118px;font-size:16px;display:none;max-width:92vw;text-align:center;z-index:8}
+.btn{position:fixed;border:3px solid #fff;border-radius:50%;color:#fff;font-weight:900;box-shadow:0 4px 12px rgba(0,0,0,.25);z-index:6;padding:0;cursor:pointer;transition:transform .08s ease,filter .08s ease,opacity .15s}
 .btn.pressed{transform:scale(.92);filter:brightness(1.15)}
-#atk{right:22px;bottom:96px;width:84px;height:84px;background:#ff7aa8;font-size:17px}
-#talk{right:118px;bottom:28px;width:72px;height:72px;background:#ffb84d;font-size:16px}
-#mapBtn{right:22px;bottom:192px;width:58px;height:58px;background:#6ec6ff;font-size:14px}
-#dressBtn{left:22px;top:118px;width:58px;height:58px;background:#b388ff;font-size:13px}
+.btn.cool{opacity:.45;filter:grayscale(.5)}
+#atk{right:20px;bottom:92px;width:86px;height:86px;background:#ff7aa8;font-size:17px}
+#ult{right:114px;bottom:104px;width:66px;height:66px;background:#c0c8d0;font-size:12px}
+#ult.ready{background:#ffcf3f;color:#7a4a00;animation:pulse .6s infinite alternate}
+#freeze{right:20px;bottom:188px;width:60px;height:60px;background:#54c8ff;font-size:12px}
+#heal{right:90px;bottom:182px;width:60px;height:60px;background:#62d98b;font-size:12px}
+#dash{right:158px;bottom:42px;width:60px;height:60px;background:#4dd0c4;font-size:13px}
+#talk{right:92px;bottom:24px;width:64px;height:64px;background:#ffb84d;font-size:15px}
+#mapBtn{left:18px;top:132px;width:56px;height:56px;background:#6ec6ff;font-size:13px}
+#bagBtn{left:18px;top:196px;width:56px;height:56px;background:#ff9f43;font-size:13px}
+#petBtn{left:18px;top:260px;width:56px;height:56px;background:#ff8fab;font-size:13px}
+#gachaBtn{left:18px;top:324px;width:56px;height:56px;background:#b388ff;font-size:13px}
+#combo{top:112px;left:50%;transform:translateX(-50%);font-size:22px;display:none;z-index:7;color:#ff5f9e}
+#bossbar{top:108px;left:50%;transform:translateX(-50%);width:min(70vw,420px);display:none;text-align:center;z-index:7;padding:6px 12px}
+#bossfill{height:14px;background:linear-gradient(90deg,#ff5f9e,#ffb84d);border-radius:8px;width:100%}
+@keyframes pulse{from{transform:scale(1)}to{transform:scale(1.12)}}
 #joyZone{position:fixed;left:0;bottom:0;width:48vw;height:58vh;height:58dvh;z-index:5}
 #joy{position:fixed;pointer-events:none;left:26px;bottom:26px;width:118px;height:118px;border-radius:50%;background:rgba(255,255,255,.35);border:3px solid rgba(255,255,255,.8);z-index:6;transition:background .12s ease}
 #joy.active{background:rgba(255,255,255,.55)}
@@ -30,121 +43,354 @@ html,body{margin:0;height:100%;height:100dvh;overflow:hidden;overscroll-behavior
 .card.sel{border-color:#ff5f9e;background:#fff0f6}
 .card canvas{display:block;margin:0 auto 6px}
 #play{background:#ff5f9e;color:#fff;border:0;border-radius:999px;padding:16px 44px;font-size:22px;font-weight:900;box-shadow:0 6px 0 #d63d7d;cursor:pointer}
-#mapMenu{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:15;display:none;align-items:center;justify-content:center}
-#mapMenu .box{background:#fff;border-radius:24px;padding:18px;width:min(92vw,430px);text-align:center}
-#mapMenu button{margin:5px;padding:12px 16px;border:0;border-radius:999px;background:#ffe0ec;font-size:16px;font-weight:900;color:#5b3a29;cursor:pointer}
-#ult{right:112px;bottom:104px;width:66px;height:66px;background:#c0c8d0;font-size:13px}
-#ult.ready{background:#ffcf3f;color:#7a4a00;animation:pulse .6s infinite alternate}
-#dash{right:22px;bottom:188px;width:62px;height:62px;background:#4dd0c4;font-size:14px}
-#mapBtn{right:96px;bottom:188px}
-#gachaBtn{left:22px;top:186px;width:58px;height:58px;background:#ff9f43;font-size:13px}
-#combo{top:108px;left:50%;transform:translateX(-50%);font-size:22px;display:none;z-index:7;color:#ff5f9e}
-#bossbar{top:10px;left:50%;transform:translateX(-50%);width:min(70vw,420px);display:none;text-align:center;z-index:7}
-#bossfill{height:14px;background:#ff5f9e;border-radius:8px;width:100%}
-@keyframes pulse{from{transform:scale(1)}to{transform:scale(1.12)}}
-#petBtn{left:22px;top:254px;width:58px;height:58px;background:#ff8fab;font-size:13px}
-#petMenu{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:16;display:none;align-items:center;justify-content:center;padding:10px}
-#petMenu .box{background:#fff8fb;border:3px solid #ffd3e2;border-radius:24px;padding:16px;width:min(94vw,560px);max-height:92dvh;overflow:auto;text-align:center;color:#5b3a29}
-#petMenu h2{margin:2px 0 4px}#petMenu .sub{margin:0 0 12px;color:#7a5a44;font-weight:700;font-size:14px}
-.petGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.petCard{border:3px solid #ffe0ec;background:#fff;border-radius:18px;padding:10px 8px;cursor:pointer;font:inherit;color:#5b3a29}
-.petCard.sel{border-color:#ff5f9e;background:#fff0f6;box-shadow:0 3px 10px rgba(255,95,158,.25)}
-.petCard.locked{opacity:.72;cursor:not-allowed}.petCard.locked .petFace{filter:grayscale(1)}
-.petFace{font-size:44px;line-height:1.1}.petName{font-size:18px;font-weight:900}.petLv{font-weight:900;color:#ff5f9e}
-.petBar{height:9px;background:#ffe0ec;border-radius:99px;overflow:hidden;margin:6px 2px}.petBar i{display:block;height:100%;background:#ff8fab;border-radius:99px}
-.petInfo{font-size:13px;line-height:1.45;font-weight:700;color:#7a5a44;min-height:56px}
-.petSnack{margin-top:7px;border:0;border-radius:999px;background:#ffb84d;color:#fff;padding:8px 13px;font-weight:900;cursor:pointer}
-.petSnack:disabled{background:#c9c9c9;cursor:not-allowed}
-#petClose{margin-top:12px;padding:11px 24px;border:0;border-radius:999px;background:#ffe0ec;font-size:16px;font-weight:900;color:#5b3a29;cursor:pointer}
-@media(max-height:560px){#petBtn{top:238px}.petFace{font-size:34px}.petInfo{min-height:0}}
+.menu{position:fixed;inset:0;background:rgba(70,40,60,.48);z-index:16;display:none;align-items:center;justify-content:center;padding:10px}
+.menu .box{background:#fff8fb;border:3px solid #ffd3e2;border-radius:26px;padding:16px;width:min(96vw,620px);max-height:94dvh;overflow:auto;text-align:center;color:#5b3a29;box-shadow:0 12px 34px rgba(0,0,0,.25)}
+.menu h2{margin:2px 0 4px}.menu .sub{margin:0 0 12px;color:#7a5a44;font-weight:700;font-size:14px}
+.menu button{font:inherit}
+.closeBtn{margin-top:12px;padding:11px 26px;border:0;border-radius:999px;background:#ffe0ec;font-size:16px;font-weight:900;color:#5b3a29;cursor:pointer}
+#mapList button{margin:5px;padding:12px 16px;border:0;border-radius:999px;background:#ffe0ec;font-size:16px;font-weight:900;color:#5b3a29;cursor:pointer}
+#mapList button:disabled{opacity:.5;cursor:not-allowed}
+.petGrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.petCard{position:relative;border:3px solid #ffe0ec;background:linear-gradient(#fff,#fff5f9);border-radius:22px;padding:12px 10px;color:#5b3a29;box-shadow:0 3px 10px rgba(255,95,158,.12)}
+.petCard.sel{border-color:#ff5f9e;background:linear-gradient(#fff0f6,#fff);box-shadow:0 5px 16px rgba(255,95,158,.3)}
+.petCard.locked .petFace{filter:grayscale(.9);opacity:.75}
+.petBadge{position:absolute;top:8px;right:8px;background:#ff5f9e;color:#fff;border-radius:999px;padding:3px 9px;font-size:12px;font-weight:900}
+.petFaceWrap{width:104px;height:104px;margin:2px auto 6px;border-radius:50%;background:radial-gradient(circle at 50% 35%,#fff,#ffe3ef);border:3px dashed #ffb3cd;display:flex;align-items:center;justify-content:center}
+.petFace{font-size:72px;line-height:1}
+.petName{font-size:20px;font-weight:900}.petLv{font-weight:900;color:#ff5f9e}
+.petBar{height:11px;background:#ffe0ec;border-radius:99px;overflow:hidden;margin:7px 2px}.petBar i{display:block;height:100%;background:linear-gradient(90deg,#ff8fab,#ffb84d);border-radius:99px}
+.petInfo{font-size:13px;line-height:1.5;font-weight:700;color:#7a5a44}
+.ability{display:grid;grid-template-columns:64px 1fr 44px;align-items:center;gap:6px;font-size:12px;font-weight:800;margin:3px 2px;text-align:left}
+.ability .bar{height:8px;background:#f3e2ea;border-radius:99px;overflow:hidden}.ability .bar i{display:block;height:100%;background:#6ec6ff;border-radius:99px}
+.petBtns{display:flex;gap:7px;justify-content:center;flex-wrap:wrap;margin-top:9px}
+.petSnack{border:0;border-radius:999px;background:#ff8fab;color:#fff;padding:9px 14px;font-weight:900;cursor:pointer}
+.petSnack.alt{background:#ffb84d}.petSnack:disabled{background:#c9c9c9;cursor:not-allowed}
+.bagGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;text-align:left}
+.bagCard{background:#fff;border:3px solid #ffe0ec;border-radius:18px;padding:11px;font-size:14px;line-height:1.55;font-weight:700}
+.bagCard h3{margin:0 0 5px;font-size:17px}
+.bagCard button{margin:4px 3px 0 0;border:0;border-radius:999px;background:#ff8fab;color:#fff;padding:8px 12px;font-weight:900;cursor:pointer}
+.bagCard button.alt{background:#6ec6ff}.bagCard button:disabled{background:#c9c9c9;cursor:not-allowed}
+.choiceGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.choice{background:#fff;border:4px solid #ffe0ec;border-radius:20px;padding:16px 8px;font-size:17px;font-weight:900;color:#5b3a29;cursor:pointer}
+.choice:hover{border-color:#ff5f9e;background:#fff0f6}
 #lvl{position:fixed;inset:0;display:none;align-items:center;justify-content:center;z-index:18;pointer-events:none;font-size:min(13vw,64px);font-weight:900;color:#ff5f9e;text-shadow:3px 3px 0 #fff,-2px -2px 0 #fff}
+@media(max-width:640px){#mini{width:104px;height:74px;top:76px}#bossbar{top:154px}#combo{top:196px}#hud{max-width:48vw;font-size:12px}#quest{max-width:44vw;font-size:12px}.petFaceWrap{width:84px;height:84px}.petFace{font-size:58px}.bagGrid{grid-template-columns:1fr}}
+@media(max-height:560px){#mapBtn{top:118px}#bagBtn{top:178px}#petBtn{top:238px}#gachaBtn{top:298px}.petFaceWrap{width:72px;height:72px}.petFace{font-size:48px}}
 </style></head><body>
-<canvas id="game"></canvas>
-<div id="hud" class="panel"></div><div id="combo" class="panel"></div><div id="bossbar" class="panel">👑 왕젤리<div style="background:#ffe0ec;border-radius:8px"><div id="bossfill"></div></div></div><div id="quest" class="panel"></div><div id="msg" class="panel"></div>
+<canvas id="game"></canvas><canvas id="mini" width="264" height="184"></canvas>
+<div id="hud" class="panel"></div><div id="combo" class="panel"></div>
+<div id="bossbar" class="panel"><span id="bossname">👑 대장</span><div style="background:#ffe0ec;border-radius:8px"><div id="bossfill"></div></div></div>
+<div id="quest" class="panel"></div><div id="msg" class="panel"></div>
 <div id="joyZone"></div><div id="joy"><div id="stick"></div></div>
-<button class="btn" id="atk">공격!</button><button class="btn" id="ult">필살기</button><button class="btn" id="dash">대시!</button><button class="btn" id="talk">말하기</button><button class="btn" id="gachaBtn">뽑기</button>
-<button class="btn" id="mapBtn">지도</button><button class="btn" id="dressBtn">꾸미기</button><button class="btn" id="petBtn">펫</button>
+<button class="btn" id="atk">공격!</button><button class="btn" id="ult">필살기</button>
+<button class="btn" id="freeze">얼리기</button><button class="btn" id="heal">회복</button>
+<button class="btn" id="dash">대시!</button><button class="btn" id="talk">말하기</button>
+<button class="btn" id="mapBtn">지도</button><button class="btn" id="bagBtn">가방</button>
+<button class="btn" id="petBtn">펫</button><button class="btn" id="gachaBtn">뽑기</button>
 <div id="lvl">레벨 업! 🎉</div>
-<div id="petMenu"><div class="box"><h2>🐾 내 펫 고르기</h2><p class="sub">펫마다 레벨이 따로 쌓여요. 간식은 🪙30개예요.</p><div class="petGrid" id="petGrid"></div><button id="petClose" onclick="closePets()">닫기</button></div></div>
-<div id="mapMenu"><div class="box"><h2>어디로 갈까?</h2><div id="mapList"></div><br><button onclick="closeMap()">닫기</button></div></div>
+<div id="petMenu" class="menu"><div class="box"><h2>🐾 내 펫 고르기</h2><p class="sub">큰 그림으로 보고 골라요. 펫마다 레벨과 능력이 따로 쌓여요.</p><div class="petGrid" id="petGrid"></div><button class="closeBtn" onclick="closeMenu('petMenu')">닫기</button></div></div>
+<div id="mapMenu" class="menu"><div class="box"><h2>🗺️ 어디로 갈까?</h2><p class="sub">각 맵의 대장을 이기면 다음 맵이 열려요.</p><div id="mapList"></div><button class="closeBtn" onclick="closeMenu('mapMenu')">닫기</button></div></div>
+<div id="bagMenu" class="menu"><div class="box"><h2>🎒 가방 · 장비 · 제작</h2><p class="sub" id="bagSub"></p><div class="bagGrid" id="bagGrid"></div><button class="closeBtn" onclick="closeMenu('bagMenu')">닫기</button></div></div>
+<div id="levelMenu" class="menu"><div class="box"><h2>🎉 레벨 업! 능력을 골라요</h2><p class="sub">하나를 고르면 계속 강해져요.</p><div class="choiceGrid">
+<button class="choice" onclick="chooseLevel('atk')">⚔️<br>공격 +3</button>
+<button class="choice" onclick="chooseLevel('hp')">❤️<br>체력 +16</button>
+<button class="choice" onclick="chooseLevel('speed')">💨<br>속도 +4%</button>
+</div></div></div>
 <div id="start"><h1>먼작귀 <span>대모험</span></h1>
-<p>마을·숲·바다·눈마을·사막·하늘섬·동굴·축제 광장을 탐험해요!</p>
+<p>넓어진 맵을 탐험하고, 다양한 적과 맵마다 대장을 이겨 보세요!</p>
 <div class="cards" id="cards"></div>
 <button id="play">모험 시작!</button><p id="cont"></p></div>
 <script>
 const cv=document.getElementById('game'),ctx=cv.getContext('2d');
+const mini=document.getElementById('mini'),mctx=mini.getContext('2d');
 let W,H,gradKey='',gradCache=null;
 function rs(){W=innerWidth;H=innerHeight;const d=Math.min(2,devicePixelRatio||1);cv.width=Math.round(W*d);cv.height=Math.round(H*d);ctx.setTransform(d,0,0,d,0,0);gradKey=''}
 addEventListener('resize',rs);if(window.visualViewport)visualViewport.addEventListener('resize',rs);rs();
+// Each map is a big world (about 3x the old play area); the camera follows the hero.
+const WORLD={w:2600,h:1800};
 const MAPS=[
-{name:'먼작귀 마을',bg:'#a8e063',bg2:'#8fd14f',item:'🍓',itemName:'딸기',npc:'kurimanju',npcName:'쿠리만쥬',mon:'젤리',monC:'#ff9ec6',deco:'🌼'},
-{name:'반짝 숲',bg:'#7ed491',bg2:'#5cb87a',item:'🍄',itemName:'버섯',npc:'momonga',npcName:'모몽가',mon:'버섯몬',monC:'#c39bff',deco:'🌲'},
-{name:'푸른 바다',bg:'#ffe9a8',bg2:'#ffd97a',item:'🐚',itemName:'조개',npc:'shisa',npcName:'시사',mon:'게',monC:'#ff8a65',deco:'🌴'},
-{name:'눈꽃 눈마을',bg:'#eaf6ff',bg2:'#cfe9ff',item:'❄️',itemName:'눈꽃',npc:'kani',npcName:'카니',mon:'눈사람',monC:'#ffffff',deco:'⛄'},
-{name:'사막 오아시스',bg:'#ffe3ae',bg2:'#ffd08a',item:'🍉',itemName:'수박',npc:'rako',npcName:'라코',mon:'선인장',monC:'#66bb6a',deco:'🌵'},
-{name:'무지개 하늘섬',bg:'#cfe8ff',bg2:'#b3d9ff',item:'🍭',itemName:'구름사탕',npc:'hachiware',npcName:'하치와레',mon:'구름몬',monC:'#ffffff',deco:'☁️'},
-{name:'반짝 보석 동굴',bg:'#5b5f97',bg2:'#454a7a',item:'💎',itemName:'보석',npc:'armor',npcName:'갑옷씨',mon:'박쥐',monC:'#9575cd',deco:'🔮'},
-{name:'반짝 축제 광장',bg:'#ffd9ec',bg2:'#ffc2dd',item:'🍎',itemName:'사과사탕',npc:'usagi',npcName:'우사기',mon:'왕젤리',monC:'#ff5f9e',deco:'🎈'}];
+{name:'먼작귀 마을',bg:'#a8e063',bg2:'#8fd14f',item:'🍓',itemName:'딸기',npc:'kurimanju',npcName:'쿠리만쥬',mon:'젤리',monC:'#ff9ec6',deco:'🌼',boss:'딸기젤리 대장',bossC:'#ff6b9d'},
+{name:'반짝 숲',bg:'#7ed491',bg2:'#5cb87a',item:'🍄',itemName:'버섯',npc:'momonga',npcName:'모몽가',mon:'버섯몬',monC:'#c39bff',deco:'🌲',boss:'버섯왕 대장',bossC:'#9b6bff'},
+{name:'푸른 바다',bg:'#ffe9a8',bg2:'#ffd97a',item:'🐚',itemName:'조개',npc:'shisa',npcName:'시사',mon:'게',monC:'#ff8a65',deco:'🌴',boss:'왕게 대장',bossC:'#ff7043'},
+{name:'눈꽃 눈마을',bg:'#eaf6ff',bg2:'#cfe9ff',item:'❄️',itemName:'눈꽃',npc:'kani',npcName:'카니',mon:'눈사람',monC:'#ffffff',deco:'⛄',boss:'눈사람왕 대장',bossC:'#bfe3ff'},
+{name:'사막 오아시스',bg:'#ffe3ae',bg2:'#ffd08a',item:'🍉',itemName:'수박',npc:'rako',npcName:'라코',mon:'선인장',monC:'#66bb6a',deco:'🌵',boss:'선인장왕 대장',bossC:'#43a047'},
+{name:'무지개 하늘섬',bg:'#cfe8ff',bg2:'#b3d9ff',item:'🍭',itemName:'구름사탕',npc:'hachiware',npcName:'하치와레',mon:'구름몬',monC:'#ffffff',deco:'☁️',boss:'구름왕 대장',bossC:'#d7ecff'},
+{name:'반짝 보석 동굴',bg:'#5b5f97',bg2:'#454a7a',item:'💎',itemName:'보석',npc:'armor',npcName:'갑옷씨',mon:'박쥐',monC:'#9575cd',deco:'🔮',boss:'보석박쥐 대장',bossC:'#7e57c2'},
+{name:'반짝 축제 광장',bg:'#ffd9ec',bg2:'#ffc2dd',item:'🍎',itemName:'사과사탕',npc:'usagi',npcName:'우사기',mon:'왕젤리',monC:'#ff5f9e',deco:'🎈',boss:'무지개 왕젤리 최종 대장',bossC:'#ff5f9e'}];
 const HEROES=[{id:'chiikawa',name:'치이카와',hp:64,atk:12},{id:'hachiware',name:'하치와레',hp:58,atk:13},{id:'usagi',name:'우사기',hp:74,atk:16}];
 const HATS=[null,'🎀','🌸','👒','😎','👑'];
-let S=JSON.parse(localStorage.getItem('meonjaggwi-save')||'null')||{hero:'chiikawa',map:0,x:0.5,y:0.6,lv:1,xp:0,coins:20,hp:64,hat:0,quest:null,done:[]};
-Object.assign(S,{stickers:S.stickers||[],lastGift:S.lastGift||'',mission:S.mission||null});
+const ELEMENTS={fire:{name:'불',icon:'🔥',color:'#ff7043'},ice:{name:'얼음',icon:'❄️',color:'#54c8ff'},bolt:{name:'번개',icon:'⚡',color:'#ffcf3f'}};
+// Varied enemies: each type moves, attacks and resists differently.
+const ENEMY_TYPES={
+ tank:{name:'튼튼이',icon:'🪨',hp:3.2,spd:52,dmg:3,size:1.35,weak:'fire',mat:'wood'},
+ fast:{name:'쌩쌩이',icon:'💨',hp:.75,spd:168,dmg:2,size:.85,weak:'bolt',mat:'star'},
+ ranged:{name:'활쟁이',icon:'🏹',hp:.9,spd:82,dmg:2,size:.95,weak:'fire',mat:'wood'},
+ swarm:{name:'꼬물이',icon:'🐥',hp:.45,spd:132,dmg:1,size:.62,weak:'bolt',mat:'star'},
+ shield:{name:'방패몬',icon:'🛡️',hp:1.7,spd:72,dmg:2,size:1.1,weak:'ice',mat:'gem'},
+ teleport:{name:'반짝이',icon:'✨',hp:.95,spd:96,dmg:2,size:.92,weak:'ice',mat:'gem'}};
+const POOLS=[['tank','fast','swarm'],['fast','ranged','swarm','shield'],['tank','ranged','fast','swarm'],
+ ['shield','teleport','fast','swarm'],['tank','ranged','shield','fast'],['teleport','fast','ranged','swarm'],
+ ['teleport','shield','ranged','tank'],['tank','fast','ranged','shield','teleport','swarm']];
 const PETS=[
 {id:'beetle',name:'풍뎅이',face:'🪲',unlock:1,special:'coin',desc:'코인 보너스가 가장 커요'},
 {id:'jelly',name:'아기젤리',face:'🍮',unlock:3,special:'xp',desc:'경험치 보너스가 가장 커요'},
 {id:'fairy',name:'별요정',face:'🧚',unlock:5,special:'heal',desc:'체력 회복이 가장 빨라요'},
 {id:'sheep',name:'구름양',face:'🐑',unlock:8,special:'speed',desc:'이동 속도가 가장 빨라요'}];
+const STICKERS=['🍓','🌸','⭐','🍭','🐥','🎀','🍄','💎','🌈','👑'];
+let S=JSON.parse(localStorage.getItem('meonjaggwi-save')||'null')||{hero:'chiikawa',map:0,x:.5,y:.6,lv:1,xp:0,coins:20,hp:64,hat:0,quest:null,done:[]};
+// Preserve every old field; only add new defaults and convert old 0..1 positions to world px.
+S.done=Array.isArray(S.done)?S.done:[];S.stickers=S.stickers||[];S.lastGift=S.lastGift||'';S.mission=S.mission||null;
+if(S.x<=1.5&&S.y<=1.5){S.x=Math.round(S.x*WORLD.w);S.y=Math.round(S.y*WORLD.h)}
+S.x=Math.max(60,Math.min(WORLD.w-60,S.x||1300));S.y=Math.max(60,Math.min(WORLD.h-60,S.y||1080));
+S.unlocked=Array.isArray(S.unlocked)?S.unlocked:[0];
+for(let i=0;i<=S.map;i++)if(!S.unlocked.includes(i))S.unlocked.push(i);
+S.done.forEach(i=>{if(i+1<MAPS.length&&!S.unlocked.includes(i+1))S.unlocked.push(i+1)});
+S.bosses=Array.isArray(S.bosses)?S.bosses:[];
+S.mats=Object.assign({wood:0,star:0,gem:0},S.mats||{});
+S.items=Object.assign({potion:1,snack:0,candy:0},S.items||{});
+S.weapon=Object.assign({el:'fire',lv:0},S.weapon||{});if(!ELEMENTS[S.weapon.el])S.weapon.el='fire';
+S.armorLv=S.armorLv|0;S.bonus=Object.assign({atk:0,hp:0,speed:0},S.bonus||{});
+S.kills=S.kills|0;S.achievements=Array.isArray(S.achievements)?S.achievements:[];S.title=S.title||'새싹 모험가';
+S.weekly=S.weekly||null;
 S.pets=S.pets&&typeof S.pets==='object'?S.pets:{};
 PETS.forEach(pt=>{const old=S.pets[pt.id]||{};S.pets[pt.id]={lv:Math.max(1,Math.min(10,old.lv|0||1)),exp:Math.max(0,old.exp|0||0)}});
 if(!PETS.some(pt=>pt.id===S.petId&&S.lv>=pt.unlock))S.petId='beetle';
-delete S.pet; // old emoji-only pet field; every other saved field is kept as-is
+delete S.pet;
 let hero=HEROES.find(h=>h.id===S.hero)||HEROES[0];
-let items=[],mons=[],npc={x:.72,y:.35},portal={x:.5,y:.12},keys={},joy={x:0,y:0,id:null,cx:85,cy:0,ox:85,oy:0},atkFx=0,started=false;
+let items=[],mons=[],projectiles=[],particles=[],dmgNums=[],decoPts=[];
+let npc={x:520,y:520},portal={x:2320,y:300},bossPos={x:2120,y:1420};
+let keys={},joy={x:0,y:0,id:null,cx:85,cy:0,ox:85,oy:0},started=false,paused=false;
 let lastT=0,vel={x:0,y:0},face=1,walkT=0,atkCdUntil=0,talkCdUntil=0,missMsgUntil=0,invulnT=0;
-let combo=0,comboT=0,feverT=0,ult=0,dashT=0,dashCd=0,petPos={x:.45,y:.65},trail=[],petHealT=0;const STICKERS=['🍓','🌸','⭐','🍭','🐥','🎀','🍄','💎','🌈','👑'];
-const SPEED=220; // px per second, same in every direction
+let combo=0,comboT=0,feverT=0,ult=0,dashT=0,dashCd=0,freezeCd=0,healCd=0,petPos={x:S.x-60,y:S.y+30},trail=[],petHealT=0;
+let atkFx=null,gameT=0,weatherKey='',phaseKey='',rainbowT=0,rainbowCd=55,goldenCd=35,levelChoices=0,saveT=0,hudT=0;
+const SPEED=228,cam={x:0,y:0};
+function clamp(v,a,b){return Math.max(a,Math.min(b,v))}
+function dist(a,b){return Math.hypot(a.x-b.x,a.y-b.y)}
 function save(){localStorage.setItem('meonjaggwi-save',JSON.stringify(S));hud()}
-function maxHp(){return hero.hp+(S.lv-1)*8}
+function maxHp(){return hero.hp+(S.lv-1)*8+S.bonus.hp}
 function petDef(id){return PETS.find(pt=>pt.id===(id||S.petId))||PETS[0]}
 function petState(id){return S.pets[petDef(id).id]}
 function petNeed(lv){return lv>=10?0:lv*20}
 function petBonus(id){const pt=petDef(id),lv=petState(id).lv;
- return{coin:Math.round(lv*(pt.special==='coin'?4:1.5)),
- xp:Math.round(lv*(pt.special==='xp'?4:1.5)),
- heal:+(lv*(pt.special==='heal'?.55:.18)).toFixed(1),
- speed:Math.round(lv*(pt.special==='speed'?2.2:.8))}}
-function petBonusText(id){const b=petBonus(id);return `🪙코인 +${b.coin}% · ⭐경험치 +${b.xp}%<br>❤️회복 ${b.heal}/5초 · 💨속도 +${b.speed}%`}
+ return{coin:Math.round(lv*(pt.special==='coin'?4:1.5)),xp:Math.round(lv*(pt.special==='xp'?4:1.5)),
+ heal:+(lv*(pt.special==='heal'?.55:.18)).toFixed(1),speed:Math.round(lv*(pt.special==='speed'?2.2:.8))}}
 function gainPetXp(n){const pt=petDef(),st=petState();if(st.lv>=10){st.exp=0;return}
  st.exp+=n;let up=false;
  while(st.lv<10&&st.exp>=petNeed(st.lv)){st.exp-=petNeed(st.lv);st.lv++;up=true}
  if(st.lv>=10)st.exp=0;
  if(up)setTimeout(()=>msg(`🐾 ${pt.name} Lv.${st.lv}로 성장했어요!`),350)}
-// Monsters always appear well away from the player (never right beside them),
-// with a gentle warning sparkle first, so nothing suddenly pops out.
-function farPos(){let best=null,bestD=-1;
- for(let i=0;i<60;i++){const p={x:.12+Math.random()*.76,y:.24+Math.random()*.54};
-  const d=dist(S,p);
-  if(d>bestD){bestD=d;best=p}
-  if(d>=270&&dist(p,npc)>110&&dist(p,portal)>110&&mons.every(mo=>mo.deadT>0||dist(p,mo)>110))return p}
+let msgT;function msg(t){const e=document.getElementById('msg');e.textContent=t;e.style.display='block';clearTimeout(msgT);msgT=setTimeout(()=>e.style.display='none',3400)}
+function weekKey(){const d=new Date(),one=new Date(d.getFullYear(),0,1);return d.getFullYear()+'-W'+Math.ceil((((d-one)/864e5)+one.getDay()+1)/7)}
+function ensureWeekly(){const wk=weekKey();if(!S.weekly||S.weekly.key!==wk)S.weekly={key:wk,kills:0,need:30,claimed:false}}
+const ACHIEVEMENTS=[
+{id:'k10',name:'몬스터 친구 10',test:()=>S.kills>=10,reward:30,title:'용감한 모험가'},
+{id:'k50',name:'몬스터 친구 50',test:()=>S.kills>=50,reward:80,title:'몬스터 박사'},
+{id:'b1',name:'첫 대장 승리',test:()=>S.bosses.length>=1,reward:50,title:'대장 이긴 친구'},
+{id:'b4',name:'대장 4명 승리',test:()=>S.bosses.length>=4,reward:120,title:'지도 탐험가'},
+{id:'ball',name:'모든 대장 승리',test:()=>S.bosses.length>=8,reward:300,title:'무지개 영웅'},
+{id:'lv10',name:'레벨 10',test:()=>S.lv>=10,reward:100,title:'반짝 영웅'},
+{id:'pet10',name:'펫 최고 레벨',test:()=>PETS.some(p=>petState(p.id).lv>=10),reward:100,title:'펫 베스트프렌드'},
+{id:'sticker',name:'스티커 도감 완성',test:()=>S.stickers.length>=STICKERS.length,reward:100,title:'수집왕'}];
+function checkAchievements(){let changed=false;
+ ACHIEVEMENTS.forEach(a=>{if(!S.achievements.includes(a.id)&&a.test()){S.achievements.push(a.id);S.coins+=a.reward;S.title=a.title;changed=true;
+  setTimeout(()=>msg(`🏆 업적 「${a.name}」! 🪙+${a.reward} · 칭호 ${a.title}`),500)}});
+ if(changed)save()}
+function hud(){ensureWeekly();const m=MAPS[S.map],pt=petDef(),pst=petState(),el=ELEMENTS[S.weapon.el];
+ document.getElementById('hud').innerHTML=`${hero.name} Lv.${S.lv} · ${S.title}<br>❤️${Math.max(0,Math.round(S.hp))}/${maxHp()} ⭐${S.xp}/${S.lv*20} 🪙${S.coins}<br>📍${m.name} ${el.icon}${el.name}무기 +${S.weapon.lv} 🛡️+${S.armorLv}<br>🐾 ${pt.name} Lv.${pst.lv}${pst.lv>=10?' · 최고!':` · 다음까지 ${petNeed(pst.lv)-pst.exp}`}`;
+ const q=S.quest,mi=S.mission,bossDone=S.bosses.includes(S.map);
+ document.getElementById('quest').innerHTML=(q?`퀘스트: ${MAPS[q.map].itemName} ${q.got}/${q.need}`:'친구에게 말 걸어봐요!')+
+  `<br>${bossDone?'✅':'👑'} ${m.boss}${bossDone?' 승리!':'를 이겨요!'}`+
+  (mi?`<br>오늘 미션: 몬스터 ${mi.got}/${mi.need}`:'')+
+  `<br>주간 도전 ${Math.min(S.weekly.kills,S.weekly.need)}/${S.weekly.need} · 스티커 ${S.stickers.length}/${STICKERS.length}`;
+ document.getElementById('ult').classList.toggle('ready',ult>=100);
+ document.getElementById('ult').textContent=ult>=100?'필살기!':'필살기 '+Math.floor(ult)+'%';
+ const f=document.getElementById('freeze'),h=document.getElementById('heal'),d=document.getElementById('dash');
+ f.textContent=freezeCd>0?'얼리기 '+Math.ceil(freezeCd):'얼리기 ❄️';f.classList.toggle('cool',freezeCd>0);
+ h.textContent=healCd>0?'회복 '+Math.ceil(healCd):'회복 ❤️';h.classList.toggle('cool',healCd>0);
+ d.textContent=dashCd>0?'대시 '+dashCd.toFixed(1):'대시!';d.classList.toggle('cool',dashCd>0)}
+
+function seeded(i){const x=Math.sin(i*127.1+S.map*311.7)*43758.5453;return x-Math.floor(x)}
+function farPos(minD){let best=null,bestD=-1;
+ for(let i=0;i<80;i++){const p={x:140+Math.random()*(WORLD.w-280),y:160+Math.random()*(WORLD.h-320)};
+  const d=dist(S,p);if(d>bestD){bestD=d;best=p}
+  if(d>=(minD||520)&&dist(p,npc)>180&&dist(p,portal)>180&&dist(p,bossPos)>220&&mons.every(mo=>mo.deadT>0||dist(p,mo)>120))return p}
  return best}
-function newMon(){const p=farPos(),boss=S.map===7,gold=!boss&&Math.random()<.15;
- const hp=boss?220+S.lv*18:20+S.map*6+S.lv*2;
- return{x:p.x,y:p.y,hp:hp,max:hp,dir:Math.random()*6.28,dirT:1+Math.random()*2,hitCd:0,warnT:1.1,fadeT:0,deadT:0,gold:gold,boss:boss,
- spd:boss?92:105+S.map*5+Math.random()*25,alertT:0,chargeT:0,chargeCd:3,tx:0,ty:0}}
-function spawn(){const m=MAPS[S.map];items=[];for(let i=0;i<6;i++)items.push({x:.12+Math.random()*.76,y:.18+Math.random()*.68,taken:false});
- npc={x:.72,y:.35};portal={x:.5,y:.13};
- mons=[];for(let i=0;i<2;i++)mons.push(newMon())}
-function hud(){const m=MAPS[S.map];const pt=petDef(),pst=petState();
- document.getElementById('hud').innerHTML=`${hero.name} Lv.${S.lv} ❤️${Math.max(0,Math.round(S.hp))}/${maxHp()}<br>⭐${S.xp}/${S.lv*30} 🪙${S.coins} 📍${m.name}<br>🐾 ${pt.name} Lv.${pst.lv}${pst.lv>=10?' · 최고 레벨!':` · 다음까지 ${petNeed(pst.lv)-pst.exp}`}`;
- const q=S.quest,mi=S.mission;
- document.getElementById('quest').innerHTML=(q?`퀘스트: ${MAPS[q.map].itemName} ${q.got}/${q.need}`:'친구에게 말 걸어봐요!')+(mi?`<br>오늘 미션: 몬스터 ${mi.got}/${mi.need}`:'')+`<br>필살기 ${Math.floor(ult)}% · 스티커 ${S.stickers.length}/${STICKERS.length}`;
- document.getElementById('ult').classList.toggle('ready',ult>=100)}
-let msgT;function msg(t){const e=document.getElementById('msg');e.textContent=t;e.style.display='block';clearTimeout(msgT);msgT=setTimeout(()=>e.style.display='none',3200)}
-function gainXp(n){if(feverT>0)n=Math.round(n*1.5);n=Math.round(n*(1+petBonus().xp/100));S.xp+=n;
- while(S.xp>=S.lv*20){S.xp-=S.lv*20;S.lv++;S.hp=maxHp();S.coins+=20;gainPetXp(12);const e=document.getElementById('lvl');e.style.display='flex';setTimeout(()=>e.style.display='none',1600);msg('레벨 업! 선물 🪙+20, 펫 경험치 +12!')}save()}
-function missionHit(){if(S.mission&&S.mission.got<S.mission.need){S.mission.got++;
- if(S.mission.got>=S.mission.need){S.coins+=50;msg('오늘의 미션 성공! 🪙+50')}save()}}
-// character drawing
+function makeMon(type,x,y,opts){opts=opts||{};const def=ENEMY_TYPES[type],boss=!!opts.boss,final=boss&&S.map===7;
+ const base=boss?(final?520:300)+S.map*55+S.lv*16:22+S.map*7+S.lv*2.2;
+ const hp=Math.round(base*(boss?1:def.hp)*(opts.gold?1.4:1));
+ return{type:type,x:x,y:y,hp:hp,max:hp,dir:Math.random()*6.28,dirT:1+Math.random()*2,hitCd:0,
+  warnT:opts.instant?0:1.0,fadeT:opts.instant?1:0,deadT:0,gold:!!opts.gold,boss:boss,final:final,
+  spd:boss?(final?104:92):def.spd+Math.random()*14,alertT:0,chasing:false,shootCd:1.5+Math.random(),
+  teleCd:2.5+Math.random()*2,teleWarnT:0,chargeState:0,chargeT:0,chargeCd:3.5,radialCd:5,summoned66:false,summoned33:false,
+  shieldHp:type==='shield'?Math.round(hp*.55):0,frozenT:0,tx:0,ty:0,flashT:0}}
+function spawn(){items=[];projectiles=[];particles=[];dmgNums=[];
+ npc={x:520,y:520};portal={x:2320,y:300};
+ bossPos={x:2050+(S.map%3)*120,y:1320+((S.map+1)%2)*180};
+ for(let i=0;i<16;i++)items.push({x:180+seeded(i*3+1)*(WORLD.w-360),y:180+seeded(i*3+2)*(WORLD.h-360),taken:false});
+ decoPts=[];for(let i=0;i<90;i++)decoPts.push({x:70+seeded(i*5+11)*(WORLD.w-140),y:90+seeded(i*5+12)*(WORLD.h-180),s:.75+seeded(i*5+13)*.8});
+ mons=[];const pool=POOLS[S.map].concat(POOLS[S.map][S.map%POOLS[S.map].length]);
+ pool.forEach((type,i)=>{const p=farPos(560);mons.push(makeMon(type,p.x,p.y));
+  if(type==='swarm')for(let k=0;k<2;k++){const q={x:clamp(p.x+(k?90:-90),80,WORLD.w-80),y:clamp(p.y+(k?-70:80),90,WORLD.h-90)};mons.push(makeMon('swarm',q.x,q.y))}});
+ // A boss for every map (the last one is the final boss), far from the entrance.
+ mons.push(makeMon(S.map%2?'shield':'tank',bossPos.x,bossPos.y,{boss:true,instant:true}));
+ cam.x=clamp(S.x-W/2,0,Math.max(0,WORLD.w-W));cam.y=clamp(S.y-H/2,0,Math.max(0,WORLD.h-H));hud()}
+function gainCoins(n){let v=n*(1+petBonus().coin/100);if(rainbowT>0)v*=2;const got=Math.max(1,Math.round(v));S.coins+=got;return got}
+function gainXp(n){if(feverT>0)n=Math.round(n*1.5);n=Math.round(n*(1+petBonus().xp/100));S.xp+=n;let ups=0;
+ while(S.xp>=S.lv*20){S.xp-=S.lv*20;S.lv++;ups++;S.hp=maxHp();S.coins+=20;gainPetXp(12)}
+ if(ups){levelChoices+=ups;const e=document.getElementById('lvl');e.style.display='flex';setTimeout(()=>e.style.display='none',1500);
+  msg('레벨 업! 선물 🪙+20, 펫 경험치 +12!');setTimeout(showLevelChoice,650)}
+ save();checkAchievements()}
+function showLevelChoice(){if(levelChoices>0&&started){paused=true;document.getElementById('levelMenu').style.display='flex'}}
+function chooseLevel(kind){if(kind==='atk')S.bonus.atk+=3;if(kind==='hp'){S.bonus.hp+=16;S.hp+=16}if(kind==='speed')S.bonus.speed+=4;
+ levelChoices=Math.max(0,levelChoices-1);save();
+ if(levelChoices>0)msg('한 번 더 골라요!');else{document.getElementById('levelMenu').style.display='none';paused=false;msg('능력이 올랐어요! 🎉')}}
+function missionHit(){ensureWeekly();S.weekly.kills++;
+ if(S.mission&&S.mission.got<S.mission.need){S.mission.got++;
+  if(S.mission.got>=S.mission.need){S.coins+=50;setTimeout(()=>msg('오늘의 미션 성공! 🪙+50'),400)}}
+ if(S.weekly.kills===S.weekly.need&&!S.weekly.claimed)setTimeout(()=>msg('📅 주간 도전 완료! 가방에서 보상을 받아요.'),700);
+ save()}
+function burst(x,y,color,n,power){for(let i=0;i<(n||14);i++){const a=Math.random()*6.28,v=(power||130)*(.35+Math.random());
+ particles.push({x:x,y:y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-40,t:.65+Math.random()*.45,color:color,size:3+Math.random()*6})}}
+function addDmg(x,y,text,color,big){dmgNums.push({x:x,y:y-52,text:text,color:color||'#ff5f9e',t:1,big:!!big})}
+function dropMat(m){const mat=m.boss?'gem':ENEMY_TYPES[m.type].mat;const n=m.boss?4:m.gold?3:1;S.mats[mat]+=n;
+ return mat==='wood'?'🪵':mat==='star'?'✨':'🔷'}
+function killMon(m){S.kills++;const mul=m.gold?5:m.boss?(m.final?18:10):1;
+ const got=gainCoins(6*mul),matIcon=dropMat(m);
+ ult=Math.min(100,ult+(m.boss?45:22));gainPetXp(m.boss?24:4*mul);
+ burst(m.x,m.y,m.gold?'#ffd93b':m.boss?'#ff5f9e':'#ffb3cd',m.boss?46:20,m.boss?240:150);
+ if(m.boss){const first=!S.bosses.includes(S.map);
+  if(first){S.bosses.push(S.map);if(S.map+1<MAPS.length&&!S.unlocked.includes(S.map+1))S.unlocked.push(S.map+1)}
+  msg(m.final?'👑 무지개 왕젤리 최종 대장을 이겼어요! 축제 완성! 🎉':
+   `👑 ${MAPS[S.map].boss} 승리! 🪙+${got} ${matIcon}+4${first&&S.map+1<MAPS.length?' · 다음 맵이 열렸어요!':''}`);
+  m.deadT=9999; // stays defeated until the map is re-entered
+ }else{msg(m.gold?`황금 몬스터! 보상 5배 🪙+${got} ${matIcon}`:`${ENEMY_TYPES[m.type].name} ${MAPS[S.map].mon}를 이겼어요! 🪙+${got} ${matIcon}`);
+  m.deadT=8}
+ gainXp(m.boss?70*mul/10:12*mul);missionHit();checkAchievements();save()}
+function damageMon(m,raw,opts){opts=opts||{};if(m.deadT>0||m.warnT>0)return false;
+ const el=S.weapon.el,weak=m.boss?['fire','ice','bolt'][S.map%3]:ENEMY_TYPES[m.type].weak;
+ let mult=el===weak?1.5:1,crit=Math.random()<.15;
+ if(crit)mult*=1.7;if(feverT>0)mult*=1.2;
+ let dmg=Math.max(1,Math.round(raw*mult));
+ if(m.shieldHp>0&&!opts.pierce){const absorbed=Math.min(m.shieldHp,dmg);m.shieldHp-=absorbed;dmg-=absorbed;
+  addDmg(m.x,m.y,'🛡️-'+absorbed,'#54c8ff');if(m.shieldHp<=0){msg('방패가 깨졌어요!');burst(m.x,m.y,'#54c8ff',22,170)}
+  if(dmg<=0){m.flashT=.15;return true}}
+ m.hp-=dmg;m.flashT=.16;
+ addDmg(m.x,m.y,(crit?'💥':'')+dmg+(el===weak?' 약점!':''),ELEMENTS[el].color,crit||m.boss);
+ burst(m.x,m.y,ELEMENTS[el].color,crit?18:9,crit?190:120);
+ if(m.hp<=0)killMon(m);return true}
+function attackPower(){return hero.atk+S.lv*2+S.bonus.atk+S.weapon.lv*4}
+function attack(){const now=performance.now();if(now<atkCdUntil||paused)return;atkCdUntil=now+260;
+ const scale=1+Math.min(.8,S.lv*.025+S.weapon.lv*.09+combo*.018+(feverT>0?.35:0));
+ atkFx={t:.24,max:.24,el:S.weapon.el,scale:scale,combo:combo};let hit=false;
+ mons.slice().forEach(m=>{if(m.deadT>0||m.warnT>0)return;
+  if(dist(S,m)<(m.boss?165:128)*scale){hit=true;combo++;comboT=3;ult=Math.min(100,ult+11);
+   if(combo===10){feverT=8;msg('🔥 피버 타임! 경험치·공격 이펙트 강화!')}
+   damageMon(m,attackPower());
+   const d=Math.max(1,dist(S,m)),push=m.type==='tank'||m.boss?10:30;
+   m.x=clamp(m.x+(m.x-S.x)/d*push,55,WORLD.w-55);m.y=clamp(m.y+(m.y-S.y)/d*push,70,WORLD.h-60)}});
+ if(hit)save();else if(now>missMsgUntil){missMsgUntil=now+1600;msg('몬스터 가까이에서 공격해봐요!')}
+ hud()}
+function useUlt(){if(paused)return;if(ult<100){msg('필살기 게이지 '+Math.floor(ult)+'% — 공격해서 모아봐요!');return}
+ ult=0;atkFx={t:.55,max:.55,el:S.weapon.el,scale:2.4,combo:99};let n=0;
+ burst(S.x,S.y,ELEMENTS[S.weapon.el].color,60,330);burst(S.x,S.y,'#ffffff',30,240);
+ mons.slice().forEach(m=>{if(m.deadT<=0&&m.warnT<=0&&dist(S,m)<320){n++;damageMon(m,70+S.lv*9+S.weapon.lv*10,{pierce:true})}});
+ msg(n?'🌈💥 무지개 필살기!':'🌈💥 필살기! 가까이 적이 없어요');save();hud()}
+function useFreeze(){if(paused||freezeCd>0)return;freezeCd=18;let n=0;
+ mons.forEach(m=>{if(m.deadT<=0&&m.warnT<=0&&dist(S,m)<340){m.frozenT=Math.max(m.frozenT,m.boss?1.6:3.2);n++;
+  burst(m.x,m.y,'#aee9ff',12,120);addDmg(m.x,m.y,'❄️ 얼음!','#2196c9')}});
+ msg(n?'❄️ 적들이 얼었어요! 지금 공격해요!':'❄️ 가까이 적이 없어요');hud()}
+function useHeal(){if(paused||healCd>0)return;
+ if(S.hp>=maxHp()){msg('체력이 가득해요!');return}
+ healCd=22;const amount=Math.round(maxHp()*.38);S.hp=Math.min(maxHp(),S.hp+amount);
+ burst(S.x,S.y,'#8dffb0',26,150);addDmg(S.x,S.y,'❤️+'+amount,'#2eaa55',true);msg('회복했어요! ❤️+'+amount);save()}
+function talk(){const now=performance.now();if(now<talkCdUntil||paused)return;talkCdUntil=now+350;const m=MAPS[S.map];
+ if(dist(S,npc)>150){msg(m.npcName+'에게 가까이 가서 말 걸어봐요! 미니맵 노란 점을 봐요.');return}
+ if(!S.quest){S.quest={map:S.map,need:3,got:0};msg(`${m.npcName}: ${m.itemName} 3개를 모아줄래? 맵 곳곳에 있어!`)}
+ else if(S.quest.map!==S.map)msg(`${m.npcName}: 먼저 ${MAPS[S.quest.map].name} 퀘스트를 끝내줘!`);
+ else if(S.quest.got>=S.quest.need){const r=18+S.map*6;S.coins+=r;if(!S.done.includes(S.map))S.done.push(S.map);S.quest=null;
+  msg(`${m.npcName}: 고마워! 🪙${r}개! 마을이 더 예뻐졌어. 대장을 이기고 포털로 가봐!`);gainXp(24)}
+ else msg(`${m.npcName}: ${m.itemName} ${S.quest.got}/3개 모았네. 조금만 더!`);
+ save()}
+// ---------- menus ----------
+function openMenu(id){paused=true;document.getElementById(id).style.display='flex'}
+function closeMenu(id){document.getElementById(id).style.display='none';
+ if(!document.querySelector('.menu[style*="flex"]'))paused=false}
+function renderMapMenu(){const list=document.getElementById('mapList');list.innerHTML='';
+ MAPS.forEach((m,i)=>{const b=document.createElement('button'),locked=!S.unlocked.includes(i);
+  b.textContent=(i===S.map?'📍':locked?'🔒':S.bosses.includes(i)?'✅':'👑')+' '+m.name;
+  b.disabled=locked;b.title=locked?'앞 맵 대장을 이기면 열려요':'';
+  b.onclick=()=>{S.map=i;S.x=320;S.y=WORLD.h-320;petPos={x:S.x-60,y:S.y+30};trail=[];spawn();closeMenu('mapMenu');
+   msg(m.name+'에 도착했어요! 미니맵 빨간 점이 대장이에요.');save()};list.appendChild(b)})}
+function abilityRow(label,value,max){return `<div class="ability"><span>${label}</span><span class="bar"><i style="width:${clamp(value/max*100,4,100)}%"></i></span><span>+${value}${label==='회복'?'':'%'}</span></div>`}
+function renderPets(){const grid=document.getElementById('petGrid');grid.innerHTML='';
+ PETS.forEach(pt=>{const st=petState(pt.id),locked=S.lv<pt.unlock,need=petNeed(st.lv),b=petBonus(pt.id);
+  const card=document.createElement('div');
+  card.className='petCard'+(pt.id===S.petId?' sel':'')+(locked?' locked':'');
+  const progress=locked?clamp(S.lv/pt.unlock*100,0,100):st.lv>=10?100:Math.round(st.exp/need*100);
+  card.innerHTML=(pt.id===S.petId?'<div class="petBadge">함께 다니는 중</div>':locked?'<div class="petBadge" style="background:#8d8d8d">🔒 잠김</div>':'')+
+   `<div class="petFaceWrap"><div class="petFace">${pt.face}</div></div><div class="petName">${pt.name}</div>`+
+   `<div class="petLv">Lv.${st.lv} / 10${locked?` · 주인공 Lv.${pt.unlock}에 해금`:''}</div>`+
+   `<div class="petBar"><i style="width:${progress}%"></i></div>`+
+   `<div class="petInfo">${locked?`해금까지 주인공 레벨 ${S.lv}/${pt.unlock}`:st.lv>=10?'최고 레벨! 무지개 장식 완성 🌈':`다음 레벨까지 경험치 ${need-st.exp}`}<br>${pt.desc}</div>`+
+   abilityRow('🪙 코인',b.coin,40)+abilityRow('⭐ 경험치',b.xp,40)+abilityRow('❤️ 회복',b.heal,6)+abilityRow('💨 속도',b.speed,22);
+  const btns=document.createElement('div');btns.className='petBtns';
+  const pick=document.createElement('button');pick.className='petSnack';
+  pick.textContent=locked?`🔒 Lv.${pt.unlock} 필요`:pt.id===S.petId?'선택됨 ✓':'이 펫과 다니기';
+  pick.disabled=locked||pt.id===S.petId;
+  pick.onclick=()=>{S.petId=pt.id;petPos={x:S.x-60,y:S.y+30};msg(`🐾 ${pt.name}와 함께 다녀요!`);save();renderPets()};
+  btns.appendChild(pick);
+  if(!locked){const snack=document.createElement('button');snack.className='petSnack alt';
+   snack.textContent=st.lv>=10?'간식 완료 🌈':'간식 🪙30 · 경험치 +20';snack.disabled=st.lv>=10;
+   snack.onclick=()=>{if(S.coins<30){msg('간식은 🪙30개! 지금 '+S.coins+'개');return}
+    S.petId=pt.id;S.coins-=30;gainPetXp(20);msg(`🍪 ${pt.name}가 간식을 맛있게 먹었어요!`);save();renderPets()};
+   btns.appendChild(snack)}
+  card.appendChild(btns);grid.appendChild(card)})}
+function costText(c){return `🪙${c.coins||0}${c.wood?' 🪵'+c.wood:''}${c.star?' ✨'+c.star:''}${c.gem?' 🔷'+c.gem:''}`}
+function canPay(c){return S.coins>=(c.coins||0)&&S.mats.wood>=(c.wood||0)&&S.mats.star>=(c.star||0)&&S.mats.gem>=(c.gem||0)}
+function pay(c){S.coins-=c.coins||0;S.mats.wood-=c.wood||0;S.mats.star-=c.star||0;S.mats.gem-=c.gem||0}
+function renderBag(){ensureWeekly();
+ document.getElementById('bagSub').textContent=`🪙${S.coins} · 🪵${S.mats.wood} ✨${S.mats.star} 🔷${S.mats.gem} · 칭호: ${S.title}`;
+ const g=document.getElementById('bagGrid');g.innerHTML='';
+ const add=(html,buttons)=>{const d=document.createElement('div');d.className='bagCard';d.innerHTML=html;
+  (buttons||[]).forEach(([label,fn,disabled,alt])=>{const b=document.createElement('button');b.textContent=label;b.disabled=!!disabled;
+   if(alt)b.className='alt';b.onclick=fn;d.appendChild(b)});g.appendChild(d)};
+ const el=ELEMENTS[S.weapon.el],wCost={coins:40+S.weapon.lv*35,wood:2+S.weapon.lv,star:1+S.weapon.lv,gem:S.weapon.lv>=3?1:0};
+ add(`<h3>${el.icon} ${el.name} 무기 +${S.weapon.lv}</h3>공격력 ${attackPower()}<br>적 약점 속성과 맞으면 1.5배!<br>강화: ${costText(wCost)}`,
+  Object.keys(ELEMENTS).map(k=>[ELEMENTS[k].icon+ELEMENTS[k].name,()=>{S.weapon.el=k;msg(ELEMENTS[k].icon+' '+ELEMENTS[k].name+' 무기로 바꿨어요!');save();renderBag()},S.weapon.el===k,true])
+  .concat([['무기 강화',()=>{if(!canPay(wCost)){msg('재료가 부족해요! 적을 이겨 모아봐요.');return}
+    pay(wCost);S.weapon.lv++;msg(`⚔️ 무기 +${S.weapon.lv}! 공격 이펙트도 화려해졌어요!`);save();renderBag()},!canPay(wCost)]]));
+ const aCost={coins:35+S.armorLv*30,wood:2+S.armorLv,gem:S.armorLv>=2?1:0};
+ add(`<h3>🛡️ 방어구 +${S.armorLv}</h3>받는 피해 ${Math.min(55,S.armorLv*7)}% 감소<br>강화: ${costText(aCost)}`,
+  [['방어구 강화',()=>{if(!canPay(aCost)){msg('재료가 부족해요!');return}pay(aCost);S.armorLv++;
+    msg(`🛡️ 방어구 +${S.armorLv}! 더 튼튼해졌어요.`);save();renderBag()},!canPay(aCost)]]);
+ add(`<h3>🧪 제작 · 아이템</h3>회복약 ${S.items.potion}개 · 펫 간식 ${S.items.snack}개 · 무지개 사탕 ${S.items.candy}개`,
+  [['회복약 제작 🪵2✨1',()=>craft('potion',{wood:2,star:1})],
+   ['펫 간식 제작 🪵1✨2',()=>craft('snack',{wood:1,star:2})],
+   ['무지개 사탕 제작 ✨2🔷1',()=>craft('candy',{star:2,gem:1})],
+   ['회복약 쓰기',()=>useItem('potion'),S.items.potion<=0,true],
+   ['펫 간식 쓰기',()=>useItem('snack'),S.items.snack<=0,true],
+   ['사탕 쓰기(필살기 충전)',()=>useItem('candy'),S.items.candy<=0,true]]);
+ const wk=S.weekly;
+ add(`<h3>📅 주간 도전 · 🏆 업적</h3>몬스터 ${Math.min(wk.kills,wk.need)}/${wk.need}마리 ${wk.claimed?'· 보상 받음 ✓':''}<br>`+
+  ACHIEVEMENTS.map(a=>(S.achievements.includes(a.id)?'✅':'⬜')+' '+a.name).join('<br>'),
+  [['주간 보상 🪙150 받기',()=>{if(wk.kills<wk.need||wk.claimed)return;wk.claimed=true;S.coins+=150;
+    msg('📅 주간 도전 보상 🪙+150!');save();renderBag()},wk.kills<wk.need||wk.claimed]]);
+ add(`<h3>🎀 꾸미기 · 도감</h3>모자 ${HATS[S.hat]||'없음'} · 스티커 ${S.stickers.length}/${STICKERS.length}<br>${S.stickers.join(' ')||'뽑기에서 스티커를 모아봐요!'}`,
+  [['모자 바꾸기',()=>{const max=Math.min(HATS.length-1,S.lv);S.hat=(S.hat+1)%(max+1);save();renderBag()}],
+   ['스티커 뽑기 🪙30',()=>{closeMenu('bagMenu');gacha()}]])}
+function craft(kind,cost){if(!canPay(cost)){msg('재료가 부족해요! 적을 이겨 재료를 모아봐요.');return}
+ pay(cost);S.items[kind]++;msg('🧪 만들었어요! 가방에서 쓸 수 있어요.');save();renderBag()}
+function useItem(kind){if(S.items[kind]<=0)return;S.items[kind]--;
+ if(kind==='potion'){S.hp=maxHp();msg('🧪 회복약! 체력이 가득 찼어요!')}
+ if(kind==='snack'){gainPetXp(35);msg('🍪 펫 경험치 +35!')}
+ if(kind==='candy'){ult=100;msg('🍭 필살기 게이지가 가득 찼어요!')}
+ save();renderBag();hud()}
+function gacha(){const left=STICKERS.filter(x=>!S.stickers.includes(x));
+ if(!left.length){msg('스티커 도감 완성! '+S.stickers.join(''));checkAchievements();return}
+ if(S.coins<30){msg('뽑기는 🪙30개! 지금 '+S.coins+'개');return}
+ S.coins-=30;const got=left[Math.floor(Math.random()*left.length)];S.stickers.push(got);
+ msg('뽑기 성공! '+got+' 스티커 ('+S.stickers.length+'/'+STICKERS.length+')');save();checkAchievements()}
+// ---------- drawing ----------
 function drawChar(c,x,y,s,id,hat,flip){
  c.save();c.translate(x,y);c.scale(s*(flip||1),s);
  c.fillStyle='rgba(0,0,0,.15)';c.beginPath();c.ellipse(0,34,26,8,0,0,7);c.fill();
@@ -152,7 +398,6 @@ function drawChar(c,x,y,s,id,hat,flip){
  if(id==='usagi'){body='#fff3b0';ear='#fff3b0'} if(id==='kurimanju')body='#ffe3b3';
  if(id==='shisa')body='#fff6d8'; if(id==='kani')body='#ffe4ec'; if(id==='armor')body='#b0bec5';
  if(id==='rako')body='#f5efe0';
- // ears
  c.fillStyle=ear;c.strokeStyle='rgba(90,60,40,.35)';c.lineWidth=2;
  if(id==='usagi'){[-14,14].forEach(dx=>{c.beginPath();c.ellipse(dx,-52,9,26,dx<0?-.12:.12,0,7);c.fill();c.stroke();c.fillStyle='#ffb3c8';c.beginPath();c.ellipse(dx,-52,4,17,0,0,7);c.fill();c.fillStyle=ear})}
  else if(id==='hachiware'){c.fillStyle='#5b8def';[-20,20].forEach(dx=>{c.beginPath();c.moveTo(dx-13,-24);c.lineTo(dx,-52);c.lineTo(dx+13,-24);c.closePath();c.fill();c.stroke()})}
@@ -161,12 +406,9 @@ function drawChar(c,x,y,s,id,hat,flip){
  else if(id==='momonga'){c.fillStyle='#d6ecff';c.beginPath();c.ellipse(36,-16,16,34,.5,0,7);c.fill();c.stroke();c.fillStyle='#fff';[-18,18].forEach(dx=>{c.beginPath();c.arc(dx,-32,11,0,7);c.fill();c.stroke()})}
  else{[-22,22].forEach(dx=>{c.beginPath();c.arc(dx,-30,12,0,7);c.fill();c.stroke()})}
  if(id==='kurimanju'){c.fillStyle='#8d5a3b';c.beginPath();c.ellipse(0,-34,24,12,0,Math.PI,0);c.fill()}
- // body
  c.fillStyle=body;c.beginPath();c.ellipse(0,0,36,38,0,0,7);c.fill();c.stroke();
  c.fillStyle='rgba(255,240,220,.9)';c.beginPath();c.ellipse(0,16,20,18,0,0,7);c.fill();
- // cheeks
  c.fillStyle='#ffb3c8';[-24,24].forEach(dx=>{c.beginPath();c.ellipse(dx,4,8,5,0,0,7);c.fill()});
- // face
  c.fillStyle='#3a2a22';
  if(id==='armor'){c.fillStyle='#546e7a';c.fillRect(-24,-14,48,14);c.fillStyle='#263238';c.fillRect(-20,-10,40,6)}
  else{[-12,12].forEach(dx=>{c.beginPath();c.arc(dx,-6,3.6,0,7);c.fill()});
@@ -181,23 +423,46 @@ function drawChar(c,x,y,s,id,hat,flip){
  if(id==='kani'){c.fillStyle='#fff59d';c.fillRect(-16,14,32,22);c.strokeRect(-16,14,32,22)}
  if(hat){c.font='30px serif';c.textAlign='center';c.fillText(hat,0,-44)}
  c.restore()}
-function drawMon(m){const map=MAPS[S.map];ctx.save();ctx.translate(m.x*W,m.y*H);
- if(m.warnT>0){ // gentle warning: soft sparkle ring before the monster fades in
-  const p=1-m.warnT/1.1;ctx.globalAlpha=.35+.4*Math.sin(p*12);
+function sx(x){return x-cam.x}function sy(y){return y-cam.y}
+function onScreen(x,y,pad){pad=pad||90;return x>cam.x-pad&&x<cam.x+W+pad&&y>cam.y-pad&&y<cam.y+H+pad}
+function drawMon(m){if(!onScreen(m.x,m.y,170))return;const map=MAPS[S.map],def=ENEMY_TYPES[m.type];
+ ctx.save();ctx.translate(sx(m.x),sy(m.y));
+ if(m.warnT>0){const p=1-m.warnT;ctx.globalAlpha=.35+.4*Math.sin(p*12);
   ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.setLineDash([6,7]);
-  ctx.beginPath();ctx.ellipse(0,18,30,11,0,0,7);ctx.stroke();ctx.setLineDash([]);
-  ctx.globalAlpha=.8;ctx.font='20px serif';ctx.textAlign='center';ctx.fillText('✨',0,4);ctx.restore();return}
- ctx.globalAlpha=Math.min(1,m.fadeT/.7); // fade in slowly instead of popping out
- const rise=(1-Math.min(1,m.fadeT/.7))*14;ctx.translate(0,rise);
+  ctx.beginPath();ctx.ellipse(0,18,32,12,0,0,7);ctx.stroke();ctx.setLineDash([]);
+  ctx.globalAlpha=.85;ctx.font='20px serif';ctx.textAlign='center';ctx.fillText('✨',0,4);ctx.restore();return}
+ ctx.globalAlpha=Math.min(1,m.fadeT/.7);
+ const size=m.boss?(m.final?2.15:1.8):def.size;ctx.scale(size,size);
  ctx.fillStyle='rgba(0,0,0,.15)';ctx.beginPath();ctx.ellipse(0,26,24,7,0,0,7);ctx.fill();
- ctx.fillStyle=m.gold?'#ffd93b':map.monC;if(m.boss)ctx.scale(1.7,1.7);ctx.strokeStyle='rgba(90,60,40,.35)';ctx.beginPath();ctx.ellipse(0,0,30,28,0,0,7);ctx.fill();ctx.stroke();
+ if(m.chargeState===1){ctx.restore();ctx.save(); // boss charge telegraph
+  ctx.strokeStyle='rgba(255,70,90,.75)';ctx.lineWidth=34;ctx.setLineDash([16,14]);ctx.lineCap='round';
+  ctx.beginPath();ctx.moveTo(sx(m.x),sy(m.y));ctx.lineTo(sx(m.x+m.tx*430),sy(m.y+m.ty*430));ctx.stroke();ctx.setLineDash([]);
+  ctx.translate(sx(m.x),sy(m.y));ctx.scale(size,size)}
+ if(m.type==='fast'){ctx.font='24px serif';ctx.textAlign='center';ctx.fillText('🪽',-30,-14);ctx.fillText('🪽',30,-14)}
+ ctx.fillStyle=m.flashT>0?'#ffffff':m.gold?'#ffd93b':m.boss?map.bossC:map.monC;
+ ctx.strokeStyle='rgba(90,60,40,.4)';ctx.lineWidth=2;
+ ctx.beginPath();ctx.ellipse(0,0,30,28,0,0,7);ctx.fill();ctx.stroke();
+ if(m.type==='tank'){ctx.fillStyle='#90a4ae';ctx.beginPath();ctx.ellipse(0,-20,24,13,0,Math.PI,0);ctx.fill();ctx.stroke()}
+ if(m.type==='teleport'){ctx.font='22px serif';ctx.textAlign='center';ctx.fillText('⭐',0,-34)}
+ if(m.boss){ctx.font='30px serif';ctx.textAlign='center';ctx.fillText('👑',0,-38)}
  ctx.fillStyle='#3a2a22';[-10,10].forEach(dx=>{ctx.beginPath();ctx.arc(dx,-4,3.4,0,7);ctx.fill()});
  ctx.strokeStyle='#3a2a22';ctx.beginPath();ctx.arc(0,8,7,Math.PI*1.1,Math.PI*1.9);ctx.stroke();
- ctx.fillStyle='#fff';ctx.fillRect(-24,-42,48,8);ctx.fillStyle='#ff5f9e';ctx.fillRect(-24,-42,48*Math.max(0,m.hp/m.max),8);
- ctx.font='bold 13px sans-serif';ctx.textAlign='center';ctx.fillStyle='#5b3a29';ctx.fillText(m.boss?'왕젤리':m.gold?'황금 '+map.mon:map.mon,0,44);
- if(m.alertT>0){ctx.font='bold 30px sans-serif';ctx.fillStyle='#ff5f9e';ctx.fillText('!',0,-52)}ctx.restore()}
-function drawPet(){const pt=petDef(),lv=petState().lv,x=petPos.x*W,y=petPos.y*H+Math.sin(performance.now()*.006)*3;
- const size=30+lv*2.2;ctx.save();ctx.textAlign='center';
+ ctx.font='20px serif';ctx.textAlign='center';
+ if(m.type==='ranged')ctx.fillText('🏹',30,8);
+ if(m.type==='shield'&&m.shieldHp>0)ctx.fillText('🛡️',30,10);
+ if(m.frozenT>0){ctx.fillStyle='rgba(160,225,255,.55)';ctx.beginPath();ctx.ellipse(0,0,36,34,0,0,7);ctx.fill();
+  ctx.font='24px serif';ctx.fillText('❄️',0,-30)}
+ ctx.restore();ctx.save();ctx.translate(sx(m.x),sy(m.y));
+ const bw=m.boss?92:52,by=m.boss?-92:-52*def.size;
+ ctx.fillStyle='rgba(255,255,255,.9)';ctx.fillRect(-bw/2,by,bw,8);
+ ctx.fillStyle='#ff5f9e';ctx.fillRect(-bw/2,by,bw*clamp(m.hp/m.max,0,1),8);
+ if(m.shieldHp>0){ctx.fillStyle='#54c8ff';ctx.fillRect(-bw/2,by-8,bw*clamp(m.shieldHp/(m.max*.55),0,1),5)}
+ ctx.font='bold 13px sans-serif';ctx.textAlign='center';ctx.fillStyle='#5b3a29';
+ ctx.fillText(m.boss?map.boss:(m.gold?'황금 ':'')+def.name+' '+map.mon,0,(m.boss?78:48*def.size));
+ if(m.alertT>0||m.chargeState===1){ctx.font='bold 32px sans-serif';ctx.fillStyle='#ff3d71';ctx.fillText('!',0,by-12)}
+ ctx.restore()}
+function drawPet(){const pt=petDef(),lv=petState().lv,x=sx(petPos.x),y=sy(petPos.y)+Math.sin(performance.now()*.006)*3;
+ const size=32+lv*2.4;ctx.save();ctx.textAlign='center';
  ctx.fillStyle='rgba(0,0,0,.14)';ctx.beginPath();ctx.ellipse(x,y+size*.42,size*.42,size*.13,0,0,7);ctx.fill();
  if(lv>=10){ctx.font=(size*.95)+'px serif';ctx.fillText('🌈',x,y-size*.72)}
  ctx.font=size+'px serif';ctx.fillText(pt.face,x,y+size*.34);
@@ -205,124 +470,251 @@ function drawPet(){const pt=petDef(),lv=petState().lv,x=petPos.x*W,y=petPos.y*H+
  if(lv>=8){ctx.font=(size*.58)+'px serif';ctx.fillText('👑',x-size*.08,y-size*.52)}
  if(lv>=5){ctx.font=(size*.45)+'px serif';const tw=Math.sin(performance.now()*.01)>0?1:-1;
   ctx.fillText('✨',x-size*.55,y-size*.25*tw);ctx.fillText('✨',x+size*.58,y+size*.18*tw)}
- ctx.font='bold 12px sans-serif';ctx.fillStyle='#5b3a29';ctx.fillText(pt.name+' Lv.'+lv,x,y+size*.78);ctx.restore()}
-function dist(a,b){return Math.hypot((a.x-b.x)*W,(a.y-b.y)*H)}
-function talk(){const now=performance.now();if(now<talkCdUntil)return;talkCdUntil=now+350;const m=MAPS[S.map];
- if(dist(S,npc)>110){msg(m.npcName+'에게 가까이 가서 말 걸어봐요!');return}
- if(!S.quest){S.quest={map:S.map,need:3,got:0};msg(`${m.npcName}: ${m.itemName} 3개를 모아줄래?`)}
- else if(S.quest.map!==S.map){msg(`${m.npcName}: 먼저 ${MAPS[S.quest.map].name} 퀘스트를 끝내줘!`)}
- else if(S.quest.got>=S.quest.need){const r=15+S.map*5;S.coins+=r;S.done.push(S.map);S.quest=null;msg(`${m.npcName}: 고마워! 🪙${r}개! 다음은 포털로 ${MAPS[(S.map+1)%MAPS.length].name}에 가봐!`);gainXp(20)}
- else msg(`${m.npcName}: ${m.itemName} ${S.quest.got}/3개 모았네. 조금만 더!`);
- save()}
-function gainCoins(n){const got=Math.max(1,Math.round(n*(1+petBonus().coin/100)));S.coins+=got;return got}
-function killMon(m){const mul=m.gold?5:m.boss?10:1;const got=gainCoins(6*mul);ult=Math.min(100,ult+25);gainPetXp(m.boss?20:4*mul);
- msg(m.boss?`왕젤리를 이겼어요! 👑🪙+${got}`:m.gold?`황금 몬스터! 보상 5배 🪙+${got}`:MAPS[S.map].mon+`를 이겼어요! 🪙+${got}`);
- gainXp(12*mul);missionHit();m.deadT=m.boss?20:7;m.hp=m.max;m.gold=!m.boss&&Math.random()<.15}
-function attack(){const now=performance.now();if(now<atkCdUntil)return;atkCdUntil=now+280;atkFx=.22;let hit=false;
- mons.forEach(m=>{if(m.deadT>0||m.warnT>0)return;if(dist(S,m)<(m.boss?135:105)){m.hp-=hero.atk+S.lv*2;hit=true;
-  combo++;comboT=3;ult=Math.min(100,ult+12);
-  if(combo===10){feverT=8;msg('🔥 피버 타임! 경험치 1.5배!')}
-  const d=Math.max(1,dist(S,m));m.x=Math.min(1-40/W,Math.max(40/W,m.x+(m.x-S.x)*W/d*26/W));m.y=Math.min(1-50/H,Math.max(70/H,m.y+(m.y-S.y)*H/d*26/H)); // gentle knock-back
-  if(m.hp<=0)killMon(m)}});
- if(hit)save();else if(now>missMsgUntil){missMsgUntil=now+1600;msg('몬스터 가까이에서 공격해봐요!')}}
-function loop(t){requestAnimationFrame(loop);const dt=Math.min(.05,lastT?(t-lastT)/1000:.016);lastT=t;if(!started)return;const m=MAPS[S.map];
- // move: time-based px/s so speed is the same at any frame rate and in every direction
- let dx=joy.x,dy=joy.y;
- if(keys.ArrowLeft||keys.a)dx-=1;if(keys.ArrowRight||keys.d)dx+=1;if(keys.ArrowUp||keys.w)dy-=1;if(keys.ArrowDown||keys.s)dy+=1;
- let mag=Math.hypot(dx,dy);
- if(mag<.05){dx=0;dy=0;mag=0}else{const s=Math.min(1,.55+.6*(mag-.05))/mag;dx*=s;dy*=s} // tiny deadzone; even a slight push moves clearly
- const k=1-Math.exp(-dt*(mag>0?18:32));
- dashT=Math.max(0,dashT-dt);dashCd=Math.max(0,dashCd-dt);
- const sp=SPEED*(1+petBonus().speed/100)*(dashT>0?2.1:1);
- vel.x+=(dx*sp-vel.x)*k;vel.y+=(dy*sp-vel.y)*k;
- if(Math.abs(vel.x)<2&&dx===0)vel.x=0;if(Math.abs(vel.y)<2&&dy===0)vel.y=0;
- S.x=Math.min(1-44/W,Math.max(44/W,S.x+vel.x*dt/W));
- S.y=Math.min(1-54/H,Math.max(66/H,S.y+vel.y*dt/H));
- if(dx<-.1)face=-1;else if(dx>.1)face=1;
- walkT+=Math.hypot(vel.x,vel.y)*dt;
- comboT-=dt;if(comboT<=0)combo=0;feverT=Math.max(0,feverT-dt);
- petHealT+=dt;if(petHealT>=5){petHealT=0;if(S.hp>0&&S.hp<maxHp()){S.hp=Math.min(maxHp(),S.hp+petBonus().heal);save()}}
- const ce=document.getElementById('combo');
- if(combo>=2){ce.style.display='block';ce.textContent=(feverT>0?'🔥 피버! ':'')+combo+' 콤보!'}else ce.style.display='none';
- trail.push({x:S.x,y:S.y});if(trail.length>28)trail.shift();
- const tp=trail[0]||S;petPos.x+=(tp.x-petPos.x)*Math.min(1,dt*4);petPos.y+=(tp.y-petPos.y)*Math.min(1,dt*4);
- // bg (cached gradient)
+ ctx.font='bold 12px sans-serif';ctx.fillStyle='#5b3a29';ctx.fillText(pt.name+' Lv.'+lv,x,y+size*.82);ctx.restore()}
+function growthLevel(){return S.done.length+S.bosses.length}
+function drawVillage(){if(S.map!==0)return;const g=growthLevel();
+ // The village visibly grows as quests and bosses are cleared.
+ const houses=Math.min(7,2+g);
+ for(let i=0;i<houses;i++){const x=260+i*300,y=300+(i%2)*170;if(!onScreen(x,y,180))continue;
+  ctx.save();ctx.translate(sx(x),sy(y));
+  ctx.fillStyle='#fff7e8';ctx.fillRect(-62,-30,124,92);ctx.strokeStyle='#c98a5e';ctx.lineWidth=3;ctx.strokeRect(-62,-30,124,92);
+  ctx.fillStyle=['#ff8fab','#ffb84d','#6ec6ff','#8dffb0'][i%4];
+  ctx.beginPath();ctx.moveTo(-76,-30);ctx.lineTo(0,-92);ctx.lineTo(76,-30);ctx.closePath();ctx.fill();
+  ctx.fillStyle='#8d5a3b';ctx.fillRect(-17,12,34,50);ctx.fillStyle='#bfe8ff';ctx.fillRect(-48,-8,28,28);ctx.fillRect(22,-8,28,28);
+  ctx.restore()}
+ if(g>=3){const x=900,y=760;if(onScreen(x,y,220)){ctx.save();ctx.translate(sx(x),sy(y));
+  ctx.fillStyle='#fff';ctx.fillRect(-105,-45,210,115);ctx.fillStyle='#ff5f9e';ctx.fillRect(-118,-82,236,42);
+  ctx.font='bold 28px sans-serif';ctx.textAlign='center';ctx.fillStyle='#fff';ctx.fillText('🏪 먼작귀 가게',0,-52);
+  ctx.font='34px serif';ctx.fillText('🍓 🍭 🧸',0,28);ctx.restore()}}
+ const lamps=Math.min(14,3+g*2);
+ for(let i=0;i<lamps;i++){const x=240+i*170,y=980+(i%3)*190;if(!onScreen(x,y,90))continue;
+  ctx.save();ctx.translate(sx(x),sy(y));ctx.strokeStyle='#7a5a44';ctx.lineWidth=5;
+  ctx.beginPath();ctx.moveTo(0,34);ctx.lineTo(0,-34);ctx.stroke();
+  ctx.font='30px serif';ctx.textAlign='center';ctx.fillText(phaseKey==='night'?'🏮':'💡',0,-38);ctx.restore()}}
+function drawWorld(){const m=MAPS[S.map];
  const gk=S.map+'x'+W+'x'+H;
  if(gk!==gradKey){gradKey=gk;gradCache=ctx.createLinearGradient(0,0,0,H);gradCache.addColorStop(0,m.bg);gradCache.addColorStop(1,m.bg2)}
  ctx.fillStyle=gradCache;ctx.fillRect(0,0,W,H);
- ctx.font='34px serif';for(let i=0;i<14;i++){const x=((i*173)%100)/100*W,y=((i*271)%80+12)/100*H;ctx.fillText(m.deco,x,y)}
- if(S.map===2){ctx.fillStyle='#4fc3f7';ctx.fillRect(0,0,W,H*.22)}
- if(S.map===5){ctx.font='44px serif';ctx.fillText('🌈',W*.06,H*.16)}
+ // ground patches + paths so the big map does not feel empty
+ ctx.fillStyle='rgba(255,255,255,.16)';
+ for(let i=0;i<decoPts.length;i+=3){const p=decoPts[i];if(onScreen(p.x,p.y,150)){ctx.beginPath();ctx.ellipse(sx(p.x),sy(p.y),110*p.s,42*p.s,0,0,7);ctx.fill()}}
+ ctx.strokeStyle='rgba(255,244,214,.65)';ctx.lineWidth=54;ctx.lineCap='round';
+ ctx.beginPath();ctx.moveTo(sx(220),sy(WORLD.h-260));ctx.quadraticCurveTo(sx(1050),sy(1050),sx(npc.x),sy(npc.y));
+ ctx.quadraticCurveTo(sx(1650),sy(620),sx(portal.x),sy(portal.y));ctx.stroke();
+ ctx.beginPath();ctx.moveTo(sx(1050),sy(1050));ctx.quadraticCurveTo(sx(1650),sy(1450),sx(bossPos.x),sy(bossPos.y));ctx.stroke();
+ if(S.map===2){ctx.fillStyle='#4fc3f7';ctx.fillRect(0,0,W,Math.max(0,sy(330)))}
+ if(S.map===5||rainbowT>0){ctx.save();ctx.globalAlpha=rainbowT>0?.95:.75;ctx.font='64px serif';ctx.textAlign='left';
+  ctx.fillText('🌈',Math.max(8,W*.05),120);ctx.restore()}
+ drawVillage();
+ const decoCount=Math.min(decoPts.length,34+growthLevel()*6);
+ ctx.textAlign='center';
+ for(let i=0;i<decoCount;i++){const p=decoPts[i];if(!onScreen(p.x,p.y,70))continue;
+  ctx.font=Math.round(32*p.s)+'px serif';ctx.fillText(i%9===0?'🌸':m.deco,sx(p.x),sy(p.y))}
+ // festival flags (festival map, or after enough growth)
+ if(S.map===7||growthLevel()>=5){ctx.font='30px serif';
+  for(let i=0;i<16;i++){const x=180+i*150,y=210+Math.sin(i)*24;if(onScreen(x,y,80))ctx.fillText(i%2?'🎏':'🎈',sx(x),sy(y))}}
  // portal
- ctx.save();ctx.translate(portal.x*W,portal.y*H);ctx.strokeStyle='#ff5f9e';ctx.lineWidth=6;ctx.beginPath();ctx.ellipse(0,0,42,52,0,0,7);ctx.stroke();
- ctx.fillStyle='rgba(255,255,255,.55)';ctx.beginPath();ctx.ellipse(0,0,36,46,0,0,7);ctx.fill();ctx.font='30px serif';ctx.textAlign='center';ctx.fillText('✨',0,10);ctx.restore();
- ctx.font='bold 14px sans-serif';ctx.textAlign='center';ctx.fillStyle='#5b3a29';ctx.fillText('다음 장소 →',portal.x*W,portal.y*H+72);
- if(dist(S,portal)<62){S.map=(S.map+1)%MAPS.length;S.x=.5;S.y=.82;spawn();msg(MAPS[S.map].name+'에 도착했어요!');save()}
- // items
- ctx.font='34px serif';ctx.textAlign='center';
- items.forEach(it=>{if(it.taken)return;ctx.fillText(m.item,it.x*W,it.y*H);
-  if(dist(S,it)<52){it.taken=true;if(S.quest&&S.quest.map===S.map&&S.quest.got<S.quest.need){S.quest.got++;msg(`${m.itemName} ${S.quest.got}/3 모았어요!`)}else{msg(m.itemName+` 발견! 🪙+${gainCoins(2)}`)}gainXp(3);save()}});
- // npc
- drawChar(ctx,npc.x*W,npc.y*H,1,m.npc,null);
- ctx.font='bold 15px sans-serif';ctx.fillStyle='#5b3a29';ctx.fillText(m.npcName,npc.x*W,npc.y*H+58);
- if(S.quest&&S.quest.map===S.map&&S.quest.got>=S.quest.need)ctx.fillText('❗',npc.x*W,npc.y*H-62);
- // monsters
- invulnT=Math.max(0,invulnT-dt);
- mons.forEach(mo=>{
-  if(mo.deadT>0){mo.deadT-=dt;if(mo.deadT<=0){const p=farPos();mo.x=p.x;mo.y=p.y;mo.warnT=1.1;mo.fadeT=0}return}
-  if(mo.warnT>0){mo.warnT-=dt;drawMon(mo);return} // warning sparkle only: no moving, no touching
-  mo.fadeT+=dt;mo.dirT-=dt;mo.hitCd-=dt;if(mo.dirT<=0){mo.dirT=2.5;mo.dir=Math.random()*6.28}
-  const d=dist(S,mo);let vx=Math.cos(mo.dir)*42,vy=Math.sin(mo.dir)*42; // gentle wander
-  mo.alertT=Math.max(0,mo.alertT-dt);mo.chargeCd-=dt;
-  if(mo.chargeT>0){mo.chargeT-=dt;vx=mo.tx*330;vy=mo.ty*330} // boss charge after telegraph
-  else if(d<250&&d>52){if(mo.alertT<=0&&!mo.chasing){mo.alertT=.55;mo.chasing=true}
-   if(mo.alertT<=0){vx=(S.x-mo.x)*W/d*mo.spd;vy=(S.y-mo.y)*H/d*mo.spd}} // chase: slower than hero (220) so she can escape
-  else mo.chasing=false;
-  if(mo.boss&&d<340&&d>120&&mo.chargeCd<=0&&mo.chargeT<=0){mo.alertT=.8;mo.chargeCd=4.5;
-   setTimeout(()=>{if(mo.deadT<=0){const dd=Math.max(1,dist(S,mo));mo.tx=(S.x-mo.x)*W/dd;mo.ty=(S.y-mo.y)*H/dd;mo.chargeT=.55}},800)}
-  mo.x=Math.min(1-40/W,Math.max(40/W,mo.x+vx*dt/W));mo.y=Math.min(1-50/H,Math.max(70/H,mo.y+vy*dt/H));
-  if(d<54&&mo.hitCd<=0&&invulnT<=0){mo.hitCd=1.6;invulnT=1.4;S.hp-=2;msg('아야! ❤️-2');
-   const dd=Math.max(1,d);mo.x=Math.min(1-40/W,Math.max(40/W,mo.x+(mo.x-S.x)*W/dd*30/W));mo.y=Math.min(1-50/H,Math.max(70/H,mo.y+(mo.y-S.y)*H/dd*30/H)); // monster bounces back a little
-   if(S.hp<=0){S.hp=maxHp();S.map=0;S.x=.5;S.y=.6;spawn();msg('마을에서 다시 일어났어요!')}save()}
-  drawMon(mo)});
- const boss=mons.find(x=>x.boss&&x.deadT<=0&&x.warnT<=0);
- document.getElementById('bossbar').style.display=boss?'block':'none';
- if(boss)document.getElementById('bossfill').style.width=Math.max(0,boss.hp/boss.max*100)+'%';
- drawPet(); // pet follows, grows with its level and gains decorations
- // player (gentle walk bob + facing)
- const moving=Math.hypot(vel.x,vel.y)>24,bob=moving?Math.abs(Math.sin(walkT*.055))*-4:0;
- if(invulnT>0)ctx.globalAlpha=.55+.35*Math.sin(performance.now()*.02); // brief invincibility blink after a touch
- drawChar(ctx,S.x*W,S.y*H+bob,1.08,hero.id,HATS[S.hat],face);ctx.globalAlpha=1;
- if(atkFx>0){atkFx-=dt;const p=1-Math.max(0,atkFx)/.22;ctx.strokeStyle=`rgba(255,95,158,${.85*(1-p)})`;ctx.lineWidth=7;ctx.beginPath();ctx.arc(S.x*W,S.y*H,52+p*30,-.6+p*1.2,1.4+p*1.2);ctx.stroke()}
+ ctx.save();ctx.translate(sx(portal.x),sy(portal.y));
+ const locked=S.map+1<MAPS.length&&!S.unlocked.includes(S.map+1);
+ ctx.strokeStyle=locked?'#9e9e9e':'#ff5f9e';ctx.lineWidth=7;ctx.beginPath();ctx.ellipse(0,0,46,58,0,0,7);ctx.stroke();
+ ctx.fillStyle=locked?'rgba(200,200,200,.5)':'rgba(255,255,255,.6)';ctx.beginPath();ctx.ellipse(0,0,39,51,0,0,7);ctx.fill();
+ ctx.font='32px serif';ctx.textAlign='center';ctx.fillText(locked?'🔒':'✨',0,11);ctx.restore();
+ ctx.font='bold 15px sans-serif';ctx.textAlign='center';ctx.fillStyle='#5b3a29';
+ ctx.fillText(locked?'대장을 이기면 열려요':'다음 장소 →',sx(portal.x),sy(portal.y)+82);
+ ctx.font='36px serif';
+ items.forEach(it=>{if(it.taken||!onScreen(it.x,it.y,60))return;
+  const bobY=Math.sin(gameT*3+it.x*.01)*4;ctx.fillText(m.item,sx(it.x),sy(it.y)+bobY)});
+ drawChar(ctx,sx(npc.x),sy(npc.y),1.05,m.npc,null);
+ ctx.font='bold 15px sans-serif';ctx.fillStyle='#5b3a29';ctx.fillText(m.npcName,sx(npc.x),sy(npc.y)+62);
+ if(S.quest&&S.quest.map===S.map&&S.quest.got>=S.quest.need)ctx.fillText('❗',sx(npc.x),sy(npc.y)-66)}
+function drawAttackFx(){if(!atkFx)return;const p=1-Math.max(0,atkFx.t)/atkFx.max,el=ELEMENTS[atkFx.el];
+ const x=sx(S.x),y=sy(S.y),r=(58+p*58)*atkFx.scale;
+ ctx.save();ctx.globalAlpha=.9*(1-p*.55);ctx.strokeStyle=el.color;ctx.lineCap='round';
+ const rings=1+Math.min(3,Math.floor(S.weapon.lv/2)+(atkFx.combo>=10?1:0));
+ for(let i=0;i<rings;i++){ctx.lineWidth=Math.max(3,10-i*2.4);
+  ctx.beginPath();ctx.arc(x,y,r-i*17,-.8+p*1.7+(face<0?Math.PI:0),1.25+p*1.7+(face<0?Math.PI:0));ctx.stroke()}
+ ctx.font=Math.round((30+p*22)*atkFx.scale)+'px serif';ctx.textAlign='center';
+ const icons={fire:'🔥',ice:'❄️',bolt:'⚡'};
+ for(let i=0;i<3+Math.min(5,combo);i++){const a=p*4+i*1.15;
+  ctx.fillText(i%2?icons[atkFx.el]:'⭐',x+Math.cos(a)*r*.82,y+Math.sin(a)*r*.82)}
+ if(S.weapon.lv>=3||feverT>0){ctx.font='30px serif';ctx.fillText('🌈',x,y-r*.85)}
+ ctx.restore()}
+function drawWeather(){const phase=phaseKey,weather=weatherKey;
+ if(phase==='sunset'){ctx.fillStyle='rgba(255,130,60,.16)';ctx.fillRect(0,0,W,H)}
+ if(phase==='night'){ctx.fillStyle='rgba(25,35,90,.28)';ctx.fillRect(0,0,W,H);
+  ctx.font='34px serif';ctx.textAlign='right';ctx.fillText('🌙',W-16,54)}
+ if(weather==='rain'){ctx.strokeStyle='rgba(90,160,255,.55)';ctx.lineWidth=2;ctx.beginPath();
+  for(let i=0;i<70;i++){const x=(i*97+gameT*260)%(W+40)-20,y=(i*61+gameT*520)%(H+40)-20;
+   ctx.moveTo(x,y);ctx.lineTo(x-7,y+18)}ctx.stroke()}
+ if(weather==='snow'){ctx.font='18px serif';ctx.textAlign='center';
+  for(let i=0;i<55;i++){const x=(i*83+Math.sin(gameT+i)*24)%W,y=(i*47+gameT*55)%H;ctx.fillText('❄️',x,y)}}
+ if(weather==='festival'){ctx.font='20px serif';ctx.textAlign='center';
+  for(let i=0;i<36;i++){const x=(i*113+gameT*35)%W,y=(i*71+gameT*80)%H;ctx.fillText(['🎉','✨','🎈'][i%3],x,y)}}}
+function drawMinimap(){const w=mini.width,h=mini.height;mctx.clearRect(0,0,w,h);
+ mctx.fillStyle=MAPS[S.map].bg;mctx.fillRect(0,0,w,h);
+ const px=x=>x/WORLD.w*w,py=y=>y/WORLD.h*h;
+ mctx.strokeStyle='rgba(255,255,255,.8)';mctx.lineWidth=3;
+ mctx.strokeRect(px(cam.x),py(cam.y),W/WORLD.w*w,H/WORLD.h*h);
+ const dot=(p,color,r)=>{mctx.fillStyle=color;mctx.beginPath();mctx.arc(px(p.x),py(p.y),r,0,7);mctx.fill();
+  mctx.strokeStyle='#fff';mctx.lineWidth=2;mctx.stroke()};
+ dot(portal,'#ff5f9e',7);dot(npc,'#ffb300',7);
+ const boss=mons.find(m=>m.boss&&m.deadT<=0);if(boss)dot(boss,'#e53935',9);
+ mons.forEach(m=>{if(!m.boss&&m.deadT<=0&&m.warnT<=0)dot(m,m.gold?'#ffd93b':'#8e6bc8',4)});
+ dot(S,'#ffffff',8);mctx.fillStyle='#5b3a29';mctx.font='bold 17px sans-serif';mctx.textAlign='center';
+ mctx.fillText('나',px(S.x),py(S.y)-12);
+ if(boss){mctx.fillStyle='#c62828';mctx.fillText('대장',px(boss.x),py(boss.y)-14)}}
+// ---------- game loop ----------
+function hurtPlayer(raw){if(invulnT>0||dashT>0)return;
+ const dmg=Math.max(1,Math.round(raw*(1-Math.min(.55,S.armorLv*.07))));
+ S.hp-=dmg;invulnT=1.35;addDmg(S.x,S.y,'❤️-'+dmg,'#e53935');burst(S.x,S.y,'#ff8fab',12,130);
+ if(S.hp<=0){S.hp=maxHp();S.map=0;S.x=420;S.y=WORLD.h-420;petPos={x:S.x-60,y:S.y+30};trail=[];spawn();
+  msg('마을에서 다시 일어났어요! 체력이 가득 찼어요.')}
+ save()}
+function updateWeather(dt){const phases=['day','sunset','night'],phase=phases[Math.floor(gameT/55)%3];
+ const weathers=S.map===3?['snow','clear','snow','festival']:S.map===7?['festival','clear','rain','festival']:['clear','rain','clear','snow'];
+ const weather=weathers[Math.floor(gameT/70+S.map)%weathers.length];
+ if(phase!==phaseKey){if(phaseKey)msg(phase==='day'?'☀️ 아침이 밝았어요!':phase==='sunset'?'🌇 노을이 예뻐요!':'🌙 밤이 됐어요. 등불이 반짝여요!');phaseKey=phase}
+ if(weather!==weatherKey){if(weatherKey)msg(weather==='rain'?'🌧️ 비가 와요!':weather==='snow'?'❄️ 눈이 와요!':weather==='festival'?'🎉 축제 분위기예요!':'☀️ 날씨가 맑아졌어요!');
+  weatherKey=weather}
+ rainbowCd-=dt;rainbowT=Math.max(0,rainbowT-dt);
+ if(rainbowCd<=0){rainbowCd=95+Math.random()*45;rainbowT=16;msg('🌈 무지개 이벤트! 잠깐 코인 2배예요!')}
+ goldenCd-=dt;
+ if(goldenCd<=0){goldenCd=42+Math.random()*25;
+  if(!mons.some(m=>m.gold&&m.deadT<=0)){const p=farPos(620);mons.push(makeMon(POOLS[S.map][0],p.x,p.y,{gold:true}));
+   msg('✨ 황금 몬스터가 나타났어요! 보상 5배! 미니맵 노란 점을 봐요.')}}
 }
-// input: each touch tracked by its own pointerId so joystick and buttons never interfere
+function updateMon(m,dt){if(m.deadT>0){m.deadT-=dt;
+  if(m.deadT<=0&&!m.boss){const p=farPos(620);m.x=p.x;m.y=p.y;m.hp=m.max;m.shieldHp=m.type==='shield'?Math.round(m.max*.55):0;
+   m.gold=Math.random()<.12;m.warnT=1.0;m.fadeT=0;m.frozenT=0}return}
+ if(m.warnT>0){m.warnT-=dt;return}
+ m.fadeT+=dt;m.flashT=Math.max(0,m.flashT-dt);m.hitCd-=dt;m.alertT=Math.max(0,m.alertT-dt);
+ if(m.frozenT>0){m.frozenT-=dt;return}
+ m.dirT-=dt;if(m.dirT<=0){m.dirT=2.4;m.dir=Math.random()*6.28}
+ const d=dist(S,m);let vx=Math.cos(m.dir)*42,vy=Math.sin(m.dir)*42;
+ const chaseR=m.boss?760:m.type==='ranged'?620:520;
+ // boss patterns: telegraphed charge, radial shots, summoning minions
+ if(m.boss){m.chargeCd-=dt;m.radialCd-=dt;
+  if(m.chargeState===1){m.chargeT-=dt;vx=vy=0;
+   if(m.chargeT<=0){m.chargeState=2;m.chargeT=.58}}
+  else if(m.chargeState===2){m.chargeT-=dt;vx=m.tx*(m.final?390:340);vy=m.ty*(m.final?390:340);
+   if(m.chargeT<=0){m.chargeState=0;m.chargeCd=m.final?3.2:4.2}}
+  else if(d<560&&d>170&&m.chargeCd<=0){const dd=Math.max(1,d);m.tx=(S.x-m.x)/dd;m.ty=(S.y-m.y)/dd;
+   m.chargeState=1;m.chargeT=.85;m.alertT=.85;msg('👑 대장이 돌진해요! 빨간 길을 피해요!')}
+  if(m.radialCd<=0&&d<720){m.radialCd=m.final?4.6:6;const n=m.final?12:8;
+   for(let i=0;i<n;i++){const a=i/n*6.28+gameT;projectiles.push({x:m.x,y:m.y,vx:Math.cos(a)*235,vy:Math.sin(a)*235,t:2.6,dmg:m.final?5:4,icon:'🔮'})}
+   msg('👑 대장이 사방으로 쏴요! 빈틈으로 피해요!')}
+  const frac=m.hp/m.max;
+  if((frac<.66&&!m.summoned66)||(frac<.33&&!m.summoned33)){
+   if(frac<.66)m.summoned66=true;if(frac<.33)m.summoned33=true;
+   for(let i=0;i<2;i++){const a=Math.random()*6.28;
+    mons.push(makeMon(POOLS[S.map][i%POOLS[S.map].length],
+     clamp(m.x+Math.cos(a)*190,80,WORLD.w-80),clamp(m.y+Math.sin(a)*190,90,WORLD.h-90)))}
+   msg('👑 대장이 부하를 불렀어요!')}}
+ if(m.chargeState===0){
+  if(m.type==='ranged'&&d<620){ // keep distance and shoot
+   if(d<300){vx=(m.x-S.x)/Math.max(1,d)*m.spd;vy=(m.y-S.y)/Math.max(1,d)*m.spd}
+   else if(d>430){vx=(S.x-m.x)/d*m.spd;vy=(S.y-m.y)/d*m.spd}
+   else{vx=Math.cos(m.dir)*55;vy=Math.sin(m.dir)*55}
+   m.shootCd-=dt;
+   if(m.shootCd<=0){m.shootCd=2.3;const dd=Math.max(1,d);
+    projectiles.push({x:m.x,y:m.y,vx:(S.x-m.x)/dd*265,vy:(S.y-m.y)/dd*265,t:2.4,dmg:3,icon:'🏹'})}}
+  else if(m.type==='teleport'&&d<620){m.teleCd-=dt;
+   if(m.teleWarnT>0){m.teleWarnT-=dt;vx=vy=0;
+    if(m.teleWarnT<=0){const a=Math.random()*6.28,r=210+Math.random()*90;
+     burst(m.x,m.y,'#c39bff',16,150);
+     m.x=clamp(S.x+Math.cos(a)*r,70,WORLD.w-70);m.y=clamp(S.y+Math.sin(a)*r,80,WORLD.h-80);
+     burst(m.x,m.y,'#c39bff',16,150);m.teleCd=3.4}}
+   else if(m.teleCd<=0){m.teleWarnT=.65;m.alertT=.65}
+   else if(d>70){vx=(S.x-m.x)/d*m.spd;vy=(S.y-m.y)/d*m.spd}}
+  else if(d<chaseR&&d>58){if(!m.chasing){m.chasing=true;m.alertT=.5}
+   if(m.alertT<=0){vx=(S.x-m.x)/d*m.spd;vy=(S.y-m.y)/d*m.spd}}
+  else m.chasing=false}
+ m.x=clamp(m.x+vx*dt,55,WORLD.w-55);m.y=clamp(m.y+vy*dt,70,WORLD.h-60);
+ if(d<(m.boss?92:56)&&m.hitCd<=0){m.hitCd=1.5;
+  hurtPlayer(m.boss?(m.final?7:5):ENEMY_TYPES[m.type].dmg+S.map*.35);
+  const dd=Math.max(1,d);m.x=clamp(m.x+(m.x-S.x)/dd*34,55,WORLD.w-55);m.y=clamp(m.y+(m.y-S.y)/dd*34,70,WORLD.h-60)}}
+function loop(t){requestAnimationFrame(loop);const dt=Math.min(.05,lastT?(t-lastT)/1000:.016);lastT=t;
+ if(!started||paused)return;gameT+=dt;const m=MAPS[S.map];updateWeather(dt);
+ let dx=joy.x,dy=joy.y;
+ if(keys.ArrowLeft||keys.a)dx-=1;if(keys.ArrowRight||keys.d)dx+=1;if(keys.ArrowUp||keys.w)dy-=1;if(keys.ArrowDown||keys.s)dy+=1;
+ let mag=Math.hypot(dx,dy);
+ if(mag<.05){dx=0;dy=0;mag=0}else{const s=Math.min(1,.55+.6*(mag-.05))/mag;dx*=s;dy*=s}
+ const k=1-Math.exp(-dt*(mag>0?18:32));
+ dashT=Math.max(0,dashT-dt);dashCd=Math.max(0,dashCd-dt);freezeCd=Math.max(0,freezeCd-dt);healCd=Math.max(0,healCd-dt);
+ const sp=SPEED*(1+petBonus().speed/100+S.bonus.speed/100)*(dashT>0?2.1:1);
+ vel.x+=(dx*sp-vel.x)*k;vel.y+=(dy*sp-vel.y)*k;
+ if(Math.abs(vel.x)<2&&dx===0)vel.x=0;if(Math.abs(vel.y)<2&&dy===0)vel.y=0;
+ S.x=clamp(S.x+vel.x*dt,48,WORLD.w-48);S.y=clamp(S.y+vel.y*dt,58,WORLD.h-58);
+ if(dx<-.1)face=-1;else if(dx>.1)face=1;
+ walkT+=Math.hypot(vel.x,vel.y)*dt;
+ cam.x=clamp(S.x-W/2,0,Math.max(0,WORLD.w-W));cam.y=clamp(S.y-H/2,0,Math.max(0,WORLD.h-H));
+ comboT-=dt;if(comboT<=0)combo=0;feverT=Math.max(0,feverT-dt);invulnT=Math.max(0,invulnT-dt);
+ if(atkFx){atkFx.t-=dt;if(atkFx.t<=0)atkFx=null}
+ petHealT+=dt;if(petHealT>=5){petHealT=0;if(S.hp>0&&S.hp<maxHp()){S.hp=Math.min(maxHp(),S.hp+petBonus().heal);save()}}
+ const ce=document.getElementById('combo');
+ if(combo>=2){ce.style.display='block';ce.textContent=(feverT>0?'🔥 피버! ':'')+combo+' 콤보!'}else ce.style.display='none';
+ trail.push({x:S.x,y:S.y});if(trail.length>30)trail.shift();
+ const tp=trail[0]||S;petPos.x+=(tp.x-46-petPos.x)*Math.min(1,dt*4.5);petPos.y+=(tp.y+34-petPos.y)*Math.min(1,dt*4.5);
+ drawWorld();
+ if(dist(S,portal)<76){if(S.map+1<MAPS.length&&!S.unlocked.includes(S.map+1)){
+   if(performance.now()>missMsgUntil){missMsgUntil=performance.now()+2400;
+    msg('🔒 먼저 '+m.boss+'를 이겨야 다음 맵이 열려요! 미니맵 빨간 점을 봐요.')}
+   S.x=portal.x-120;S.y=portal.y+130}
+  else{S.map=(S.map+1)%MAPS.length;S.x=320;S.y=WORLD.h-320;petPos={x:S.x-60,y:S.y+30};trail=[];spawn();
+   msg(MAPS[S.map].name+'에 도착했어요!');save()}}
+ items.forEach(it=>{if(it.taken)return;
+  if(dist(S,it)<58){it.taken=true;
+   if(S.quest&&S.quest.map===S.map&&S.quest.got<S.quest.need){S.quest.got++;msg(`${m.itemName} ${S.quest.got}/3 모았어요!`)}
+   else msg(m.itemName+` 발견! 🪙+${gainCoins(2)}`);
+   gainXp(3);save()}});
+ mons.slice().forEach(mo=>updateMon(mo,dt));
+ projectiles=projectiles.filter(p=>{p.t-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;
+  if(dist(S,p)<44){hurtPlayer(p.dmg);return false}return p.t>0});
+ mons.forEach(drawMon);
+ ctx.font='26px serif';ctx.textAlign='center';
+ projectiles.forEach(p=>{if(onScreen(p.x,p.y,50))ctx.fillText(p.icon,sx(p.x),sy(p.y)+8)});
+ const boss=mons.find(x=>x.boss&&x.deadT<=0);
+ document.getElementById('bossbar').style.display=boss&&dist(S,boss)<900?'block':'none';
+ if(boss){document.getElementById('bossname').textContent='👑 '+m.boss;
+  document.getElementById('bossfill').style.width=clamp(boss.hp/boss.max*100,0,100)+'%'}
+ drawPet();
+ const moving=Math.hypot(vel.x,vel.y)>24,bob=moving?Math.abs(Math.sin(walkT*.055))*-4:0;
+ if(invulnT>0)ctx.globalAlpha=.55+.35*Math.sin(performance.now()*.02);
+ drawChar(ctx,sx(S.x),sy(S.y)+bob,1.08,hero.id,HATS[S.hat],face);ctx.globalAlpha=1;
+ // equipped weapon beside the hero; it grows and sparkles with upgrades
+ const el=ELEMENTS[S.weapon.el];ctx.save();ctx.textAlign='center';
+ ctx.font=(30+S.weapon.lv*3)+'px serif';
+ ctx.fillText(el.icon,sx(S.x)+face*48,sy(S.y)+18+Math.sin(gameT*4)*3);
+ if(S.weapon.lv>=2){ctx.font='20px serif';ctx.fillText('✨',sx(S.x)+face*66,sy(S.y)-8)}
+ ctx.restore();
+ drawAttackFx();
+ particles=particles.filter(p=>{p.t-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=260*dt;
+  if(p.t>0&&onScreen(p.x,p.y,40)){ctx.globalAlpha=clamp(p.t,0,1);ctx.fillStyle=p.color;
+   ctx.beginPath();ctx.arc(sx(p.x),sy(p.y),p.size,0,7);ctx.fill();ctx.globalAlpha=1}return p.t>0});
+ dmgNums=dmgNums.filter(d=>{d.t-=dt;d.y-=46*dt;
+  if(d.t>0){ctx.globalAlpha=clamp(d.t,0,1);ctx.font='bold '+(d.big?25:18)+'px sans-serif';
+   ctx.textAlign='center';ctx.lineWidth=4;ctx.strokeStyle='#fff';ctx.strokeText(d.text,sx(d.x),sy(d.y));
+   ctx.fillStyle=d.color;ctx.fillText(d.text,sx(d.x),sy(d.y));ctx.globalAlpha=1}return d.t>0});
+ drawWeather();drawMinimap();
+ hudT+=dt;if(hudT>.25){hudT=0;hud()}
+ saveT+=dt;if(saveT>5){saveT=0;localStorage.setItem('meonjaggwi-save',JSON.stringify(S))}}
+// ---------- input ----------
 addEventListener('contextmenu',e=>e.preventDefault());
 addEventListener('keydown',e=>{if([' ','ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key))e.preventDefault();
- keys[e.key]=true;if(e.repeat)return;if(e.key===' ')attack();if(e.key==='Enter')talk()});
+ keys[e.key]=true;if(e.repeat)return;
+ if(e.key===' ')attack();if(e.key==='Enter')talk();if(e.key==='q')useUlt();if(e.key==='e')useFreeze();if(e.key==='r')useHeal()});
 addEventListener('keyup',e=>keys[e.key]=false);
-addEventListener('blur',()=>{keys={};joy.id=null;joy.x=joy.y=0;vel.x=vel.y=0;stick.style.transform='';joyEl.style.left='';joyEl.style.top='';joyEl.style.bottom='';joyEl.classList.remove('active')});
 const joyEl=document.getElementById('joy'),stick=document.getElementById('stick'),joyZone=document.getElementById('joyZone');
-// Floating joystick: a touch anywhere in the big left-bottom zone starts movement,
-// so the thumb does not have to land exactly inside the small circle.
-// Direction is measured from where the thumb first landed (joy.ox/oy), so the
-// touch always starts neutral. The visible circle centre (joy.cx/cy) is clamped
-// at least 150px above the bottom edge: the resting circle sits only 85px from
-// the bottom, so dragging down used to run out of room and hit the phone's
-// home-indicator / browser-bar area, which cut the touch off. Down also reaches
-// full speed with a shorter drag (22px instead of 36px) for the same reason.
 function joyMove(e){let dx=e.clientX-joy.ox,dy=e.clientY-joy.oy;const max=36;
- joy.x=Math.max(-1,Math.min(1,dx/max));
- joy.y=dy>0?Math.min(1,dy/22):Math.max(-1,dy/max);
+ joy.x=clamp(dx/max,-1,1);joy.y=dy>0?Math.min(1,dy/22):Math.max(-1,dy/max);
  const l=Math.hypot(dx,dy);if(l>max){dx*=max/l;dy*=max/l}
  stick.style.transform=`translate(${dx}px,${dy}px)`}
 joyZone.addEventListener('pointerdown',e=>{e.preventDefault();
- joy.id=e.pointerId; // a fresh touch always takes over, even if an old one was lost
- joy.ox=e.clientX;joy.oy=e.clientY;
- const ox=85,oy=H-85; // original stick centre (left:26 + 59, bottom:26 + 59)
- if(Math.hypot(e.clientX-ox,e.clientY-oy)<62){joy.cx=ox;joy.cy=H-150; // logical centre lifted; circle stays put
+ joy.id=e.pointerId;joy.ox=e.clientX;joy.oy=e.clientY;
+ const ox=85,oy=H-85;
+ if(Math.hypot(e.clientX-ox,e.clientY-oy)<62){joy.cx=ox;joy.cy=H-150;
   joyEl.style.left='';joyEl.style.top='';joyEl.style.bottom=''}
- else{joy.cx=Math.max(70,Math.min(W*.48-10,e.clientX));
-  joy.cy=Math.max(120,Math.min(H-150,e.clientY)); // never hug the bottom edge
+ else{joy.cx=clamp(e.clientX,70,W*.48-10);joy.cy=clamp(e.clientY,120,H-150);
   joyEl.style.left=(joy.cx-59)+'px';joyEl.style.top=(joy.cy-59)+'px';joyEl.style.bottom='auto'}
  try{joyZone.setPointerCapture(e.pointerId)}catch(_){}
  joyEl.classList.add('active');joyMove(e)});
@@ -332,68 +724,43 @@ const joyEnd=e=>{if(e.pointerId===joy.id){joy.id=null;joy.x=joy.y=0;stick.style.
 joyZone.addEventListener('pointerup',joyEnd);joyZone.addEventListener('pointercancel',joyEnd);
 joyZone.addEventListener('lostpointercapture',joyEnd);
 addEventListener('pointerup',joyEnd);addEventListener('pointercancel',joyEnd);
-document.addEventListener('visibilitychange',()=>{if(document.hidden)joyEnd({pointerId:joy.id})});
+addEventListener('blur',()=>{keys={};joyEnd({pointerId:joy.id});vel.x=vel.y=0});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){joyEnd({pointerId:joy.id});
+ localStorage.setItem('meonjaggwi-save',JSON.stringify(S))}});
 document.addEventListener('gesturestart',e=>e.preventDefault());
-document.addEventListener('touchmove',e=>{if(started)e.preventDefault()},{passive:false}); // iOS bottom-bar/scroll gesture must not steal a downward drag
+document.addEventListener('touchmove',e=>{if(started)e.preventDefault()},{passive:false});
 function bindBtn(id,fn){const el=document.getElementById(id);
  el.addEventListener('pointerdown',e=>{e.preventDefault();try{el.setPointerCapture(e.pointerId)}catch(_){}el.classList.add('pressed');fn()});
  const off=()=>el.classList.remove('pressed');
  el.addEventListener('pointerup',off);el.addEventListener('pointercancel',off);el.addEventListener('lostpointercapture',off);
- el.addEventListener('click',e=>{if(e.detail===0)fn()})} // keyboard only; touch already handled on pointerdown
-bindBtn('atk',attack);
-bindBtn('ult',()=>{if(ult<100){msg('필살기 게이지 '+Math.floor(ult)+'% — 공격해서 모아봐요!');return}
- ult=0;atkFx=.5;let n=0;mons.forEach(m=>{if(m.deadT<=0&&m.warnT<=0&&dist(S,m)<260){m.hp-=60+S.lv*8;n++;if(m.hp<=0)killMon(m)}});
- msg(n?'💥 필살기!':'💥 필살기! 가까이 적이 없어요');save()});
-bindBtn('dash',()=>{if(dashCd>0)return;dashT=.28;dashCd=1.2;invulnT=Math.max(invulnT,.35);msg('💨 대시!')});
-bindBtn('gachaBtn',()=>{const left=STICKERS.filter(x=>!S.stickers.includes(x));
- if(!left.length){msg('스티커 도감 완성! '+S.stickers.join(''));return}
- if(S.coins<30){msg('뽑기는 🪙30개! 지금 '+S.coins+'개');return}
- S.coins-=30;const got=left[Math.floor(Math.random()*left.length)];S.stickers.push(got);
- msg('뽑기 성공! '+got+' 스티커 ('+S.stickers.length+'/'+STICKERS.length+')');save()});
-bindBtn('talk',talk);
-bindBtn('dressBtn',()=>{const max=Math.min(HATS.length-1,S.lv);S.hat=(S.hat+1)%(max+1);msg(S.hat?HATS[S.hat]+' 꾸미기 착용!':'꾸미기를 벗었어요');save()});
-const mapMenu=document.getElementById('mapMenu');
-function closeMap(){mapMenu.style.display='none'}
-bindBtn('mapBtn',()=>{const list=document.getElementById('mapList');list.innerHTML='';
- MAPS.forEach((m,i)=>{const b=document.createElement('button');b.textContent=(i===S.map?'📍':'')+m.name;
-  b.onclick=()=>{S.map=i;S.x=.5;S.y=.75;spawn();closeMap();msg(m.name+'에 도착했어요!');save()};list.appendChild(b)});
- mapMenu.style.display='flex'});
-const petMenu=document.getElementById('petMenu');
-function closePets(){petMenu.style.display='none'}
-function renderPets(){const grid=document.getElementById('petGrid');grid.innerHTML='';
- PETS.forEach(pt=>{const st=petState(pt.id),locked=S.lv<pt.unlock,need=petNeed(st.lv);
-  const card=document.createElement('div');
-  card.className='petCard'+(pt.id===S.petId?' sel':'')+(locked?' locked':'');
-  card.innerHTML=`<div class="petFace">${pt.face}</div><div class="petName">${pt.name}</div>`+
-   `<div class="petLv">Lv.${st.lv}${locked?` · 🔒 주인공 Lv.${pt.unlock}에 해금`:''}</div>`+
-   `<div class="petBar"><i style="width:${st.lv>=10?100:Math.round(st.exp/need*100)}%"></i></div>`+
-   `<div class="petInfo">${st.lv>=10?'최고 레벨! 무지개 장식 완성 🌈':`다음 레벨까지 경험치 ${need-st.exp}`}<br>${pt.desc}<br>${petBonusText(pt.id)}</div>`;
-  const pick=document.createElement('button');pick.className='petSnack';
-  pick.textContent=locked?`🔒 Lv.${pt.unlock} 필요`:pt.id===S.petId?'함께 다니는 중':'이 펫과 다니기';
-  pick.disabled=locked||pt.id===S.petId;
-  pick.onclick=e=>{e.stopPropagation();S.petId=pt.id;petPos={x:S.x,y:S.y};msg(`🐾 ${pt.name}와 함께 다녀요!`);save();renderPets()};
-  card.appendChild(pick);
-  if(!locked){const snack=document.createElement('button');snack.className='petSnack';
-   snack.textContent=st.lv>=10?'간식 완료 🌈':'간식 주기 🪙30 · 경험치 +20';
-   snack.disabled=st.lv>=10;
-   snack.onclick=e=>{e.stopPropagation();
-    if(S.coins<30){msg('간식은 🪙30개! 지금 '+S.coins+'개');return}
-    S.petId=pt.id;S.coins-=30;gainPetXp(20);msg(`🍪 ${pt.name}가 간식을 맛있게 먹었어요!`);save();renderPets()};
-   card.appendChild(document.createElement('br'));card.appendChild(snack)}
-  grid.appendChild(card)})}
-bindBtn('petBtn',()=>{renderPets();petMenu.style.display='flex'});
-// start screen
+ el.addEventListener('click',e=>{if(e.detail===0)fn()})}
+bindBtn('atk',attack);bindBtn('ult',useUlt);bindBtn('freeze',useFreeze);bindBtn('heal',useHeal);
+bindBtn('dash',()=>{if(dashCd>0||paused)return;dashT=.28;dashCd=1.15;invulnT=Math.max(invulnT,.35);
+ burst(S.x,S.y,'#a7f3ea',12,120);msg('💨 대시!')});
+bindBtn('talk',talk);bindBtn('gachaBtn',gacha);
+bindBtn('mapBtn',()=>{renderMapMenu();openMenu('mapMenu')});
+bindBtn('bagBtn',()=>{renderBag();openMenu('bagMenu')});
+bindBtn('petBtn',()=>{renderPets();openMenu('petMenu')});
+// ---------- start ----------
 const cards=document.getElementById('cards');
 HEROES.forEach(h=>{const d=document.createElement('div');d.className='card'+(h.id===S.hero?' sel':'');
  const c=document.createElement('canvas');c.width=110;c.height=120;drawChar(c.getContext('2d'),55,66,.95,h.id,null);
- d.appendChild(c);d.append(h.name);d.onclick=()=>{S.hero=h.id;hero=h;document.querySelectorAll('.card').forEach(x=>x.classList.remove('sel'));d.classList.add('sel');save()};
+ d.appendChild(c);d.append(h.name);
+ d.onclick=()=>{S.hero=h.id;hero=h;document.querySelectorAll('.card').forEach(x=>x.classList.remove('sel'));d.classList.add('sel');save()};
  cards.appendChild(d)});
-if(S.lv>1||S.done.length)document.getElementById('cont').textContent=`이어하기: Lv.${S.lv} · ${MAPS[S.map].name}`;
+if(S.lv>1||S.done.length||S.bosses.length)
+ document.getElementById('cont').textContent=`이어하기: Lv.${S.lv} · ${MAPS[S.map].name} · 대장 승리 ${S.bosses.length}/8`;
 document.getElementById('play').onclick=()=>{document.getElementById('start').style.display='none';started=true;spawn();
  const today=new Date().toDateString();
  if(S.lastGift!==today){S.lastGift=today;S.coins+=30;S.mission={got:0,need:5};
   setTimeout(()=>msg('🎁 매일 출석 선물 🪙+30! 오늘 미션: 몬스터 5마리'),400)}
  else if(!S.mission)S.mission={got:0,need:5};
- hud();save();setTimeout(()=>msg('친구에게 말 걸어 퀘스트를 받아봐요!'),S.lastGift===today?3600:0)};
-spawn();hud();loop();
+ ensureWeekly();hud();save();checkAchievements();
+ setTimeout(()=>msg('미니맵을 봐요! 노란 점 친구, 빨간 점 대장, 분홍 점 포털이에요.'),S.lastGift===today?3600:300)};
+spawn();hud();requestAnimationFrame(loop);
+// Test hooks (used by the simulation check; harmless in play).
+window.__MEON__={S:S,MAPS:MAPS,ENEMY_TYPES:ENEMY_TYPES,WORLD:WORLD,spawn:spawn,
+ getMons:()=>mons,getCam:()=>cam,attack:attack,useFreeze:useFreeze,useHeal:useHeal,useUlt:useUlt,
+ setStarted:v=>{started=v},setPaused:v=>{paused=v},renderPets:renderPets,renderBag:renderBag,
+ damageMon:damageMon,killMon:killMon};
 </script></body></html>
