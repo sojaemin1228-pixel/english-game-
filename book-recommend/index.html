@@ -1,0 +1,934 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>스스로에게 책 추천하기</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#fff6e9; --bg2:#ffe9d2; --card:#ffffff; --ink:#3b2a20; --sub:#7a6555;
+  --line:#f0dcc4; --accent:#ff7a45; --accent2:#ffb03a; --teal:#1fa8a0; --pink:#ff5d8f;
+  --chip:#fff; --chip-on:#3b2a20; --shadow:0 10px 28px rgba(160,90,30,.16);
+  --good:#1d9e75;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#211812; --bg2:#2c1f16; --card:#2e2119; --ink:#fdf0e2; --sub:#cbb49e;
+    --line:#4a3728; --chip:#382a20; --chip-on:#ffb03a; --shadow:0 10px 28px rgba(0,0,0,.45); }
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+html{touch-action:manipulation}
+body{margin:0; font-family:"Noto Sans KR",system-ui,sans-serif; color:var(--ink);
+  background:radial-gradient(900px 500px at 85% -5%, var(--bg2), transparent 60%), var(--bg);
+  padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));}
+button{font-family:inherit; cursor:pointer; touch-action:manipulation; user-select:none; -webkit-user-select:none}
+.wrap{max-width:1080px; margin:0 auto; padding:18px 16px 48px}
+h1,h2,.jua{font-family:"Jua","Noto Sans KR",sans-serif; font-weight:400; letter-spacing:.01em}
+.hero{display:flex; gap:16px; align-items:stretch; flex-wrap:wrap; margin:6px 0 18px}
+.hero-text{flex:1 1 300px; padding:10px 4px}
+.hero-text .date{font-weight:700; color:var(--accent); font-size:15px}
+.hero-text h1{font-size:clamp(34px,6vw,52px); line-height:1.12; margin:6px 0 8px}
+.hero-text p{margin:0; color:var(--sub); font-size:17px; line-height:1.55}
+.today{flex:1 1 300px; background:linear-gradient(135deg,#ff7a45,#ffb03a); color:#fff;
+  border-radius:26px; padding:20px 22px; box-shadow:var(--shadow); display:flex; gap:16px; align-items:center}
+.today .big-emoji{font-size:64px; line-height:1; background:rgba(255,255,255,.22);
+  width:104px; height:104px; border-radius:22px; display:grid; place-items:center; flex:none}
+.today .label{font-size:14px; font-weight:900; opacity:.92}
+.today h2{margin:4px 0 2px; font-size:28px; line-height:1.2}
+.today .author{font-weight:700; opacity:.95}
+.today p{margin:8px 0 0; line-height:1.5; font-size:15px}
+.panel{background:var(--card); border:1.5px solid var(--line); border-radius:26px;
+  padding:20px; box-shadow:var(--shadow); margin-bottom:16px}
+.step-head{display:flex; align-items:center; gap:12px; margin-bottom:14px}
+.step-num{width:38px;height:38px;border-radius:50%;background:var(--accent);color:#fff;
+  display:grid;place-items:center;font-family:"Jua";font-size:20px;flex:none}
+.step-head h2{margin:0; font-size:26px}
+.step-head span{color:var(--sub); font-size:14px; font-weight:700}
+.grades{display:grid; grid-template-columns:repeat(6,1fr); gap:10px}
+.grade-btn{border:2.5px solid var(--line); background:var(--chip); color:var(--ink);
+  border-radius:20px; padding:14px 4px 12px; font-size:17px; font-weight:900; min-height:76px}
+.grade-btn .g-emoji{display:block; font-size:28px; margin-bottom:2px}
+.grade-btn[aria-pressed="true"]{background:var(--accent); border-color:var(--accent); color:#fff;
+  transform:translateY(-2px); box-shadow:0 8px 18px rgba(255,122,69,.4)}
+.q{margin:18px 0 4px}
+.q:first-of-type{margin-top:2px}
+.q h3{margin:0 0 10px; font-size:19px}
+.q h3 small{color:var(--sub); font-weight:700; font-size:14px}
+.chips{display:flex; flex-wrap:wrap; gap:9px}
+.chip{border:2.5px solid var(--line); background:var(--chip); color:var(--ink);
+  border-radius:999px; padding:11px 18px; font-size:17px; font-weight:800; min-height:52px}
+.chip[aria-pressed="true"]{background:var(--chip-on); border-color:var(--chip-on); color:#fff}
+@media (prefers-color-scheme: dark){ .chip[aria-pressed="true"]{color:#3b2a20} }
+.seg{display:flex; gap:9px; flex-wrap:wrap}
+.seg .chip{flex:1 1 140px; border-radius:18px}
+.recommend-btn{width:100%; border:0; border-radius:22px; padding:20px; margin-top:20px;
+  background:linear-gradient(135deg,var(--accent),var(--pink)); color:#fff;
+  font-family:"Jua"; font-size:27px; box-shadow:0 12px 26px rgba(255,93,143,.35); min-height:72px}
+.recommend-btn:active{transform:scale(.985)}
+.results-head{display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; margin:26px 2px 14px}
+.results-head h2{margin:0; font-size:30px}
+.results-head p{margin:2px 0 0; color:var(--sub); font-weight:700}
+.results-head .library-note{margin-top:6px; color:var(--teal); font-size:15.5px}
+.again-btn{border:2.5px solid var(--teal); background:var(--chip); color:var(--teal);
+  border-radius:999px; padding:13px 22px; font-size:17px; font-weight:900; min-height:54px}
+.cards{display:grid; grid-template-columns:repeat(3,1fr); gap:16px}
+.book{background:var(--card); border:1.5px solid var(--line); border-radius:26px; overflow:hidden;
+  box-shadow:var(--shadow); display:flex; flex-direction:column; animation:pop .45s ease both}
+.book:nth-child(2){animation-delay:.08s}.book:nth-child(3){animation-delay:.16s}
+@keyframes pop{from{opacity:0; transform:translateY(14px) scale(.98)} to{opacity:1; transform:none}}
+@media (prefers-reduced-motion: reduce){ .book{animation:none} }
+.cover{height:150px; display:grid; place-items:center; position:relative}
+.cover .emoji{font-size:76px; filter:drop-shadow(0 8px 10px rgba(0,0,0,.18))}
+.cover .rank{position:absolute; top:12px; left:12px; background:rgba(255,255,255,.92); color:#3b2a20;
+  font-family:"Jua"; border-radius:999px; padding:4px 13px; font-size:16px}
+.cover .band{position:absolute; top:12px; right:12px; background:rgba(0,0,0,.28); color:#fff;
+  border-radius:999px; padding:4px 11px; font-size:13px; font-weight:800}
+.book-body{padding:16px 18px 18px; display:flex; flex-direction:column; gap:8px; flex:1}
+.book-body h3{margin:0; font-family:"Jua"; font-weight:400; font-size:25px; line-height:1.25}
+.author-line{color:var(--sub); font-weight:800; font-size:15px}
+.intro{margin:0; line-height:1.6; font-size:16px}
+.why{background:var(--bg); border:1.5px dashed var(--line); border-radius:16px; padding:11px 13px;
+  font-size:15px; line-height:1.55}
+.why b{color:var(--accent)}
+.meta{display:flex; flex-wrap:wrap; gap:6px}
+.tag{background:var(--bg2); color:var(--ink); border-radius:999px; padding:4px 11px; font-size:13.5px; font-weight:800}
+.time{font-size:14.5px; color:var(--sub); font-weight:800}
+.actions{display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:auto; padding-top:6px}
+.act{border:2.5px solid var(--line); background:var(--chip); color:var(--ink); border-radius:16px;
+  padding:12px 6px; font-size:16px; font-weight:900; min-height:52px}
+.act.fav-on{background:#ffe3ee; border-color:var(--pink); color:#d6336c}
+.act.read-on{background:#dcf5ea; border-color:var(--good); color:#0e7a57}
+@media (prefers-color-scheme: dark){ .act.fav-on{background:#4a2436} .act.read-on{background:#173d30} }
+.act.copy{grid-column:1/-1; border-style:dashed}
+.shelf{display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin-top:16px}
+.stat{background:var(--card); border:1.5px solid var(--line); border-radius:22px; padding:16px;
+  text-align:center; box-shadow:var(--shadow)}
+.stat .num{font-family:"Jua"; font-size:40px; line-height:1.1}
+.stat .cap{color:var(--sub); font-weight:800; font-size:14.5px}
+.praise{text-align:center; font-family:"Jua"; font-size:23px; margin:18px 0 4px}
+.mybooks{margin-top:8px}
+.mybooks h3{font-size:20px; margin:16px 0 10px}
+.pills{display:flex; flex-wrap:wrap; gap:8px}
+.pill{background:var(--card); border:1.5px solid var(--line); border-radius:999px;
+  padding:9px 15px; font-weight:800; font-size:15px}
+.empty{color:var(--sub); font-weight:700}
+footer{margin-top:30px; color:var(--sub); font-size:14px; line-height:1.7; text-align:center}
+footer a{color:var(--teal); font-weight:800; padding:8px 4px; display:inline-block}
+.toast{position:fixed; left:50%; bottom:calc(24px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+  transform:translate(-50%,90px); background:#3b2a20; color:#fff; border-radius:999px;
+  padding:14px 24px; font-weight:900; font-size:16.5px; box-shadow:0 14px 30px rgba(0,0,0,.3);
+  transition:transform .35s ease, opacity .35s ease; z-index:50; max-width:92vw; text-align:center;
+  opacity:0; visibility:hidden; pointer-events:none}
+.toast.show{transform:translate(-50%,0); opacity:1; visibility:visible}
+.hidden{display:none !important}
+@media (max-width:820px){
+  .cards{grid-template-columns:1fr}
+  .cover{height:128px}
+  .grades{grid-template-columns:repeat(3,1fr)}
+  .shelf{grid-template-columns:repeat(3,1fr); gap:9px}
+  .stat .num{font-size:32px}
+  .panel{padding:16px}
+  .step-head{flex-wrap:wrap}
+  .step-head h2{font-size:24px; white-space:nowrap}
+  .step-head span{margin-left:50px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <div class="hero-text">
+      <div class="date" id="dateLine"></div>
+      <h1>오늘은 어떤 책을<br>읽어 볼까? 📚</h1>
+      <p>내 학년을 고르고, 오늘 읽고 싶은 책을 체크해 보세요.<br>그림책부터 고전·과학·시·만화까지, 학교 도서관에서 빌려 읽을 책 3권을 골라 드릴게요.</p>
+    </div>
+    <div class="today" id="todayCard" aria-live="polite"></div>
+  </header>
+
+  <section class="panel" aria-label="학년 고르기">
+    <div class="step-head"><div class="step-num">1</div><h2>내 학년은?</h2></div>
+    <div class="grades" id="grades"></div>
+  </section>
+
+  <section class="panel" aria-label="읽고 싶은 책 체크하기">
+    <div class="step-head"><div class="step-num">2</div><h2>오늘은 이런 책이 좋아요</h2><span>마음에 드는 걸 눌러 보세요</span></div>
+
+    <div class="q">
+      <h3>어떤 이야기가 읽고 싶어요? <small>(여러 개 골라도 돼요)</small></h3>
+      <div class="chips" id="tagChips"></div>
+    </div>
+
+    <div class="q">
+      <h3>책 길이는요?</h3>
+      <div class="seg" id="lenSeg"></div>
+    </div>
+
+    <div class="q">
+      <h3>어려운 정도는요?</h3>
+      <div class="seg" id="diffSeg"></div>
+    </div>
+
+    <div class="q">
+      <h3>그림은요?</h3>
+      <div class="seg" id="picSeg"></div>
+    </div>
+
+    <button class="recommend-btn" id="recommendBtn" type="button">✨ 나에게 맞는 책 추천받기</button>
+  </section>
+
+  <section id="resultsSection" class="hidden" aria-label="추천 결과">
+    <div class="results-head">
+      <div>
+        <h2 id="resultsTitle">너를 위한 책 3권 🎁</h2>
+        <p id="resultsSub"></p>
+        <p class="library-note">🏫 학교 도서관에서 제목으로 찾아보세요. 제목 복사 버튼을 누르면 검색할 때 편해요.</p>
+      </div>
+      <button class="again-btn" id="againBtn" type="button">🔀 다른 책도 보여줘</button>
+    </div>
+    <div class="cards" id="cards"></div>
+  </section>
+
+  <section aria-label="나의 독서 기록">
+    <div class="praise" id="praise"></div>
+    <div class="shelf">
+      <div class="stat"><div class="num" id="streakNum">0일</div><div class="cap">🔥 연속 독서</div></div>
+      <div class="stat"><div class="num" id="weekNum">0권</div><div class="cap">📅 이번 주 읽은 책</div></div>
+      <div class="stat"><div class="num" id="totalNum">0권</div><div class="cap">🏆 지금까지 읽은 책</div></div>
+    </div>
+    <div class="mybooks">
+      <h3>💗 내가 찜한 책</h3>
+      <div class="pills" id="favList"></div>
+      <h3>✅ 다 읽은 책</h3>
+      <div class="pills" id="readList"></div>
+    </div>
+  </section>
+
+  <footer>
+    <div id="bookCounts"></div>
+    책 목록은 교육부·국립어린이청소년도서관·대구 학생도서추천위원회 등 공개 추천 목록을 참고해 골랐어요.
+    <a href="https://library.daegu.go.kr/resources/common/pdf/bookList_05.pdf" target="_blank" rel="noopener">대구 학생 추천도서 목록 보기</a><br>
+    찜·읽은 책 기록은 이 태블릿에만 남아요. 매일 날짜가 바뀌면 오늘의 책과 추천 조합도 새로워져요.
+  </footer>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+"use strict";
+/* ---------- 책 데이터 ----------
+   [제목, 작가, 이모지, 주제태그, 길이(1짧음 2보통 3김), 난이도(1쉬움 2딱맞음 3도전), 그림(1적음 2보통 3많음), 한줄소개] */
+var BOOKS = {
+"12": [
+["알사탕","백희나","🍬","fantasy friend heart",1,1,3,"사탕을 먹으면 다른 사람 마음속 소리가 들려요."],
+["구름빵","백희나","☁️","fantasy friend funny",1,1,3,"구름으로 만든 빵을 먹고 하늘을 날아다녀요."],
+["달 샤베트","백희나","🌙","fantasy animal heart",1,1,3,"녹아내리는 달을 받아 샤베트를 만들어요."],
+["수박 수영장","안녕달","🍉","funny fantasy friend",1,1,3,"커다란 수박 속에서 신나게 수영해요."],
+["강아지똥","권정생","🌱","animal heart",1,2,3,"작고 보잘것없어 보여도 소중한 존재가 될 수 있어요."],
+["무지개 물고기","마르쿠스 피스터","🐠","animal friend heart",1,1,3,"반짝이는 비늘을 나누면 친구가 생겨요."],
+["괴물들이 사는 나라","모리스 센닥","👹","adventure fantasy funny",1,1,3,"말썽꾸러기 맥스가 괴물들의 왕이 돼요."],
+["누가 내 머리에 똥 쌌어?","베르너 홀츠바르트","💩","funny animal mystery",1,1,3,"머리에 똥을 싼 범인을 찾아다니는 두더지 이야기예요."],
+["괜찮아","최숙희","🐘","animal heart friend",1,1,3,"동물마다 잘하는 게 다르다는 걸 알려 줘요."],
+["틀려도 괜찮아","마키타 신지","✏️","friend heart funny",1,1,3,"교실에서 틀려도 괜찮다고 용기를 주는 책이에요."],
+["만복이네 떡집","김리리","🍡","fantasy funny friend",2,2,2,"소원을 들어주는 신기한 떡집 이야기예요."],
+["아홉 살 마음 사전","박성우","💛","friend heart",2,2,2,"내 마음을 표현하는 낱말을 모아 놓은 사전이에요."],
+["개구리와 두꺼비는 친구","아놀드 로벨","🐸","friend funny animal",2,1,3,"개구리와 두꺼비의 따뜻하고 웃긴 우정 이야기예요."],
+["지각대장 존","존 버닝햄","🐊","funny adventure animal",1,1,3,"학교 가는 길에 악어와 사자를 만나는 존 이야기예요."],
+["고릴라","앤서니 브라운","🦍","animal fantasy friend",1,2,3,"아빠가 바쁜 한나에게 고릴라 친구가 찾아와요."],
+["돼지책","앤서니 브라운","🐷","friend heart funny",1,1,3,"집안일을 돕지 않던 가족이 돼지로 변해요."],
+["곰 사냥을 떠나자","마이클 로젠","🐻","adventure animal funny",1,1,3,"풀밭과 강을 건너 곰을 찾아 떠나는 모험이에요."],
+["배고픈 애벌레","에릭 칼","🐛","animal science funny",1,1,3,"애벌레가 맛있는 음식을 먹고 나비가 돼요."],
+["나는 개다","백희나","🐶","animal friend heart",1,1,3,"강아지 구슬이의 눈으로 본 가족 이야기예요."],
+["장수탕 선녀님","백희나","🧚","fantasy funny friend",1,1,3,"목욕탕에서 만난 선녀님과 요구르트를 나눠요."],
+["이상한 엄마","백희나","☔","fantasy friend heart",1,1,3,"구름 위 엄마가 내려와 아픈 호호를 돌봐요."],
+["할머니의 여름휴가","안녕달","🏖️","friend fantasy adventure",1,1,3,"할머니가 조개껍데기 속 바다로 휴가를 떠나요."],
+["눈아이","안녕달","⛄","friend heart fantasy",1,1,3,"눈으로 만든 아이와 따뜻한 우정을 나눠요."],
+["당근 유치원","안녕달","🥕","animal friend funny",1,1,3,"유치원이 싫던 아기 토끼가 선생님과 친해져요."],
+["도깨비를 빨아 버린 우리 엄마","사토 와키코","👺","funny fantasy friend",1,1,3,"빨래를 너무 좋아하는 엄마가 도깨비까지 빨아 버려요."],
+["검피 아저씨의 뱃놀이","존 버닝햄","⛵","adventure animal funny",1,1,3,"동물들과 함께 배를 타다 풍덩 빠지는 이야기예요."],
+["까만 크레파스","나카야 미와","🖍️","funny fantasy friend",1,1,3,"크레파스 친구들이 샤프를 왕따 시키다 벌어지는 일이에요."],
+["수호의 하얀 말","오쓰카 유조","🐴","adventure animal heart",2,2,3,"몽골 초원의 소년과 하얀 말의 슬프고 아름다운 이야기예요."],
+["왜 우니?","안녕달","🐱","animal heart friend",1,1,3,"우는 고양이에게 다가가 마음을 들어 주는 이야기예요."],
+["고녀석 맛있겠다","미야니시 타츠야","🦖","animal heart adventure",1,1,3,"사나운 티라노사우루스가 아기 공룡과 친구가 돼요."],
+["메리 크리스마스 늑대 아저씨","미야니시 타츠야","🐺","funny animal friend",1,1,3,"늑대가 아기 돼지들과 크리스마스를 보내요."],
+["신기한 씨앗 가게","미야니시 타츠야","🌰","fantasy funny animal",1,1,3,"먹으면 신기한 일이 생기는 씨앗을 파는 가게예요."],
+["달님 안녕","하야시 아키코","🌝","science animal heart",1,1,3,"구름 뒤에 숨은 달님을 기다리는 아기 그림책이에요."],
+["눈 오는 날","에즈라 잭 키츠","❄️","science friend heart",1,1,3,"눈이 펑펑 오는 날 피터의 신나는 하루예요."],
+["토끼와 거북이","이솝","🐢","sport animal funny",1,1,3,"빠른 토끼와 느린 거북이의 달리기 시합이에요."],
+["해님 달님","작자 미상","☀️","history fantasy adventure",1,2,3,"호랑이를 피해 하늘로 올라간 오누이 이야기예요."],
+["엉덩이 탐정: 보라 부인의 암호 사건","트롤","🔍","mystery funny comic",2,1,3,"방귀를 뀌며 사건을 해결하는 엉덩이 탐정이에요."],
+["개미와 베짱이","이솝","🐜","animal funny heart",1,1,3,"여름 내내 일한 개미와 노래한 베짱이 이야기예요."],
+["아기 돼지 삼형제", "작자 미상", "🐷", "classic funny animal", 1, 1, 3, "늑대를 피해 튼튼한 집을 짓는 아기 돼지들 이야기예요."],
+["빨간 모자", "샤를 페로", "🧺", "classic adventure animal", 1, 1, 3, "할머니 댁에 가다 늑대를 만나는 빨간 모자 이야기예요."],
+["신데렐라", "샤를 페로", "👠", "classic fantasy heart", 1, 1, 3, "유리 구두를 신고 무도회에 가는 신데렐라 이야기예요."],
+["백설 공주", "그림 형제", "🍎", "classic fantasy friend", 1, 1, 3, "일곱 난쟁이와 사는 백설 공주 이야기예요."],
+["헨젤과 그레텔", "그림 형제", "🍭", "classic adventure mystery", 1, 2, 3, "과자 집에 사는 마녀를 꾀로 이기는 남매 이야기예요."],
+["개구리 왕자", "그림 형제", "🐸", "classic fantasy friend", 1, 1, 3, "약속을 지키는 공주와 개구리 왕자 이야기예요."],
+["브레멘 음악대", "그림 형제", "🎺", "classic animal art funny", 1, 1, 3, "동물들이 모여 음악대를 만드는 이야기예요."],
+["엄지공주", "안데르센", "🌷", "classic fantasy adventure", 1, 2, 3, "꽃에서 태어난 작은 엄지공주의 모험이에요."],
+["미운 아기 오리", "안데르센", "🦢", "classic animal heart", 1, 1, 3, "미운 아기 오리가 아름다운 백조가 되는 이야기예요."],
+["인어공주", "안데르센", "🧜", "classic fantasy heart", 1, 2, 3, "바다 나라 인어공주가 육지를 동경하는 이야기예요."],
+["벌거벗은 임금님", "안데르센", "👑", "classic funny heart", 1, 1, 3, "보이지 않는 옷을 입었다고 믿는 임금님 이야기예요."],
+["잭과 콩나무", "작자 미상", "🌱", "classic adventure fantasy", 1, 1, 3, "하늘까지 자란 콩나무를 타고 거인의 집에 가요."],
+["알라딘과 요술 램프", "작자 미상", "🪔", "classic fantasy adventure", 1, 2, 3, "요술 램프의 지니가 소원을 들어주는 이야기예요."],
+["늑대와 일곱 마리 아기 염소", "그림 형제", "🐐", "classic animal mystery", 1, 1, 3, "늑대를 꾀로 이기는 아기 염소들 이야기예요."],
+["여우와 두루미", "이솝", "🦊", "classic animal funny", 1, 1, 3, "서로를 골탕 먹이는 여우와 두루미 이야기예요."],
+["북풍과 태양", "이솝", "☀️", "classic science heart", 1, 1, 3, "따뜻함이 힘보다 강하다는 걸 보여 주는 이야기예요."],
+["양치기 소년", "이솝", "🐑", "classic heart friend", 1, 1, 3, "거짓말을 하면 믿어 주는 사람이 없어져요."],
+["황금 알을 낳는 거위", "이솝", "🥚", "classic animal heart", 1, 1, 3, "욕심 때문에 황금 알을 잃는 농부 이야기예요."],
+["시골 쥐와 서울 쥐", "이솝", "🐭", "classic animal adventure", 1, 1, 3, "시골과 서울을 오가는 두 쥐의 이야기예요."],
+["사자와 생쥐", "이솝", "🦁", "classic animal friend", 1, 1, 3, "작은 생쥐가 사자를 구해 주는 이야기예요."],
+["아낌없이 주는 나무", "쉘 실버스타인", "🌳", "heart environment classic", 1, 2, 3, "소년에게 모든 것을 내어 주는 나무 이야기예요."],
+["종이 봉지 공주", "로버트 먼치", "👸", "funny adventure heart", 1, 1, 3, "종이 봉지를 입고 용을 물리치는 공주 이야기예요."],
+["언제까지나 너를 사랑해", "로버트 먼치", "💛", "heart friend", 1, 1, 3, "엄마의 사랑이 얼마나 큰지 알려 주는 책이에요."],
+["점", "피터 H. 레이놀즈", "🎨", "art heart friend", 1, 1, 3, "작은 점 하나에서 그림 그리기가 시작돼요."],
+["프레드릭", "레오 리오니", "🐭", "animal art heart", 1, 2, 3, "겨울을 위해 색과 이야기를 모으는 생쥐 프레드릭이에요."],
+["헤엄이", "레오 리오니", "🐟", "animal adventure friend", 1, 1, 3, "작은 물고기들이 힘을 합쳐 큰 물고기를 이겨요."],
+["파랑이와 노랑이", "레오 리오니", "🔵", "art friend funny", 1, 1, 3, "파랑이와 노랑이가 만나 초록이 되는 이야기예요."],
+["내 모자 어디 갔을까?", "존 클라센", "🎩", "animal funny mystery", 1, 1, 3, "모자를 잃어버린 곰이 범인을 찾아다녀요."],
+["이건 내 모자가 아니야", "존 클라센", "🐟", "animal funny mystery", 1, 1, 3, "큰 물고기 모자를 훔친 작은 물고기 이야기예요."],
+["우리 아빠", "앤서니 브라운", "👨", "friend heart art", 1, 1, 3, "아빠가 얼마나 멋진지 자랑하는 그림책이에요."],
+["우리 엄마", "앤서니 브라운", "👩", "friend heart art", 1, 1, 3, "엄마가 얼마나 대단한지 자랑하는 그림책이에요."],
+["기분을 말해 봐", "앤서니 브라운", "😊", "heart friend", 1, 1, 3, "여러 가지 기분을 그림으로 표현해 봐요."],
+["겁쟁이 빌리", "앤서니 브라운", "🧸", "heart fantasy friend", 1, 1, 3, "걱정이 많은 빌리가 걱정 인형으로 마음을 달래요."],
+["미술관에 간 윌리", "앤서니 브라운", "🖼️", "art funny animal", 1, 2, 3, "윌리가 명화 속 주인공이 되는 그림책이에요."],
+["난 토마토 절대 안 먹어", "로렌 차일드", "🍅", "funny friend make", 1, 1, 3, "편식하는 동생에게 음식을 재미있게 먹이는 언니 이야기예요."],
+["오싹오싹 당근", "에런 레이놀즈", "🥕", "funny mystery animal", 1, 1, 3, "당근들이 자기를 노린다고 믿는 토끼 이야기예요."],
+["도서관 사자", "미셸 누드슨", "🦁", "animal friend heart", 1, 2, 3, "도서관에 찾아온 사자와 사서 선생님 이야기예요."],
+["이파라파냐무냐무", "이지은", "🍡", "funny friend fantasy", 1, 1, 3, "마시멜롱 마을에 털숭숭이가 찾아와 벌어지는 소동이에요."],
+["친구의 전설", "이지은", "🐯", "friend animal heart", 1, 1, 3, "호랑이와 꼬리꽃의 따뜻한 우정 이야기예요."],
+["팥빙수의 전설", "이지은", "🍧", "funny make fantasy", 1, 1, 3, "눈호랑이에게 팥빙수를 만들어 주는 할머니 이야기예요."],
+["호랭떡집", "서현", "🍡", "funny make fantasy animal", 1, 1, 3, "호랑이들이 떡을 만들어 파는 신기한 떡집이에요."],
+["눈물바다", "서현", "😭", "heart friend funny", 1, 1, 3, "울고 싶은 날, 눈물이 바다가 되는 이야기예요."],
+["고구마구마", "사이다", "🍠", "funny make heart", 1, 1, 3, "고구마 친구들의 웃기고 귀여운 이야기예요."],
+["엄마 까투리", "권정생", "🐦", "animal heart friend", 1, 2, 3, "새끼를 지키는 엄마 꿩의 사랑 이야기예요."],
+["오소리네 집 꽃밭", "권정생", "🌼", "animal environment heart", 1, 2, 3, "꽃밭을 가꾸는 오소리네 가족 이야기예요."],
+["팥죽 할머니와 호랑이", "조대인", "🥣", "classic animal funny history", 1, 1, 3, "팥죽을 나눠 먹은 친구들이 호랑이를 물리쳐요."],
+["손 큰 할머니의 만두 만들기", "채인선", "🥟", "make funny friend", 1, 1, 3, "숲속 동물들과 함께 커다란 만두를 만들어요."],
+["플라스틱 섬", "이명애", "🏝️", "environment animal heart", 1, 2, 3, "플라스틱 쓰레기로 아파하는 바다 동물들 이야기예요."],
+["내 짝꿍 최영대", "채인선", "🎒", "friend heart", 1, 2, 3, "짝꿍과 친해지는 과정을 그린 따뜻한 이야기예요."],
+["동물 아틀라스", "에릭 마티베", "🦒", "info animal science", 2, 2, 3, "세계 곳곳 동물들을 그림으로 만나는 정보책이에요."],
+["펭귄 365", "장-뤽 프로망탈", "🐧", "info animal science funny", 2, 1, 3, "펭귄 가족의 일 년을 재미있게 보여 줘요."],
+["하늘 天 따 地", "최명란", "☁️", "poetry art heart", 1, 2, 3, "하늘과 땅을 노래한 동시를 그림과 함께 읽어요."],
+["그림으로 만나는 우리 동시", "김상욱", "🌸", "poetry art heart", 2, 2, 3, "우리 동시를 그림과 함께 만나는 시 그림책이에요."],
+["십장생을 찾아서", "최향랑", "🦌", "art history classic", 1, 2, 3, "오래 사는 열 가지 상징을 그림으로 찾아봐요."],
+["난지도가 살아났어요", "이명희", "🌿", "environment science animal", 2, 2, 3, "쓰레기 산이 초록 공원으로 되살아나는 이야기예요."],
+["와글와글 직업 대탐험", "실비에 산자", "🧑‍🚀", "career info funny", 2, 2, 3, "병원·학교·공항에서 만나는 300가지 직업을 탐험해요."],
+["어이없는 놈", "김개미", "😆", "poetry funny heart", 2, 1, 2, "웃기고 솔직한 동시가 가득한 동시집이에요."],
+["우리 집 한 바퀴", "박성우", "🏠", "poetry friend heart", 1, 1, 3, "우리 집 곳곳을 동시로 한 바퀴 돌아봐요."],
+["야구장 가는 날", "김영진", "⚾", "sport friend heart", 1, 1, 3, "아빠와 야구장에 가는 신나는 하루 이야기예요."],
+["용감한 소 클랜시", "라치 흄", "🐂", "sport animal heart", 1, 2, 3, "겁 많은 소 클랜시가 용기를 내는 이야기예요."]
+],
+"34": [
+["책 먹는 여우","프란치스카 비어만","🦊","funny adventure fantasy",2,2,2,"책을 너무 좋아해 책을 먹어 버리는 여우 이야기예요."],
+["한밤중 달빛 식당","이분희","🌙","fantasy heart friend",2,2,2,"나쁜 기억을 지워 주는 신기한 식당 이야기예요."],
+["잘못 뽑은 반장","이은재","🗳️","friend funny heart",2,2,2,"인기만 보고 뽑은 반장 때문에 벌어지는 교실 이야기예요."],
+["아름다운 가치 사전","채인선","🌈","heart friend",2,2,2,"감사·배려 같은 소중한 가치를 낱말로 배워요."],
+["마당을 나온 암탉","황선미","🐔","animal adventure heart",3,3,1,"양계장을 나와 자기 꿈을 찾아가는 암탉 잎싹 이야기예요."],
+["이상한 과자 가게 전천당","히로시마 레이코","🍬","fantasy mystery funny",2,2,2,"소원을 들어주는 과자를 파는 신비한 가게예요."],
+["샬롯의 거미줄","E.B. 화이트","🕷️","animal friend heart",3,3,1,"거미 샬롯이 돼지 윌버를 살리기 위해 글자를 짜요."],
+["마틸다","로알드 달","📚","fantasy funny adventure",3,2,2,"책을 좋아하는 천재 소녀 마틸다의 통쾌한 이야기예요."],
+["찰리와 초콜릿 공장","로알드 달","🍫","fantasy funny adventure",2,2,2,"황금 티켓을 찾아 신기한 초콜릿 공장을 구경해요."],
+["제임스와 슈퍼 복숭아","로알드 달","🍑","adventure fantasy animal",3,2,2,"집채만 한 복숭아를 타고 바다를 건너는 모험이에요."],
+["내 이름은 삐삐 롱스타킹","아스트리드 린드그렌","🎈","funny adventure friend",2,2,2,"힘이 세고 엉뚱한 삐삐의 신나는 하루하루예요."],
+["비밀의 화원","프랜시스 호지슨 버넷","🌷","friend heart animal",3,3,1,"버려진 화원을 가꾸며 마음까지 건강해지는 이야기예요."],
+["오즈의 마법사","라이먼 프랭크 바움","🌪️","fantasy adventure friend",3,2,1,"도로시와 친구들이 오즈의 마법사를 찾아 떠나요."],
+["이상한 나라의 앨리스","루이스 캐럴","🐇","fantasy funny adventure",3,3,2,"토끼 굴에 떨어진 앨리스의 엉뚱한 모험이에요."],
+["피터 팬","제임스 매튜 배리","✨","adventure fantasy friend",2,2,2,"네버랜드로 날아가 해적 후크와 싸워요."],
+["정글북","러디어드 키플링","🐺","animal adventure",3,3,1,"늑대들 손에 자란 소년 모글리의 정글 모험이에요."],
+["초정리 편지","배유안","✉️","history friend heart",3,3,1,"세종대왕 시대, 한글 편지로 마음을 전하는 이야기예요."],
+["마법의 시간여행: 공룡의 계곡","메리 폽 오즈번","🦕","adventure science history",2,1,2,"잭과 애니가 공룡 시대로 시간여행을 떠나요."],
+["마법의 시간여행: 중세 기사와 성","메리 폽 오즈번","🏰","history adventure",2,1,2,"중세 성으로 가서 기사와 비밀 통로를 만나요."],
+["설민석의 한국사 대모험","설민석","🏯","history comic adventure",2,1,3,"만화로 배우는 우리 역사 대모험이에요."],
+["설민석의 삼국지 대모험","설민석","⚔️","history comic adventure",2,1,3,"유비·관우·장비와 함께 삼국지 세계로 떠나요."],
+["내일은 실험왕","곰돌이 co.","🧪","science comic funny",2,1,3,"실험 대결을 하며 과학 원리를 배우는 만화예요."],
+["놓지 마 과학!","신태훈","🔬","science comic funny",2,1,3,"웃긴 만화로 과학 상식을 쏙쏙 배워요."],
+["놓지 마 정신줄!","신태훈","😂","funny comic friend",2,1,3,"정신줄 놓은 가족의 배꼽 잡는 만화예요."],
+["마법 천자문","올댓스토리","🪄","fantasy comic history",2,1,3,"한자 마법을 배우며 모험하는 만화예요."],
+["쿠키런 어드벤처","송도수","🍪","adventure comic science",2,1,3,"쿠키들과 함께 세계 곳곳을 탐험하는 만화예요."],
+["가방 들어주는 아이","고정욱","🎒","friend heart",2,2,2,"장애가 있는 친구의 가방을 들어 주며 우정을 배워요."],
+["내 동생 싸게 팔아요","임정자","👧","friend funny heart",2,2,2,"동생이 얄미워 팔아 버리려다 벌어지는 이야기예요."],
+["일기 감추는 날","황선미","📔","friend heart funny",2,2,2,"일기를 감추고 싶은 아이의 솔직한 마음 이야기예요."],
+["나쁜 어린이표","황선미","🏷️","friend funny heart",2,2,2,"나쁜 어린이표를 받는 건우의 억울하고 웃긴 이야기예요."],
+["스프링벅","배유안","🦌","animal heart adventure",2,2,2,"무리 지어 달리는 스프링벅과 소년의 이야기예요."],
+["건방진 도깨비","김리리","👺","fantasy funny history",2,2,2,"조선시대로 간 아이와 건방진 도깨비의 모험이에요."],
+["고양이 해결사 깜냥","홍민정","🐱","animal mystery funny",2,1,2,"아파트 경비실 고양이 깜냥이 고민을 해결해요."],
+["수상한 아파트","박현숙","🏢","mystery funny friend",2,2,2,"아파트에서 벌어지는 수상한 사건을 파헤쳐요."],
+["수상한 학원","박현숙","🏫","mystery funny friend",2,2,2,"학원에서 생긴 이상한 일을 친구들과 밝혀내요."],
+["톰 소여의 모험","마크 트웨인","🏴‍☠️","adventure funny friend",3,3,1,"말썽꾸러기 톰의 강가 모험과 보물찾기예요."],
+["보물섬","로버트 루이스 스티븐슨","🗺️","adventure mystery",3,3,1,"보물지도를 들고 해적들과 맞서는 모험이에요."],
+["80일간의 세계 일주","쥘 베른","🌍","adventure science",3,3,1,"80일 안에 세계를 한 바퀴 도는 짜릿한 여행이에요."],
+["하이디","요한나 슈피리","🏔️","friend animal heart",3,2,1,"알프스 산골 소녀 하이디의 따뜻한 이야기예요."],
+["빨간 머리 앤","루시 모드 몽고메리","👒","friend heart funny",3,3,1,"상상력이 풍부한 앤이 마을 사람들과 친해져요."],
+["플란다스의 개","위다","🐕","animal friend heart",2,2,1,"소년 네로와 개 파트라슈의 슬프고 따뜻한 우정이에요."],
+["크리스마스 캐럴","찰스 디킨스","🎄","fantasy heart history",2,3,1,"구두쇠 스크루지가 크리스마스에 새사람이 돼요."],
+["마녀를 잡아라", "로알드 달", "🧙", "fantasy funny mystery", 3, 2, 2, "마녀들의 계획을 알아낸 소년과 할머니의 대결이에요."],
+["조지, 마법의 약을 만들다", "로알드 달", "🧪", "funny science make", 2, 1, 2, "조지가 집에 있는 재료로 마법의 약을 만들어요."],
+["멋진 여우 씨", "로알드 달", "🦊", "animal funny adventure", 2, 1, 2, "농부들을 골탕 먹이는 멋진 여우 씨 이야기예요."],
+["내 친구 꼬마 거인", "로알드 달", "👂", "fantasy friend adventure", 3, 2, 2, "꿈을 모아 다니는 거인과 소피의 모험이에요."],
+["찰리와 거대한 유리 엘리베이터", "로알드 달", "🚀", "fantasy science adventure", 3, 2, 2, "찰리가 유리 엘리베이터를 타고 우주로 날아가요."],
+["피노키오", "카를로 콜로디", "🤥", "classic fantasy heart", 3, 2, 2, "거짓말하면 코가 길어지는 나무 인형 피노키오예요."],
+["눈의 여왕", "안데르센", "❄️", "classic fantasy adventure", 2, 2, 3, "눈의 여왕에게 잡힌 친구를 구하러 떠나는 게르다 이야기예요."],
+["행복한 왕자", "오스카 와일드", "🕊️", "classic heart friend", 2, 2, 2, "제비와 왕자 동상이 가난한 사람들을 도와요."],
+["욕심쟁이 거인", "오스카 와일드", "🌸", "classic heart fantasy", 1, 1, 3, "아이들을 쫓아낸 거인의 정원에 봄이 오지 않아요."],
+["곰돌이 푸", "A.A. 밀른", "🍯", "animal friend funny classic", 2, 2, 2, "푸와 친구들의 숲속 소동 이야기예요."],
+["메리 포핀스", "P.L. 트래버스", "☂️", "fantasy funny friend classic", 3, 2, 1, "바람을 타고 날아온 신기한 유모 메리 포핀스예요."],
+["닥터 두리틀", "휴 로프팅", "🦜", "animal adventure science classic", 3, 2, 1, "동물 말을 알아듣는 의사 두리틀의 모험이에요."],
+["스튜어트 리틀", "E.B. 화이트", "🐭", "animal adventure friend", 2, 2, 2, "생쥐처럼 작은 스튜어트의 뉴욕 모험이에요."],
+["버드나무에 부는 바람", "케네스 그레이엄", "🐸", "animal friend classic", 3, 3, 1, "두더지와 물쥐, 두꺼비의 강가 생활 이야기예요."],
+["소공녀", "프랜시스 호지슨 버넷", "👧", "classic heart friend", 3, 2, 1, "어려움 속에서도 품위를 잃지 않는 세라 이야기예요."],
+["로빈슨 크루소", "다니엘 디포", "🏝️", "classic adventure science", 3, 3, 1, "무인도에 홀로 남겨진 크루소가 살아남는 이야기예요."],
+["걸리버 여행기", "조너선 스위프트", "⛵", "classic adventure fantasy", 3, 3, 1, "소인국과 거인국을 여행하는 걸리버 이야기예요."],
+["왕자와 거지", "마크 트웨인", "👑", "classic history adventure", 3, 3, 1, "왕자와 거지가 서로 옷을 바꿔 입고 벌어지는 일이에요."],
+["프린들 주세요", "앤드루 클레먼츠", "✏️", "friend funny heart", 2, 2, 2, "볼펜을 프린들이라고 부르기 시작한 닉의 이야기예요."],
+["만년샤쓰", "방정환", "👕", "classic history heart", 2, 2, 2, "가난하지만 씩씩한 창남이의 이야기예요."],
+["곰이와 오푼돌이 아저씨", "권정생", "🐻", "animal heart friend", 2, 2, 2, "곰이와 오푼돌이 아저씨의 따뜻한 우정 이야기예요."],
+["짱구네 고추밭 소동", "권정생", "🌶️", "funny animal environment", 2, 2, 2, "고추밭을 둘러싼 동물들의 소동 이야기예요."],
+["화요일의 두꺼비", "러셀 에릭슨", "🐸", "animal friend adventure", 2, 1, 2, "두꺼비 워턴이 올빼미에게 잡혀 벌어지는 모험이에요."],
+["안내견 탄실이", "고정욱", "🦮", "animal heart friend career", 2, 2, 2, "시각장애인을 돕는 안내견 탄실이 이야기예요."],
+["아씨방 일곱 동무", "이영경", "🧵", "art history classic", 1, 2, 3, "바느질 도구 일곱 동무가 서로 자랑하는 그림책이에요."],
+["우리 순이 어디 가니", "윤구병", "🐶", "animal environment heart", 1, 1, 3, "시골 마을 순이와 동물들의 하루를 그린 그림책이에요."],
+["심심해서 그랬어", "윤구병", "🐐", "animal funny environment", 1, 1, 3, "심심한 염소가 벌이는 소동을 그린 그림책이에요."],
+["똥벼락", "김회경", "💩", "classic funny history", 1, 1, 3, "똥벼락을 맞은 김 선비의 웃긴 전래동화예요."],
+["반쪽이", "이미애", "🦵", "classic adventure funny", 2, 2, 2, "몸이 반쪽인 반쪽이의 신나는 모험 이야기예요."],
+["도토리 신랑", "서정오", "🌰", "classic funny friend", 1, 1, 3, "도토리처럼 작은 신랑의 재치 있는 이야기예요."],
+["창덕궁 나들이", "김이경", "🏯", "history art info", 2, 2, 3, "창덕궁 곳곳을 그림으로 구경하는 정보 그림책이에요."],
+["훈민정음 구출 작전", "서지원", "🔤", "history adventure info", 2, 2, 2, "훈민정음을 지키려는 아이들의 작전 이야기예요."],
+["루이 브라이", "마가렛 데이비슨", "⠿", "career history heart", 2, 2, 2, "점자를 발명한 루이 브라이의 이야기예요."],
+["윌마 루돌프", "캐슬린 크럴", "🏃", "sport career heart", 1, 1, 3, "소아마비를 이기고 올림픽 금메달을 딴 육상 선수 이야기예요."],
+["안녕! DMZ", "최양현진", "🕊️", "history environment info", 2, 2, 3, "비무장지대의 자연과 평화를 알려 주는 책이에요."],
+["사막의 초록 왕국", "이미애", "🌵", "environment science adventure", 2, 2, 2, "사막에 초록 왕국을 만드는 사람들 이야기예요."],
+["동화 속 동물들의 진실 게임", "최종욱", "🦁", "animal science info funny", 2, 2, 2, "동화 속 동물들의 진짜 모습을 과학으로 알아봐요."],
+["꼬마 과학자를 위한 생물 학교", "오상렬", "🔬", "science info animal", 2, 2, 3, "생물의 비밀을 재미있게 배우는 과학 정보책이에요."],
+["안녕, 난 박물관이야", "잔 마크", "🏛️", "art history info", 2, 2, 3, "박물관이 어떻게 만들어지는지 알려 주는 책이에요."],
+["오케스트라 이야기", "로버트 러바인", "🎻", "art info career", 2, 2, 3, "오케스트라 악기들을 하나씩 소개하는 책이에요."],
+["미술 첫발", "정명숙", "🎨", "art info make", 2, 2, 3, "미술을 처음 배우는 어린이를 위한 안내책이에요."],
+["ART 내 손으로 그리는 명화", "로지 디킨스", "🖌️", "art make info", 2, 1, 3, "명화를 따라 그리며 화가처럼 그려 봐요."],
+["발명가의 작업실", "루스 에이모스", "💡", "science make career info", 2, 2, 3, "발명가들의 작업실과 발명 이야기를 만나는 책이에요."],
+["뇌 맘대로 움직여?", "산제이 마노하", "🧠", "science info heart", 2, 2, 3, "우리 뇌가 어떻게 움직이는지 알려 주는 과학책이에요."],
+["배추흰나비가 변신한다고?", "윤병무", "🦋", "science animal environment", 1, 1, 3, "배추흰나비가 자라는 과정을 그림으로 보여 줘요."],
+["생각의 힘을 키워주는 철학 초콜릿", "미셸 피크말", "🍫", "heart info friend", 2, 2, 2, "짧은 이야기로 생각하는 힘을 키우는 철학책이에요."],
+["꽃들에게 희망을", "트리나 폴러스", "🐛", "environment heart animal classic", 2, 2, 2, "애벌레가 나비가 되기까지의 성장 이야기예요."],
+["나무를 심은 사람", "장 지오노", "🌲", "environment heart classic", 2, 3, 1, "황무지에 나무를 심어 숲을 만든 사람 이야기예요."],
+["주문 많은 요리점", "미야자와 겐지", "🍽️", "fantasy funny make classic", 2, 2, 2, "이상한 요리점에 들어간 사냥꾼들의 이야기예요."],
+["흔한남매", "백난도", "😂", "funny comic friend", 2, 1, 3, "흔한남매의 배꼽 잡는 일상 만화예요."],
+["에그박사", "에그박사", "🥚", "science comic animal info", 2, 1, 3, "곤충과 동물을 관찰하는 에그박사의 과학 만화예요."],
+["풀꽃", "나태주", "🌼", "poetry heart environment", 2, 2, 1, "작은 풀꽃의 아름다움을 노래한 시집이에요."],
+["나는 내가 싫고 좋고 이상하고", "김개미", "💭", "poetry heart friend", 2, 2, 1, "내 마음을 솔직하게 담은 동시집이에요."],
+["축구왕 이채연", "유우석", "⚽", "sport friend funny", 3, 2, 1, "운동이 싫던 채연이가 여자 축구부에 들어가며 축구에 빠져요."],
+["수학 박사 야구 천재", "윤승옥", "⚾", "sport science funny", 2, 2, 2, "야구를 보며 수학 박사가 되는 수달이 이야기예요."],
+["할머니는 축구 선수", "휘민", "👵", "sport friend heart", 2, 2, 1, "축구를 시작한 할머니와 손자의 이야기예요."],
+["아홉 살 진로 멘토", "최수복", "🧭", "career history info", 3, 2, 1, "꿈을 이룬 인물들의 직업 이야기를 만나요."],
+["콩, 너는 죽었다", "김용택", "🌱", "poetry environment heart", 2, 2, 1, "자연과 생명을 노래한 동시집이에요."],
+["Why? 스포츠: 축구", "윤상석", "⚽", "sport comic info career", 2, 1, 3, "축구의 모든 것을 만화로 배우는 학습만화예요."]
+],
+"56": [
+["긴긴밤","루리","🦏","animal adventure heart",2,2,2,"코뿔소 노든과 펭귄이 함께 긴긴밤을 건너는 이야기예요."],
+["푸른 사자 와니니","이현","🦁","animal adventure friend",3,2,1,"무리에서 쫓겨난 암사자 와니니의 성장 모험이에요."],
+["어린 왕자","앙투안 드 생텍쥐페리","🌹","fantasy heart adventure",2,3,2,"별에서 온 어린 왕자와 여우의 우정 이야기예요."],
+["모모","미하엘 엔데","⏰","fantasy adventure heart",3,3,1,"시간을 훔치는 회색 신사들과 맞서는 소녀 모모예요."],
+["끝없는 이야기","미하엘 엔데","🐉","fantasy adventure",3,3,1,"책 속 세계 판타지아로 들어가는 거대한 모험이에요."],
+["해리 포터와 마법사의 돌","J.K. 롤링","🧙","fantasy adventure mystery",3,2,1,"마법 학교 호그와트에 입학한 해리의 첫 모험이에요."],
+["나니아 연대기: 사자, 마녀 그리고 옷장","C.S. 루이스","🚪","fantasy adventure",3,2,1,"옷장 문을 열면 눈 덮인 나니아 나라가 펼쳐져요."],
+["호빗","J.R.R. 톨킨","🧝","fantasy adventure",3,3,1,"빌보가 드워프들과 용의 보물을 찾으러 떠나요."],
+["열두 살 자기소개","박성우","🎤","friend heart funny",2,2,2,"열두 살의 눈으로 나를 소개하는 시와 이야기예요."],
+["불량한 자전거 여행","김남중","🚲","adventure sport friend",3,2,1,"자전거로 국토를 종주하며 성장하는 소년 이야기예요."],
+["5번 레인","은소홀","🏊","sport friend heart",3,2,1,"수영 선수 나루가 라이벌과 경쟁하며 성장해요."],
+["완득이","김려령","🥊","friend heart sport",3,3,1,"킥복싱을 배우며 세상과 맞서는 완득이 이야기예요."],
+["열두 살의 헌법","박효미","⚖️","history friend heart",2,2,2,"헌법이 우리 생활과 어떻게 이어지는지 배워요."],
+["가시고기","조창인","🐟","friend heart",2,3,1,"아픈 아들을 지키는 아빠의 사랑 이야기예요."],
+["페인트","이희영","🎨","friend heart fantasy",3,3,1,"부모를 직접 고를 수 있는 미래의 소년 이야기예요."],
+["체리새우: 비밀글입니다","황영미","🍒","friend heart",3,2,1,"친구 관계로 고민하는 다현이의 성장 이야기예요."],
+["죽이고 싶은 아이","이꽃님","🔍","mystery friend heart",3,3,1,"친구의 죽음을 둘러싼 진실을 파헤치는 이야기예요."],
+["행운이 너에게 다가오는 중","이꽃님","🍀","friend heart",2,2,1,"힘든 친구를 돕는 아이들의 따뜻한 연대 이야기예요."],
+["세계를 건너 너에게 갈게","이꽃님","💌","fantasy friend heart",3,2,1,"과거의 나와 편지를 주고받는 신기한 이야기예요."],
+["셜록 홈즈: 주홍색 연구","아서 코난 도일","🕵️","mystery adventure",3,3,1,"명탐정 홈즈가 첫 사건을 해결하는 추리 소설이에요."],
+["동물농장","조지 오웰","🐷","animal heart history",2,3,1,"동물들이 농장을 차지한 뒤 벌어지는 이야기예요."],
+["노인과 바다","어니스트 헤밍웨이","🎣","adventure animal heart",2,3,1,"거대한 청새치와 맞서는 노어부의 이야기예요."],
+["갈매기의 꿈","리처드 바크","🕊️","animal heart adventure",2,2,1,"더 높이 날고 싶은 갈매기 조나단의 이야기예요."],
+["연금술사","파울루 코엘류","🌟","adventure heart fantasy",3,3,1,"보물을 찾아 여행하며 꿈을 배우는 양치기 이야기예요."],
+["삼국지","이문열","⚔️","history adventure",3,3,1,"영웅들이 천하를 다투는 대하 역사 이야기예요."],
+["홍길동전","허균","🦸","history adventure fantasy",2,2,1,"조선시대 의적 홍길동의 통쾌한 활약이에요."],
+["춘향전","작자 미상","💛","history friend heart",2,2,1,"신분을 뛰어넘은 춘향과 몽룡의 사랑 이야기예요."],
+["심청전","작자 미상","🌊","heart friend history",2,2,1,"아버지 눈을 뜨게 하려는 심청의 효심 이야기예요."],
+["별주부전","작자 미상","🐢","animal funny adventure",2,1,2,"토끼 간을 구하러 온 자라와 꾀 많은 토끼 이야기예요."],
+["흥부전","작자 미상","🏠","friend funny heart",2,1,2,"착한 흥부와 욕심쟁이 놀부 이야기예요."],
+["몽실 언니","권정생","🌼","history friend heart",3,3,1,"전쟁 속에서도 동생들을 돌보는 몽실이 이야기예요."],
+["책과 노니는 집","이영서","📖","history friend heart",3,2,1,"조선시대 책방 소년 장이의 성장 이야기예요."],
+["서찰을 전하는 아이","한윤섭","🐎","history adventure friend",3,2,1,"동학농민운동 속 서찰을 전하는 소년 이야기예요."],
+["봉주르, 뚜르","한윤섭","🗼","adventure friend heart",3,2,1,"프랑스로 여행 간 소년이 만나는 사람들 이야기예요."],
+["자전거 도둑","박완서","🌆","friend heart",2,2,1,"도시로 올라온 소년이 양심을 배우는 이야기예요."],
+["원더","R.J. 팔라시오","💙","friend heart",3,2,1,"얼굴이 다른 어기가 학교에서 친구를 사귀는 이야기예요."],
+["기억 전달자","로이스 로리","🍎","fantasy science heart",3,3,1,"감정이 없는 마을에서 기억을 물려받는 소년 이야기예요."],
+["시간을 파는 상점","김선영","⏳","fantasy friend heart",3,2,1,"시간을 사고파는 상점을 연 소녀 온조 이야기예요."],
+["수학귀신","한스 마그누스 엔첸스베르거","🔢","science fantasy funny",3,2,2,"꿈속에서 수학귀신과 수의 비밀을 배워요."],
+["정재승의 인간 탐구 보고서","정재승","🧠","science comic funny",2,1,3,"외계인의 눈으로 인간의 뇌와 행동을 탐구해요."],
+["정재승의 인류 탐험 보고서","정재승","🌋","science history adventure",2,1,3,"인류의 역사를 과학으로 탐험하는 만화예요."],
+["설민석의 세계사 대모험","설민석","🌐","history comic adventure",2,1,3,"만화로 떠나는 세계 역사 대모험이에요."],
+["먼나라 이웃나라","이원복","🗺️","history comic adventure",3,2,3,"세계 여러 나라의 역사와 문화를 만화로 배워요."],
+["장발장", "빅토르 위고", "🍞", "classic heart history", 3, 3, 1, "빵 한 조각을 훔친 장발장의 긴 인생 이야기예요."],
+["몬테크리스토 백작", "알렉상드르 뒤마", "⚔️", "classic adventure mystery", 3, 3, 1, "억울하게 갇힌 청년이 복수를 계획하는 모험 소설이에요."],
+["삼총사", "알렉상드르 뒤마", "🤺", "classic adventure history", 3, 3, 1, "달타냥과 삼총사의 검술 모험 이야기예요."],
+["돈키호테", "세르반테스", "🐴", "classic funny adventure", 3, 3, 1, "풍차를 거인으로 착각하는 돈키호테의 모험이에요."],
+["톰 아저씨의 오두막", "해리엇 비처 스토", "🏠", "classic heart history", 3, 3, 1, "노예 제도의 아픔을 그린 고전 소설이에요."],
+["나의 라임오렌지나무", "J.M. 바스콘셀로스", "🍊", "classic heart friend", 3, 2, 1, "제제와 라임오렌지나무의 우정 이야기예요."],
+["창가의 토토", "구로야나기 테츠코", "🚃", "friend heart classic", 3, 2, 1, "전차 교실이 있는 학교에 다니는 토토 이야기예요."],
+["은하철도의 밤", "미야자와 겐지", "🚂", "fantasy heart classic science", 2, 3, 1, "조반니가 은하철도를 타고 별나라를 여행해요."],
+["하울의 움직이는 성", "다이애나 윈 존스", "🏰", "fantasy adventure mystery", 3, 2, 1, "움직이는 성에 사는 마법사 하울과 소피의 모험이에요."],
+["해리 포터와 비밀의 방", "J.K. 롤링", "🐍", "fantasy mystery adventure", 3, 2, 1, "호그와트 비밀의 방이 열리며 벌어지는 사건이에요."],
+["퍼시 잭슨과 번개 도둑", "릭 라이어던", "⚡", "fantasy adventure history", 3, 2, 1, "그리스 신의 아들 퍼시가 번개를 찾아 떠나는 모험이에요."],
+["황금 나침반", "필립 풀먼", "🧭", "fantasy adventure science", 3, 3, 1, "라이라가 북극으로 떠나는 거대한 판타지 모험이에요."],
+["시간의 주름", "매들린 렝글", "🌀", "science fantasy adventure", 3, 3, 1, "아빠를 찾기 위해 시공간을 건너는 메그의 모험이에요."],
+["해저 2만 리", "쥘 베른", "🐙", "science adventure classic", 3, 3, 1, "잠수함 노틸러스호를 타고 바닷속을 여행해요."],
+["우아한 거짓말", "김려령", "💌", "friend heart", 3, 3, 1, "친구 관계 속 거짓말과 진실을 그린 이야기예요."],
+["너도 하늘말나리야", "이금이", "🌸", "friend heart environment", 3, 2, 1, "시골 마을에서 만난 세 아이의 우정 이야기예요."],
+["유진과 유진", "이금이", "👭", "friend heart", 3, 3, 1, "이름이 같은 두 유진의 성장 이야기예요."],
+["괭이부리말 아이들", "김중미", "🏘️", "friend heart history", 3, 3, 1, "인천 괭이부리말 아이들의 생활 이야기예요."],
+["반짝이는 박물관", "김중미", "🏺", "art history info", 3, 2, 1, "박물관 유물에 얽힌 이야기를 만나는 책이에요."],
+["아홉 살 인생", "위기철", "🌱", "heart friend", 3, 2, 1, "아홉 살 여민이의 눈으로 본 세상 이야기예요."],
+["열세 살의 의병 민석", "정명섭", "🇰🇷", "history adventure", 3, 2, 1, "의병에 참여한 열세 살 민석의 이야기예요."],
+["귀 파 주는 생쥐", "김태호", "🐭", "fantasy animal heart", 2, 2, 1, "귀를 파 주는 생쥐와 사람들의 이야기예요."],
+["절교의 여왕", "박현숙", "👑", "friend heart funny", 2, 2, 1, "친구와 절교하고 화해하는 과정을 그린 이야기예요."],
+["오해의 달인", "박현숙", "🙈", "friend funny heart", 2, 2, 1, "오해 때문에 벌어지는 교실 소동 이야기예요."],
+["요괴 객주 호원각", "신은경", "👺", "fantasy mystery history", 3, 2, 1, "요괴들이 모이는 객주에서 벌어지는 이야기예요."],
+["어느 날 문이 사라졌다", "김은영", "🚪", "fantasy friend heart", 3, 2, 1, "문이 사라진 집에서 벌어지는 신기한 이야기예요."],
+["먹방의 고수", "주봄", "🍜", "funny make friend", 2, 1, 1, "먹방을 둘러싼 아이들의 웃긴 이야기예요."],
+["밤에만 여는 복덕방", "정은수", "🌙", "fantasy heart mystery", 3, 2, 1, "밤에만 열리는 복덕방의 신비한 이야기예요."],
+["가짜 가족", "이귤희", "🏠", "friend heart", 3, 2, 1, "가족의 의미를 다시 생각하게 하는 이야기예요."],
+["낭만 복숭아", "오주영", "🍑", "friend heart", 3, 2, 1, "복숭아처럼 달콤하고 풋풋한 성장 이야기예요."],
+["두근두근 오프라인", "에이미 노엘 파크스", "📵", "friend heart", 3, 2, 1, "휴대폰 없이 지내며 친구를 사귀는 이야기예요."],
+["로봇 드림", "사라 바론", "🤖", "comic heart friend animal", 2, 1, 3, "개와 로봇의 우정을 그린 글 없는 만화예요."],
+["엘 데아포", "시시 벨", "🦸", "comic heart friend", 2, 2, 3, "보청기를 낀 소녀가 슈퍼히어로가 되는 만화예요."],
+["스마일", "레이나 텔게마이어", "😁", "comic heart friend", 2, 1, 3, "치아 교정을 하며 성장하는 레이나의 만화예요."],
+["뉴 키드", "제리 크래프트", "🎒", "comic friend heart", 2, 2, 3, "새 학교에 적응하는 조던의 그래픽노블이에요."],
+["진짜 진짜 재밌는 과학책", "이지유", "🔭", "science info funny", 3, 2, 3, "과학의 재미를 그림과 함께 알려 주는 정보책이에요."],
+["초등학생을 위한 뇌과학 이야기", "송현정", "🧠", "science info heart", 2, 2, 2, "우리 뇌의 비밀을 쉽게 알려 주는 과학책이에요."],
+["어린이를 위한 세계사", "정진영", "🌍", "history info", 3, 2, 2, "세계 역사의 큰 흐름을 쉽게 정리한 책이에요."],
+["그림으로 보는 인권 이야기", "박연철", "✊", "art heart info", 2, 2, 3, "인권의 역사를 그림으로 만나는 책이에요."],
+["법학 교수가 들려주는 형법과 똑똑한 학교생활", "류동훈", "⚖️", "info career heart", 2, 2, 2, "학교생활 속 법 이야기를 쉽게 알려 줘요."],
+["똑똑한 세금 이야기", "신승근", "🧾", "info career history", 2, 2, 2, "세금이 왜 필요한지 알려 주는 사회 정보책이에요."],
+["정의, 모두에게 같은 의미일까?", "오늘", "⚖️", "heart info friend", 2, 3, 1, "정의란 무엇인지 함께 생각해 보는 책이에요."],
+["우리가 먹는 음식도 사회 문제라고요?", "정정희", "🍔", "environment make info", 2, 2, 2, "음식과 건강, 환경을 함께 생각하는 책이에요."],
+["지구를 지키는 멋진 밥상", "윤은주", "🥗", "environment make info", 2, 2, 2, "지구를 지키는 밥상을 차리는 방법을 알려 줘요."],
+["퓨처 푸드", "이수경", "🧫", "science environment make info", 2, 2, 2, "미래의 음식은 어떻게 달라질지 살펴봐요."],
+["머리에서 발끝까지 우리 몸의 구조", "박승준", "🫀", "science info", 2, 2, 3, "우리 몸의 구조를 그림으로 자세히 보여 줘요."],
+["세상이 궁금하다면 지리책", "공우석", "🗺️", "history info science", 3, 2, 2, "지리로 세상을 이해하는 정보책이에요."],
+["세계는 왜 끝없이 싸울까?", "오승현", "🕊️", "history info heart", 3, 3, 1, "전쟁이 왜 일어나는지 역사로 살펴봐요."],
+["잠실역은 왜 잠실역이야?", "안미연", "🚇", "info history funny", 2, 2, 2, "지하철역 이름에 숨은 이야기를 알려 줘요."],
+["채널고정! 시끌벅적 PD삼총사가 떴다!", "태미라", "🎬", "career info funny", 2, 2, 2, "방송 PD의 일을 재미있게 소개하는 책이에요."],
+["오타니, 만화 속 야구 영웅", "채빈", "⚾", "sport comic career", 2, 1, 3, "야구 선수 오타니의 이야기를 만화로 만나요."],
+["열두 살에 부자가 된 키라", "보도 섀퍼", "💰", "career info heart", 3, 2, 1, "돈과 꿈을 함께 배우는 키라의 이야기예요."],
+["철학은 내 친구", "김용규", "🤔", "heart info", 3, 3, 1, "철학자들과 함께 생각하는 법을 배우는 책이에요."],
+["하늘과 바람과 별과 시", "윤동주", "⭐", "poetry classic heart", 2, 3, 1, "윤동주 시인의 대표 시를 모은 시집이에요."],
+["진달래꽃", "김소월", "🌺", "poetry classic heart", 2, 3, 1, "김소월 시인의 대표 시를 모은 시집이에요."],
+["향수", "정지용", "🏡", "poetry classic environment", 2, 3, 1, "고향을 그리워하는 정지용 시인의 시집이에요."],
+["슬픔이 기쁨에게", "정호승", "💙", "poetry heart", 2, 2, 1, "마음을 따뜻하게 어루만지는 시집이에요."],
+["민들레 영토", "이해인", "🌼", "poetry heart environment", 2, 2, 1, "자연과 마음을 노래한 이해인 수녀의 시집이에요."],
+["소리 질러, 운동장", "진형민", "📣", "sport friend heart", 3, 2, 1, "막야구부를 만들어 운동장을 되찾는 아이들 이야기예요."],
+["김연아의 7분 드라마", "김연아", "⛸️", "sport career heart", 3, 2, 2, "피겨 여왕 김연아의 도전과 성장 이야기예요."],
+["지구의 맛", "이정록", "🌍", "poetry environment heart", 2, 2, 1, "지구를 맛보듯 노래한 동시집이에요."],
+["저녁별", "송찬호", "🌟", "poetry heart environment", 2, 3, 1, "저녁 하늘처럼 고요한 동시집이에요."],
+["그래서 이런 직업이 생겼대요", "우리누리", "💼", "career info comic", 2, 2, 3, "직업이 어떻게 생겼는지 만화와 이야기로 알려 줘요."]
+]
+};
+
+var TAGS = [
+  ["funny","😂 웃긴 이야기"],["adventure","🚀 모험"],["animal","🐶 동물·자연"],
+  ["science","🔭 과학·우주"],["history","🏯 역사·인물"],["friend","💛 친구·가족"],
+  ["fantasy","🪄 판타지·마법"],["sport","⚽ 스포츠"],["comic","🎨 만화·그림책"],
+  ["mystery","🔍 추리·미스터리"],["heart","🌈 마음·감정"],["art","🎻 예술·음악"],
+  ["poetry","🌸 시·동시"],["classic","📜 고전·세계명작"],["environment","🌍 환경·지구"],
+  ["make","🍳 요리·만들기"],["career","🧑‍🚀 진로·직업"],["info","💡 정보책·지식"]
+];
+var TAG_LABEL = {};
+TAGS.forEach(function(t){ TAG_LABEL[t[0]] = t[1]; });
+
+var BANDS = ["12","34","56"];
+var BAND_LABEL = {"12":"1~2학년","34":"3~4학년","56":"5~6학년"};
+var GRADE_EMOJI = ["🌱","🌿","🌳","⭐","🔥","👑"];
+var COVER_COLORS = [
+  "linear-gradient(135deg,#ffd66e,#ff9a5a)","linear-gradient(135deg,#8be0d4,#3fb6c9)",
+  "linear-gradient(135deg,#ffb3c7,#ff7aa2)","linear-gradient(135deg,#b8e986,#5cb85c)",
+  "linear-gradient(135deg,#a5c8ff,#7a8cff)","linear-gradient(135deg,#e3b8ff,#a06cd5)",
+  "linear-gradient(135deg,#ffe29a,#ffb03a)","linear-gradient(135deg,#ffc4a3,#ff7a45)"
+];
+
+/* 책 객체로 변환 */
+var ALL = [];
+BANDS.forEach(function(band){
+  BOOKS[band].forEach(function(b, i){
+    ALL.push({ id: band + "-" + i, band: band, title: b[0], author: b[1], emoji: b[2],
+      tags: b[3].split(" "), len: b[4], diff: b[5], pic: b[6], intro: b[7] });
+  });
+});
+var BY_ID = {};
+ALL.forEach(function(b){ BY_ID[b.id] = b; });
+
+/* ---------- 상태 (이 태블릿에만 저장) ---------- */
+var store = { fav: [], read: {}, seen: [] };
+try {
+  var saved = localStorage.getItem("book-recommend-v1");
+  if (saved) { var p = JSON.parse(saved); if (p && typeof p === "object") store = p; }
+} catch (e) {}
+function save(){
+  try { localStorage.setItem("book-recommend-v1", JSON.stringify(store)); } catch (e) {}
+}
+
+var state = {
+  grade: 4,
+  tags: { adventure: true, funny: true },
+  len: 2,        /* 1 짧게 2 보통 3 길게 0 상관없음 */
+  diff: 2,       /* 1 쉬운 2 딱 맞는 3 도전 */
+  pic: 0,        /* 3 그림 많음 0 상관없음 1 글 위주 */
+  round: 0,
+  current: []
+};
+
+/* ---------- 날짜 씨앗 ---------- */
+function todayStr(d){
+  d = d || new Date();
+  return d.getFullYear() + "-" + (d.getMonth()+1) + "-" + d.getDate();
+}
+function hashStr(s){
+  var h = 2166136261;
+  for (var i = 0; i < s.length; i++){ h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return Math.abs(h);
+}
+function seededRand(seed){
+  var x = seed % 2147483647; if (x <= 0) x += 2147483646;
+  return function(){ x = x * 16807 % 2147483647; return (x - 1) / 2147483646; };
+}
+function bandOf(grade){ return grade <= 2 ? "12" : grade <= 4 ? "34" : "56"; }
+
+function $(id){ return document.getElementById(id); }
+function esc(s){ return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+
+/* ---------- 오늘의 책 ---------- */
+function renderToday(){
+  var band = bandOf(state.grade);
+  var pool = ALL.filter(function(b){ return b.band === band; });
+  var book = pool[hashStr(todayStr() + "|today|" + state.grade) % pool.length];
+  $("todayCard").innerHTML =
+    '<div class="big-emoji">' + book.emoji + '</div><div>' +
+    '<div class="label">🌞 오늘의 책 · ' + state.grade + '학년</div>' +
+    '<h2>' + esc(book.title) + '</h2>' +
+    '<div class="author">' + esc(book.author) + ' 지음</div>' +
+    '<p>' + esc(book.intro) + '</p></div>';
+}
+
+/* ---------- 선택 UI ---------- */
+function renderGrades(){
+  var html = "";
+  for (var g = 1; g <= 6; g++){
+    html += '<button type="button" class="grade-btn" data-grade="' + g + '" aria-pressed="' +
+      (state.grade === g) + '"><span class="g-emoji">' + GRADE_EMOJI[g-1] + '</span>' + g + '학년</button>';
+  }
+  $("grades").innerHTML = html;
+  Array.prototype.forEach.call($("grades").children, function(btn){
+    btn.addEventListener("click", function(){
+      state.grade = parseInt(btn.getAttribute("data-grade"), 10);
+      state.round = 0;
+      renderGrades(); renderToday();
+      if (state.current.length) recommend();
+    });
+  });
+}
+function renderTags(){
+  $("tagChips").innerHTML = TAGS.map(function(t){
+    return '<button type="button" class="chip" data-tag="' + t[0] + '" aria-pressed="' +
+      !!state.tags[t[0]] + '">' + t[1] + '</button>';
+  }).join("");
+  Array.prototype.forEach.call($("tagChips").children, function(btn){
+    btn.addEventListener("click", function(){
+      var tag = btn.getAttribute("data-tag");
+      state.tags[tag] = !state.tags[tag];
+      btn.setAttribute("aria-pressed", !!state.tags[tag]);
+    });
+  });
+}
+function renderSeg(elId, options, key){
+  $(elId).innerHTML = options.map(function(o){
+    return '<button type="button" class="chip" data-val="' + o[0] + '" aria-pressed="' +
+      (state[key] === o[0]) + '">' + o[1] + '</button>';
+  }).join("");
+  Array.prototype.forEach.call($(elId).children, function(btn){
+    btn.addEventListener("click", function(){
+      state[key] = parseInt(btn.getAttribute("data-val"), 10);
+      Array.prototype.forEach.call($(elId).children, function(b){
+        b.setAttribute("aria-pressed", b === btn);
+      });
+    });
+  });
+}
+
+/* ---------- 추천 엔진 ---------- */
+function scoreBook(book, rand){
+  var band = bandOf(state.grade);
+  var bandIdx = BANDS.indexOf(band), bookIdx = BANDS.indexOf(book.band);
+  var score = rand() * 2.2;                       /* 매일·회차마다 달라지는 흔들림 */
+  var matched = [];
+  book.tags.forEach(function(t){
+    if (state.tags[t]){ score += 3.2; matched.push(t); }
+  });
+  if (bookIdx === bandIdx) score += 3;
+  else if (Math.abs(bookIdx - bandIdx) === 1){
+    /* 학년 경계는 유연하게: ±1학년 책은 '쉬운 책'/'도전 책'으로 섞어 추천 */
+    var nearUpper = bookIdx > bandIdx &&
+      (state.grade % 2 === 0 || state.diff === 3);
+    var nearLower = bookIdx < bandIdx &&
+      ((state.grade % 2 === 1 && state.grade > 1) || state.diff === 1);
+    if (nearUpper || nearLower) score += 1.5;
+    else score -= 2.5;
+  }
+  else score -= 6;                                                       /* 두 학년군 이상 멀면 제외에 가깝게 */
+  if (state.len !== 0){
+    if (book.len === state.len) score += 2;
+    else if (Math.abs(book.len - state.len) === 1) score += 0.7;
+  }
+  if (book.diff === state.diff) score += 2;
+  else if (Math.abs(book.diff - state.diff) === 1) score += 0.7;
+  if (state.pic === 3 && book.pic === 3) score += 2;
+  if (state.pic === 1 && book.pic === 1) score += 2;
+  if (store.seen.indexOf(book.id) !== -1) score -= 2.4;                 /* 최근 본 책은 덜 나오게 */
+  if (store.read[book.id]) score -= 8;                                   /* 읽은 책은 거의 안 나오게 */
+  if (store.fav.indexOf(book.id) !== -1) score -= 1.2;
+  return { book: book, score: score, matched: matched };
+}
+
+function recommend(excludeIds){
+  var seed = hashStr(todayStr() + "|" + state.grade + "|" +
+    Object.keys(state.tags).filter(function(t){ return state.tags[t]; }).sort().join(",") +
+    "|" + state.len + state.diff + state.pic + "|round" + state.round);
+  var rand = seededRand(seed);
+  var scored = ALL.map(function(b){ return scoreBook(b, rand); })
+    .filter(function(s){ return !excludeIds || excludeIds.indexOf(s.book.id) === -1; })
+    .sort(function(a, b){ return b.score - a.score; });
+
+  /* 다양성: 첫 번째 주제가 겹치지 않게 골고루 */
+  var picked = [], usedPrimary = {};
+  for (var i = 0; i < scored.length && picked.length < 3; i++){
+    var primary = scored[i].book.tags[0];
+    if (picked.length > 0 && usedPrimary[primary] && i < scored.length - 3) continue;
+    picked.push(scored[i]); usedPrimary[primary] = true;
+  }
+  while (picked.length < 3 && scored.length > picked.length){
+    var next = scored[picked.length];
+    if (picked.indexOf(next) === -1) picked.push(next); else break;
+  }
+  /* ±1학년 책 한 권은 섞어 주기 (도전 책/쉬운 책) */
+  var bandIdx = BANDS.indexOf(bandOf(state.grade));
+  var mixIdx = -1;
+  if (state.diff === 3 && bandIdx < 2) mixIdx = bandIdx + 1;
+  else if (state.diff === 1 && bandIdx > 0) mixIdx = bandIdx - 1;
+  else if (state.grade === 2 || state.grade === 4) mixIdx = bandIdx + 1;
+  else if (state.grade === 3 || state.grade === 5) mixIdx = bandIdx - 1;
+  if (mixIdx >= 0 && picked.length === 3 &&
+      !picked.some(function(p){ return BANDS.indexOf(p.book.band) === mixIdx; })){
+    for (var j = 0; j < scored.length; j++){
+      if (BANDS.indexOf(scored[j].book.band) === mixIdx &&
+          picked.indexOf(scored[j]) === -1){
+        picked[2] = scored[j];
+        break;
+      }
+    }
+  }
+  state.current = picked;
+  picked.forEach(function(p){
+    if (store.seen.indexOf(p.book.id) === -1) store.seen.push(p.book.id);
+  });
+  if (store.seen.length > 60) store.seen = store.seen.slice(-60);
+  save();
+  renderResults();
+}
+
+function whyText(p){
+  var parts = [];
+  if (p.matched.length){
+    parts.push("네가 고른 <b>" + p.matched.map(function(t){
+      return TAG_LABEL[t].replace(/^\S+\s/, "");
+    }).join(" · ") + "</b> 이야기예요");
+  }
+  var band = bandOf(state.grade);
+  if (p.book.band === band) parts.push(state.grade + "학년 수준에 딱 맞아요");
+  else if (BANDS.indexOf(p.book.band) < BANDS.indexOf(band)) parts.push("한 학년 아래 <b>쉬운 책</b>이라 술술 읽혀요");
+  else parts.push("한 학년 위 <b>도전 책</b>이에요");
+  if (state.pic === 3 && p.book.pic === 3) parts.push("그림이 많아서 보기 좋아요");
+  if (state.len === 1 && p.book.len === 1) parts.push("짧아서 오늘 다 읽을 수 있어요");
+  if (state.len === 3 && p.book.len === 3) parts.push("길게 푹 빠져 읽을 수 있어요");
+  return parts.join(" · ") + ".";
+}
+function timeText(book){
+  var base = book.band === "12" ? [10, 20, 30] : book.band === "34" ? [15, 30, 50] : [20, 40, 70];
+  var mins = base[book.len - 1];
+  if (book.len === 1) return "⏱️ 한 번에 다 읽을 수 있어요 · 약 " + mins + "분";
+  if (book.len === 2) return "⏱️ 앉은자리에서 읽어 볼 만해요 · 약 " + mins + "분";
+  return "⏱️ 며칠 나눠 읽으면 좋아요 · 하루 20분씩";
+}
+
+function renderResults(){
+  $("resultsSection").classList.remove("hidden");
+  var tagNames = Object.keys(state.tags).filter(function(t){ return state.tags[t]; })
+    .map(function(t){ return TAG_LABEL[t]; });
+  $("resultsTitle").textContent = state.grade + "학년 너를 위한 책 3권 🎁";
+  $("resultsSub").textContent = tagNames.length
+    ? tagNames.join("  ") + " 를(을) 골랐네요!"
+    : "오늘은 골고루 골라 봤어요. 마음에 드는 걸 체크하면 더 잘 맞춰 드려요.";
+  $("cards").innerHTML = state.current.map(function(p, idx){
+    var b = p.book;
+    var fav = store.fav.indexOf(b.id) !== -1;
+    var read = !!store.read[b.id];
+    var color = COVER_COLORS[hashStr(b.id) % COVER_COLORS.length];
+    return '<article class="book">' +
+      '<div class="cover" style="background:' + color + '">' +
+        '<span class="rank">' + (idx + 1) + '번째 추천</span>' +
+        '<span class="band">' + BAND_LABEL[b.band] + '</span>' +
+        '<span class="emoji">' + b.emoji + '</span></div>' +
+      '<div class="book-body">' +
+        '<h3>' + esc(b.title) + '</h3>' +
+        '<div class="author-line">' + esc(b.author) + ' 지음</div>' +
+        '<p class="intro">' + esc(b.intro) + '</p>' +
+        '<div class="why">💡 ' + whyText(p) + '</div>' +
+        '<div class="meta">' + b.tags.map(function(t){
+          return '<span class="tag">' + TAG_LABEL[t] + '</span>';
+        }).join("") + '</div>' +
+        '<div class="time">' + timeText(b) + '</div>' +
+        '<div class="actions">' +
+          '<button type="button" class="act' + (fav ? " fav-on" : "") + '" data-act="fav" data-id="' + b.id + '">' +
+            (fav ? "💗 찜했어요" : "🤍 찜하기") + '</button>' +
+          '<button type="button" class="act' + (read ? " read-on" : "") + '" data-act="read" data-id="' + b.id + '">' +
+            (read ? "✅ 읽었어요!" : "📖 다 읽었어요") + '</button>' +
+          '<button type="button" class="act copy" data-act="copy" data-id="' + b.id + '">📋 제목 복사해서 도서관에서 찾기</button>' +
+        '</div>' +
+      '</div></article>';
+  }).join("");
+
+  Array.prototype.forEach.call($("cards").querySelectorAll(".act"), function(btn){
+    btn.addEventListener("click", function(){
+      var id = btn.getAttribute("data-id"), act = btn.getAttribute("data-act");
+      if (act === "fav") toggleFav(id);
+      else if (act === "read") toggleRead(id);
+      else copyTitle(id);
+    });
+  });
+}
+
+/* ---------- 찜 · 읽음 · 복사 ---------- */
+var toastTimer = null;
+function toast(msg){
+  var el = $("toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ el.classList.remove("show"); }, 2600);
+}
+function toggleFav(id){
+  var i = store.fav.indexOf(id);
+  if (i === -1){ store.fav.push(id); toast("💗 찜했어요! 아래 내 책장에서 볼 수 있어요."); }
+  else { store.fav.splice(i, 1); toast("찜을 취소했어요."); }
+  save(); renderResults(); renderShelf();
+}
+function toggleRead(id){
+  if (store.read[id]){ delete store.read[id]; toast("읽음 표시를 지웠어요."); }
+  else {
+    store.read[id] = todayStr();
+    var praises = ["🎉 대단해요! 책 한 권 완독!", "🌟 멋져요! 오늘도 독서 성공!",
+      "🏆 최고예요! 다음 책도 골라 볼까요?", "💪 잘했어요! 독서 근육이 쑥쑥 자라요!"];
+    toast(praises[Math.floor(Math.random() * praises.length)]);
+  }
+  save(); renderResults(); renderShelf();
+}
+function copyTitle(id){
+  var title = BY_ID[id].title;
+  function done(){ toast("📋 제목을 복사했어요: " + title); }
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(title).then(done, function(){ fallback(); });
+  } else fallback();
+  function fallback(){
+    var ta = document.createElement("textarea");
+    ta.value = title; ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand("copy"); done(); }
+    catch (e) { toast("제목: " + title); }
+    document.body.removeChild(ta);
+  }
+}
+
+/* ---------- 독서 기록 ---------- */
+function renderShelf(){
+  var readIds = Object.keys(store.read);
+  var readDays = {};
+  readIds.forEach(function(id){ readDays[store.read[id]] = true; });
+
+  /* 연속 독서 일수: 오늘 또는 어제부터 거꾸로 */
+  var streak = 0, d = new Date();
+  if (!readDays[todayStr(d)]) d.setDate(d.getDate() - 1);
+  while (readDays[todayStr(d)]){ streak++; d.setDate(d.getDate() - 1); }
+
+  /* 이번 주(월~일) 읽은 권수 */
+  var now = new Date();
+  var monday = new Date(now); var dow = (now.getDay() + 6) % 7;
+  monday.setDate(now.getDate() - dow); monday.setHours(0,0,0,0);
+  var sunday = new Date(monday); sunday.setDate(monday.getDate() + 6); sunday.setHours(23,59,59,999);
+  var weekCount = readIds.filter(function(id){
+    var parts = store.read[id].split("-");
+    var rd = new Date(+parts[0], +parts[1] - 1, +parts[2]);
+    return rd >= monday && rd <= sunday;
+  }).length;
+
+  $("streakNum").textContent = streak + "일";
+  $("weekNum").textContent = weekCount + "권";
+  $("totalNum").textContent = readIds.length + "권";
+
+  var praise;
+  if (readIds.length === 0) praise = "🌱 첫 책을 읽으면 독서 기록이 시작돼요!";
+  else if (streak >= 7) praise = "🔥 " + streak + "일 연속 독서 중! 진짜 독서왕이에요!";
+  else if (streak >= 3) praise = "⭐ " + streak + "일 연속으로 읽고 있어요. 멋져요!";
+  else if (weekCount >= 3) praise = "📚 이번 주 벌써 " + weekCount + "권! 대단해요!";
+  else praise = "💛 책 읽는 습관이 자라고 있어요. 오늘도 한 권 어때요?";
+  $("praise").textContent = praise;
+
+  $("favList").innerHTML = store.fav.length
+    ? store.fav.map(function(id){
+        var b = BY_ID[id]; return b ? '<span class="pill">' + b.emoji + " " + esc(b.title) + "</span>" : "";
+      }).join("")
+    : '<span class="empty">아직 찜한 책이 없어요. 마음에 드는 책에 🤍를 눌러 보세요.</span>';
+  $("readList").innerHTML = readIds.length
+    ? readIds.map(function(id){
+        var b = BY_ID[id]; return b ? '<span class="pill">✅ ' + esc(b.title) + "</span>" : "";
+      }).join("")
+    : '<span class="empty">아직 읽은 책이 없어요. 다 읽으면 📖 버튼을 눌러 주세요.</span>';
+}
+
+/* ---------- 시작 ---------- */
+(function init(){
+  var now = new Date();
+  var days = ["일","월","화","수","목","금","토"];
+  $("dateLine").textContent = (now.getMonth()+1) + "월 " + now.getDate() + "일 " + days[now.getDay()] + "요일";
+  $("bookCounts").textContent = "1~2학년 " + BOOKS["12"].length + "권 · 3~4학년 " +
+    BOOKS["34"].length + "권 · 5~6학년 " + BOOKS["56"].length + "권, 모두 " + ALL.length +
+    "권 중에서 골라 드려요. 그림책·동화·판타지·추리·과학·역사·예술·스포츠·만화·시·고전·환경·요리·진로·정보책까지 골고루 담았고, 한 학년 위 도전 책과 한 학년 아래 쉬운 책도 섞어 추천해요.";
+  renderGrades();
+  renderTags();
+  renderSeg("lenSeg", [[1,"🐣 짧게 읽을래요"],[2,"📖 보통이 좋아요"],[3,"🐘 길게 푹 빠질래요"],[0,"🤷 상관없어요"]], "len");
+  renderSeg("diffSeg", [[1,"😊 쉬운 책"],[2,"🎯 딱 맞는 책"],[3,"🚀 도전하는 책"]], "diff");
+  renderSeg("picSeg", [[3,"🎨 그림이 많으면 좋아요"],[0,"🤷 상관없어요"],[1,"📝 글 위주가 좋아요"]], "pic");
+  renderToday();
+  renderShelf();
+
+  $("recommendBtn").addEventListener("click", function(){
+    state.round = 0;
+    recommend();
+    $("resultsSection").scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+  $("againBtn").addEventListener("click", function(){
+    var exclude = state.current.map(function(p){ return p.book.id; });
+    state.round++;
+    recommend(exclude);
+    toast("🔀 새로운 책 3권을 골랐어요!");
+  });
+})();
+</script>
+</body>
+</html>
