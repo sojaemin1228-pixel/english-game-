@@ -5759,7 +5759,7 @@ const Multi = (function () {
   var RAID_BOSSES = ['dragon', 'darklord', 'kraken', 'astros', 'ignir', 'glacia', 'chronos', 'arcadia'];
 
   var gen = 0;
-  var peer = null, isHost = false, roomCode = '', mySlot = '', hostConn = null;
+  var peer = null, relay = null, isHost = false, roomCode = '', mySlot = '', hostConn = null;
   var conns = {};
   var room = null;
   var myName = '', myJob = 'warrior';
@@ -5795,6 +5795,126 @@ const Multi = (function () {
   }
   function broadcastRoom() { if (isHost && room) broadcast({ t: 'room', room: roomSnapshot() }); }
 
+  /* ---------- WebSocket 릴레이(폴백) ----------
+     PeerJS(WebRTC)는 같은 와이파이에서도 기기·공유기·방화벽·통신사 NAT에 따라 연결이 막히는 경우가 있어요.
+     그래서 PeerJS와 동시에 443 포트 WebSocket(MQTT) 릴레이로도 같은 방을 열어 두고, 먼저 연결되는 쪽으로 진행한다.
+     (PeerJS Peer / DataConnection과 같은 최소 API만 흉내 낸다) */
+  var RELAY_WS = 'wss://public:public@public.cloud.shiftr.io';
+  function RelayConn(rp, remoteId, open) {
+    this._rp = rp; this.peer = remoteId; this.open = !!open; this._h = {}; this._closed = false; this.__relay = true; this.__pid = null;
+  }
+  RelayConn.prototype.on = function (ev, fn) { (this._h[ev] = this._h[ev] || []).push(fn); return this; };
+  RelayConn.prototype._emit = function (ev, a) { (this._h[ev] || []).slice().forEach(function (f) { try { f(a); } catch (e) {} }); };
+  RelayConn.prototype.send = function (msg) { if (this._closed || !this.open) return; this._rp._pub(msg); };
+  RelayConn.prototype.close = function () {
+    if (this._closed) return; this._closed = true; this.open = false;
+    this._rp._drop(this.peer);
+    this._emit('close');
+  };
+  function RelayPeer(id) {
+    this.id = (typeof id === 'string' && id) ? id : '';
+    this._host = !!this.id;               /* 호스트: id = 방 토픽(PREFIX+코드) */
+    this._h = {}; this._closed = false; this._ws = null; this._ready = false;
+    this._conns = {}; this._hostConn = null;
+    this._cid = (this._host ? 'h' : 'g') + Math.random().toString(36).slice(2, 12);
+    this._topic = this.id; this._ping = null; this._retry = null; this._gen = 0; this._connack = false; this._subscribed = false;
+    this._open();
+  }
+  RelayPeer.prototype.on = function (ev, fn) { (this._h[ev] = this._h[ev] || []).push(fn); return this; };
+  RelayPeer.prototype._emit = function (ev, a) { (this._h[ev] || []).slice().forEach(function (f) { try { f(a); } catch (e) {} }); };
+  RelayPeer.prototype._str = function (s) { var b = new TextEncoder().encode(s); var o = new Uint8Array(b.length + 2); o[0] = b.length >> 8; o[1] = b.length & 255; o.set(b, 2); return o; };
+  RelayPeer.prototype._cat = function (a, b) { var o = new Uint8Array(a.length + b.length); o.set(a, 0); o.set(b, a.length); return o; };
+  RelayPeer.prototype._rem = function (len) { var o = []; do { var d = len % 128; len = Math.floor(len / 128); if (len > 0) d |= 128; o.push(d); } while (len > 0); return new Uint8Array(o); };
+  RelayPeer.prototype._pkt = function (type, body) { if (!this._ws || this._ws.readyState !== 1) return; try { this._ws.send(this._cat(this._cat(new Uint8Array([type]), this._rem(body.length)), body)); } catch (e) {} };
+  RelayPeer.prototype._connectPkt = function () {
+    var b = this._cat(this._str('MQTT'), new Uint8Array([4, 0xC2, 0, 50]));
+    b = this._cat(b, this._str(this._cid)); b = this._cat(b, this._str('public')); b = this._cat(b, this._str('public'));
+    this._pkt(0x10, b);
+  };
+  RelayPeer.prototype._subPkt = function (topic, pid) {
+    var b = new Uint8Array([pid >> 8, pid & 255]); b = this._cat(b, this._str(topic)); b = this._cat(b, new Uint8Array([0]));
+    this._pkt(0x82, b);
+  };
+  RelayPeer.prototype._open = function () {
+    var self = this, gen = ++this._gen;
+    if (this._closed || typeof WebSocket === 'undefined') return;
+    var ws; try { ws = new WebSocket(RELAY_WS, ['mqtt']); } catch (e) { return; }
+    ws.binaryType = 'arraybuffer'; this._ws = ws; this._ready = false;
+    ws.onopen = function () { if (gen !== self._gen || self._closed) return; self._connectPkt(); };
+    ws.onmessage = function (ev) { if (gen !== self._gen || self._closed) return; self._onData(ev.data); };
+    ws.onerror = function () {};
+    ws.onclose = function () {
+      if (gen !== self._gen || self._closed) return;
+      self._ready = false; self._connack = false; self._subscribed = false;
+      if (self._ping) { clearInterval(self._ping); self._ping = null; }
+      if (self._retry) return;
+      self._retry = setTimeout(function () { self._retry = null; if (!self._closed && gen === self._gen) self._open(); }, 1600);
+    };
+  };
+  RelayPeer.prototype._onData = function (buf) {
+    var b = new Uint8Array(buf), i = 0, self = this;
+    while (i < b.length) {
+      var type = b[i], mul = 1, len = 0, pos = i + 1, d;
+      do { d = b[pos++]; len += (d & 127) * mul; mul *= 128; } while (d & 128);
+      var end = Math.min(b.length, pos + len), body = b.subarray(pos, end);
+      if (type === 0x20) { /* CONNACK */
+        if (body[1] === 0) { this._connack = true; if (this._topic && !this._subscribed && !this._ready) { this._subscribed = true; this._subPkt(this._topic, 1); } }
+      } else if (type === 0x90) { /* SUBACK */
+        if (!this._ready) {
+          this._ready = true;
+          if (this._ping) clearInterval(this._ping);
+          this._ping = setInterval(function () { self._pkt(0xC0, new Uint8Array(0)); }, 20000);
+          if (this._hostConn && !this._hostConn.open) { this._hostConn.open = true; this._hostConn._emit('open'); }
+          this._emit('open', this.id || this._cid);
+        }
+      } else if ((type & 0xF0) === 0x30) { /* PUBLISH */
+        var tl = (body[0] << 8) | body[1];
+        var payload = new TextDecoder().decode(body.subarray(2 + tl));
+        this._onMsg(payload);
+      }
+      i = end;
+    }
+  };
+  RelayPeer.prototype._onMsg = function (payload) {
+    var wrap; try { wrap = JSON.parse(payload); } catch (e) { return; }
+    if (!wrap || wrap.f === this._cid) return;
+    var msg = wrap.m;
+    if (this._host) {
+      var c = this._conns[wrap.f];
+      if (!c) { c = new RelayConn(this, wrap.f, true); this._conns[wrap.f] = c; this._emit('connection', c); }
+      c._emit('data', msg);
+    } else if (this._hostConn) {
+      var hc = this._hostConn;
+      if (!hc.open) { hc.open = true; hc._emit('open'); }
+      hc._emit('data', msg);
+    }
+  };
+  RelayPeer.prototype._pub = function (msg) {
+    if (!this._ready || !this._topic) return;
+    var payload = JSON.stringify({ f: this._cid, m: msg });
+    this._pkt(0x30, this._cat(this._str(this._topic), new TextEncoder().encode(payload)));
+  };
+  RelayPeer.prototype._drop = function (remoteId) { if (this._conns[remoteId]) delete this._conns[remoteId]; };
+  RelayPeer.prototype.connect = function (remoteId) {
+    var c = new RelayConn(this, remoteId, false);
+    this._hostConn = c; this._topic = remoteId;
+    if (this._ready) {
+      this._subPkt(remoteId, 2);
+      var self = this; c.open = true; setTimeout(function () { if (!c._closed && self._hostConn === c) c._emit('open'); }, 0);
+    } else if (this._connack && !this._subscribed) {
+      this._subscribed = true; this._subPkt(remoteId, 1);
+    }
+    return c;
+  };
+  RelayPeer.prototype.destroy = function () {
+    this._closed = true; this._gen++;
+    if (this._ping) { clearInterval(this._ping); this._ping = null; }
+    if (this._retry) { clearTimeout(this._retry); this._retry = null; }
+    try { if (this._ws) this._ws.close(); } catch (e) {}
+    this._ws = null; this._conns = {}; this._hostConn = null; this._ready = false;
+  };
+  RelayPeer.prototype.reconnect = function () {};
+
   /* ---------- 정리 ---------- */
   function closeMpModal() {
     var h = el('mp-modal-root');
@@ -5814,7 +5934,8 @@ const Multi = (function () {
     try { if (hostConn) hostConn.close(); } catch (e) {}
     for (var k in conns) { try { conns[k].conn.close(); } catch (e) {} }
     try { if (peer) peer.destroy(); } catch (e) {}
-    peer = null; hostConn = null; conns = {}; isHost = false; roomCode = ''; mySlot = ''; room = null;
+    try { if (relay) relay.destroy(); } catch (e) {}
+    peer = null; relay = null; hostConn = null; conns = {}; isHost = false; roomCode = ''; mySlot = ''; room = null;
     raid = null; quiz = null; quizLocal = null; raidMe = null; raidResultShown = false; lastRaidSeq = 0; lastRaidBoss = null;
     closeMpModal();
   }
@@ -5830,7 +5951,7 @@ const Multi = (function () {
   }
   function exitToTitle() {
     snd('click');
-    if (peer && isHost && room) broadcast({ t: 'closed', msg: '호스트가 방을 닫았어요.' });
+    if ((peer || relay) && isHost && room) broadcast({ t: 'closed', msg: '호스트가 방을 닫았어요.' });
     destroyPeer();
     showScreen('title');
     try { refreshTitleButtons(); } catch (e) {}
@@ -5891,40 +6012,57 @@ const Multi = (function () {
   /* ---------- 방 만들기 (호스트) ---------- */
   function createRoom(attempt) {
     var Ctor = peerCtor();
-    if (!Ctor) { renderMenu('연결 라이브러리를 불러오지 못했어요. 인터넷 연결을 확인한 뒤 다시 시도해 주세요.', true); return; }
     destroyPeer();
     isHost = true; mySlot = 'host';
     roomCode = genCode();
     room = { code: roomCode, mode: 'raid', bossKey: 'ignir', phase: 'lobby', players: [{ id: 'host', name: myName, job: myJob, isHost: true }] };
     bodyEl().innerHTML = '<div class="mp-wrap"><div class="mp-card"><div class="mp-wait"><div class="mp-spin"></div><span>방을 여는 중이에요… 잠시만 기다려 주세요!</span></div></div></div>';
     setStatus('방을 여는 중…', '');
-    var g = gen;
-    try {
-      peer = new Ctor(PREFIX + roomCode, { debug: 1 });
-    } catch (e) {
-      renderMenu('방을 열지 못했어요: ' + e.message, true); return;
-    }
-    peer.on('open', function () {
-      if (g !== gen) return;
+    var g = gen, opened = false, relayOn = false, peerFailed = false;
+    function hostOpen() {
+      if (opened || g !== gen) return;
+      opened = true;
       setStatus('연결됨 · 방 코드 ' + roomCode, 'on');
       renderHostLobby('');
-    });
-    peer.on('connection', onGuestConn);
-    peer.on('disconnected', function () { if (g !== gen) return; try { peer.reconnect(); } catch (e) {} });
-    peer.on('error', function (err) {
-      if (g !== gen) return;
-      var type = err && err.type ? err.type : '';
-      if (type === 'unavailable-id' && attempt < 4) {
-        try { peer.destroy(); } catch (e) {}
-        peer = null;
-        setTimeout(function () { if (g === gen) createRoom(attempt + 1); }, 80);
-        return;
-      }
+    }
+    function hostFail() {
+      if (g !== gen || opened) return;
       destroyPeer();
-      var m = '연결 서버에 닿지 못했어요. 인터넷 연결을 확인하고 다시 시도해 주세요.';
-      if (type === 'unavailable-id') m = '방 코드가 겹쳤어요. 다시 한 번 방 만들기를 눌러 주세요.';
-      renderMenu(m, true);
-    });
+      renderMenu('연결 서버에 닿지 못했어요. 인터넷 연결을 확인하고 다시 시도해 주세요.', true);
+    }
+    /* 1) PeerJS (WebRTC 직접 연결) */
+    if (Ctor) {
+      try { peer = new Ctor(PREFIX + roomCode, { debug: 1 }); } catch (e) { peer = null; }
+    }
+    if (peer) {
+      peer.on('open', hostOpen);
+      peer.on('connection', onGuestConn);
+      peer.on('disconnected', function () { if (g !== gen) return; try { if (peer) peer.reconnect(); } catch (e) {} });
+      peer.on('error', function (err) {
+        if (g !== gen) return;
+        var type = err && err.type ? err.type : '';
+        if (opened || relayOn) return;                 /* 이미 방이 열렸으면(릴레이 포함) WebRTC 쪽 오류는 무시 */
+        if (type === 'unavailable-id' && attempt < 4) {
+          try { if (peer) peer.destroy(); } catch (e) {}
+          peer = null;
+          setTimeout(function () { if (g === gen) createRoom(attempt + 1); }, 80);
+          return;
+        }
+        peerFailed = true;                             /* 릴레이가 열릴 때까지 잠시 기다린다 */
+      });
+    } else peerFailed = true;
+    /* 2) WebSocket 릴레이 — 같은 방 코드로 동시에 열어 둔다 */
+    try {
+      relay = new RelayPeer(PREFIX + roomCode);
+      relay.on('open', function () { if (g !== gen) return; relayOn = true; hostOpen(); });
+      relay.on('connection', onGuestConn);
+      relay.on('error', function () {});
+    } catch (e) { relay = null; }
+    /* 둘 다 실패하면 안내 */
+    setTimeout(function () {
+      if (g !== gen || opened) return;
+      if (peerFailed && !relayOn) hostFail();
+    }, 7000);
   }
 
   function onGuestConn(conn) {
@@ -5998,46 +6136,70 @@ const Multi = (function () {
     var code = ci ? ci.value.toUpperCase().replace(/[^A-Z0-9]/g, '') : '';
     if (code.length !== 5) { var m = el('mp-menu-msg'); if (m) { m.className = 'mp-msg err'; m.textContent = '방 코드 5자리를 입력해 주세요.'; } if (ci) ci.focus(); return; }
     var Ctor = peerCtor();
-    if (!Ctor) { renderMenu('연결 라이브러리를 불러오지 못했어요. 인터넷 연결을 확인해 주세요.', true); return; }
     destroyPeer();
     isHost = false; roomCode = code;
     bodyEl().innerHTML = '<div class="mp-wrap"><div class="mp-card"><div class="mp-wait"><div class="mp-spin"></div><span>방 <b>' + esc(code) + '</b> 를 찾는 중이에요…</span></div></div></div>';
     setStatus('방을 찾는 중…', '');
-    var g = gen;
-    try { peer = new Ctor(null, { debug: 1 }); }
-    catch (e) { renderMenu('연결하지 못했어요: ' + e.message, true); return; }
+    var g = gen, peerFailed = !Ctor;
     joinTimer = setTimeout(function () {
-      if (g !== gen) return;
+      if (g !== gen || room) return;
       destroyPeer();
-      renderMenu('방을 찾지 못했어요. 코드를 확인하거나 호스트가 방을 열었는지 봐 주세요.', true);
-    }, 14000);
-    peer.on('open', function () {
-      if (g !== gen) return;
-      try { hostConn = peer.connect(PREFIX + code, { reliable: true, serialization: 'json' }); }
-      catch (e) { destroyPeer(); renderMenu('방에 연결하지 못했어요.', true); return; }
-      hostConn.on('open', function () { if (g !== gen) return; sendTo(hostConn, { t: 'join', name: myName, job: myJob }); setStatus('방에 입장하는 중…', ''); });
-      hostConn.on('data', function (msg) { if (g === gen) onHostData(msg); });
-      hostConn.on('close', function () { if (g === gen) hostGone(); });
-      hostConn.on('error', function () { if (g === gen) hostGone(); });
-    });
-    peer.on('error', function (err) {
-      if (g !== gen) return;
-      var type = err && err.type ? err.type : '';
-      if (type === 'peer-unavailable') { destroyPeer(); renderMenu('그 코드의 방을 찾을 수 없어요. 코드를 다시 확인해 주세요.', true); }
-      else { destroyPeer(); renderMenu('연결에 실패했어요. 인터넷 연결을 확인하고 다시 시도해 주세요.', true); }
-    });
+      renderMenu(peerFailed ? '방을 찾지 못했어요. 코드를 확인하거나 호스트가 방을 열었는지 봐 주세요.' : '방을 찾지 못했어요. 코드를 확인하거나 호스트가 방을 열었는지 봐 주세요.', true);
+    }, 15000);
+
+    function attachGuestConn(hc) {
+      hc.on('data', function (msg) { if (g === gen) onHostData(msg, hc); });
+      hc.on('close', function () { if (g === gen && hostConn === hc) hostGone(); });
+      hc.on('error', function () { if (g === gen && hostConn === hc) hostGone(); });
+    }
+    function joinVia(hc) {
+      if (g !== gen || room) return;
+      hc.on('open', function () { if (g !== gen) return; sendTo(hc, { t: 'join', name: myName, job: myJob }); setStatus('방에 입장하는 중…', ''); });
+      attachGuestConn(hc);
+      if (!hostConn) hostConn = hc;
+    }
+
+    /* 1) PeerJS (WebRTC 직접 연결) */
+    if (Ctor) {
+      try { peer = new Ctor(null, { debug: 1 }); } catch (e) { peer = null; peerFailed = true; }
+      if (peer) {
+        peer.on('open', function () {
+          if (g !== gen || room) return;
+          try { var hc = peer.connect(PREFIX + code, { reliable: true, serialization: 'json' }); }
+          catch (e) { peerFailed = true; return; }
+          joinVia(hc);
+        });
+        peer.on('error', function (err) {
+          if (g !== gen) return;
+          peerFailed = true;                           /* 릴레이가 계속 시도 중이므로 여기서 끝내지 않는다 */
+        });
+      }
+    }
+    /* 2) WebSocket 릴레이 — WebRTC가 막히는 망에서도 같은 방 코드로 참가 */
+    try {
+      relay = new RelayPeer(null);
+      var rc = relay.connect(PREFIX + code);
+      joinVia(rc);
+    } catch (e) { relay = null; }
   }
   function hostGone() {
-    if (!peer && !hostConn) return;
+    if (!peer && !relay && !hostConn) return;
     var wasInRoom = !!room;
     destroyPeer();
     if (window.STARLIGHT && document.body.getAttribute('data-screen') === 'multi') {
       renderMenu(wasInRoom ? '호스트와의 연결이 끊어졌어요. 다시 참가해 주세요.' : '', wasInRoom);
     }
   }
-  function onHostData(msg) {
+  function onHostData(msg, viaConn) {
     if (!msg || !msg.t) return;
     if (msg.t === 'welcome') {
+      /* 먼저 도착한 전송로(PeerJS 또는 릴레이)를 정식 연결로 채택하고, 나머지 전송로는 정리한다 */
+      if (viaConn) {
+        if (hostConn && hostConn !== viaConn) { var oldConn = hostConn; hostConn = viaConn; try { oldConn.close(); } catch (e) {} }
+        else hostConn = viaConn;
+        if (hostConn.__relay) { try { if (peer) peer.destroy(); } catch (e) {} peer = null; }
+        else { try { if (relay) relay.destroy(); } catch (e) {} relay = null; }
+      }
       if (joinTimer) { clearTimeout(joinTimer); joinTimer = null; }
       mySlot = msg.you; room = msg.room;
       setStatus('연결됨 · 방 ' + room.code, 'on');
@@ -6147,7 +6309,7 @@ const Multi = (function () {
   /* ---------- 방 나가기 ---------- */
   function leaveRoom() {
     var wasHost = isHost;
-    if (wasHost && peer && room) broadcast({ t: 'closed', msg: '호스트가 방을 닫았어요. 친구가 새 방을 만들어 주세요!' });
+    if (wasHost && (peer || relay) && room) broadcast({ t: 'closed', msg: '호스트가 방을 닫았어요. 친구가 새 방을 만들어 주세요!' });
     else if (!wasHost && hostConn) { sendTo(hostConn, { t: 'leave' }); }
     destroyPeer();
     setStatus('', '');
@@ -6805,7 +6967,7 @@ const Multi = (function () {
     var back = el('btn-mp-back'); if (back) back.addEventListener('click', exitToTitle);
     window.addEventListener('beforeunload', function () {
       try {
-        if (peer && isHost && room) broadcast({ t: 'closed', msg: '호스트가 방을 닫았어요. 친구가 새 방을 만들어 주세요!' });
+        if ((peer || relay) && isHost && room) broadcast({ t: 'closed', msg: '호스트가 방을 닫았어요. 친구가 새 방을 만들어 주세요!' });
         else if (!isHost && hostConn) sendTo(hostConn, { t: 'leave' });
       } catch (e) {}
     });

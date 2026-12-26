@@ -738,6 +738,181 @@ h1,h2,h3,h4,p,ul,li{margin:0;padding:0;list-style:none;}
   .look-cell small{display:none;}
   .st-row .btn{font-size:.68rem;padding:4px 7px;}
 }
+/* ============ v4: 시작 캐릭터 선택 · 피버 · 룰렛 · 칭호 ============ */
+/* 타이틀: 캐릭터 변경 버튼 */
+#t-repick{font-size:.95rem;}
+/* ---- 시작 캐릭터 선택 화면 ---- */
+#screen-select{background:linear-gradient(180deg,#bfe7ff 0%,#ffe1ef 46%,#fff3da 100%);align-items:center;}
+.ss-bg{position:absolute;inset:0;pointer-events:none;background:
+  radial-gradient(circle at 14% 16%, rgba(255,255,255,.75) 0 42px, transparent 43px),
+  radial-gradient(circle at 22% 21%, rgba(255,255,255,.75) 0 30px, transparent 31px),
+  radial-gradient(circle at 84% 12%, rgba(255,255,255,.7) 0 38px, transparent 39px),
+  radial-gradient(circle at 92% 18%, rgba(255,255,255,.7) 0 26px, transparent 27px);}
+.ss-top{width:100%;max-width:980px;display:flex;align-items:center;gap:8px;padding:10px 14px 4px;flex:none;position:relative;z-index:2;}
+.ss-head{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.2;}
+.ss-head b{font-size:1.12rem;font-weight:900;color:#7a4b56;text-shadow:0 1px 0 #fff;}
+.ss-head small{font-size:.76rem;font-weight:800;color:var(--ink2);}
+.ss-scroll{flex:1;min-height:0;width:100%;max-width:980px;overflow-y:auto;overflow-x:hidden;padding:4px 14px 8px;position:relative;z-index:2;-webkit-overflow-scrolling:touch;}
+.ss-show{display:flex;align-items:center;gap:12px;background:linear-gradient(180deg,#fffdf9,#fff4e6);border:3px solid var(--out);border-radius:26px;padding:10px 14px 10px 10px;box-shadow:inset 0 2px 0 rgba(255,255,255,.92), 0 4px 0 rgba(74,52,46,.22), 0 10px 22px rgba(74,52,46,.12);margin-bottom:8px;}
+.ss-portrait{position:relative;width:146px;height:146px;flex:none;border-radius:22px;border:2.5px solid var(--out);background:radial-gradient(circle at 50% 30%,#fffaee,#ffe9d4 60%,#ffd9e8);overflow:hidden;display:flex;align-items:flex-end;justify-content:center;}
+.ss-portrait svg{width:114%;height:auto;margin-bottom:-6px;animation:ssBob 2.4s ease-in-out infinite;}
+@keyframes ssBob{0%,100%{transform:translateY(0) rotate(-1.6deg);}50%{transform:translateY(-6px) rotate(1.6deg);}}
+.ss-info{flex:1;min-width:0;}
+.ss-name{display:flex;align-items:center;flex-wrap:wrap;gap:5px;font-size:1.32rem;font-weight:900;line-height:1.15;}
+.ss-tag{display:inline-block;font-size:.72rem;font-weight:900;color:#c2506f;background:#ffe6ef;border:2px solid var(--out);border-radius:999px;padding:0 8px;line-height:1.5;}
+.ss-line{font-size:.84rem;font-weight:800;color:var(--ink2);margin-top:4px;line-height:1.35;}
+.ss-clsinfo{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px;font-size:.72rem;font-weight:800;}
+.ss-clsinfo span{background:#fff3e3;border:2px solid #ecd3bd;border-radius:999px;padding:0 8px;white-space:nowrap;}
+.ss-clsinfo .elem{border:2px solid var(--out);}
+.ss-sec{display:flex;align-items:baseline;gap:6px;margin:4px 2px 5px;flex-wrap:wrap;}
+.ss-sec-t{font-size:.92rem;font-weight:900;color:#7a4b56;}
+.ss-sec small{font-size:.68rem;font-weight:800;color:var(--ink3);}
+.ss-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:6px;}
+.char-cell{position:relative;display:flex;flex-direction:column;align-items:center;gap:0;border:2.5px solid var(--out);border-radius:18px;background:linear-gradient(180deg,#fffdf9,#fff1e2);padding:4px 2px 5px;box-shadow:0 3px 0 rgba(74,52,46,.2);text-align:center;transition:transform .08s;overflow:hidden;}
+.char-cell:active{transform:scale(.95);}
+.char-cell.on{background:linear-gradient(180deg,#fff7c9,#ffd45a);box-shadow:0 0 0 3px #ffe08a,0 3px 0 rgba(74,52,46,.25);transform:translateY(-2px);}
+.char-cell .char-art{width:100%;aspect-ratio:1;display:flex;align-items:flex-end;justify-content:center;overflow:hidden;}
+.char-cell .char-art svg{width:118%;height:auto;margin-bottom:-5px;}
+.char-cell.on .char-art svg{animation:ssBob 1.6s ease-in-out infinite;}
+.char-cell b{font-size:.76rem;font-weight:900;line-height:1.15;}
+.char-cell .char-own{font-size:.56rem;font-weight:900;color:#c2506f;line-height:1.25;white-space:nowrap;}
+.ss-classes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;}
+.cls-chip{position:relative;display:flex;align-items:center;justify-content:center;gap:3px;border:2.5px solid var(--out);border-radius:14px;background:linear-gradient(180deg,#fff,#fff1e2);padding:5px 2px;min-height:40px;font-size:.7rem;font-weight:900;box-shadow:0 2.5px 0 rgba(74,52,46,.22);white-space:nowrap;overflow:hidden;}
+.cls-chip.on{background:linear-gradient(180deg,#fff3c4,#ffd480);box-shadow:0 2.5px 0 var(--out), 0 0 0 3px #ffe08a;}
+.cls-chip.locked{background:#f4ece4;color:#b8a498;box-shadow:none;border-style:dashed;cursor:default;}
+.cls-chip .cc-rec{position:absolute;right:2px;top:2px;font-size:.5rem;font-weight:900;background:#ff8fb3;color:#fff;border-radius:999px;padding:0 4px;line-height:1.5;}
+.ss-foot{flex:none;width:100%;padding:6px 14px calc(10px + env(safe-area-inset-bottom,0px));display:flex;justify-content:center;position:relative;z-index:2;}
+.ss-foot .btn{width:min(520px,100%);}
+@media (min-width:760px){
+  .ss-grid{grid-template-columns:repeat(8,minmax(0,1fr));gap:8px;}
+  .ss-classes{grid-template-columns:repeat(8,minmax(0,1fr));}
+  .ss-portrait{width:168px;height:168px;}
+  .ss-name{font-size:1.5rem;}
+}
+@media (max-width:430px){
+  .ss-top{padding:8px 10px 2px;}
+  .ss-scroll{padding:2px 10px 6px;}
+  .ss-foot{padding:6px 10px calc(10px + env(safe-area-inset-bottom,0px));}
+  .ss-head b{font-size:1rem;}
+  .ss-head small{font-size:.68rem;}
+  .ss-portrait{width:118px;height:118px;}
+  .ss-name{font-size:1.12rem;}
+  .ss-tag{font-size:.64rem;}
+  .ss-line{font-size:.76rem;}
+  .ss-clsinfo{font-size:.66rem;}
+  .ss-grid{gap:5px;}
+  .char-cell b{font-size:.7rem;}
+  .char-cell .char-own{font-size:.5rem;}
+  .cls-chip{font-size:.62rem;min-height:36px;}
+}
+/* ---- 피버 게이지 ---- */
+.fever-row{display:flex;align-items:center;gap:6px;font-size:.7rem;font-weight:900;color:#c2506f;}
+.fever-row > span:first-child{display:inline-flex;align-items:center;gap:3px;white-space:nowrap;}
+#fever-combo{font-style:normal;color:#e0457b;font-size:.66rem;}
+.feverbar{flex:1;height:10px;background:#ffe9dc;border:2px solid var(--out);border-radius:999px;overflow:hidden;position:relative;}
+.feverbar i{display:block;height:100%;width:0%;background:linear-gradient(90deg,#ffd45a,#ff8f3c 45%,#ff4f8b 75%,#b86bff);border-radius:99px;transition:width .25s;position:relative;}
+.feverbar i::after{content:"";position:absolute;left:0;right:0;top:0;height:46%;background:rgba(255,255,255,.45);border-radius:99px;}
+.fever-row.active .feverbar i{background:linear-gradient(90deg,#ff5f8f,#ffd45a 30%,#7fd0ff 55%,#c9a8ff 75%,#ff8fb3);background-size:200% 100%;animation:feverFlow .8s linear infinite;}
+.fever-row.active > span:first-child{color:#d9204f;animation:ragePulse .4s ease-in-out infinite alternate;}
+@keyframes feverFlow{from{background-position:0 0;}to{background-position:200% 0;}}
+.bt-stage.fever .bt-scene::before{content:"";position:absolute;inset:0;z-index:5;pointer-events:none;box-shadow:inset 0 0 0 5px rgba(255,180,60,.6), inset 0 0 46px rgba(255,120,170,.5);animation:feverAura .9s ease-in-out infinite alternate;}
+@keyframes feverAura{from{opacity:.5;}to{opacity:1;}}
+.bt-stage.fever .unit.hero .unit-sprite{filter:drop-shadow(0 0 12px rgba(255,210,80,.95)) saturate(1.15);}
+.bt-stage.fever .bt-heroes::after{content:"🔥 FEVER";position:absolute;left:4px;top:-6px;font-size:.62rem;font-weight:900;color:#fff;background:linear-gradient(90deg,#ff5f8f,#ff9d2e);border:2px solid var(--out);border-radius:999px;padding:0 6px;animation:armedPulse .45s ease-in-out infinite alternate;z-index:6;}
+.bt-banner span.fever{background:linear-gradient(90deg,#ffd1e3,#fff2a8,#ffb3c9,#dcc9ff);color:#c4195b;font-size:clamp(1.1rem,3vw,1.7rem);animation:bannerIn 1.7s ease-out forwards;}
+.bt-banner span.gold{background:linear-gradient(90deg,#fff6c9,#ffd75e,#fff6c9);color:#8a5200;}
+.pop.fever{font-size:clamp(22px,3.4vw,34px);color:#ffb52e;-webkit-text-stroke-color:#7a2c47;}
+.pop.gold{font-size:clamp(22px,3.4vw,34px);color:#ffe14d;-webkit-text-stroke-color:#8a5200;}
+/* ---- 황금 슬라임 ---- */
+.unit.enemy.gold .unit-sprite svg{filter:drop-shadow(0 0 10px rgba(255,205,60,.95)) saturate(1.25) brightness(1.04);animation:goldShimmer 1.1s ease-in-out infinite alternate;}
+@keyframes goldShimmer{from{filter:drop-shadow(0 0 6px rgba(255,205,60,.7)) saturate(1.1) brightness(1);}to{filter:drop-shadow(0 0 16px rgba(255,225,90,1)) saturate(1.4) brightness(1.1);}}
+.enemy .unit-name .gold-tag{font-style:normal;font-size:.58rem;font-weight:900;background:#ffe14d;border-radius:999px;padding:0 4px;color:#7a4a00;}
+.unit.enemy.gold{width:clamp(80px,16vw,136px);}
+.unit.enemy.gold .gold-badge{position:absolute;left:50%;top:-15px;transform:translateX(-50%);font-size:.6rem;font-weight:900;background:linear-gradient(90deg,#fff3a8,#ffd75e);border:2px solid var(--out);border-radius:999px;padding:0 6px;white-space:nowrap;z-index:3;box-shadow:0 2px 0 rgba(74,52,46,.25);line-height:1.5;}
+.unit.enemy.gold .unit-hp i{background:linear-gradient(180deg,#fff3a8,#ffb01f);}
+/* ---- 승리 색종이 ---- */
+.cf{position:absolute;top:-16px;border-radius:3px;opacity:.95;pointer-events:none;animation:cfFall var(--d,1.6s) ease-in var(--dl,0s) forwards;}
+@keyframes cfFall{0%{transform:translateY(-20px) rotate(0);opacity:1;}100%{transform:translateY(560px) rotate(var(--r,360deg));opacity:.8;}}
+.modal-card .cf{top:-10px;}
+@keyframes cfFallSm{0%{transform:translateY(-16px) rotate(0);opacity:1;}100%{transform:translateY(520px) rotate(var(--r,360deg));opacity:.6;}}
+/* ---- 반짝 보물 룰렛 ---- */
+.extra-card.wheel{grid-column:1/-1;background:linear-gradient(135deg,#ffe6f0,#fff3c9 45%,#d9ecff);}
+.extra-card.wheel.ready{animation:chestPulse 1.4s ease-in-out infinite;}
+.wheel-wrap{position:relative;width:224px;height:224px;margin:6px auto 4px;}
+.wheel-rim{position:absolute;inset:-9px;border-radius:50%;border:4px solid var(--out);background:conic-gradient(#ffd45a,#ff8fb3,#7fd0ff,#a8e6cf,#d9c6ff,#ffd45a);box-shadow:0 5px 0 rgba(74,52,46,.28);}
+.wheel-pointer{position:absolute;left:50%;top:-18px;transform:translateX(-50%);z-index:4;font-size:26px;line-height:1;color:#ff4f8b;-webkit-text-stroke:3px var(--out);paint-order:stroke fill;filter:drop-shadow(0 2px 0 rgba(74,52,46,.3));}
+.wheel-disc{position:absolute;inset:0;border-radius:50%;border:4px solid var(--out);overflow:hidden;transform:rotate(0deg);will-change:transform;}
+.wheel-disc .ws{position:absolute;inset:0;transform:rotate(calc(var(--i) * 45deg));}
+.wheel-disc .ws span{position:absolute;left:50%;top:6px;transform:translateX(-50%);font-size:17px;line-height:1;filter:drop-shadow(0 1px 0 rgba(255,255,255,.8));}
+.wheel-hub{position:absolute;left:50%;top:50%;width:58px;height:58px;margin:-29px 0 0 -29px;border-radius:50%;background:#fffdf9;border:4px solid var(--out);display:flex;align-items:center;justify-content:center;font-size:1.5rem;z-index:3;box-shadow:0 3px 0 rgba(74,52,46,.25);}
+.wheel-result{min-height:44px;text-align:center;font-size:.86rem;font-weight:900;color:var(--ink2);margin:4px 0 2px;}
+.wheel-result .wr-ico{font-size:1.9rem;line-height:1.1;}
+.wheel-result b{display:block;font-size:1.05rem;color:#c2506f;}
+.wheel-result small{display:block;font-size:.74rem;color:var(--ink2);font-weight:800;}
+.wheel-result-card{animation:resIn .38s cubic-bezier(.2,1.4,.4,1);}
+.wheel-result .wr-free{display:inline-block;margin-top:2px;font-size:.68rem;font-weight:900;background:#ffe6ef;border:2px solid var(--out);border-radius:999px;padding:0 8px;color:#c2506f;}
+.wheel-note{text-align:center;font-size:.72rem;font-weight:800;color:var(--ink3);line-height:1.7;padding:1px 0 2px;}
+.modal-confetti{position:absolute;inset:0;overflow:hidden;pointer-events:none;border-radius:24px;}
+/* ---- 칭호 ---- */
+.tab-btn span{font-size:.86em;opacity:.85;}
+#codex-tabs{gap:4px;}
+#codex-tabs .tab-btn{padding:8px 3px;font-size:.82rem;white-space:nowrap;}
+.title-list{display:flex;flex-direction:column;gap:7px;}
+.title-item{display:flex;align-items:center;gap:9px;background:#fffdf9;border:2.5px solid var(--out);border-radius:18px;padding:7px 9px;box-shadow:0 3px 0 rgba(74,52,46,.16);}
+.title-item.owned{background:linear-gradient(180deg,#fffbe6,#ffefb8);}
+.title-item.equipped{box-shadow:0 0 0 3px #ffd75e,0 3px 0 rgba(74,52,46,.22);}
+.ti-ico{width:40px;height:40px;border-radius:50%;border:2.5px solid var(--out);display:flex;align-items:center;justify-content:center;font-size:1.2rem;flex:none;background:#f3e9e0;}
+.title-item.owned .ti-ico{background:#ffd75e;}
+.ti-body{flex:1;min-width:0;}
+.ti-body b{display:flex;align-items:center;gap:4px;flex-wrap:wrap;font-size:.88rem;font-weight:900;}
+.ti-body small{font-size:.7rem;color:var(--ink2);font-weight:800;}
+.ti-eq{font-size:.6rem;font-weight:900;background:#4a342e;color:#fff;border-radius:999px;padding:0 5px;}
+.ti-btns{flex:none;}
+.ti-lock{font-size:.72rem;font-weight:900;color:var(--ink3);}
+button.hc-title{border:2px solid #e3c7d2;background:#fff7fb;border-radius:999px;padding:0 8px;line-height:1.5;cursor:pointer;box-shadow:0 2px 0 rgba(74,52,46,.12);}
+button.hc-title:active{transform:translateY(1px);}
+.party-repick{flex:1 1 100%;display:flex;justify-content:flex-end;}
+@media (max-width:430px){
+  #codex-tabs .tab-btn{font-size:.74rem;}
+  .wheel-wrap{width:196px;height:196px;}
+  .wheel-disc .ws span{font-size:14px;top:4px;}
+  .wheel-hub{width:48px;height:48px;margin:-24px 0 0 -24px;font-size:1.25rem;}
+}
+/* ============ v4.1: 시즌 2 — 반짝 너머 대모험 (월드 13~20) ============ */
+#season-tabs{margin:0 0 8px;gap:4px;}
+#season-tabs .tab-btn{padding:8px 4px;font-size:.86rem;white-space:nowrap;}
+#season-tabs .tab-btn[data-season="2"].on{background:linear-gradient(180deg,#efe4ff,#b99cff);color:#3a1d78;}
+.season-banner{display:flex;align-items:center;gap:10px;border:3px solid var(--out);border-radius:22px;padding:8px 12px;margin-bottom:10px;box-shadow:inset 0 2px 0 rgba(255,255,255,.92), 0 4px 0 rgba(74,52,46,.22), 0 10px 22px rgba(74,52,46,.12);}
+.season-banner.s1{background:linear-gradient(135deg,#fff3c9,#ffe0f0 60%,#d9ecff);}
+.season-banner.s2{background:linear-gradient(135deg,#e7dbff,#ffd9ec 40%,#fff3b0 75%,#c9ecff);}
+.season-banner.locked{background:linear-gradient(135deg,#efe9f6,#f6eff9 60%,#e6e0f2);}
+.season-banner .sb-ico{font-size:1.6rem;flex:none;line-height:1;}
+.season-banner .sb-txt{flex:1;min-width:0;}
+.season-banner b{display:block;font-size:.94rem;font-weight:900;color:#5b3a8a;}
+.season-banner small{display:block;font-size:.7rem;font-weight:800;color:var(--ink2);line-height:1.35;}
+.season-banner .sb-boss{width:54px;height:54px;flex:none;}
+.season-banner .sb-boss svg{width:100%;height:100%;filter:drop-shadow(0 2px 0 rgba(74,52,46,.2));}
+.season-banner .sb-boss.lock svg{filter:grayscale(1) brightness(1.4) opacity(.45);}
+.season-banner .sb-chip{display:inline-block;font-size:.62rem;font-weight:900;background:#fff;border:2px solid var(--out);border-radius:999px;padding:0 6px;color:#c2506f;}
+.season-banner .sb-chips{display:flex;flex-wrap:wrap;gap:3px;margin-top:3px;}
+.wbg-13{background:linear-gradient(120deg,#221f5e,#5546a8 45%,#8fd8ff);color:#fff;}
+.wbg-14{background:linear-gradient(120deg,#ffd3e6,#ffe9c9 50%,#c9ecff);}
+.wbg-15{background:linear-gradient(120deg,#1f2a6b,#3d4aa8 50%,#ffe08a);color:#fff;}
+.wbg-16{background:linear-gradient(120deg,#ffe0ec,#fff3c9 50%,#ffd0a8);}
+.wbg-17{background:linear-gradient(120deg,#c9f6ff,#e0fff4 50%,#bfe6ff);}
+.wbg-18{background:linear-gradient(120deg,#ffd9e8,#ffeaea 45%,#e6d9ff);}
+.wbg-19{background:linear-gradient(120deg,#bfe3ff,#e6f6ff 50%,#ffffff);}
+.wbg-20{background:linear-gradient(120deg,#2a1b5e,#6a3fb0 35%,#ff8fb3 62%,#ffd75e 85%);color:#fff;}
+.wbg-13::after,.wbg-15::after,.wbg-20::after{background:linear-gradient(90deg,rgba(18,12,56,.82) 0%,rgba(18,12,56,.46) 44%,rgba(18,12,56,0) 82%);}
+.wbg-13 h3,.wbg-15 h3,.wbg-20 h3{text-shadow:0 1px 2px rgba(0,0,0,.55);}
+.wbg-13 .wc-num,.wbg-15 .wc-num,.wbg-20 .wc-num{color:#5b3a8a;}
+@media (max-width:430px){
+  #season-tabs .tab-btn{font-size:.76rem;padding:7px 2px;}
+  .season-banner{padding:7px 9px;gap:7px;}
+  .season-banner b{font-size:.84rem;}
+  .season-banner small{font-size:.64rem;}
+  .season-banner .sb-boss{width:44px;height:44px;}
+}
 </style>
 </head>
 <body>
@@ -767,12 +942,32 @@ h1,h2,h3,h4,p,ul,li{margin:0;padding:0;list-style:none;}
       </div>
       <div class="t-actions">
         <button id="t-continue" class="btn btn-pink btn-xl hidden">▶ 이어하기</button>
+        <button id="t-repick" class="btn btn-white btn-lg hidden">🎭 캐릭터 변경</button>
         <button id="t-start" class="btn btn-gold btn-xl">🌈 모험 시작</button>
       </div>
       <div class="t-badges">
-        <span>🗺️ 12개 월드</span><span>🏟️ 48개 스테이지</span><span>👾 48종 몬스터</span><span>⚔️ 8종 직업</span><span>🎭 외형 8종</span><span>🐾 12마리 펫</span><span>📈 능력치 강화</span>
+        <span>🗺️ 20개 월드 (시즌 1·2)</span><span>🏟️ 80개 스테이지</span><span>👾 80종 몬스터</span><span>⚔️ 8종 직업</span><span>🎭 외형 8종</span><span>🐾 12마리 펫</span><span>📈 능력치 강화</span><span>🔥 피버 타임</span><span>🎡 반짝 보물 룰렛</span>
       </div>
       <p class="t-note">동글동글 말랑 용사단과 별빛을 되찾아 줘!</p>
+    </div>
+  </section>
+
+  <!-- ================= START SELECT (v4) ================= -->
+  <section id="screen-select" class="screen" data-screen="select">
+    <div class="ss-bg" aria-hidden="true"></div>
+    <header class="ss-top">
+      <button class="icon-btn" id="ss-back" aria-label="뒤로">←</button>
+      <div class="ss-head"><b id="ss-heading">🌈 어떤 친구로 시작할까?</b><small id="ss-sub">마음에 드는 친구를 콕 찍어 골라요!</small></div>
+    </header>
+    <div class="ss-scroll" id="ss-scroll">
+      <div class="ss-show" id="ss-show"></div>
+      <div class="ss-sec"><span class="ss-sec-t">🎭 용사단 친구 8명</span><small>눌러서 골라요</small></div>
+      <div class="ss-grid" id="ss-grid"></div>
+      <div class="ss-sec"><span class="ss-sec-t">🎒 시작 직업</span><small id="ss-class-note"></small></div>
+      <div class="ss-classes" id="ss-classes"></div>
+    </div>
+    <div class="ss-foot">
+      <button class="btn btn-gold btn-xl" id="ss-go"><span id="ss-go-label">이 용사로 모험 시작! 🚀</span></button>
     </div>
   </section>
 
@@ -791,6 +986,11 @@ h1,h2,h3,h4,p,ul,li{margin:0;padding:0;list-style:none;}
     <div class="page-scroll" id="map-scroll">
       <section class="hero-card" id="hero-card"></section>
       <section class="map-extra" id="map-extra"></section>
+      <div class="tabs season-tabs" id="season-tabs" role="tablist" aria-label="시즌 선택">
+        <button class="tab-btn on" data-season="1" role="tab">🌼 시즌 1 · 별빛 토벌</button>
+        <button class="tab-btn" data-season="2" role="tab">✨ 시즌 2 · 반짝 너머</button>
+      </div>
+      <div class="season-banner" id="season-banner"></div>
       <section class="world-list" id="world-list"></section>
     </div>
   </section>
@@ -851,18 +1051,20 @@ h1,h2,h3,h4,p,ul,li{margin:0;padding:0;list-style:none;}
   <!-- ================= CODEX / ACHIEVEMENTS ================= -->
   <section id="screen-codex" class="screen" data-screen="codex">
     <header class="topbar">
-      <div class="brand">📖 몬스터 도감 · 업적</div>
+      <div class="brand">📖 도감 · 업적 · 칭호</div>
       <div class="top-right">
         <div class="cur cur-gem"><b id="c-gems">0</b><i>💗</i></div>
       </div>
     </header>
     <div class="page-scroll">
       <div class="tabs" id="codex-tabs">
-        <button class="tab-btn on" data-ctab="codex">📖 몬스터 도감 <span id="codex-count">0/48</span></button>
-        <button class="tab-btn" data-ctab="ach">🏆 업적 트로피 <span id="ach-count">0/19</span></button>
+        <button class="tab-btn on" data-ctab="codex">📖 도감 <span id="codex-count">0/80</span></button>
+        <button class="tab-btn" data-ctab="ach">🏆 업적 <span id="ach-count">0/34</span></button>
+        <button class="tab-btn" data-ctab="titles">🏅 칭호 <span id="title-count">0/12</span></button>
       </div>
       <div id="codex-pane-codex"></div>
       <div id="codex-pane-ach" class="hidden"></div>
+      <div id="codex-pane-titles" class="hidden"></div>
     </div>
   </section>
 
@@ -900,6 +1102,7 @@ h1,h2,h3,h4,p,ul,li{margin:0;padding:0;list-style:none;}
       <div class="bt-party" id="bt-party"></div>
       <div class="bt-log" id="bt-log">모험이 시작돼요!</div>
       <div class="link-row" id="link-row"><span>🌈 연계 게이지</span><div class="linkbar"><i id="link-fill"></i></div><span id="link-txt">0%</span></div>
+      <div class="fever-row" id="fever-row"><span>🔥 피버 게이지<b id="fever-combo"></b></span><div class="feverbar"><i id="fever-fill"></i></div><span id="fever-txt">0%</span></div>
       <div class="bt-actions" id="bt-actions">
         <button class="act-btn basic" id="act-basic"><b>⚔️ 공격</b><small>타이밍 크리티컬!</small></button>
         <button class="act-btn" id="act-s1"><b>✨ 스킬1</b><small>쿨타임</small><i class="cd hidden"></i></button>
@@ -1320,6 +1523,197 @@ const ACHS = [
 const UNLOCK_ORDER = ['mochi','hachi','pudding','momong','ninja','chef','idol','summoner'];
 const TITLES = [ [1,'새싹 용사'], [5,'별빛 견습 기사'], [9,'먼작귀 수호대장'], [14,'별빛 지킴이'], [19,'전설의 용사단장'] ];
 const TOWER_MINION_CYCLE = ['jelly','creamMush','sparkFish','grumpCloud','moonBat','honeyBee','icePenguin','hotCapybara','ticketFairy','windupDoll','starCat','candyGuard'];
+
+/* ============================================================
+   v4 — 시작 캐릭터 선택 · 피버 타임 · 황금 슬라임 · 반짝 보물 룰렛 · 칭호
+   ============================================================ */
+/* 시작 캐릭터 선택: 8명 먼작귀 친구(외형) 한 줄 소개 */
+const START_LOOKS = ['mochi', 'hachi', 'pudding', 'momong', 'ninja', 'chef', 'idol', 'summoner'];
+const STARTER_CLASSES = ['mochi', 'hachi', 'pudding', 'momong'];
+const START_HINTS = {
+  mochi:   { tag: '포근포근 수호 천사',    line: '폭신 방패로 친구를 꼭 지켜 주는 든든 친구!' },
+  hachi:   { tag: '반짝반짝 별마법사',     line: '유성우를 쏟아 내는 하늘빛 마법 친구!' },
+  pudding: { tag: '명중률 100% 토끼 궁수', line: '하트 화살로 약점을 콕! 크리티컬 대장!' },
+  momong:  { tag: '다정다감 힐러',         line: '무지개 방울로 모두를 토닥토닥 낫게 해요!' },
+  ninja:   { tag: '스피디 밤톨 닌자',      line: '분신 연타로 살금살금 쾌속 공격!' },
+  chef:    { tag: '달콤달콤 요리사',       line: '디저트 파티로 아군에게 힘을 불어넣어요!' },
+  idol:    { tag: '무대 위의 스타',        line: '하트 음파로 모두를 들뜨게! 광역 최강!' },
+  summoner:{ tag: '솜사탕 소환사',         line: '미니 구름곰을 불러 함께 싸워요!' }
+};
+const CLASS_SHORT = { mochi: '모찌 기사', hachi: '하치 마법사', pudding: '푸딩 궁수', momong: '모몽 힐러', ninja: '밤톨 닌자', chef: '쿠키 요리사', idol: '별이 아이돌', summoner: '솜솜 소환사' };
+
+/* 피버 타임 — 연속 GOOD/PERFECT·가드로 게이지를 채우면 자동 발동 */
+const FEVER = { max: 100, mul: 1.35, turns: 3 };
+
+/* 황금 슬라임 — 보스전이 아닌 일반 스테이지에 가끔 등장하는 보너스 몬스터 (도감 48종에는 포함되지 않음) */
+const GOLD_SLIME = { name: '황금 슬라임', elem: 'star', gold: true, desc: '반짝반짝 황금빛! 만나면 행운이 와요.',
+  art: { kind: 'slime', fill: '#ffd24a', fill2: '#fff6c4', top: 'royal', accent: '#ff9d2e', eyes: 'star', mouth: 'w', sparkle: true } };
+const GOLD_CHANCE = 0.12;
+
+/* 칭호 12종 — 조건 달성 → 받기(별코인 선물) → 장착하면 맵의 용사 카드에 표시 */
+const TITLE_LIST = [
+  { id: 'sprout',  name: '새싹 용사',       icon: '🌱', reward: 20,  desc: '첫 전투를 승리했어요',            check: s => (s.stats.wins || 0) >= 1 },
+  { id: 'perfect', name: '완벽한 타이밍',   icon: '🎯', reward: 30,  desc: 'PERFECT 타이밍 15번 성공',        check: s => (s.stats.perfects || 0) >= 15 },
+  { id: 'gold',    name: '황금 사냥꾼',     icon: '✨', reward: 40,  desc: '황금 슬라임을 물리쳤어요',        check: s => (s.stats.goldKills || 0) >= 1 },
+  { id: 'solo',    name: '단독 에이스',     icon: '🌟', reward: 40,  desc: '단독 출전으로 스테이지를 클리어', check: s => (s.stats.soloWins || 0) >= 1 },
+  { id: 'petpal',  name: '펫 단짝',         icon: '🐾', reward: 30,  desc: '동행 펫과 함께 5번 승리',         check: s => (s.stats.petWins || 0) >= 5 },
+  { id: 'smith',   name: '강화 장인',       icon: '🔨', reward: 40,  desc: '장비 강화 10번 성공',             check: s => (s.stats.enhances || 0) >= 10 },
+  { id: 'fever',   name: '피버 마스터',     icon: '🔥', reward: 50,  desc: '피버 타임 5번 발동',              check: s => (s.stats.fevers || 0) >= 5 },
+  { id: 'boss',    name: '보스 사냥꾼',     icon: '👑', reward: 50,  desc: '보스를 5번 물리쳤어요',           check: s => (s.stats.bosses || 0) >= 5 },
+  { id: 'lucky',   name: '룰렛 행운아',     icon: '🎡', reward: 30,  desc: '반짝 보물 룰렛을 3번 돌렸어요',   check: s => (s.stats.spins || 0) >= 3 },
+  { id: 'explore', name: '도감 탐험가',     icon: '📖', reward: 30,  desc: '몬스터 도감 12종을 채웠어요',     check: s => Object.keys(s.codex || {}).length >= 12 },
+  { id: 'alljobs', name: '만능 용사',       icon: '🎓', reward: 50,  desc: '8종 직업을 모두 해금했어요',      check: s => (s.unlocked || []).length >= 8 },
+  { id: 'climber', name: '탑 등반가',       icon: '🗼', reward: 40,  desc: '무한 도전 탑 5층을 돌파했어요',   check: s => (s.towerBest || 0) >= 5 }
+];
+const TITLE_BY_ID = {}; TITLE_LIST.forEach(t => TITLE_BY_ID[t.id] = t);
+
+/* 반짝 보물 룰렛 — 8칸 (w = 당첨 가중치) */
+const WHEEL_COST = 60;
+const WHEEL_PRIZES = [
+  { id: 'coin_s',  label: '별코인 +70★',     icon: '⭐',  w: 24, color: '#ffe08a', type: 'coins', val: 70 },
+  { id: 'exp',     label: '별빛 사탕 EXP+60', icon: '🍬',  w: 16, color: '#c9f2d4', type: 'exp',   val: 60 },
+  { id: 'coin_m',  label: '별코인 +180★',    icon: '⭐⭐',  w: 13, color: '#bfe6ff', type: 'coins', val: 180 },
+  { id: 'gems',    label: '하트젬 +6💗',     icon: '💗',  w: 11, color: '#ffd1e0', type: 'gems',  val: 6 },
+  { id: 'candy',   label: '회복 사탕 1개',   icon: '🍭',  w: 10, color: '#d9c6ff', type: 'candy', val: 1 },
+  { id: 'title',   label: '랜덤 칭호 뽑기',  icon: '🏅',  w: 8,  color: '#fff0a8', type: 'title', val: 1 },
+  { id: 'pet',     label: '무지개 펫 알',    icon: '🥚',  w: 3,  color: '#ffc9a8', type: 'pet',   val: 1 },
+  { id: 'jackpot', label: 'JACKPOT +500★',   icon: '👑',  w: 3,  color: '#ffb3c9', type: 'coins', val: 500 }
+];
+
+/* ============================================================
+   시즌 2 — 반짝 너머 대모험 (월드 13~20 · 스테이지 32개 · 몬스터 32종)
+   시즌 1(월드 1~12) 데이터는 그대로 두고, 아래 시즌 2 데이터만 뒤에 이어 붙인다.
+   ============================================================ */
+const SEASONS = {
+  1: { id: 1, ico: '🌼', name: '시즌 1 · 별빛 토벌',       short: '시즌 1', sub: '별빛 토벌',       range: [1, 12],  coinBonus: 1,   expBonus: 1,    tag: '12개 월드 · 48개 스테이지' },
+  2: { id: 2, ico: '✨', name: '시즌 2 · 반짝 너머 대모험', short: '시즌 2', sub: '반짝 너머 대모험', range: [13, 20], coinBonus: 1.3, expBonus: 1.15, tag: '새 월드 8개 · 새 몬스터 32종 · 별코인 +30%' }
+};
+function seasonOf(worldId) { return worldId >= 13 ? 2 : 1; }
+function seasonMeta(seasonId) { return SEASONS[seasonId] || SEASONS[1]; }
+
+/* ---------- 시즌 2 월드 8개 (월드 13~20) × 4스테이지 = 32스테이지 ---------- */
+const S2_WORLDS = [
+  { id: 13, season: 2, name: '수정 별빛 마을', sub: '반짝반짝 수정이 별빛을 머금은 마을', ico: '🔮', mobs: ['crystalBunny', 'prismPuff', 'stardustFox'], boss: 'crystalQueen',
+    stages: [ { name: '수정 토끼 동산', foes: [['crystalBunny', 2]] }, { name: '프리즘 무지개 우물', foes: [['prismPuff', 2]] }, { name: '별가루 여우 숲길', foes: [['stardustFox', 2], ['crystalBunny', 1]] }, { name: '수정 여왕의 반짝 궁전', boss: true, foes: [['crystalQueen', 1]] } ] },
+  { id: 14, season: 2, name: '솜사탕 구름 바다', sub: '폭신폭신 달콤한 구름 파도', ico: '🍭', mobs: ['candyCloud', 'marshSheep', 'sodaJelly'], boss: 'cloudSeaKing',
+    stages: [ { name: '사탕 구름 부두', foes: [['candyCloud', 2]] }, { name: '마시멜로 목초지', foes: [['marshSheep', 2]] }, { name: '소다 젤리 파도', foes: [['sodaJelly', 2], ['candyCloud', 1]] }, { name: '구름바다 대왕의 소용돌이', boss: true, foes: [['cloudSeaKing', 1]] } ] },
+  { id: 15, season: 2, name: '별똥별 언덕', sub: '소원을 빌면 별이 쏟아지는 밤 언덕', ico: '🌠', mobs: ['cometPup', 'moonMoth', 'twinkleSlime'], boss: 'meteorLion',
+    stages: [ { name: '혜성 강아지 언덕', foes: [['cometPup', 2]] }, { name: '달나방 등불 숲', foes: [['moonMoth', 2]] }, { name: '반짝 슬라임 분화구', foes: [['twinkleSlime', 2], ['cometPup', 1]] }, { name: '별똥별 사자왕의 하늘', boss: true, foes: [['meteorLion', 1]] } ] },
+  { id: 16, season: 2, name: '회전목마 정원', sub: '음악이 흐르는 꿈같은 정원', ico: '🎠', mobs: ['ponyCandy', 'musicboxDoll', 'ribbonSquirrel'], boss: 'carouselQueen',
+    stages: [ { name: '사탕 조랑말 회전목마', foes: [['ponyCandy', 2]] }, { name: '오르골 인형 정원', foes: [['musicboxDoll', 2]] }, { name: '리본 다람쥐 미로', foes: [['ribbonSquirrel', 2], ['ponyCandy', 1]] }, { name: '회전목마 여왕의 무도회', boss: true, foes: [['carouselQueen', 1]] } ] },
+  { id: 17, season: 2, name: '비눗방울 호수', sub: '알록달록 비눗방울이 둥실둥실', ico: '🫧', mobs: ['bubbleFish', 'foamSlime', 'lilyFrog'], boss: 'bubbleDragon',
+    stages: [ { name: '비눗방울 물고기 못', foes: [['bubbleFish', 2]] }, { name: '거품 슬라임 여울', foes: [['foamSlime', 2]] }, { name: '수련잎 개구리 연못', foes: [['lilyFrog', 2], ['bubbleFish', 1]] }, { name: '비눗방울 드래곤의 폭포', boss: true, foes: [['bubbleDragon', 1]] } ] },
+  { id: 18, season: 2, name: '벚꽃 소원 나무 숲', sub: '꽃잎이 눈처럼 날리는 소원 숲', ico: '🌸', mobs: ['petalBunny', 'blossomFairy', 'acornOwl'], boss: 'sakuraSpirit',
+    stages: [ { name: '꽃잎 토끼 오솔길', foes: [['petalBunny', 2]] }, { name: '꽃송이 요정 샘터', foes: [['blossomFairy', 2]] }, { name: '도토리 부엉이 큰나무', foes: [['acornOwl', 2], ['petalBunny', 1]] }, { name: '벚꽃 정령 여왕의 소원 나무', boss: true, foes: [['sakuraSpirit', 1]] } ] },
+  { id: 19, season: 2, name: '하늘빛 유리 성', sub: '유리처럼 반짝이는 하늘 위 성', ico: '🏰', mobs: ['glassKnight', 'chimeBird', 'cloudMaid'], boss: 'glassDragon',
+    stages: [ { name: '유리 기사 회랑', foes: [['glassKnight', 2]] }, { name: '풍경 종새 탑', foes: [['chimeBird', 2]] }, { name: '구름 시녀의 응접실', foes: [['cloudMaid', 2], ['glassKnight', 1]] }, { name: '유리 성 수호룡의 옥좌', boss: true, foes: [['glassDragon', 1], ['chimeBird', 1]] } ] },
+  { id: 20, season: 2, name: '무지개 너머 별의 궁전', sub: '시즌 2 최종 결전! 모든 별빛의 주인', ico: '👑', mobs: ['starGuardian', 'rainbowUnicorn', 'novaWizard'], boss: 'starlightEmperor',
+    stages: [ { name: '별빛 수호병 성문', foes: [['starGuardian', 2]] }, { name: '무지개 유니콘 정원', foes: [['rainbowUnicorn', 2]] }, { name: '초신성 마법사 탑', foes: [['novaWizard', 2], ['starGuardian', 1]] }, { name: '별빛 대마왕 루미나스의 옥좌', boss: true, foes: [['starlightEmperor', 1], ['rainbowUnicorn', 1]] } ] }
+];
+
+/* ---------- 시즌 2 몬스터 32종 (일반 24 + 보스 8) ---------- */
+const S2_MONSTERS = {
+  /* --- 월드 13: 수정 별빛 마을 --- */
+  crystalBunny: { name: '수정 토끼', elem: 'cloud', desc: '몸이 수정처럼 반짝반짝! 별빛을 머금으면 무지개로 빛나요.',
+    art: { kind: 'chibi', fill: '#bff0ff', fill2: '#f0fcff', inner: '#ffc9e6', ear: 'long', top: 'flower', accent: '#8fd8ff', eyes: 'sparkle', mouth: 'w' } },
+  prismPuff: { name: '프리즘 퍼프', elem: 'star', desc: '무지개빛 프리즘 구름! 하늘하늘 둥실 떠다녀요.',
+    art: { kind: 'cloud', fill: '#d9c6ff', fill2: '#f0e6ff', eyes: 'star', mouth: 'w' } },
+  stardustFox: { name: '별가루 여우', elem: 'star', desc: '꼬리 끝에서 별가루가 사르르~ 반짝이는 여우예요.',
+    art: { kind: 'chibi', fill: '#ffe6b8', fill2: '#fff6e0', inner: '#ffd0dc', ear: 'point', tail: 'fox', extra: 'stars', eyes: 'dot', mouth: 'w' } },
+  crystalQueen: { boss: true, name: '수정 여왕', elem: 'cloud', desc: '수정 별빛 마을의 여왕! 반짝이는 수정 마법으로 빛을 굴절시켜요.',
+    art: { kind: 'chibi', fill: '#a8e4ff', fill2: '#e8faff', inner: '#ffcfe6', ear: 'long', top: 'crown', accent: '#8fd8ff', eyes: 'happy', mouth: 'w' },
+    rage: { name: '수정 대굴절', mult: 1.05, heal: 0.06 } },
+  /* --- 월드 14: 솜사탕 구름 바다 --- */
+  candyCloud: { name: '사탕 구름', elem: 'strawberry', desc: '솜사탕 맛 구름! 한 입 베어 물면 달콤해요.',
+    art: { kind: 'cloud', fill: '#ffc6de', fill2: '#ffe9f2', eyes: 'dot', mouth: 'w' } },
+  marshSheep: { name: '마시멜로 양', elem: 'cloud', desc: '쫀득쫀득 마시멜로 솜털! 구름 바다를 폴짝 건너요.',
+    art: { kind: 'chibi', fill: '#fff7f0', fill2: '#ffe9dc', inner: '#ffd1dc', ear: 'floppy', top: 'fluff', cap: '#ffffff', eyes: 'sleepy', mouth: 'w' } },
+  sodaJelly: { name: '소다 젤리', elem: 'cloud', desc: '톡 쏘는 소다맛 젤리! 파도 위에서 몽글몽글 흔들려요.',
+    art: { kind: 'slime', fill: '#a8e8ff', fill2: '#dcf8ff', eyes: 'dot', mouth: 'w', sparkle: true } },
+  cloudSeaKing: { boss: true, name: '구름바다 대왕', elem: 'cloud', desc: '솜사탕 구름 바다의 지배자! 커다란 물보라로 모두를 씻겨 버려요.',
+    art: { kind: 'whale', fill: '#9fdcff', fill2: '#eefaff', top: 'royal', accent: '#ffd75e', eyes: 'happy', mouth: 'w' },
+    rage: { name: '솜사탕 쓰나미', mult: 1.08, atkUp: 0.1 } },
+  /* --- 월드 15: 별똥별 언덕 --- */
+  cometPup: { name: '혜성 강아지', elem: 'star', desc: '머리에 번쩍이는 혜성 불꽃을 단 강아지! 밤하늘을 가로질러 달려요.',
+    art: { kind: 'chibi', fill: '#fff0c9', fill2: '#fff8e6', inner: '#ffd1d6', ear: 'floppy', tail: 'puff', top: 'bolt', accent: '#ffd75e', eyes: 'sparkle', mouth: 'w' } },
+  moonMoth: { name: '달나방', elem: 'cloud', desc: '달빛 가루를 뿌리는 나방! 날개가 은은하게 빛나요.',
+    art: { kind: 'butterfly', fill: '#c9c2ff', fill2: '#e8e4ff', eyes: 'dot', mouth: 'tiny' } },
+  twinkleSlime: { name: '반짝 슬라임', elem: 'star', desc: '별똥별이 떨어진 자리에서 태어난 반짝반짝 슬라임!',
+    art: { kind: 'slime', fill: '#ffe08a', fill2: '#fff4cc', eyes: 'star', mouth: 'w', sparkle: true } },
+  meteorLion: { boss: true, name: '별똥별 사자왕', elem: 'star', desc: '별똥별 언덕을 지키는 사자왕! 하늘에서 불꽃 별을 떨어뜨려요.',
+    art: { kind: 'chibi', fill: '#ffd98a', fill2: '#fff2cf', inner: '#ffc9d6', ear: 'round', tail: 'puffbig', top: 'royal', accent: '#ff9d2e', eyes: 'star', mouth: 'fang' },
+    rage: { name: '별똥별 폭풍', mult: 1.15, atkUp: 0.12 } },
+  /* --- 월드 16: 회전목마 정원 --- */
+  ponyCandy: { name: '사탕 조랑말', elem: 'strawberry', desc: '딸기 사탕 갈기를 흔드는 조랑말! 음악에 맞춰 신나게 달려요.',
+    art: { kind: 'chibi', fill: '#ffd7e6', fill2: '#fff0f6', inner: '#ffc0d6', ear: 'point', tail: 'puff', top: 'bow', accent: '#ff8fb8', eyes: 'dot', mouth: 'w' } },
+  musicboxDoll: { name: '오르골 인형', elem: 'cloud', desc: '태엽을 감으면 딩동댕 노래하는 오르골 인형이에요.',
+    art: { kind: 'chibi', fill: '#fff2d6', fill2: '#fffaf0', inner: '#ffd0dc', ear: 'round', top: 'key', accent: '#ffb35c', eyes: 'dot', mouth: 'smile' } },
+  ribbonSquirrel: { name: '리본 다람쥐', elem: 'strawberry', desc: '머리에 예쁜 리본을 단 다람쥐! 도토리 리듬을 타요.',
+    art: { kind: 'chibi', fill: '#f0c48f', fill2: '#ffe9cc', inner: '#ffc9d6', ear: 'round', tail: 'squirrel', top: 'bow', accent: '#ff9cc0', eyes: 'dot', mouth: 'w' } },
+  carouselQueen: { boss: true, name: '회전목마 여왕', elem: 'strawberry', desc: '회전목마 정원의 여왕! 빙글빙글 춤추며 모두를 어지럽게 해요.',
+    art: { kind: 'chibi', fill: '#ffe0ec', fill2: '#fff6fa', inner: '#ffc0d8', ear: 'long', tail: 'puff', top: 'crown', accent: '#ffd75e', eyes: 'happy', mouth: 'w' },
+    rage: { name: '회전목마 대행진', mult: 1.1, heal: 0.08 } },
+  /* --- 월드 17: 비눗방울 호수 --- */
+  bubbleFish: { name: '비눗방울 물고기', elem: 'cloud', desc: '입에서 비눗방울을 뿡뿡! 알록달록 방울을 띄워요.',
+    art: { kind: 'fish', fill: '#a8f0e0', fill2: '#e6fff8', eyes: 'dot', mouth: 'w' } },
+  foamSlime: { name: '거품 슬라임', elem: 'cloud', desc: '비누 거품처럼 보송보송! 만지면 미끌미끌 미끄러져요.',
+    art: { kind: 'slime', fill: '#e0f7ff', fill2: '#ffffff', eyes: 'happy', mouth: 'w', sparkle: true } },
+  lilyFrog: { name: '수련잎 개구리', elem: 'strawberry', desc: '수련잎 위에 앉아 개굴개굴 노래하는 개구리!',
+    art: { kind: 'chibi', fill: '#b8f0b0', fill2: '#e8ffe0', inner: '#ffc9d6', ear: 'round', top: 'flower', accent: '#ff9cc0', eyes: 'dot', mouth: 'w' } },
+  bubbleDragon: { boss: true, name: '비눗방울 드래곤', elem: 'cloud', desc: '비눗방울 호수의 수호룡! 거대한 방울 폭탄을 쏟아 내요.',
+    art: { kind: 'chibi', fill: '#9fe6e0', fill2: '#e0fffb', inner: '#ffd6e6', ear: 'horn', tail: 'dragon', wings: 'fairy', eyes: 'sparkle', mouth: 'w' },
+    rage: { name: '비눗방울 대폭발', mult: 1.14, heal: 0.05 } },
+  /* --- 월드 18: 벚꽃 소원 나무 숲 --- */
+  petalBunny: { name: '꽃잎 토끼', elem: 'strawberry', desc: '머리에 벚꽃을 얹은 토끼! 꽃잎처럼 가볍게 폴짝폴짝.',
+    art: { kind: 'chibi', fill: '#ffd9e6', fill2: '#fff2f7', inner: '#ffc0d4', ear: 'long', top: 'flower', accent: '#ff9cc0', eyes: 'dot', mouth: 'w' } },
+  blossomFairy: { name: '꽃송이 요정', elem: 'star', desc: '소원 나무를 돌보는 꽃 요정! 꽃가루로 소원을 들어 줘요.',
+    art: { kind: 'chibi', fill: '#ffe6f8', fill2: '#ffffff', inner: '#ffc9dc', ear: 'round', wings: 'fairy', top: 'flower', accent: '#ff9cc0', eyes: 'happy', mouth: 'w' } },
+  acornOwl: { name: '도토리 부엉이', elem: 'cloud', desc: '도토리 모자를 쓴 부엉이! 밤마다 소원 나무를 지켜요.',
+    art: { kind: 'chibi', fill: '#d9b48a', fill2: '#f7e6cc', inner: '#ffe08a', ear: 'tuft', wings: 'bird', beak: true, accent: '#ffb54d', top: 'mushroom', cap: '#a8764a', cap2: '#e8c8a0', eyes: 'dot', mouth: 'tiny' } },
+  sakuraSpirit: { boss: true, name: '벚꽃 정령 여왕', elem: 'strawberry', desc: '소원 나무에 깃든 정령 여왕! 꽃잎 폭풍으로 소원을 시험해요.',
+    art: { kind: 'chibi', fill: '#ffd6e6', fill2: '#fff5fa', inner: '#ffb8d4', ear: 'long', top: 'crown', accent: '#ff9cc0', eyes: 'happy', mouth: 'w' },
+    rage: { name: '벚꽃 폭풍', mult: 1.16, heal: 0.1 } },
+  /* --- 월드 19: 하늘빛 유리 성 --- */
+  glassKnight: { name: '유리 기사', elem: 'star', desc: '유리 방패로 빛을 반사하는 기사! 투명하지만 아주 단단해요.',
+    art: { kind: 'chibi', fill: '#cfe8ff', fill2: '#f0f8ff', inner: '#ffd0dc', ear: 'none', top: 'helmet', accent: '#8fc8f0', front: 'shield', eyes: 'dot', mouth: 'tiny' } },
+  chimeBird: { name: '풍경 종새', elem: 'cloud', desc: '날갯짓할 때마다 쨍그랑~ 풍경 소리가 나는 예쁜 새!',
+    art: { kind: 'chibi', fill: '#e6f4ff', fill2: '#ffffff', inner: '#ffe08a', ear: 'none', wings: 'bird', beak: true, accent: '#9fd0ff', eyes: 'dot', mouth: 'tiny' } },
+  cloudMaid: { name: '구름 시녀', elem: 'cloud', desc: '하늘빛 유리 성을 정성껏 닦는 구름 시녀예요.',
+    art: { kind: 'chibi', fill: '#eef2ff', fill2: '#ffffff', inner: '#ffc9dc', ear: 'floppy', top: 'bow', accent: '#b9c8ff', eyes: 'dot', mouth: 'w' } },
+  glassDragon: { boss: true, name: '유리 성 수호룡', elem: 'cloud', desc: '하늘빛 유리 성을 지키는 수호룡! 유리 날개로 눈부신 빛을 뿜어요.',
+    art: { kind: 'chibi', fill: '#bfe0ff', fill2: '#f0f8ff', inner: '#ffd6e6', ear: 'horn', tail: 'dragon', wings: 'bat', top: 'crown', accent: '#ffd75e', eyes: 'star', mouth: 'fang' },
+    rage: { name: '유리 대폭풍', mult: 1.18, atkUp: 0.12, heal: 0.04 } },
+  /* --- 월드 20: 무지개 너머 별의 궁전 (시즌 2 최종) --- */
+  starGuardian: { name: '별빛 수호병', elem: 'star', desc: '별의 궁전 대문을 지키는 수호병! 별빛 창이 번쩍번쩍.',
+    art: { kind: 'chibi', fill: '#d9d0ff', fill2: '#f0ecff', inner: '#ffd0dc', ear: 'none', top: 'helmet', accent: '#a89cff', front: 'spear', eyes: 'dot', mouth: 'smile' } },
+  rainbowUnicorn: { name: '무지개 유니콘', elem: 'strawberry', desc: '무지개 갈기를 가진 유니콘! 궁전 정원을 우아하게 거닐어요.',
+    art: { kind: 'chibi', fill: '#fff0f8', fill2: '#ffffff', inner: '#ffc9de', ear: 'point', tail: 'puffbig', top: 'rainbowfluff', eyes: 'happy', mouth: 'w' } },
+  novaWizard: { name: '초신성 마법사', elem: 'cloud', desc: '별의 궁전 마법 탑의 대마법사! 초신성 주문을 외워요.',
+    art: { kind: 'chibi', fill: '#6a5acd', fill2: '#a99cff', inner: '#ffe08a', ear: 'point', top: 'wizhat', accent: '#ff8fd0', front: 'wand', eyes: 'sparkle', mouth: 'w' } },
+  starlightEmperor: { boss: true, name: '별빛 대마왕 루미나스', elem: 'star', desc: '반짝 너머 모든 별빛을 삼킨 시즌 2 최종 보스! 별의 궁전에서 마지막 결전을 펼쳐요.',
+    art: { kind: 'chibi', fill: '#5a478f', fill2: '#9a84d9', inner: '#ffc0d8', ear: 'cat', tail: 'fox', wings: 'bat', top: 'royalcrown', accent: '#ffe08a', eyes: 'star', mouth: 'fang' },
+    rage: { name: '초신성 대폭발', mult: 1.3, heal: 0.08, atkUp: 0.15 } }
+};
+
+/* 시즌 1 데이터 뒤에 시즌 2를 이어 붙인다 (시즌 1의 월드 번호·도감 순서는 그대로 유지) */
+S2_WORLDS.forEach(w => WORLDS.push(w));
+Object.keys(S2_MONSTERS).forEach(k => { MONSTERS[k] = S2_MONSTERS[k]; MON_IDS.push(k); });
+S2_WORLDS.forEach(w => { w.mobs.forEach(m => MON_ORDER.push(m)); MON_ORDER.push(w.boss); });
+
+/* ---------- 시즌 2 업적 9종 (월드 13~20 정복 + 별빛 도감 80종) ---------- */
+ACHS.push(
+  { id: 'w13', name: '수정 별빛 마을 정복', desc: '수정 여왕을 물리쳤어요', gem: 16, ico: '🔮', check: s => !!s.cleared['13-4'] },
+  { id: 'w14', name: '솜사탕 구름 바다 정복', desc: '구름바다 대왕을 물리쳤어요', gem: 16, ico: '🍭', check: s => !!s.cleared['14-4'] },
+  { id: 'w15', name: '별똥별 언덕 정복', desc: '별똥별 사자왕을 물리쳤어요', gem: 20, ico: '🌠', check: s => !!s.cleared['15-4'] },
+  { id: 'w16', name: '회전목마 정원 정복', desc: '회전목마 여왕을 물리쳤어요', gem: 20, ico: '🎠', check: s => !!s.cleared['16-4'] },
+  { id: 'w17', name: '비눗방울 호수 정복', desc: '비눗방울 드래곤을 물리쳤어요', gem: 24, ico: '🫧', check: s => !!s.cleared['17-4'] },
+  { id: 'w18', name: '벚꽃 소원 나무 숲 정복', desc: '벚꽃 정령 여왕을 물리쳤어요', gem: 24, ico: '🌸', check: s => !!s.cleared['18-4'] },
+  { id: 'w19', name: '하늘빛 유리 성 정복', desc: '유리 성 수호룡을 물리쳤어요', gem: 28, ico: '🏰', check: s => !!s.cleared['19-4'] },
+  { id: 'w20', name: '별의 궁전 정복', desc: '별빛 대마왕 루미나스를 물리치고 반짝 너머를 지켜냈어요!', gem: 50, ico: '👑', check: s => !!s.cleared['20-4'] },
+  { id: 'codex80', name: '별빛 도감 마스터', desc: '몬스터 도감 80종을 완성했어요!', gem: 60, ico: '🌌', check: s => Object.keys(s.codex).length >= 65 }
+);
+/* 80종 = 몬스터 전체(MON_ORDER.length). 데이터가 늘어나도 자동으로 맞춰진다. */
+ACHS[ACHS.length - 1].check = s => Object.keys(s.codex).filter(k => MONSTERS[k]).length >= MON_ORDER.length;
 
 /* ============================================================
    아트 모듈 v2 — 먼작귀풍 통통 모찌 용사 · 입체 그라데이션 · 동화 배경 · 연출
@@ -1748,6 +2142,9 @@ function mobArtLike(a0, expr) {
   }
   return svgWrap(ga.defs + inner, '0 -26 200 226');
 }
+/* v4: 황금 슬라임(보너스 몬스터) 아트 — 도감 목록에는 넣지 않는다 */
+function goldSlimeArt(expr) { return mobArtLike(GOLD_SLIME.art, expr); }
+function mobArtFor(e, expr) { return (e && e.gold) ? goldSlimeArt(expr) : mobArt(e ? e.mid : '', expr); }
 
 /* ---------------- 장비 (무기·방패·모자·망토) 아트 ---------------- */
 const GPAL = [
@@ -2422,6 +2819,218 @@ function titleBgArt() {
 }
 
 /* ============================================================
+   시즌 2 배경 아트 — 월드 13~20 「반짝 너머 대모험」 풍경 8종
+   기존 bgArt(시즌 1)는 그대로 두고, 시즌 2 월드만 이 파일의 장면을 그린다.
+   ============================================================ */
+function s2Ribbon(x, y, w, h, cols, op) {
+  let s = '';
+  cols.forEach((c, i) => { const t = i / Math.max(1, cols.length - 1); const yy = y + t * h; s += `<path d="M${x - w} ${yy} Q ${x} ${yy - h * .5} ${x + w} ${yy}" fill="none" stroke="${c}" stroke-width="18" opacity="${op || .5}"/>`; });
+  return s;
+}
+function s2Bubble(x, y, r, col) {
+  return cir(x, y, r, col || 'rgba(255,255,255,.28)', { sw: 3, stroke: '#ffffff' }) + cir(x - r * .32, y - r * .32, r * .26, '#ffffff', { sw: 0, opacity: .85 });
+}
+
+function worldSceneS2(wid) {
+  const s = [];
+  switch (wid) {
+    case 13: { /* 수정 별빛 마을 */
+      s.push(skyFill('#221f5e', '#4b3f94', '#a58fe0'));
+      s.push(bgSun(650, 96, 40, '#fff3b8', '#c9b8ff', false));
+      s.push(bgSparkles(1301, 22, ['#ffffff', '#fff3a8', '#c9e6ff'], 16, 250, 7));
+      s.push(bgSparkles(1303, 10, ['#ffffff', '#ffe08a'], 40, 200, 11));
+      s.push(bgHills(330, 70, '#5b4fa8', 1305) + bgHills(352, 44, '#6f60c4', 1307));
+      let cr = '';
+      [[70, 352, 34], [150, 364, 22], [560, 346, 40], [640, 362, 26], [730, 352, 30]].forEach((c, i) => {
+        cr += `<path d="M${c[0]} ${c[1]} L${c[0] + c[2] * .55} ${c[1] - c[2] * 1.5} L${c[0] + c[2]} ${c[1]} Z" fill="${i % 2 ? '#bfe6ff' : '#d9c6ff'}" stroke="${OUT}" stroke-width="3" opacity=".92"/>`
+          + `<path d="M${c[0] + c[2] * .32} ${c[1] - 6} L${c[0] + c[2] * .55} ${c[1] - c[2] * 1.24} L${c[0] + c[2] * .62} ${c[1] - c[2] * .9} Z" fill="#ffffff" opacity=".55"/>`;
+      });
+      s.push(cr);
+      let hs = '';
+      [[250, 384, 44], [330, 394, 36], [430, 388, 40], [510, 398, 30]].forEach((h, i) => {
+        hs += `<rect x="${h[0]}" y="${h[1] - h[2] * .9}" width="${h[2]}" height="${h[2] * .9}" rx="4" fill="${i % 2 ? '#f6eaff' : '#e6dcff'}" stroke="${OUT}" stroke-width="3"/>`
+          + `<path d="M${h[0] - 4} ${h[1] - h[2] * .9} L${h[0] + h[2] / 2} ${h[1] - h[2] * 1.5} L${h[0] + h[2] + 4} ${h[1] - h[2] * .9} Z" fill="${i % 2 ? '#ffb3d1' : '#8fd8ff'}" stroke="${OUT}" stroke-width="3"/>`
+          + `<rect x="${h[0] + h[2] * .32}" y="${h[1] - h[2] * .6}" width="${h[2] * .34}" height="${h[2] * .3}" rx="3" fill="#fff3a8" stroke="${OUT}" stroke-width="2.4"/>`;
+      });
+      s.push(hs);
+      s.push(`<path d="M0 404 Q 200 378 400 398 T 800 394 L800 500 L0 500 Z" fill="#8072d6" stroke="${OUT}" stroke-width="4"/>`);
+      s.push(bgFlowers(1311, 14, ['#c9e6ff', '#ffffff', '#ffd1e6', '#fff0a8'], 412, 474, 10));
+      s.push(bgSparkles(1313, 12, ['#ffffff', '#fff0a8', '#bfe6ff'], 384, 482, 9));
+      s.push(bgBokeh(1315, 8, '#e6dcff', 150, 420));
+      break; }
+    case 14: { /* 솜사탕 구름 바다 */
+      s.push(skyFill('#ffcfe6', '#ffe6f2', '#d6f0ff'));
+      s.push(bgSun(650, 92, 46, '#fff6c9', '#ffe0ee', true));
+      s.push(bgCloud(150, 130, 1.15, '#ffe6f2', .95) + bgCloud(470, 96, .9, '#fff0f8', .92, 1) + bgCloud(720, 170, .72, '#ffeef6', .88));
+      s.push(bgHills(320, 64, '#ffd9ea', 1401) + bgHills(342, 42, '#ffc2dd', 1403));
+      /* 솜사탕 나무들 */
+      let trees = '';
+      [[96, 356, 32], [688, 348, 36], [580, 366, 24]].forEach((t, i) => {
+        trees += `<rect x="${t[0] - 5}" y="${t[1] - 46}" width="10" height="52" rx="4" fill="#e8b7d4" stroke="${OUT}" stroke-width="3"/>`
+          + `<circle cx="${t[0]}" cy="${t[1] - 62}" r="${t[2] * .62}" fill="${i % 2 ? '#ffd0e8' : '#ffe0f2'}" stroke="${OUT}" stroke-width="3.4"/>`
+          + `<circle cx="${t[0] - t[2] * .5}" cy="${t[1] - 48}" r="${t[2] * .42}" fill="#ffe0f2" stroke="${OUT}" stroke-width="3.2"/>`
+          + `<circle cx="${t[0] + t[2] * .52}" cy="${t[1] - 50}" r="${t[2] * .44}" fill="#ffd0e8" stroke="${OUT}" stroke-width="3.2"/>`;
+      });
+      s.push(trees);
+      /* 구름 바다 파도 */
+      s.push(`<path d="M0 392 Q 90 364 180 392 T 360 392 T 540 392 T 720 392 T 800 392 L800 500 L0 500 Z" fill="#bfe8ff" stroke="${OUT}" stroke-width="4"/>`);
+      s.push(`<path d="M0 424 Q 100 400 200 424 T 400 424 T 600 424 T 800 424 L800 500 L0 500 Z" fill="#a8dcff" stroke="${OUT}" stroke-width="4"/>`);
+      s.push(`<path d="M0 456 Q 110 434 220 456 T 440 456 T 660 456 T 800 456 L800 500 L0 500 Z" fill="#ffe0f0" stroke="${OUT}" stroke-width="4"/>`);
+      s.push(s2Bubble(240, 400, 12, 'rgba(255,255,255,.5)') + s2Bubble(320, 430, 8, 'rgba(255,255,255,.45)') + s2Bubble(520, 410, 10, 'rgba(255,255,255,.5)') + s2Bubble(660, 440, 7, 'rgba(255,255,255,.5)'));
+      s.push(bgSparkles(1411, 10, ['#ffffff', '#fff3a8'], 150, 340, 7));
+      s.push(bgBokeh(1415, 8, '#ffe6f2', 160, 380));
+      break; }
+    case 15: { /* 별똥별 언덕 */
+      s.push(skyFill('#131a4c', '#27357f', '#6a5cc2'));
+      s.push(bgSun(140, 92, 42, '#fff6c9', '#ffe9a0', false));
+      s.push(bgSparkles(1501, 26, ['#ffffff', '#fff3a8', '#c9e6ff'], 14, 260, 6));
+      let sh = '';
+      [[420, 70, 130, '#fff3a8'], [600, 120, 100, '#c9e6ff'], [300, 150, 80, '#ffd1e6'], [700, 60, 70, '#fff3a8']].forEach((m, i) => {
+        sh += `<line x1="${m[0]}" y1="${m[1]}" x2="${m[0] - m[2]}" y2="${m[1] + m[2] * .55}" stroke="${m[3]}" stroke-width="4" stroke-linecap="round" opacity=".85"/>`
+          + starShape(m[0], m[1], 9, 4, m[3], 2.4, OUT);
+      });
+      s.push(sh);
+      s.push(bgHills(336, 68, '#3a3f8f', 1503, true) + bgHills(356, 44, '#4a4fa8', 1505));
+      /* 반짝이는 소원 언덕 */
+      s.push(`<path d="M0 420 Q 220 356 420 386 T 800 380 L800 500 L0 500 Z" fill="#5b57b8" stroke="${OUT}" stroke-width="4"/>`);
+      s.push(`<path d="M0 468 Q 250 430 480 462 T 800 452 L800 500 L0 500 Z" fill="#6f6acb" stroke="${OUT}" stroke-width="4"/>`);
+      s.push(bgFlowers(1511, 18, ['#fff3a8', '#ffffff', '#ffd1e6'], 420, 482, 10));
+      s.push(bgSparkles(1513, 14, ['#fff3a8', '#ffffff'], 396, 486, 9));
+      s.push(bgBokeh(1515, 8, '#c9b8ff', 180, 420));
+      break; }
+    case 16: { /* 회전목마 정원 */
+      s.push(skyFill('#ffe0ec', '#fff3d9', '#ffd8c2'));
+      s.push(bgSun(660, 92, 44, '#fff3b8', '#ffd9c9', true));
+      s.push(bgCloud(140, 120, 1.1, '#ffeef5', .95) + bgCloud(520, 90, .82, '#fff3f8', .9, 1));
+      s.push(bgHills(318, 60, '#ffd6e2', 1601) + bgHills(340, 38, '#ffc0d4', 1603));
+      /* 회전목마 천막 */
+      let car = '<g>';
+      car += `<rect x="286" y="330" width="228" height="70" rx="12" fill="#fff6e6" stroke="${OUT}" stroke-width="4"/>`;
+      car += `<path d="M272 330 L400 232 L528 330 Z" fill="#ff9cc0" stroke="${OUT}" stroke-width="4"/>`;
+      for (let i = 0; i < 4; i++) car += `<path d="M${300 + i * 50} 330 L400 232 L${330 + i * 50} 330 Z" fill="${i % 2 ? '#fff6e6' : '#ffd75e'}" stroke="${OUT}" stroke-width="3"/>`;
+      car += `<path d="M272 330 q32 22 64 0 q32 22 64 0 q32 22 64 0 q32 22 64 0" fill="#ffd75e" stroke="${OUT}" stroke-width="4"/>`;
+      car += `<line x1="400" y1="232" x2="400" y2="196" stroke="${OUT}" stroke-width="5"/><path d="M400 196 l34 12 l-34 12 Z" fill="#ff7fa8" stroke="${OUT}" stroke-width="3.4"/>`;
+      [322, 400, 478].forEach((px, i) => { car += `<line x1="${px}" y1="330" x2="${px}" y2="398" stroke="${OUT}" stroke-width="6"/><circle cx="${px}" cy="360" r="12" fill="${i % 2 ? '#ffd1e6' : '#c9e6ff'}" stroke="${OUT}" stroke-width="3"/>`; });
+      car += `<ellipse cx="400" cy="400" rx="128" ry="14" fill="#ffe0b8" stroke="${OUT}" stroke-width="4"/></g>`;
+      s.push(car);
+      /* 꽃 울타리 */
+      let gar = '';
+      for (let i = 0; i < 9; i++) { const x = 30 + i * 94; gar += `<path d="M${x} 300 Q ${x + 47} 330 ${x + 94} 300" fill="none" stroke="${OUT}" stroke-width="3" opacity=".7"/>` + flower5(x, 300, 9, ['#ff9cc0', '#fff3a8', '#c9e6ff', '#ffffff'][i % 4], '#ffe07a', 2.4); }
+      s.push(gar);
+      s.push(`<path d="M0 404 Q 200 382 400 400 T 800 396 L800 500 L0 500 Z" fill="#ffd9c2" stroke="${OUT}" stroke-width="4"/>`);
+      s.push(bgFlowers(1611, 22, ['#ff9cc0', '#ffffff', '#fff3a8', '#c9e6ff'], 410, 478, 11));
+      s.push(bgSparkles(1613, 10, ['#ffffff', '#fff3a8'], 120, 300, 7));
+      s.push(bgPetalFall(1615, 10, ['#ffd1e0', '#fff3a8', '#ffffff']));
+      break; }
+    case 17: { /* 비눗방울 호수 */
+      s.push(skyFill('#a8ecff', '#d6fbff', '#f0ffff'));
+      s.push(bgSun(640, 90, 44, '#fffbe0', '#c9f6ff', true));
+      s.push(bgCloud(170, 118, 1.05, '#e6fbff', .95) + bgCloud(470, 92, .8, '#f0fdff', .9, 1));
+      s.push(s2Bubble(120, 150, 22, 'rgba(255,255,255,.35)') + s2Bubble(250, 96, 14, 'rgba(255,255,255,.4)') + s2Bubble(350, 170, 18, 'rgba(255,255,255,.32)') + s2Bubble(520, 130, 12, 'rgba(255,255,255,.4)') + s2Bubble(680, 180, 20, 'rgba(255,255,255,.32)') + s2Bubble(760, 110, 12, 'rgba(255,255,255,.4)'));
+      s.push(bgHills(310, 56, '#a8ecd8', 1701) + bgHills(332, 36, '#8fe0c8', 1703));
+      /* 호수 */
+      s.push(`<rect x="0" y="366" width="800" height="134" fill="#8fdcff"/>`);
+      s.push(`<path d="M0 366 Q 100 352 200 366 T 400 366 T 600 366 T 800 366 L800 390 Q 700 402 600 390 T 400 390 T 200 390 T 0 390 Z" fill="#bfeeff" stroke="${OUT}" stroke-width="3.4"/>`);
+      let rip = ''; for (let i = 0; i < 5; i++) { const y = 420 + i * 16; rip += `<path d="M${40 + i * 30} ${y} q 26 -10 52 0 t 52 0" fill="none" stroke="#ffffff" stroke-width="3.4" opacity=".7"/>`; }
+      s.push(rip);
+      /* 수련잎 · 연꽃 */
+      let lp = '';
+      [[150, 452, 44], [420, 470, 52], [640, 448, 40]].forEach((l, i) => {
+        lp += `<ellipse cx="${l[0]}" cy="${l[1]}" rx="${l[2]}" ry="${l[2] * .32}" fill="#7fd48f" stroke="${OUT}" stroke-width="3.6"/>` + flower5(l[0] - l[2] * .2, l[1] - 10, 12, i % 2 ? '#ffd1e6' : '#ffffff', '#ffe07a', 2.6);
+      });
+      s.push(lp);
+      s.push(s2Bubble(300, 420, 12, 'rgba(255,255,255,.55)') + s2Bubble(560, 330, 14, 'rgba(255,255,255,.5)'));
+      s.push(bgSparkles(1713, 12, ['#ffffff'], 100, 340, 8));
+      break; }
+    case 18: { /* 벚꽃 소원 나무 숲 */
+      s.push(skyFill('#ffd6ea', '#ffeef2', '#e6dcff'));
+      s.push(bgSun(650, 94, 44, '#fff6d6', '#ffe0ee', true));
+      s.push(bgCloud(160, 120, 1.1, '#fff0f5', .95) + bgCloud(500, 92, .84, '#fff6fa', .9, 1));
+      s.push(bgHills(316, 60, '#ffc9de', 1801) + bgHills(338, 38, '#ffb3cf', 1803));
+      /* 소원 나무 (큰 벚꽃 나무) */
+      let tr = '';
+      [[110, 356, 64], [680, 344, 76], [250, 374, 46]].forEach((t, i) => {
+        tr += `<rect x="${t[0] - 9}" y="${t[1] - 70}" width="18" height="76" rx="6" fill="#b98a6a" stroke="${OUT}" stroke-width="3.6"/>`
+          + `<path d="M${t[0] - 30} ${t[1] - 76} q-20 -30 6 -28 M${t[0] + 30} ${t[1] - 80} q22 -28 -4 -30" fill="none" stroke="${OUT}" stroke-width="7" stroke-linecap="round"/>`
+          + `<circle cx="${t[0]}" cy="${t[1] - 100}" r="${t[2] * .62}" fill="${i % 2 ? '#ffc2dc' : '#ffd1e6'}" stroke="${OUT}" stroke-width="3.6"/>`
+          + `<circle cx="${t[0] - t[2] * .62}" cy="${t[1] - 76}" r="${t[2] * .44}" fill="#ffd6e8" stroke="${OUT}" stroke-width="3.2"/>`
+          + `<circle cx="${t[0] + t[2] * .62}" cy="${t[1] - 80}" r="${t[2] * .46}" fill="#ffc2dc" stroke="${OUT}" stroke-width="3.2"/>`
+          + `<circle cx="${t[0]}" cy="${t[1] - 132}" r="${t[2] * .44}" fill="#ffe0ee" stroke="${OUT}" stroke-width="3"/>`;
+      });
+      s.push(tr);
+      /* 소원 등불 */
+      let ln = '';
+      [360, 440, 520].forEach((x, i) => { const y = 250 + (i % 2) * 16; ln += `<line x1="${x}" y1="200" x2="${x}" y2="${y}" stroke="${OUT}" stroke-width="2.4" opacity=".8"/><ellipse cx="${x}" cy="${y + 16}" rx="14" ry="18" fill="#fff0a8" stroke="${OUT}" stroke-width="3"/><circle cx="${x}" cy="${y + 16}" r="5" fill="#ffb54d"/>`; });
+      s.push(ln);
+      s.push(`<path d="M0 404 Q 200 380 400 398 T 800 394 L800 500 L0 500 Z" fill="#d9c6f2" stroke="${OUT}" stroke-width="4"/>`);
+      s.push(`<path d="M300 500 Q 380 420 420 400 Q 470 384 520 392 Q 570 400 610 500 Z" fill="#f6e2ea" stroke="${OUT}" stroke-width="4" opacity=".92"/>`);
+      s.push(bgFlowers(1811, 22, ['#ffc2dc', '#ffffff', '#fff3a8'], 410, 480, 11));
+      s.push(bgPetalFall(1813, 18, ['#ffd1e0', '#ffffff', '#ffb8d4']));
+      s.push(bgSparkles(1815, 8, ['#ffffff', '#fff3a8'], 120, 320, 7));
+      break; }
+    case 19: { /* 하늘빛 유리 성 */
+      s.push(skyFill('#8fd0ff', '#cfeaff', '#eef8ff'));
+      s.push(bgSun(660, 90, 46, '#ffffff', '#d9f0ff', true));
+      s.push(bgCloud(150, 124, 1.1, '#e6f4ff', .95) + bgCloud(520, 96, .84, '#f0f8ff', .92, 1) + bgCloud(740, 172, .7, '#eaf6ff', .88));
+      /* 유리 성 */
+      let ca = '<g opacity=".95">';
+      ca += `<path d="M300 300 L300 160 L326 120 L352 160 L352 300 Z" fill="#d9f0ff" stroke="${OUT}" stroke-width="4"/>`;
+      ca += `<path d="M352 300 L352 200 L378 166 L404 200 L404 300 Z" fill="#bfe3ff" stroke="${OUT}" stroke-width="4"/>`;
+      ca += `<path d="M404 300 L404 130 L436 70 L468 130 L468 300 Z" fill="#e6f6ff" stroke="${OUT}" stroke-width="4"/>`;
+      ca += `<path d="M468 300 L468 196 L494 160 L520 196 L520 300 Z" fill="#bfe3ff" stroke="${OUT}" stroke-width="4"/>`;
+      ca += `<path d="M520 300 L520 176 L544 144 L568 176 L568 300 Z" fill="#d9f0ff" stroke="${OUT}" stroke-width="4"/>`;
+      ca += `<rect x="300" y="292" width="268" height="18" rx="5" fill="#cfeaff" stroke="${OUT}" stroke-width="4"/>`;
+      [[322, 190], [378, 226], [436, 150], [494, 226], [544, 204]].forEach(p => { ca += `<rect x="${p[0] - 8}" y="${p[1] - 14}" width="16" height="26" rx="8" fill="#fff3a8" stroke="${OUT}" stroke-width="2.6"/>`; });
+      ca += `<circle cx="436" cy="52" r="9" fill="#ff8fb8" stroke="${OUT}" stroke-width="3"/></g>`;
+      s.push(bgHills(310, 50, '#c9ecff', 1901) + bgHills(330, 32, '#e6f6ff', 1903));
+      s.push(ca);
+      s.push(`<path d="M0 372 Q 200 352 400 368 T 800 362 L800 500 L0 500 Z" fill="#f0faff" stroke="${OUT}" stroke-width="4"/>`);
+      s.push(`<path d="M0 420 Q 220 400 440 416 T 800 410 L800 500 L0 500 Z" fill="#d6f0ff" stroke="${OUT}" stroke-width="4"/>`);
+      s.push(bgSparkles(1911, 16, ['#ffffff', '#fff3a8', '#c9e6ff'], 120, 460, 10));
+      s.push(s2Bubble(120, 300, 16, 'rgba(255,255,255,.5)') + s2Bubble(690, 260, 20, 'rgba(255,255,255,.5)'));
+      s.push(bgBokeh(1915, 8, '#ffffff', 160, 400));
+      break; }
+    case 20: { /* 무지개 너머 별의 궁전 */
+      s.push(skyFill('#1b1650', '#432c92', '#8a55c9'));
+      s.push(s2Ribbon(400, 200, 520, 190, ['#ff9fb8', '#ffc58f', '#fff0a0', '#a8e6b0', '#9fd4ff', '#c9b3ff'], .5));
+      s.push(bgSparkles(2001, 28, ['#ffffff', '#fff3a8', '#c9e6ff'], 12, 250, 7));
+      s.push(bgSparkles(2003, 12, ['#ffe08a', '#ffffff'], 40, 220, 11));
+      s.push(bgHills(328, 64, '#33256e', 2005, true) + bgHills(350, 40, '#463096', 2007));
+      /* 별의 궁전 (황금빛) */
+      let pa = '<g>';
+      pa += `<path d="M286 330 L286 230 L316 190 L346 230 L346 330 Z" fill="#ffe08a" stroke="${OUT}" stroke-width="4"/>`;
+      pa += `<path d="M346 330 L346 250 L372 218 L398 250 L398 330 Z" fill="#ffefc0" stroke="${OUT}" stroke-width="4"/>`;
+      pa += `<path d="M398 330 L398 200 L434 140 L470 200 L470 330 Z" fill="#ffe08a" stroke="${OUT}" stroke-width="4"/>`;
+      pa += `<path d="M470 330 L470 244 L496 212 L522 244 L522 330 Z" fill="#ffefc0" stroke="${OUT}" stroke-width="4"/>`;
+      pa += `<path d="M522 330 L522 224 L550 188 L578 224 L578 330 Z" fill="#ffe08a" stroke="${OUT}" stroke-width="4"/>`;
+      pa += `<rect x="286" y="322" width="292" height="18" rx="5" fill="#ffd75e" stroke="${OUT}" stroke-width="4"/>`;
+      [[316, 262], [372, 276], [434, 214], [496, 270], [550, 254]].forEach(p => { pa += `<rect x="${p[0] - 8}" y="${p[1] - 14}" width="16" height="26" rx="8" fill="#b7a0ff" stroke="${OUT}" stroke-width="2.6"/>`; });
+      pa += `<circle cx="434" cy="124" r="10" fill="#ff8fb8" stroke="${OUT}" stroke-width="3"/>`;
+      pa += `<path d="M398 330 L398 296 Q434 270 470 296 L470 330 Z" fill="#6a3fb0" stroke="${OUT}" stroke-width="4"/>`;
+      pa += '</g>';
+      s.push(pa);
+      s.push(`<path d="M0 398 Q 200 372 400 392 T 800 388 L800 500 L0 500 Z" fill="#3b2a7c" stroke="${OUT}" stroke-width="4"/>`);
+      s.push(`<path d="M300 500 Q 380 420 430 398 Q 480 384 530 392 Q 580 400 620 500 Z" fill="#ffe08a" stroke="${OUT}" stroke-width="4" opacity=".55"/>`);
+      s.push(bgSparkles(2011, 16, ['#fff3a8', '#ffffff', '#ffd1e6'], 390, 490, 10));
+      s.push(bgBokeh(2015, 8, '#ffe08a', 150, 420));
+      break; }
+  }
+  return s.join('');
+}
+function bgArtS2(worldId) {
+  const dark = worldId === 13 || worldId === 15 || worldId === 20;
+  return svgWrap(worldSceneS2(worldId) + bgVignette(dark ? .42 : .22), '0 0 800 500', 'bg-scene', 'xMidYMid slice');
+}
+/* 기존 bgArt(시즌 1 전용)를 감싸서 시즌 2 월드(13~20)는 새 장면을 그린다 */
+const __bgArtSeason1 = bgArt;
+bgArt = function (worldId) {
+  const total = WORLDS.length;
+  const id = ((worldId - 1) % total) + 1;
+  if (id >= 13) return bgArtS2(id);
+  return __bgArtSeason1(worldId);
+};
+
+/* ============================================================
    사운드 — Web Audio API 자체 합성 (외부 오디오 파일 0개)
    ============================================================ */
 const SFX = (function () {
@@ -2491,7 +3100,12 @@ const SFX = (function () {
     legend() { arp([659, 784, 988, 1175, 1319, 1568, 2093], 0.06, 0.26, 'triangle', 0.09); noise(0.7, 0.04, 0.1, 6000, 'highpass'); },
     break() { noise(0.22, 0.16, 0, 900, 'bandpass'); tone(1320, 0.12, 'square', 0.06, 0, 330); tone(587, 0.18, 'triangle', 0.08, 0.08, 1175); arp([784, 988, 1175, 1568, 2093], 0.05, 0.2, 'triangle', 0.08); },
     guard() { noise(0.1, 0.12, 0, 2800, 'highpass'); tone(660, 0.16, 'triangle', 0.09, 0, 990); tone(1320, 0.12, 'sine', 0.05, 0.06); },
-    link() { arp([523, 659, 784, 1047, 1319, 1568, 2093, 2637], 0.045, 0.24, 'triangle', 0.09); noise(0.55, 0.05, 0.1, 5200, 'highpass'); }
+    link() { arp([523, 659, 784, 1047, 1319, 1568, 2093, 2637], 0.045, 0.24, 'triangle', 0.09); noise(0.55, 0.05, 0.1, 5200, 'highpass'); },
+    fever() { arp([523, 659, 784, 1047, 1319, 1568, 2093], 0.05, 0.22, 'triangle', 0.09); tone(1319, 0.3, 'square', 0.04, 0.1, 2637); noise(0.45, 0.05, 0.05, 5200, 'highpass'); },
+    gold() { arp([1568, 1976, 2349, 2637, 3136], 0.05, 0.2, 'triangle', 0.08); tone(1047, 0.2, 'sine', 0.06, 0); noise(0.3, 0.04, 0.05, 6500, 'highpass'); },
+    wheelTick() { tone(1250, 0.03, 'square', 0.035); },
+    wheelWin() { arp([784, 988, 1175, 1568, 1976, 2349], 0.06, 0.24, 'triangle', 0.09); noise(0.5, 0.04, 0.1, 5500, 'highpass'); },
+    confetti() { noise(0.16, 0.08, 0, 2600, 'bandpass'); arp([1047, 1319, 1568], 0.05, 0.15, 'triangle', 0.06); }
   };
 })();
 
@@ -2513,10 +3127,11 @@ function defaultState() {
     pets: [], activePet: null,
     statUp: {},
     cleared: {}, codex: {}, trophies: {},
-    stats: { wins: 0, crits: 0, bosses: 0, gacha: 0, ults: 0, petsHatched: 0 },
+    stats: { wins: 0, crits: 0, bosses: 0, gacha: 0, ults: 0, petsHatched: 0, perfects: 0, goldKills: 0, soloWins: 0, petWins: 0, enhances: 0, fevers: 0, spins: 0 },
     flags: { legend: false },
     formation: 'lead', skills: {}, mats: { starDust: 40, fairyTear: 4, rainbowShard: 1 },
-    towerBest: 0, lastDaily: ''
+    towerBest: 0, lastDaily: '',
+    titles: {}, equippedTitle: '', candies: 0, lastSpin: '', seasonTab: 1
   };
 }
 let state = defaultState();
@@ -2530,8 +3145,9 @@ function loadState() {
     if (!d || typeof d !== 'object') return false;
     const def = defaultState();
     state = Object.assign(def, d);
-    state.stats = Object.assign(def.stats, d.stats || {});
-    state.flags = Object.assign(def.flags, d.flags || {});
+    // 새 통계·플래그 항목이 빠진 예전 세이브에도 기본값이 채워지도록 새 기본 객체에 병합한다
+    state.stats = Object.assign(defaultState().stats, (d.stats && typeof d.stats === 'object') ? d.stats : {});
+    state.flags = Object.assign(defaultState().flags, (d.flags && typeof d.flags === 'object') ? d.flags : {});
     state.equip = Object.assign({ weapon: null, shield: null, hat: null, cape: null }, d.equip || {});
     if (!HERO_BY_ID[state.leader]) state.leader = 'mochi';
     state.party = (Array.isArray(state.party) ? state.party : []).filter(id => HERO_BY_ID[id]);
@@ -2560,6 +3176,14 @@ function loadState() {
     state.nextUid = Math.max(1, d.nextUid || 1);
     state.lv = Math.max(1, state.lv | 0); state.exp = Math.max(0, state.exp | 0);
     state.coins = Math.max(0, state.coins | 0); state.gems = Math.max(0, state.gems | 0);
+    // v4: 칭호·회복 사탕·룰렛 무료 뽑기 기록 (예전 세이브에는 없음 → 안전 기본값)
+    state.titles = (d.titles && typeof d.titles === 'object') ? Object.assign({}, d.titles) : {};
+    Object.keys(state.titles).forEach(k => { if (!TITLE_BY_ID[k] || (state.titles[k] !== 'ready' && state.titles[k] !== 'owned')) delete state.titles[k]; });
+    state.equippedTitle = (typeof d.equippedTitle === 'string' && state.titles[d.equippedTitle] === 'owned') ? d.equippedTitle : '';
+    state.candies = Math.max(0, Math.min(9, d.candies | 0));
+    state.lastSpin = typeof d.lastSpin === 'string' ? d.lastSpin : '';
+    state.seasonTab = d.seasonTab === 2 ? 2 : 1;
+    TITLE_LIST.forEach(t => { if (!state.titles[t.id] && t.check(state)) state.titles[t.id] = 'ready'; });
     return true;
   } catch (e) { return false; }
 }
@@ -2571,6 +3195,38 @@ function todayStr() { const d = new Date(); return d.getFullYear() + '-' + Strin
 function expNeed(lv) { return 40 + (lv - 1) * 32; }
 function addExp(n) { state.exp += n; let ups = 0; while (state.exp >= expNeed(state.lv)) { state.exp -= expNeed(state.lv); state.lv++; ups++; } return ups; }
 function titleOf() { let t = TITLES[0][1]; for (const x of TITLES) if (state.lv >= x[0]) t = x[1]; return t; }
+/* v4: 장착한 칭호(있으면) 또는 레벨 칭호 */
+function equippedTitleId() { const id = state.equippedTitle; return (id && TITLE_BY_ID[id] && state.titles[id] === 'owned') ? id : ''; }
+function displayTitleName() { const id = equippedTitleId(); return id ? `${TITLE_BY_ID[id].icon} ${TITLE_BY_ID[id].name}` : `🏅 ${titleOf()}`; }
+function checkTitles() {
+  const got = [];
+  TITLE_LIST.forEach(t => { if (!state.titles[t.id] && t.check(state)) { state.titles[t.id] = 'ready'; got.push(t); } });
+  if (got.length) {
+    saveState();
+    got.forEach((t, i) => setTimeout(() => toast(`🏅 새 칭호 달성: ${t.icon} ${t.name} — 칭호 탭에서 받아요!`, 'good'), 800 + i * 1400));
+  }
+  return got;
+}
+function claimTitle(id) {
+  const t = TITLE_BY_ID[id]; if (!t) return false;
+  if (state.titles[id] === 'owned') return false;
+  if (!(state.titles[id] === 'ready' || t.check(state))) { SFX.deny(); toast('아직 이 칭호의 조건을 달성하지 못했어요!'); return false; }
+  state.titles[id] = 'owned'; state.coins += t.reward;
+  SFX.coin(); SFX.buff(); saveState(); updateCurrencies();
+  toast(`🏅 칭호 획득: ${t.icon} ${t.name} (+${t.reward}★)`, 'good');
+  if (currentScreen === 'codex') renderCodex();
+  if (currentScreen === 'map') renderMap();
+  return true;
+}
+function equipTitle(id) {
+  const t = TITLE_BY_ID[id]; if (!t || state.titles[id] !== 'owned') return false;
+  state.equippedTitle = state.equippedTitle === id ? '' : id;
+  SFX.click(); saveState();
+  toast(state.equippedTitle ? `🏅 칭호 '${t.icon} ${t.name}' 장착!` : '칭호를 뗐어요 — 레벨 칭호로 돌아가요');
+  if (currentScreen === 'codex') renderCodex();
+  if (currentScreen === 'map') renderMap();
+  return true;
+}
 function itemStatVal(base, grade, lv) { return Math.round(base * (1 + 0.85 * grade) * (1 + 0.12 * lv)); }
 function itemStats(item) {
   const out = { hp: 0, atk: 0, def: 0 };
@@ -2771,6 +3427,7 @@ function checkAch(silent) {
     got.forEach((a, i) => setTimeout(() => toast(`🏆 업적 달성: ${a.name} (+${a.gem}💗)`, 'good'), 900 + i * 1300));
     if (!silent) setTimeout(() => SFX.levelup(), 500);
   }
+  checkTitles();
   return got;
 }
 function checkClassUnlock(worldId) {
@@ -2801,34 +3458,36 @@ function renderTitle() {
   const bg = $('.t-bg'); if (bg && !bg.querySelector('.t-scene')) { bg.classList.add('scene'); bg.insertAdjacentHTML('afterbegin', titleBgArt()); }
   const line = ['mochi', 'hachi', 'pudding', 'momong'];
   $('#t-heroes').innerHTML = line.map(id => `<div class="t-hero">${heroArt(id, id, null, 'happy')}</div>`).join('');
-  const cont = $('#t-continue'), start = $('#t-start');
+  const cont = $('#t-continue'), start = $('#t-start'), repick = $('#t-repick');
   if (hasSave) {
     cont.classList.remove('hidden');
+    if (repick) repick.classList.remove('hidden');
     start.classList.remove('btn-xl'); start.classList.add('btn-lg');
     start.innerHTML = '↺ 새로 시작';
   } else {
     cont.classList.add('hidden');
+    if (repick) repick.classList.add('hidden');
     start.classList.add('btn-xl'); start.classList.remove('btn-lg');
     start.innerHTML = '🌈 모험 시작';
   }
   $('#t-nick').value = state.nick || '은서';
   syncMuteUI();
 }
-function startNewGame() {
-  const nick = ($('#t-nick').value || '').trim().slice(0, 8) || '은서';
-  state = defaultState(); state.nick = nick; hasSave = true; saveState();
-  renderAll(); showScreen('map');
+function openIntroModal(nick) {
   openModal(`<div class="pull-title">🌈 말랑 먼작귀 용사단 출동!</div>
     <div class="modal-body" style="text-align:center;line-height:1.6">
       무지개 왕관을 훔쳐 별빛을 감춰 버린 <b>무지개 대마왕 글룸</b>!<br>
-      <b>${esc(nick)} 용사단</b>과 함께 12개 월드를 지나<br>별빛을 되찾아 줘요! ✨<br><br>
+      <b>${esc(nick || state.nick)} 용사단</b>과 함께 12개 월드를 지나<br>별빛을 되찾아 줘요! ✨<br><br>
       <small>⚔️ 공격을 누르면 타이밍 바가 나타나요. 가운데 ★ 구간에서 톡 누르면 <b>크리티컬 ×1.8</b>!<br>
-      🍓 딸기 → ☁️ 구름 → ⭐ 별 → 🍓 딸기 순서로 서로 강해요!<br>
-      🛡️ <b>방어</b>를 고르면 적이 칠 때 <b>가드 반격</b>, 보스는 약점 속성으로 <b>실드 브레이크</b>, 🌈 <b>연계 게이지</b>가 차면 3인 합동 필살기!!</small>
+      🍓 딸기 → ☁️ 구름 → ⭐ 별 순서로 서로 강해요!<br>
+      🛡️ <b>방어</b>를 고르면 적이 칠 때 <b>가드 반격</b>, 보스는 약점 속성으로 <b>실드 브레이크</b>, 🌈 <b>연계 게이지</b>가 차면 3인 합동 필살기!<br>
+      🔥 연속 PERFECT로 <b>피버 게이지</b>를 채우면 <b>피버 타임</b> 발동! ✨ 황금 슬라임을 잡으면 보너스 별코인!!<br>
+      🎡 맵의 <b>반짝 보물 룰렛</b>에서 매일 무료 뽑기 1회!</small>
     </div>
     <div class="modal-btns"><button class="btn btn-gold btn-xl" id="intro-go">모험 출발! 🚀</button></div>`);
   $('#intro-go').onclick = () => { SFX.click(); closeModal(); };
 }
+function startNewGame(nick) { openStartSelect('new', nick); }
 
 /* ============================================================
    월드맵
@@ -2839,18 +3498,43 @@ function renderMap() {
   $('#hero-card').innerHTML = `
     <div class="hc-avatar">${heroArt(lead, lookOf(lead), equipGrades(), 'happy')}</div>
     <div class="hc-info">
-      <div class="hc-name"><b>${esc(state.nick)}</b><span class="hc-lv">Lv.<span id="hc-lv">${state.lv}</span></span><span class="hc-title">${titleOf()}</span></div>
+      <div class="hc-name"><b>${esc(state.nick)}</b><span class="hc-lv">Lv.<span id="hc-lv">${state.lv}</span></span><button class="hc-title" id="btn-titles" title="칭호 바꾸기">${esc(displayTitleName())} ▾</button></div>
       <div class="expbar"><i style="width:${Math.min(100, Math.round(state.exp / need * 100))}%"></i><span>EXP ${state.exp} / ${need}</span></div>
       <div class="hc-stats"><span>❤ <b>${st.hp}</b></span><span>⚔ <b>${st.atk}</b></span><span>🛡 <b>${st.def}</b></span><span>⚡ <b>${Math.round((st.crit || 0) * 100)}%</b></span><span>${HERO_BY_ID[lead].glyph} 리더 ${HERO_BY_ID[lead].name}</span>${state.party.length === 1 ? '<span>🌟 단독 +25%</span>' : ''}</div>
       <div class="hc-party">${state.party.map(id => `<div class="pp ${id === lead ? 'leader' : ''}">${heroArt(id, lookOf(id), null, id === lead ? 'happy' : 'normal')}</div>`).join('')}</div>
     </div>`;
   const dailyReady = state.lastDaily !== todayStr();
+  const spinFree = state.lastSpin !== todayStr();
   $('#map-extra').innerHTML = `
     <button class="extra-card chest ${dailyReady ? 'ready' : ''}" id="btn-daily"><span class="ex-i">🎁</span><span>오늘의 보물상자<small>${dailyReady ? '눌러서 열어 보세요!' : '오늘은 이미 열었어요'}</small></span></button>
-    <button class="extra-card tower" id="btn-tower"><span class="ex-i">🗼</span><span>무한 도전 탑<small>최고 ${state.towerBest}층 · ${state.towerBest + 1}층 도전!</small></span></button>`;
-  $('#btn-daily').onclick = onDaily; $('#btn-tower').onclick = onTower;
+    <button class="extra-card tower" id="btn-tower"><span class="ex-i">🗼</span><span>무한 도전 탑<small>최고 ${state.towerBest}층 · ${state.towerBest + 1}층 도전!</small></span></button>
+    <button class="extra-card wheel ${spinFree ? 'ready' : ''}" id="btn-wheel"><span class="ex-i">🎡</span><span>반짝 보물 룰렛<small>${spinFree ? '오늘의 무료 뽑기 1회 준비됨! 눌러서 돌려요!' : `무료 뽑기는 내일! 별코인 ${WHEEL_COST}★로 한 번 더!`}</small></span></button>`;
+  $('#btn-daily').onclick = onDaily; $('#btn-tower').onclick = onTower; $('#btn-wheel').onclick = () => { SFX.click(); openWheel(); };
 
-  const ws = WORLDS.map(w => {
+  /* v4.1: 시즌 탭(시즌 1 / 시즌 2) + 시즌 배너 */
+  const sNow = state.seasonTab === 2 ? 2 : 1;
+  const sMeta = seasonMeta(sNow);
+  const wsSeason = WORLDS.filter(w => seasonOf(w.id) === sNow);
+  $$('#season-tabs .tab-btn').forEach(b => b.classList.toggle('on', +b.dataset.season === sNow));
+  const totalStg = wsSeason.reduce((a, w) => a + w.stages.length, 0);
+  const doneStg = wsSeason.reduce((a, w) => a + w.stages.filter((_, i) => (state.cleared[`${w.id}-${i + 1}`] || 0) > 0).length, 0);
+  const firstW = wsSeason[0];
+  const sOpen = worldUnlocked(firstW.id);
+  const s2Meta = SEASONS[2];
+  const sb = $('#season-banner');
+  if (sb) {
+    if (sNow === 2) {
+      sb.className = 'season-banner s2' + (sOpen ? '' : ' locked');
+      sb.innerHTML = sOpen
+        ? `<span class="sb-ico">${s2Meta.ico}</span><div class="sb-txt"><b>${s2Meta.name}</b><small class="sb-chips"><span class="sb-chip">💰 별코인 +30%</span><span class="sb-chip">🍬 경험치 +15%</span><span class="sb-chip">⭐ ${doneStg}/${totalStg}</span><span class="sb-chip">👑 새 보스 8종</span></small></div><div class="sb-boss">${mobArt(firstW.boss, 'happy')}</div>`
+        : `<span class="sb-ico">${s2Meta.ico}</span><div class="sb-txt"><b>${s2Meta.name}</b><small>🔒 시즌 1 마지막 보스 👑 글룸을 물리치면 열려요! · 새 월드 8개 · 새 몬스터 32종 · 별코인 +30%</small></div><div class="sb-boss lock">${mobArt(firstW.boss, 'normal')}</div>`;
+    } else {
+      const allDone1 = !!state.cleared['12-4'];
+      sb.className = 'season-banner s1';
+      sb.innerHTML = `<span class="sb-ico">${SEASONS[1].ico}</span><div class="sb-txt"><b>${SEASONS[1].name}</b><small>${allDone1 ? '🏆 시즌 1 완주! ✨ 탭을 눌러 <b>시즌 2 · 반짝 너머 대모험</b>으로 출발해요!' : `⭐ 진행 ${doneStg}/${totalStg} · 시즌 1을 완주하면 시즌 2가 열려요!`}</small></div><div class="sb-boss">${mobArt(WORLDS[11].boss, allDone1 ? 'happy' : 'normal')}</div>`;
+    }
+  }
+  const ws = wsSeason.map(w => {
     const unlocked = worldUnlocked(w.id);
     const stars = w.stages.map((_, i) => state.cleared[`${w.id}-${i + 1}`] || 0);
     const total = stars.reduce((a, b) => a + b, 0);
@@ -2875,6 +3559,14 @@ function renderMap() {
     </div>`;
   }).join('');
   $('#world-list').innerHTML = ws;
+}
+function setSeasonTab(s) {
+  const n = +s === 2 ? 2 : 1;
+  if (state.seasonTab === n) return false;
+  state.seasonTab = n; SFX.click(); saveState();
+  renderMap();
+  const sc = $('#map-scroll'); if (sc) sc.scrollTop = 0;
+  return true;
 }
 
 /* ---------- 일일 보물상자 ---------- */
@@ -2912,7 +3604,7 @@ function openSettings() {
     <div class="set-row"><label for="set-nick">용사단 이름</label><input type="text" id="set-nick" maxlength="8" value="${esc(state.nick)}"></div>
     <div class="set-row"><label>효과음</label><button class="toggle ${state.sound ? 'on' : ''}" id="set-sound" aria-label="효과음 켜기/끄기"></button></div>
     <div class="set-row"><label>오토 배틀 기본 켜기</label><button class="toggle ${state.auto ? 'on' : ''}" id="set-auto" aria-label="오토 배틀"></button></div>
-    <div class="set-row"><label>모험 기록</label><span style="font-size:.8rem;font-weight:800">Lv.${state.lv} · 스테이지 ${Object.keys(state.cleared).length}/48 · 도감 ${Object.keys(state.codex).length}/48</span></div>
+    <div class="set-row"><label>모험 기록</label><span style="font-size:.8rem;font-weight:800">Lv.${state.lv} · 스테이지 ${Object.keys(state.cleared).length}/${WORLDS.reduce((a, w) => a + w.stages.length, 0)} · 도감 ${Object.keys(state.codex).filter(k => MONSTERS[k]).length}/${MON_ORDER.length}</span></div>
     <div class="modal-btns"><button class="btn btn-white" id="set-close">닫기</button><button class="btn btn-red" id="set-reset">처음부터 다시 하기</button></div>`);
   const save = () => { saveState(); renderMap(); renderTitle(); };
   $('#set-nick').oninput = e => { state.nick = (e.target.value || '').trim().slice(0, 8) || '은서'; $('#t-nick').value = state.nick; save(); };
@@ -2941,6 +3633,7 @@ function renderParty() {
       <button class="btn btn-pink btn-xs" data-petgo="1">🐾 ${actOwn ? '펫 바꾸기' : '펫 선택'}</button>
     </div>
     ${solo ? `<div class="solo-banner">🌟 <b>단독 용사 출전!</b> 혼자서도 씩씩하게 — <b>HP·공격력 +25%</b> · <b>경험치 +20%</b> 보너스!</div>` : ''}
+    <div class="party-repick"><button class="btn btn-pink btn-xs" data-repick="1" id="btn-repick-party">🎭 캐릭터 다시 고르기</button></div>
     <div class="formation-bar" id="formation-bar">
       <span class="fb-title">🧭 전술 포메이션</span>
       ${Object.keys(FORMATIONS).map(k => `<button class="fb-btn ${state.formation === k ? 'on' : ''}" data-form="${k}"><b>${FORMATIONS[k].icon} ${FORMATIONS[k].name}</b><small>${FORMATIONS[k].desc}</small></button>`).join('')}
@@ -3139,7 +3832,7 @@ function enhanceItem(uid) {
   if (it.lv >= MAX_ENHANCE) { toast('이미 최고 강화예요! ✨'); return; }
   const cost = enhanceCost(it);
   if (state.coins < cost) { SFX.deny(); toast(`별코인이 부족해요! (${cost}★ 필요)`); return; }
-  state.coins -= cost; it.lv++; SFX.coin(); SFX.buff(); saveState(); renderGacha();
+  state.coins -= cost; it.lv++; state.stats.enhances = (state.stats.enhances || 0) + 1; SFX.coin(); SFX.buff(); saveState(); renderGacha(); checkAch();
 }
 function salvageItem(uid) {
   const f = findItem(uid); if (!f || f.where !== 'inv') return;
@@ -3303,6 +3996,7 @@ function renderCodex() {
   $$('#codex-tabs .tab-btn').forEach(b => b.classList.toggle('on', b.dataset.ctab === cTab));
   $('#codex-pane-codex').classList.toggle('hidden', cTab !== 'codex');
   $('#codex-pane-ach').classList.toggle('hidden', cTab !== 'ach');
+  const tp = $('#codex-pane-titles'); if (tp) tp.classList.toggle('hidden', cTab !== 'titles');
   const found = Object.keys(state.codex).length;
   $('#codex-count').textContent = `${found}/${MON_ORDER.length}`;
   $('#ach-count').textContent = `${Object.keys(state.trophies).length}/${ACHS.length}`;
@@ -3314,6 +4008,28 @@ function renderCodex() {
     }).join('')}</div>`;
   $('#codex-pane-ach').innerHTML = `<div class="hint">업적을 달성하면 하트젬을 선물로 받아요! 🏆 달성한 업적: <b>${Object.keys(state.trophies).length}/${ACHS.length}</b></div>
     <div class="ach-list">${ACHS.map(a => { const done = !!state.trophies[a.id]; return `<div class="ach-item ${done ? 'done' : ''}"><div class="ach-ico">${done ? a.ico : '🔒'}</div><div class="ach-body"><b>${a.name}</b><small>${a.desc}</small></div><div class="ach-reward">${done ? '달성 ✓' : '+' + a.gem + '💗'}</div></div>`; }).join('')}</div>`;
+  if (tp) renderTitlesPane();
+}
+
+/* ---------- v4: 칭호 화면 ---------- */
+function renderTitlesPane() {
+  const tp = $('#codex-pane-titles'); if (!tp) return;
+  const owned = TITLE_LIST.filter(t => state.titles[t.id] === 'owned').length;
+  const tc = $('#title-count'); if (tc) tc.textContent = `${owned}/${TITLE_LIST.length}`;
+  const eqId = equippedTitleId();
+  tp.innerHTML = `<div class="hint">조건을 달성하면 <b>칭호</b>를 받을 수 있어요! 🏅 <b>받기</b>를 누르면 별코인 선물, <b>장착</b>하면 맵의 용사 카드 이름 옆에 바로 표시돼요.</div>
+    <div class="title-list">${TITLE_LIST.map(t => {
+      const stv = state.titles[t.id]; const isOwned = stv === 'owned';
+      const claimable = !isOwned && (stv === 'ready' || t.check(state));
+      const eq = eqId === t.id;
+      return `<div class="title-item ${isOwned ? 'owned' : ''} ${eq ? 'equipped' : ''}" data-title="${t.id}">
+        <div class="ti-ico">${isOwned ? t.icon : (claimable ? '🎁' : '🔒')}</div>
+        <div class="ti-body"><b>${t.icon} ${t.name} ${eq ? '<span class="ti-eq">표시 중 ✓</span>' : ''}</b><small>${t.desc}</small></div>
+        <div class="ti-btns">${isOwned ? `<button class="btn ${eq ? 'btn-white' : 'btn-gold'} btn-xs" data-tiequip="${t.id}">${eq ? '장착 해제' : '장착'}</button>`
+          : claimable ? `<button class="btn btn-pink btn-xs" data-ticlaim="${t.id}">받기 +${t.reward}★</button>`
+          : `<span class="ti-lock">아직 🔒</span>`}</div>
+      </div>`;
+    }).join('')}</div>`;
 }
 
 /* ---------- 전체 렌더 ---------- */
@@ -3327,9 +4043,231 @@ function renderAll() {
 }
 
 /* ============================================================
+   v4: 시작 캐릭터 선택 화면
+   ============================================================ */
+let sel = { mode: 'new', look: 'mochi', cls: 'mochi', nick: '', back: 'title' };
+function classOfLook(look) { const h = HEROES.find(x => x.look === look); return h ? h.id : 'mochi'; }
+function unlockedClassesFor(mode) { return mode === 'new' ? STARTER_CLASSES.slice() : state.unlocked.slice(); }
+function openStartSelect(mode, nick, back) {
+  sel.mode = mode === 'change' ? 'change' : 'new';
+  const rawNick = nick != null ? nick : (($('#t-nick') && $('#t-nick').value) || '');
+  sel.nick = (rawNick || '').trim().slice(0, 8) || '은서';
+  sel.back = back || 'title';
+  if (sel.mode === 'change') {
+    const lead = HERO_BY_ID[state.leader] ? state.leader : 'mochi';
+    sel.cls = lead; sel.look = lookOf(lead);
+  } else { sel.cls = 'mochi'; sel.look = 'mochi'; }
+  renderStartSelect();
+  showScreen('select');
+  const sc = $('#ss-scroll'); if (sc) sc.scrollTop = 0;
+}
+function closeStartSelect() {
+  if (sel.mode === 'change' && sel.back === 'party') { goTab('party'); return; }
+  renderTitle(); showScreen('title');
+}
+function pickStartLook(look) {
+  if (!LOOKS[look]) return;
+  SFX.click();
+  sel.look = look;
+  const own = classOfLook(look);
+  if (unlockedClassesFor(sel.mode).includes(own)) sel.cls = own;
+  renderStartSelect();
+}
+function pickStartClass(cls) {
+  if (!unlockedClassesFor(sel.mode).includes(cls)) { SFX.deny(); return; }
+  SFX.click(); sel.cls = cls; renderStartSelect();
+}
+function renderStartSelect() {
+  const unlocked = unlockedClassesFor(sel.mode);
+  if (!unlocked.includes(sel.cls)) sel.cls = unlocked[0] || 'mochi';
+  if (!LOOKS[sel.look]) sel.look = HERO_BY_ID[sel.cls].look;
+  const h = HERO_BY_ID[sel.cls], lk = LOOKS[sel.look];
+  const hint = START_HINTS[sel.look] || { tag: '', line: '' };
+  $('#ss-heading').textContent = sel.mode === 'change' ? '🎭 용사단 리더 바꾸기' : '🌈 어떤 친구로 시작할까?';
+  $('#ss-sub').textContent = sel.mode === 'change' ? '모험 기록은 그대로! 리더 친구와 직업만 바꿔요' : '마음에 드는 친구를 콕 찍어 고르고 모험을 시작해요!';
+  const gl = $('#ss-go-label'); if (gl) gl.textContent = sel.mode === 'change' ? '이 용사로 바꾸기! ✨' : '이 용사로 모험 시작! 🚀';
+  $('#ss-show').innerHTML = `
+    <div class="ss-portrait">${heroArt(sel.cls, sel.look, null, 'happy')}</div>
+    <div class="ss-info">
+      <div class="ss-name">${lk.name} <span class="ss-tag">${hint.tag}</span></div>
+      <div class="ss-line">${hint.line}</div>
+      <div class="ss-clsinfo">
+        <span>${h.glyph} ${CLASS_SHORT[sel.cls]}</span>
+        <span class="elem ${h.elem}">${ELEMS[h.elem].icon} ${ELEMS[h.elem].name}</span>
+        <span>${h.role}</span>
+        <span>❤ ${h.base.hp}</span><span>⚔ ${h.base.atk}</span><span>🛡 ${h.base.def}</span>
+      </div>
+      <div class="ss-line" style="font-size:.74rem">기본기 ${h.basic.icon} ${h.basic.name} · 필살기 ${h.skills[2].icon} ${h.skills[2].name}</div>
+    </div>`;
+  $('#ss-grid').innerHTML = START_LOOKS.map(id => {
+    const l = LOOKS[id]; const clsId = classOfLook(id);
+    return `<button class="char-cell ${id === sel.look ? 'on' : ''}" data-look="${id}" aria-label="${l.name}">
+      <div class="char-art">${heroArt(clsId, id, null, 'happy')}</div>
+      <b>${l.name}</b>
+      <span class="char-own">${unlocked.includes(clsId) ? HERO_BY_ID[clsId].glyph + ' ' + CLASS_SHORT[clsId] : '🔒 ' + CLASS_SHORT[clsId]}</span>
+    </button>`;
+  }).join('');
+  const own = classOfLook(sel.look);
+  let note = sel.mode === 'new' ? '처음엔 4가지 시작 직업! 나머지는 모험하며 열려요' : (unlocked.length >= 8 ? '8종 직업 모두 고를 수 있어요!' : `이미 해금한 직업 ${unlocked.length}종 중에서 골라요`);
+  if (!unlocked.includes(own)) note += ` · ${LOOKS[sel.look].name}의 원래 직업(${CLASS_SHORT[own]})은 아직 잠겨 있어요`;
+  const cn = $('#ss-class-note'); if (cn) cn.textContent = note;
+  $('#ss-classes').innerHTML = HEROES.map(x => {
+    const ok = unlocked.includes(x.id), on = x.id === sel.cls, rec = x.look === sel.look && ok;
+    return `<button class="cls-chip ${on ? 'on' : ''} ${ok ? '' : 'locked'}" data-cls="${x.id}" ${ok ? '' : 'disabled'} aria-label="${x.name}">${ok ? x.glyph : '🔒'} ${CLASS_SHORT[x.id]}${rec ? '<span class="cc-rec">추천</span>' : ''}</button>`;
+  }).join('');
+}
+function confirmStartSelect() {
+  const unlocked = unlockedClassesFor(sel.mode);
+  const cls = unlocked.includes(sel.cls) ? sel.cls : (unlocked[0] || 'mochi');
+  const look = LOOKS[sel.look] ? sel.look : HERO_BY_ID[cls].look;
+  if (sel.mode === 'new') {
+    const nick = (sel.nick || '').trim().slice(0, 8) || '은서';
+    state = defaultState(); state.nick = nick;
+    state.leader = cls;
+    state.party = [cls].concat(STARTER_CLASSES.filter(x => x !== cls).slice(0, 2));
+    state.looks[cls] = look;
+    hasSave = true; saveState();
+    renderAll(); showScreen('map');
+    SFX.levelup();
+    openIntroModal(nick);
+    return true;
+  }
+  state.leader = cls;
+  state.party = [cls].concat(state.party.filter(x => x !== cls)).slice(0, 3);
+  state.looks[cls] = look;
+  saveState(); checkAch(true);
+  renderAll();
+  goTab(sel.back === 'party' ? 'party' : 'map');
+  SFX.levelup();
+  toast(`🎉 ${LOOKS[look].name} ${HERO_BY_ID[cls].name}(으)로 변신! 모험 출발!`, 'good');
+  return true;
+}
+
+/* ============================================================
+   v4: 반짝 보물 룰렛(행운 뽑기)
+   ============================================================ */
+let wheelBusy = false;
+let wheelTimers = [];
+function wheelClearTimers() { wheelTimers.forEach(t => clearTimeout(t)); wheelTimers = []; }
+function pickWheelIndex() {
+  const total = WHEEL_PRIZES.reduce((a, p) => a + p.w, 0);
+  let r = Math.random() * total;
+  for (let i = 0; i < WHEEL_PRIZES.length; i++) { r -= WHEEL_PRIZES[i].w; if (r < 0) return i; }
+  return 0;
+}
+function wheelDiscHtml() {
+  const n = WHEEL_PRIZES.length, step = 360 / n;
+  let stops = '';
+  WHEEL_PRIZES.forEach((p, i) => { stops += `${p.color} ${(i * step).toFixed(1)}deg ${((i + 1) * step).toFixed(1)}deg, `; });
+  stops = stops.slice(0, -2);
+  return `<div class="wheel-rim"></div>
+    <div class="wheel-pointer">▼</div>
+    <div class="wheel-disc" id="wheel-disc" style="background:conic-gradient(from ${(-step / 2).toFixed(1)}deg, ${stops})">
+      ${WHEEL_PRIZES.map((p, i) => `<div class="ws" style="--i:${i}"><span>${p.icon}</span></div>`).join('')}
+    </div>
+    <div class="wheel-hub">🎁</div>`;
+}
+function openWheel() {
+  wheelClearTimers(); wheelBusy = false;
+  openModal(`<button class="modal-close" id="wheel-x" aria-label="닫기">✕</button><div class="modal-title">🎡 반짝 보물 룰렛</div>
+    <div class="modal-confetti" id="modal-confetti"></div>
+    <div class="wheel-wrap" id="wheel-wrap">${wheelDiscHtml()}</div>
+    <div class="wheel-result" id="wheel-result">룰렛을 돌려 행운의 선물을 받아요! 🎉</div>
+    <div class="modal-btns" id="wheel-btns"></div>
+    <div class="wheel-note">매일 무료 1회 · 별코인 ${WHEEL_COST}★로 한 번 더!</div>`, { noclose: true });
+  const x = $('#wheel-x'); if (x) x.onclick = () => { if (wheelBusy) return; SFX.click(); wheelClearTimers(); closeModal(); };
+  renderWheelButtons();
+}
+function renderWheelButtons() {
+  const box = $('#wheel-btns'); if (!box) return;
+  const free = state.lastSpin !== todayStr();
+  box.innerHTML = `<button class="btn ${free ? 'btn-pink' : 'btn-white'} btn-lg" id="wheel-free" ${free ? '' : 'disabled'}>🎁 오늘의 무료 뽑기</button>
+    <button class="btn btn-gold btn-lg" id="wheel-paid" ${state.coins >= WHEEL_COST ? '' : 'disabled'}>${WHEEL_COST}★로 돌리기</button>`;
+  const f = $('#wheel-free'), p = $('#wheel-paid');
+  if (f) f.onclick = () => spinWheel(true);
+  if (p) p.onclick = () => spinWheel(false);
+  const x = $('#wheel-x'); if (x) x.disabled = false;
+}
+function spinWheel(free) {
+  if (wheelBusy) return;
+  const disc = $('#wheel-disc'); if (!disc) return;
+  if (free) {
+    if (state.lastSpin === todayStr()) { SFX.deny(); toast('오늘의 무료 뽑기는 이미 썼어요! 내일 또 와요 😊'); return; }
+  } else if (state.coins < WHEEL_COST) { SFX.deny(); toast(`별코인이 부족해요! (${WHEEL_COST}★ 필요)`); return; }
+  wheelBusy = true; wheelClearTimers();
+  if (free) state.lastSpin = todayStr(); else state.coins -= WHEEL_COST;
+  state.stats.spins = (state.stats.spins || 0) + 1;
+  const idx = pickWheelIndex();
+  const step = 360 / WHEEL_PRIZES.length;
+  const jitter = (Math.random() * 2 - 1) * (step * 0.26);
+  const target = ((-idx * step + jitter) % 360 + 360) % 360;
+  const rot = 360 * 6 + target;
+  $$('#wheel-btns button, #wheel-x').forEach(b => { b.disabled = true; });
+  const r = $('#wheel-result'); if (r) r.innerHTML = '룰렛이 빙글빙글~ 🎡';
+  disc.style.transition = 'transform 3.3s cubic-bezier(.12,.72,.14,1)';
+  disc.style.transform = `rotate(${rot}deg)`;
+  SFX.click(); updateCurrencies();
+  let t = 0, gap = 70;
+  while (t < 3050) { wheelTimers.push(setTimeout(() => SFX.wheelTick(), t)); gap *= 1.14; t += gap; }
+  wheelTimers.push(setTimeout(() => {
+    if (!document.getElementById('wheel-disc')) { wheelBusy = false; return; }
+    finishWheel(idx, free);
+  }, 3400));
+}
+function finishWheel(idx, free) {
+  wheelBusy = false;
+  const p = WHEEL_PRIZES[idx];
+  const res = applyWheelPrize(p);
+  const r = $('#wheel-result');
+  if (r) r.innerHTML = `<div class="wheel-result-card"><div class="wr-ico">${p.icon}</div><b>${res.title}</b><small>${res.desc}</small>${free ? '<span class="wr-free">오늘의 무료 뽑기 🎁</span>' : ''}</div>`;
+  SFX.wheelWin(); if (p.id === 'jackpot') setTimeout(() => SFX.legend(), 260);
+  SFX.confetti(); modalConfetti(26);
+  saveState(); updateCurrencies(); checkAch();
+  if (currentScreen === 'map') renderMap();
+  renderWheelButtons();
+  toast(`🎡 ${res.title}`, 'good');
+}
+function applyWheelPrize(p) {
+  if (p.type === 'coins') { state.coins += p.val; return { title: `⭐ 별코인 +${p.val}★!`, desc: p.val >= 500 ? 'JACKPOT!! 오늘은 행운의 날이에요!' : '별코인 주머니가 두둑해졌어요!' }; }
+  if (p.type === 'exp') { const before = state.lv; const ups = addExp(p.val); return { title: `🍬 별빛 사탕! 경험치 +${p.val}`, desc: ups ? `레벨 업! Lv.${before} → Lv.${state.lv}!!` : '경험치가 쑥쑥 올랐어요!' }; }
+  if (p.type === 'gems') { state.gems += p.val; return { title: `💗 하트젬 +${p.val}`, desc: '펫 알을 부화할 때 써 보세요!' }; }
+  if (p.type === 'candy') { state.candies = Math.min(9, (state.candies || 0) + 1); return { title: '🍭 회복 사탕 1개 획득!', desc: `쓰러지는 순간 HP 50%로 부활해요! (보유 ${state.candies}개)` }; }
+  if (p.type === 'title') {
+    const pool = TITLE_LIST.filter(t => state.titles[t.id] !== 'owned');
+    if (!pool.length) { state.coins += 150; return { title: '🏅 칭호를 다 모았어요! 별코인 +150★', desc: '칭호 탭에서 마음에 드는 칭호를 골라 장착해 보세요!' }; }
+    const t = pool[Math.floor(Math.random() * pool.length)];
+    state.titles[t.id] = 'owned';
+    return { title: `🏅 칭호 획득: ${t.icon} ${t.name}`, desc: '칭호 탭에서 바로 장착할 수 있어요!' };
+  }
+  if (p.type === 'pet') {
+    const rare = PETS.filter(x => x.rarity >= 2);
+    const pet = rare[Math.floor(Math.random() * rare.length)];
+    const own = state.pets.find(x => x.id === pet.id);
+    let extra = '';
+    if (own) { if (own.star < 5) { own.star++; extra = `별이 올라 ★${own.star}이 됐어요!`; } else { state.coins += 80; extra = '이미 ★5라서 별코인 +80★!'; } }
+    else state.pets.push({ id: pet.id, star: 1 });
+    if (!state.activePet) state.activePet = pet.id;
+    return { title: `🥚 무지개 펫 알! ${pet.name} 등장!`, desc: extra || (state.activePet === pet.id ? '바로 동행 펫으로 나섰어요! 🐾' : '펫 화면에서 동행 펫으로 바꿀 수 있어요!') };
+  }
+  return { title: '🎉 선물 획득!', desc: '' };
+}
+function modalConfetti(n) {
+  const box = $('#modal-confetti'); if (!box) return;
+  const cols = ['#ff8fb3', '#ffd75e', '#7fd0ff', '#a8e6cf', '#c9b3ff', '#ffffff', '#ffb35c'];
+  let h = '';
+  for (let i = 0; i < (n || 24); i++) {
+    const w = 6 + Math.random() * 6, ht = 8 + Math.random() * 8;
+    h += `<span class="cf" style="left:${(Math.random() * 100).toFixed(1)}%;width:${w.toFixed(0)}px;height:${ht.toFixed(0)}px;background:${cols[i % cols.length]};--d:${(1 + Math.random() * 1.1).toFixed(2)}s;--dl:${(Math.random() * 0.35).toFixed(2)}s;--r:${(Math.random() * 720 - 360) | 0}deg"></span>`;
+  }
+  const tmp = document.createElement('div'); tmp.innerHTML = h; const nodes = Array.from(tmp.children);
+  nodes.forEach(nd => box.appendChild(nd));
+  setTimeout(() => { nodes.forEach(nd => nd.remove()); }, 2800);
+}
+
+/* ============================================================
    전투 — 타이밍 크리티컬 · 3인 파티 · 속성 상성 · 보스 분노 · 오토 배틀 · 무한 탑
    ============================================================ */
-const B = { active: false, over: false, busy: false, auto: false, kind: 'stage', world: null, stageIdx: 0, stage: null, floor: 0, enemies: [], party: [], leaderIdx: 0, pet: null, rage: 0, link: 0, guardStance: false, guardUsed: false, buffs: null, round: 1, turn: 'player', el: {}, exited: false, solo: false, sid: 0, beat: 0 };
+const B = { active: false, over: false, busy: false, auto: false, kind: 'stage', world: null, stageIdx: 0, stage: null, floor: 0, enemies: [], party: [], leaderIdx: 0, pet: null, rage: 0, link: 0, guardStance: false, guardUsed: false, buffs: null, round: 1, turn: 'player', el: {}, exited: false, solo: false, sid: 0, beat: 0, fever: 0, feverTurns: 0, feverActive: false, combo: 0, feverCoins: 0, goldCoins: 0, goldKills: 0, goldHere: false };
 const T = { active: false, raf: 0, pos: 0, dir: 1, speed: 0.00102, t0: 0, auto: false, autoTarget: null, mode: 'attack', resolve: null, to: 0, since: 0 };
 /* 전투 세션 토큰: 나가기·새 전투로 바뀜 뒤에 남은 이전 비동기 처리를 버리기 위한 표시 */
 function live(sid) { return B.active && !B.over && B.sid === sid; }
@@ -3355,7 +4293,7 @@ function monsterStats(mid, wId, stageIdx) {
   return { hp: Math.max(1, Math.round(hp)), atk: Math.round(atk * 10) / 10, def: Math.round(def * 10) / 10 };
 }
 function towerBossStats(floor) {
-  const bw = Math.min(12, 1 + Math.floor((floor - 1) / 2));
+  const bw = Math.min(WORLDS.length, 1 + Math.floor((floor - 1) / 2));
   const w = WORLDS[bw - 1]; const st = monsterStats(w.boss, bw, 4);
   return {
     hp: Math.max(1, Math.round(st.hp * (1 + 0.25 * (floor - 1)))),
@@ -3363,7 +4301,7 @@ function towerBossStats(floor) {
     def: Math.round(st.def * (1 + 0.07 * (floor - 1)) * 10) / 10
   };
 }
-function towerBossId(floor) { const bw = Math.min(12, 1 + Math.floor((floor - 1) / 2)); return WORLDS[bw - 1].boss; }
+function towerBossId(floor) { const bw = Math.min(WORLDS.length, 1 + Math.floor((floor - 1) / 2)); return WORLDS[bw - 1].boss; }
 
 /* ---------- 시작 ---------- */
 function startStage(wid, sidx) {
@@ -3385,18 +4323,28 @@ function makeMember(heroId, idx, solo) {
 }
 function makeEnemy(mid, st, idx) {
   const m = MONSTERS[mid];
-  const e = { idx, mid, info: m, name: m.name, elem: m.elem, boss: !!m.boss, maxhp: st.hp, hp: st.hp, atk: st.atk, d: st.def, alive: true, rage: 0, atkBuff: 0, broken: 0, weak: null, shield: 0, shieldMax: 0 };
+  const e = { idx, mid, info: m, name: m.name, elem: m.elem, boss: !!m.boss, maxhp: st.hp, hp: st.hp, atk: st.atk, d: st.def, alive: true, rage: 0, atkBuff: 0, broken: 0, weak: null, shield: 0, shieldMax: 0, gold: false };
   if (e.boss) {
     e.weak = Object.keys(ELEMS).find(k => ELEMS[k].beats === e.elem) || null;
     e.shieldMax = Math.round(e.maxhp * 0.30); e.shield = e.shieldMax;
   }
   return e;
 }
+/* v4: 황금 슬라임 — 도감 번호 밖의 보너스 몬스터 */
+function makeGoldEnemy(st, idx) {
+  return { idx, mid: '__gold', gold: true, info: GOLD_SLIME, name: GOLD_SLIME.name, elem: GOLD_SLIME.elem, boss: false, maxhp: st.hp, hp: st.hp, atk: st.atk, d: st.def, alive: true, rage: 0, atkBuff: 0, broken: 0, weak: null, shield: 0, shieldMax: 0, goldTurns: 0 };
+}
+function goldStatsFor(worldId, stageIdx) {
+  const base = monsterStats('jelly', worldId || 1, stageIdx || 1);
+  return { hp: Math.max(1, Math.round(base.hp * 1.5)), atk: Math.round(base.atk * 0.7 * 10) / 10, def: Math.round(base.def * 0.6 * 10) / 10 };
+}
 function beginBattle(cfg) {
   SFX.unlock();
   B.sid = (B.sid || 0) + 1;
   Object.assign(B, { active: true, over: false, busy: false, exited: false, wdCount: 0, kind: cfg.kind, world: cfg.world || null, stageIdx: cfg.stageIdx || 0, stage: cfg.stage || null, floor: cfg.floor || 0 });
   B.auto = !!state.auto; B.round = 1; B.turn = 'player'; B.rage = 0; B.link = 0; B.guardStance = false; B.guardUsed = false;
+  B.fever = 0; B.feverTurns = 0; B.feverActive = false; B.combo = 0; B.feverCoins = 0; B.goldCoins = 0; B.goldKills = 0; B.goldHere = false;
+  const stgEl = $('#bt-stage'); if (stgEl) stgEl.classList.remove('fever');
   B.buffs = { atk: { t: 0, pct: 0 }, guard: { t: 0, pct: 0 }, dodge: { t: 0, pct: 0 }, crit: { t: 0, pct: 0 } };
   B.solo = state.party.length === 1;
   B.party = state.party.map((id, i) => makeMember(id, i, B.solo));
@@ -3409,6 +4357,13 @@ function beginBattle(cfg) {
       const st = monsterStats(mid, cfg.world.id, cfg.stageIdx);
       for (let i = 0; i < cnt; i++) B.enemies.push(makeEnemy(mid, st, idx++));
     });
+    // v4: 가금 일반 스테이지에 황금 슬라임이 기존 몬스터 한 마리를 대신해 낄 수 있어요
+    const wantGold = cfg.gold != null ? !!cfg.gold : (!cfg.stage.boss && Math.random() < GOLD_CHANCE);
+    if (wantGold && B.enemies.length) {
+      const slot = Math.floor(Math.random() * B.enemies.length);
+      B.enemies[slot] = makeGoldEnemy(goldStatsFor(cfg.world ? cfg.world.id : 1, cfg.stageIdx), slot);
+      B.goldHere = true;
+    }
   } else {
     const mid = towerBossId(cfg.floor);
     B.enemies.push(makeEnemy(mid, towerBossStats(cfg.floor), 0));
@@ -3419,6 +4374,9 @@ function beginBattle(cfg) {
   if (cfg.kind === 'stage') {
     $('#bt-stage-name').textContent = `${cfg.world.id}-${cfg.stageIdx} ${cfg.stage.boss ? '👑 ' : ''}${cfg.stage.name}`;
     $('#bt-stage-sub').textContent = `월드 ${cfg.world.id} · ${cfg.world.name}`;
+    // v4.1: 시즌 2 스테이지에 들어가면 맵도 시즌 2 탭으로 맞춰 둔다
+    const sTab = seasonOf(cfg.world.id);
+    if (state.seasonTab !== sTab) { state.seasonTab = sTab; saveState(); }
   } else {
     $('#bt-stage-name').textContent = `🗼 무한 도전 탑 ${cfg.floor}층`;
     $('#bt-stage-sub').textContent = `보스 러시 · 최고 기록 ${state.towerBest}층`;
@@ -3436,7 +4394,9 @@ function beginBattle(cfg) {
     const wk = boss.weak ? `${ELEMS[boss.weak].icon} ${ELEMS[boss.weak].name}` : '';
     blog(`👑 ${boss.name} 등장! ${wk} 약점 공격으로 실드를 깨면 💫기절 + 피해 ×2!`);
   }
+  else if (B.goldHere) { banner('✨ 반짝반짝 황금 슬라임 등장!!', 'gold'); SFX.gold(); blog('✨ 황금 슬라임 발견! 잡으면 보너스 별코인이 와르르! 도망치기 전에 잡아요!'); }
   else { banner(`${cfg.world.id}-${cfg.stageIdx} 출발! 🌈`); blog('무엇을 할까요? ⚔️를 누르면 타이밍 크리티컬!'); }
+  refreshFeverBar();
   setTimeout(() => { if (B.active && !B.over && B.turn === 'player' && !B.busy && B.auto && !T.active) autoTurn(); }, 1000);
 }
 function endBattle() {
@@ -3444,6 +4404,7 @@ function endBattle() {
   B.active = false; B.over = true; B.busy = false; T.active = false; T.resolve = null; T.mode = 'attack'; clearTimingTimeout(); cancelAnimationFrame(T.raf);
   $('#bt-timing').classList.add('hidden');
   $('#bt-overlay').classList.add('hidden'); $('#bt-overlay').innerHTML = '';
+  const stgEl = $('#bt-stage'); if (stgEl) stgEl.classList.remove('fever');
   saveState();
 }
 function onQuit() {
@@ -3454,9 +4415,10 @@ function onQuit() {
 
 /* ---------- 필드 렌더 ---------- */
 function renderBattleField() {
-  $('#bt-scene').innerHTML = bgArt(B.world ? B.world.id : Math.min(12, 1 + Math.floor((B.floor - 1) / 2)));
-  $('#bt-enemies').innerHTML = B.enemies.map((e, i) => `<div class="unit enemy ${e.boss ? 'boss' : ''}" id="enemy-${i}">
-      <div class="unit-sprite">${mobArt(e.mid, 'normal')}</div>
+  $('#bt-scene').innerHTML = bgArt(B.world ? B.world.id : Math.min(WORLDS.length, 1 + Math.floor((B.floor - 1) / 2)));
+  $('#bt-enemies').innerHTML = B.enemies.map((e, i) => `<div class="unit enemy ${e.boss ? 'boss' : ''} ${e.gold ? 'gold' : ''}" id="enemy-${i}">
+      ${e.gold ? '<span class="gold-badge">✨황금</span>' : ''}
+      <div class="unit-sprite">${mobArtFor(e, 'normal')}</div>
       ${e.boss ? '' : `<div class="unit-hp"><i id="ehp-${i}" style="width:100%"></i></div>`}
       <div class="unit-name"><span class="el">${ELEMS[e.elem].icon}</span> ${e.name}</div>
     </div>`).join('');
@@ -3568,7 +4530,59 @@ function refreshActions() {
   ult.classList.toggle('linkready', linkReady);
   const lf = $('#link-fill'), lt = $('#link-txt'), lr = $('#link-row');
   if (lf) { lf.style.width = Math.round(B.link) + '%'; lt.textContent = Math.round(B.link) + '%'; lr.classList.toggle('full', B.link >= 100); }
+  refreshFeverBar();
   $('#bt-auto').classList.toggle('on', B.auto); const ai = $('#bt-auto').querySelector('i'); if (ai) ai.textContent = B.auto ? 'ON' : 'OFF';
+}
+/* ---------- v4: 피버 타임 게이지 ---------- */
+function refreshFeverBar() {
+  const f = $('#fever-fill'), t = $('#fever-txt'), row = $('#fever-row'), cb = $('#fever-combo');
+  if (!f || !row) return;
+  const pct = B.feverActive ? 100 : Math.round(B.fever || 0);
+  f.style.width = pct + '%';
+  row.classList.toggle('active', !!B.feverActive);
+  if (t) t.textContent = B.feverActive ? `🔥 피버! ${Math.max(0, B.feverTurns)}턴` : pct + '%';
+  if (cb) cb.textContent = (!B.feverActive && B.combo >= 2) ? ` x${Math.min(99, B.combo)}콤보` : '';
+  const stg = $('#bt-stage'); if (stg) stg.classList.toggle('fever', !!B.feverActive);
+}
+function addFever(n) {
+  if (!B.active || B.over || B.feverActive || !n) return;
+  B.fever = Math.min(FEVER.max, Math.max(0, (B.fever || 0) + n));
+  refreshFeverBar();
+  if (B.fever >= FEVER.max) triggerFever();
+}
+function triggerFever() {
+  if (B.feverActive || !B.active || B.over) return;
+  B.fever = FEVER.max; B.feverActive = true; B.feverTurns = FEVER.turns;
+  state.stats.fevers = (state.stats.fevers || 0) + 1;
+  banner('🔥 피버 타임!! 공격력 ×1.35 · 별코인 보너스!!', 'fever');
+  blog('🔥 피버 타임!! 지금 공격하면 피해 ×1.35에 별코인까지 와르르!');
+  SFX.fever(); SFX.confetti();
+  shakeStage(); flashStage(); camZoom(); fxConfetti(20);
+  B.party.forEach(m => { if (m.alive) fxPetals(B.el.heroes[m.idx], ['#fff3a8', '#ffd1e0', '#c9e6ff', '#ffffff', '#ffd75e'], 10); });
+  refreshFeverBar(); refreshActions(); checkTitles(); saveState();
+}
+function endFeverRound() {
+  if (!B.feverActive) return;
+  B.feverTurns--;
+  if (B.feverTurns <= 0) {
+    B.feverActive = false; B.fever = 0; B.combo = 0;
+    const stg = $('#bt-stage'); if (stg) stg.classList.remove('fever');
+    banner('🔥 피버 타임 종료! 또 모아 볼까요?');
+    blog('피버 타임이 끝났어요. 계속 PERFECT를 노려 게이지를 다시 채워요!');
+  }
+  refreshFeverBar();
+}
+function fxConfetti(n) {
+  const fx = $('#bt-fx'); if (!fx) return;
+  const cols = ['#ff8fb3', '#ffd75e', '#7fd0ff', '#a8e6cf', '#c9b3ff', '#ffffff', '#ffb35c'];
+  let h = '';
+  for (let i = 0; i < (n || 30); i++) {
+    const w = 6 + Math.random() * 6, ht = 8 + Math.random() * 8;
+    h += `<span class="cf" style="left:${(Math.random() * 100).toFixed(1)}%;width:${w.toFixed(0)}px;height:${ht.toFixed(0)}px;background:${cols[i % cols.length]};--d:${(1.2 + Math.random() * 1.1).toFixed(2)}s;--dl:${(Math.random() * 0.45).toFixed(2)}s;--r:${(Math.random() * 720 - 360) | 0}deg"></span>`;
+  }
+  const tmp = document.createElement('div'); tmp.innerHTML = h; const nodes = Array.from(tmp.children);
+  nodes.forEach(nd => fx.appendChild(nd));
+  setTimeout(() => { nodes.forEach(nd => nd.remove()); }, 3200);
 }
 function blog(msg) { const el = $('#bt-log'); if (el) el.textContent = msg; }
 function banner(text, cls) {
@@ -3670,14 +4684,15 @@ function sparklesAtEl(el, n) {
   }
 }
 function setHeroExpr(m, expr) { const el = B.el.heroes[m.idx]; if (el) el.querySelector('.unit-sprite').innerHTML = heroArt(m.hero.id, m.look, equipGrades(), expr); }
-function setEnemyExpr(e, expr) { const el = B.el.enemies[e.idx]; if (el) el.querySelector('.unit-sprite').innerHTML = mobArt(e.mid, expr); }
+function setEnemyExpr(e, expr) { const el = B.el.enemies[e.idx]; if (el) el.querySelector('.unit-sprite').innerHTML = mobArtFor(e, expr); }
 function resetFaces() { B.party.forEach(m => { if (m.alive) setHeroExpr(m, 'normal'); }); B.enemies.forEach(e => { if (e.alive) setEnemyExpr(e, 'normal'); }); }
 
 /* ---------- 계산 ---------- */
 function aliveEnemies() { return B.enemies.filter(e => e.alive); }
 function aliveMembers() { return B.party.filter(m => m.alive); }
 function partyHpPct() { let a = 0, b = 0; B.party.forEach(m => { a += Math.max(0, m.hp); b += m.maxhp; }); return b ? a / b : 0; }
-function pickTarget() { const list = aliveEnemies(); if (!list.length) return null; list.sort((x, y) => x.hp - y.hp); return list[0]; }
+/* 황금 슬라임이 있으면 우선해서 노려요 (놓치지 않게!) */
+function pickTarget() { const list = aliveEnemies(); if (!list.length) return null; list.sort((x, y) => ((y.gold ? 1 : 0) - (x.gold ? 1 : 0)) || (x.hp - y.hp)); return list[0]; }
 function randEnemy() { const list = aliveEnemies(); return list.length ? list[Math.floor(Math.random() * list.length)] : null; }
 function lowestHpMember() { const list = aliveMembers(); if (!list.length) return null; list.sort((a, b) => a.hp / a.maxhp - b.hp / b.maxhp); return list[0]; }
 function computeDmg(m, e, mult, opts) {
@@ -3686,6 +4701,7 @@ function computeDmg(m, e, mult, opts) {
   let atk = m.atk * (1 + (B.buffs ? B.buffs.atk.pct : 0));
   if (state.formation === 'lead' && m.idx === B.leaderIdx) atk *= 1.12;
   let raw = atk * mult * em * (0.93 + Math.random() * 0.14);
+  if (B.feverActive) raw *= FEVER.mul;
   if (opts.crit) raw *= (opts.critMul || 1.6);
   if (e.broken > 0) raw *= 2;
   const dmg = Math.max(1, Math.round(raw - e.d * 0.65));
@@ -3720,8 +4736,10 @@ function dealToEnemy(e, dmg, opt) {
     if (shDmg > 0) { e.shield = Math.max(0, e.shield - shDmg); }
   }
   updateEnemyHp(e.idx);
+  if (B.feverActive && dmg > 0) B.feverCoins = (B.feverCoins || 0) + (opt.crit ? 4 : 2);
   const emTxt = opt.em === 1.5 ? ' <small>효과가 굉장해!</small>' : opt.em === 0.75 ? ' <small>별로…</small>' : '';
-  popAtEl(el, `${opt.prefix || ''}${dmg}${opt.crit ? '!<small>CRITICAL!</small>' : ''}${opt.crit ? '' : emTxt}`, opt.crit ? 'crit' : '');
+  const critTag = B.feverActive ? '🔥FEVER CRIT!' : 'CRIT!';
+  popAtEl(el, `${opt.prefix || ''}${dmg}${opt.crit ? '!<small>' + critTag + '</small>' : (B.feverActive ? '<small>FEVER!</small>' : emTxt)}`, opt.crit ? 'crit' : (B.feverActive ? 'fever' : ''));
   if (el) { el.classList.remove('hit'); void el.offsetWidth; el.classList.add('hit'); setTimeout(() => el.classList.remove('hit'), 360); }
   burstAtEl(el, opt.crit ? ['#ffe14d', '#ff9ec0', '#ffffff', '#ffd76a'] : ['#ffd3e2', '#fff0a8', '#ffffff'], opt.crit ? 14 : 8);
   if (opt.crit) {
@@ -3739,6 +4757,16 @@ function killEnemy(e) {
   if (el) { el.classList.add('dead'); fxPetals(el, ['#ffe08a', '#ffd1e0', '#ffffff', '#c9e6ff'], 12); fxRing(el, '#ffffff', 150); }
   SFX.pop();
   if (el) popAtEl(el, '퐁! 💨', 'buff');
+  if (e.gold) {
+    B.goldKills = (B.goldKills || 0) + 1;
+    const bonus = 80 + 15 * state.lv + (B.world ? B.world.id * 10 : 0);
+    B.goldCoins = (B.goldCoins || 0) + bonus;
+    state.stats.goldKills = (state.stats.goldKills || 0) + 1;
+    if (el) { popAtEl(el, `✨ JACKPOT! +${bonus}★`, 'gold'); burstAtEl(el, ['#ffe14d', '#fff6c9', '#ffb01f', '#ffffff'], 20); fxRing(el, '#ffe14d', 200); fxPetals(el, ['#ffe14d', '#fff6c9', '#ffd76a', '#ffffff'], 16); }
+    banner('✨ 황금 슬라임 퇴치! 보너스 별코인 와르르!!', 'gold');
+    shakeStage(); flashStage(); SFX.gold(); SFX.coin(); fxConfetti(16);
+    blog(`✨ 황금 슬라임 퇴치!! 보너스 별코인 +${bonus}★ (승리하면 받아요!)`);
+  }
 }
 function dealToHero(m, raw, opt) {
   opt = opt || {};
@@ -3763,6 +4791,17 @@ function dealToHero(m, raw, opt) {
 }
 function killHero(m) {
   if (!m.alive) return;
+  // v4: 회복 사탕을 갖고 있으면 쓰러지는 순간 1개를 써서 HP 50%로 부활!
+  if (state.candies > 0) {
+    state.candies--;
+    m.hp = Math.round(m.maxhp * 0.5); m.alive = true;
+    const el = B.el.heroes[m.idx];
+    if (el) { popAtEl(el, '🍭 회복 사탕 1개로 부활!!', 'heal'); sparklesAtEl(el, 6); }
+    banner(`🍭 ${m.hero.name} 회복 사탕으로 부활!!`, 'guard');
+    blog(`🍭 회복 사탕이 반짝! ${m.hero.name}이(가) HP 50%로 다시 일어섰어요! (남은 사탕 ${state.candies}개)`);
+    SFX.heal(); refreshPartyBars(); saveState();
+    return;
+  }
   m.alive = false; m.hp = 0;
   const el = B.el.heroes[m.idx]; if (el) el.classList.add('dead');
   refreshPartyBars();
@@ -3847,18 +4886,18 @@ function finishTiming(forcedGrade) {
   const hit = $('#timing-hit'); hit.style.left = (p * 100) + '%'; hit.classList.remove('show'); void hit.offsetWidth; hit.classList.add('show');
   const label = $('#timing-label');
   if (T.mode === 'guard') {
-    if (grade === 'perfect') { label.innerHTML = '🛡️ PERFECT!! 완벽 가드 + 강력 반격!!'; SFX.guard(); }
-    else if (grade === 'good') { label.innerHTML = '✨ GOOD! 가드 성공 + 반격!'; SFX.guard(); }
-    else { label.innerHTML = forcedGrade ? '⌛ 가드 타이밍이 지나갔어요…' : '💦 가드 타이밍 놓침…'; SFX.deny(); }
+    if (grade === 'perfect') { label.innerHTML = '🛡️ PERFECT!! 완벽 가드 + 강력 반격!!'; SFX.guard(); B.combo = (B.combo || 0) + 1; state.stats.perfects = (state.stats.perfects || 0) + 1; addFever(16 + Math.min(6, B.combo)); }
+    else if (grade === 'good') { label.innerHTML = '✨ GOOD! 가드 성공 + 반격!'; SFX.guard(); B.combo = (B.combo || 0) + 1; addFever(7 + Math.min(4, B.combo)); }
+    else { label.innerHTML = forcedGrade ? '⌛ 가드 타이밍이 지나갔어요…' : '💦 가드 타이밍 놓쳤어요…'; SFX.deny(); B.combo = 0; }
     refreshActions();
     setTimeout(() => { $('#bt-timing').classList.add('hidden'); const r = T.resolve; T.resolve = null; T.mode = 'attack'; if (r) r(grade); }, 280);
     return;
   }
   B.busy = true; B.beat = Date.now();
   const critBuff = B.buffs.crit.t > 0;
-  if (grade === 'perfect') { label.innerHTML = `🌟 PERFECT!! 크리티컬 발동! (${critBuff ? '×2.0' : '×1.8'})`; SFX.crit(); }
-  else if (grade === 'good') { label.innerHTML = critBuff ? '💥 GOOD!! 피버 크리티컬!' : '✨ GOOD! ×1.3'; SFX.swing(); }
-  else { label.innerHTML = forcedGrade ? '⌛ 타이밍이 지나갔어요… ×1.0' : '💦 조금 아쉬워요… ×1.0'; SFX.deny(); }
+  if (grade === 'perfect') { label.innerHTML = `🌟 PERFECT!! 크리티컬 발동! (${critBuff ? '×2.0' : '×1.8'})`; SFX.crit(); B.combo = (B.combo || 0) + 1; state.stats.perfects = (state.stats.perfects || 0) + 1; addFever(16 + Math.min(8, B.combo)); }
+  else if (grade === 'good') { label.innerHTML = critBuff ? '💥 GOOD!! 피버 크리티컬!' : '✨ GOOD! ×1.3'; SFX.swing(); B.combo = (B.combo || 0) + 1; addFever(7 + Math.min(4, B.combo)); }
+  else { label.innerHTML = forcedGrade ? '⌛ 타이밍이 지나갔어요… ×1.0' : '💦 조금 아쉬워요… ×1.0'; SFX.deny(); B.combo = 0; }
   refreshActions();
   setTimeout(() => { $('#bt-timing').classList.add('hidden'); if (!live(sid)) return; playLeaderBasic(grade); }, 280);
 }
@@ -4157,6 +5196,20 @@ async function enemyTurn() {
       if (e.broken === 0) { e.shield = e.shieldMax; banner(`${e.name} 실드 재생!`, 'boss'); }
       refreshBoss(); await sleep(320); continue;
     }
+    if (e.gold) {
+      // 황금 슬라임: 3번의 기회를 주고 도망쳐요
+      e.goldTurns = (e.goldTurns || 0) + 1;
+      const gel = B.el.enemies[e.idx];
+      if (e.goldTurns > 3) {
+        e.alive = false;
+        if (gel) { gel.classList.add('dead'); popAtEl(gel, '도망쳤다! 💨', 'buff'); fxPetals(gel, ['#ffe14d', '#ffffff'], 8); }
+        blog('✨ 황금 슬라임이 살금살금 도망쳤어요… 다음엔 꼭 잡아요!');
+        SFX.dodge(); await sleep(260); continue;
+      }
+      if (gel) popAtEl(gel, '히히~ ✨', 'buff');
+      await enemyAttack(e, 1.0); if (!live(sid)) return;
+      continue;
+    }
     if (e.boss) {
       if (e.rage >= 100) { e.rage = 0; refreshBoss(); await bossRage(e); if (!live(sid)) return; }
       else {
@@ -4218,6 +5271,7 @@ function endRound() {
   for (const m of B.party) { if (m.cd1 > 0) m.cd1--; if (m.cd2 > 0) m.cd2--; }
   for (const k of ['atk', 'guard', 'dodge', 'crit']) { const b = B.buffs[k]; if (b.t > 0) { b.t--; if (b.t <= 0) b.pct = 0; } }
   B.guardStance = false; B.guardUsed = false;
+  endFeverRound();
   B.round++; B.turn = 'player'; B.busy = false; B.beat = Date.now();
   resetFaces();
   refreshPartyBars(); refreshActions(); refreshBoss();
@@ -4284,7 +5338,7 @@ function nextStageTarget() {
   if (B.kind === 'tower') return { tower: B.floor + 1 };
   const w = B.world, s = B.stageIdx;
   if (s < 4) return { wid: w.id, sidx: s + 1 };
-  if (w.id < 12) return { wid: w.id + 1, sidx: 1 };
+  if (w.id < WORLDS.length) return { wid: w.id + 1, sidx: 1 };
   return null;
 }
 async function victory() {
@@ -4296,6 +5350,7 @@ async function victory() {
   SFX.victory();
   B.party.forEach(m => { if (m.alive) { setHeroExpr(m, 'win'); animClass(B.el.heroes[m.idx], 'cheer', 520); } });
   fxHealWave(); fxPetals(B.el.heroes[B.leaderIdx] || null, ['#ffe08a', '#ffd1e0', '#c9e6ff', '#ffffff'], 14);
+  fxConfetti(38); SFX.confetti();
   await sleep(700);
   if (B.sid !== sid || !B.active) return;
 
@@ -4320,8 +5375,10 @@ async function victory() {
     stars = 1; if (allAlive) stars = 2; if (allAlive && ratio >= 0.5) stars = 3;
     state.cleared[key] = Math.max(state.cleared[key] || 0, stars);
     state.stats.wins++; if (isBoss) state.stats.bosses++;
+    if (B.solo) state.stats.soloWins = (state.stats.soloWins || 0) + 1;
+    if (B.pet) state.stats.petWins = (state.stats.petWins || 0) + 1;
   }
-  B.enemies.forEach(e => { if (!state.codex[e.mid]) newCodex.push(MONSTERS[e.mid].name); state.codex[e.mid] = (state.codex[e.mid] || 0) + 1; });
+  B.enemies.forEach(e => { if (e.gold) return; if (!state.codex[e.mid]) newCodex.push(MONSTERS[e.mid].name); state.codex[e.mid] = (state.codex[e.mid] || 0) + 1; });
   /* 재료 드롭 */
   const mats = { starDust: 0, fairyTear: 0, rainbowShard: 0 };
   if (isTower) {
@@ -4334,9 +5391,13 @@ async function victory() {
   }
   addMats(mats);
   const matTxt = MAT_KEYS.filter(k => mats[k] > 0).map(k => `${MATS[k].icon}${mats[k]}`).join(' ');
+  /* v4.1: 시즌 2 스테이지는 별코인 +30% · 경험치 +15% 보너스! */
+  const s2Bonus = (!isTower && B.world && seasonOf(B.world.id) === 2);
+  if (s2Bonus) { coins = Math.round(coins * SEASONS[2].coinBonus); exp = Math.round(exp * SEASONS[2].expBonus); }
   const beforeLv = state.lv;
   const ups = addExp(exp);
-  state.coins += coins; state.gems += gems;
+  const feverBonus = B.feverCoins || 0, goldBonus = B.goldCoins || 0;
+  state.coins += coins + feverBonus + goldBonus; state.gems += gems;
 
   let unlockedHero = null;
   if (!isTower && B.stage.boss) { const got = checkClassUnlock(B.world.id); if (got.length) unlockedHero = got[0]; }
@@ -4347,8 +5408,10 @@ async function victory() {
   const starHtml = [0, 1, 2].map(i => `<span class="${i < stars ? 'on' : 'off'}">${i < stars ? '⭐' : '☆'}</span>`).join('');
   let msg = '';
   if (!isTower && B.stage.boss && first) {
-    if (B.world.id < 12) msg = `🎉 월드 ${B.world.id} 클리어! 월드 ${B.world.id + 1}「${WORLDS[B.world.id].name}」이 열렸어요!`;
-    else msg = '🌈 별빛을 되찾았어요! 무지개 대마왕 글룸을 물리치고 12개 월드를 모두 지켜냈어요!';
+    if (B.world.id === 12) msg = `🌈 시즌 1 완주!! 별빛을 되찾았어요! 이제 ✨ 시즌 2 「반짝 너머 대모험」이 열렸어요!`;
+    else if (B.world.id === WORLDS.length) msg = `👑 별빛 대마왕 루미나스 격파! 반짝 너머 별의 궁전까지 정복했어요! 🌟 시즌 2 완주!!`;
+    else if (B.world.id === 13) msg = `🎉 시즌 2 시작! 「${WORLDS[13].name}」이 열렸어요! 새 별빛 모험 출발!!`;
+    else msg = `🎉 월드 ${B.world.id} 클리어! 월드 ${B.world.id + 1}「${WORLDS[B.world.id].name}」이 열렸어요!`;
   } else if (!isTower && B.stage.boss) msg = `👑 ${B.stage.name} 다시 클리어!`;
   else if (isTower) msg = `🗼 무한 도전 탑 ${B.floor}층 돌파! 최고 기록 ${state.towerBest}층`;
 
@@ -4358,10 +5421,12 @@ async function victory() {
       <div class="res-stars">${starHtml}</div>
       ${msg ? `<div class="res-note">${msg}</div>` : ''}
       <div class="res-rows">
-        <div class="res-row"><span>EXP</span><span class="gain">+${exp}${B.solo ? ' <small>(🌟 단독 +20%)</small>' : ''}</span></div>
-        <div class="res-row"><span>별코인 ★</span><span class="gain">+${coins}${first ? ' <small>(첫 클리어 보너스!)</small>' : ''}</span></div>
+        <div class="res-row"><span>EXP</span><span class="gain">+${exp}${B.solo ? ' <small>(🌟 단독 +20%)</small>' : ''}${s2Bonus ? ' <small>(✨ 시즌2 +15%)</small>' : ''}</span></div>
+        <div class="res-row"><span>별코인 ★</span><span class="gain">+${coins}${first ? ' <small>(첫 클리어 보너스!)</small>' : ''}${s2Bonus ? ' <small>(✨ 시즌2 +30%)</small>' : ''}</span></div>
         <div class="res-row"><span>하트젬 💗</span><span class="gain">+${gems}</span></div>
         <div class="res-row"><span>보물 재료</span><span class="gain">${matTxt || '—'}</span></div>
+        ${feverBonus ? `<div class="res-row bonus"><span>🔥 피버 보너스 ★</span><span class="gain">+${feverBonus}</span></div>` : ''}
+        ${goldBonus ? `<div class="res-row bonus"><span>✨ 황금 슬라임 보너스 ★</span><span class="gain">+${goldBonus}</span></div>` : ''}
         ${newCodex.length ? `<div class="res-row bonus"><span>📖 새 도감</span><span class="gain">${newCodex.slice(0, 3).join(', ')}${newCodex.length > 3 ? ' 외 ' + (newCodex.length - 3) + '종' : ''}</span></div>` : ''}
         ${unlockedHero ? `<div class="res-row bonus"><span>🎉 새 직업 해금!</span><span class="gain">${unlockedHero.glyph} ${unlockedHero.name}</span></div>` : ''}
       </div>
@@ -4415,28 +5480,37 @@ async function defeat() {
   });
   $('#t-start').onclick = () => {
     SFX.unlock(); SFX.click();
+    const nick = ($('#t-nick').value || '').trim().slice(0, 8) || '은서';
     if (hasSave) {
       confirmModal('새로 시작할까요?', '지금까지 모은 별코인·장비·펫·도감이<br>모두 사라져요! 되돌릴 수 없어요.', '새로 시작', () => {
-        let nick = ($('#t-nick').value || '').trim().slice(0, 8) || '은서';
-        state = defaultState(); state.nick = nick; hasSave = true; saveState();
-        renderAll(); showScreen('map');
-        openModal(`<div class="pull-title">🌈 말랑 먼작귀 용사단 출동!</div>
-          <div class="modal-body" style="text-align:center;line-height:1.6">무지개 왕관을 훔쳐 별빛을 감춰 버린 <b>무지개 대마왕 글룸</b>!<br><b>${esc(state.nick)} 용사단</b>과 함께 12개 월드를 지나 별빛을 되찾아 줘요! ✨<br><br>
-          <small>⚔️ 공격을 누르면 타이밍 바가 나타나요. 가운데 ★ 구간에서 톡 누르면 <b>크리티컬 ×1.8</b>!<br>🍓 딸기 → ☁️ 구름 → ⭐ 별 → 🍓 딸기 순으로 서로 강해요!<br>🛡️ <b>방어</b>로 <b>가드 반격</b>, 보스는 약점 속성으로 <b>실드 브레이크</b>, 🌈 <b>연계 게이지</b>가 차면 3인 합동 필살기!!</small></div>
-          <div class="modal-btns"><button class="btn btn-gold btn-xl" id="intro-go">모험 출발! 🚀</button></div>`);
-        $('#intro-go').onclick = () => { SFX.click(); closeModal(); };
+        openStartSelect('new', nick);
       }, true);
-    } else startNewGame();
+    } else openStartSelect('new', nick);
   };
+  $('#t-repick').onclick = () => { SFX.unlock(); SFX.click(); openStartSelect('change', null, 'title'); };
   $('#t-continue').onclick = () => {
     SFX.unlock(); SFX.click();
     if (loadState()) { hasSave = true; renderAll(); goTab('map'); toast(`다시 만나서 반가워요, ${state.nick} 용사단! 🌈`); }
     else { hasSave = false; renderTitle(); }
   };
 
+  /* ----- v4: 시작 캐릭터 선택 ----- */
+  $('#ss-back').onclick = () => { SFX.click(); closeStartSelect(); };
+  $('#ss-go').onclick = () => { SFX.click(); confirmStartSelect(); };
+  $('#ss-grid').addEventListener('click', e => { const b = e.target.closest('[data-look]'); if (b) pickStartLook(b.dataset.look); });
+  $('#ss-classes').addEventListener('click', e => { const b = e.target.closest('[data-cls]'); if (b && !b.disabled) pickStartClass(b.dataset.cls); });
+
   /* ----- 맵 ----- */
   $('#btn-mute').onclick = () => { toggleMute(); };
   $('#btn-settings').onclick = () => { SFX.click(); openSettings(); };
+  $('#hero-card').addEventListener('click', e => {
+    if (e.target.closest('#btn-titles')) { SFX.click(); cTab = 'titles'; goTab('codex'); }
+  });
+  /* v4.1: 시즌 1 / 시즌 2 탭 */
+  $('#season-tabs').addEventListener('click', e => {
+    const b = e.target.closest('.tab-btn'); if (!b) return;
+    setSeasonTab(+b.dataset.season);
+  });
   $('#world-list').addEventListener('click', e => {
     const b = e.target.closest('.stage-btn'); if (!b || b.disabled) return;
     startStage(+b.dataset.w, +b.dataset.s);
@@ -4451,6 +5525,7 @@ async function defeat() {
     partyAction(b.dataset.act, b.dataset.hero);
   });
   $('#party-top').addEventListener('click', e => {
+    const rp = e.target.closest('[data-repick]'); if (rp) { SFX.click(); openStartSelect('change', null, 'party'); return; }
     const pb = e.target.closest('[data-petgo]'); if (pb) { SFX.click(); openPetModal(); return; }
     const b = e.target.closest('[data-form]'); if (!b) return;
     setFormation(b.dataset.form);
@@ -4483,6 +5558,10 @@ async function defeat() {
     const b = e.target.closest('.tab-btn'); if (!b) return;
     cTab = b.dataset.ctab; SFX.click(); renderCodex();
   });
+  $('#codex-pane-titles').addEventListener('click', e => {
+    const c = e.target.closest('[data-ticlaim]'); if (c) { claimTitle(c.dataset.ticlaim); return; }
+    const q = e.target.closest('[data-tiequip]'); if (q) { equipTitle(q.dataset.tiequip); return; }
+  });
 
   /* ----- 전투 ----- */
   $('#act-basic').onclick = () => onAct('basic');
@@ -4499,12 +5578,12 @@ async function defeat() {
   document.addEventListener('keydown', e => {
     if ((e.code === 'Space' || e.code === 'Enter') && T.active && currentScreen === 'battle') { e.preventDefault(); stopTiming(); }
   });
-  window.addEventListener('beforeunload', () => { try { if (currentScreen !== 'title') saveState(); } catch (e) {} });
+  window.addEventListener('beforeunload', () => { try { if (currentScreen !== 'title' && currentScreen !== 'select') saveState(); } catch (e) {} });
   document.addEventListener('pointerdown', () => SFX.unlock(), { passive: true, once: true });
 
   /* ----- 디버그/검증 훅 ----- */
   window.MRPG = {
-    get state() { return state; }, get hasSave() { return hasSave; }, get screen() { return currentScreen; },
+    get state() { return state; }, get hasSave() { return hasSave; }, get screen() { return currentScreen; }, get select() { return sel; },
     B, T,
     startStage, startTowerFloor, beginBattle, endBattle, goTab, showScreen, renderAll, renderMap, renderParty, renderGacha, renderPets, renderCodex, renderTitle,
     onAct, stopTiming, finishTiming, toggleAuto, onDaily, onTower, openSettings, toggleMute,
@@ -4513,7 +5592,16 @@ async function defeat() {
     openStatModal, openLookModal, openPetModal, upgradeStat, setActivePet, statUpCost, statLv, statUpValues, petEffectText,
     addLink, guardTiming, linkedUlt, heroUlt, counterAttack,
     saveState, loadState, defaultState, checkAch, addExp, heroStats, itemStats, equipBonus, monsterStats, towerBossStats,
-    monsterStatsFor: (mid, w, s) => monsterStats(mid, w, s)
+    monsterStatsFor: (mid, w, s) => monsterStats(mid, w, s),
+    /* v4 */
+    openStartSelect, closeStartSelect, pickStartLook, pickStartClass, renderStartSelect, confirmStartSelect, classOfLook, unlockedClassesFor,
+    openWheel, spinWheel, renderWheelButtons, pickWheelIndex, finishWheel, applyWheelPrize, WHEEL_PRIZES, WHEEL_COST,
+    claimTitle, equipTitle, checkTitles, displayTitleName, equippedTitleId, renderTitlesPane, TITLE_LIST, TITLE_BY_ID,
+    addFever, triggerFever, endFeverRound, refreshFeverBar, makeGoldEnemy, goldStatsFor, GOLD_SLIME, FEVER, GOLD_CHANCE, FEVER_MUL: FEVER.mul, computeDmg,
+    START_HINTS, START_LOOKS, STARTER_CLASSES, CLASS_SHORT, openIntroModal, modalConfetti,
+    renderTitlesCodex: () => { cTab = 'titles'; goTab('codex'); },
+    /* v4.1 시즌 2 */
+    setSeasonTab, seasonOf, seasonMeta, SEASONS, S2_WORLDS, S2_MONSTERS
   };
 })();
 
