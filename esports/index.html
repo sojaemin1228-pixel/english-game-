@@ -162,7 +162,10 @@ class Sim{
  constructor(game,perTeam,duration,humans,difficulty){
   this.diff=difficulty||'easy';
   const DP={easy:{sp:0.6,react:0.5,err:46,catch:0.16},normal:{sp:0.8,react:1,err:18,catch:0.4},hard:{sp:0.96,react:1.45,err:6,catch:0.62}};
-  this.dp=DP[this.diff]||DP.easy;
+  // soccer is gentler: easy bots are slower/less reactive, normal = previous easy level
+  const SDP={easy:{sp:0.42,react:0.32,err:72,catch:0.1},normal:{sp:0.6,react:0.5,err:46,catch:0.16},hard:{sp:0.8,react:1,err:18,catch:0.4}};
+  this.dp=(game==='soccer'?SDP:DP)[this.diff]||DP.easy;
+  this.gkTrack={easy:0.42,normal:0.62,hard:0.88}[this.diff]||0.42; // goalie ball-tracking (soccer)
   this.game=game;this.perTeam=perTeam;this.duration=duration;this.time=duration;this.t=0;
   this.score=[0,0];this.msg='';this.msgT=0;this.events=[];this.over=false;this.particles=[];
   this.players=[];this.balls=[];
@@ -289,7 +292,7 @@ class Sim{
       const d=dist(p,ball);
       if(myIdx===0||d<150){tx=ball.x-(p.team?-18:18);ty=ball.y;
         if(d<46&&Math.random()<dt*(Math.abs(ball.x-goalX)<520?4.5:1.6)*this.dp.react){p.aimX=goalX;p.aimY=285+rnd(-60-this.dp.err,60+this.dp.err);p.aPressed=true;}}
-      else if(myIdx===mates.length-1&&mates.length>1){tx=p.team?850:110;ty=clamp(ball.y+rnd(-this.dp.err,this.dp.err)*0.7,190,380);} // goalie
+      else if(myIdx===mates.length-1&&mates.length>1){tx=p.team?850:110;ty=clamp(285+(ball.y-285)*this.gkTrack+Math.sin(this.t*0.9+p.id)*this.dp.err*0.55,190,380);} // goalie: partial tracking, weaker saves on easy
       else{tx=480+(p.team?150:-150);ty=140+myIdx*110;}
     }
   }else if(this.game==='kinball'){
