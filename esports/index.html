@@ -76,6 +76,9 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 #xpFill{height:100%;background:linear-gradient(90deg,#68d391,#ffd93d);width:0%}
 .styleBtn{background:rgba(255,255,255,.16);color:#fff;border:2px solid rgba(255,255,255,.4);border-radius:14px;padding:9px 13px;font-size:15px;font-weight:800;cursor:pointer}
 .styleBtn.sel{border-color:#ffd93d;background:#b7791f}
+#styleNums{display:inline-flex;gap:6px;flex-wrap:wrap;align-items:center;justify-content:center;max-width:760px}
+#styleNums .styleBtn{min-width:44px;padding:8px 10px}
+.numSelect{font-size:17px;font-weight:900;padding:9px 12px;border-radius:14px;border:2px solid #ffd93d;background:#b7791f;color:#fff;cursor:pointer}
 #teamRed,#teamBlue{width:150px}
 .badge{display:inline-block;background:#fff3c4;color:#744210;border-radius:999px;padding:3px 10px;margin:2px;font-size:13px;font-weight:800}
 .trophy{font-size:74px;line-height:1.1;animation:bob 1s ease-in-out infinite alternate}
@@ -87,7 +90,8 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 <div class="sub">각자 태블릿으로 실시간 대전! 혼자 하기부터 4:4까지</div>
 <div class="panel"><div id="profileBar"></div>
 <div class="row" style="margin-top:10px"><span>👕 유니폼은 팀 색으로 통일해요 · 🔴 빨강 팀 · 🔵 파랑 팀</span></div>
-<div class="row" style="margin-top:8px"><span>🧢 모자·헤어</span><span id="styleHats"></span><span>🔢 등번호</span><span id="styleNums"></span></div>
+<div class="row" style="margin-top:8px"><span>🧢 모자·헤어</span><span id="styleHats"></span></div>
+<div class="row" style="margin-top:8px"><span>🔢 등번호 (1~99)</span><span id="styleNums"></span></div>
 <div id="badgeBox" style="text-align:center;margin-top:8px"></div></div>
 <div class="games" id="games"></div>
 <div class="panel">
@@ -118,7 +122,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 <div id="gameWrap">
 <canvas id="cv"></canvas>
 <div id="hud"></div><div id="rank"></div><div id="msg"></div>
-<div id="ver">v10</div>
+<div id="ver">v11</div>
 <button id="exitBtn">✕ 나가기</button>
 <div id="joy"><div id="stick"></div></div>
 <button class="act" id="btnB">점프</button>
@@ -878,7 +882,7 @@ function setActionButtons(game){
 }
 const STYLE_COLORS=[{v:'#e53e3e',n:'빨강',cost:0},{v:'#3182ce',n:'파랑',cost:0},{v:'#38a169',n:'초록',cost:30},{v:'#805ad5',n:'보라',cost:60},{v:'#d53f8c',n:'핑크',cost:90},{v:'#1a202c',n:'블랙',cost:150}];
 const STYLE_HATS=[{v:'🧢',n:'캡모자',cost:0},{v:'⭐',n:'별',cost:0},{v:'🎧',n:'헤드셋',cost:40},{v:'🔥',n:'불꽃',cost:80},{v:'👑',n:'왕관',cost:200},{v:'🕶️',n:'선글라스',cost:120}];
-const STYLE_NUMS=[7,10,3,9,11,1,23,99];
+const STYLE_NUMS=[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,17,19,21,23,25,27,30,33,44,55,66,77,88,99];
 const BADGES={firstGoal:'⚽ 첫 골',homerun:'🎆 홈런왕',strike:'🎳 스트라이크',spare:'✨ 스페어',gold:'🌟 황금 과녁',catch3:'🧤 캐치 3회',out3:'🎯 아웃 3회',tackle3:'🦵 태클 3회',mvp:'👑 MVP',win:'🏆 첫 승리'};
 let profile={coins:50,xp:0,badges:[],owned:[],style:{color:'#e53e3e',hat:'🧢',num:7}};
 try{const saved=JSON.parse(localStorage.getItem('esports-profile')||'null');if(saved&&saved.style)profile=Object.assign(profile,saved);}catch(e){}
@@ -907,7 +911,13 @@ function renderProfile(){
    });
  };
  mk('styleHats',STYLE_HATS,'hat');
+ if(!(profile.style.num>=1&&profile.style.num<=99))profile.style.num=7;
  const nb=$('styleNums');nb.innerHTML='';
+ const sel=document.createElement('select');sel.className='numSelect';sel.setAttribute('aria-label','등번호 1부터 99까지 선택');
+ for(let n=1;n<=99;n++){const o=document.createElement('option');o.value=n;o.textContent=n+'번';sel.appendChild(o);}
+ sel.value=profile.style.num;
+ sel.onchange=()=>{profile.style.num=parseInt(sel.value,10);saveProfile();renderProfile();beep(760,.07);};
+ nb.appendChild(sel);
  STYLE_NUMS.forEach(n=>{const b=document.createElement('button');b.className='styleBtn'+(profile.style.num===n?' sel':'');b.textContent=n;
    b.onclick=()=>{profile.style.num=n;saveProfile();renderProfile();beep(760,.07);};nb.appendChild(b);});
  $('badgeBox').innerHTML=profile.badges.length?profile.badges.map(b=>'<span class="badge">'+(BADGES[b]||b)+'</span>').join(''):'<span style="opacity:.85;font-size:13px">업적 배지를 모아보세요! 첫 골 · 홈런 · 스트라이크…</span>';
