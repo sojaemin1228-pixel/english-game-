@@ -177,8 +177,13 @@ body[data-screen="tycoon"] #hud-tycoon, body[data-screen="pets"] #hud-pets{displ
 .hintPill{background:rgba(255,255,255,.88);padding:6px 15px;border-radius:999px;font-size:13.5px;font-weight:800;color:#6E5147;box-shadow:0 2px 0 rgba(74,52,46,.1);white-space:nowrap;}
 
 /* home & pets & tycoon extra */
-#homeTools{position:absolute;right:10px;top:calc(env(safe-area-inset-top,0px) + 60px);display:none;flex-direction:column;gap:8px;}
+/* v6: the edit toolbar is a horizontal row inside the room's top band (85_home.js HOME_TOP_PAD reserves that band)
+   so it no longer sits on the right-hand wall where frames/windows/mobiles go; wide desktops keep the column in the right gutter. */
+#homeTools{position:absolute;right:10px;top:calc(env(safe-area-inset-top,0px) + 60px);display:none;flex-direction:row;justify-content:flex-end;gap:6px;max-width:calc(100vw - 20px);}
 #homeTools.on{display:flex;}
+#homeTools .toolBtn{padding:0 11px;font-size:13.5px;white-space:nowrap;}
+@media (min-width:1190px){ #homeTools{flex-direction:column;gap:8px;} #homeTools .toolBtn{padding:0 14px;font-size:14px;} }
+@media (max-width:370px){ #homeTools{gap:5px;} #homeTools .toolBtn{padding:0 8px;font-size:12.5px;} }
 .toolBtn{height:42px;padding:0 14px;border-radius:999px;border:3px solid #fff;background:rgba(255,255,255,.92);box-shadow:0 3px 0 rgba(74,52,46,.2);
   font-weight:800;font-size:14px;color:var(--ink);display:flex;align-items:center;gap:5px;}
 .toolBtn.danger{background:linear-gradient(#FFE1E1,#FFBFC6);}
@@ -431,7 +436,7 @@ html.coarse body[data-screen="tycoon"] #joyKnob{width:48px;height:48px;margin:-2
 
   <!-- shared touch joystick (lobby / tycoon / colorblock) -->
   <div id="joyZone"><div id="joyBase"><i class="jdir jdu"></i><i class="jdir jdd"></i><i class="jdir jdl"></i><i class="jdir jdr"></i><div id="joyKnob"></div></div></div>
-  <div id="verBadge">v5</div>
+  <div id="verBadge">v6</div>
   <button id="btnJumpLobby" data-jump>점프</button>
 
   <!-- ===== CLOSET ===== -->
@@ -609,7 +614,7 @@ const FONT = '"Jua","Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic","맑은
 const INK = '#4A342E';
 const INK_SOFT = '#6E5147';
 
-const VERSION = 'v5';   // shown in the tiny corner badge so you can tell at a glance which build the phone loaded
+const VERSION = 'v6';   // shown in the tiny corner badge so you can tell at a glance which build the phone loaded
 const App = { W: window.innerWidth, H: window.innerHeight, dpr: 1, t: 0, last: 0, screen: 'lobby', cv: null, ctx: null, transitioning: false };
 const Screens = {};
 
@@ -5760,6 +5765,14 @@ const FURN = [
   { id: 'tv', name: '말랑 TV', price: 55, where: 'floor', w: 136, h: 116, z: 1 },
 ];
 const FURN_MAP = {}; FURN.forEach(f => FURN_MAP[f.id] = f);
+/* Wall-mounted pieces are anchored at their bottom-centre, but the drawing doesn't fill the nominal w×h box:
+   액자 = frame 86 + ribbon 14 above the anchor, 창문 = curtains 132 above + sill 2 below,
+   모빌 = hangs 130 down from its ceiling hook and ends 47 above the anchor.
+   Placement limits, hit-testing and the selection outline all use these real extents. */
+const WALL_EXT = { wallart: { top: 100, bot: 0 }, window: { top: 132, bot: 2 }, mobile: { top: 130, bot: 47 } };
+function furnExt(f){ return (f && f.where === 'wall' && WALL_EXT[f.id]) || { top: f ? f.h : 0, bot: 0 }; }
+const HOME_TOP_PAD = 46;   // px kept clear at the top of the room — theme·count pills (28px) and the 🎨✨🗑 toolbar row (42px) live there
+const HOME_EDGE_PAD = 6;   // px kept inside the left/right room edge so frames clear the 8px border stroke
 const THEMES = [
   { name: '딸기우유 방', price: 0, wall1: '#FFE7EF', wall2: '#FFD0E0', pattern: 'dots', patCol: 'rgba(255,255,255,.6)', floor1: '#FFF4E6', floor2: '#FFE0CB', trim: '#FFB3CB', accent: '#FF8FB0' },
   { name: '민트초코 방', price: 45, wall1: '#E0F8EE', wall2: '#C2EFDC', pattern: 'stripes', patCol: 'rgba(255,255,255,.5)', floor1: '#FFF8EE', floor2: '#E9D9C4', trim: '#8FD9B8', accent: '#5FC79F' },
@@ -6034,7 +6047,7 @@ function drawThemeCard(canvas, th, css){
 
 const homeGame = {
   fx: makeFX(),
-  tab: 'furn', sel: -1, drag: null,
+  tab: 'furn', sel: -1, drag: null, frontSeq: 0,
   room: { x: 0, y: 0, w: 900, h: 600, floorTop: 300, bottom: 600 },
   u: 1, t: 0, hintT: 3, moved: false,
   inited: false,
@@ -6045,6 +6058,7 @@ const homeGame = {
     if(!Array.isArray(S.home.themes)) S.home.themes = [0];
     for(const id of ['rug', 'plant', 'wallart']) if(!S.home.owned.includes(id)) S.home.owned.push(id);
     if(!Array.isArray(S.home.items)) S.home.items = [];
+    this.frontSeq = 0; for(const it of S.home.items) if(it && it.front > this.frontSeq) this.frontSeq = it.front | 0;
     $('#homeTabs').addEventListener('click', e => {
       const b = e.target.closest('[data-htab]'); if(!b) return;
       Sfx.tab(); this.tab = b.dataset.htab; this.buildTabs(); this.buildItems();
@@ -6055,7 +6069,9 @@ const homeGame = {
       Sfx.pop(2); saveSoon(); this.fx.burst(this.room.x + it.nx * this.room.w, this.room.y + it.ny * this.room.h - 40, 8, { shape: 'star', color: [FURN_PALS[it.color].main, '#FFFFFF'], speedMin: 40, speedMax: 160, lifeMin: 0.3, lifeMax: 0.6, size: 6 });
     });
     $('#homeFrontBtn').addEventListener('click', () => {
-      if(this.sel < 0) return; const it = S.home.items.splice(this.sel, 1)[0]; S.home.items.push(it); this.sel = S.home.items.length - 1; Sfx.click(); saveSoon();
+      if(this.sel < 0) return; const it = S.home.items.splice(this.sel, 1)[0]; if(!it) return;
+      it.front = ++this.frontSeq;   // drawOrder uses this so "맨 앞으로" really brings it in front of same-layer pieces
+      S.home.items.push(it); this.sel = S.home.items.length - 1; Sfx.click(); saveSoon();
     });
     $('#homeDelBtn').addEventListener('click', () => {
       if(this.sel < 0) return; const it = S.home.items[this.sel];
@@ -6068,6 +6084,7 @@ const homeGame = {
     this.sel = -1; this.drag = null; this.fx.clear(); this.hintT = 3.5;
     this.buildTabs(); this.buildItems(); this.syncTools();
     this.layout();
+    this.fitAll();   // also heals old saves whose wall pieces were squeezed against the ceiling
   },
   exit(){ this.sel = -1; this.drag = null; },
   layout(){
@@ -6081,8 +6098,93 @@ const homeGame = {
     const floorTop = y + rh * 0.54;
     this.room = { x, y, w: rw, h: rh, floorTop, bottom: y + rh };
     this.u = rw / 900;
+    this.topReserve = this.topReservePx();
+    this.syncTools();   // refresh the toolbar's on-screen left edge for the chip-overlap test in draw()
   },
-  resize(){ this.layout(); },
+  resize(){ this.layout(); this.fitAll(); },
+  /* px kept clear at the top of the room: enough for the theme·count pills and the 🎨✨🗑 toolbar row (follows env(safe-area-inset-top) via #homeTools) */
+  topReservePx(){
+    let t = 0;
+    const el = $('#homeTools');
+    if(el){ try { t = parseFloat(getComputedStyle(el).top) || 0; } catch(_){ } }
+    return Math.max(HOME_TOP_PAD, (t + 46) - this.room.y);   // 42px row + 4px gap
+  },
+  /* ---- geometry helpers (CSS px inside the canvas) ---- */
+  /* px per design unit for a piece: floor furniture always uses u = room.w/900; wall pieces shrink only when the
+     wall is too short for them (e.g. 1280×800 desktop: the void 모빌 is taller than the whole usable wall) */
+  itemScale(f){
+    const u = this.u;
+    if(!f || f.where !== 'wall') return u;
+    const avail = this.room.floorTop - this.room.y - (this.topReserve || HOME_TOP_PAD) - 14;
+    const e = furnExt(f);
+    return Math.min(u, Math.max(avail, 8) / (e.top + e.bot));
+  },
+  padX(f){ return clamp((f.w * this.itemScale(f) / 2 + HOME_EDGE_PAD) / this.room.w, 0, 0.45); },
+  nyRange(f){
+    const r = this.room, s = this.itemScale(f), e = furnExt(f);
+    if(f.where === 'wall'){
+      const lo = (this.topReserve || HOME_TOP_PAD) + e.top * s, loN = lo / r.h;   // drawn top never goes above the UI band
+      let hi = (r.floorTop - r.y - 14 - e.bot * s) / r.h;         // drawn bottom stays above the 12px baseboard + 2px gap
+      if(hi < loN) hi = loN;                                      // very short room: pin rather than invert
+      if(f.id === 'mobile') hi = loN;                             // 별 모빌 hangs from the ceiling: top stays at the wall top, only slides left/right
+      return { min: clamp(loN, 0, 1), max: clamp(hi, 0, 1) };
+    }
+    return { min: (r.floorTop - r.y) / r.h + 0.05, max: 0.96 };
+  },
+  geom(type, nx, ny){
+    const f = FURN_MAP[type]; if(!f) return null;
+    const r = this.room, u = this.u;
+    const x = r.x + nx * r.w, y = r.y + ny * r.h;
+    if(f.where === 'wall'){
+      const e = furnExt(f), s = this.itemScale(f);
+      const bottom = y + e.bot * s, top = y - e.top * s, w = f.w * s;
+      return { x, y: bottom, w, h: bottom - top, cx: x, cy: (top + bottom) / 2, left: x - w / 2, right: x + w / 2, top, bottom };
+    }
+    if(type === 'rug'){
+      // oval rug drawn centred 18u above the anchor with 96u × 38u radii (see drawFurn)
+      const cy = y - 18 * u, rx = 96 * u, ry = 42 * u;
+      return { x, y: cy + ry, w: rx * 2, h: ry * 2, cx: x, cy, left: x - rx, right: x + rx, top: cy - ry, bottom: cy + ry };
+    }
+    const w = f.w * u, bottom = y + 6 * u, top = bottom - (f.h + 6) * u;
+    return { x, y: bottom, w, h: bottom - top, cx: x, cy: (top + bottom) / 2, left: x - w / 2, right: x + w / 2, top, bottom };
+  },
+  bakedBox(){
+    // the permanent painted window in the middle of the wall (same numbers as draw())
+    const r = this.room;
+    const wcx = r.x + r.w * 0.5, wcy = r.y + (r.floorTop - r.y) * 0.42;
+    const ww = Math.min(r.w * 0.14, 150), wh = Math.min((r.floorTop - r.y) * 0.42, 140);
+    const hx = ww / 2 + 8, hy = wh / 2 + 8;
+    return { left: wcx - hx, right: wcx + hx, top: wcy - hy, bottom: wcy + hy };
+  },
+  rectHit(a, b, gap){
+    gap = gap || 0;
+    return a.left < b.right + gap && a.right > b.left - gap && a.top < b.bottom + gap && a.bottom > b.top - gap;
+  },
+  wallHits(it, nx, ny){
+    const box = this.geom(it.type, nx, ny); if(!box) return [];
+    const out = [];
+    for(const o of S.home.items){
+      if(o === it) continue;
+      const f = FURN_MAP[o.type]; if(!f || f.where !== 'wall') continue;
+      const ob = this.geom(o.type, o.nx, o.ny);
+      if(ob && this.rectHit(box, ob, 4)) out.push(o);
+    }
+    return out;
+  },
+  /* keeps every saved piece inside the drawable area (old saves had wall pieces squeezed at ny≈0.08–0.10, clipped by the ceiling) */
+  fitAll(){
+    let changed = false;
+    for(const it of (S.home.items || [])){
+      const f = it && FURN_MAP[it.type]; if(!f) continue;
+      const nxPad = this.padX(f), rg = this.nyRange(f);
+      let nx = (typeof it.nx === 'number' && isFinite(it.nx)) ? it.nx : 0.5;
+      let ny = (typeof it.ny === 'number' && isFinite(it.ny)) ? it.ny : (rg.min + rg.max) / 2;
+      nx = clamp(nx, nxPad, 1 - nxPad);
+      ny = clamp(ny, rg.min, rg.max);
+      if(Math.abs(nx - it.nx) > 1e-6 || Math.abs(ny - it.ny) > 1e-6){ it.nx = nx; it.ny = ny; changed = true; }
+    }
+    if(changed) saveSoon();
+  },
   buildTabs(){
     $('#homeTabs').innerHTML = '<button class="tab ' + (this.tab === 'furn' ? 'on' : '') + '" data-htab="furn">🛋 가구 상점</button><button class="tab ' + (this.tab === 'theme' ? 'on' : '') + '" data-htab="theme">🎨 방 테마</button>';
   },
@@ -6138,20 +6240,44 @@ const homeGame = {
   },
   placeNew(f){
     const isWall = f.where === 'wall';
-    const nyMin = isWall ? 0.08 : (this.room.floorTop - this.room.y) / this.room.h + 0.06;
-    const nyMax = isWall ? (this.room.floorTop - this.room.y) / this.room.h - 0.52 : 0.95;
-    const nxPad = (f.w / 2) / 900 + 0.02;
+    const rg = this.nyRange(f);
+    const nxPad = this.padX(f);
+    const sample = () => ({ nx: rand(nxPad, 1 - nxPad), ny: rand(rg.min, rg.max) });
     let best = null;
-    for(let tries = 0; tries < 40; tries++){
-      const nx = rand(nxPad, 1 - nxPad), ny = rand(nyMin, Math.max(nyMin + 0.02, nyMax));
-      let ok = true;
-      for(const it of S.home.items){
-        const g = FURN_MAP[it.type]; if(!g || g.where !== f.where) continue;
-        if(Math.abs(it.nx - nx) < (g.w + f.w) / 2 / 900 * 0.85 && Math.abs(it.ny - ny) < 0.1){ ok = false; break; }
+    if(isWall){
+      const cand = { type: f.id, nx: 0, ny: 0 };
+      const baked = this.bakedBox();
+      // 1st pass: a wall corner that avoids other wall pieces AND the permanent window
+      for(let t = 0; t < 60 && !best; t++){
+        const c = sample(); cand.nx = c.nx; cand.ny = c.ny;
+        if(!this.wallHits(cand, c.nx, c.ny).length && !this.rectHit(this.geom(f.id, c.nx, c.ny), baked, 6)) best = c;
       }
-      if(ok){ best = { nx, ny }; break; }
+      // 2nd pass: avoid other wall pieces only (the window may be covered — it is only scenery behind the decor)
+      for(let t = 0; t < 80 && !best; t++){
+        const c = sample(); cand.nx = c.nx; cand.ny = c.ny;
+        if(!this.wallHits(cand, c.nx, c.ny).length) best = c;
+      }
+      // 3rd pass: sweep a grid so a fairly full wall still gets a clean free slot
+      if(!best){
+        const free = [];
+        for(let yi = 0; yi <= 12; yi++) for(let xi = 0; xi <= 24; xi++){
+          const nx = lerp(nxPad, 1 - nxPad, xi / 24), ny = lerp(rg.min, rg.max, yi / 12);
+          cand.nx = nx; cand.ny = ny;
+          if(!this.wallHits(cand, nx, ny).length) free.push({ nx, ny });
+        }
+        if(free.length) best = pick(free);
+      }
+    } else {
+      for(let tries = 0; tries < 40; tries++){
+        const c = sample(); let ok = true;
+        for(const it of S.home.items){
+          const g = FURN_MAP[it.type]; if(!g || g.where !== f.where) continue;
+          if(Math.abs(it.nx - c.nx) < (g.w + f.w) / 2 / 900 * 0.85 && Math.abs(it.ny - c.ny) < 0.1){ ok = false; break; }
+        }
+        if(ok){ best = c; break; }
+      }
     }
-    if(!best) best = { nx: rand(nxPad, 1 - nxPad), ny: rand(nyMin, Math.max(nyMin + 0.02, nyMax)) };
+    if(!best) best = isWall ? { nx: rand(nxPad, 1 - nxPad), ny: (rg.min + rg.max) / 2 } : sample();
     const item = { type: f.id, nx: best.nx, ny: best.ny, color: randInt(0, 4) };
     S.home.items.push(item);
     this.sel = S.home.items.length - 1;
@@ -6161,25 +6287,23 @@ const homeGame = {
     this.syncTools();
   },
   syncTools(){
-    const tools = $('#homeTools');
-    if(tools) tools.classList.toggle('on', this.sel >= 0 && this.sel < S.home.items.length);
+    const tools = $('#homeTools'); if(!tools) return;
+    const on = this.sel >= 0 && this.sel < S.home.items.length;
+    tools.classList.toggle('on', on);
+    // left edge of the 🎨✨🗑 row in canvas coords (Infinity while hidden) — draw() uses it so no chip is painted under a button
+    this.toolsLeft = on ? tools.getBoundingClientRect().left : Infinity;
   },
-  itemBox(it){
-    const f = FURN_MAP[it.type]; if(!f) return null;
-    const r = this.room, s = this.u * (f.where === 'wall' ? 1 : 1);
-    const x = r.x + it.nx * r.w, y = r.y + it.ny * r.h;
-    const w = f.w * s, h = f.h * s;
-    if(it.type === 'rug') return { x, y, w: w * 0.95, h: h * 0.8, cx: x, cy: y - h * 0.18 };
-    return { x, y, w, h, cx: x, cy: y - h / 2 };
-  },
+  itemBox(it){ return this.geom(it.type, it.nx, it.ny); },
   drawOrder(){
     const arr = S.home.items.map((it, i) => ({ it, i })).filter(o => FURN_MAP[o.it.type]);
     arr.sort((a, b) => {
       const fa = FURN_MAP[a.it.type], fb = FURN_MAP[b.it.type];
-      if(fa.where !== fb.where) return fa.where === 'wall' ? -1 : 1;
+      if(fa.where !== fb.where) return fa.where === 'wall' ? -1 : 1;   // wall decor always behind floor furniture
       if(fa.z !== fb.z) return fa.z - fb.z;
-      if(fa.where === 'wall') return a.it.ny - b.it.ny;
-      return a.it.ny - b.it.ny;
+      const fra = a.it.front || 0, frb = b.it.front || 0;
+      if(fra !== frb) return fra - frb;                                // ✨ 맨 앞으로 takes priority inside the same layer
+      if(a.it.ny !== b.it.ny) return a.it.ny - b.it.ny;                 // otherwise lower on screen = nearer
+      return a.i - b.i;
     });
     return arr;
   },
@@ -6188,9 +6312,7 @@ const homeGame = {
     for(let k = order.length - 1; k >= 0; k--){
       const o = order[k]; const b = this.itemBox(o.it);
       if(!b) continue;
-      const inX = Math.abs(sx - b.x) < b.w / 2 + 6;
-      const inY = b.y - b.h - 8 < sy && sy < b.y + 10;
-      if(inX && inY) return o.i;
+      if(sx > b.left - 8 && sx < b.right + 8 && sy > b.top - 8 && sy < b.bottom + 8) return o.i;
     }
     return -1;
   },
@@ -6207,13 +6329,20 @@ const homeGame = {
   pointerMove(sx, sy){
     if(!this.drag) return;
     const it = S.home.items[this.drag.i]; if(!it) return;
-    const f = FURN_MAP[it.type];
+    const f = FURN_MAP[it.type]; if(!f) return;
     const r = this.room;
-    const nxPad = (f.w / 2) / r.w * 0.92 + 0.01;
-    const nyMin = f.where === 'wall' ? 0.08 : (r.floorTop - r.y) / r.h + 0.05;
-    const nyMax = f.where === 'wall' ? (r.floorTop - r.y) / r.h - 0.48 : 0.96;
-    it.nx = clamp((sx - r.x) / r.w + this.drag.offX, nxPad, 1 - nxPad);
-    it.ny = clamp((sy - r.y) / r.h + this.drag.offY, nyMin, Math.max(nyMin + 0.01, nyMax));
+    const nxPad = this.padX(f);
+    const rg = this.nyRange(f);
+    const nx = clamp((sx - r.x) / r.w + this.drag.offX, nxPad, 1 - nxPad);
+    const ny = clamp((sy - r.y) / r.h + this.drag.offY, rg.min, rg.max);
+    if(f.where === 'wall'){
+      // pieces already overlapping (crowded walls / old saves) never lock each other in place: only NEW overlaps are refused
+      const cur = new Set(this.wallHits(it, it.nx, it.ny));
+      const free = (a, b) => this.wallHits(it, a, b).every(h => cur.has(h));
+      if(free(nx, ny)){ it.nx = nx; it.ny = ny; }
+      else if(free(nx, it.ny)){ it.nx = nx; }      // slide along the other piece instead of sticking
+      else if(free(it.nx, ny)){ it.ny = ny; }
+    } else { it.nx = nx; it.ny = ny; }
     this.moved = true;
   },
   pointerUp(){
@@ -6292,11 +6421,11 @@ const homeGame = {
       const it = o.it, f = FURN_MAP[it.type];
       const x = r.x + it.nx * r.w, y = r.y + it.ny * r.h;
       if(it.type === 'mobile'){ /* hangs from ceiling */ }
-      drawFurn(ctx, it.type, x, y, u, t, it.color || 0);
+      drawFurn(ctx, it.type, x, y, f.where === 'wall' ? this.itemScale(f) : u, t, it.color || 0);
       if(this.sel === o.i){
         const b = this.itemBox(it);
         ctx.save(); ctx.setLineDash([10, 8]); ctx.strokeStyle = '#FF5F8C'; ctx.lineWidth = 4; ctx.lineCap = 'round';
-        rrPath(ctx, b.x - b.w / 2 - 8, b.y - b.h - 8, b.w + 16, b.h + 22, 16); ctx.stroke(); ctx.restore();
+        rrPath(ctx, b.left - 8, b.top - 8, b.w + 16, b.h + 16, 16); ctx.stroke(); ctx.restore();
       }
     }
     // equipped pets wander on floor
@@ -6321,15 +6450,21 @@ const homeGame = {
       txt(ctx, '가구를 콕 찍어 놓고, 끌어서 옮겨 봐! 벽에는 액자·창문·모빌!', W / 2, r.y + r.h - 18, Math.min(15, W / 30), 'rgba(74,52,46,.85)', { stroke: 'rgba(255,255,255,.95)', sw: 5 });
       ctx.restore();
     }
-    // theme name pill (top-left) + item count pill beside it (keeps the top-right corner free for #homeTools)
-    const tn = th.name;
-    ctx.save(); ctx.font = '900 14px ' + FONT; const tw2 = ctx.measureText(tn).width + 26; ctx.restore();
-    rrPath(ctx, r.x + 8, r.y + 8, tw2, 28, 14); ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.fill();
-    txt(ctx, tn, r.x + 8 + tw2 / 2, r.y + 23, 14, INK);
-    const cnt = '🛋️ ' + S.home.items.length + '개';
-    ctx.save(); ctx.font = '900 14px ' + FONT; const cw = ctx.measureText(cnt).width + 26; ctx.restore();
-    rrPath(ctx, r.x + 16 + tw2, r.y + 8, cw, 28, 14); ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.fill();
-    txt(ctx, cnt, r.x + 16 + tw2 + cw / 2, r.y + 23, 14, INK);
+    // theme name pill (top-left) + item count pill beside it (keeps the top-right area free for #homeTools)
+    const tn = th.name, cnt = '🛋️ ' + S.home.items.length + '개';
+    ctx.save(); ctx.font = '900 14px ' + FONT; const tw2 = ctx.measureText(tn).width + 26; const cw = ctx.measureText(cnt).width + 26; ctx.restore();
+    // the 🎨✨🗑 toolbar row overlays this band while an item is selected: skip any chip the buttons would sit on
+    const tl = (typeof this.toolsLeft === 'number') ? this.toolsLeft : Infinity;
+    const showTheme = tl >= r.x + 8 + tw2 + 4;
+    const showCount = showTheme && tl >= r.x + 16 + tw2 + cw + 4;
+    if(showTheme){
+      rrPath(ctx, r.x + 8, r.y + 8, tw2, 28, 14); ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.fill();
+      txt(ctx, tn, r.x + 8 + tw2 / 2, r.y + 23, 14, INK);
+    }
+    if(showCount){
+      rrPath(ctx, r.x + 16 + tw2, r.y + 8, cw, 28, 14); ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.fill();
+      txt(ctx, cnt, r.x + 16 + tw2 + cw / 2, r.y + 23, 14, INK);
+    }
   },
 };
 
