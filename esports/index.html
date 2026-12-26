@@ -124,7 +124,7 @@ const GAMES={
 const RULES={
  dodge:{goal:'공을 던져 상대 팀을 맞히고, 우리 팀은 피하거나 잡아요!',diagram:'🔴🏃　➰⚾➰　🏃🔵',
   control:['왼쪽 조이스틱으로 움직여요. 중앙선을 넘을 수 없어요.','빨간 버튼: 공을 들고 있을 때 던지기','파란 버튼: 점프하거나 공 잡기'],
-  score:['공에 맞으면 아웃! 상대 팀 1점, 4초 뒤 다시 들어와요.','공을 잡으면 던진 친구가 아웃돼요.','바닥에 굴러간 공은 주워서 다시 던져요. 공은 딱 1개예요.'],
+  score:['공에 맞으면 아웃! 상대 팀 1점, 4초 뒤 다시 들어와요.','공을 잡아도 던진 친구는 아웃되지 않아요. 잡은 친구가 공을 가지고 바로 던질 수 있어요.','바닥에 굴러간 공은 주워서 다시 던져요. 공은 딱 1개예요.'],
   win:['시간이 끝났을 때 점수가 많은 팀이 이겨요.']},
  soccer:{goal:'공을 몰고 가서 상대 골대에 슛을 넣어요!',diagram:'🔴⚽　➡️　🥅🔵',
   control:['왼쪽 조이스틱으로 움직이며 공을 드리블해요.','빨간 버튼: 골대를 향해 슛!','파란 버튼을 누르고 있으면 대시로 빨라져요.'],
@@ -353,11 +353,11 @@ class Sim{
       if(!p.alive||p.team===ball.team||p.id===ball.thrower)continue;
       if(dist(p,ball)<35){
         if(p.catchT>0&&Math.random()<(p.bot?this.dp.catch:0.85)){
-          // catch! thrower out, catcher gets ball
+          // catch! catcher gets ball. In dodgeball the thrower is NOT out.
           const thrower=this.players.find(q=>q.id===ball.thrower);
           this.say(p.name+' 잡았다!');this.ev('catch',p.x,p.y);this.burst(p.x,p.y,'#ffd93d',16);
-          ball.flying=false;ball.vx=ball.vy=0;ball.heldBy=p.id;p.hasBall=true;ball.team=p.team;
-          if(thrower&&thrower.alive)this.outPlayer(thrower,p.team);
+          ball.flying=false;ball.vx=ball.vy=0;ball.heldBy=p.id;p.hasBall=true;ball.team=p.team;ball.thrower=null;
+          if(this.game!=='dodge'&&thrower&&thrower.alive)this.outPlayer(thrower,p.team);
           return;
         }
         if(p.jump>0.08&&this.game==='gaga'){continue;} // jumped over
