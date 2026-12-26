@@ -15,7 +15,8 @@
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
 html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#FFE9F2;font-family:var(--font);color:var(--ink);
-  user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none;overscroll-behavior:none;}
+  user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none;overscroll-behavior:none;
+  position:fixed;inset:0;-webkit-text-size-adjust:100%;}
 #app{position:fixed;inset:0;overflow:hidden;}
 #cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;}
 button{font-family:var(--font);}
@@ -80,7 +81,9 @@ body[data-screen="lobby"] #lobbyUI{display:block;}
 html.coarse #keyHint{display:none;}
 
 /* shared virtual joystick — generous invisible capture zone + floating ring (iOS-safe) */
-#joyZone{position:absolute;left:0;bottom:calc(env(safe-area-inset-bottom,0px) + 86px);width:min(58vw,240px);height:min(34vh,200px);z-index:24;display:none;
+/* v5: resting ring sits higher (clear of the dock bar + iOS home indicator) and the zone leaves room
+   below the ring so a straight ↓ pull has a full stroke without touching the screen edge. */
+#joyZone{position:absolute;left:0;bottom:calc(env(safe-area-inset-bottom,0px) + 118px);width:min(58vw,240px);height:min(30vh,180px);z-index:24;display:none;
   touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:contain;background:transparent;}
 html.coarse body[data-screen="lobby"] #joyZone, html.coarse body[data-screen="tycoon"] #joyZone, html.coarse body[data-screen="colorblock"] #joyZone{display:block;}
 #joyBase{position:absolute;left:12px;bottom:14px;width:124px;height:124px;border-radius:50%;
@@ -95,6 +98,19 @@ html.coarse body[data-screen="lobby"] #joyZone, html.coarse body[data-screen="ty
 #joyZone.on #joyBase{opacity:1;border-color:#fff;box-shadow:0 0 0 6px rgba(255,255,255,.30), 0 6px 16px rgba(74,52,46,.26), inset 0 0 0 8px rgba(255,255,255,.28);}
 #joyZone.on #joyKnob{box-shadow:0 3px 0 rgba(74,52,46,.2), 0 0 16px 5px rgba(255,143,173,.55);}
 #joyZone.drag #joyBase, #joyZone.drag #joyKnob{transition:none;}
+/* 4 tiny direction chevrons inside the ring — light up with the push (instant '↓ is registering' feedback) */
+.jdir{position:absolute;width:0;height:0;font-size:0;line-height:0;opacity:.42;pointer-events:none;transition:opacity .08s, transform .08s;border-style:solid;}
+.jdu{left:50%;top:7px;margin-left:-6px;border-width:0 6px 8px 6px;border-color:transparent transparent #FF7FA8;}
+.jdd{left:50%;bottom:7px;margin-left:-6px;border-width:8px 6px 0 6px;border-color:#FF7FA8 transparent transparent;}
+.jdl{top:50%;left:7px;margin-top:-6px;border-width:6px 8px 6px 0;border-color:transparent #FF7FA8 transparent transparent;}
+.jdr{top:50%;right:7px;margin-top:-6px;border-width:6px 0 6px 8px;border-color:transparent transparent transparent #FF7FA8;}
+.jdir.on{opacity:1;}
+.jdu.on{transform:translateY(-2px);} .jdd.on{transform:translateY(2px);} .jdl.on{transform:translateX(-2px);} .jdr.on{transform:translateX(2px);}
+/* tiny build badge so you can tell at a glance which version the phone loaded */
+#verBadge{position:absolute;left:10px;top:calc(env(safe-area-inset-top,0px) + 60px);z-index:21;pointer-events:none;
+  font-size:11px;font-weight:900;line-height:1.45;letter-spacing:.2px;color:#B08A7A;background:rgba(255,255,255,.72);
+  border:2px solid #FFE1EC;border-radius:999px;padding:1px 7px;}
+body:not([data-screen="lobby"]) #verBadge{display:none;}
 #btnJumpLobby{position:absolute;right:20px;bottom:calc(env(safe-area-inset-bottom,0px) + 94px);width:84px;height:84px;border-radius:50%;z-index:24;
   display:none;align-items:center;justify-content:center;font-size:19px;font-weight:900;color:#28506e;
   background:radial-gradient(circle at 35% 28%,#FFF,#BDE7FF 62%,#7FC7F5);border:4px solid #fff;box-shadow:0 5px 0 #6FB0DD;}
@@ -414,7 +430,8 @@ html.coarse body[data-screen="tycoon"] #joyKnob{width:48px;height:48px;margin:-2
   </div>
 
   <!-- shared touch joystick (lobby / tycoon / colorblock) -->
-  <div id="joyZone"><div id="joyBase"><div id="joyKnob"></div></div></div>
+  <div id="joyZone"><div id="joyBase"><i class="jdir jdu"></i><i class="jdir jdd"></i><i class="jdir jdl"></i><i class="jdir jdr"></i><div id="joyKnob"></div></div></div>
+  <div id="verBadge">v5</div>
   <button id="btnJumpLobby" data-jump>점프</button>
 
   <!-- ===== CLOSET ===== -->
@@ -592,6 +609,7 @@ const FONT = '"Jua","Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic","맑은
 const INK = '#4A342E';
 const INK_SOFT = '#6E5147';
 
+const VERSION = 'v5';   // shown in the tiny corner badge so you can tell at a glance which build the phone loaded
 const App = { W: window.innerWidth, H: window.innerHeight, dpr: 1, t: 0, last: 0, screen: 'lobby', cv: null, ctx: null, transitioning: false };
 const Screens = {};
 
@@ -634,19 +652,27 @@ const Input = {
 /* ---------------------------------------------------------------------------
    On-screen joystick (lobby / tycoon / colorblock) — floating-origin ring
    - generous invisible capture zone (#joyZone): touch anywhere inside and the ring
-     re-centres under the thumb (clamped to stay mostly on-screen near the edges)
-   - Pointer Events + setPointerCapture: keeps tracking when the thumb slides off
-     the zone or past the bottom edge of the screen
-   - one pointer owns the stick (Input.joy.id); a second finger on Jump etc. never
+     re-centres under the thumb (clamped to stay on-screen AND well above the bottom
+     edge, so a straight ↓ pull never runs into the iOS home indicator / Safari bar)
+   - TOUCH path = Touch Events (touchstart on the zone, touchmove/end/cancel on window)
+     with { passive:false } + preventDefault(): the iOS-safe path. The active finger is
+     tracked by touch.identifier, so a second finger on Jump never steals or resets it,
+     and the browser can never turn a downward drag into a scroll / pull / rubber-band.
+   - MOUSE / PEN path = Pointer Events + setPointerCapture (desktop). Touch pointers are
+     ignored there (pointerType === 'touch') so nothing ever fires twice.
+   - one finger owns the stick (Input.joy.id); a second finger on Jump etc. never
      interrupts, resets or steals it
    - analog curve: small inner deadzone (0.12) + radial rescale (m - dz) / (1 - dz)
      → 0..1 magnitude, 360° direction, never > 1 on diagonals
    - knob / ring move with translate3d (GPU composited); release springs back
+   - the 4 little chevrons inside the ring light up with the direction being pushed,
+     so you can see at a glance that ↓ is registering
    --------------------------------------------------------------------------- */
 const Joy = {
   DZ: 0.12,             // inner deadzone
-  zone: null, base: null, knob: null, attached: false,
-  pid: null,            // pointerId currently owning the stick
+  zone: null, base: null, knob: null, attached: false, dirs: null,
+  pid: null,            // pointerId (mouse/pen) or touch.identifier (touch) owning the stick
+  mode: '',             // 'touch' | 'pointer'
   ox: 0, oy: 0,         // current origin (ring centre) in client coords
   hx: 0, hy: 0,         // docked home centre of the ring in client coords
   zoneRect: null, size: 124, travel: 50,
@@ -655,7 +681,14 @@ const Joy = {
     if(this.attached) return; this.attached = true;
     this.zone = $('#joyZone'); this.base = $('#joyBase'); this.knob = $('#joyKnob');
     if(!this.zone || !this.base || !this.knob) return;
+    this.dirs = { u: $('.jdu', this.base), d: $('.jdd', this.base), l: $('.jdl', this.base), r: $('.jdr', this.base) };
     const z = this.zone;
+    // --- touch (iOS Safari / in-app WebViews): Touch Events, non-passive so preventDefault sticks ---
+    z.addEventListener('touchstart', e => this.onTouchStart(e), { passive: false });
+    window.addEventListener('touchmove', e => this.onTouchMove(e), { passive: false });
+    window.addEventListener('touchend', e => this.onTouchEnd(e), { passive: false });
+    window.addEventListener('touchcancel', e => this.onTouchEnd(e), { passive: false });
+    // --- mouse / pen (desktop): Pointer Events + capture ---
     z.addEventListener('pointerdown', e => this.onDown(e));
     z.addEventListener('pointermove', e => this.onMove(e));
     z.addEventListener('pointerup', e => this.onUp(e));
@@ -672,30 +705,70 @@ const Joy = {
     this.hy = zr.top + this.base.offsetTop + size / 2;
     if(this.pid === null){ this.ox = this.hx; this.oy = this.hy; }
   },
-  onDown(e){
-    if(this.pid !== null) return;                       // one thumb owns the stick; extra fingers are ignored
-    if(typeof Modal !== 'undefined' && Modal.isOpen) return;
-    if(typeof CharSelect !== 'undefined' && CharSelect.isOpen) return;
-    e.preventDefault();
+  blocked(){
+    if(typeof Modal !== 'undefined' && Modal.isOpen) return true;
+    if(typeof CharSelect !== 'undefined' && CharSelect.isOpen) return true;
+    return false;
+  },
+  /* shared start: floating origin under the thumb, clamped so the ring stays on-screen and
+     leaves room BELOW it for a full downward pull (travel px + margin) above the bottom edge */
+  begin(cx, cy){
     this.layout();
     const zr = this.zoneRect, r = this.size / 2;
-    // floating origin: the ring snaps under the thumb anywhere in the capture zone.
-    // It may overhang the zone a little but is kept mostly on-screen (≥50% of the ring), so a thumb
-    // landing anywhere in the zone gets an exact origin — no jump in any direction at touch-down.
     const m = Math.round(r * 0.5);
-    const tx = clamp(e.clientX, Math.max(zr.left + 4, m), Math.min(zr.right, App.W - m));
-    const ty = clamp(e.clientY, Math.max(zr.top, m), Math.min(zr.bottom, App.H - m));
+    const bottomGuard = this.travel + Math.max(m, 46);          // room under the ring for a full ↓ pull
+    const tx = clamp(cx, Math.max(zr.left + 4, m), Math.min(zr.right, App.W - m));
+    // never push the origin ABOVE the docked home spot (a screen whose ring is docked low, like tycoon, keeps
+    // its exact docked origin — no phantom tilt at touch-down)
+    const tyMax = Math.max(this.hy, Math.min(zr.bottom, App.H - bottomGuard));
+    const ty = clamp(cy, Math.max(zr.top, m), tyMax);
     this.ox = tx; this.oy = ty;
-    this.pid = e.pointerId;
-    Input.joy.id = e.pointerId; Input.joy.active = true;
-    try { this.zone.setPointerCapture(e.pointerId); } catch(_){}
+    Input.joy.id = this.pid; Input.joy.active = true;
     this.zone.classList.add('on', 'drag');
     this.base.style.transform = 'translate3d(' + (tx - this.hx).toFixed(1) + 'px,' + (ty - this.hy).toFixed(1) + 'px,0)';
-    this.track(e.clientX, e.clientY);
+    this.track(cx, cy);
     try { Sfx.resume(); } catch(_){}
   },
+  /* ---- touch path ---- */
+  findTouch(list){
+    if(!list) return null;
+    for(let i = 0; i < list.length; i++) if(list[i].identifier === this.pid) return list[i];
+    return null;
+  },
+  onTouchStart(e){
+    if(this.pid !== null) return;                       // one thumb owns the stick; extra fingers are ignored
+    if(this.blocked()) return;
+    const t = e.changedTouches && e.changedTouches[0];
+    if(!t) return;
+    if(e.cancelable) e.preventDefault();                // no scroll bounce, no synthetic mouse events
+    this.mode = 'touch'; this.pid = t.identifier;
+    this.begin(t.clientX, t.clientY);
+  },
+  onTouchMove(e){
+    if(this.mode !== 'touch' || this.pid === null) return;
+    const t = this.findTouch(e.changedTouches) || this.findTouch(e.touches);
+    if(!t) return;
+    if(e.cancelable) e.preventDefault();                // keeps iOS from hijacking the drag (scroll / bounce)
+    this.track(t.clientX, t.clientY);
+  },
+  onTouchEnd(e){
+    if(this.mode !== 'touch' || this.pid === null) return;
+    if(!this.findTouch(e.changedTouches)) return;      // some OTHER finger lifted (e.g. Jump) → keep steering
+    if(e.cancelable) e.preventDefault();
+    this.reset();
+  },
+  /* ---- mouse / pen path ---- */
+  onDown(e){
+    if(e.pointerType === 'touch') return;               // touch is handled by the Touch Events path above
+    if(this.pid !== null) return;                       // one pointer owns the stick
+    if(this.blocked()) return;
+    e.preventDefault();
+    this.mode = 'pointer'; this.pid = e.pointerId;
+    try { this.zone.setPointerCapture(e.pointerId); } catch(_){}
+    this.begin(e.clientX, e.clientY);
+  },
   onMove(e){
-    if(this.pid !== e.pointerId) return;
+    if(this.mode !== 'pointer' || this.pid !== e.pointerId) return;
     let cx = e.clientX, cy = e.clientY;
     try {
       // freshest sample when the browser coalesces several moves into one frame (smoother fast flicks)
@@ -705,7 +778,7 @@ const Joy = {
     this.track(cx, cy);
   },
   onUp(e){
-    if(this.pid === null) return;
+    if(this.mode !== 'pointer' || this.pid === null) return;
     if(e && e.pointerId !== undefined && e.pointerId !== this.pid) return;
     this.reset();
   },
@@ -723,19 +796,29 @@ const Joy = {
     let out = 0, ux = 0, uy = 0;
     if(d > 0.0001 && m > this.DZ){ out = (m - this.DZ) / (1 - this.DZ); ux = dx / d; uy = dy / d; }
     Input.joy.x = ux * out; Input.joy.y = uy * out; Input.joy.mag = out;
+    // directional chevrons: light up with the push so "↓ is registering" is visible at a glance
+    const dc = this.dirs;
+    if(dc){
+      const on = out > 0;
+      if(dc.u) dc.u.classList.toggle('on', on && uy < -0.42);
+      if(dc.d) dc.d.classList.toggle('on', on && uy > 0.42);
+      if(dc.l) dc.l.classList.toggle('on', on && ux < -0.42);
+      if(dc.r) dc.r.classList.toggle('on', on && ux > 0.42);
+    }
   },
   reset(){
-    const oldPid = this.pid;
-    this.pid = null;
+    const oldPid = this.pid, wasPointer = this.mode === 'pointer';
+    this.pid = null; this.mode = '';
     Input.joy.x = 0; Input.joy.y = 0; Input.joy.mag = 0; Input.joy.active = false; Input.joy.id = null;
     if(this.zone){
       this.zone.classList.remove('on', 'drag');
-      if(oldPid !== null && this.zone.releasePointerCapture){
+      if(wasPointer && oldPid !== null && this.zone.releasePointerCapture){
         try { if(this.zone.hasPointerCapture && this.zone.hasPointerCapture(oldPid)) this.zone.releasePointerCapture(oldPid); } catch(_){}
       }
     }
     if(this.base) this.base.style.transform = 'translate3d(0,0,0)';
     if(this.knob) this.knob.style.transform = 'translate3d(0,0,0) scale(1)';
+    if(this.dirs){ for(const k in this.dirs) if(this.dirs[k]) this.dirs[k].classList.remove('on'); }
     this.ox = this.hx; this.oy = this.hy;
   },
 };
@@ -2125,6 +2208,7 @@ const lobby = {
   followers: null,
   _movePtr: { id: null, x: 0, y: 0 },
   rimDir: 0,            // which way round the fountain we are currently sliding (+1 / -1), kept for the whole slide
+  rimRevT: 0,           // how long the player has been clearly steering the other way (to reverse the slide)
 
   init(){
     if(this.inited) return;
@@ -2157,12 +2241,12 @@ const lobby = {
     this.dwell = 0;
     this._movePtr.id = null;
     this.rimSlide = false;
-    this.rimDir = 0;
+    this.rimDir = 0; this.rimRevT = 0;
     this.resize();
     if(this.followers) this.followers.reset(this.player.x, this.player.y);
     this.fx.clear();
   },
-  exit(){ this._movePtr.id = null; this.dwell = 0; this.dwellZone = null; this.rimSlide = false; this.rimDir = 0; },
+  exit(){ this._movePtr.id = null; this.dwell = 0; this.dwellZone = null; this.rimSlide = false; this.rimDir = 0; this.rimRevT = 0; },
   resize(){
     const W = App.W, H = App.H;
     this.zoom = clamp(Math.min(W / 1900, H / 1340), 0.4, 0.95);
@@ -2255,46 +2339,65 @@ const lobby = {
     let nx = p.x + p.vx * dt, ny = p.y + p.vy * dt;
     // clamp to plaza walk bounds
     nx = clamp(nx, 300, 1700); ny = clamp(ny, 306, 1206);
-    // fountain pond ellipse collision (center 1000,748 rx 136 ry 96): push out to the rim and slide around it
-    // while sliding, a slightly wider rim (+12) keeps the player hugging the pond so a held ↑/↓ carries them all the way around.
-    // rimDir remembers which way round we are going for the whole slide: deciding it again every frame made the
-    // player jitter on the spot (and never get past the fountain) whenever the push was straight into the pond.
-    const PRX = 136 + (this.rimSlide ? 12 : 0), PRY = 96 + (this.rimSlide ? 12 : 0);
-    let fdx = (nx - 1000) / PRX, fdy = (ny - 748) / PRY, fd = Math.hypot(fdx, fdy);
-    if(fd < 1){
-      fdx /= Math.max(0.001, fd); fdy /= Math.max(0.001, fd);
-      nx = 1000 + fdx * PRX; ny = 748 + fdy * PRY;
-      if(ml < 0.05){ this.rimSlide = false; this.rimDir = 0; }
-      else {
+    // ---- central fountain pond (ellipse 1000,748 rx 148 ry 108) ----
+    // v5 — rebuilt so the player can NEVER stick to the fountain from any side or any input:
+    //  · ONE fixed footprint (no radius jump while sliding) + a small margin, and the resolved position is
+    //    always put back OUTSIDE the ellipse, so the next frame starts clean and can never re-penetrate.
+    //  · pushing into the pond always gets a guaranteed tangential glide (≥ 0.85 of walk speed even on a
+    //    dead-centre head-on push) — the old code tried to 're-hug' a wider rim after sliding, which could
+    //    leave the character pinned on the rim between frames.
+    //  · the glide direction is decided ONCE per slide (rimDir): a clear sideways push wins, a tap target
+    //    steers the short way, and a straight head-on push takes the SHORTER way round (the side the
+    //    character is already leaning to, else the side it faces). Reversing needs a sustained opposite
+    //    steer (0.14s) so a jittery thumb can't flip-flop on the spot.
+    //  · the character leaves the rim naturally once the push is no longer into the pond (e.g. past the
+    //    fountain's widest point moving ↓) and rim state resets.
+    const FX = 1000, FY = 748, FRX = 148, FRY = 108, FEPS = 0.012;
+    let ex = (nx - FX) / FRX, ey = (ny - FY) / FRY, ed = Math.hypot(ex, ey);
+    if(ed < 1){
+      const ux = ed > 1e-4 ? ex / ed : 0, uy = ed > 1e-4 ? ey / ed : 1;   // rim point, unit in ellipse space
+      // world-space unit normal of the ellipse at that rim point, and the +90° tangent along it
+      const gx = ux / FRX, gy = uy / FRY, gl = Math.hypot(gx, gy) || 1;
+      const nwx = gx / gl, nwy = gy / gl, tx = -nwy, ty = nwx;
+      // put the character cleanly OUTSIDE the pond (+ margin)
+      nx = FX + ux * FRX * (1 + FEPS); ny = FY + uy * FRY * (1 + FEPS);
+      const pushIn = (mx * nwx + my * nwy) < 0;        // is the input pushing into the pond?
+      if(ml < 0.05 || !pushIn){
+        this.rimDir = 0; this.rimRevT = 0; this.rimSlide = false;
+      } else {
         this.rimSlide = true;
-        // tangent (unit) at this rim point; rimDir tells us whether to roll along +T or -T
-        const nLen = Math.hypot(fdx / PRX, fdy / PRY) || 1;
-        const tx = -(fdy / PRY) / nLen, ty = (fdx / PRX) / nLen;
-        const inv = 1 / Math.max(0.0001, ml);
-        const dot = (mx * tx + my * ty) * inv;   // cos of the angle between the push and the rim tangent (+ pushes along +T)
+        const dot = (mx * tx + my * ty) / Math.max(0.001, ml);   // -1..1: how much the push already points along +T
         let dir = this.rimDir;
         if(!dir){
-          // first touch of the pond: follow a clear sideways push, else head toward the goal (tap target)
-          // around the pond — or, for the joystick, the side the character is facing
-          if(Math.abs(dot) >= 0.15) dir = dot > 0 ? 1 : -1;
+          if(Math.abs(dot) >= 0.15) dir = dot > 0 ? 1 : -1;      // clear sideways push → follow it
           else if(this._movePtr.id !== null){
-            const gdx = (this._movePtr.x - 1000) / PRX, gdy = (this._movePtr.y - 748) / PRY;
-            const gtan = (gdx / PRX) * tx + (gdy / PRY) * ty;
-            dir = gtan !== 0 ? (gtan > 0 ? 1 : -1) : ((tx >= 0 ? 1 : -1) * (p.facing >= 0 ? 1 : -1));
-          } else dir = (tx >= 0 ? 1 : -1) * (p.facing >= 0 ? 1 : -1);
+            // tap-to-move: go round the side of the pond that the target is on
+            const gdx = (this._movePtr.x - FX) / FRX, gdy = (this._movePtr.y - FY) / FRY;
+            const gtan = (gdx / FRX) * tx + (gdy / FRY) * ty;
+            dir = Math.abs(gtan) > 1e-6 ? (gtan > 0 ? 1 : -1) : ((uy <= 0 ? 1 : -1) * (ux >= 0 ? 1 : -1));
+          } else {
+            // head-on (joystick / keyboard): shorter way round — the side the character leans to, else faces
+            dir = (uy <= 0 ? 1 : -1) * (Math.abs(ux) > 0.04 ? (ux > 0 ? 1 : -1) : (p.facing >= 0 ? 1 : -1));
+          }
+          this.rimRevT = 0;
         } else if(dot * dir < -0.6){
-          dir = -dir;      // the player clearly steers the other way → turn around
+          this.rimRevT += dt;                                      // clearly steering the other way → turn around
+          if(this.rimRevT > 0.14){ dir = -dir; this.rimRevT = 0; }
+        } else {
+          this.rimRevT = 0;
         }
         this.rimDir = dir;
-        // glide along the rim: never stalls on a head-on push, and the speed follows how hard the thumb pushes
-        const slide = SPEED * 0.9 * Math.min(1, Math.max(0.85, Math.abs(dot))) * clamp(ml * 1.15, 0.3, 1) * dt;
+        // glide along the rim: never stalls on a head-on push; speed follows how hard the thumb pushes
+        const slide = SPEED * 0.9 * Math.max(0.85, Math.abs(dot)) * clamp(ml * 1.15, 0.45, 1) * dt;
         nx += tx * dir * slide; ny += ty * dir * slide;
-        // hug the rim while sliding around it
-        fdx = (nx - 1000) / PRX; fdy = (ny - 748) / PRY; fd = Math.hypot(fdx, fdy) || 0.001;
-        nx = 1000 + fdx * PRX / fd; ny = 748 + fdy * PRY / fd;
+        // keep the slid point on the ellipse (+ margin) — monotone, never re-penetrates
+        ex = (nx - FX) / FRX; ey = (ny - FY) / FRY; ed = Math.hypot(ex, ey) || 0.001;
+        nx = FX + (ex / ed) * FRX * (1 + FEPS); ny = FY + (ey / ed) * FRY * (1 + FEPS);
         nx = clamp(nx, 300, 1700); ny = clamp(ny, 306, 1206);
       }
-    } else { this.rimSlide = false; this.rimDir = 0; }
+    } else {
+      this.rimSlide = false; this.rimDir = 0; this.rimRevT = 0;
+    }
     p.x = nx; p.y = ny;
     p.walking = Math.hypot(p.vx, p.vy) > 30;
     if(Math.abs(p.vx) > 30) p.facing = p.vx > 0 ? 1 : -1;
@@ -7431,6 +7534,8 @@ function setupCanvas(){
   let rt = 0;
   window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(resize, 60); });
   window.addEventListener('orientationchange', () => setTimeout(resize, 260));
+  // iOS Safari: the visible area changes when the toolbars slide in/out — keep the canvas & joystick geometry exact
+  if(window.visualViewport && window.visualViewport.addEventListener) window.visualViewport.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(resize, 60); });
 }
 function resize(){
   App.W = window.innerWidth; App.H = window.innerHeight;
@@ -7635,6 +7740,7 @@ function init(){
   ensureDaily();
   Sfx.on = S.sound !== false;
   wireUI();
+  const vb = $('#verBadge'); if(vb) vb.textContent = VERSION;
   refreshHUD();
   refreshQuestDot();
   setScreen('lobby', {});
