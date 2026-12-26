@@ -76,9 +76,6 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 #xpFill{height:100%;background:linear-gradient(90deg,#68d391,#ffd93d);width:0%}
 .styleBtn{background:rgba(255,255,255,.16);color:#fff;border:2px solid rgba(255,255,255,.4);border-radius:14px;padding:9px 13px;font-size:15px;font-weight:800;cursor:pointer}
 .styleBtn.sel{border-color:#ffd93d;background:#b7791f}
-#cheerBar{position:absolute;top:108px;left:8px;display:flex;flex-direction:column;gap:6px;z-index:6}
-.cheerBtn{width:52px;height:52px;border-radius:50%;border:2px solid rgba(255,255,255,.65);background:rgba(0,0,0,.45);font-size:24px;cursor:pointer}
-.cheerBtn:active{transform:scale(1.15)}
 #teamRed,#teamBlue{width:150px}
 .badge{display:inline-block;background:#fff3c4;color:#744210;border-radius:999px;padding:3px 10px;margin:2px;font-size:13px;font-weight:800}
 .trophy{font-size:74px;line-height:1.1;animation:bob 1s ease-in-out infinite alternate}
@@ -121,7 +118,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 <div id="gameWrap">
 <canvas id="cv"></canvas>
 <div id="hud"></div><div id="rank"></div><div id="msg"></div>
-<div id="cheerBar"></div><div id="ver">v9</div>
+<div id="ver">v10</div>
 <button id="exitBtn">✕ 나가기</button>
 <div id="joy"><div id="stick"></div></div>
 <button class="act" id="btnB">점프</button>
@@ -182,7 +179,7 @@ function spawnPos(sim,p,i){
 }
 class Sim{
  constructor(game,perTeam,duration,humans,difficulty,teamNames){
-  this.teamNames=teamNames&&teamNames.length===2?teamNames:['불꽃팀','파도팀'];this.cheers=[];this.shake=0;
+  this.teamNames=teamNames&&teamNames.length===2?teamNames:['불꽃팀','파도팀'];this.shake=0;
   this.diff=difficulty||'easy';
   const DP={easy:{sp:0.6,react:0.5,err:46,catch:0.16},normal:{sp:0.8,react:1,err:18,catch:0.4},hard:{sp:0.96,react:1.45,err:6,catch:0.62}};
   // soccer is gentler: easy bots are slower/less reactive, normal = previous easy level
@@ -233,7 +230,7 @@ class Sim{
   if(this.over)return;
   this.t+=dt;if(this.msgT>0)this.msgT-=dt;
   this.particles=this.particles.filter(pt=>{pt.life-=dt;pt.x+=pt.vx*dt;pt.y+=pt.vy*dt;pt.vy+=300*dt;return pt.life>0;});
-  this.cheers=this.cheers.filter(c=>{c.life-=dt;c.y-=34*dt;return c.life>0;});if(this.shake>0)this.shake-=dt;
+  if(this.shake>0)this.shake-=dt;
   if(this.game==='baseball'){this.stepBaseball(dt);return;}
   if(this.game==='disc'){this.stepDisc(dt);return;}
   if(this.game==='bowling'){this.stepBowling(dt);return;}
@@ -621,7 +618,6 @@ class Sim{
   bb.swingMsg=bb.hintMsg;this.ev('catch',480,240);this.burst(480,240,'#f6e05e',18);
   return true;
  }
- addCheer(name,team,text){this.cheers.push({name,team,text,x:rnd(180,780),y:470,life:2.6});if(this.cheers.length>14)this.cheers.shift();this.ev('catch',480,430);}
  addRuns(r){if(r>0){this.score[this.bb.half]+=r;this.bb.halfRuns+=r;this.bb.swingMsg+=' +'+r+'점';
 }}
  nextBatter(){const bb=this.bb;bb.balls=0;bb.strikes=0;bb.batterIdx++;}
@@ -840,7 +836,7 @@ class Sim{
   this.finish();
  }
  snapshot(){
-  return{game:this.game,perTeam:this.perTeam,teamNames:this.teamNames,cheers:this.cheers,shake:this.shake,score:this.score,time:Math.ceil(this.time),msg:this.msgT>0?this.msg:'',over:this.over,rally:this.rally,
+  return{game:this.game,perTeam:this.perTeam,teamNames:this.teamNames,shake:this.shake,score:this.score,time:Math.ceil(this.time),msg:this.msgT>0?this.msg:'',over:this.over,rally:this.rally,
    players:this.players.map(p=>({id:p.id,humanId:p.humanId||null,name:p.name,team:p.team,style:p.style,power:Math.round(p.power),boost:p.boost>0,stats:p.stats,x:Math.round(p.x),y:Math.round(p.y),vx:Math.round(p.vx),vy:Math.round(p.vy),alive:p.alive,jump:p.jump,hasBall:p.hasBall,score:p.score,dir:p.dir,tackle:p.tackle>0,stun:p.stun>0,respawn:Math.ceil(p.respawn)})),
    balls:this.balls.map(b=>({x:Math.round(b.x),y:Math.round(b.y),vx:Math.round(b.vx||0),vy:Math.round(b.vy||0),r:b.r,heldBy:b.heldBy,team:b.team,spin:b.spin,powerShot:!!b.powerShot})),
    particles:this.particles.slice(0,60),events:this.events.splice(0),
@@ -1013,9 +1009,6 @@ function onHostData(conn,data){
  }else if(data.t==='guess'&&sim){
    const p=sim.players.find(q=>q.humanId===conn.peer);
    if(p)sim.submitGuess(p,data.digits);
- }else if(data.t==='cheer'&&sim){
-   const p=sim.players.find(q=>q.humanId===conn.peer);
-   if(p)sim.addCheer(p.name,p.team,String(data.text||'📣').slice(0,12));
  }else if(data.t==='hint'&&sim){
    const p=sim.players.find(q=>q.humanId===conn.peer);
    if(p)sim.useHint(p);
@@ -1059,17 +1052,6 @@ function hostStart(){
 function myPlayer(){return sim?sim.players.find(p=>p.humanId===myId):null;}
 function sendInput(){
  if(mode==='guest'&&hostConn&&hostConn.open)hostConn.send({t:'input',dx:input.dx,dy:input.dy,a:input.a,b:input.b,c:input.c});
-}
-const CHEERS=['📣','🔥','👏','💪','🎉','😎'];
-function buildCheer(){
- const bar=$('cheerBar');bar.innerHTML='';
- CHEERS.forEach(c=>{const b=document.createElement('button');b.className='cheerBtn';b.textContent=c;
-   b.onclick=()=>sendCheer(c);bar.appendChild(b);});
-}
-function sendCheer(text){
- beep(990,.1,'triangle',.1);
- if(mode==='guest'&&hostConn&&hostConn.open)hostConn.send({t:'cheer',text});
- else if(sim){const p=myPlayer();sim.addCheer(p?p.name:nick(),p?p.team:0,text);}
 }
 function setupControls(){
  const joy=$('joy'),stick=$('stick');let joyId=null;
@@ -1523,14 +1505,6 @@ function render(st,t){updateNumPad(st);
    confetti=confetti.filter(c=>{c.life-=0.016;c.x+=c.vx*0.016;c.y+=c.vy*0.016;c.vy+=160*0.016;ctx.globalAlpha=Math.min(1,c.life);ctx.fillStyle=c.c;ctx.fillRect(c.x,c.y,c.r,c.r*0.6);ctx.globalAlpha=1;return c.life>0&&c.y<H+20;});
    (st.particles||[]).forEach(pt=>{ctx.globalAlpha=Math.max(0,pt.life*1.6);ctx.fillStyle=pt.color;ctx.beginPath();ctx.arc(pt.x,pt.y,pt.r,0,6.29);ctx.fill();ctx.globalAlpha=1;});
  }
- // cheers floating (all games)
- (st.cheers||[]).forEach(c=>{
-   ctx.globalAlpha=Math.min(1,c.life);
-   ctx.font='900 30px sans-serif';ctx.textAlign='center';
-   ctx.fillText(c.text,c.x,c.y);
-   ctx.font='800 13px sans-serif';ctx.fillStyle='#fff';
-   ctx.fillText(c.name,c.x,c.y+18);ctx.globalAlpha=1;
- });
  if(st.msg&&st.msg!==lastMsg&&(st.msg.includes('골')||st.msg.includes('홈런')||st.msg.includes('스트라이크')||st.msg.includes('파워샷')||st.msg.includes('필살'))){
    for(let i=0;i<50;i++)confetti.push({x:480+rnd(-300,300),y:-10,vx:rnd(-50,50),vy:rnd(130,320),life:rnd(1,1.9),c:['#ffd93d','#fc8181','#63b3ed','#68d391','#e9d8fd'][i%5],r:rnd(3,6)});
  }
@@ -1608,7 +1582,7 @@ function loop(ts){
  if(inputTimer<=0){inputTimer=0.033;sendInput();} // 30Hz guest input
 }
 function init(){
- buildLobby();setupControls();buildNumPad();buildCheer();resize();
+ buildLobby();setupControls();buildNumPad();resize();
  $('soloBtn').onclick=startSolo;
  $('ruleClose').onclick=()=>{$('ruleModal').style.display='none';};
  $('ruleModal').onclick=e=>{if(e.target.id==='ruleModal')$('ruleModal').style.display='none';};
