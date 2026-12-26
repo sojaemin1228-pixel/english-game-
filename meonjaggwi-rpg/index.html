@@ -4,7 +4,7 @@
 <title>먼작귀 대모험 RPG</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;touch-action:none;-webkit-touch-callout:none}
-html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;font-family:"Apple SD Gothic Neo","Noto Sans KR",sans-serif;background:#bfe8ff}
+html,body{margin:0;height:100%;height:100dvh;overflow:hidden;overscroll-behavior:none;font-family:"Apple SD Gothic Neo","Noto Sans KR",sans-serif;background:#bfe8ff}
 #game{position:fixed;inset:0;width:100%;height:100%;display:block}
 .panel{position:fixed;background:rgba(255,255,255,.92);border:3px solid #ffd3e2;border-radius:18px;box-shadow:0 4px 14px rgba(0,0,0,.15);padding:8px 12px;color:#5b3a29;font-weight:700}
 #hud{top:10px;left:10px;font-size:15px;line-height:1.45;max-width:62vw}
@@ -17,7 +17,7 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;font-fam
 #talk{right:118px;bottom:28px;width:72px;height:72px;background:#ffb84d;font-size:16px}
 #mapBtn{right:22px;bottom:192px;width:58px;height:58px;background:#6ec6ff;font-size:14px}
 #dressBtn{left:22px;top:118px;width:58px;height:58px;background:#b388ff;font-size:13px}
-#joyZone{position:fixed;left:0;bottom:0;width:48vw;height:58vh;z-index:5}
+#joyZone{position:fixed;left:0;bottom:0;width:48vw;height:58vh;height:58dvh;z-index:5}
 #joy{position:fixed;pointer-events:none;left:26px;bottom:26px;width:118px;height:118px;border-radius:50%;background:rgba(255,255,255,.35);border:3px solid rgba(255,255,255,.8);z-index:6;transition:background .12s ease}
 #joy.active{background:rgba(255,255,255,.55)}
 #stick{position:absolute;left:34px;top:34px;width:50px;height:50px;border-radius:50%;background:rgba(255,255,255,.9);box-shadow:0 3px 8px rgba(0,0,0,.25);transition:transform .14s ease;will-change:transform}
@@ -50,7 +50,7 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;font-fam
 const cv=document.getElementById('game'),ctx=cv.getContext('2d');
 let W,H,gradKey='',gradCache=null;
 function rs(){W=innerWidth;H=innerHeight;const d=Math.min(2,devicePixelRatio||1);cv.width=Math.round(W*d);cv.height=Math.round(H*d);ctx.setTransform(d,0,0,d,0,0);gradKey=''}
-addEventListener('resize',rs);rs();
+addEventListener('resize',rs);if(window.visualViewport)visualViewport.addEventListener('resize',rs);rs();
 const MAPS=[
 {name:'먼작귀 마을',bg:'#a8e063',bg2:'#8fd14f',item:'🍓',itemName:'딸기',npc:'kurimanju',npcName:'쿠리만쥬',mon:'젤리',monC:'#ff9ec6',deco:'🌼'},
 {name:'반짝 숲',bg:'#7ed491',bg2:'#5cb87a',item:'🍄',itemName:'버섯',npc:'momonga',npcName:'모몽가',mon:'버섯몬',monC:'#c39bff',deco:'🌲'},
@@ -64,7 +64,7 @@ const HEROES=[{id:'chiikawa',name:'치이카와',hp:64,atk:12},{id:'hachiware',n
 const HATS=[null,'🎀','🌸','👒','😎','👑'];
 let S=JSON.parse(localStorage.getItem('meonjaggwi-save')||'null')||{hero:'chiikawa',map:0,x:0.5,y:0.6,lv:1,xp:0,coins:20,hp:64,hat:0,quest:null,done:[]};
 let hero=HEROES.find(h=>h.id===S.hero)||HEROES[0];
-let items=[],mons=[],npc={x:.72,y:.35},portal={x:.5,y:.12},keys={},joy={x:0,y:0,id:null,cx:85,cy:0},atkFx=0,started=false;
+let items=[],mons=[],npc={x:.72,y:.35},portal={x:.5,y:.12},keys={},joy={x:0,y:0,id:null,cx:85,cy:0,ox:85,oy:0},atkFx=0,started=false;
 let lastT=0,vel={x:0,y:0},face=1,walkT=0,atkCdUntil=0,talkCdUntil=0,missMsgUntil=0;
 const SPEED=220; // px per second, same in every direction
 function save(){localStorage.setItem('meonjaggwi-save',JSON.stringify(S));hud()}
@@ -185,14 +185,25 @@ addEventListener('blur',()=>{keys={};joy.id=null;joy.x=joy.y=0;vel.x=vel.y=0;sti
 const joyEl=document.getElementById('joy'),stick=document.getElementById('stick'),joyZone=document.getElementById('joyZone');
 // Floating joystick: a touch anywhere in the big left-bottom zone starts movement,
 // so the thumb does not have to land exactly inside the small circle.
-function joyMove(e){let dx=e.clientX-joy.cx,dy=e.clientY-joy.cy;const l=Math.hypot(dx,dy),max=36;
- if(l>max){dx*=max/l;dy*=max/l}
- joy.x=dx/max;joy.y=dy/max;stick.style.transform=`translate(${dx}px,${dy}px)`}
+// Direction is measured from where the thumb first landed (joy.ox/oy), so the
+// touch always starts neutral. The visible circle centre (joy.cx/cy) is clamped
+// at least 150px above the bottom edge: the resting circle sits only 85px from
+// the bottom, so dragging down used to run out of room and hit the phone's
+// home-indicator / browser-bar area, which cut the touch off. Down also reaches
+// full speed with a shorter drag (22px instead of 36px) for the same reason.
+function joyMove(e){let dx=e.clientX-joy.ox,dy=e.clientY-joy.oy;const max=36;
+ joy.x=Math.max(-1,Math.min(1,dx/max));
+ joy.y=dy>0?Math.min(1,dy/22):Math.max(-1,dy/max);
+ const l=Math.hypot(dx,dy);if(l>max){dx*=max/l;dy*=max/l}
+ stick.style.transform=`translate(${dx}px,${dy}px)`}
 joyZone.addEventListener('pointerdown',e=>{e.preventDefault();
  joy.id=e.pointerId; // a fresh touch always takes over, even if an old one was lost
+ joy.ox=e.clientX;joy.oy=e.clientY;
  const ox=85,oy=H-85; // original stick centre (left:26 + 59, bottom:26 + 59)
- if(Math.hypot(e.clientX-ox,e.clientY-oy)<62){joy.cx=ox;joy.cy=oy;joyEl.style.left='';joyEl.style.top='';joyEl.style.bottom=''}
- else{joy.cx=e.clientX;joy.cy=e.clientY; // centre exactly under the thumb: no sideways drift
+ if(Math.hypot(e.clientX-ox,e.clientY-oy)<62){joy.cx=ox;joy.cy=H-150; // logical centre lifted; circle stays put
+  joyEl.style.left='';joyEl.style.top='';joyEl.style.bottom=''}
+ else{joy.cx=Math.max(70,Math.min(W*.48-10,e.clientX));
+  joy.cy=Math.max(120,Math.min(H-150,e.clientY)); // never hug the bottom edge
   joyEl.style.left=(joy.cx-59)+'px';joyEl.style.top=(joy.cy-59)+'px';joyEl.style.bottom='auto'}
  try{joyZone.setPointerCapture(e.pointerId)}catch(_){}
  joyEl.classList.add('active');joyMove(e)});
@@ -204,6 +215,7 @@ joyZone.addEventListener('lostpointercapture',joyEnd);
 addEventListener('pointerup',joyEnd);addEventListener('pointercancel',joyEnd);
 document.addEventListener('visibilitychange',()=>{if(document.hidden)joyEnd({pointerId:joy.id})});
 document.addEventListener('gesturestart',e=>e.preventDefault());
+document.addEventListener('touchmove',e=>{if(started)e.preventDefault()},{passive:false}); // iOS bottom-bar/scroll gesture must not steal a downward drag
 function bindBtn(id,fn){const el=document.getElementById(id);
  el.addEventListener('pointerdown',e=>{e.preventDefault();try{el.setPointerCapture(e.pointerId)}catch(_){}el.classList.add('pressed');fn()});
  const off=()=>el.classList.remove('pressed');
