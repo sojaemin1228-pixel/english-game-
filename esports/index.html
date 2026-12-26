@@ -117,9 +117,8 @@ const GAMES={
  dodge:{name:'피구',icon:'🔴',desc:'공 1개! 던지고 피하고 잡아요',a:'던지기',b:'잡기/점프'},
  soccer:{name:'미니 축구',icon:'⚽',desc:'드리블해서 골을 넣어요',a:'슛',b:'대시'},
  baseball:{name:'숫자 야구',icon:'⚾',desc:'숫자 4개를 맞혀 치고 달려요!',a:'치기',b:'힌트'},
- gaga:{name:'가가볼',icon:'🟠',desc:'굴러오는 공을 점프로 피해요',a:'굴리기',b:'점프'},
- kinball:{name:'킨볼',icon:'🟣',desc:'큰 공을 떨어뜨리지 마세요',a:'받아치기',b:'점프'},
- disc:{name:'플라잉디스크',icon:'🥏',desc:'원반으로 과녁을 맞혀요',a:'던지기',b:'초기화'}
+ gaga:{name:'가가볼',icon:'🟠',desc:'팔각 코트에서 공을 굴려 발을 맞혀요!',a:'굴리기',b:'점프/잡기'},
+ disc:{name:'플라잉디스크',icon:'🥏',desc:'바람을 읽고 과녁·골대를 맞혀요!',a:'던지기',b:'초기화'}
 };
 const RULES={
  dodge:{goal:'공을 던져 상대 팀을 맞히고, 우리 팀은 피하거나 잡아요!',diagram:'🔴🏃　➰⚾➰　🏃🔵',
@@ -134,17 +133,13 @@ const RULES={
   control:['내 차례가 되면 숫자판에서 서로 다른 숫자 4개를 골라요.','“치기!” 버튼을 누르면 결과를 알려줘요.','자리까지 맞히면 S(스트라이크), 숫자만 맞히면 B(볼)예요.'],
   score:['S 1개=1루타, 2개=2루타, 3개=3루타, 4개=홈런!','S가 0개면 아웃이에요. B는 숫자 힌트예요.','한 번의 추리가 한 타석이에요. 아웃 3개면 공수가 바뀌어요.','같은 이닝에는 정답 숫자가 그대로예요. 기록판을 보고 팀이 함께 추리해 보세요!'],
   win:['2이닝 동안 점수를 많이 낸 팀이 이겨요. 동점이면 연장전을 해요.']},
- gaga:{goal:'원형 코트 안에서 굴러오는 공을 점프로 피하고, 상대 발을 맞혀요!',diagram:'🟠🏃💨　⭕　🏃🟠',
-  control:['왼쪽 조이스틱으로 빠르게 움직여요. 원 밖으로 나갈 수 없어요.','빨간 버튼: 공을 굴려 던지기','파란 버튼: 점프해서 공 피하기'],
-  score:['공이 발에 닿으면 아웃! 상대 팀 1점, 4초 뒤 다시 들어와요.','점프하면 공이 발 아래로 지나가요.','벽에 맞은 공은 튕겨 돌아오니 조심해요.'],
+ gaga:{goal:'팔각 코트 안에서 공을 바닥으로 굴려 상대 발을 맞히는 가가볼이에요!',diagram:'🟠➰➰🦶　⬡　🏃💨',
+  control:['왼쪽 조이스틱으로 빠르게 움직여요. 팔각 코트 밖으로 나갈 수 없어요.','빨간 버튼: 공을 바닥으로 굴려 상대 발 노리기','파란 버튼: 점프해서 굴러오는 공 피하기 (타이밍 좋으면 잡기도 돼요)'],
+  score:['굴러온 공이 발에 닿으면 아웃! 상대 팀 1점, 4초 뒤 다시 들어와요.','점프하면 공이 발 아래로 지나가서 안전해요.','공을 잡으면 던지는 사람이 바뀌어요. 잡은 친구가 바로 굴릴 수 있어요.','벽에 맞은 공은 튕겨 돌아오니 방심하면 안 돼요.'],
   win:['시간이 끝났을 때 점수가 많은 팀이 이겨요.']},
- kinball:{goal:'커다란 공이 바닥에 떨어지지 않게 받아쳐 넘겨요!',diagram:'🟣　🙌　🏃🏃',
-  control:['왼쪽 조이스틱으로 공 아래로 움직여요.','빨간 버튼: 큰 공 받아치기','파란 버튼: 점프'],
-  score:['공이 상대 쪽 바닥에 떨어지면 우리 팀 1점!','받아칠 때마다 랠리가 쌓여요. 오래 이어가 보세요.'],
-  win:['시간이 끝났을 때 점수가 많은 팀이 이겨요.']},
- disc:{goal:'원반을 던져 과녁의 점수를 맞춰요!',diagram:'🥏　➡️　🎯5점',
-  control:['방향 화살표가 움직일 때 빨간 버튼을 눌러 방향을 정해요.','힘 게이지가 찰 때 다시 빨간 버튼을 눌러 던져요.'],
-  score:['과녁에 닿으면 적힌 점수를 얻어요. 가운데 5점이 최고예요!','팀마다 5번씩 번갈아 던져요.'],
+ disc:{goal:'원반을 던져 움직이는 과녁과 골대를 맞히는 플라잉디스크예요!',diagram:'🥏💨　➡️　🎯⭐⭕',
+  control:['방향 화살표가 움직일 때 빨간 버튼을 눌러 방향을 정해요.','힘 게이지가 찰 때 다시 빨간 버튼을 눌러 던져요.','화면 위 바람 표시를 보세요. 바람이 원반을 밀어요!'],
+  score:['과녁에 닿으면 적힌 점수! 5점 과녁은 위아래로 움직여요.','⭐ 아이템 과녁(4점)을 맞히면 한 번 더 던질 수 있어요.','오른쪽 골대 링을 통과하면 골인 6점!','연속으로 맞히면 콤보 보너스 점수가 붙어요. 빗나가면 콤보가 끊겨요.','팀마다 5번씩 번갈아 던져요.'],
   win:['5번씩 다 던진 뒤 점수가 많은 팀이 이겨요.']}
 };
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -155,7 +150,6 @@ function makePlayer(name,team,bot){return{id:uid++,name,team,bot:!!bot,x:0,y:0,v
 function spawnPos(sim,p,i){
  const per=sim.perTeam, idx=i%per, t=per===1?0.5:idx/(per-1);
  if(sim.game==='gaga'){const a=(p.team?Math.PI:0)+(t-0.5)*1.7;return{x:480+Math.cos(a)*165,y:285+Math.sin(a)*135};}
- if(sim.game==='kinball')return{x:p.team?700:260,y:150+t*260};
  return{x:p.team?760:200,y:110+t*330};
 }
 class Sim{
@@ -183,7 +177,7 @@ class Sim{
   this.resetBall(true);
   // baseball / disc state
   this.bb={inning:1,half:0,outs:0,halfRuns:0,bases:[0,0,0],balls:0,strikes:0,phase:'guess',pt:0.8,secret:this.newSecret(),history:[],swingMsg:'숫자 4개를 골라 쳐보세요!',batterIdx:0,anim:null,lastGuess:null};
-  this.dc={turn:0,throws:[0,0],phase:'aim',angle:0,power:0,pt:0,disc:null,last:''};
+  this.dc={turn:0,throws:[0,0],phase:'aim',angle:0,power:0,pt:0,disc:null,last:'',wind:rnd(-1,1),combo:[0,0],goalHit:false};
   this.rally=0;
  }
  resetBall(kickoff){
@@ -194,8 +188,6 @@ class Sim{
     this.balls=[{x:owner.x+22,y:owner.y,vx:0,vy:0,r:15,heldBy:owner.id,team:owner.team,flying:false,spin:0}]; // exactly ONE ball
   }else if(this.game==='soccer'){
     this.balls=[{x:480,y:285,vx:0,vy:0,r:14,heldBy:0,team:-1,flying:false,spin:0}];
-  }else if(this.game==='kinball'){
-    this.balls=[{x:480,y:120,vx:rnd(-40,40),vy:0,r:46,heldBy:0,team:-1,flying:true,spin:0}];this.rally=0;
   }else this.balls=[];
  }
  say(m){this.msg=m;this.msgT=2.2;}
@@ -218,7 +210,6 @@ class Sim{
   this.separatePlayers();
   if(this.game==='dodge'||this.game==='gaga')this.stepThrowBall(dt);
   else if(this.game==='soccer')this.stepSoccer(dt);
-  else if(this.game==='kinball')this.stepKinball(dt);
  }
  finish(){this.over=true;this.say('경기 종료!');this.ev('whistle');}
  movePlayer(p,dt){
@@ -275,7 +266,7 @@ class Sim{
   if(this.game==='dodge'||this.game==='gaga'){
     if(p.hasBall){
       const f=foes.sort((a,b)=>dist(p,a)-dist(p,b))[0];
-      if(f){tx=p.x;ty=f.y;p.aimX=f.x+f.vx*0.32+rnd(-this.dp.err,this.dp.err);p.aimY=f.y+f.vy*0.32+rnd(-this.dp.err,this.dp.err);
+      if(f){tx=p.x;ty=f.y;p.aimX=f.x+f.vx*0.32+rnd(-this.dp.err,this.dp.err);p.aimY=f.y+(this.game==='gaga'?20:0)+f.vy*0.32+rnd(-this.dp.err,this.dp.err);
         if(Math.random()<dt*0.95*this.dp.react)p.aPressed=true;}
     }else if(ball&&ball.flying&&ball.team!==p.team){
       // dodge: move perpendicular, sometimes jump/catch
@@ -295,9 +286,6 @@ class Sim{
       else if(myIdx===mates.length-1&&mates.length>1){tx=p.team?850:110;ty=clamp(285+(ball.y-285)*this.gkTrack+Math.sin(this.t*0.9+p.id)*this.dp.err*0.55,190,380);} // goalie: partial tracking, weaker saves on easy
       else{tx=480+(p.team?150:-150);ty=140+myIdx*110;}
     }
-  }else if(this.game==='kinball'){
-    if(ball){const slot=p.team*this.perTeam+mates.indexOf(p);tx=ball.x+(slot-(this.perTeam*2-1)/2)*78;ty=clamp(ball.y+70+(slot%2)*36,140,480);
-      if(dist(p,ball)<95&&ball.vy>60&&Math.random()<dt*2.2*this.dp.react)p.aPressed=true;}
   }
   const dx=tx-p.x,dy=ty-p.y,d=Math.hypot(dx,dy);
   p.dx=d>14?dx/d:0;p.dy=d>14?dy/d:0;
@@ -314,7 +302,7 @@ class Sim{
     p.hasBall=false;p.cool=0.5;
     let ax=p.aimX,ay=p.aimY;
     if(ax===undefined){const f=this.players.filter(q=>q.team!==p.team&&q.alive).sort((a,b)=>dist(p,a)-dist(p,b))[0];ax=f?f.x:(p.team?100:860);ay=f?f.y:285;}
-    const a=Math.atan2(ay-p.y,ax-p.x),sp=this.game==='gaga'?520:630;
+    const a=Math.atan2(ay-p.y,ax-p.x),sp=this.game==='gaga'?500:630; // gaga: roll it low along the ground
     ball.heldBy=0;ball.flying=true;ball.looseT=0;ball.team=p.team;ball.x=p.x+Math.cos(a)*26;ball.y=p.y+Math.sin(a)*26;
     ball.vx=Math.cos(a)*sp;ball.vy=Math.sin(a)*sp;ball.thrower=p.id;ball.flyT=0;
     this.ev('throw',p.x,p.y);
@@ -323,10 +311,6 @@ class Sim{
     let ax=p.aimX!==undefined?p.aimX:(p.team?35:925),ay=p.aimY!==undefined?p.aimY:285;
     const a=Math.atan2(ay-ball.y,ax-ball.x);
     ball.vx=Math.cos(a)*720;ball.vy=Math.sin(a)*720;this.ev('kick',ball.x,ball.y);this.burst(ball.x,ball.y,'#fff',8);
-  }else if(this.game==='kinball'){
-    if(dist(p,ball)>110||p.cool>0)return;p.cool=0.5;
-    ball.vy=-560;ball.vx=(p.team?-1:1)*rnd(90,190)+p.vx*0.4;
-    this.rally++;p.score++;this.ev('hit',ball.x,ball.y);this.burst(ball.x,ball.y,'#d6bcfa',12);
   }
  }
  pressB(p){
@@ -354,13 +338,12 @@ class Sim{
   if(ball.flying&&sp>170){
     for(const p of this.players){
       if(!p.alive||p.team===ball.team||p.id===ball.thrower)continue;
-      if(dist(p,ball)<35){
+      const hitD=this.game==='gaga'?Math.hypot(p.x-ball.x,(p.y+20)-ball.y):dist(p,ball); // gaga: feet only
+      if(hitD<34){
         if(p.catchT>0&&Math.random()<(p.bot?this.dp.catch:0.85)){
-          // catch! catcher gets ball. In dodgeball the thrower is NOT out.
-          const thrower=this.players.find(q=>q.id===ball.thrower);
-          this.say(p.name+' 잡았다!');this.ev('catch',p.x,p.y);this.burst(p.x,p.y,'#ffd93d',16);
+          // catch! catcher becomes the new thrower; nobody is out on a catch
+          this.say(p.name+' 잡았다! 이제 '+p.name+' 차례!');this.ev('catch',p.x,p.y);this.burst(p.x,p.y,'#ffd93d',16);
           ball.flying=false;ball.vx=ball.vy=0;ball.heldBy=p.id;p.hasBall=true;ball.team=p.team;ball.thrower=null;
-          if(this.game!=='dodge'&&thrower&&thrower.alive)this.outPlayer(thrower,p.team);
           return;
         }
         if(p.jump>0.08&&this.game==='gaga'){continue;} // jumped over
@@ -405,17 +388,6 @@ class Sim{
   if(scorer)scorer.score++;
   this.players.forEach((p,i)=>{const s=spawnPos(this,p,this.players.filter(q=>q.team===p.team).indexOf(p));p.x=s.x;p.y=s.y;p.vx=p.vy=0;});
   this.resetBall(true);
- }
- stepKinball(dt){
-  const ball=this.balls[0];if(!ball)return;
-  ball.vy+=520*dt;ball.x+=ball.vx*dt;ball.y+=ball.vy*dt;ball.spin+=dt*2;
-  if(ball.x<70||ball.x>890){ball.vx*=-0.85;ball.x=clamp(ball.x,70,890);}
-  if(ball.y<95){ball.y=95;ball.vy=Math.abs(ball.vy)*0.6;}
-  if(ball.y>470){
-    const team=ball.x<480?1:0;this.score[team]++;
-    this.say((team?'파랑':'빨강')+' 팀 득점! 랠리 '+this.rally);this.ev('goal',ball.x,470);
-    this.burst(ball.x,455,'#ffd93d',24);this.resetBall(true);
-  }
  }
  // ---------- Baseball (number baseball: guess 4 digits, hit & run) ----------
  batter(){const team=this.bb.half;const ps=this.players.filter(p=>p.team===team);return ps[this.bb.batterIdx%ps.length];}
@@ -518,26 +490,39 @@ class Sim{
   if(dc.phase==='aim'){dc.angle=Math.sin(dc.pt*1.6)*0.75;}
   else if(dc.phase==='power'){dc.power=(Math.sin(dc.pt*3.2)*0.5+0.5);}
   else if(dc.phase==='fly'&&dc.disc){
-    const d=dc.disc;d.x+=d.vx*dt;d.y+=d.vy*dt;d.vx*=Math.pow(0.32,dt);d.vy*=Math.pow(0.32,dt);d.spin+=dt*14;
+    const d=dc.disc;d.vy+=dc.wind*175*dt; // wind pushes the disc
+    d.x+=d.vx*dt;d.y+=d.vy*dt;d.vx*=Math.pow(0.32,dt);d.vy*=Math.pow(0.32,dt);d.spin+=dt*14;
+    const ring=this.discGoal();
+    if(!dc.goalHit&&d.vx>60&&Math.hypot(d.x-ring.x,d.y-ring.y)<ring.r*0.72){dc.goalHit=true;this.say('골대 통과!');this.ev('goal',ring.x,ring.y);this.burst(ring.x,ring.y,'#68d391',26);}
     if(Math.hypot(d.vx,d.vy)<26||d.x>940||d.y<40||d.y>520){
       // score vs targets
-      let best=0;const targets=this.discTargets();
-      targets.forEach(t=>{const dd=Math.hypot(d.x-t.x,d.y-t.y);if(dd<t.r)best=Math.max(best,t.pts);});
-      this.score[dc.turn]+=best;
-      const thrower=this.discThrower();if(thrower)thrower.score+=best;
-      dc.last=best>0?best+'점 명중!':'아쉬워요 0점';this.say(dc.last);this.ev(best>0?'goal':'bounce',d.x,d.y);
-      if(best>0)this.burst(d.x,d.y,'#ffd93d',22);
-      dc.throws[dc.turn]++;dc.phase='wait';dc.pt=0;
+      let best=0,itemHit=false;const targets=this.discTargets();
+      targets.forEach(t=>{const dd=Math.hypot(d.x-t.x,d.y-t.y);if(dd<t.r&&t.pts>=best){best=t.pts;itemHit=!!t.item;}});
+      if(dc.goalHit)best=Math.max(best,this.discGoal().pts);
+      let bonus=0;
+      if(best>0){dc.combo[dc.turn]++;bonus=Math.min(3,Math.max(0,dc.combo[dc.turn]-1));}
+      else dc.combo[dc.turn]=0;
+      const total=best+bonus;
+      this.score[dc.turn]+=total;
+      const thrower=this.discThrower();if(thrower)thrower.score+=total;
+      dc.last=best>0?(dc.goalHit?'골인! ':'')+best+'점 명중!'+(bonus?' 콤보 +'+bonus:'')+(itemHit?' ⭐ 한 번 더!':''):'아쉬워요 0점 (콤보 끊김)';
+      this.say(dc.last);this.ev(best>0?'goal':'bounce',d.x,d.y);
+      if(best>0)this.burst(d.x,d.y,'#ffd93d',22+bonus*8);
+      dc.throws[dc.turn]++;
+      if(itemHit&&dc.throws[dc.turn]<5)dc.throws[dc.turn]--; // item target: throw again
+      dc.phase='wait';dc.pt=0;
     }
   }else if(dc.phase==='wait'&&dc.pt>1.4){
     dc.disc=null;
     if(dc.throws[0]>=5&&dc.throws[1]>=5){this.finish();return;}
     dc.turn=dc.throws[0]<=dc.throws[1]?0:1;
     if(dc.throws[dc.turn]>=5)dc.turn=1-dc.turn;
-    dc.phase='aim';dc.pt=0;
+    dc.phase='aim';dc.pt=0;dc.wind=rnd(-1,1);dc.goalHit=false;
   }
  }
- discTargets(){return[{x:740,y:150,r:66,pts:3},{x:820,y:285,r:56,pts:5},{x:740,y:420,r:66,pts:3},{x:640,y:285,r:48,pts:2}];}
+ discTargets(){const my=285+Math.sin(this.t*1.5)*105; // 5pt target moves up/down
+  return[{x:720,y:140,r:62,pts:3},{x:815,y:my,r:52,pts:5,moving:true},{x:720,y:430,r:62,pts:3},{x:625,y:285,r:46,pts:2},{x:660,y:120+Math.sin(this.t*2.1)*36,r:34,pts:4,item:true}];}
+ discGoal(){return{x:905,y:285+Math.sin(this.t*0.9)*70,r:44,pts:6};} // ring to fly through
  discThrower(){const ps=this.players.filter(p=>p.team===this.dc.turn);return ps[this.dc.throws[this.dc.turn]%ps.length];}
  discPress(p){
   const dc=this.dc;
@@ -555,7 +540,7 @@ class Sim{
    balls:this.balls.map(b=>({x:Math.round(b.x),y:Math.round(b.y),r:b.r,heldBy:b.heldBy,team:b.team,spin:b.spin})),
    particles:this.particles.slice(0,60),events:this.events.splice(0),
    bb:this.game==='baseball'?{inning:this.bb.inning,half:this.bb.half,outs:this.bb.outs,bases:this.bb.bases,balls:this.bb.balls,strikes:this.bb.strikes,phase:this.bb.phase,swingMsg:this.bb.swingMsg,batter:this.batter().name,batterTeam:this.bb.half,batterHumanId:this.batter().humanId||null,history:this.bb.history.slice(-6),lastGuess:this.bb.lastGuess,anim:this.bb.anim?{kind:this.bb.anim.kind,n:this.bb.anim.n,t:this.bb.anim.t,dur:this.bb.anim.dur,prevBases:this.bb.anim.prevBases,bases:this.bb.anim.bases,batterTeam:this.bb.anim.batterTeam}:null}:null,
-   dc:this.game==='disc'?{turn:this.dc.turn,throws:this.dc.throws,phase:this.dc.phase,angle:this.dc.angle,power:this.dc.power,last:this.dc.last,thrower:this.discThrower().name,disc:this.dc.disc?{x:Math.round(this.dc.disc.x),y:Math.round(this.dc.disc.y),spin:this.dc.disc.spin}:null}:null};
+   dc:this.game==='disc'?{turn:this.dc.turn,throws:this.dc.throws,phase:this.dc.phase,angle:this.dc.angle,power:this.dc.power,last:this.dc.last,wind:this.dc.wind,combo:this.dc.combo,goalHit:this.dc.goalHit,targets:this.discTargets(),ring:this.discGoal(),thrower:this.discThrower().name,disc:this.dc.disc?{x:Math.round(this.dc.disc.x),y:Math.round(this.dc.disc.y),spin:this.dc.disc.spin}:null}:null};
  }
 }
 if(typeof module!=='undefined')module.exports={Sim,GAMES};
@@ -818,10 +803,6 @@ function drawBall(ctx,b,game){
  if(game==='soccer'){
    ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(0,0,b.r,0,6.29);ctx.fill();ctx.strokeStyle='#999';ctx.stroke();
    ctx.fillStyle='#222';for(let i=0;i<5;i++){const a=b.spin+i*1.256;ctx.beginPath();ctx.arc(Math.cos(a)*b.r*.55,Math.sin(a)*b.r*.55,3.4,0,6.29);ctx.fill();}
- }else if(game==='kinball'){
-   const g=ctx.createRadialGradient(-14,-16,6,0,0,b.r);g.addColorStop(0,'#e9d8fd');g.addColorStop(1,'#6b46c1');
-   ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,b.r,0,6.29);ctx.fill();
-   ctx.strokeStyle='rgba(255,255,255,.7)';ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,0,b.r*.68,b.spin,b.spin+4);ctx.stroke();
  }else{
    const g=ctx.createRadialGradient(-5,-6,3,0,0,b.r);g.addColorStop(0,'#feb2b2');g.addColorStop(1,'#c53030');
    ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,b.r,0,6.29);ctx.fill();
@@ -852,13 +833,14 @@ function field(ctx,game){
    ctx.fillStyle='rgba(197,48,48,.14)';ctx.fillRect(40,55,440,460);
    ctx.fillStyle='rgba(43,108,176,.14)';ctx.fillRect(480,55,440,460);
  }else if(game==='gaga'){
-   ctx.fillStyle='#c98a4b';ctx.beginPath();ctx.ellipse(480,285,310,215,0,0,6.29);ctx.fill();
-   ctx.strokeStyle='#8a5a2b';ctx.lineWidth=10;ctx.beginPath();ctx.ellipse(480,285,310,215,0,0,6.29);ctx.stroke();
-   ctx.strokeStyle='rgba(255,255,255,.7)';ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(480,285,120,82,0,0,6.29);ctx.stroke();
- }else if(game==='kinball'){
-   for(let i=0;i<9;i++){ctx.strokeStyle='rgba(120,72,20,.25)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(40,55+i*57);ctx.lineTo(920,55+i*57);ctx.stroke();}
-   ctx.strokeStyle='rgba(255,255,255,.9)';ctx.lineWidth=4;ctx.strokeRect(40,55,880,460);
-   ctx.beginPath();ctx.arc(480,285,80,0,6.29);ctx.stroke();
+   // octagonal gaga pit with wooden walls
+   const oct=(rx,ry)=>{ctx.beginPath();for(let i=0;i<8;i++){const a=Math.PI/8+i*Math.PI/4;const x=480+Math.cos(a)*rx,y=285+Math.sin(a)*ry;i?ctx.lineTo(x,y):ctx.moveTo(x,y);}ctx.closePath();};
+   ctx.fillStyle='#8a5a2b';oct(322,227);ctx.fill();
+   ctx.fillStyle='#e0aa63';oct(306,211);ctx.fill();
+   ctx.strokeStyle='rgba(138,90,43,.45)';ctx.lineWidth=2;
+   for(let i=-4;i<=4;i++){ctx.beginPath();ctx.moveTo(480+i*68,285-205);ctx.lineTo(480+i*68,285+205);ctx.stroke();}
+   ctx.strokeStyle='rgba(255,255,255,.75)';ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(480,285,105,72,0,0,6.29);ctx.stroke();
+   ctx.fillStyle='rgba(90,55,20,.55)';ctx.font='900 26px sans-serif';ctx.textAlign='center';ctx.fillText('GA-GA',480,293);
  }else if(game==='disc'){
    for(let i=0;i<8;i++){if(i%2)continue;ctx.fillStyle='rgba(255,255,255,.05)';ctx.fillRect(i*120,0,120,H);}
  }
@@ -983,12 +965,17 @@ function drawBaseball(ctx,st,t){
 function drawDisc(ctx,st,t){
  field(ctx,'disc');
  const dc=st.dc;
- const targets=[{x:740,y:150,r:66,pts:3},{x:820,y:285,r:56,pts:5},{x:740,y:420,r:66,pts:3},{x:640,y:285,r:48,pts:2}];
+ const targets=dc.targets||[];
  targets.forEach(tg=>{
-   [[tg.r,'#fff'],[tg.r*.68,'#e53e3e'],[tg.r*.38,'#fff'],[tg.r*.18,'#e53e3e']].forEach(([r,c])=>{
+   if(tg.item){ctx.fillStyle='#ffd93d';ctx.strokeStyle='#b7791f';ctx.lineWidth=3;
+     ctx.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,r=i%2?tg.r*.48:tg.r;const x=tg.x+Math.cos(a)*r,y=tg.y+Math.sin(a)*r;i?ctx.lineTo(x,y):ctx.moveTo(x,y);}ctx.closePath();ctx.fill();ctx.stroke();
+     ctx.fillStyle='#744210';ctx.font='900 14px sans-serif';ctx.textAlign='center';ctx.fillText('⭐4점',tg.x,tg.y+5);return;}
+   [[tg.r,'#fff'],[tg.r*.68,tg.moving?'#805ad5':'#e53e3e'],[tg.r*.38,'#fff'],[tg.r*.18,tg.moving?'#805ad5':'#e53e3e']].forEach(([r,c])=>{
      ctx.fillStyle=c;ctx.beginPath();ctx.arc(tg.x,tg.y,r,0,6.29);ctx.fill();});
    ctx.fillStyle='#1a202c';ctx.font='900 17px sans-serif';ctx.textAlign='center';ctx.fillText(tg.pts+'점',tg.x,tg.y+6);
  });
+ if(dc.ring){ctx.strokeStyle=dc.goalHit?'#68d391':'#f6e05e';ctx.lineWidth=9;ctx.beginPath();ctx.arc(dc.ring.x,dc.ring.y,dc.ring.r,0,6.29);ctx.stroke();
+   ctx.fillStyle='#fff';ctx.font='900 15px sans-serif';ctx.textAlign='center';ctx.fillText('골인 6점',dc.ring.x,dc.ring.y-dc.ring.r-12);}
  drawPlayer(ctx,{x:130,y:300,team:dc.turn,name:dc.thrower,alive:true,jump:false,vx:0,vy:0,id:97},t);
  if(dc.phase==='aim'||dc.phase==='power'){
    ctx.strokeStyle='rgba(255,255,255,.9)';ctx.lineWidth=4;ctx.setLineDash([10,8]);
@@ -1008,6 +995,8 @@ function drawDisc(ctx,st,t){
  }
  ctx.fillStyle='#fff';ctx.font='900 20px sans-serif';ctx.textAlign='center';
  ctx.fillText('던진 횟수  빨강 '+dc.throws[0]+'/5 · 파랑 '+dc.throws[1]+'/5',480,42);
+ const w=dc.wind||0;ctx.font='900 19px sans-serif';
+ ctx.fillText('바람 '+(Math.abs(w)<0.25?'없음':(w>0?'⬇ 아래로 ':'⬆ 위로 ')+'💨'.repeat(Math.ceil(Math.abs(w)*3)))+'   콤보 🔴'+(dc.combo?dc.combo[0]:0)+' 🔵'+(dc.combo?dc.combo[1]:0),480,72);
 }
 function render(st,t){updateNumPad(st);
  const cv=$('cv'),ctx=cv.getContext('2d');
@@ -1044,7 +1033,7 @@ function render(st,t){updateNumPad(st);
  ctx.fillStyle=vg;ctx.fillRect(0,0,W,H);
  // HUD
  const mm=st.game==='baseball'||st.game==='disc'?'':(' · ⏱ '+Math.floor(st.time/60)+':'+String(st.time%60).padStart(2,'0'));
- $('hud').textContent='🔴 '+st.score[0]+' : '+st.score[1]+' 🔵'+mm+(st.game==='kinball'?' · 랠리 '+st.rally:'');
+ $('hud').textContent='🔴 '+st.score[0]+' : '+st.score[1]+' 🔵'+mm;
  $('msg').textContent=st.msg||'';
  const top=st.players.slice().sort((a,b)=>b.score-a.score).slice(0,5);
  $('rank').innerHTML='🏅 순위<br>'+top.map((p,i)=>(i+1)+'. '+(p.team?'🔵':'🔴')+p.name+' '+p.score).join('<br>');
