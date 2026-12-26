@@ -33,12 +33,21 @@ html,body{margin:0;height:100%;height:100dvh;overflow:hidden;overscroll-behavior
 #mapMenu{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:15;display:none;align-items:center;justify-content:center}
 #mapMenu .box{background:#fff;border-radius:24px;padding:18px;width:min(92vw,430px);text-align:center}
 #mapMenu button{margin:5px;padding:12px 16px;border:0;border-radius:999px;background:#ffe0ec;font-size:16px;font-weight:900;color:#5b3a29;cursor:pointer}
+#ult{right:112px;bottom:104px;width:66px;height:66px;background:#c0c8d0;font-size:13px}
+#ult.ready{background:#ffcf3f;color:#7a4a00;animation:pulse .6s infinite alternate}
+#dash{right:22px;bottom:188px;width:62px;height:62px;background:#4dd0c4;font-size:14px}
+#mapBtn{right:96px;bottom:188px}
+#gachaBtn{left:22px;top:186px;width:58px;height:58px;background:#ff9f43;font-size:13px}
+#combo{top:108px;left:50%;transform:translateX(-50%);font-size:22px;display:none;z-index:7;color:#ff5f9e}
+#bossbar{top:10px;left:50%;transform:translateX(-50%);width:min(70vw,420px);display:none;text-align:center;z-index:7}
+#bossfill{height:14px;background:#ff5f9e;border-radius:8px;width:100%}
+@keyframes pulse{from{transform:scale(1)}to{transform:scale(1.12)}}
 #lvl{position:fixed;inset:0;display:none;align-items:center;justify-content:center;z-index:18;pointer-events:none;font-size:min(13vw,64px);font-weight:900;color:#ff5f9e;text-shadow:3px 3px 0 #fff,-2px -2px 0 #fff}
 </style></head><body>
 <canvas id="game"></canvas>
-<div id="hud" class="panel"></div><div id="quest" class="panel"></div><div id="msg" class="panel"></div>
+<div id="hud" class="panel"></div><div id="combo" class="panel"></div><div id="bossbar" class="panel">👑 왕젤리<div style="background:#ffe0ec;border-radius:8px"><div id="bossfill"></div></div></div><div id="quest" class="panel"></div><div id="msg" class="panel"></div>
 <div id="joyZone"></div><div id="joy"><div id="stick"></div></div>
-<button class="btn" id="atk">공격!</button><button class="btn" id="talk">말하기</button>
+<button class="btn" id="atk">공격!</button><button class="btn" id="ult">필살기</button><button class="btn" id="dash">대시!</button><button class="btn" id="talk">말하기</button><button class="btn" id="gachaBtn">뽑기</button>
 <button class="btn" id="mapBtn">지도</button><button class="btn" id="dressBtn">꾸미기</button>
 <div id="lvl">레벨 업! 🎉</div>
 <div id="mapMenu"><div class="box"><h2>어디로 갈까?</h2><div id="mapList"></div><br><button onclick="closeMap()">닫기</button></div></div>
@@ -63,9 +72,11 @@ const MAPS=[
 const HEROES=[{id:'chiikawa',name:'치이카와',hp:64,atk:12},{id:'hachiware',name:'하치와레',hp:58,atk:13},{id:'usagi',name:'우사기',hp:74,atk:16}];
 const HATS=[null,'🎀','🌸','👒','😎','👑'];
 let S=JSON.parse(localStorage.getItem('meonjaggwi-save')||'null')||{hero:'chiikawa',map:0,x:0.5,y:0.6,lv:1,xp:0,coins:20,hp:64,hat:0,quest:null,done:[]};
+Object.assign(S,{stickers:S.stickers||[],lastGift:S.lastGift||'',mission:S.mission||null,pet:S.pet||'🐥'});
 let hero=HEROES.find(h=>h.id===S.hero)||HEROES[0];
 let items=[],mons=[],npc={x:.72,y:.35},portal={x:.5,y:.12},keys={},joy={x:0,y:0,id:null,cx:85,cy:0,ox:85,oy:0},atkFx=0,started=false;
 let lastT=0,vel={x:0,y:0},face=1,walkT=0,atkCdUntil=0,talkCdUntil=0,missMsgUntil=0,invulnT=0;
+let combo=0,comboT=0,feverT=0,ult=0,dashT=0,dashCd=0,petPos={x:.45,y:.65},trail=[];const STICKERS=['🍓','🌸','⭐','🍭','🐥','🎀','🍄','💎','🌈','👑'];
 const SPEED=220; // px per second, same in every direction
 function save(){localStorage.setItem('meonjaggwi-save',JSON.stringify(S));hud()}
 function maxHp(){return hero.hp+(S.lv-1)*8}
@@ -77,14 +88,22 @@ function farPos(){let best=null,bestD=-1;
   if(d>bestD){bestD=d;best=p}
   if(d>=270&&dist(p,npc)>110&&dist(p,portal)>110&&mons.every(mo=>mo.deadT>0||dist(p,mo)>110))return p}
  return best}
-function newMon(){const p=farPos();return{x:p.x,y:p.y,hp:20+S.map*6+S.lv*2,max:20+S.map*6+S.lv*2,dir:Math.random()*6.28,dirT:1+Math.random()*2,hitCd:0,warnT:1.1,fadeT:0,deadT:0}}
+function newMon(){const p=farPos(),boss=S.map===7,gold=!boss&&Math.random()<.15;
+ const hp=boss?220+S.lv*18:20+S.map*6+S.lv*2;
+ return{x:p.x,y:p.y,hp:hp,max:hp,dir:Math.random()*6.28,dirT:1+Math.random()*2,hitCd:0,warnT:1.1,fadeT:0,deadT:0,gold:gold,boss:boss,
+ spd:boss?92:105+S.map*5+Math.random()*25,alertT:0,chargeT:0,chargeCd:3,tx:0,ty:0}}
 function spawn(){const m=MAPS[S.map];items=[];for(let i=0;i<6;i++)items.push({x:.12+Math.random()*.76,y:.18+Math.random()*.68,taken:false});
  npc={x:.72,y:.35};portal={x:.5,y:.13};
  mons=[];for(let i=0;i<2;i++)mons.push(newMon())}
 function hud(){const m=MAPS[S.map];document.getElementById('hud').innerHTML=`${hero.name} Lv.${S.lv} ❤️${Math.max(0,Math.round(S.hp))}/${maxHp()}<br>⭐${S.xp}/${S.lv*30} 🪙${S.coins} 📍${m.name}`;
- const q=S.quest;document.getElementById('quest').textContent=q?`퀘스트: ${MAPS[q.map].itemName} ${q.got}/${q.need} 모으기`:'친구에게 말 걸어봐요!'}
+ const q=S.quest,mi=S.mission;
+ document.getElementById('quest').innerHTML=(q?`퀘스트: ${MAPS[q.map].itemName} ${q.got}/${q.need}`:'친구에게 말 걸어봐요!')+(mi?`<br>오늘 미션: 몬스터 ${mi.got}/${mi.need}`:'')+`<br>필살기 ${Math.floor(ult)}% · 스티커 ${S.stickers.length}/${STICKERS.length}`;
+ document.getElementById('ult').classList.toggle('ready',ult>=100)}
 let msgT;function msg(t){const e=document.getElementById('msg');e.textContent=t;e.style.display='block';clearTimeout(msgT);msgT=setTimeout(()=>e.style.display='none',3200)}
-function gainXp(n){S.xp+=n;if(S.xp>=S.lv*30){S.xp-=S.lv*30;S.lv++;S.hp=maxHp();const e=document.getElementById('lvl');e.style.display='flex';setTimeout(()=>e.style.display='none',1600);msg('레벨 업! 꾸미기도 열렸어요!')}save()}
+function gainXp(n){if(feverT>0)n=Math.round(n*1.5);S.xp+=n;
+ while(S.xp>=S.lv*20){S.xp-=S.lv*20;S.lv++;S.hp=maxHp();S.coins+=20;const e=document.getElementById('lvl');e.style.display='flex';setTimeout(()=>e.style.display='none',1600);msg('레벨 업! 선물 🪙+20, 꾸미기도 열렸어요!')}save()}
+function missionHit(){if(S.mission&&S.mission.got<S.mission.need){S.mission.got++;
+ if(S.mission.got>=S.mission.need){S.coins+=50;msg('오늘의 미션 성공! 🪙+50')}save()}}
 // character drawing
 function drawChar(c,x,y,s,id,hat,flip){
  c.save();c.translate(x,y);c.scale(s*(flip||1),s);
@@ -131,23 +150,29 @@ function drawMon(m){const map=MAPS[S.map];ctx.save();ctx.translate(m.x*W,m.y*H);
  ctx.globalAlpha=Math.min(1,m.fadeT/.7); // fade in slowly instead of popping out
  const rise=(1-Math.min(1,m.fadeT/.7))*14;ctx.translate(0,rise);
  ctx.fillStyle='rgba(0,0,0,.15)';ctx.beginPath();ctx.ellipse(0,26,24,7,0,0,7);ctx.fill();
- ctx.fillStyle=map.monC;ctx.strokeStyle='rgba(90,60,40,.35)';ctx.beginPath();ctx.ellipse(0,0,30,28,0,0,7);ctx.fill();ctx.stroke();
+ ctx.fillStyle=m.gold?'#ffd93b':map.monC;if(m.boss)ctx.scale(1.7,1.7);ctx.strokeStyle='rgba(90,60,40,.35)';ctx.beginPath();ctx.ellipse(0,0,30,28,0,0,7);ctx.fill();ctx.stroke();
  ctx.fillStyle='#3a2a22';[-10,10].forEach(dx=>{ctx.beginPath();ctx.arc(dx,-4,3.4,0,7);ctx.fill()});
  ctx.strokeStyle='#3a2a22';ctx.beginPath();ctx.arc(0,8,7,Math.PI*1.1,Math.PI*1.9);ctx.stroke();
  ctx.fillStyle='#fff';ctx.fillRect(-24,-42,48,8);ctx.fillStyle='#ff5f9e';ctx.fillRect(-24,-42,48*Math.max(0,m.hp/m.max),8);
- ctx.font='bold 13px sans-serif';ctx.textAlign='center';ctx.fillStyle='#5b3a29';ctx.fillText(map.mon,0,44);ctx.restore()}
+ ctx.font='bold 13px sans-serif';ctx.textAlign='center';ctx.fillStyle='#5b3a29';ctx.fillText(m.boss?'왕젤리':m.gold?'황금 '+map.mon:map.mon,0,44);
+ if(m.alertT>0){ctx.font='bold 30px sans-serif';ctx.fillStyle='#ff5f9e';ctx.fillText('!',0,-52)}ctx.restore()}
 function dist(a,b){return Math.hypot((a.x-b.x)*W,(a.y-b.y)*H)}
 function talk(){const now=performance.now();if(now<talkCdUntil)return;talkCdUntil=now+350;const m=MAPS[S.map];
  if(dist(S,npc)>110){msg(m.npcName+'에게 가까이 가서 말 걸어봐요!');return}
  if(!S.quest){S.quest={map:S.map,need:3,got:0};msg(`${m.npcName}: ${m.itemName} 3개를 모아줄래?`)}
  else if(S.quest.map!==S.map){msg(`${m.npcName}: 먼저 ${MAPS[S.quest.map].name} 퀘스트를 끝내줘!`)}
- else if(S.quest.got>=S.quest.need){const r=15+S.map*5;S.coins+=r;S.done.push(S.map);S.quest=null;msg(`${m.npcName}: 고마워! 🪙${r}개 줄게!`);gainXp(20)}
+ else if(S.quest.got>=S.quest.need){const r=15+S.map*5;S.coins+=r;S.done.push(S.map);S.quest=null;msg(`${m.npcName}: 고마워! 🪙${r}개! 다음은 포털로 ${MAPS[(S.map+1)%MAPS.length].name}에 가봐!`);gainXp(20)}
  else msg(`${m.npcName}: ${m.itemName} ${S.quest.got}/3개 모았네. 조금만 더!`);
  save()}
+function killMon(m){const mul=m.gold?5:m.boss?10:1;S.coins+=6*mul;ult=Math.min(100,ult+25);
+ msg(m.boss?'왕젤리를 이겼어요! 👑🪙+60':m.gold?'황금 몬스터! 보상 5배 🪙+30':MAPS[S.map].mon+'를 이겼어요! 🪙+6');
+ gainXp(12*mul);missionHit();m.deadT=m.boss?20:7;m.hp=m.max;m.gold=!m.boss&&Math.random()<.15}
 function attack(){const now=performance.now();if(now<atkCdUntil)return;atkCdUntil=now+280;atkFx=.22;let hit=false;
- mons.forEach(m=>{if(m.deadT>0||m.warnT>0)return;if(dist(S,m)<105){m.hp-=hero.atk+S.lv*2;hit=true;
+ mons.forEach(m=>{if(m.deadT>0||m.warnT>0)return;if(dist(S,m)<(m.boss?135:105)){m.hp-=hero.atk+S.lv*2;hit=true;
+  combo++;comboT=3;ult=Math.min(100,ult+12);
+  if(combo===10){feverT=8;msg('🔥 피버 타임! 경험치 1.5배!')}
   const d=Math.max(1,dist(S,m));m.x=Math.min(1-40/W,Math.max(40/W,m.x+(m.x-S.x)*W/d*26/W));m.y=Math.min(1-50/H,Math.max(70/H,m.y+(m.y-S.y)*H/d*26/H)); // gentle knock-back
-  if(m.hp<=0){S.coins+=6;msg(MAPS[S.map].mon+'를 이겼어요! 🪙+6');gainXp(12);m.deadT=7;m.hp=m.max}}}); // rests 7s, then reappears far away with a warning
+  if(m.hp<=0)killMon(m)}});
  if(hit)save();else if(now>missMsgUntil){missMsgUntil=now+1600;msg('몬스터 가까이에서 공격해봐요!')}}
 function loop(t){requestAnimationFrame(loop);const dt=Math.min(.05,lastT?(t-lastT)/1000:.016);lastT=t;if(!started)return;const m=MAPS[S.map];
  // move: time-based px/s so speed is the same at any frame rate and in every direction
@@ -155,13 +180,20 @@ function loop(t){requestAnimationFrame(loop);const dt=Math.min(.05,lastT?(t-last
  if(keys.ArrowLeft||keys.a)dx-=1;if(keys.ArrowRight||keys.d)dx+=1;if(keys.ArrowUp||keys.w)dy-=1;if(keys.ArrowDown||keys.s)dy+=1;
  let mag=Math.hypot(dx,dy);
  if(mag<.05){dx=0;dy=0;mag=0}else{const s=Math.min(1,.55+.6*(mag-.05))/mag;dx*=s;dy*=s} // tiny deadzone; even a slight push moves clearly
- const k=1-Math.exp(-dt*(mag>0?18:32)); // smooth start, stops almost immediately on release
- vel.x+=(dx*SPEED-vel.x)*k;vel.y+=(dy*SPEED-vel.y)*k;
+ const k=1-Math.exp(-dt*(mag>0?18:32));
+ dashT=Math.max(0,dashT-dt);dashCd=Math.max(0,dashCd-dt);
+ const sp=SPEED*(dashT>0?2.1:1);
+ vel.x+=(dx*sp-vel.x)*k;vel.y+=(dy*sp-vel.y)*k;
  if(Math.abs(vel.x)<2&&dx===0)vel.x=0;if(Math.abs(vel.y)<2&&dy===0)vel.y=0;
  S.x=Math.min(1-44/W,Math.max(44/W,S.x+vel.x*dt/W));
  S.y=Math.min(1-54/H,Math.max(66/H,S.y+vel.y*dt/H));
  if(dx<-.1)face=-1;else if(dx>.1)face=1;
  walkT+=Math.hypot(vel.x,vel.y)*dt;
+ comboT-=dt;if(comboT<=0)combo=0;feverT=Math.max(0,feverT-dt);
+ const ce=document.getElementById('combo');
+ if(combo>=2){ce.style.display='block';ce.textContent=(feverT>0?'🔥 피버! ':'')+combo+' 콤보!'}else ce.style.display='none';
+ trail.push({x:S.x,y:S.y});if(trail.length>28)trail.shift();
+ const tp=trail[0]||S;petPos.x+=(tp.x-petPos.x)*Math.min(1,dt*4);petPos.y+=(tp.y-petPos.y)*Math.min(1,dt*4);
  // bg (cached gradient)
  const gk=S.map+'x'+W+'x'+H;
  if(gk!==gradKey){gradKey=gk;gradCache=ctx.createLinearGradient(0,0,0,H);gradCache.addColorStop(0,m.bg);gradCache.addColorStop(1,m.bg2)}
@@ -188,13 +220,23 @@ function loop(t){requestAnimationFrame(loop);const dt=Math.min(.05,lastT?(t-last
   if(mo.deadT>0){mo.deadT-=dt;if(mo.deadT<=0){const p=farPos();mo.x=p.x;mo.y=p.y;mo.warnT=1.1;mo.fadeT=0}return}
   if(mo.warnT>0){mo.warnT-=dt;drawMon(mo);return} // warning sparkle only: no moving, no touching
   mo.fadeT+=dt;mo.dirT-=dt;mo.hitCd-=dt;if(mo.dirT<=0){mo.dirT=2.5;mo.dir=Math.random()*6.28}
-  const d=dist(S,mo);let vx=Math.cos(mo.dir)*24,vy=Math.sin(mo.dir)*24; // slow wander, px/s
-  if(d<150&&d>64){const sp=34*(d-64)/86;vx+=(S.x-mo.x)*W/d*sp;vy+=(S.y-mo.y)*H/d*sp} // only drifts closer when the player is near, and slows down up close
+  const d=dist(S,mo);let vx=Math.cos(mo.dir)*42,vy=Math.sin(mo.dir)*42; // gentle wander
+  mo.alertT=Math.max(0,mo.alertT-dt);mo.chargeCd-=dt;
+  if(mo.chargeT>0){mo.chargeT-=dt;vx=mo.tx*330;vy=mo.ty*330} // boss charge after telegraph
+  else if(d<250&&d>52){if(mo.alertT<=0&&!mo.chasing){mo.alertT=.55;mo.chasing=true}
+   if(mo.alertT<=0){vx=(S.x-mo.x)*W/d*mo.spd;vy=(S.y-mo.y)*H/d*mo.spd}} // chase: slower than hero (220) so she can escape
+  else mo.chasing=false;
+  if(mo.boss&&d<340&&d>120&&mo.chargeCd<=0&&mo.chargeT<=0){mo.alertT=.8;mo.chargeCd=4.5;
+   setTimeout(()=>{if(mo.deadT<=0){const dd=Math.max(1,dist(S,mo));mo.tx=(S.x-mo.x)*W/dd;mo.ty=(S.y-mo.y)*H/dd;mo.chargeT=.55}},800)}
   mo.x=Math.min(1-40/W,Math.max(40/W,mo.x+vx*dt/W));mo.y=Math.min(1-50/H,Math.max(70/H,mo.y+vy*dt/H));
   if(d<54&&mo.hitCd<=0&&invulnT<=0){mo.hitCd=1.6;invulnT=1.4;S.hp-=2;msg('아야! ❤️-2');
    const dd=Math.max(1,d);mo.x=Math.min(1-40/W,Math.max(40/W,mo.x+(mo.x-S.x)*W/dd*30/W));mo.y=Math.min(1-50/H,Math.max(70/H,mo.y+(mo.y-S.y)*H/dd*30/H)); // monster bounces back a little
    if(S.hp<=0){S.hp=maxHp();S.map=0;S.x=.5;S.y=.6;spawn();msg('마을에서 다시 일어났어요!')}save()}
   drawMon(mo)});
+ const boss=mons.find(x=>x.boss&&x.deadT<=0&&x.warnT<=0);
+ document.getElementById('bossbar').style.display=boss?'block':'none';
+ if(boss)document.getElementById('bossfill').style.width=Math.max(0,boss.hp/boss.max*100)+'%';
+ ctx.font='30px serif';ctx.textAlign='center';ctx.fillText(S.pet,petPos.x*W,petPos.y*H+10); // pet follows and helps cheer
  // player (gentle walk bob + facing)
  const moving=Math.hypot(vel.x,vel.y)>24,bob=moving?Math.abs(Math.sin(walkT*.055))*-4:0;
  if(invulnT>0)ctx.globalAlpha=.55+.35*Math.sin(performance.now()*.02); // brief invincibility blink after a touch
@@ -247,6 +289,15 @@ function bindBtn(id,fn){const el=document.getElementById(id);
  el.addEventListener('pointerup',off);el.addEventListener('pointercancel',off);el.addEventListener('lostpointercapture',off);
  el.addEventListener('click',e=>{if(e.detail===0)fn()})} // keyboard only; touch already handled on pointerdown
 bindBtn('atk',attack);
+bindBtn('ult',()=>{if(ult<100){msg('필살기 게이지 '+Math.floor(ult)+'% — 공격해서 모아봐요!');return}
+ ult=0;atkFx=.5;let n=0;mons.forEach(m=>{if(m.deadT<=0&&m.warnT<=0&&dist(S,m)<260){m.hp-=60+S.lv*8;n++;if(m.hp<=0)killMon(m)}});
+ msg(n?'💥 필살기!':'💥 필살기! 가까이 적이 없어요');save()});
+bindBtn('dash',()=>{if(dashCd>0)return;dashT=.28;dashCd=1.2;invulnT=Math.max(invulnT,.35);msg('💨 대시!')});
+bindBtn('gachaBtn',()=>{const left=STICKERS.filter(x=>!S.stickers.includes(x));
+ if(!left.length){msg('스티커 도감 완성! '+S.stickers.join(''));return}
+ if(S.coins<30){msg('뽑기는 🪙30개! 지금 '+S.coins+'개');return}
+ S.coins-=30;const got=left[Math.floor(Math.random()*left.length)];S.stickers.push(got);
+ if(got==='🐥')S.pet='🐥';msg('뽑기 성공! '+got+' 스티커 ('+S.stickers.length+'/'+STICKERS.length+')');save()});
 bindBtn('talk',talk);
 bindBtn('dressBtn',()=>{const max=Math.min(HATS.length-1,S.lv);S.hat=(S.hat+1)%(max+1);msg(S.hat?HATS[S.hat]+' 꾸미기 착용!':'꾸미기를 벗었어요');save()});
 const mapMenu=document.getElementById('mapMenu');
@@ -262,6 +313,11 @@ HEROES.forEach(h=>{const d=document.createElement('div');d.className='card'+(h.i
  d.appendChild(c);d.append(h.name);d.onclick=()=>{S.hero=h.id;hero=h;document.querySelectorAll('.card').forEach(x=>x.classList.remove('sel'));d.classList.add('sel');save()};
  cards.appendChild(d)});
 if(S.lv>1||S.done.length)document.getElementById('cont').textContent=`이어하기: Lv.${S.lv} · ${MAPS[S.map].name}`;
-document.getElementById('play').onclick=()=>{document.getElementById('start').style.display='none';started=true;spawn();hud();msg('친구에게 말 걸어 퀘스트를 받아봐요!')};
+document.getElementById('play').onclick=()=>{document.getElementById('start').style.display='none';started=true;spawn();
+ const today=new Date().toDateString();
+ if(S.lastGift!==today){S.lastGift=today;S.coins+=30;S.mission={got:0,need:5};
+  setTimeout(()=>msg('🎁 매일 출석 선물 🪙+30! 오늘 미션: 몬스터 5마리'),400)}
+ else if(!S.mission)S.mission={got:0,need:5};
+ hud();save();setTimeout(()=>msg('친구에게 말 걸어 퀘스트를 받아봐요!'),S.lastGift===today?3600:0)};
 spawn();hud();loop();
 </script></body></html>
