@@ -1,0 +1,2314 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FFF9EF">
+<title>우리 반 독서록 · 선생님 피드백</title>
+<meta name="description" content="초등 교실 독서록 웹앱 — 번호와 닉네임으로 독서록을 쓰고, 우리 반 책나무에 책을 걸고, 선생님의 칭찬 도장과 피드백을 받아요.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%93%96%3C/text%3E%3C/svg%3E">
+<style>
+/* ============================================================
+   우리 반 독서록 — warm paper-library stationery theme
+   ============================================================ */
+:root{
+  --cream:#FFF9EF; --cream2:#F7EEDC; --paper:#FFFFFF; --paper2:#FFFDF8;
+  --ink:#2B2A33; --ink2:#5B564A; --muted:#8A8172;
+  --line:#EBDFC7; --line2:#F3EAD8;
+  --sage:#5E8E62; --sage-l:#E7F1E4; --sage-d:#3F6A45;
+  --peach:#FFB38A; --peach-l:#FFEBDD; --peach-d:#C25B22;
+  --gold:#F3B53F; --gold-l:#FFF2CC; --gold-d:#8A5E06;
+  --rose:#C9483C; --rose-l:#FBE7E3;
+  --plum:#8E4B7A; --plum-l:#F6E7F2;
+  --r:22px;
+  --shadow:0 12px 32px rgba(120,90,40,.10),0 2px 6px rgba(120,90,40,.06);
+  --shadow-sm:0 4px 14px rgba(120,90,40,.08);
+  --font:"Pretendard","Pretendard Variable","Apple SD Gothic Neo","Noto Sans KR","Noto Sans CJK KR","Malgun Gothic","맑은 고딕",system-ui,-apple-system,sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:var(--font);color:var(--ink);line-height:1.55;min-height:100vh;
+  background:
+    radial-gradient(1000px 520px at 108% -120px, rgba(255,179,138,.26), transparent 62%),
+    radial-gradient(820px 540px at -120px 22%, rgba(125,167,125,.20), transparent 62%),
+    radial-gradient(700px 420px at 50% 112%, rgba(243,181,63,.15), transparent 60%),
+    var(--cream);
+  background-attachment:fixed;
+  -webkit-font-smoothing:antialiased;overflow-x:hidden}
+body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+  background-image:radial-gradient(rgba(120,90,40,.075) 1px, transparent 1.4px);background-size:22px 22px;
+  -webkit-mask-image:linear-gradient(180deg,#000 0%, rgba(0,0,0,.45) 55%, transparent 100%);
+  mask-image:linear-gradient(180deg,#000 0%, rgba(0,0,0,.45) 55%, transparent 100%)}
+body.modal-open{overflow:hidden}
+button{font-family:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid #E0A63A;outline-offset:2px}
+h1,h2,h3,p{margin:0}
+img,svg{max-width:100%}
+.hidden{display:none!important}
+.muted{color:var(--muted)} .small{font-size:12.5px}
+#joinView,#app{position:relative;z-index:1}
+
+/* ---------- buttons ---------- */
+.primary{background:linear-gradient(135deg,#6A9C6E,#4C7A52);color:#fff;border:none;border-radius:14px;padding:11px 18px;font-weight:800;font-size:14.5px;box-shadow:0 6px 16px rgba(76,122,82,.28);transition:transform .12s, box-shadow .12s}
+.primary:hover{transform:translateY(-1px);box-shadow:0 9px 20px rgba(76,122,82,.32)}
+.primary:active{transform:translateY(1px)}
+.primary.big{padding:14px 26px;font-size:16px;border-radius:16px}
+.ghost{background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:10px 16px;font-weight:700;font-size:14px;color:var(--ink2)}
+.ghost:hover{border-color:#D8C7A6;background:var(--paper2)}
+.ghost.small{padding:6px 11px;font-size:12.5px;border-radius:11px}
+.ghost.danger{color:var(--rose)}
+.ghost-btn{background:rgba(255,255,255,.7);border:1.5px solid var(--line);border-radius:12px;padding:8px 13px;font-size:13px;font-weight:700;color:var(--ink2)}
+
+/* ---------- join view ---------- */
+.join-view{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px 16px 40px}
+.join-card{position:relative;width:100%;max-width:470px;background:var(--paper);border:1px solid var(--line);border-radius:28px;box-shadow:var(--shadow);padding:34px 26px 24px}
+.join-card::before{content:'';position:absolute;top:-11px;left:50%;transform:translateX(-50%) rotate(-1.5deg);width:120px;height:24px;border-radius:4px;
+  background:repeating-linear-gradient(45deg, rgba(243,181,63,.55) 0 8px, rgba(255,235,170,.6) 8px 16px);box-shadow:0 2px 4px rgba(120,90,40,.12)}
+.join-brand{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;margin-bottom:22px}
+.brand-mark{width:64px;height:64px;border-radius:20px;display:grid;place-items:center;font-size:32px;background:linear-gradient(135deg,#7FAE82,#4C7A52);box-shadow:0 10px 20px rgba(76,122,82,.28)}
+.join-brand h1{font-size:26px;letter-spacing:-.02em;font-weight:900}
+.join-brand p{color:var(--ink2);font-size:14.5px}
+.join-form{display:flex;flex-direction:column;gap:14px}
+.field{display:flex;flex-direction:column;gap:6px;min-width:0}
+.field label,.flabel{font-size:13.5px;font-weight:800;color:var(--ink2);display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.req{color:var(--rose)}
+input[type=text],input[type=number],input[type=date],input[type=password],input[type=search],select,textarea{
+  width:100%;font-family:inherit;font-size:15.5px;color:var(--ink);background:var(--paper2);border:1.5px solid var(--line);border-radius:13px;padding:11px 13px;transition:border-color .15s, box-shadow .15s}
+input:focus,select:focus,textarea:focus{border-color:#7FAE82;box-shadow:0 0 0 3px rgba(127,174,130,.2);outline:none}
+textarea{resize:vertical;line-height:28px;min-height:90px;
+  background-image:repeating-linear-gradient(transparent, transparent 27px, var(--line2) 27px, var(--line2) 28px);
+  background-position:0 10px;background-color:#FFFDF8;padding-top:11px}
+.join-row{display:grid;grid-template-columns:110px 1fr;gap:12px}
+.room-lock{font-size:12px;color:var(--sage-d);font-weight:700}
+.join-note{background:var(--sage-l);border:1px dashed #B9D2B8;border-radius:14px;padding:11px 13px;font-size:12.8px;color:var(--sage-d);line-height:1.55}
+.join-err{background:var(--rose-l);border:1px solid #EDB9B0;color:#9C3328;border-radius:12px;padding:9px 12px;font-size:13.5px;font-weight:700}
+.join-foot{margin-top:16px;text-align:center}
+.link-btn{background:none;border:none;color:var(--ink2);font-size:13.5px;font-weight:700;text-decoration:underline;text-decoration-color:#D8C7A6;text-underline-offset:3px;padding:8px}
+
+/* ---------- topbar ---------- */
+.topbar{position:sticky;top:0;z-index:30;background:rgba(255,249,239,.92);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.topbar-inner{max-width:1120px;margin:0 auto;padding:9px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:9px;flex:0 0 auto;min-width:0;font-weight:900;font-size:17px;letter-spacing:-.01em}
+.brand-mark.sm{width:38px;height:38px;font-size:20px;border-radius:13px;box-shadow:0 5px 12px rgba(76,122,82,.25)}
+.room-chip{background:var(--gold-l);border:1px solid #EAD08A;color:var(--gold-d);font-size:12px;font-weight:800;border-radius:999px;padding:3px 9px;white-space:nowrap}
+.tabs{display:flex;gap:4px;margin-left:auto;background:var(--cream2);border:1px solid var(--line);border-radius:16px;padding:4px}
+.tab-btn{position:relative;border:none;background:transparent;padding:8px 13px;border-radius:12px;font-size:13.5px;font-weight:800;color:var(--ink2);display:flex;align-items:center;gap:5px;white-space:nowrap;line-height:1.2}
+.tab-btn .tb-emoji{font-size:15px}
+.tab-btn.on{background:#fff;color:var(--sage-d);box-shadow:0 2px 8px rgba(120,90,40,.14)}
+.tab-badge{min-width:17px;height:17px;border-radius:999px;background:var(--peach-d);color:#fff;font-size:10.5px;font-weight:900;display:inline-grid;place-items:center;padding:0 4px;line-height:1;margin-left:2px;flex:0 0 auto}
+.tab-badge:empty{display:none}
+.sync-badge{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:6px 11px;font-size:12px;font-weight:800;border:1px solid var(--line);background:#fff;color:var(--ink2);white-space:nowrap}
+.sync-badge i{width:8px;height:8px;border-radius:50%;background:#B9B0A0;display:inline-block}
+.sync-badge.online{background:var(--sage-l);border-color:#B9D2B8;color:var(--sage-d)}
+.sync-badge.online i{background:#4E9A56;box-shadow:0 0 0 3px rgba(78,154,86,.2)}
+.sync-badge.connecting{background:var(--gold-l);border-color:#EAD08A;color:var(--gold-d)}
+.sync-badge.connecting i{background:#E0A63A;animation:pulse 1.1s infinite}
+.sync-badge.local{background:#F4EFE4;color:var(--muted)}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+
+/* ---------- layout ---------- */
+.wrap{max-width:1120px;margin:0 auto;padding:20px 16px 72px}
+.tab-panel{display:none;animation:fadeUp .22s ease}
+.tab-panel.active{display:block}
+@keyframes fadeUp{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.panel-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.panel-head h1{font-size:24px;font-weight:900;letter-spacing:-.02em}
+.panel-head .sub{color:var(--ink2);font-size:14px;margin-top:2px}
+
+/* ---------- write panel ---------- */
+.pick-banner{display:flex;align-items:center;gap:12px;background:linear-gradient(120deg,#F3E9FD,#EFE4FA 55%,#FFEEDF);border:1px solid #DDCBEF;border-radius:18px;padding:12px 16px;text-decoration:none;color:var(--ink);margin-bottom:14px;box-shadow:var(--shadow-sm)}
+.pick-banner .pb-emoji{font-size:26px}
+.pick-banner .pb-text{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.35}
+.pick-banner .pb-text b{font-size:14.5px}
+.pick-banner .pb-text small{font-size:12.5px;color:#6C5A83}
+.pick-banner .pb-go{background:var(--plum);color:#fff;font-weight:800;font-size:13px;border-radius:999px;padding:8px 13px;white-space:nowrap}
+.need-card{background:#fff;border:1px dashed #D8C7A6;border-radius:22px;padding:34px 22px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px;box-shadow:var(--shadow-sm)}
+.need-card .need-emoji{font-size:40px}
+.need-card h2{font-size:19px}
+.need-card p{color:var(--ink2);font-size:14px;margin-bottom:8px}
+.paper-card{position:relative;background:var(--paper);border:1px solid var(--line);border-radius:26px;box-shadow:var(--shadow);padding:26px 22px 22px;display:flex;flex-direction:column;gap:16px}
+.paper-card::before{content:'';position:absolute;top:-10px;left:50%;transform:translateX(-50%) rotate(-1.4deg);width:110px;height:22px;border-radius:4px;
+  background:repeating-linear-gradient(45deg, rgba(125,167,125,.42) 0 8px, rgba(214,232,210,.65) 8px 16px);box-shadow:0 2px 4px rgba(120,90,40,.12)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.chip-row{display:flex;flex-wrap:wrap;gap:7px}
+.chip{border:1.5px solid var(--line);background:var(--paper2);border-radius:999px;padding:7px 12px;font-size:13.5px;font-weight:700;color:var(--ink2);display:inline-flex;align-items:center;gap:5px;transition:all .12s}
+.chip:hover{border-color:#CFBE9E}
+.chip.on{background:var(--sage-l);border-color:#8FB592;color:var(--sage-d);box-shadow:0 2px 6px rgba(94,142,98,.18)}
+.stars{display:flex;gap:2px;align-items:center}
+.star-btn{border:none;background:none;padding:2px 1px;font-size:29px;line-height:1;color:#E4D7C0;transition:transform .1s,color .1s}
+.star-btn.on{color:var(--gold);text-shadow:0 2px 4px rgba(243,181,63,.35)}
+.star-btn:hover{transform:scale(1.12)}
+.star-label{font-size:12px;color:var(--muted);font-weight:700}
+.tpl-chips{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.tpl-chip{border:1.5px solid var(--line);background:var(--paper2);border-radius:15px;padding:10px 8px;font-size:13.5px;font-weight:800;color:var(--ink2);display:flex;align-items:center;justify-content:center;gap:5px;transition:all .12s}
+.tpl-chip.on{background:linear-gradient(135deg,#FFF6DE,#FFEFC6);border-color:#E7C56A;color:#7A5305;box-shadow:0 3px 10px rgba(243,181,63,.22)}
+.tpl-body{margin-top:12px;display:flex;flex-direction:column;gap:12px}
+.tpl-pane{display:none;flex-direction:column;gap:12px}
+.tpl-pane.on{display:flex}
+.check-share{display:flex;align-items:flex-start;gap:9px;background:var(--sage-l);border:1px dashed #B9D2B8;border-radius:14px;padding:11px 13px;font-size:13.5px;color:var(--sage-d);cursor:pointer;line-height:1.45}
+.check-share input{width:19px;height:19px;margin:1px 0 0;accent-color:var(--sage);flex:0 0 auto}
+.check-share small{color:#6E8A70;font-size:12px}
+.form-err{background:var(--rose-l);border:1px solid #EDB9B0;color:#9C3328;border-radius:12px;padding:10px 13px;font-size:13.5px;font-weight:700}
+.submit-btn{border:none;border-radius:17px;padding:15px 20px;font-size:17px;font-weight:900;color:#fff;background:linear-gradient(135deg,#6FA474,#4C7A52);box-shadow:0 10px 22px rgba(76,122,82,.3);letter-spacing:-.01em;transition:transform .12s, box-shadow .12s}
+.submit-btn:hover{transform:translateY(-1px);box-shadow:0 13px 26px rgba(76,122,82,.34)}
+.submit-btn:active{transform:translateY(1px)}
+.edit-banner{display:flex;align-items:center;justify-content:space-between;background:var(--gold-l);border:1px solid #EAD08A;color:var(--gold-d);border-radius:12px;padding:9px 12px;font-size:13.5px;font-weight:800}
+.success-card{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;background:linear-gradient(180deg,#F2FAF0,#E7F1E4);border:1.5px solid #B9D2B8;border-radius:24px;padding:28px 20px;box-shadow:var(--shadow);margin-bottom:14px}
+.success-stamp{font-size:46px;animation:pop .45s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{0%{transform:scale(.3) rotate(-20deg);opacity:0}100%{transform:scale(1) rotate(0);opacity:1}}
+.success-text b{display:block;font-size:20px;color:var(--sage-d)}
+.success-text span{font-size:13.5px;color:#5E7A61}
+.success-btns{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+
+/* ---------- my logs ---------- */
+.badge-row{display:flex;gap:8px;flex-wrap:wrap}
+.stat-pill{background:#fff;border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:700;color:var(--ink2);box-shadow:var(--shadow-sm)}
+.stat-pill b{color:var(--ink);font-size:14.5px}
+.stat-pill.fire{background:var(--peach-l);border-color:#FFD2B8;color:#9C4A17}
+.stat-pill.fb{background:var(--gold-l);border-color:#EAD08A;color:var(--gold-d)}
+.log-list{display:flex;flex-direction:column;gap:14px;max-width:820px}
+.log-card{position:relative;background:var(--paper);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow-sm);padding:18px 18px 14px}
+.log-top{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.date-chip,.genre-chip,.mood-chip,.share-chip{font-size:12px;font-weight:800;border-radius:999px;padding:3px 9px;background:var(--cream2);color:var(--ink2);border:1px solid var(--line);white-space:nowrap}
+.genre-chip{background:#F2F7F1;border-color:#CFE2CE;color:var(--sage-d)}
+.mood-chip{background:var(--peach-l);border-color:#FFD2B8;color:#9C4A17}
+.share-chip{background:var(--sage-l);border-color:#B9D2B8;color:var(--sage-d)}
+.share-chip.off{background:#F4EFE4;border-color:var(--line);color:var(--muted)}
+.log-title{font-size:20px;font-weight:900;letter-spacing:-.02em;line-height:1.3;word-break:keep-all;overflow-wrap:anywhere}
+.log-sub{font-size:13px;color:var(--ink2);margin:4px 0 10px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.stars-view{color:var(--gold);letter-spacing:1px;font-size:15px;line-height:1}
+.stars-view .off{color:#E4D7C0}
+.log-body{display:flex;flex-direction:column;gap:9px;margin-bottom:12px}
+.tf{background:var(--paper2);border:1px solid var(--line2);border-radius:13px;padding:9px 12px}
+.tf-label{display:block;font-size:11.5px;font-weight:800;color:var(--muted);letter-spacing:.01em;margin-bottom:2px}
+.tf-text{font-size:14.5px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere;color:var(--ink)}
+
+/* teacher feedback note (sticky note + ink stamp) */
+.fb-note{position:relative;background:linear-gradient(180deg,#FFF8DB,#FFF3C4);border:1px solid #EAD58F;border-radius:16px;padding:12px 14px 12px;box-shadow:0 6px 14px rgba(180,140,40,.14);margin-top:4px}
+.fb-note::before{content:'';position:absolute;top:-7px;left:18px;width:64px;height:15px;border-radius:3px;transform:rotate(-3deg);
+  background:repeating-linear-gradient(45deg, rgba(255,179,138,.75) 0 6px, rgba(255,227,204,.85) 6px 12px);opacity:.9}
+.fb-note-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:8px}
+.fb-label{font-size:12.5px;font-weight:900;color:var(--gold-d);letter-spacing:.02em}
+.fb-when{font-size:11.5px;color:#9B8440;font-weight:700}
+.fb-note-body{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.fb-stamp{flex:0 0 auto;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;min-width:104px;padding:9px 12px;border:3px double var(--rose);border-radius:18px;color:var(--rose);background:rgba(255,246,242,.85);transform:rotate(-5deg);box-shadow:0 4px 10px rgba(201,72,60,.14)}
+.fb-stamp-emoji{font-size:25px;line-height:1}
+.fb-stamp-text{font-weight:900;font-size:12.5px;letter-spacing:-.02em;margin-top:2px;white-space:nowrap}
+.fb-text{flex:1 1 180px;font-size:15px;line-height:1.6;font-weight:600;color:#4A3A10;white-space:pre-wrap;overflow-wrap:anywhere}
+.fb-wait{border:1.5px dashed #DCCFAF;border-radius:14px;padding:10px 13px;font-size:13px;color:var(--muted);background:rgba(255,253,248,.7)}
+.log-actions{display:flex;justify-content:flex-end;gap:6px;margin-top:12px}
+.empty-card{background:#fff;border:1px dashed #D8C7A6;border-radius:22px;padding:36px 22px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px;box-shadow:var(--shadow-sm)}
+.empty-card .em{font-size:42px}
+.empty-card h3{font-size:18px}
+.empty-card p{font-size:13.5px;color:var(--ink2)}
+
+/* ---------- class book tree ---------- */
+.tree-hero{display:flex;align-items:center;gap:18px;background:linear-gradient(120deg,#F0F8EE,#E7F1E4 60%,#FFF6E2);border:1px solid #CFE2CE;border-radius:24px;padding:14px 20px;margin-bottom:14px;box-shadow:var(--shadow-sm);flex-wrap:wrap}
+.tree-svg{width:170px;flex:0 0 auto}
+.tree-hero-text{flex:1 1 200px;min-width:0}
+.tree-hero-text h2{font-size:19px;font-weight:900;letter-spacing:-.02em}
+.tree-hero-text p{font-size:13.5px;color:var(--ink2);margin-top:2px}
+.tree-hero-text b{color:var(--sage-d)}
+.tree-tools{display:flex;align-items:center;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.seg{display:inline-flex;background:var(--cream2);border:1px solid var(--line);border-radius:13px;padding:3px;gap:2px}
+.seg button{border:none;background:transparent;border-radius:10px;padding:6px 12px;font-size:13px;font-weight:800;color:var(--ink2);white-space:nowrap}
+.seg button.on{background:#fff;color:var(--sage-d);box-shadow:0 2px 6px rgba(120,90,40,.14)}
+.tree-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.tree-card{position:relative;background:var(--paper);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow-sm);padding:15px 15px 13px;display:flex;flex-direction:column;gap:6px}
+.tree-card::after{content:'';position:absolute;top:-8px;right:18px;width:44px;height:16px;border-radius:3px;transform:rotate(3deg);background:repeating-linear-gradient(45deg, rgba(243,181,63,.5) 0 6px, rgba(255,236,178,.8) 6px 12px)}
+.tc-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.tc-head .who{font-size:12.5px;color:var(--ink2)}
+.tc-head .who b{color:var(--ink)}
+.heart{border:1.5px solid var(--line);background:var(--paper2);border-radius:999px;padding:5px 11px;font-size:13px;font-weight:800;color:var(--ink2);display:inline-flex;align-items:center;gap:5px;transition:all .12s;flex:0 0 auto}
+.heart.on{background:var(--rose-l);border-color:#EDB9B0;color:var(--rose)}
+.heart:active{transform:scale(.94)}
+.tc-title{font-size:17px;font-weight:900;letter-spacing:-.02em;line-height:1.3;word-break:keep-all;overflow-wrap:anywhere}
+.tc-meta{font-size:12.5px;color:var(--ink2);display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.tc-body{display:flex;flex-direction:column;gap:6px;margin-top:2px}
+.tc-body .tf{padding:7px 10px}
+.tc-body .tf-text{font-size:13.5px}
+.tc-foot{font-size:12px;color:var(--muted);margin-top:auto;padding-top:4px}
+
+/* ---------- teacher ---------- */
+.gate-card{max-width:430px;margin:26px auto 0;background:var(--paper);border:1px solid var(--line);border-radius:26px;box-shadow:var(--shadow);padding:30px 24px 24px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px}
+.gate-card .lock{font-size:42px}
+.gate-card h1{font-size:22px;font-weight:900}
+.gate-card p{font-size:13.5px;color:var(--ink2)}
+.gate-card form{display:flex;gap:8px;width:100%;max-width:300px;margin-top:8px}
+.gate-card input{text-align:center;letter-spacing:.35em;font-size:20px;font-weight:800}
+.gate-card button{border:none;border-radius:13px;padding:0 18px;font-weight:900;color:#fff;background:linear-gradient(135deg,#6FA474,#4C7A52);font-size:15px;white-space:nowrap}
+.shake{animation:shake .35s}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}50%{transform:translateX(6px)}75%{transform:translateX(-4px)}}
+.teacher-head .ghost-btn{flex:0 0 auto}
+.stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:12px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:18px;padding:13px 15px;box-shadow:var(--shadow-sm)}
+.stat .stat-num{font-size:29px;font-weight:900;letter-spacing:-.02em;line-height:1.15}
+.stat .stat-lab{font-size:12.5px;color:var(--ink2);font-weight:700}
+.stat.pending{background:linear-gradient(160deg,#FFF3E6,#FFE9D4);border-color:#FFD2B8}
+.stat.pending .stat-num{color:var(--peach-d)}
+.stat.done{background:linear-gradient(160deg,#EEF7EC,#E2F0DF);border-color:#B9D2B8}
+.stat.done .stat-num{color:var(--sage-d)}
+.top-genres{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-bottom:14px;font-size:13px;font-weight:800;color:var(--ink2)}
+.toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#fff;border:1px solid var(--line);border-radius:18px;padding:10px 12px;box-shadow:var(--shadow-sm);margin-bottom:14px}
+.toolbar::before{display:none}
+.toolbar select,.toolbar input{width:auto;min-width:0;padding:8px 11px;font-size:13.5px;border-radius:11px}
+.toolbar #filterQuery{flex:1 1 180px}
+.t-list{display:flex;flex-direction:column;gap:12px;max-width:1120px}
+.t-card{background:#fff;border:1px solid var(--line);border-left:5px solid var(--peach);border-radius:18px;box-shadow:var(--shadow-sm);padding:14px 16px 12px}
+.t-card.done{border-left-color:var(--sage)}
+.t-top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px}
+.t-who{display:flex;align-items:center;gap:7px;font-size:13.5px;color:var(--ink2)}
+.t-who b{color:var(--ink);font-size:14.5px}
+.no-badge{display:inline-grid;place-items:center;min-width:28px;height:28px;padding:0 6px;border-radius:10px;background:var(--gold-l);border:1px solid #EAD08A;color:var(--gold-d);font-weight:900;font-size:13px}
+.t-when{font-size:12px;color:var(--muted)}
+.status-chip{font-size:12px;font-weight:900;border-radius:999px;padding:4px 10px;white-space:nowrap}
+.status-chip.pending{background:var(--peach-l);color:var(--peach-d);border:1px solid #FFD2B8}
+.status-chip.done{background:var(--sage-l);color:var(--sage-d);border:1px solid #B9D2B8}
+.t-title{font-size:17.5px;font-weight:900;letter-spacing:-.02em;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.t-author{font-size:13px;font-weight:700;color:var(--ink2)}
+.t-meta{font-size:12.5px;color:var(--ink2);display:flex;align-items:center;gap:5px;flex-wrap:wrap;margin:3px 0 8px}
+.t-body{display:flex;flex-direction:column;gap:6px}
+.t-body .tf{padding:7px 10px}
+.t-body .tf-text{font-size:13.5px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.t-fb{margin-top:8px;background:var(--gold-l);border:1px solid #EAD08A;border-radius:11px;padding:7px 10px;font-size:13px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.stamp-chip{font-weight:900;color:var(--rose);white-space:nowrap}
+.t-fb-text{color:#5E4A12;font-weight:600}
+.t-actions{display:flex;justify-content:flex-end;margin-top:10px}
+.t-actions .primary{padding:8px 15px;font-size:13.5px;border-radius:12px}
+.t-empty{background:#fff;border:1px dashed #D8C7A6;border-radius:18px;padding:30px 20px;text-align:center;color:var(--ink2);font-size:14px}
+
+/* tools */
+.tools-card{margin-top:18px;background:#fff;border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow-sm);overflow:hidden}
+.tools-card summary{cursor:pointer;list-style:none;padding:14px 18px;font-weight:900;font-size:15px;background:linear-gradient(120deg,#FFF8EA,#FFF2D9);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:8px}
+.tools-card summary::-webkit-details-marker{display:none}
+.tools-card summary::after{content:'▾';margin-left:auto;color:var(--muted);transition:transform .15s}
+.tools-card[open] summary::after{transform:rotate(180deg)}
+.tools-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;padding:16px 18px 18px}
+.tool-box{background:var(--paper2);border:1px solid var(--line2);border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:9px;min-width:0}
+.tool-box h3{font-size:14.5px;font-weight:900}
+.tool-box label{font-size:12.5px;font-weight:800;color:var(--ink2);display:flex;flex-direction:column;gap:5px}
+.tool-box input{background:#fff;padding:9px 11px;font-size:14px}
+.tool-box button{border:1.5px solid var(--line);background:#fff;border-radius:11px;padding:9px 12px;font-weight:800;font-size:13.5px;color:var(--ink2)}
+.tool-box button:hover{border-color:#D8C7A6}
+.tool-box button.primary{border:none;color:#fff}
+.btn-row{display:flex;gap:8px;flex-wrap:wrap}
+.btn-row button{flex:1 1 auto}
+.qr-box{background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px;width:190px;max-width:100%;aspect-ratio:1;display:grid;place-items:center;margin:0 auto}
+.qr-box svg{width:100%;height:100%;display:block;border-radius:6px}
+.qr-url{font-size:11.5px;color:var(--muted);word-break:break-all;text-align:center}
+.file-btn{position:relative;display:flex!important;align-items:center;justify-content:center;border:1.5px dashed #C9B894;border-radius:11px;padding:9px 12px;font-size:13.5px;font-weight:800;color:var(--ink2);background:#fff;cursor:pointer;flex-direction:row!important}
+.switch-row{flex-direction:row!important;align-items:center;gap:8px;font-size:13.5px}
+.switch-row input{width:18px;height:18px;accent-color:var(--sage)}
+.relay-state{font-size:12.5px;font-weight:800;display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:4px 10px;align-self:flex-start}
+.relay-state.online{background:var(--sage-l);color:var(--sage-d)}
+.relay-state.connecting{background:var(--gold-l);color:var(--gold-d)}
+.relay-state.local{background:#F4EFE4;color:var(--muted)}
+
+/* ---------- modal ---------- */
+.modal{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:18px}
+.modal-backdrop{position:absolute;inset:0;background:rgba(43,42,51,.42);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+.modal-card{position:relative;background:var(--paper);border-radius:24px;width:100%;max-width:640px;max-height:92vh;display:flex;flex-direction:column;box-shadow:0 24px 60px rgba(40,30,10,.3);overflow:hidden;animation:modalIn .22s ease}
+@keyframes modalIn{from{opacity:0;transform:translateY(14px) scale(.98)}to{opacity:1;transform:none}}
+.modal-head{display:flex;justify-content:space-between;align-items:center;padding:15px 18px;border-bottom:1px solid var(--line);background:linear-gradient(120deg,#FFF8EA,#FFF2D9)}
+.modal-head h2{font-size:17.5px;font-weight:900}
+.modal-x{border:none;background:#fff;border-radius:10px;width:32px;height:32px;font-size:15px;font-weight:900;color:var(--ink2);box-shadow:var(--shadow-sm)}
+.modal-scroll{overflow-y:auto;padding:16px 18px;display:flex;flex-direction:column;gap:14px}
+.modal-foot{display:flex;gap:9px;justify-content:flex-end;padding:12px 18px;border-top:1px solid var(--line);background:var(--paper2)}
+.fb-modal-entry{background:var(--paper2);border:1px solid var(--line2);border-radius:16px;padding:13px 14px;display:flex;flex-direction:column;gap:8px}
+.fb-modal-entry .log-title{font-size:18px}
+.fb-form{display:flex;flex-direction:column;gap:8px}
+.fb-form-label{font-size:13.5px;font-weight:900;color:var(--ink2)}
+.fb-form-label small{font-weight:700;color:var(--muted)}
+.stamp-row{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:7px}
+.stamp-btn{border:1.5px solid var(--line);background:#fff;border-radius:14px;padding:9px 8px;font-size:12.5px;font-weight:800;color:var(--ink2);display:flex;flex-direction:column;align-items:center;gap:2px;transition:all .12s}
+.stamp-btn .sb-emoji{font-size:21px;line-height:1.15}
+.stamp-btn.on{border-color:var(--rose);background:var(--rose-l);color:var(--rose);box-shadow:0 3px 10px rgba(201,72,60,.18)}
+.quick-row{display:flex;flex-wrap:wrap;gap:6px}
+.quick-row button{border:1px dashed #C9B894;background:var(--paper2);border-radius:999px;padding:5px 10px;font-size:12px;font-weight:700;color:var(--ink2)}
+
+/* ---------- book cta / book modal / book pages ---------- */
+.book-cta{display:flex;align-items:center;gap:12px;background:linear-gradient(120deg,#FFF4DF,#FFEAC9 60%,#FFF1DA);border:1px solid #EAD08A;border-radius:18px;padding:12px 14px;margin-bottom:14px;box-shadow:var(--shadow-sm);flex-wrap:wrap}
+.book-cta .bc-emoji{font-size:28px}
+.book-cta .bc-text{flex:1 1 180px;min-width:0;display:flex;flex-direction:column;line-height:1.35}
+.book-cta .bc-text b{font-size:14.5px;color:#6E4E08}
+.book-cta .bc-text small{font-size:12.5px;color:#8A6A1E}
+.head-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.book-box{grid-column:1 / -1;background:linear-gradient(120deg,#FFF8EA,#FFF1DA);border-color:#EAD08A}
+.book-tool-row{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap}
+.book-tool-row label{flex:1 1 220px}
+.book-tool-row select{background:#fff}
+.book-tool-row button{flex:0 0 auto;border:none!important;color:#fff!important;background:linear-gradient(135deg,#6FA474,#4C7A52)!important;padding:10px 16px!important;border-radius:12px!important;font-weight:800!important}
+.book-modal{max-width:1040px;height:94vh}
+.bk-main{display:flex;flex:1 1 auto;min-height:0}
+.bk-options{display:flex;flex-direction:column;gap:9px;padding:14px;border-right:1px solid var(--line);background:var(--paper2);flex:0 0 258px;overflow-y:auto}
+.bk-options label{display:flex;flex-direction:column;gap:4px;font-size:12px;font-weight:800;color:var(--ink2)}
+.bk-options input,.bk-options textarea{font-size:14px;padding:7px 10px;background:#fff}
+.bk-options textarea{min-height:0;line-height:22px;background-image:none;height:92px}
+.bk-opt-note{font-size:12px;color:var(--muted);line-height:1.5}
+.bk-zoomrow{display:flex;gap:6px;flex-wrap:wrap}
+.bk-zoomrow button{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:5px 11px;font-size:12px;font-weight:800;color:var(--ink2)}
+.bk-zoomrow button.on{background:var(--sage-l);border-color:#8FB592;color:var(--sage-d)}
+.bk-viewport{flex:1 1 auto;min-height:0;overflow:auto;margin:12px;background:#EDE3CE;border:1px solid var(--line);border-radius:16px;padding:12px;position:relative}
+.bk-scaler{position:relative;margin:0 auto}
+.bk-pages{position:absolute;top:0;left:0;transform-origin:top left;width:210mm}
+.bk-page{width:210mm;height:297mm;background:#FFFCF5;color:#2B2A33;position:relative;overflow:hidden;box-sizing:border-box;display:flex;flex-direction:column;padding:15mm 16mm 11mm;font-family:var(--font);box-shadow:0 6px 20px rgba(90,70,30,.22);margin:0 auto 16px;border-radius:1.2mm}
+.bk-print{position:static!important;width:auto!important;transform:none!important}
+.bk-cover{padding:13mm;background:radial-gradient(120mm 90mm at 50% 0%, rgba(243,181,63,.2), transparent 70%),radial-gradient(100mm 80mm at 50% 100%, rgba(125,167,125,.18), transparent 70%),#FFFBF1}
+.bk-frame{position:relative;flex:1;border:0.7mm solid #C9A96A;border-radius:4mm;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:14mm 10mm;gap:3.5mm}
+.bk-frame::before{content:'';position:absolute;inset:2.6mm;border:0.35mm dashed #DCC48F;border-radius:2.8mm;pointer-events:none}
+.bk-cover-top{font-size:9.5pt;letter-spacing:.35em;color:#9B7B3C;font-weight:800}
+.bk-emblem{width:30mm;height:30mm;border-radius:50%;display:grid;place-items:center;font-size:34pt;background:linear-gradient(135deg,#7FAE82,#4C7A52);box-shadow:0 2mm 4mm rgba(76,122,82,.28);margin-top:4mm}
+.bk-title{font-size:29pt;font-weight:900;letter-spacing:-.02em;line-height:1.22;margin-top:4mm;word-break:keep-all;color:#2B2A33;max-width:152mm}
+.bk-rule{display:flex;align-items:center;gap:3mm;width:70mm;color:#C9A96A;font-size:12pt}
+.bk-rule::before,.bk-rule::after{content:'';flex:1;height:0.35mm;background:#D9C08C}
+.bk-who{font-size:14pt;font-weight:800}
+.bk-period{font-size:11pt;color:#7A6F5A;letter-spacing:.02em}
+.bk-badge-row{margin-top:4mm}
+.bk-badge{display:inline-block;font-size:10.5pt;font-weight:800;color:#7A5305;background:#FFF2CC;border:0.3mm solid #E7C56A;border-radius:99mm;padding:2.2mm 6mm}
+.bk-cover-foot{position:absolute;bottom:8mm;left:0;right:0;font-size:9pt;color:#9B8F76;letter-spacing:.08em}
+.bk-toc-h{font-size:19pt;font-weight:900;text-align:center;letter-spacing:.42em;margin:4mm 0 4mm;padding-left:.42em;flex:0 0 auto;color:#2B2A33}
+.bk-toc-list{flex:1 1 auto;min-height:0;overflow:hidden;display:flex;flex-direction:column}
+.bk-toc-stu{display:flex;align-items:baseline;gap:2.5mm;font-size:11pt;font-weight:900;color:#3F6A45;border-bottom:0.45mm solid #CFE2CE;padding:2.4mm 0 1.2mm;margin-top:1.6mm;flex:0 0 auto}
+.bk-toc-stu .cnt{font-size:9pt;font-weight:700;color:#7A8F7C;margin-left:auto}
+.bk-toc-row{display:flex;align-items:baseline;gap:2.2mm;font-size:10.2pt;padding:1.6mm 0;border-bottom:0.25mm dotted #DCCFB4;flex:0 0 auto}
+.bk-toc-row .no{font-weight:900;color:#B0803A;min-width:8mm;font-size:9.5pt}
+.bk-toc-row .ttl{font-weight:800;max-width:66mm;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bk-toc-row .au{font-size:8.8pt;color:#8A8172;white-space:nowrap;max-width:30mm;overflow:hidden;text-overflow:ellipsis}
+.bk-toc-row .dots{flex:1;border-bottom:0.3mm dotted #C9B894;transform:translateY(-1mm);min-width:5mm}
+.bk-toc-row .dt{font-size:8.8pt;color:#8A8172;white-space:nowrap}
+.bk-toc-row .st{font-size:9pt;color:#E0A63A;letter-spacing:.04em;white-space:nowrap}
+.bk-toc-row .pg{font-weight:900;min-width:7mm;text-align:right}
+.bk-bodypage{padding:13mm 15mm 9mm}
+.bk-pg-head{display:flex;justify-content:space-between;font-size:8pt;color:#A2967F;letter-spacing:.06em;padding-bottom:2.6mm;border-bottom:0.3mm solid #E8DCC4;flex:0 0 auto;gap:6mm}
+.bk-pg-body{flex:1 1 auto;min-height:0;overflow:hidden;display:flex;flex-direction:column;gap:5mm;padding-top:5mm}
+.bk-pg-foot{flex:0 0 auto;text-align:center;font-size:8.5pt;color:#A2967F;padding-top:2.5mm;min-height:6mm}
+.bk-stu-head{display:flex;align-items:center;gap:3mm;font-size:13pt;padding:0 0 2mm;border-bottom:0.5mm solid #CFE2CE;color:#3F6A45;flex:0 0 auto}
+.bk-sh-no{display:inline-grid;place-items:center;min-width:9mm;height:9mm;border-radius:3mm;background:#FFF2CC;border:0.3mm solid #E7C56A;color:#7A5305;font-weight:900;font-size:10.5pt;padding:0 1.5mm}
+.bk-sh-count{margin-left:auto;font-size:9.5pt;font-weight:700;color:#7A8F7C}
+.bk-entry{border:0.4mm solid #DCCFB4;border-radius:3.5mm;padding:5mm 5.5mm 4.5mm;background:#FFFEFA;box-shadow:0 1mm 2mm rgba(120,90,40,.06);flex:0 0 auto}
+.bk-e-head{display:flex;align-items:baseline;gap:2.5mm}
+.bk-seq{font-size:10.5pt;font-weight:900;color:#B0803A;min-width:8mm;flex:0 0 auto}
+.bk-e-title{font-size:15pt;font-weight:900;letter-spacing:-.02em;line-height:1.25;flex:0 1 auto;min-width:0;overflow-wrap:anywhere;color:#2B2A33}
+.bk-e-author{font-size:9.5pt;color:#7A6F5A;font-weight:700;white-space:nowrap;flex:0 0 auto}
+.bk-e-stars{margin-left:auto;white-space:nowrap;font-size:11.5pt;color:#F3B53F;letter-spacing:.06em;flex:0 0 auto}
+.bk-e-stars .off{color:#E4D7C0}
+.bk-e-meta{font-size:8.8pt;color:#7A6F5A;margin-top:1.4mm;padding-bottom:2.5mm;border-bottom:0.3mm dashed #E3D6BC}
+.bk-e-fields{display:flex;flex-direction:column;gap:2.6mm;padding-top:2.8mm}
+.bk-field-lab{font-size:8.4pt;font-weight:900;color:#9B7B3C;letter-spacing:.04em;margin-bottom:.6mm}
+.bk-field-text{font-size:10.6pt;line-height:1.62;white-space:pre-wrap;overflow-wrap:anywhere;color:#2B2A33}
+.bk-fb{display:flex;align-items:center;gap:4mm;margin-top:3.5mm;padding:3.2mm 4mm;background:#FFF7DC;border:0.35mm solid #EAD58F;border-radius:3mm}
+.bk-fb.empty{background:#FFFDF7;border-style:dashed;border-color:#E4D7BC}
+.bk-stamp{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:24mm;padding:1.6mm 2.5mm;border:0.7mm double #C9483C;border-radius:3.5mm;color:#C9483C;transform:rotate(-4deg);background:rgba(255,246,242,.9)}
+.bk-stamp-e{font-size:14pt;line-height:1.05}
+.bk-stamp-t{font-size:7.8pt;font-weight:900;white-space:nowrap}
+.bk-fb-note{flex:1 1 auto;min-width:0}
+.bk-fb-lab{font-size:8pt;font-weight:900;color:#9B7B3C;letter-spacing:.04em}
+.bk-fb-text{font-size:10.2pt;line-height:1.55;font-weight:700;color:#4A3A10;white-space:pre-wrap;overflow-wrap:anywhere}
+.bk-fb-blank{height:7mm;border-bottom:0.3mm solid #D9C99A;margin-top:1.2mm}
+.bk-shrink .bk-field-text{font-size:9.3pt;line-height:1.5}
+.bk-shrink .bk-e-title{font-size:13pt}
+.bk-shrink2 .bk-field-text{font-size:8.4pt;line-height:1.42}
+.bk-shrink2 .bk-e-title{font-size:12pt}
+.bk-backpage .bk-back-inner{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7mm;padding:6mm 0}
+.bk-back-h{font-size:18pt;font-weight:900;letter-spacing:-.01em}
+.bk-stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:4mm;width:142mm}
+.bk-stat{border:0.4mm solid #DCCFB4;border-radius:3.5mm;background:#FFFEFA;padding:4mm 4mm;display:flex;align-items:center;gap:3.5mm}
+.bk-stat .ic{font-size:19pt}
+.bk-stat .num{font-size:14pt;font-weight:900;line-height:1.2}
+.bk-stat .lab{font-size:8.5pt;color:#7A6F5A;font-weight:700}
+.bk-closing{width:142mm;background:#FFF7DC;border:0.4mm solid #EAD58F;border-radius:4mm;padding:5mm 6mm;position:relative}
+.bk-closing::before{content:'';position:absolute;top:-2.2mm;left:12mm;width:22mm;height:4.4mm;background:repeating-linear-gradient(45deg, rgba(255,179,138,.8) 0 2mm, rgba(255,227,204,.9) 2mm 4mm);border-radius:0.8mm;transform:rotate(-2deg)}
+.bk-closing-h{font-size:10pt;font-weight:900;color:#9B7B3C;margin-bottom:2mm}
+.bk-closing-text{font-size:11.5pt;line-height:1.7;font-weight:700;color:#4A3A10;white-space:pre-wrap;min-height:16mm;overflow-wrap:anywhere}
+.bk-closing-lines span{display:block;height:11mm;border-bottom:0.3mm solid #D9C99A}
+.bk-sign{margin-top:4mm;text-align:right;font-size:9.5pt;color:#7A6F5A;font-weight:700}
+.bk-back-end{font-size:9.5pt;color:#A2967F;letter-spacing:.06em}
+.book-foot{flex-wrap:wrap;align-items:center}
+.bk-hint{flex:1 1 200px;font-size:12.5px;color:var(--ink2);text-align:left;line-height:1.4}
+
+/* ---------- toast ---------- */
+.toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,20px);z-index:80;background:var(--ink);color:#FFF9EF;font-size:13.5px;font-weight:700;border-radius:999px;padding:10px 18px;box-shadow:0 12px 28px rgba(0,0,0,.25);opacity:0;pointer-events:none;transition:all .25s;max-width:90vw;text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* ---------- print ---------- */
+.print-area{display:none}
+@media print{
+  body{background:#fff!important}
+  body::before{display:none}
+  body>*{display:none!important}
+  .print-area{display:block!important;color:#111;font-size:12pt;line-height:1.55}
+  .print-area.print-portfolio{padding:15mm 14mm}
+  .print-head{text-align:center;border-bottom:2px solid #333;padding-bottom:8px;margin-bottom:14px}
+  .print-head h1{font-size:20pt}
+  .print-student{margin:16px 0 6px;border-bottom:2px solid #8a8;padding-bottom:3px;font-size:14pt;font-weight:900;page-break-after:avoid}
+  .print-entry{border:1px solid #bbb;border-radius:8px;padding:8px 12px;margin:8px 0;page-break-inside:avoid}
+  .print-entry h3{font-size:12.5pt;margin:0 0 2px}
+  .print-entry .pe-meta{font-size:9.5pt;color:#555}
+  .print-entry .pe-field{margin:4px 0 0}
+  .print-entry .pe-field b{font-size:9.5pt;color:#444}
+  .print-entry .pe-field div{white-space:pre-wrap}
+  .print-entry .pe-fb{margin-top:5px;border:1px dashed #b77;border-radius:6px;padding:4px 8px;background:#fff8f0}
+  .print-entry .pe-fb b{color:#a33}
+  @page{size:A4 portrait;margin:0}
+  .print-area .bk-pages{position:static!important;width:auto!important;height:auto!important;transform:none!important}
+  .print-area .bk-page{margin:0!important;box-shadow:none!important;border-radius:0!important;break-after:page;page-break-after:always}
+  .print-area .bk-page:last-child{break-after:auto;page-break-after:auto}
+}
+
+/* ---------- mobile ---------- */
+@media (max-width:760px){
+  .topbar{backdrop-filter:none;-webkit-backdrop-filter:none;background:rgba(255,249,239,.97)}
+  .topbar-inner{padding:8px 12px;gap:8px;flex-wrap:nowrap}
+  .brand{font-size:15px;gap:7px;flex:1 1 auto}
+  .brand-mark.sm{width:34px;height:34px;font-size:18px;border-radius:11px}
+  .room-chip{font-size:11px}
+  .sync-badge{font-size:11px;padding:5px 9px}
+  .tabs{position:fixed;left:0;right:0;bottom:0;z-index:50;margin:0;border-radius:0;border:none;border-top:1px solid var(--line);background:rgba(255,251,243,.97);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);display:grid;grid-template-columns:repeat(4,1fr);gap:2px;padding:5px 6px calc(5px + env(safe-area-inset-bottom));box-shadow:0 -6px 18px rgba(120,90,40,.08)}
+  .tab-btn{flex-direction:column;gap:1px;padding:6px 2px;border-radius:12px;font-size:10.5px;font-weight:800;line-height:1.15;justify-content:center}
+  .tab-btn .tb-emoji{font-size:19px}
+  .tab-badge{position:absolute;top:3px;right:6px;margin-left:0}
+  .wrap{padding:14px 12px 98px}
+  .panel-head h1{font-size:21px}
+  .row2{grid-template-columns:1fr 1fr;gap:10px}
+  .tpl-chips{grid-template-columns:1fr;gap:6px}
+  .tpl-chip{justify-content:flex-start;padding:9px 12px}
+  .paper-card{padding:22px 14px 16px;border-radius:22px}
+  .stat-grid{grid-template-columns:repeat(2,1fr);gap:9px}
+  .stat .stat-num{font-size:25px}
+  .tools-grid{grid-template-columns:1fr;padding:12px}
+  .toolbar{padding:9px}
+  .toolbar select{flex:1 1 40%}
+  .toolbar #filterQuery{flex:1 1 100%}
+  .modal{align-items:flex-end;padding:0}
+  .modal-card{max-width:none;border-radius:22px 22px 0 0;max-height:93vh}
+  .toast{bottom:86px}
+  .book-modal{height:96vh}
+  .bk-main{flex-direction:column}
+  .bk-options{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:9px 12px;flex:0 0 auto;border-right:none;border-bottom:1px solid var(--line);overflow:visible}
+  .bk-options textarea{height:44px}
+  .bk-opt-note{display:none}
+  .bk-zoomrow{display:none}
+  .bk-viewport{margin:8px 10px;padding:8px}
+  .book-foot{padding:10px 12px;gap:7px}
+  .bk-hint{flex-basis:100%;font-size:11.5px}
+  .book-cta .primary{flex:1 1 100%}
+  .book-tool-row button{flex:1 1 100%}
+  .tree-hero{padding:12px 14px;gap:10px}
+  .tree-svg{width:110px}
+  .log-title{font-size:18.5px}
+  .fb-stamp{min-width:92px}
+  .pick-banner{padding:10px 12px;gap:9px}
+  .pick-banner .pb-emoji{font-size:22px}
+  .pick-banner .pb-text small{display:none}
+  .pick-banner .pb-go{padding:7px 10px;font-size:12px}
+}
+@media (max-width:400px){
+  .join-row{grid-template-columns:96px 1fr}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<script>
+/* qrcodejs 1.0.0 (MIT) — 오프라인 내장 QR 생성기 */
+var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this.parsedData=[];for(var b=[],d=0,e=this.data.length;e>d;d++){var f=this.data.charCodeAt(d);f>65536?(b[0]=240|(1835008&f)>>>18,b[1]=128|(258048&f)>>>12,b[2]=128|(4032&f)>>>6,b[3]=128|63&f):f>2048?(b[0]=224|(61440&f)>>>12,b[1]=128|(4032&f)>>>6,b[2]=128|63&f):f>128?(b[0]=192|(1984&f)>>>6,b[1]=128|63&f):b[0]=f,this.parsedData=this.parsedData.concat(b)}this.parsedData.length!=this.data.length&&(this.parsedData.unshift(191),this.parsedData.unshift(187),this.parsedData.unshift(239))}function b(a,b){this.typeNumber=a,this.errorCorrectLevel=b,this.modules=null,this.moduleCount=0,this.dataCache=null,this.dataList=[]}function i(a,b){if(void 0==a.length)throw new Error(a.length+"/"+b);for(var c=0;c<a.length&&0==a[c];)c++;this.num=new Array(a.length-c+b);for(var d=0;d<a.length-c;d++)this.num[d]=a[d+c]}function j(a,b){this.totalCount=a,this.dataCount=b}function k(){this.buffer=[],this.length=0}function m(){return"undefined"!=typeof CanvasRenderingContext2D}function n(){var a=!1,b=navigator.userAgent;return/android/i.test(b)&&(a=!0,aMat=b.toString().match(/android ([0-9]\.[0-9])/i),aMat&&aMat[1]&&(a=parseFloat(aMat[1]))),a}function r(a,b){for(var c=1,e=s(a),f=0,g=l.length;g>=f;f++){var h=0;switch(b){case d.L:h=l[f][0];break;case d.M:h=l[f][1];break;case d.Q:h=l[f][2];break;case d.H:h=l[f][3]}if(h>=e)break;c++}if(c>l.length)throw new Error("Too long data");return c}function s(a){var b=encodeURI(a).toString().replace(/\%[0-9a-fA-F]{2}/g,"a");return b.length+(b.length!=a?3:0)}a.prototype={getLength:function(){return this.parsedData.length},write:function(a){for(var b=0,c=this.parsedData.length;c>b;b++)a.put(this.parsedData[b],8)}},b.prototype={addData:function(b){var c=new a(b);this.dataList.push(c),this.dataCache=null},isDark:function(a,b){if(0>a||this.moduleCount<=a||0>b||this.moduleCount<=b)throw new Error(a+","+b);return this.modules[a][b]},getModuleCount:function(){return this.moduleCount},make:function(){this.makeImpl(!1,this.getBestMaskPattern())},makeImpl:function(a,c){this.moduleCount=4*this.typeNumber+17,this.modules=new Array(this.moduleCount);for(var d=0;d<this.moduleCount;d++){this.modules[d]=new Array(this.moduleCount);for(var e=0;e<this.moduleCount;e++)this.modules[d][e]=null}this.setupPositionProbePattern(0,0),this.setupPositionProbePattern(this.moduleCount-7,0),this.setupPositionProbePattern(0,this.moduleCount-7),this.setupPositionAdjustPattern(),this.setupTimingPattern(),this.setupTypeInfo(a,c),this.typeNumber>=7&&this.setupTypeNumber(a),null==this.dataCache&&(this.dataCache=b.createData(this.typeNumber,this.errorCorrectLevel,this.dataList)),this.mapData(this.dataCache,c)},setupPositionProbePattern:function(a,b){for(var c=-1;7>=c;c++)if(!(-1>=a+c||this.moduleCount<=a+c))for(var d=-1;7>=d;d++)-1>=b+d||this.moduleCount<=b+d||(this.modules[a+c][b+d]=c>=0&&6>=c&&(0==d||6==d)||d>=0&&6>=d&&(0==c||6==c)||c>=2&&4>=c&&d>=2&&4>=d?!0:!1)},getBestMaskPattern:function(){for(var a=0,b=0,c=0;8>c;c++){this.makeImpl(!0,c);var d=f.getLostPoint(this);(0==c||a>d)&&(a=d,b=c)}return b},createMovieClip:function(a,b,c){var d=a.createEmptyMovieClip(b,c),e=1;this.make();for(var f=0;f<this.modules.length;f++)for(var g=f*e,h=0;h<this.modules[f].length;h++){var i=h*e,j=this.modules[f][h];j&&(d.beginFill(0,100),d.moveTo(i,g),d.lineTo(i+e,g),d.lineTo(i+e,g+e),d.lineTo(i,g+e),d.endFill())}return d},setupTimingPattern:function(){for(var a=8;a<this.moduleCount-8;a++)null==this.modules[a][6]&&(this.modules[a][6]=0==a%2);for(var b=8;b<this.moduleCount-8;b++)null==this.modules[6][b]&&(this.modules[6][b]=0==b%2)},setupPositionAdjustPattern:function(){for(var a=f.getPatternPosition(this.typeNumber),b=0;b<a.length;b++)for(var c=0;c<a.length;c++){var d=a[b],e=a[c];if(null==this.modules[d][e])for(var g=-2;2>=g;g++)for(var h=-2;2>=h;h++)this.modules[d+g][e+h]=-2==g||2==g||-2==h||2==h||0==g&&0==h?!0:!1}},setupTypeNumber:function(a){for(var b=f.getBCHTypeNumber(this.typeNumber),c=0;18>c;c++){var d=!a&&1==(1&b>>c);this.modules[Math.floor(c/3)][c%3+this.moduleCount-8-3]=d}for(var c=0;18>c;c++){var d=!a&&1==(1&b>>c);this.modules[c%3+this.moduleCount-8-3][Math.floor(c/3)]=d}},setupTypeInfo:function(a,b){for(var c=this.errorCorrectLevel<<3|b,d=f.getBCHTypeInfo(c),e=0;15>e;e++){var g=!a&&1==(1&d>>e);6>e?this.modules[e][8]=g:8>e?this.modules[e+1][8]=g:this.modules[this.moduleCount-15+e][8]=g}for(var e=0;15>e;e++){var g=!a&&1==(1&d>>e);8>e?this.modules[8][this.moduleCount-e-1]=g:9>e?this.modules[8][15-e-1+1]=g:this.modules[8][15-e-1]=g}this.modules[this.moduleCount-8][8]=!a},mapData:function(a,b){for(var c=-1,d=this.moduleCount-1,e=7,g=0,h=this.moduleCount-1;h>0;h-=2)for(6==h&&h--;;){for(var i=0;2>i;i++)if(null==this.modules[d][h-i]){var j=!1;g<a.length&&(j=1==(1&a[g]>>>e));var k=f.getMask(b,d,h-i);k&&(j=!j),this.modules[d][h-i]=j,e--,-1==e&&(g++,e=7)}if(d+=c,0>d||this.moduleCount<=d){d-=c,c=-c;break}}}},b.PAD0=236,b.PAD1=17,b.createData=function(a,c,d){for(var e=j.getRSBlocks(a,c),g=new k,h=0;h<d.length;h++){var i=d[h];g.put(i.mode,4),g.put(i.getLength(),f.getLengthInBits(i.mode,a)),i.write(g)}for(var l=0,h=0;h<e.length;h++)l+=e[h].dataCount;if(g.getLengthInBits()>8*l)throw new Error("code length overflow. ("+g.getLengthInBits()+">"+8*l+")");for(g.getLengthInBits()+4<=8*l&&g.put(0,4);0!=g.getLengthInBits()%8;)g.putBit(!1);for(;;){if(g.getLengthInBits()>=8*l)break;if(g.put(b.PAD0,8),g.getLengthInBits()>=8*l)break;g.put(b.PAD1,8)}return b.createBytes(g,e)},b.createBytes=function(a,b){for(var c=0,d=0,e=0,g=new Array(b.length),h=new Array(b.length),j=0;j<b.length;j++){var k=b[j].dataCount,l=b[j].totalCount-k;d=Math.max(d,k),e=Math.max(e,l),g[j]=new Array(k);for(var m=0;m<g[j].length;m++)g[j][m]=255&a.buffer[m+c];c+=k;var n=f.getErrorCorrectPolynomial(l),o=new i(g[j],n.getLength()-1),p=o.mod(n);h[j]=new Array(n.getLength()-1);for(var m=0;m<h[j].length;m++){var q=m+p.getLength()-h[j].length;h[j][m]=q>=0?p.get(q):0}}for(var r=0,m=0;m<b.length;m++)r+=b[m].totalCount;for(var s=new Array(r),t=0,m=0;d>m;m++)for(var j=0;j<b.length;j++)m<g[j].length&&(s[t++]=g[j][m]);for(var m=0;e>m;m++)for(var j=0;j<b.length;j++)m<h[j].length&&(s[t++]=h[j][m]);return s};for(var c={MODE_NUMBER:1,MODE_ALPHA_NUM:2,MODE_8BIT_BYTE:4,MODE_KANJI:8},d={L:1,M:0,Q:3,H:2},e={PATTERN000:0,PATTERN001:1,PATTERN010:2,PATTERN011:3,PATTERN100:4,PATTERN101:5,PATTERN110:6,PATTERN111:7},f={PATTERN_POSITION_TABLE:[[],[6,18],[6,22],[6,26],[6,30],[6,34],[6,22,38],[6,24,42],[6,26,46],[6,28,50],[6,30,54],[6,32,58],[6,34,62],[6,26,46,66],[6,26,48,70],[6,26,50,74],[6,30,54,78],[6,30,56,82],[6,30,58,86],[6,34,62,90],[6,28,50,72,94],[6,26,50,74,98],[6,30,54,78,102],[6,28,54,80,106],[6,32,58,84,110],[6,30,58,86,114],[6,34,62,90,118],[6,26,50,74,98,122],[6,30,54,78,102,126],[6,26,52,78,104,130],[6,30,56,82,108,134],[6,34,60,86,112,138],[6,30,58,86,114,142],[6,34,62,90,118,146],[6,30,54,78,102,126,150],[6,24,50,76,102,128,154],[6,28,54,80,106,132,158],[6,32,58,84,110,136,162],[6,26,54,82,110,138,166],[6,30,58,86,114,142,170]],G15:1335,G18:7973,G15_MASK:21522,getBCHTypeInfo:function(a){for(var b=a<<10;f.getBCHDigit(b)-f.getBCHDigit(f.G15)>=0;)b^=f.G15<<f.getBCHDigit(b)-f.getBCHDigit(f.G15);return(a<<10|b)^f.G15_MASK},getBCHTypeNumber:function(a){for(var b=a<<12;f.getBCHDigit(b)-f.getBCHDigit(f.G18)>=0;)b^=f.G18<<f.getBCHDigit(b)-f.getBCHDigit(f.G18);return a<<12|b},getBCHDigit:function(a){for(var b=0;0!=a;)b++,a>>>=1;return b},getPatternPosition:function(a){return f.PATTERN_POSITION_TABLE[a-1]},getMask:function(a,b,c){switch(a){case e.PATTERN000:return 0==(b+c)%2;case e.PATTERN001:return 0==b%2;case e.PATTERN010:return 0==c%3;case e.PATTERN011:return 0==(b+c)%3;case e.PATTERN100:return 0==(Math.floor(b/2)+Math.floor(c/3))%2;case e.PATTERN101:return 0==b*c%2+b*c%3;case e.PATTERN110:return 0==(b*c%2+b*c%3)%2;case e.PATTERN111:return 0==(b*c%3+(b+c)%2)%2;default:throw new Error("bad maskPattern:"+a)}},getErrorCorrectPolynomial:function(a){for(var b=new i([1],0),c=0;a>c;c++)b=b.multiply(new i([1,g.gexp(c)],0));return b},getLengthInBits:function(a,b){if(b>=1&&10>b)switch(a){case c.MODE_NUMBER:return 10;case c.MODE_ALPHA_NUM:return 9;case c.MODE_8BIT_BYTE:return 8;case c.MODE_KANJI:return 8;default:throw new Error("mode:"+a)}else if(27>b)switch(a){case c.MODE_NUMBER:return 12;case c.MODE_ALPHA_NUM:return 11;case c.MODE_8BIT_BYTE:return 16;case c.MODE_KANJI:return 10;default:throw new Error("mode:"+a)}else{if(!(41>b))throw new Error("type:"+b);switch(a){case c.MODE_NUMBER:return 14;case c.MODE_ALPHA_NUM:return 13;case c.MODE_8BIT_BYTE:return 16;case c.MODE_KANJI:return 12;default:throw new Error("mode:"+a)}}},getLostPoint:function(a){for(var b=a.getModuleCount(),c=0,d=0;b>d;d++)for(var e=0;b>e;e++){for(var f=0,g=a.isDark(d,e),h=-1;1>=h;h++)if(!(0>d+h||d+h>=b))for(var i=-1;1>=i;i++)0>e+i||e+i>=b||(0!=h||0!=i)&&g==a.isDark(d+h,e+i)&&f++;f>5&&(c+=3+f-5)}for(var d=0;b-1>d;d++)for(var e=0;b-1>e;e++){var j=0;a.isDark(d,e)&&j++,a.isDark(d+1,e)&&j++,a.isDark(d,e+1)&&j++,a.isDark(d+1,e+1)&&j++,(0==j||4==j)&&(c+=3)}for(var d=0;b>d;d++)for(var e=0;b-6>e;e++)a.isDark(d,e)&&!a.isDark(d,e+1)&&a.isDark(d,e+2)&&a.isDark(d,e+3)&&a.isDark(d,e+4)&&!a.isDark(d,e+5)&&a.isDark(d,e+6)&&(c+=40);for(var e=0;b>e;e++)for(var d=0;b-6>d;d++)a.isDark(d,e)&&!a.isDark(d+1,e)&&a.isDark(d+2,e)&&a.isDark(d+3,e)&&a.isDark(d+4,e)&&!a.isDark(d+5,e)&&a.isDark(d+6,e)&&(c+=40);for(var k=0,e=0;b>e;e++)for(var d=0;b>d;d++)a.isDark(d,e)&&k++;var l=Math.abs(100*k/b/b-50)/5;return c+=10*l}},g={glog:function(a){if(1>a)throw new Error("glog("+a+")");return g.LOG_TABLE[a]},gexp:function(a){for(;0>a;)a+=255;for(;a>=256;)a-=255;return g.EXP_TABLE[a]},EXP_TABLE:new Array(256),LOG_TABLE:new Array(256)},h=0;8>h;h++)g.EXP_TABLE[h]=1<<h;for(var h=8;256>h;h++)g.EXP_TABLE[h]=g.EXP_TABLE[h-4]^g.EXP_TABLE[h-5]^g.EXP_TABLE[h-6]^g.EXP_TABLE[h-8];for(var h=0;255>h;h++)g.LOG_TABLE[g.EXP_TABLE[h]]=h;i.prototype={get:function(a){return this.num[a]},getLength:function(){return this.num.length},multiply:function(a){for(var b=new Array(this.getLength()+a.getLength()-1),c=0;c<this.getLength();c++)for(var d=0;d<a.getLength();d++)b[c+d]^=g.gexp(g.glog(this.get(c))+g.glog(a.get(d)));return new i(b,0)},mod:function(a){if(this.getLength()-a.getLength()<0)return this;for(var b=g.glog(this.get(0))-g.glog(a.get(0)),c=new Array(this.getLength()),d=0;d<this.getLength();d++)c[d]=this.get(d);for(var d=0;d<a.getLength();d++)c[d]^=g.gexp(g.glog(a.get(d))+b);return new i(c,0).mod(a)}},j.RS_BLOCK_TABLE=[[1,26,19],[1,26,16],[1,26,13],[1,26,9],[1,44,34],[1,44,28],[1,44,22],[1,44,16],[1,70,55],[1,70,44],[2,35,17],[2,35,13],[1,100,80],[2,50,32],[2,50,24],[4,25,9],[1,134,108],[2,67,43],[2,33,15,2,34,16],[2,33,11,2,34,12],[2,86,68],[4,43,27],[4,43,19],[4,43,15],[2,98,78],[4,49,31],[2,32,14,4,33,15],[4,39,13,1,40,14],[2,121,97],[2,60,38,2,61,39],[4,40,18,2,41,19],[4,40,14,2,41,15],[2,146,116],[3,58,36,2,59,37],[4,36,16,4,37,17],[4,36,12,4,37,13],[2,86,68,2,87,69],[4,69,43,1,70,44],[6,43,19,2,44,20],[6,43,15,2,44,16],[4,101,81],[1,80,50,4,81,51],[4,50,22,4,51,23],[3,36,12,8,37,13],[2,116,92,2,117,93],[6,58,36,2,59,37],[4,46,20,6,47,21],[7,42,14,4,43,15],[4,133,107],[8,59,37,1,60,38],[8,44,20,4,45,21],[12,33,11,4,34,12],[3,145,115,1,146,116],[4,64,40,5,65,41],[11,36,16,5,37,17],[11,36,12,5,37,13],[5,109,87,1,110,88],[5,65,41,5,66,42],[5,54,24,7,55,25],[11,36,12],[5,122,98,1,123,99],[7,73,45,3,74,46],[15,43,19,2,44,20],[3,45,15,13,46,16],[1,135,107,5,136,108],[10,74,46,1,75,47],[1,50,22,15,51,23],[2,42,14,17,43,15],[5,150,120,1,151,121],[9,69,43,4,70,44],[17,50,22,1,51,23],[2,42,14,19,43,15],[3,141,113,4,142,114],[3,70,44,11,71,45],[17,47,21,4,48,22],[9,39,13,16,40,14],[3,135,107,5,136,108],[3,67,41,13,68,42],[15,54,24,5,55,25],[15,43,15,10,44,16],[4,144,116,4,145,117],[17,68,42],[17,50,22,6,51,23],[19,46,16,6,47,17],[2,139,111,7,140,112],[17,74,46],[7,54,24,16,55,25],[34,37,13],[4,151,121,5,152,122],[4,75,47,14,76,48],[11,54,24,14,55,25],[16,45,15,14,46,16],[6,147,117,4,148,118],[6,73,45,14,74,46],[11,54,24,16,55,25],[30,46,16,2,47,17],[8,132,106,4,133,107],[8,75,47,13,76,48],[7,54,24,22,55,25],[22,45,15,13,46,16],[10,142,114,2,143,115],[19,74,46,4,75,47],[28,50,22,6,51,23],[33,46,16,4,47,17],[8,152,122,4,153,123],[22,73,45,3,74,46],[8,53,23,26,54,24],[12,45,15,28,46,16],[3,147,117,10,148,118],[3,73,45,23,74,46],[4,54,24,31,55,25],[11,45,15,31,46,16],[7,146,116,7,147,117],[21,73,45,7,74,46],[1,53,23,37,54,24],[19,45,15,26,46,16],[5,145,115,10,146,116],[19,75,47,10,76,48],[15,54,24,25,55,25],[23,45,15,25,46,16],[13,145,115,3,146,116],[2,74,46,29,75,47],[42,54,24,1,55,25],[23,45,15,28,46,16],[17,145,115],[10,74,46,23,75,47],[10,54,24,35,55,25],[19,45,15,35,46,16],[17,145,115,1,146,116],[14,74,46,21,75,47],[29,54,24,19,55,25],[11,45,15,46,46,16],[13,145,115,6,146,116],[14,74,46,23,75,47],[44,54,24,7,55,25],[59,46,16,1,47,17],[12,151,121,7,152,122],[12,75,47,26,76,48],[39,54,24,14,55,25],[22,45,15,41,46,16],[6,151,121,14,152,122],[6,75,47,34,76,48],[46,54,24,10,55,25],[2,45,15,64,46,16],[17,152,122,4,153,123],[29,74,46,14,75,47],[49,54,24,10,55,25],[24,45,15,46,46,16],[4,152,122,18,153,123],[13,74,46,32,75,47],[48,54,24,14,55,25],[42,45,15,32,46,16],[20,147,117,4,148,118],[40,75,47,7,76,48],[43,54,24,22,55,25],[10,45,15,67,46,16],[19,148,118,6,149,119],[18,75,47,31,76,48],[34,54,24,34,55,25],[20,45,15,61,46,16]],j.getRSBlocks=function(a,b){var c=j.getRsBlockTable(a,b);if(void 0==c)throw new Error("bad rs block @ typeNumber:"+a+"/errorCorrectLevel:"+b);for(var d=c.length/3,e=[],f=0;d>f;f++)for(var g=c[3*f+0],h=c[3*f+1],i=c[3*f+2],k=0;g>k;k++)e.push(new j(h,i));return e},j.getRsBlockTable=function(a,b){switch(b){case d.L:return j.RS_BLOCK_TABLE[4*(a-1)+0];case d.M:return j.RS_BLOCK_TABLE[4*(a-1)+1];case d.Q:return j.RS_BLOCK_TABLE[4*(a-1)+2];case d.H:return j.RS_BLOCK_TABLE[4*(a-1)+3];default:return void 0}},k.prototype={get:function(a){var b=Math.floor(a/8);return 1==(1&this.buffer[b]>>>7-a%8)},put:function(a,b){for(var c=0;b>c;c++)this.putBit(1==(1&a>>>b-c-1))},getLengthInBits:function(){return this.length},putBit:function(a){var b=Math.floor(this.length/8);this.buffer.length<=b&&this.buffer.push(0),a&&(this.buffer[b]|=128>>>this.length%8),this.length++}};var l=[[17,14,11,7],[32,26,20,14],[53,42,32,24],[78,62,46,34],[106,84,60,44],[134,106,74,58],[154,122,86,64],[192,152,108,84],[230,180,130,98],[271,213,151,119],[321,251,177,137],[367,287,203,155],[425,331,241,177],[458,362,258,194],[520,412,292,220],[586,450,322,250],[644,504,364,280],[718,560,394,310],[792,624,442,338],[858,666,482,382],[929,711,509,403],[1003,779,565,439],[1091,857,611,461],[1171,911,661,511],[1273,997,715,535],[1367,1059,751,593],[1465,1125,805,625],[1528,1190,868,658],[1628,1264,908,698],[1732,1370,982,742],[1840,1452,1030,790],[1952,1538,1112,842],[2068,1628,1168,898],[2188,1722,1228,958],[2303,1809,1283,983],[2431,1911,1351,1051],[2563,1989,1423,1093],[2699,2099,1499,1139],[2809,2213,1579,1219],[2953,2331,1663,1273]],o=function(){var a=function(a,b){this._el=a,this._htOption=b};return a.prototype.draw=function(a){function g(a,b){var c=document.createElementNS("http://www.w3.org/2000/svg",a);for(var d in b)b.hasOwnProperty(d)&&c.setAttribute(d,b[d]);return c}var b=this._htOption,c=this._el,d=a.getModuleCount();Math.floor(b.width/d),Math.floor(b.height/d),this.clear();var h=g("svg",{viewBox:"0 0 "+String(d)+" "+String(d),width:"100%",height:"100%",fill:b.colorLight});h.setAttributeNS("http://www.w3.org/2000/xmlns/","xmlns:xlink","http://www.w3.org/1999/xlink"),c.appendChild(h),h.appendChild(g("rect",{fill:b.colorDark,width:"1",height:"1",id:"template"}));for(var i=0;d>i;i++)for(var j=0;d>j;j++)if(a.isDark(i,j)){var k=g("use",{x:String(i),y:String(j)});k.setAttributeNS("http://www.w3.org/1999/xlink","href","#template"),h.appendChild(k)}},a.prototype.clear=function(){for(;this._el.hasChildNodes();)this._el.removeChild(this._el.lastChild)},a}(),p="svg"===document.documentElement.tagName.toLowerCase(),q=p?o:m()?function(){function a(){this._elImage.src=this._elCanvas.toDataURL("image/png"),this._elImage.style.display="block",this._elCanvas.style.display="none"}function d(a,b){var c=this;if(c._fFail=b,c._fSuccess=a,null===c._bSupportDataURI){var d=document.createElement("img"),e=function(){c._bSupportDataURI=!1,c._fFail&&_fFail.call(c)},f=function(){c._bSupportDataURI=!0,c._fSuccess&&c._fSuccess.call(c)};return d.onabort=e,d.onerror=e,d.onload=f,d.src="data:image/gif;base64,iVBORw0KGgoAAAANSUhEUgAAAAUAAAAFCAYAAACNbyblAAAAHElEQVQI12P4//8/w38GIAXDIBKE0DHxgljNBAAO9TXL0Y4OHwAAAABJRU5ErkJggg==",void 0}c._bSupportDataURI===!0&&c._fSuccess?c._fSuccess.call(c):c._bSupportDataURI===!1&&c._fFail&&c._fFail.call(c)}if(this._android&&this._android<=2.1){var b=1/window.devicePixelRatio,c=CanvasRenderingContext2D.prototype.drawImage;CanvasRenderingContext2D.prototype.drawImage=function(a,d,e,f,g,h,i,j){if("nodeName"in a&&/img/i.test(a.nodeName))for(var l=arguments.length-1;l>=1;l--)arguments[l]=arguments[l]*b;else"undefined"==typeof j&&(arguments[1]*=b,arguments[2]*=b,arguments[3]*=b,arguments[4]*=b);c.apply(this,arguments)}}var e=function(a,b){this._bIsPainted=!1,this._android=n(),this._htOption=b,this._elCanvas=document.createElement("canvas"),this._elCanvas.width=b.width,this._elCanvas.height=b.height,a.appendChild(this._elCanvas),this._el=a,this._oContext=this._elCanvas.getContext("2d"),this._bIsPainted=!1,this._elImage=document.createElement("img"),this._elImage.style.display="none",this._el.appendChild(this._elImage),this._bSupportDataURI=null};return e.prototype.draw=function(a){var b=this._elImage,c=this._oContext,d=this._htOption,e=a.getModuleCount(),f=d.width/e,g=d.height/e,h=Math.round(f),i=Math.round(g);b.style.display="none",this.clear();for(var j=0;e>j;j++)for(var k=0;e>k;k++){var l=a.isDark(j,k),m=k*f,n=j*g;c.strokeStyle=l?d.colorDark:d.colorLight,c.lineWidth=1,c.fillStyle=l?d.colorDark:d.colorLight,c.fillRect(m,n,f,g),c.strokeRect(Math.floor(m)+.5,Math.floor(n)+.5,h,i),c.strokeRect(Math.ceil(m)-.5,Math.ceil(n)-.5,h,i)}this._bIsPainted=!0},e.prototype.makeImage=function(){this._bIsPainted&&d.call(this,a)},e.prototype.isPainted=function(){return this._bIsPainted},e.prototype.clear=function(){this._oContext.clearRect(0,0,this._elCanvas.width,this._elCanvas.height),this._bIsPainted=!1},e.prototype.round=function(a){return a?Math.floor(1e3*a)/1e3:a},e}():function(){var a=function(a,b){this._el=a,this._htOption=b};return a.prototype.draw=function(a){for(var b=this._htOption,c=this._el,d=a.getModuleCount(),e=Math.floor(b.width/d),f=Math.floor(b.height/d),g=['<table style="border:0;border-collapse:collapse;">'],h=0;d>h;h++){g.push("<tr>");for(var i=0;d>i;i++)g.push('<td style="border:0;border-collapse:collapse;padding:0;margin:0;width:'+e+"px;height:"+f+"px;background-color:"+(a.isDark(h,i)?b.colorDark:b.colorLight)+';"></td>');g.push("</tr>")}g.push("</table>"),c.innerHTML=g.join("");var j=c.childNodes[0],k=(b.width-j.offsetWidth)/2,l=(b.height-j.offsetHeight)/2;k>0&&l>0&&(j.style.margin=l+"px "+k+"px")},a.prototype.clear=function(){this._el.innerHTML=""},a}();QRCode=function(a,b){if(this._htOption={width:256,height:256,typeNumber:4,colorDark:"#000000",colorLight:"#ffffff",correctLevel:d.H},"string"==typeof b&&(b={text:b}),b)for(var c in b)this._htOption[c]=b[c];"string"==typeof a&&(a=document.getElementById(a)),this._android=n(),this._el=a,this._oQRCode=null,this._oDrawing=new q(this._el,this._htOption),this._htOption.text&&this.makeCode(this._htOption.text)},QRCode.prototype.makeCode=function(a){this._oQRCode=new b(r(a,this._htOption.correctLevel),this._htOption.correctLevel),this._oQRCode.addData(a),this._oQRCode.make(),this._el.title=a,this._oDrawing.draw(this._oQRCode),this.makeImage()},QRCode.prototype.makeImage=function(){"function"==typeof this._oDrawing.makeImage&&(!this._android||this._android>=3)&&this._oDrawing.makeImage()},QRCode.prototype.clear=function(){this._oDrawing.clear()},QRCode.CorrectLevel=d}();
+</script>
+</head>
+<body>
+<noscript><p style="padding:20px;text-align:center">이 독서록은 자바스크립트를 켜야 사용할 수 있어요.</p></noscript>
+
+<!-- ============ JOIN VIEW ============ -->
+<div id="joinView" class="join-view hidden">
+  <div class="join-card">
+    <div class="join-brand">
+      <div class="brand-mark">📖</div>
+      <h1>우리 반 독서록</h1>
+      <p>읽은 책을 기록하고, 선생님의 칭찬 도장을 받아 보세요!</p>
+    </div>
+    <form id="joinForm" class="join-form" novalidate>
+      <div class="field">
+        <label for="joinRoom">🏫 반 코드 <span id="joinRoomLock" class="room-lock hidden">🔒 QR로 들어왔어요</span></label>
+        <input id="joinRoom" type="text" maxlength="12" placeholder="예: 4-9" autocomplete="off" autocapitalize="characters">
+      </div>
+      <div class="join-row">
+        <div class="field">
+          <label for="joinNo">🔢 번호</label>
+          <input id="joinNo" type="number" inputmode="numeric" min="1" max="99" placeholder="12">
+        </div>
+        <div class="field">
+          <label for="joinNick">🐯 닉네임</label>
+          <input id="joinNick" type="text" maxlength="12" placeholder="예: 호랑이, 책벌레" autocomplete="off">
+        </div>
+      </div>
+      <div id="joinErr" class="join-err hidden"></div>
+      <button type="submit" id="joinBtn" class="primary big">교실 들어가기 →</button>
+    </form>
+    <div class="join-note" style="margin-top:14px">
+      🔒 <b>이름·전화번호는 받지 않아요.</b> 번호와 별명만으로 시작해요. 선생님이 같은 반 코드로 피드백을 남겨 주면 여기에 바로 보여요.
+    </div>
+    <div class="join-foot">
+      <button type="button" id="joinTeacherLink" class="link-btn">👩‍🏫 선생님이세요? 선생님 모드로 →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ APP ============ -->
+<div id="app" class="app hidden">
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-mark sm">📖</span>
+        <span class="brand-title">우리 반 독서록</span>
+        <span class="room-chip" id="roomChip">4-9반</span>
+      </div>
+      <nav class="tabs" id="tabs" role="tablist" aria-label="메뉴">
+        <button class="tab-btn on" type="button" data-tab="write" role="tab"><span class="tb-emoji">✏️</span><span>독서록 쓰기</span></button>
+        <button class="tab-btn" type="button" data-tab="mine" role="tab"><span class="tb-emoji">📒</span><span>내 독서록</span><span class="tab-badge" id="mineCount"></span></button>
+        <button class="tab-btn" type="button" data-tab="tree" role="tab"><span class="tb-emoji">🌳</span><span>책나무</span></button>
+        <button class="tab-btn" type="button" data-tab="teacher" role="tab"><span class="tb-emoji">👩‍🏫</span><span>선생님</span><span class="tab-badge" id="teacherCount"></span></button>
+      </nav>
+      <button type="button" id="syncBadge" class="sync-badge local" title="연동 상태"><i></i>기기 저장</button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <!-- ===== WRITE ===== -->
+    <section id="tab-write" class="tab-panel active">
+      <div class="panel-head">
+        <div>
+          <h1>📚 오늘의 독서록</h1>
+          <p class="sub" id="writeGreet"></p>
+        </div>
+        <button type="button" id="switchStudent" class="ghost-btn">✎ 다른 학생으로</button>
+      </div>
+
+      <div id="needStudent" class="need-card hidden">
+        <div class="need-emoji">🙋</div>
+        <h2>학생으로 들어오면 독서록을 쓸 수 있어요</h2>
+        <p>번호와 닉네임만 있으면 바로 시작할 수 있어요.</p>
+        <button type="button" id="goJoinBtn" class="primary big">교실에 참여하기 →</button>
+      </div>
+
+      <div id="writeMain">
+        <a class="pick-banner" href="../book-pick/" target="_blank" rel="noopener" id="bookPickLink">
+          <span class="pb-emoji">🔮</span>
+          <span class="pb-text"><b>무슨 책을 읽을지 고민된다면?</b><small>오늘의 책 추천 받아 보세요 — 학년·기분에 맞는 책 3권</small></span>
+          <span class="pb-go">추천 받기 →</span>
+        </a>
+
+        <div id="submitSuccess" class="success-card hidden">
+          <div class="success-stamp">📮</div>
+          <div class="success-text">
+            <b>독서록을 냈어요!</b>
+            <span id="successSub">선생님이 피드백을 남기면 <b>내 독서록</b>에서 바로 볼 수 있어요.</span>
+          </div>
+          <div class="success-btns">
+            <button type="button" id="goMineBtn" class="primary">📒 내 독서록 보기</button>
+            <button type="button" id="writeMoreBtn" class="ghost">✏️ 한 편 더 쓰기</button>
+          </div>
+        </div>
+
+        <form id="entryForm" class="paper-card" autocomplete="off" novalidate>
+          <div id="editBanner" class="edit-banner hidden">
+            <span>✏️ 독서록을 고치는 중이에요</span>
+            <button type="button" id="cancelEdit" class="ghost small">취소</button>
+          </div>
+
+          <div class="field">
+            <label for="fTitle">📕 책 제목 <span class="req">*</span></label>
+            <input id="fTitle" type="text" maxlength="60" placeholder="예: 마당을 나온 암탉" autocomplete="off">
+          </div>
+
+          <div class="row2">
+            <div class="field">
+              <label for="fAuthor">✍️ 지은이</label>
+              <input id="fAuthor" type="text" maxlength="30" placeholder="예: 황선미" autocomplete="off">
+            </div>
+            <div class="field">
+              <label for="fPages">📄 읽은 쪽수</label>
+              <input id="fPages" type="number" inputmode="numeric" min="0" max="2000" placeholder="예: 40">
+            </div>
+          </div>
+
+          <div class="field">
+            <span class="flabel">🏷️ 분야 <small class="muted" style="font-weight:700">(하나 골라요)</small></span>
+            <div class="chip-row" id="genreChips"></div>
+          </div>
+
+          <div class="row2">
+            <div class="field">
+              <label for="fDate">📅 읽은 날</label>
+              <input id="fDate" type="date">
+            </div>
+            <div class="field">
+              <span class="flabel">⭐ 별점 <span class="star-label" id="ratingLabel">별을 눌러 주세요</span></span>
+              <div class="stars" id="starRow" role="group" aria-label="별점">
+                <button type="button" class="star-btn" data-star="1" aria-label="별 1개">★</button>
+                <button type="button" class="star-btn" data-star="2" aria-label="별 2개">★</button>
+                <button type="button" class="star-btn" data-star="3" aria-label="별 3개">★</button>
+                <button type="button" class="star-btn" data-star="4" aria-label="별 4개">★</button>
+                <button type="button" class="star-btn" data-star="5" aria-label="별 5개">★</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="field">
+            <span class="flabel">🎭 오늘 책의 느낌 <small class="muted" style="font-weight:700">(선택)</small></span>
+            <div class="chip-row" id="moodChips"></div>
+          </div>
+
+          <div class="field">
+            <span class="flabel">📝 어떤 틀로 쓸까요?</span>
+            <div class="tpl-chips" id="tplChips"></div>
+            <div class="tpl-body" id="tplBody"></div>
+          </div>
+
+          <label class="check-share" for="fShare">
+            <input type="checkbox" id="fShare" checked>
+            <span>🌳 <b>우리 반 책나무</b>에 내 닉네임으로 함께 걸기 <small>— 끄면 나와 선생님만 볼 수 있어요</small></span>
+          </label>
+
+          <div id="formErr" class="form-err hidden"></div>
+          <button type="submit" id="submitBtn" class="submit-btn">📮 독서록 제출하기</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- ===== MINE ===== -->
+    <section id="tab-mine" class="tab-panel">
+      <div class="panel-head">
+        <div>
+          <h1>📒 내 독서록</h1>
+          <p class="sub">내가 쓴 독서록과 선생님의 칭찬을 모아 봐요.</p>
+        </div>
+        <div class="badge-row" id="myStats"></div>
+      </div>
+      <div id="myBookCta"></div>
+      <div id="myList" class="log-list"></div>
+    </section>
+
+    <!-- ===== TREE ===== -->
+    <section id="tab-tree" class="tab-panel">
+      <div class="panel-head">
+        <div>
+          <h1>🌳 우리 반 책나무</h1>
+          <p class="sub">친구들이 추천한 책이 열매로 달려요. 마음에 들면 ❤️를 눌러 주세요!</p>
+        </div>
+      </div>
+      <div class="tree-hero">
+        <svg viewBox="0 0 320 132" class="tree-svg" aria-hidden="true">
+          <ellipse cx="160" cy="124" rx="104" ry="6" fill="#EADFC8"/>
+          <rect x="151" y="64" width="18" height="60" rx="7" fill="#A67245"/>
+          <path d="M160 88 C150 82 142 76 132 72" stroke="#A67245" stroke-width="6" stroke-linecap="round" fill="none"/>
+          <path d="M160 80 C172 74 182 68 192 64" stroke="#A67245" stroke-width="6" stroke-linecap="round" fill="none"/>
+          <circle cx="116" cy="54" r="31" fill="#9CC29B"/>
+          <circle cx="204" cy="54" r="31" fill="#9CC29B"/>
+          <circle cx="160" cy="38" r="40" fill="#6E9E72"/>
+          <circle cx="136" cy="66" r="24" fill="#7FAE82"/>
+          <circle cx="184" cy="66" r="24" fill="#7FAE82"/>
+          <circle cx="160" cy="56" r="26" fill="#88B78B"/>
+          <g id="treeFruits"></g>
+        </svg>
+        <div class="tree-hero-text">
+          <h2>책 열매 <b id="treeCount">0</b>개가 열렸어요</h2>
+          <p>독서록을 낼 때 <b>“책나무에 걸기”</b>를 켜면 여기에 보여요. 친구의 추천에 ❤️를 눌러 마음을 전해 보세요.</p>
+          <div class="tree-tools" style="margin:8px 0 0">
+            <div class="seg" id="treeSort">
+              <button type="button" data-sort="new" class="on">🕒 최신순</button>
+              <button type="button" data-sort="hot">❤️ 인기순</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div id="treeList" class="tree-grid"></div>
+    </section>
+
+    <!-- ===== TEACHER ===== -->
+    <section id="tab-teacher" class="tab-panel">
+      <div id="teacherGate" class="gate-card">
+        <div class="lock">🔒</div>
+        <h1>선생님 확인</h1>
+        <p>우리 반 선생님만 들어올 수 있어요.</p>
+        <form id="pinForm" novalidate>
+          <input id="pinInput" type="password" inputmode="numeric" maxlength="4" placeholder="PIN 4자리" aria-label="선생님 PIN">
+          <button type="submit" id="pinBtn">열기</button>
+        </form>
+        <div id="pinErr" class="form-err hidden">PIN이 맞지 않아요. 다시 해 보세요.</div>
+        <p id="pinHint" class="muted small">처음에는 <b>1234</b>로 열 수 있어요. 들어가서 꼭 바꿔 주세요.</p>
+      </div>
+
+      <div id="teacherDash" class="hidden">
+        <div class="panel-head teacher-head">
+          <div>
+            <h1>👩‍🏫 선생님 대시보드</h1>
+            <p class="sub" id="teacherSub"></p>
+          </div>
+          <div class="head-actions">
+            <button type="button" id="teacherBookBtn" class="primary">📕 독서 책자 만들기</button>
+            <button type="button" id="teacherLock" class="ghost-btn">🔒 잠금</button>
+          </div>
+        </div>
+
+        <div class="stat-grid">
+          <div class="stat"><div class="stat-num" id="stTotal">0</div><div class="stat-lab">전체 독서록</div></div>
+          <div class="stat pending"><div class="stat-num" id="stPending">0</div><div class="stat-lab">피드백 대기</div></div>
+          <div class="stat done"><div class="stat-num" id="stDone">0</div><div class="stat-lab">피드백 완료</div></div>
+          <div class="stat"><div class="stat-num" id="stStudents">0</div><div class="stat-lab">참여 학생</div></div>
+        </div>
+        <div class="top-genres" id="stGenres"></div>
+
+        <div class="toolbar">
+          <div class="seg" id="filterStatus">
+            <button type="button" data-status="all" class="on">전체</button>
+            <button type="button" data-status="pending">⏳ 대기</button>
+            <button type="button" data-status="done">✅ 완료</button>
+          </div>
+          <select id="filterNo" aria-label="번호로 거르기"><option value="">번호 전체</option></select>
+          <select id="filterGenre" aria-label="분야로 거르기"><option value="">분야 전체</option></select>
+          <input id="filterQuery" type="search" placeholder="🔍 책 제목·내용·닉네임 검색" aria-label="검색">
+        </div>
+        <div id="teacherList" class="t-list"></div>
+
+        <details class="tools-card" id="toolsCard">
+          <summary>🧰 교실 운영 도구 — QR · 반 코드 · 내보내기 · PIN</summary>
+          <div class="tools-grid">
+            <div class="tool-box book-box" id="bookBox">
+              <h3>📕 독서 책자 만들기 (책처럼 인쇄 · PDF)</h3>
+              <div class="book-tool-row">
+                <label>누구의 책으로 만들까요?
+                  <select id="bkTarget"><option value="__class__">🏫 전체 학급 문집 (우리 반 모두)</option></select>
+                </label>
+                <button type="button" id="bkMakeBtn">📕 책자 미리보기 →</button>
+              </div>
+              <p class="muted small">학생 한 명을 골라 그 아이의 독서록을 한 권의 책으로 엮어 줄 수 있어요. ‘전체 학급 문집’은 우리 반 모두의 책을 한 권으로 묶어요. (학급 문집에는 ‘책나무 공개’한 독서록만 실려요.)</p>
+            </div>
+            <div class="tool-box">
+              <h3>📱 학생 접속 QR</h3>
+              <div id="qrBox" class="qr-box"></div>
+              <div id="qrUrl" class="qr-url"></div>
+              <div class="btn-row">
+                <button type="button" id="copyLink">🔗 링크 복사</button>
+                <button type="button" id="downloadQR">⬇️ QR 저장</button>
+              </div>
+            </div>
+            <div class="tool-box">
+              <h3>🏫 반 코드 · 선생님 PIN</h3>
+              <label>반 코드 <input id="setRoom" type="text" maxlength="12" autocomplete="off"></label>
+              <button type="button" id="saveRoom">반 코드 바꾸기</button>
+              <label>새 선생님 PIN (숫자 4자리) <input id="setPin" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="••••"></label>
+              <button type="button" id="savePin">PIN 바꾸기</button>
+              <p class="muted small">PIN은 아이들이 실수로 들어오지 않게 막는 잠금이에요. 공개 중계 서버를 쓰니 실명·전화번호 같은 개인정보는 적지 않도록 알려 주세요.</p>
+            </div>
+            <div class="tool-box">
+              <h3>💾 내보내기 · 백업</h3>
+              <button type="button" id="exportCsv">📊 CSV(엑셀) 내려받기</button>
+              <button type="button" id="exportJson">🗂️ JSON 백업 파일 저장</button>
+              <label class="file-btn">📥 JSON 백업 불러오기<input type="file" id="importJson" accept=".json,application/json" hidden></label>
+              <button type="button" id="printBtn">🖨️ 반 전체 독서 포트폴리오 인쇄</button>
+              <p class="muted small">CSV는 엑셀에서 한글을 바로 열 수 있어요. 인쇄 화면은 생기부·국어·행특 참고용으로 쓰기 좋아요.</p>
+            </div>
+            <div class="tool-box">
+              <h3>📡 실시간 연동</h3>
+              <span id="relayState" class="relay-state local">● 기기 저장</span>
+              <label class="switch-row"><input type="checkbox" id="relayToggle" checked> 실시간 연동 사용</label>
+              <p class="muted small">같은 반 코드로 접속한 기기끼리 독서록과 피드백이 자동으로 오가요. 무료 공개 중계 서버(MQTT)를 거치므로 연결이 끊기면 이 기기 저장본만 남아요 — 그럴 땐 <b>JSON 백업</b>으로 안전하게 보관하세요. (중계 서버가 잠시 안 되면 다른 공개 서버로 자동 우회해요.)</p>
+            </div>
+          </div>
+        </details>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- ============ FEEDBACK MODAL ============ -->
+<div id="fbModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="fbModalTitle">
+  <div class="modal-backdrop" data-close="1"></div>
+  <div class="modal-card">
+    <div class="modal-head">
+      <h2 id="fbModalTitle">💌 선생님 피드백</h2>
+      <button type="button" class="modal-x" id="fbClose" aria-label="닫기">✕</button>
+    </div>
+    <div class="modal-scroll">
+      <div id="fbEntryView"></div>
+      <div class="fb-form">
+        <label class="fb-form-label">칭찬 도장 <small>— 하나만 콕!</small></label>
+        <div class="stamp-row" id="stampRow"></div>
+        <label class="fb-form-label" for="fbText">선생님 한마디</label>
+        <textarea id="fbText" rows="4" maxlength="500" placeholder="아이에게 들려주고 싶은 칭찬이나 조언을 적어 주세요. (예: 장면을 생생하게 표현했구나! 다음 책도 기대할게.)"></textarea>
+        <div class="quick-row" id="quickRow"></div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="ghost" id="fbCancel">취소</button>
+      <button type="button" class="primary" id="fbSave">저장하고 보내기 ✨</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<div id="printArea" class="print-area"></div>
+
+<!-- ============ BOOK PREVIEW MODAL ============ -->
+<div id="bookModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="bkModalTitle">
+  <div class="modal-backdrop" data-bkclose="1"></div>
+  <div class="modal-card book-modal">
+    <div class="modal-head">
+      <h2 id="bkModalTitle">📕 독서 책자 미리보기</h2>
+      <button type="button" class="modal-x" id="bkClose" aria-label="닫기">✕</button>
+    </div>
+    <div class="bk-main">
+      <div class="bk-options">
+        <label>책 제목 <input id="bkTitle" type="text" maxlength="40" autocomplete="off"></label>
+        <label class="bk-period-lab">기간 <input id="bkPeriod" type="text" maxlength="40" placeholder="예: 2026.3.2 ~ 2026.12.26" autocomplete="off"></label>
+        <label class="bk-closing-lab">선생님의 한마디 (마무리 페이지) <textarea id="bkClosing" maxlength="300" placeholder="비워 두면 손으로 쓸 수 있는 줄이 그려져요. 마지막 페이지에 책처럼 실려요."></textarea></label>
+        <div class="bk-opt-note" id="bkNote"></div>
+        <div class="bk-zoomrow">
+          <button type="button" id="bkZoomPage" class="on">📄 한 장씩 보기</button>
+          <button type="button" id="bkZoomWidth">🔍 너비로 크게 보기</button>
+        </div>
+      </div>
+      <div class="bk-viewport" id="bkViewport"><div class="bk-scaler" id="bkScaler"><div class="bk-pages" id="bkPages"></div></div></div>
+    </div>
+    <div class="modal-foot book-foot">
+      <span class="bk-hint">💡 인쇄 창에서 <b>‘대상 → PDF로 저장’</b>을 고르면 PDF 파일이 돼요. A4 세로가 기본이에요.</span>
+      <button type="button" class="ghost" id="bkCancel">닫기</button>
+      <button type="button" class="primary" id="bkPrint">🖨️ 인쇄 / PDF로 저장</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+'use strict';
+
+/* ============================================================
+   상수 · 설정
+   ============================================================ */
+var DEFAULT_ROOM = '4-9';
+var LS = {cid:'rl_cid_v1', id:'rl_id_v1', data:'rl_data_v1', pin:'rl_pin_v1', sync:'rl_sync_v1', room:'rl_room_v1'};
+var GENRES = ['이야기','그림책','만화','과학·자연','역사·인물','상상·판타지','시·동시','기타'];
+var GENRE_EMOJI = {'이야기':'📖','그림책':'🎨','만화':'💥','과학·자연':'🔬','역사·인물':'🏛️','상상·판타지':'🐉','시·동시':'✍️','기타':'🌍'};
+var MOODS = [{id:'감동',emoji:'🥹'},{id:'웃김',emoji:'😂'},{id:'흥미진진',emoji:'🤩'},{id:'따뜻함',emoji:'🤗'},{id:'궁금함',emoji:'🤔'}];
+var TEMPLATES = {
+  simple:{label:'🌱 간단 감상', short:'간단 감상', fields:[
+    {key:'scene', label:'가장 좋았던 장면', ta:true, ph:'어떤 장면이 기억에 남았나요? 누가 무엇을 했는지 적어 보세요.'},
+    {key:'one', label:'한 줄 느낌', ta:false, ph:'오늘 책을 덮고 든 느낌을 한 줄로!'}
+  ]},
+  think:{label:'💭 생각·질문', short:'생각·질문', fields:[
+    {key:'line', label:'기억에 남는 문장', ta:true, ph:'마음에 남은 문장을 그대로 적어 보세요.'},
+    {key:'think', label:'궁금한 점 · 내 생각', ta:true, ph:'등장인물에게 묻고 싶은 것, 또는 내 생각을 적어 보세요.'}
+  ]},
+  recommend:{label:'💌 친구 추천', short:'친구 추천', fields:[
+    {key:'who', label:'이런 친구에게 추천해요', ta:true, ph:'어떤 친구가 이 책을 읽으면 좋을까요? 왜인가요?'},
+    {key:'why', label:'별점을 준 이유', ta:false, ph:'왜 별을 이만큼 줬나요?'}
+  ]}
+};
+var STAMPS = [
+  {id:'great', emoji:'🌟', label:'참 잘했어요'},
+  {id:'deep', emoji:'💡', label:'생각이 깊어요'},
+  {id:'expr', emoji:'✍️', label:'멋진 표현'},
+  {id:'cheer', emoji:'💪', label:'계속 응원해요'},
+  {id:'rec', emoji:'💌', label:'친구에게 좋은 추천'}
+];
+var QUICK_PHRASES = ['장면을 생생하게 잘 표현했어요!', '내 생각이 또렷하게 드러났어요 👍', '책을 읽고 깊이 생각했구나!', '궁금한 점이 아주 좋아요!', '다음 책도 기대할게요 📚'];
+var FRUITS = [[118,50],[160,28],[202,50],[140,62],[182,62],[108,66],[212,66],[150,42],[174,42],[128,38],[194,38],[160,68],[136,28],[186,28]];
+var FRUIT_COLORS = ['#F3B53F','#FF9D6C','#E2584D','#F7C948','#FFB38A','#E2584D','#F3B53F'];
+var WD = ['일','월','화','수','목','금','토'];
+
+/* ============================================================
+   상태
+   ============================================================ */
+var S = {
+  cid:'', room:DEFAULT_ROOM, me:null, tab:'write', teacherView:false, teacherUnlocked:false,
+  syncOn:true, syncStatus:'local', editingId:null, treeSort:'new',
+  form:{rating:0, genre:'', mood:'', template:'simple'},
+  tFilter:{status:'all', no:'', genre:'', q:''},
+  fbTargetId:null, fbStamp:'', _qrRoom:'', book:null, bkZoom:'page'
+};
+var STORE = {rooms:{}};
+var URL_ROOM = '';
+var knownFb = {};     /* 이 기기가 이미 알고 있던 피드백 (새 피드백 토스트 판별) */
+var booted = false;
+
+/* ============================================================
+   유틸
+   ============================================================ */
+function $(sel, root){ return (root||document).querySelector(sel); }
+function $$(sel, root){ return Array.prototype.slice.call((root||document).querySelectorAll(sel)); }
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function uid(p){ return p + Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+function loadJSON(key, def){ try{ var v = localStorage.getItem(key); return v ? JSON.parse(v) : def; }catch(e){ return def; } }
+function saveJSON(key, v){ try{ localStorage.setItem(key, JSON.stringify(v)); }catch(e){} }
+function normalizeRoom(s){ return String(s==null?'':s).trim().toUpperCase().replace(/\s+/g,'').slice(0,12); }
+function ymdToday(){ var d = new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function fmtDate(ds){
+  if(!ds) return '';
+  var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(ds)); if(!m) return String(ds);
+  var d = new Date(+m[1], +m[2]-1, +m[3]);
+  return (+m[2])+'월 '+(+m[3])+'일 ('+WD[d.getDay()]+')';
+}
+function fmtDateShort(ts){ if(!ts) return ''; var d = new Date(ts); return (d.getMonth()+1)+'월 '+d.getDate()+'일'; }
+function fmtDateTime(ts){ if(!ts) return ''; var d = new Date(ts); return (d.getMonth()+1)+'.'+d.getDate()+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'); }
+function genreEmoji(g){ return GENRE_EMOJI[g] || GENRE_EMOJI['기타']; }
+function moodEmoji(m){ for(var i=0;i<MOODS.length;i++){ if(MOODS[i].id===m) return MOODS[i].emoji; } return ''; }
+function stampById(id){ for(var i=0;i<STAMPS.length;i++){ if(STAMPS[i].id===id) return STAMPS[i]; } return null; }
+function normNick(n){ return String(n==null?'':n).trim().toLowerCase(); }
+function ownerKey(e){ return String(e.no)+'|'+normNick(e.nick); }
+function starsHTML(n){ n = Math.max(0, Math.min(5, parseInt(n,10)||0)); var s=''; for(var i=1;i<=5;i++){ s += i<=n ? '★' : '<span class="off">★</span>'; } return '<span class="stars-view" aria-label="별점 '+n+'점">'+s+'</span>'; }
+function toast(msg){
+  var t = $('#toast'); if(!t) return;
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(toast._t); toast._t = setTimeout(function(){ t.classList.remove('show'); }, 2300);
+}
+
+/* ---------- 저장소 ---------- */
+function db(){
+  if(!STORE.rooms[S.room]) STORE.rooms[S.room] = {entries:{}, feedback:{}, likes:{}, tombs:{}};
+  var d = STORE.rooms[S.room];
+  if(!d.entries) d.entries = {}; if(!d.feedback) d.feedback = {}; if(!d.likes) d.likes = {}; if(!d.tombs) d.tombs = {};
+  return d;
+}
+function saveStore(){ saveJSON(LS.data, STORE); }
+function isMine(e){ return !!(S.me && e && String(e.no)===String(S.me.no) && normNick(e.nick)===normNick(S.me.nick)); }
+function likeCount(id){ var l = db().likes[id]||{}; var n=0; for(var k in l){ if(l[k]) n++; } return n; }
+function editable(e){ return !!(e && (isMine(e) || S.teacherUnlocked)); }
+function sortedByNo(){ return Object.keys(db().entries).map(function(k){ return db().entries[k]; }).sort(function(a,b){ return (parseInt(a.no,10)||0)-(parseInt(b.no,10)||0) || (a.createdAt||0)-(b.createdAt||0); }); }
+
+/* ============================================================
+   병합 규칙 (last-write-wins)
+   ============================================================ */
+function sanitizeEntry(e){
+  return {
+    id: String(e.id).slice(0,40), room: S.room, no: String(e.no==null?'':e.no).slice(0,3), nick: String(e.nick||'').slice(0,12),
+    cid: String(e.cid||'').slice(0,40), title: String(e.title||'').slice(0,60), author: String(e.author||'').slice(0,30),
+    genre: GENRES.indexOf(e.genre)>=0 ? e.genre : '', pages: (e.pages==null||e.pages==='') ? '' : String(e.pages).slice(0,4),
+    date: String(e.date||'').slice(0,10), rating: Math.max(0, Math.min(5, parseInt(e.rating,10)||0)),
+    mood: moodEmoji(e.mood) ? e.mood : '', template: TEMPLATES[e.template] ? e.template : 'simple',
+    fields: sanitizeFields(e.template, e.fields), share: e.share!==false,
+    createdAt: +e.createdAt || Date.now(), updatedAt: +e.updatedAt || +e.createdAt || Date.now()
+  };
+}
+function sanitizeFields(tk, f){
+  var out = {}; var t = TEMPLATES[tk] || TEMPLATES.simple;
+  if(f && typeof f==='object'){ t.fields.forEach(function(fd){ var v = f[fd.key]; if(v!=null && String(v).trim()) out[fd.key] = String(v).slice(0,420); }); }
+  return out;
+}
+function mergeEntry(e){
+  if(!e || !e.id || !e.title) return false;
+  var d = db();
+  if(d.tombs[e.id] && d.tombs[e.id] >= (+e.updatedAt||0)) return false;
+  var s = sanitizeEntry(e);
+  var cur = d.entries[s.id];
+  if(!cur || s.updatedAt > (+cur.updatedAt||0)){ d.entries[s.id] = s; return true; }
+  return false;
+}
+function mergeFb(id, fb){
+  if(!id || !fb) return false;
+  var d = db(); var cur = d.feedback[id];
+  var clean = {stamp: stampById(fb.stamp) ? fb.stamp : '', text: String(fb.text||'').slice(0,500), updatedAt: +fb.updatedAt || Date.now()};
+  if(!clean.stamp && !clean.text) return false;
+  if(!cur || clean.updatedAt > (+cur.updatedAt||0)){ d.feedback[id] = clean; return true; }
+  return false;
+}
+function mergeLike(id, cid, on){
+  if(!id || !cid) return false;
+  var d = db(); if(!d.likes[id]) d.likes[id] = {};
+  var had = !!d.likes[id][cid];
+  if(on){ d.likes[id][cid] = 1; return !had; }
+  if(had){ delete d.likes[id][cid]; return true; }
+  return false;
+}
+
+/* ============================================================
+   MQTT-over-WebSocket 릴레이 (grade4-rpg의 검증된 443 WSS 중계 방식)
+   ============================================================ */
+var Relay = (function(){
+  var BROKERS = [
+    {url:'wss://public:public@public.cloud.shiftr.io', sub:['mqtt'], user:'public', pass:'public'},
+    {url:'wss://broker.hivemq.com:8884/mqtt', sub:['mqtt'], user:'', pass:''},
+    {url:'wss://broker.emqx.io:8084/mqtt', sub:['mqtt'], user:'', pass:''}
+  ];
+  var TRIES_PER_BROKER = 2;
+  var curCfg = BROKERS[0];
+  var PREFIX = 'daegu-reading-log/v1/';
+  var ws=null, gen=0, closed=true, connack=false, ready=false, subscribed=false;
+  var topic='', cid='', pingTimer=null, retryTimer=null, attempts=0, openedAt=0;
+  var H = {onStatus:function(){}, onMsg:function(){}, onReady:function(){}};
+
+  function str(s){ var b = new TextEncoder().encode(s); var o = new Uint8Array(b.length+2); o[0]=b.length>>8; o[1]=b.length&255; o.set(b,2); return o; }
+  function cat(a,b){ var o = new Uint8Array(a.length+b.length); o.set(a,0); o.set(b,a.length); return o; }
+  function rem(len){ var o=[]; do{ var d=len%128; len=Math.floor(len/128); if(len>0) d|=128; o.push(d); }while(len>0); return new Uint8Array(o); }
+  function pkt(type, body){ if(!ws || ws.readyState!==1) return; try{ ws.send(cat(cat(new Uint8Array([type]), rem(body.length)), body)); }catch(e){} }
+  function connectPkt(){
+    var flags = curCfg.user ? 0xC2 : 0x02;
+    var b = cat(str('MQTT'), new Uint8Array([4, flags, 0, 50])); b = cat(b, str(cid));
+    if(curCfg.user){ b = cat(b, str(curCfg.user)); b = cat(b, str(curCfg.pass)); }
+    pkt(0x10, b);
+  }
+  function subPkt(t){ pkt(0x82, cat(cat(new Uint8Array([0,1]), str(t)), new Uint8Array([0]))); }
+
+  function open(){
+    var g = ++gen;
+    if(closed || typeof WebSocket==='undefined') return;
+    curCfg = BROKERS[Math.floor(attempts / TRIES_PER_BROKER) % BROKERS.length];
+    openedAt = Date.now();
+    var w; try{ w = new WebSocket(curCfg.url, curCfg.sub); }catch(e){ scheduleRetry(g); return; }
+    ws = w; w.binaryType = 'arraybuffer'; connack=false; ready=false; subscribed=false;
+    w.onopen = function(){ if(g!==gen || closed) return; connectPkt(); };
+    w.onmessage = function(ev){ if(g!==gen || closed) return; onData(ev.data); };
+    w.onerror = function(){};
+    w.onclose = function(){
+      if(g!==gen || closed) return;
+      ready=false; connack=false; subscribed=false;
+      if(pingTimer){ clearInterval(pingTimer); pingTimer=null; }
+      scheduleRetry(g);
+    };
+  }
+  function scheduleRetry(g){
+    if(closed || g!==gen) return;
+    attempts++;
+    H.onStatus('connecting');
+    var quick = (Date.now() - openedAt) < 1500;   // 바로 끊긴 경우(거절·502)는 짧게 기다려 빨리 다음 서버로
+    var wait = quick ? 450 : Math.min(6000, 1200 + attempts*600);
+    if(retryTimer) clearTimeout(retryTimer);
+    retryTimer = setTimeout(function(){ retryTimer=null; if(!closed && g===gen) open(); }, wait);
+  }
+  function onData(buf){
+    var b = new Uint8Array(buf), i=0;
+    while(i < b.length){
+      var type=b[i], mul=1, len=0, pos=i+1, d;
+      do{ d=b[pos++]; len += (d&127)*mul; mul*=128; }while(d&128);
+      var end = Math.min(b.length, pos+len), body = b.subarray(pos, end);
+      if(type===0x20){ if(body[1]===0){ connack=true; if(!subscribed){ subscribed=true; subPkt(topic); } } }
+      else if(type===0x90){
+        if(!ready){
+          ready=true; attempts=0;
+          if(pingTimer) clearInterval(pingTimer);
+          pingTimer = setInterval(function(){ pkt(0xC0, new Uint8Array(0)); }, 20000);
+          H.onStatus('online'); H.onReady();
+        }
+      }
+      else if((type & 0xF0) === 0x30){
+        var tl = (body[0]<<8) | body[1];
+        var txt = new TextDecoder().decode(body.subarray(2+tl));
+        var m = null; try{ m = JSON.parse(txt); }catch(e){ m = null; }
+        if(m && typeof m==='object' && m.f !== cid) H.onMsg(m);
+      }
+      i = end;
+    }
+  }
+  function publish(obj){
+    if(closed || !ready) return false;
+    obj.f = cid;
+    try{ pkt(0x30, cat(str(topic), new TextEncoder().encode(JSON.stringify(obj)))); return true; }catch(e){ return false; }
+  }
+  function start(room, clientId, handlers){
+    stop();
+    cid = clientId; topic = PREFIX + encodeURIComponent(room) + '/msg';
+    H = {onStatus:function(){}, onMsg:function(){}, onReady:function(){}};
+    if(handlers){ if(handlers.onStatus) H.onStatus = handlers.onStatus; if(handlers.onMsg) H.onMsg = handlers.onMsg; if(handlers.onReady) H.onReady = handlers.onReady; }
+    closed=false; attempts=0;
+    H.onStatus('connecting');
+    open();
+  }
+  function stop(){
+    closed=true; gen++;
+    if(pingTimer){ clearInterval(pingTimer); pingTimer=null; }
+    if(retryTimer){ clearTimeout(retryTimer); retryTimer=null; }
+    try{ if(ws) ws.close(); }catch(e){}
+    ws=null; ready=false; connack=false; subscribed=false;
+  }
+  return {start:start, stop:stop, publish:publish, isReady:function(){ return ready; }};
+})();
+
+function relayStart(){
+  if(!S.syncOn){ Relay.stop(); S.syncStatus='local'; renderSyncBadge(); renderRelayInfo(); return; }
+  S.syncStatus = 'connecting'; renderSyncBadge();
+  Relay.start(S.room, S.cid, {
+    onStatus: function(st){ S.syncStatus = st; renderSyncBadge(); renderRelayInfo(); },
+    onReady: function(){ renderSyncBadge(); renderRelayInfo(); sendHello(); },
+    onMsg: onRelayMsg
+  });
+}
+
+function sendHello(){
+  var d = db();
+  Relay.publish({t:'hello', have:Object.keys(d.entries)});
+}
+function sendSnapTo(haveArr){
+  var have = {}; (haveArr||[]).forEach(function(id){ have[id] = 1; });
+  var d = db();
+  var missing = []; for(var id in d.entries){ var e = d.entries[id]; if(!have[id] && !(d.tombs[id] && d.tombs[id] >= e.updatedAt)) missing.push(e); }
+  var fbs = Object.keys(d.feedback).map(function(id){ return {id:id, fb:d.feedback[id]}; });
+  var likes = Object.keys(d.likes).map(function(id){ return {id:id, l:d.likes[id]}; });
+  if(!missing.length && !fbs.length && !likes.length) return;
+  var chunks = []; for(var i=0;i<missing.length;i+=8) chunks.push(missing.slice(i, i+8));
+  if(!chunks.length) chunks.push([]);
+  chunks.forEach(function(items, idx){
+    var msg = {t:'snap', items:items};
+    if(idx===0){ msg.fbs = fbs; msg.likes = likes; }
+    Relay.publish(msg);
+  });
+}
+function mergeSnap(m){
+  var changed = false, newFbForMe = [];
+  (m.items||[]).forEach(function(e){ if(mergeEntry(e)) changed = true; });
+  (m.fbs||[]).forEach(function(x){ if(x && x.id && x.fb){ var was = !!db().feedback[x.id]; if(mergeFb(x.id, x.fb)){ changed = true; var en = db().entries[x.id]; if(was===false && en && isMine(en)) newFbForMe.push(x.id); } } });
+  (m.likes||[]).forEach(function(x){ if(x && x.id && x.l){ for(var c in x.l){ if(x.l[c]){ if(mergeLike(x.id, c, true)) changed = true; } } } });
+  if(changed){ saveStore(); afterRemoteChange(newFbForMe); }
+}
+function onRelayMsg(m){
+  if(!m || !m.t) return;
+  if(m.t === 'hello'){
+    var have = Array.isArray(m.have) ? m.have : [];
+    setTimeout(function(){ sendSnapTo(have); }, 180 + Math.floor(Math.random()*420));
+  }
+  else if(m.t === 'snap'){ mergeSnap(m); }
+  else if(m.t === 'entry'){
+    if(mergeEntry(m.e)){ saveStore(); afterRemoteChange([]); }
+  }
+  else if(m.t === 'fb'){
+    if(!m.id || !m.fb) return;
+    var was = !!db().feedback[m.id];
+    if(mergeFb(m.id, m.fb)){
+      saveStore();
+      var en = db().entries[m.id];
+      var mineFb = (en && isMine(en)) ? [m.id] : [];
+      afterRemoteChange(mineFb);
+    }
+  }
+  else if(m.t === 'like'){
+    if(mergeLike(m.id, m.f || m.cid, !!m.on)){ saveStore(); afterRemoteChange([]); }
+  }
+  else if(m.t === 'del'){
+    var d = db();
+    if(!d.tombs[m.id] || m.ts > d.tombs[m.id]) d.tombs[m.id] = +m.ts || Date.now();
+    if(d.entries[m.id] && d.tombs[m.id] >= (d.entries[m.id].updatedAt||0)){ delete d.entries[m.id]; delete d.feedback[m.id]; }
+    saveStore(); afterRemoteChange([]);
+  }
+}
+function afterRemoteChange(newFbForMe){
+  if(newFbForMe && newFbForMe.length){
+    toast('💌 선생님 피드백이 도착했어요!');
+    try{ if(navigator.vibrate) navigator.vibrate(60); }catch(e){}
+  }
+  renderAll();
+}
+
+/* ============================================================
+   화면 전환
+   ============================================================ */
+function showJoinView(){
+  $('#joinView').classList.remove('hidden');
+  $('#app').classList.add('hidden');
+  $('#joinRoom').value = S.room || DEFAULT_ROOM;
+  var locked = !!URL_ROOM;
+  $('#joinRoom').readOnly = locked;
+  $('#joinRoomLock').classList.toggle('hidden', !locked);
+  $('#joinNo').value = '';
+  $('#joinNick').value = '';
+  $('#joinErr').classList.add('hidden');
+}
+function showApp(){
+  $('#joinView').classList.add('hidden');
+  $('#app').classList.remove('hidden');
+  applyTab();
+}
+function enterTeacherView(){
+  S.teacherView = true; S.tab = 'teacher';
+  showApp();
+  renderAll();
+  window.scrollTo(0,0);
+}
+function switchTab(tab){
+  if(['write','mine','tree','teacher'].indexOf(tab) < 0) return;
+  if((tab==='write' || tab==='mine' || tab==='tree') && !S.me && !S.teacherView){ return; }
+  S.tab = tab;
+  applyTab();
+  window.scrollTo(0,0);
+}
+function applyTab(){
+  $$('.tab-btn').forEach(function(b){ var on = b.getAttribute('data-tab')===S.tab; b.classList.toggle('on', on); b.setAttribute('aria-selected', on?'true':'false'); });
+  $$('.tab-panel').forEach(function(p){ p.classList.toggle('active', p.id === 'tab-'+S.tab); });
+  if(S.tab==='mine') renderMine();
+  else if(S.tab==='tree') renderTree();
+  else if(S.tab==='teacher') renderTeacher();
+  else renderWriteState();
+  updateTabBadges();
+  renderSyncBadge();
+}
+
+/* ============================================================
+   렌더 — 공통
+   ============================================================ */
+function renderRoomChip(){ $('#roomChip').textContent = S.room + '반'; }
+function renderAll(){
+  renderRoomChip(); renderSyncBadge(); updateTabBadges();
+  if(S.tab==='mine') renderMine();
+  else if(S.tab==='tree') renderTree();
+  else if(S.tab==='teacher') renderTeacher();
+  else renderWriteState();
+  renderRelayInfo();
+}
+function renderSyncBadge(){
+  var b = $('#syncBadge'); if(!b) return;
+  var st = S.syncOn ? S.syncStatus : 'local';
+  b.className = 'sync-badge ' + st;
+  b.setAttribute('data-status', st);
+  if(st==='online'){ b.innerHTML = '<i></i>실시간 연동됨'; b.title = '같은 반 친구·선생님의 독서록과 피드백이 바로바로 연결돼요.'; }
+  else if(st==='connecting'){ b.innerHTML = '<i></i>연동 재시도 중'; b.title = '실시간 연결을 다시 시도하고 있어요. 그동안에도 이 기기에는 모두 저장돼요.'; }
+  else { b.innerHTML = '<i></i>기기 저장'; b.title = '이 기기에만 저장되는 중이에요. 선생님 도구에서 실시간 연동을 켤 수 있어요.'; }
+}
+function renderRelayInfo(){
+  var el = $('#relayState'); if(!el) return;
+  var st = S.syncOn ? S.syncStatus : 'local';
+  el.className = 'relay-state ' + st;
+  el.textContent = st==='online' ? '● 실시간 연동됨' : (st==='connecting' ? '● 연동 재시도 중' : '● 기기 저장');
+  var tg = $('#relayToggle'); if(tg) tg.checked = S.syncOn;
+}
+function updateTabBadges(){
+  var mine = 0, pending = 0, all = 0;
+  if(S.me){ for(var id in db().entries){ if(isMine(db().entries[id])) mine++; } }
+  for(var id2 in db().entries){ all++; if(!db().feedback[id2]) pending++; }
+  $('#mineCount').textContent = mine ? String(mine) : '';
+  $('#teacherCount').textContent = (S.teacherUnlocked && pending) ? String(pending) : '';
+  $$('.tab-btn[data-tab="mine"]').forEach(function(b){ if(!S.me) b.classList.remove('on'); });
+}
+function needStudentHTML(){
+  return '<div class="need-card"><div class="need-emoji">🙋</div><h2>학생으로 들어오면 이 화면을 볼 수 있어요</h2><p>번호와 닉네임만 있으면 바로 시작할 수 있어요.</p><button type="button" class="primary big" data-gojoin="1">교실에 참여하기 →</button></div>';
+}
+
+/* ============================================================
+   렌더 — 쓰기 화면
+   ============================================================ */
+function buildStaticChips(){
+  $('#genreChips').innerHTML = GENRES.map(function(g){ return '<button type="button" class="chip" data-genre="'+esc(g)+'">'+genreEmoji(g)+' '+esc(g)+'</button>'; }).join('');
+  $('#moodChips').innerHTML = MOODS.map(function(m){ return '<button type="button" class="chip" data-mood="'+esc(m.id)+'">'+m.emoji+' '+esc(m.id)+'</button>'; }).join('');
+  $('#tplChips').innerHTML = Object.keys(TEMPLATES).map(function(k){ return '<button type="button" class="tpl-chip" data-tpl="'+k+'">'+TEMPLATES[k].label+'</button>'; }).join('');
+  $('#tplBody').innerHTML = Object.keys(TEMPLATES).map(function(k){
+    var t = TEMPLATES[k];
+    return '<div class="tpl-pane" data-pane="'+k+'">' + t.fields.map(function(f){
+      var id = 'f_'+k+'_'+f.key;
+      return '<div class="field"><label for="'+id+'">'+esc(f.label)+'</label>' + (f.ta
+        ? '<textarea id="'+id+'" data-key="'+f.key+'" rows="3" maxlength="400" placeholder="'+esc(f.ph)+'"></textarea>'
+        : '<input id="'+id+'" type="text" data-key="'+f.key+'" maxlength="120" placeholder="'+esc(f.ph)+'" autocomplete="off">') + '</div>';
+    }).join('') + '</div>';
+  }).join('');
+  $('#quickRow').innerHTML = QUICK_PHRASES.map(function(p){ return '<button type="button" data-quick="'+esc(p)+'">+ '+esc(p)+'</button>'; }).join('');
+}
+function setActiveTemplate(tk){
+  if(!TEMPLATES[tk]) tk = 'simple';
+  S.form.template = tk;
+  $$('#tplChips .tpl-chip').forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-tpl')===tk); });
+  $$('#tplBody .tpl-pane').forEach(function(p){ p.classList.toggle('on', p.getAttribute('data-pane')===tk); });
+}
+function syncChoiceUI(){
+  $$('#genreChips .chip').forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-genre')===S.form.genre); });
+  $$('#moodChips .chip').forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-mood')===S.form.mood); });
+  $$('#starRow .star-btn').forEach(function(b){ b.classList.toggle('on', parseInt(b.getAttribute('data-star'),10) <= S.form.rating); });
+  $('#ratingLabel').textContent = S.form.rating ? ('별 '+S.form.rating+'개') : '별을 눌러 주세요';
+  $$('#tplChips .tpl-chip').forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-tpl')===S.form.template); });
+}
+function renderWriteState(){
+  var hasMe = !!S.me;
+  $('#needStudent').classList.toggle('hidden', hasMe);
+  $('#writeMain').classList.toggle('hidden', !hasMe);
+  $('#switchStudent').classList.toggle('hidden', !hasMe);
+  if(hasMe) $('#writeGreet').innerHTML = '번호 <b>'+esc(S.me.no)+'</b> · <b>'+esc(S.me.nick)+'</b> — 오늘 읽은 책을 기록해 보세요!';
+}
+function resetForm(){
+  S.editingId = null;
+  S.form = {rating:0, genre:'', mood:'', template:'simple'};
+  $('#fTitle').value = ''; $('#fAuthor').value = ''; $('#fPages').value = ''; $('#fDate').value = ymdToday(); $('#fShare').checked = true;
+  $$('#tplBody [data-key]').forEach(function(el){ el.value = ''; });
+  setActiveTemplate('simple'); syncChoiceUI();
+  $('#editBanner').classList.add('hidden');
+  $('#submitBtn').textContent = '📮 독서록 제출하기';
+  $('#formErr').classList.add('hidden');
+  $('#entryForm').classList.remove('hidden');
+  $('#submitSuccess').classList.add('hidden');
+}
+function collectFields(){
+  var tk = S.form.template;
+  var pane = $('#tplBody .tpl-pane[data-pane="'+tk+'"]'); if(!pane) return {};
+  var out = {};
+  $$('[data-key]', pane).forEach(function(el){ var v = el.value.trim(); if(v) out[el.getAttribute('data-key')] = v.slice(0,400); });
+  return out;
+}
+function onSubmitEntry(ev){
+  if(ev) ev.preventDefault();
+  if(!S.me){ toast('먼저 교실에 참여해 주세요'); return; }
+  var errEl = $('#formErr');
+  var title = $('#fTitle').value.trim();
+  var fields = collectFields();
+  var msg = '';
+  if(!title) msg = '📕 책 제목을 적어 주세요.';
+  else if(!S.form.rating) msg = '⭐ 별점을 눌러 주세요.';
+  else if(!Object.keys(fields).length) msg = '📝 오늘 쓴 내용을 한 칸 이상 채워 주세요.';
+  if(msg){ errEl.textContent = msg; errEl.classList.remove('hidden'); errEl.scrollIntoView({block:'center', behavior:'smooth'}); return; }
+  errEl.classList.add('hidden');
+
+  var now = Date.now();
+  var d = db();
+  var entry;
+  if(S.editingId && d.entries[S.editingId] && isMine(d.entries[S.editingId])){
+    var cur = d.entries[S.editingId];
+    entry = {
+      id: cur.id, room: S.room, no: String(cur.no), nick: cur.nick, cid: S.cid,
+      title: title.slice(0,60), author: $('#fAuthor').value.trim().slice(0,30), genre: S.form.genre || '',
+      pages: $('#fPages').value.trim().slice(0,4), date: $('#fDate').value || ymdToday(), rating: S.form.rating,
+      mood: S.form.mood || '', template: S.form.template, fields: fields, share: $('#fShare').checked,
+      createdAt: cur.createdAt, updatedAt: now
+    };
+    d.entries[entry.id] = entry; saveStore();
+    Relay.publish({t:'entry', e:entry});
+    resetForm(); renderAll();
+    toast('✏️ 독서록을 고쳤어요');
+    switchTab('mine');
+    return;
+  }
+  entry = {
+    id: uid('e_'), room: S.room, no: String(S.me.no), nick: S.me.nick, cid: S.cid,
+    title: title.slice(0,60), author: $('#fAuthor').value.trim().slice(0,30), genre: S.form.genre || '',
+    pages: $('#fPages').value.trim().slice(0,4), date: $('#fDate').value || ymdToday(), rating: S.form.rating,
+    mood: S.form.mood || '', template: S.form.template, fields: fields, share: $('#fShare').checked,
+    createdAt: now, updatedAt: now
+  };
+  d.entries[entry.id] = entry; saveStore();
+  Relay.publish({t:'entry', e:entry});
+  renderAll();
+  resetForm();
+  $('#entryForm').classList.add('hidden');
+  $('#submitSuccess').classList.remove('hidden');
+  $('#successSub').innerHTML = '「' + esc(entry.title) + '」 — 선생님이 피드백을 남기면 <b>내 독서록</b>에서 바로 볼 수 있어요.';
+  window.scrollTo({top:0, behavior:'smooth'});
+  toast('📮 독서록을 냈어요!');
+}
+function startEdit(id){
+  var e = db().entries[id]; if(!e || !isMine(e)) return;
+  S.editingId = id;
+  S.form = {rating: e.rating||0, genre: e.genre||'', mood: e.mood||'', template: TEMPLATES[e.template] ? e.template : 'simple'};
+  $('#fTitle').value = e.title||''; $('#fAuthor').value = e.author||''; $('#fPages').value = e.pages||''; $('#fDate').value = e.date || ymdToday(); $('#fShare').checked = e.share !== false;
+  setActiveTemplate(S.form.template);
+  var pane = $('#tplBody .tpl-pane[data-pane="'+S.form.template+'"]');
+  $$('[data-key]', pane).forEach(function(el){ el.value = (e.fields && e.fields[el.getAttribute('data-key')]) || ''; });
+  syncChoiceUI();
+  $('#editBanner').classList.remove('hidden');
+  $('#submitBtn').textContent = '✏️ 고친 내용 저장하기';
+  $('#submitSuccess').classList.add('hidden');
+  $('#entryForm').classList.remove('hidden');
+  $('#formErr').classList.add('hidden');
+  switchTab('write');
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+function deleteEntry(id){
+  var e = db().entries[id]; if(!e || !isMine(e)) return;
+  if(!window.confirm('「' + e.title + '」 독서록을 지울까요? 되돌릴 수 없어요.')) return;
+  var d = db(); var ts = Date.now();
+  d.tombs[id] = ts; delete d.entries[id]; delete d.feedback[id]; delete d.likes[id];
+  saveStore(); Relay.publish({t:'del', id:id, ts:ts});
+  if(S.editingId === id) resetForm();
+  renderAll(); toast('🗑️ 독서록을 지웠어요');
+}
+
+/* ============================================================
+   렌더 — 내 독서록
+   ============================================================ */
+function templateFieldsHTML(e, compact){
+  var t = TEMPLATES[e.template] || TEMPLATES.simple;
+  var html = '';
+  t.fields.forEach(function(f){
+    var v = e.fields && e.fields[f.key]; if(!v) return;
+    html += '<div class="tf"><span class="tf-label">'+esc(f.label)+'</span><p class="tf-text">'+esc(v)+'</p></div>';
+  });
+  return html;
+}
+function fbNoteHTML(entry){
+  var fb = db().feedback[entry.id];
+  if(fb){
+    var st = stampById(fb.stamp);
+    return '<div class="fb-note">'
+      + '<div class="fb-note-head"><span class="fb-label">💌 선생님 한마디</span><span class="fb-when">'+fmtDateShort(fb.updatedAt)+'</span></div>'
+      + '<div class="fb-note-body">'
+      + (st ? '<div class="fb-stamp"><span class="fb-stamp-emoji">'+st.emoji+'</span><span class="fb-stamp-text">'+esc(st.label)+'</span></div>' : '')
+      + (fb.text ? '<p class="fb-text">'+esc(fb.text)+'</p>' : '')
+      + '</div></div>';
+  }
+  return '<div class="fb-wait">⏳ 선생님 피드백을 기다리고 있어요</div>';
+}
+function myCardHTML(e){
+  return '<article class="log-card" data-id="'+esc(e.id)+'">'
+    + '<div class="log-top">'
+    + '<span class="date-chip">📅 '+esc(fmtDate(e.date))+'</span>'
+    + '<span class="genre-chip">'+genreEmoji(e.genre)+' '+esc(e.genre||'기타')+'</span>'
+    + (e.mood ? '<span class="mood-chip">'+moodEmoji(e.mood)+' '+esc(e.mood)+'</span>' : '')
+    + (e.share !== false ? '<span class="share-chip">🌳 책나무 공개</span>' : '<span class="share-chip off">🔒 나만 보기</span>')
+    + '</div>'
+    + '<h3 class="log-title">'+esc(e.title)+'</h3>'
+    + '<div class="log-sub">'
+    + (e.author ? '<span>✍️ '+esc(e.author)+'</span>' : '')
+    + (e.pages ? '<span>· 📄 '+esc(e.pages)+'쪽</span>' : '')
+    + '<span>· '+starsHTML(e.rating)+'</span>'
+    + '<span>· '+(TEMPLATES[e.template]||TEMPLATES.simple).label+'</span>'
+    + '</div>'
+    + '<div class="log-body">'+templateFieldsHTML(e)+'</div>'
+    + fbNoteHTML(e)
+    + '<div class="log-actions"><button type="button" class="ghost small" data-edit="'+esc(e.id)+'">✏️ 고치기</button>'
+    + '<button type="button" class="ghost small danger" data-del="'+esc(e.id)+'">🗑️ 지우기</button></div>'
+    + '</article>';
+}
+function calcStreak(entries){
+  var set = {};
+  entries.forEach(function(e){ if(e.date) set[e.date] = 1; });
+  var cur = new Date(); cur.setHours(12,0,0,0);
+  function ds(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+  if(!set[ds(cur)]){ cur.setDate(cur.getDate()-1); if(!set[ds(cur)]) return 0; }
+  var n = 0;
+  while(set[ds(cur)]){ n++; cur.setDate(cur.getDate()-1); }
+  return n;
+}
+function renderMine(){
+  if(!S.me){ $('#myStats').innerHTML = ''; $('#myBookCta').innerHTML = ''; $('#myList').innerHTML = needStudentHTML(); return; }
+  var d = db();
+  var mine = Object.keys(d.entries).map(function(k){ return d.entries[k]; }).filter(isMine).sort(function(a,b){ return (b.createdAt||0)-(a.createdAt||0); });
+  var fbCount = mine.filter(function(e){ return !!d.feedback[e.id]; }).length;
+  var streak = calcStreak(mine);
+  $('#myStats').innerHTML = '<span class="stat-pill">📚 읽은 책 <b>'+mine.length+'</b>권</span>'
+    + '<span class="stat-pill fire">🔥 <b>'+streak+'</b>일 연속</span>'
+    + '<span class="stat-pill fb">💌 피드백 <b>'+fbCount+'</b>개</span>';
+  renderMyBookCta(mine.length);
+  if(!mine.length){
+    $('#myList').innerHTML = '<div class="empty-card"><div class="em">📭</div><h3>아직 쓴 독서록이 없어요</h3><p>첫 번째 독서록을 써 볼까요? 선생님이 칭찬 도장을 남겨 줄 거예요.</p><button type="button" class="primary" data-gowrite="1">✏️ 독서록 쓰러 가기</button></div>';
+    return;
+  }
+  $('#myList').innerHTML = mine.map(myCardHTML).join('');
+}
+function renderMyBookCta(cnt){
+  var slot = $('#myBookCta'); if(!slot) return;
+  if(!S.me || !cnt){ slot.innerHTML = ''; return; }
+  slot.innerHTML = '<div class="book-cta">'
+    + '<div class="bc-emoji">📕</div>'
+    + '<div class="bc-text"><b>내 독서록을 한 권의 책으로!</b><small>쌓인 독서록을 표지·차례·본문·마무리가 있는 예쁜 책자로 엮어 인쇄하거나 PDF로 저장해요.</small></div>'
+    + '<button type="button" class="primary" id="myBookBtn">📕 책자 만들기 · 인쇄</button>'
+    + '</div>';
+  var btn = $('#myBookBtn');
+  if(btn) btn.addEventListener('click', function(){ openBook('student', null); });
+}
+
+/* ============================================================
+   렌더 — 우리 반 책나무
+   ============================================================ */
+function renderTreeFruits(n){
+  var g = $('#treeFruits'); if(!g) return;
+  var show = Math.min(n, FRUITS.length), s = '';
+  for(var i=0;i<show;i++){ var p = FRUITS[i]; var c = FRUIT_COLORS[i % FRUIT_COLORS.length];
+    s += '<circle cx="'+p[0]+'" cy="'+p[1]+'" r="6" fill="'+c+'"/><circle cx="'+(p[0]-2)+'" cy="'+(p[1]-2)+'" r="1.7" fill="rgba(255,255,255,.75)"/>'; }
+  g.innerHTML = s;
+}
+function treeCardHTML(e){
+  var likes = db().likes[e.id] || {};
+  var n = 0, liked = false;
+  for(var k in likes){ if(likes[k]){ n++; if(k===S.cid) liked = true; } }
+  return '<article class="tree-card" data-id="'+esc(e.id)+'">'
+    + '<div class="tc-head"><span class="who">번호 '+esc(e.no)+' · <b>'+esc(e.nick)+'</b></span>'
+    + '<button type="button" class="heart'+(liked?' on':'')+'" data-like="'+esc(e.id)+'" aria-label="좋아요" aria-pressed="'+(liked?'true':'false')+'">'+(liked?'❤️':'🤍')+' <span>'+n+'</span></button></div>'
+    + '<h3 class="tc-title">'+esc(e.title)+'</h3>'
+    + '<div class="tc-meta"><span>'+genreEmoji(e.genre)+' '+esc(e.genre||'기타')+'</span><span>· '+starsHTML(e.rating)+'</span>'
+    + (e.mood ? '<span>· '+moodEmoji(e.mood)+' '+esc(e.mood)+'</span>' : '')
+    + '</div>'
+    + '<div class="tc-body">'+templateFieldsHTML(e, true)+'</div>'
+    + '<div class="tc-foot">'+(e.author ? '✍️ '+esc(e.author)+' · ' : '')+esc(fmtDate(e.date))+'</div>'
+    + '</article>';
+}
+function renderTree(){
+  if(!S.me){ $('#treeCount').textContent = '0'; renderTreeFruits(0); $('#treeList').innerHTML = '<div style="grid-column:1/-1">'+needStudentHTML()+'</div>'; return; }
+  var d = db();
+  var list = Object.keys(d.entries).map(function(k){ return d.entries[k]; }).filter(function(e){ return e.share !== false; });
+  if(S.treeSort === 'hot') list.sort(function(a,b){ return likeCount(b.id)-likeCount(a.id) || (b.createdAt||0)-(a.createdAt||0); });
+  else list.sort(function(a,b){ return (b.createdAt||0)-(a.createdAt||0); });
+  $('#treeCount').textContent = String(list.length);
+  renderTreeFruits(list.length);
+  $('#treeList').innerHTML = list.length ? list.map(treeCardHTML).join('')
+    : '<div class="empty-card" style="grid-column:1/-1"><div class="em">🌱</div><h3>아직 책나무에 걸린 책이 없어요</h3><p>첫 번째 책을 책나무에 걸어 보세요!</p><button type="button" class="primary" data-gowrite="1">✏️ 독서록 쓰러 가기</button></div>';
+}
+function toggleLike(id){
+  if(!S.me){ toast('학생으로 참여하면 ❤️를 누를 수 있어요'); return; }
+  var d = db(); if(!d.entries[id]) return;
+  var on = !(d.likes[id] && d.likes[id][S.cid]);
+  mergeLike(id, S.cid, on);
+  saveStore(); Relay.publish({t:'like', id:id, on:on?1:0});
+  renderTree();
+}
+
+/* ============================================================
+   렌더 — 선생님
+   ============================================================ */
+function updatePinHint(){
+  var pin = localStorage.getItem(LS.pin);
+  var isDefault = !pin || pin === '1234';
+  $('#pinHint').classList.toggle('hidden', !isDefault);
+}
+function renderTeacherFilters(){
+  var d = db();
+  var nos = {}; var genres = {};
+  Object.keys(d.entries).forEach(function(k){ var e = d.entries[k]; nos[String(e.no)] = 1; genres[e.genre||'기타'] = 1; });
+  var curNo = S.tFilter.no, curGenre = S.tFilter.genre;
+  var noOpts = '<option value="">번호 전체</option>' + Object.keys(nos).sort(function(a,b){ return (parseInt(a,10)||0)-(parseInt(b,10)||0); }).map(function(n){ return '<option value="'+esc(n)+'"'+(n===curNo?' selected':'')+'>'+esc(n)+'번</option>'; }).join('');
+  var gOpts = '<option value="">분야 전체</option>' + GENRES.filter(function(g){ return genres[g]; }).map(function(g){ return '<option value="'+esc(g)+'"'+(g===curGenre?' selected':'')+'>'+genreEmoji(g)+' '+esc(g)+'</option>'; }).join('');
+  $('#filterNo').innerHTML = noOpts;
+  $('#filterGenre').innerHTML = gOpts;
+}
+function teacherFiltered(){
+  var d = db(); var f = S.tFilter; var q = (f.q||'').trim().toLowerCase();
+  var list = Object.keys(d.entries).map(function(k){ return d.entries[k]; });
+  if(f.status === 'pending') list = list.filter(function(e){ return !d.feedback[e.id]; });
+  else if(f.status === 'done') list = list.filter(function(e){ return !!d.feedback[e.id]; });
+  if(f.no) list = list.filter(function(e){ return String(e.no) === String(f.no); });
+  if(f.genre) list = list.filter(function(e){ return (e.genre||'기타') === f.genre; });
+  if(q) list = list.filter(function(e){
+    var fb = d.feedback[e.id];
+    var hay = [e.title, e.author, e.nick, '번호'+e.no, e.fields ? Object.keys(e.fields).map(function(k){ return e.fields[k]; }).join(' ') : '', fb ? fb.text : ''].join(' ').toLowerCase();
+    return hay.indexOf(q) >= 0;
+  });
+  list.sort(function(a,b){ return (b.createdAt||0)-(a.createdAt||0); });
+  return list;
+}
+function teacherCardHTML(e){
+  var d = db(); var fb = d.feedback[e.id];
+  return '<article class="t-card '+(fb?'done':'pending')+'" data-id="'+esc(e.id)+'">'
+    + '<div class="t-top"><div class="t-who"><span class="no-badge">'+esc(e.no)+'</span><b>'+esc(e.nick)+'</b><span class="t-when">'+esc(fmtDate(e.date))+'</span></div>'
+    + '<span class="status-chip '+(fb?'done':'pending')+'">'+(fb?'✅ 피드백 완료':'⏳ 피드백 대기')+'</span></div>'
+    + '<h3 class="t-title">📕 '+esc(e.title)+(e.author?'<span class="t-author">✍️ '+esc(e.author)+'</span>':'')+'</h3>'
+    + '<div class="t-meta"><span>'+genreEmoji(e.genre)+' '+esc(e.genre||'기타')+'</span><span>· '+starsHTML(e.rating)+'</span>'
+    + (e.mood ? '<span>· '+moodEmoji(e.mood)+' '+esc(e.mood)+'</span>' : '')
+    + (e.pages ? '<span>· 📄 '+esc(e.pages)+'쪽</span>' : '')
+    + '<span>· '+(TEMPLATES[e.template]||TEMPLATES.simple).label+'</span>'
+    + (e.share !== false ? '<span>· 🌳 공개</span>' : '<span>· 🔒 비공개</span>')
+    + '</div>'
+    + '<div class="t-body">'+templateFieldsHTML(e, true)+'</div>'
+    + (fb ? '<div class="t-fb">'+(fb.stamp ? (function(){ var st = stampById(fb.stamp); return st ? '<span class="stamp-chip">'+st.emoji+' '+esc(st.label)+'</span>' : ''; })() : '')+(fb.text ? '<span class="t-fb-text">“'+esc(fb.text)+'”</span>' : '')+'</div>' : '')
+    + '<div class="t-actions"><button type="button" class="primary" data-fb="'+esc(e.id)+'">'+(fb?'✏️ 피드백 고치기':'💌 피드백 남기기')+'</button></div>'
+    + '</article>';
+}
+function renderTeacherList(){
+  var list = teacherFiltered();
+  if(!list.length){
+    var hasAny = Object.keys(db().entries).length > 0;
+    $('#teacherList').innerHTML = '<div class="t-empty">'+(hasAny ? '🔍 조건에 맞는 독서록이 없어요. 거르는 조건을 바꿔 보세요.' : '📭 아직 도착한 독서록이 없어요.<br>학생들이 <b>독서록 쓰기</b>에서 제출하면 여기에 바로 나타나요.')+'</div>';
+    return;
+  }
+  $('#teacherList').innerHTML = list.map(teacherCardHTML).join('');
+}
+function renderQR(force){
+  var box = $('#qrBox'); if(!box) return;
+  if(!force && S._qrRoom === S.room) return;
+  if(typeof QRCode === 'undefined'){ box.innerHTML = '<span class="muted small">QR 생성기를 불러오지 못했어요</span>'; return; }
+  var text = location.origin + location.pathname + '?room=' + encodeURIComponent(S.room);
+  $('#qrUrl').textContent = text;
+  try{
+    var tmp = document.createElement('div');
+    var q = new QRCode(tmp, {text: text, width: 256, height: 256, correctLevel: QRCode.CorrectLevel.M});
+    var model = q._oQRCode, n = model.getModuleCount(), quiet = 4, total = n + quiet*2;
+    var path = '';
+    for(var r=0;r<n;r++) for(var c=0;c<n;c++) if(model.isDark(r,c)) path += 'M'+(c+quiet)+' '+(r+quiet)+'h1v1h-1z';
+    box.innerHTML = '<svg viewBox="0 0 '+total+' '+total+'" role="img" aria-label="교실 접속 QR 코드" shape-rendering="crispEdges"><rect width="'+total+'" height="'+total+'" fill="#ffffff"/><path d="'+path+'" fill="#2B2A33"/></svg>';
+    box._qr = {n:n, model:model, quiet:quiet};
+    S._qrRoom = S.room;
+  }catch(e){
+    box.innerHTML = '<span class="muted small">QR을 만들지 못했어요</span>';
+  }
+}
+function downloadQR(){
+  var box = $('#qrBox'); var q = box && box._qr;
+  if(!q){ toast('QR을 먼저 만들어 주세요'); return; }
+  var scale = 10, quiet = q.quiet, total = q.n + quiet*2, px = total*scale;
+  var cv = document.createElement('canvas'); cv.width = px; cv.height = px;
+  var ctx = cv.getContext('2d');
+  ctx.fillStyle = '#ffffff'; ctx.fillRect(0,0,px,px); ctx.fillStyle = '#2B2A33';
+  for(var r=0;r<q.n;r++) for(var c=0;c<q.n;c++) if(q.model.isDark(r,c)) ctx.fillRect((c+quiet)*scale, (r+quiet)*scale, scale, scale);
+  function save(url){ var a = document.createElement('a'); a.href = url; a.download = '독서록_QR_'+S.room+'.png'; document.body.appendChild(a); a.click(); a.remove(); }
+  if(cv.toBlob){ cv.toBlob(function(b){ if(!b){ toast('QR 저장에 실패했어요'); return; } var url = URL.createObjectURL(b); save(url); setTimeout(function(){ URL.revokeObjectURL(url); }, 4000); toast('⬇️ QR 이미지를 저장했어요'); }); }
+  else { save(cv.toDataURL('image/png')); }
+}
+function renderTeacher(){
+  var unlocked = S.teacherUnlocked;
+  $('#teacherGate').classList.toggle('hidden', unlocked);
+  $('#teacherDash').classList.toggle('hidden', !unlocked);
+  if(!unlocked){ updatePinHint(); return; }
+  var d = db();
+  var all = Object.keys(d.entries).map(function(k){ return d.entries[k]; });
+  var done = all.filter(function(e){ return !!d.feedback[e.id]; }).length;
+  $('#teacherSub').textContent = '반 코드 ' + S.room + ' · 오늘 ' + fmtDate(ymdToday());
+  $('#stTotal').textContent = String(all.length);
+  $('#stPending').textContent = String(all.length - done);
+  $('#stDone').textContent = String(done);
+  var students = {}; all.forEach(function(e){ students[ownerKey(e)] = 1; });
+  $('#stStudents').textContent = String(Object.keys(students).length);
+  var gc = {}; all.forEach(function(e){ var g = e.genre || '기타'; gc[g] = (gc[g]||0)+1; });
+  var top = Object.keys(gc).sort(function(a,b){ return gc[b]-gc[a]; }).slice(0,4);
+  $('#stGenres').innerHTML = top.length ? ('인기 분야: ' + top.map(function(g){ return '<span class="genre-chip">'+genreEmoji(g)+' '+esc(g)+' '+gc[g]+'권</span>'; }).join('')) : '<span class="muted small">아직 분야 통계가 없어요.</span>';
+  renderTeacherFilters();
+  renderBookTargets();
+  renderTeacherList();
+  renderQR();
+  $('#setRoom').placeholder = S.room;
+  $('#relayToggle').checked = S.syncOn;
+  renderRelayInfo();
+}
+function tryPin(ev){
+  if(ev) ev.preventDefault();
+  var v = ($('#pinInput').value || '').trim();
+  var pin = localStorage.getItem(LS.pin) || '1234';
+  if(v === pin){
+    S.teacherUnlocked = true; $('#pinInput').value = '';
+    $('#pinErr').classList.add('hidden');
+    renderTeacher(); updateTabBadges();
+    toast('👩‍🏫 선생님, 반가워요!');
+  } else {
+    $('#pinErr').classList.remove('hidden');
+    var card = $('#teacherGate');
+    card.classList.remove('shake'); void card.offsetWidth; card.classList.add('shake');
+    $('#pinInput').select();
+  }
+}
+
+/* ============================================================
+   피드백 모달
+   ============================================================ */
+function renderStampRow(){
+  $('#stampRow').innerHTML = STAMPS.map(function(s){
+    return '<button type="button" class="stamp-btn'+(S.fbStamp===s.id?' on':'')+'" data-stamp="'+s.id+'" aria-pressed="'+(S.fbStamp===s.id?'true':'false')+'"><span class="sb-emoji">'+s.emoji+'</span><span>'+esc(s.label)+'</span></button>';
+  }).join('');
+}
+function openFbModal(id){
+  var e = db().entries[id]; if(!e) return;
+  S.fbTargetId = id;
+  var fb = db().feedback[id] || null;
+  S.fbStamp = fb ? fb.stamp : '';
+  $('#fbEntryView').innerHTML = '<div class="fb-modal-entry">'
+    + '<div class="t-top"><div class="t-who"><span class="no-badge">'+esc(e.no)+'</span><b>'+esc(e.nick)+'</b><span class="t-when">'+esc(fmtDate(e.date))+'</span></div>'
+    + '<span class="status-chip '+(fb?'done':'pending')+'">'+(fb?'✅ 피드백 완료':'⏳ 피드백 대기')+'</span></div>'
+    + '<h3 class="log-title">📕 '+esc(e.title)+(e.author?' <span class="t-author">✍️ '+esc(e.author)+'</span>':'')+'</h3>'
+    + '<div class="t-meta"><span>'+genreEmoji(e.genre)+' '+esc(e.genre||'기타')+'</span><span>· '+starsHTML(e.rating)+'</span>'
+    + (e.mood ? '<span>· '+moodEmoji(e.mood)+' '+esc(e.mood)+'</span>' : '')
+    + (e.pages ? '<span>· 📄 '+esc(e.pages)+'쪽</span>' : '')
+    + '<span>· '+(TEMPLATES[e.template]||TEMPLATES.simple).label+'</span>'
+    + '</div>'
+    + '<div class="log-body" style="margin-bottom:0">'+templateFieldsHTML(e)+'</div>'
+    + '</div>';
+  $('#fbText').value = fb ? fb.text : '';
+  renderStampRow();
+  $('#fbModal').classList.remove('hidden');
+  document.body.classList.add('modal-open');
+  setTimeout(function(){ try{ $('#fbText').focus(); }catch(err){} }, 40);
+}
+function closeFbModal(){
+  $('#fbModal').classList.add('hidden');
+  document.body.classList.remove('modal-open');
+  S.fbTargetId = null; S.fbStamp = '';
+}
+function saveFeedback(){
+  var id = S.fbTargetId; if(!id || !db().entries[id]) return;
+  var text = $('#fbText').value.trim().slice(0,500);
+  if(!S.fbStamp && !text){ toast('도장이나 한마디를 하나는 남겨 주세요'); return; }
+  var fb = {stamp: S.fbStamp || '', text: text, updatedAt: Date.now()};
+  db().feedback[id] = fb; saveStore();
+  Relay.publish({t:'fb', id:id, fb:fb});
+  closeFbModal();
+  renderAll();
+  toast('💌 피드백을 보냈어요!');
+}
+
+/* ============================================================
+   내보내기 · 백업 · 인쇄
+   ============================================================ */
+function csvEscape(v){ v = (v==null?'':String(v)); if(/[",\r\n]/.test(v)) return '"'+v.replace(/"/g,'""')+'"'; return v; }
+function downloadBlob(content, name, type){
+  var blob = new Blob([content], {type:type});
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
+}
+function exportCsv(){
+  var d = db();
+  var rows = [['번호','닉네임','읽은날짜','책제목','지은이','분야','읽은쪽수','별점','느낌','글틀','내용1','내용2','책나무공개','제출일시','피드백도장','선생님피드백','피드백일시']];
+  sortedByNo().forEach(function(e){
+    var t = TEMPLATES[e.template] || TEMPLATES.simple;
+    var vals = t.fields.map(function(f){ return (e.fields && e.fields[f.key]) || ''; });
+    var fb = d.feedback[e.id] || {};
+    var st = stampById(fb.stamp);
+    rows.push([e.no, e.nick, e.date, e.title, e.author||'', e.genre||'', e.pages||'', e.rating||'', e.mood||'', t.short, vals[0]||'', vals[1]||'', e.share!==false?'O':'X', fmtDateTime(e.createdAt), st ? st.emoji+' '+st.label : '', fb.text||'', fb.updatedAt ? fmtDateTime(fb.updatedAt) : '']);
+  });
+  var csv = '\uFEFF' + rows.map(function(r){ return r.map(csvEscape).join(','); }).join('\r\n');
+  downloadBlob(csv, '독서록_'+S.room+'_'+ymdToday()+'.csv', 'text/csv;charset=utf-8');
+  toast('📊 CSV 파일을 만들었어요');
+}
+function exportJson(){
+  var d = db();
+  var payload = {app:'reading-log', version:1, room:S.room, exportedAt:new Date().toISOString(), entries:Object.keys(d.entries).map(function(k){ return d.entries[k]; }), feedback:d.feedback, likes:d.likes, tombs:d.tombs};
+  downloadBlob(JSON.stringify(payload, null, 2), '독서록_백업_'+S.room+'_'+ymdToday()+'.json', 'application/json');
+  toast('🗂️ 백업 파일을 만들었어요');
+}
+function importJsonFile(file){
+  if(!file) return;
+  var reader = new FileReader();
+  reader.onload = function(){
+    try{
+      var obj = JSON.parse(reader.result);
+      var items = Array.isArray(obj.entries) ? obj.entries : (obj.entries && typeof obj.entries === 'object' ? Object.keys(obj.entries).map(function(k){ return obj.entries[k]; }) : []);
+      var added = 0, merged = 0, addedList = [];
+      items.forEach(function(e){
+        if(!e || !e.id || !e.title) return;
+        var existed = !!db().entries[e.id];
+        if(mergeEntry(e)){ if(existed) merged++; else { added++; addedList.push(e.id); } }
+      });
+      var fbMerged = 0;
+      if(obj.feedback && typeof obj.feedback === 'object'){
+        Object.keys(obj.feedback).forEach(function(id){ if(mergeFb(id, obj.feedback[id])) fbMerged++; });
+      }
+      if(obj.likes && typeof obj.likes === 'object'){
+        Object.keys(obj.likes).forEach(function(id){ var l = obj.likes[id]||{}; for(var c in l){ if(l[c]) mergeLike(id, c, true); } });
+      }
+      saveStore();
+      addedList.forEach(function(id){ Relay.publish({t:'entry', e: db().entries[id]}); });
+      Object.keys(db().feedback).forEach(function(id){ Relay.publish({t:'fb', id:id, fb:db().feedback[id]}); });
+      renderAll();
+      toast('📥 불러왔어요 — 새 책 '+added+'권 · 합친 책 '+merged+'권 · 피드백 '+fbMerged+'개');
+    }catch(err){ toast('⚠️ JSON 파일을 읽지 못했어요'); }
+  };
+  reader.readAsText(file, 'utf-8');
+}
+function renderPrint(){
+  var d = db(); var list = sortedByNo();
+  $('#printArea').className = 'print-area print-portfolio';
+  var html = '<div class="print-head"><h1>📖 우리 반 독서록 모음</h1><p>'+esc(S.room)+'반 · 총 '+list.length+'권 · '+fmtDate(ymdToday())+' 기준</p></div>';
+  var groups = []; var idx = {};
+  list.forEach(function(e){ var k = ownerKey(e); if(!(k in idx)){ idx[k] = groups.length; groups.push({key:k, e:e, items:[]}); } groups[idx[k]].items.push(e); });
+  groups.forEach(function(g){
+    html += '<div class="print-student">'+esc(g.e.no)+'번 · '+esc(g.e.nick)+' — '+g.items.length+'권</div>';
+    g.items.forEach(function(e){
+      var t = TEMPLATES[e.template] || TEMPLATES.simple; var fb = d.feedback[e.id] || null;
+      var st = stampById(fb && fb.stamp);
+      html += '<div class="print-entry"><h3>「'+esc(e.title)+'」'+(e.author?' — '+esc(e.author):'')+'</h3>'
+        + '<div class="pe-meta">'+esc(fmtDate(e.date))+' · '+(e.genre||'기타')+(e.pages?' · '+esc(e.pages)+'쪽':'')+' · 별점 '+esc(e.rating)+'점'+(e.mood?' · '+esc(e.mood):'')+' · '+esc(t.short)+(e.share!==false?' · 책나무 공개':' · 비공개')+'</div>';
+      t.fields.forEach(function(f){ var v = e.fields && e.fields[f.key]; if(v) html += '<div class="pe-field"><b>'+esc(f.label)+':</b><div>'+esc(v)+'</div></div>'; });
+      if(fb){ html += '<div class="pe-fb"><b>'+(st ? st.emoji+' '+esc(st.label) : '💌 선생님 피드백')+'</b>'+(fb.text ? ' — '+esc(fb.text) : '')+'</div>'; }
+      html += '</div>';
+    });
+  });
+  $('#printArea').innerHTML = html;
+}
+function printPortfolio(){ renderPrint(); setTimeout(function(){ try{ window.print(); }catch(e){} }, 60); }
+
+/* ============================================================
+   방 · PIN · 학생 참여
+   ============================================================ */
+function joinSubmit(ev){
+  if(ev) ev.preventDefault();
+  var room = normalizeRoom($('#joinRoom').value) || S.room || DEFAULT_ROOM;
+  var noRaw = ($('#joinNo').value || '').trim();
+  var nick = ($('#joinNick').value || '').trim().replace(/\s+/g,' ').slice(0,12);
+  var no = parseInt(noRaw, 10);
+  var err = '';
+  if(!(no >= 1 && no <= 99)) err = '번호는 1~99 사이 숫자로 적어 주세요.';
+  else if(!nick) err = '닉네임을 적어 주세요. (예: 호랑이, 책벌레)';
+  else if(/^1?[0-9]{2,3}[- .]?[0-9]{3,4}[- .]?[0-9]{4}$/.test(nick.replace(/\s/g,''))) err = '전화번호처럼 보여요. 별명으로 바꿔 주세요!';
+  if(err){ var e = $('#joinErr'); e.textContent = err; e.classList.remove('hidden'); return; }
+  $('#joinErr').classList.add('hidden');
+  var roomChanged = room !== S.room;
+  S.room = room; S.me = {no:String(no), nick:nick};
+  saveJSON(LS.id, {cid:S.cid, room:S.room, no:String(no), nick:nick});
+  try{ localStorage.setItem(LS.room, S.room); }catch(e2){}
+  S.teacherView = false;
+  S.tab = 'write';
+  resetForm();
+  if(roomChanged){ S._qrRoom = ''; relayStart(); }
+  else if(S.syncOn && S.syncStatus === 'online'){ sendHello(); }
+  showApp();
+  renderAll();
+  toast(nick + '님, 교실에 들어왔어요! 📚');
+}
+function switchStudent(){
+  S.me = null; S.teacherView = false;
+  try{ localStorage.removeItem(LS.id); }catch(e){}
+  resetForm();
+  showJoinView();
+}
+function changeRoom(){
+  var r = normalizeRoom($('#setRoom').value);
+  if(!r){ toast('반 코드를 입력해 주세요'); return; }
+  if(r === S.room){ toast('지금 쓰는 반 코드예요'); return; }
+  if(!window.confirm('반 코드를 \'' + S.room + '\'에서 \'' + r + '\'(으)로 바꿀까요?\n학생들은 새 QR로 들어오면 되고, 지금 기기에 저장된 \'' + S.room + '\' 독서록은 그대로 보관돼요.')) return;
+  S.room = r; S._qrRoom = '';
+  try{ localStorage.setItem(LS.room, r); }catch(e){}
+  if(S.me){ saveJSON(LS.id, {cid:S.cid, room:r, no:S.me.no, nick:S.me.nick}); }
+  $('#setRoom').value = '';
+  relayStart();
+  renderAll(); renderQR(true);
+  toast('🏫 반 코드를 ' + r + '(으)로 바꿨어요');
+}
+function changePin(){
+  var v = ($('#setPin').value || '').trim();
+  if(!/^\d{4}$/.test(v)){ toast('PIN은 숫자 4자리로 정해 주세요'); return; }
+  try{ localStorage.setItem(LS.pin, v); }catch(e){}
+  $('#setPin').value = '';
+  updatePinHint();
+  toast('🔐 선생님 PIN을 바꿨어요');
+}
+function copyLink(){
+  var text = location.origin + location.pathname + '?room=' + encodeURIComponent(S.room);
+  function ok(){ toast('🔗 링크를 복사했어요'); }
+  if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(text).then(ok, function(){ fallback(); }); }
+  else fallback();
+  function fallback(){
+    try{ var ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove(); ok(); }catch(e){ toast(text); }
+  }
+}
+
+/* ============================================================
+   독서 책자 (표지 · 차례 · 본문 · 마무리) — 미리보기 & 인쇄/PDF
+   ============================================================ */
+function pad2(n){ n = parseInt(n,10)||0; return (n<10?'0':'')+n; }
+function starsText(n){ n = Math.max(0, Math.min(5, parseInt(n,10)||0)); var s=''; for(var i=1;i<=5;i++) s += (i<=n ? '★' : '☆'); return s; }
+function periodLabel(a, b){
+  function f(d){ return d ? String(d).replace(/-/g,'.') : ''; }
+  if(a && b && a !== b) return f(a) + ' ~ ' + f(b);
+  return f(a || b);
+}
+function cloneEntry(e){ var c = {}; for(var k in e) c[k] = e[k]; return c; }
+function bookEntriesFor(mode, key){
+  var d = db();
+  var all = Object.keys(d.entries).map(function(k){ return d.entries[k]; });
+  if(mode === 'class') return all.filter(function(e){ return e.share !== false; });
+  if(mode === 'student') return S.me ? all.filter(isMine) : [];
+  if(mode === 'pick' && key) return all.filter(function(e){ return ownerKey(e) === key; });
+  return [];
+}
+function bookStats(list, isClass){
+  var d = db(); var pages = 0, gc = {}, stamps = 0, students = {};
+  list.forEach(function(e){
+    pages += parseInt(e.pages, 10) || 0;
+    var g = e.genre || '기타'; gc[g] = (gc[g]||0) + 1;
+    students[ownerKey(e)] = 1;
+    var fb = d.feedback[e.id]; if(fb && fb.stamp) stamps++;
+  });
+  var topGenre = '', topN = 0;
+  Object.keys(gc).forEach(function(g){ if(gc[g] > topN){ topN = gc[g]; topGenre = g; } });
+  return {count:list.length, pages:pages, topGenre:topGenre, topLabel: topGenre ? (genreEmoji(topGenre)+' '+topGenre) : '—', stamps:stamps, students:Object.keys(students).length};
+}
+function bookEntryHTML(e){
+  var d = db(), fb = d.feedback[e.id], st = fb ? stampById(fb.stamp) : null;
+  var t = TEMPLATES[e.template] || TEMPLATES.simple;
+  var meta = [];
+  if(e.date) meta.push('📅 ' + fmtDate(e.date));
+  meta.push('🏷️ ' + (e.genre || '기타'));
+  if(e.pages) meta.push('📄 ' + esc(e.pages) + '쪽');
+  if(e.mood) meta.push(moodEmoji(e.mood) + ' ' + esc(e.mood));
+  meta.push('📝 ' + t.short);
+  var fields = '';
+  t.fields.forEach(function(f){ var v = e.fields && e.fields[f.key]; if(v) fields += '<div class="bk-field"><div class="bk-field-lab">'+esc(f.label)+'</div><div class="bk-field-text">'+esc(v)+'</div></div>'; });
+  var fbHtml;
+  if(fb){
+    fbHtml = '<div class="bk-fb">'
+      + (st ? '<div class="bk-stamp"><span class="bk-stamp-e">'+st.emoji+'</span><span class="bk-stamp-t">'+esc(st.label)+'</span></div>' : '')
+      + '<div class="bk-fb-note"><div class="bk-fb-lab">💌 선생님 한마디</div>'
+      + (fb.text ? '<div class="bk-fb-text">'+esc(fb.text)+'</div>' : '')
+      + '</div></div>';
+  } else {
+    fbHtml = '<div class="bk-fb empty"><div class="bk-fb-note"><div class="bk-fb-lab">💌 선생님 한마디</div><div class="bk-fb-blank"></div></div></div>';
+  }
+  return '<div class="bk-e-head"><span class="bk-seq">' + pad2(e.__seq) + '</span>'
+    + '<h3 class="bk-e-title">' + esc(e.title) + '</h3>'
+    + (e.author ? '<span class="bk-e-author">' + esc(e.author) + '</span>' : '')
+    + '<span class="bk-e-stars">' + starsText(e.rating) + '</span></div>'
+    + '<div class="bk-e-meta">' + meta.join(' · ') + '</div>'
+    + '<div class="bk-e-fields">' + fields + '</div>'
+    + fbHtml;
+}
+function coverPageHTML(opts, stats){
+  var isClass = opts.mode === 'class';
+  var badge = isClass
+    ? '👧 ' + stats.students + '명 · 📚 ' + stats.count + '권 · 📄 ' + stats.pages + '쪽'
+    : '📚 ' + stats.count + '권 · 📄 ' + stats.pages + '쪽 · 🌟 칭찬 도장 ' + stats.stamps + '개';
+  return '<div class="bk-page bk-cover"><div class="bk-frame">'
+    + '<div class="bk-cover-top">우리 반 독서록 · ' + esc(S.room) + '반</div>'
+    + '<div class="bk-emblem">📖</div>'
+    + '<h1 class="bk-title">' + esc(opts.title) + '</h1>'
+    + '<div class="bk-rule"><span>✦</span></div>'
+    + '<div class="bk-who">' + esc(opts.whoLine) + '</div>'
+    + (opts.period ? '<div class="bk-period">' + esc(opts.period) + '</div>' : '')
+    + '<div class="bk-badge-row"><span class="bk-badge">' + esc(badge) + '</span></div>'
+    + '<div class="bk-cover-foot">' + new Date().getFullYear() + '학년도 · ' + esc(fmtDate(ymdToday())) + ' 엮음</div>'
+    + '</div></div>';
+}
+function backPageHTML(opts, stats){
+  var isClass = opts.mode === 'class';
+  var cards = isClass ? [
+      ['🧑‍🤝‍🧑', stats.students + '명', '함께한 친구'],
+      ['📚', stats.count + '권', '함께 읽은 책'],
+      ['📄', stats.pages + '쪽', '함께 넘긴 쪽수'],
+      ['🌟', stats.stamps + '개', '칭찬 도장']
+    ] : [
+      ['📚', stats.count + '권', '읽은 책'],
+      ['📄', stats.pages + '쪽', '총 읽은 쪽수'],
+      [stats.topGenre ? genreEmoji(stats.topGenre) : '🏷️', stats.topGenre || '—', '가장 많이 읽은 분야'],
+      ['🌟', stats.stamps + '개', '받은 칭찬 도장']
+    ];
+  var closing = opts.closing
+    ? '<p class="bk-closing-text">' + esc(opts.closing) + '</p>'
+    : '<div class="bk-closing-lines"><span></span><span></span><span></span></div>';
+  return '<div class="bk-page bk-backpage">'
+    + '<div class="bk-pg-head"><span>' + esc(opts.title) + '</span><span>마무리</span></div>'
+    + '<div class="bk-back-inner">'
+    + '<h2 class="bk-back-h">' + (isClass ? '📊 우리 반 독서 기록' : '📊 나의 독서 기록') + '</h2>'
+    + '<div class="bk-stat-grid">' + cards.map(function(c){ return '<div class="bk-stat"><span class="ic">'+c[0]+'</span><div><div class="num">'+esc(c[1])+'</div><div class="lab">'+esc(c[2])+'</div></div></div>'; }).join('') + '</div>'
+    + '<div class="bk-closing"><div class="bk-closing-h">💌 선생님의 한마디</div>' + closing + '<div class="bk-sign">' + esc(S.room) + '반 담임 선생님</div></div>'
+    + '<div class="bk-back-end">— 책을 좋아하는 마음, 오래오래 반짝이길 —</div>'
+    + '</div>'
+    + '<div class="bk-pg-foot"></div>'
+    + '</div>';
+}
+function buildBookInto(root, opts){
+  root.innerHTML = '';
+  var list = bookEntriesFor(opts.mode, opts.key).map(cloneEntry).sort(function(a,b){
+    return String(a.date||'').localeCompare(String(b.date||'')) || (a.createdAt||0)-(b.createdAt||0);
+  });
+  var sections = [];
+  if(opts.mode === 'class'){
+    var map = {};
+    list.forEach(function(e){ var k = ownerKey(e); if(!map[k]){ map[k] = {key:k, head:{no:e.no, nick:e.nick}, items:[]}; sections.push(map[k]); } map[k].items.push(e); });
+    sections.sort(function(a,b){ return (parseInt(a.head.no,10)||0)-(parseInt(b.head.no,10)||0) || String(a.head.nick).localeCompare(String(b.head.nick)); });
+  } else {
+    sections = [{key:'me', head:null, items:list}];
+  }
+  var seq = 0;
+  sections.forEach(function(sec){ sec.items.forEach(function(e){ seq++; e.__seq = seq; }); });
+  var stats = bookStats(list, opts.mode === 'class');
+
+  /* ---- 본문 페이지 (실제 높이를 재서 1~2편씩 안전하게 나눔) ---- */
+  var bodyEls = [], seqToPage = {}, pageNo = 0, curBody = null, curPageEl = null, curCount = 0;
+  function newBodyPage(headHtml, runHead){
+    pageNo++; curCount = 0;
+    var pg = document.createElement('div'); pg.className = 'bk-page bk-bodypage';
+    var head = document.createElement('div'); head.className = 'bk-pg-head';
+    head.innerHTML = '<span>' + esc(opts.title) + '</span><span>' + esc(runHead || '') + '</span>';
+    var body = document.createElement('div'); body.className = 'bk-pg-body';
+    if(headHtml){ var sh = document.createElement('div'); sh.className = 'bk-stu-head'; sh.innerHTML = headHtml; body.appendChild(sh); }
+    var foot = document.createElement('div'); foot.className = 'bk-pg-foot'; foot.textContent = '– ' + pageNo + ' –';
+    pg.appendChild(head); pg.appendChild(body); pg.appendChild(foot);
+    root.appendChild(pg);
+    bodyEls.push(pg); curPageEl = pg; curBody = body;
+  }
+  sections.forEach(function(sec){
+    var runHead = sec.head ? (sec.head.no + '번 ' + sec.head.nick) : (opts.whoLine && opts.mode !== 'class' ? opts.whoLine : '');
+    curPageEl = null;
+    sec.items.forEach(function(e, idx){
+      if(!curPageEl){
+        var headHtml = (idx === 0 && sec.head) ? '<span class="bk-sh-no">' + esc(sec.head.no) + '</span><b>' + esc(sec.head.nick) + '</b><span class="bk-sh-count">' + sec.items.length + '권</span>' : '';
+        newBodyPage(headHtml, runHead);
+      }
+      var el = document.createElement('div'); el.className = 'bk-entry'; el.innerHTML = bookEntryHTML(e);
+      curBody.appendChild(el);
+      if(curBody.scrollHeight > curBody.clientHeight + 2){
+        curBody.removeChild(el);
+        if(curCount === 0){
+          curBody.appendChild(el); el.classList.add('bk-shrink');
+          if(curBody.scrollHeight > curBody.clientHeight + 2) el.classList.add('bk-shrink2');
+        } else {
+          newBodyPage('', runHead);
+          curBody.appendChild(el);
+          if(curBody.scrollHeight > curBody.clientHeight + 2) el.classList.add('bk-shrink');
+        }
+      }
+      curCount++;
+      seqToPage[e.id] = pageNo;
+    });
+  });
+
+  /* ---- 조립: 표지 → 차례 → 본문 → 마무리 ---- */
+  bodyEls.forEach(function(pg){ root.removeChild(pg); });
+  var tmp = document.createElement('div'); tmp.innerHTML = coverPageHTML(opts, stats); root.appendChild(tmp.firstElementChild);
+
+  /* 차례 페이지들 (넘치면 다음 차례 페이지로) */
+  var tocPages = 0, tocList = null;
+  function addTocPage(){
+    var pg = document.createElement('div'); pg.className = 'bk-page bk-tocpage';
+    pg.innerHTML = '<div class="bk-pg-head"><span>' + esc(opts.title) + '</span><span>차례</span></div>'
+      + '<h2 class="bk-toc-h"' + (tocPages > 0 ? ' style="visibility:hidden"' : '') + '>차 례</h2>'
+      + '<div class="bk-toc-list"></div><div class="bk-pg-foot"></div>';
+    root.appendChild(pg); tocPages++;
+    return pg.querySelector('.bk-toc-list');
+  }
+  tocList = addTocPage();
+  function pushTocRow(el){
+    tocList.appendChild(el);
+    if(tocList.scrollHeight > tocList.clientHeight + 2){
+      tocList.removeChild(el);
+      tocList = addTocPage();
+      tocList.appendChild(el);
+    }
+  }
+  sections.forEach(function(sec){
+    if(sec.head && opts.mode === 'class'){
+      var h = document.createElement('div'); h.className = 'bk-toc-stu';
+      h.innerHTML = '<span>' + esc(sec.head.no) + '번</span><span>' + esc(sec.head.nick) + '</span><span class="cnt">' + sec.items.length + '권</span>';
+      pushTocRow(h);
+    }
+    sec.items.forEach(function(e){
+      var r = document.createElement('div'); r.className = 'bk-toc-row';
+      r.innerHTML = '<span class="no">' + pad2(e.__seq) + '</span><span class="ttl">' + esc(e.title) + '</span>'
+        + (e.author ? '<span class="au">' + esc(e.author) + '</span>' : '')
+        + '<span class="dots"></span><span class="dt">' + esc(String(e.date||'').replace(/-/g,'.')) + '</span>'
+        + '<span class="st">' + starsText(e.rating) + '</span><span class="pg">' + (seqToPage[e.id] || 1) + '</span>';
+      pushTocRow(r);
+    });
+  });
+
+  bodyEls.forEach(function(pg){ root.appendChild(pg); });
+  tmp.innerHTML = backPageHTML(opts, stats); root.appendChild(tmp.firstElementChild);
+}
+function fitBookPreview(){
+  var vp = $('#bkViewport'), sc = $('#bkScaler'), pg = $('#bkPages');
+  if(!vp || !pg || $('#bookModal').classList.contains('hidden')) return;
+  var pageW = pg.offsetWidth || 794;
+  var firstPage = pg.querySelector('.bk-page');
+  var pageH = firstPage ? firstPage.offsetHeight : 1123;
+  var availW = Math.max(200, vp.clientWidth - 26);
+  var availH = Math.max(200, vp.clientHeight - 26);
+  var k = S.bkZoom === 'width' ? Math.min(1, availW / pageW) : Math.min(availW / pageW, availH / pageH);
+  k = Math.max(0.2, k);
+  var h = pg.scrollHeight || pageH;
+  sc.style.width = Math.ceil(pageW * k) + 'px';
+  sc.style.height = Math.ceil(h * k) + 'px';
+  pg.style.transform = 'scale(' + k + ')';
+}
+function setBookZoom(mode){
+  S.bkZoom = mode === 'width' ? 'width' : 'page';
+  var a = $('#bkZoomPage'), b = $('#bkZoomWidth');
+  if(a) a.classList.toggle('on', S.bkZoom === 'page');
+  if(b) b.classList.toggle('on', S.bkZoom === 'width');
+  $('#bkViewport').scrollTop = 0;
+  fitBookPreview();
+}
+function rebuildBook(){
+  var pg = $('#bkPages'); if(!pg || !S.book) return;
+  S.book.title = (($('#bkTitle').value || '').trim() || '나의 독서 이야기').slice(0,40);
+  S.book.period = ($('#bkPeriod').value || '').trim().slice(0,40);
+  S.book.closing = ($('#bkClosing').value || '').trim().slice(0,300);
+  buildBookInto(pg, S.book);
+  fitBookPreview();
+}
+var _bkT = null;
+function rebuildBookSoon(){ clearTimeout(_bkT); _bkT = setTimeout(rebuildBook, 180); }
+function openBook(mode, key){
+  var d = db();
+  var list = bookEntriesFor(mode, key).map(cloneEntry).sort(function(a,b){ return String(a.date||'').localeCompare(String(b.date||'')) || (a.createdAt||0)-(b.createdAt||0); });
+  if(!list.length){
+    if(mode === 'student') toast('첫 독서록을 쓰면 나만의 책자로 만들 수 있어요');
+    else if(mode === 'class') toast('학급 문집에 실을 ‘책나무 공개’ 독서록이 아직 없어요');
+    else toast('이 학생의 독서록이 아직 없어요');
+    return;
+  }
+  var first = list[0], last = list[list.length-1];
+  var period = periodLabel(first.date, last.date);
+  var totalPages = 0; list.forEach(function(e){ totalPages += parseInt(e.pages,10)||0; });
+  var opts = {mode: mode, key: key || null, closing: '', period: period};
+  var note = '';
+  if(mode === 'class'){
+    var stu = {}; list.forEach(function(e){ stu[ownerKey(e)] = 1; });
+    var priv = Object.keys(d.entries).filter(function(k){ return d.entries[k].share === false; }).length;
+    opts.title = '우리 반 독서 문집';
+    opts.whoLine = S.room + '반 · ' + Object.keys(stu).length + '명이 함께 만든 책';
+    note = '🌳 책나무에 공개한 독서록 ' + list.length + '권이 실려요.' + (priv ? ' (비공개 ' + priv + '권은 빠져요.)' : '') + ' 학생 이름 대신 번호·닉네임으로 나와요.';
+  } else if(mode === 'student'){
+    opts.title = '나의 독서 이야기';
+    opts.whoLine = '번호 ' + S.me.no + ' · ' + S.me.nick;
+    note = '내가 쓴 독서록 ' + list.length + '권이 모두 들어가요(비공개 포함). 표지·차례·본문·마무리까지 한 권의 책으로 엮어요.';
+  } else {
+    opts.title = first.nick + '의 독서 이야기';
+    opts.whoLine = '번호 ' + first.no + ' · ' + first.nick;
+    note = '이 학생의 독서록 ' + list.length + '권이 모두 들어가요. 표지·차례·본문·마무리까지 한 권의 책으로 엮어요.';
+  }
+  S.book = opts;
+  $('#bkModalTitle').textContent = mode === 'class' ? '📕 우리 반 독서 문집 미리보기' : '📕 나만의 독서 책자 미리보기';
+  $('#bkTitle').value = opts.title;
+  $('#bkPeriod').value = opts.period;
+  $('#bkClosing').value = '';
+  $('#bkNote').textContent = note;
+  $('#bookModal').classList.remove('hidden');
+  document.body.classList.add('modal-open');
+  $('#bkViewport').scrollTop = 0;
+  setBookZoom('page');
+  rebuildBook();
+  setTimeout(fitBookPreview, 30);
+}
+function closeBookModal(){
+  $('#bookModal').classList.add('hidden');
+  if($('#fbModal').classList.contains('hidden')) document.body.classList.remove('modal-open');
+  S.book = null;
+}
+function printBook(){
+  rebuildBook();
+  $('#printArea').className = 'print-area print-book';
+  $('#printArea').innerHTML = '<div class="bk-pages bk-print">' + $('#bkPages').innerHTML + '</div>';
+  setTimeout(function(){ try{ window.print(); }catch(e){} }, 80);
+}
+function renderBookTargets(){
+  var sel = $('#bkTarget'); if(!sel) return;
+  var d = db(); var map = {};
+  Object.keys(d.entries).forEach(function(k){ var e = d.entries[k]; var ok = ownerKey(e); if(!map[ok]) map[ok] = {no:e.no, nick:e.nick, n:0}; map[ok].n++; });
+  var cur = sel.value;
+  var keys = Object.keys(map).sort(function(a,b){ return (parseInt(map[a].no,10)||0)-(parseInt(map[b].no,10)||0) || String(map[a].nick).localeCompare(String(map[b].nick)); });
+  sel.innerHTML = '<option value="__class__">🏫 전체 학급 문집 (우리 반 모두)</option>'
+    + keys.map(function(k){ return '<option value="' + esc(k) + '">' + esc(map[k].no) + '번 ' + esc(map[k].nick) + ' (' + map[k].n + '권)</option>'; }).join('');
+  if(cur && (cur === '__class__' || map[cur])) sel.value = cur;
+}
+
+/* ============================================================
+   이벤트 연결
+   ============================================================ */
+function bindEvents(){
+  $('#joinForm').addEventListener('submit', joinSubmit);
+  $('#joinTeacherLink').addEventListener('click', enterTeacherView);
+  $('#pinForm').addEventListener('submit', tryPin);
+  $('#teacherLock').addEventListener('click', function(){ S.teacherUnlocked = false; renderTeacher(); updateTabBadges(); });
+  $('#switchStudent').addEventListener('click', switchStudent);
+  $('#goJoinBtn').addEventListener('click', function(){ S.teacherView = false; showJoinView(); });
+
+  $$('.tab-btn').forEach(function(b){ b.addEventListener('click', function(){ switchTab(b.getAttribute('data-tab')); }); });
+  $('#syncBadge').addEventListener('click', function(){
+    var st = S.syncOn ? S.syncStatus : 'local';
+    toast(st==='online' ? '🟢 실시간 연동 중 — 같은 반 친구·선생님과 바로 이어져요' : (st==='connecting' ? '🟡 연결을 다시 시도하고 있어요. 이 기기에는 저장돼요' : '⚪ 이 기기에만 저장 중 — 선생님 도구에서 실시간 연동을 켤 수 있어요'));
+  });
+
+  /* write form */
+  $('#genreChips').addEventListener('click', function(ev){ var b = ev.target.closest('[data-genre]'); if(!b) return; var g = b.getAttribute('data-genre'); S.form.genre = (S.form.genre === g) ? '' : g; syncChoiceUI(); });
+  $('#moodChips').addEventListener('click', function(ev){ var b = ev.target.closest('[data-mood]'); if(!b) return; var m = b.getAttribute('data-mood'); S.form.mood = (S.form.mood === m) ? '' : m; syncChoiceUI(); });
+  $('#starRow').addEventListener('click', function(ev){ var b = ev.target.closest('[data-star]'); if(!b) return; S.form.rating = parseInt(b.getAttribute('data-star'), 10); syncChoiceUI(); });
+  $('#tplChips').addEventListener('click', function(ev){ var b = ev.target.closest('[data-tpl]'); if(!b) return; setActiveTemplate(b.getAttribute('data-tpl')); });
+  $('#entryForm').addEventListener('submit', onSubmitEntry);
+  $('#cancelEdit').addEventListener('click', function(){ resetForm(); syncChoiceUI(); });
+  $('#goMineBtn').addEventListener('click', function(){ $('#submitSuccess').classList.add('hidden'); switchTab('mine'); });
+  $('#writeMoreBtn').addEventListener('click', function(){ $('#submitSuccess').classList.add('hidden'); resetForm(); $('#fTitle').focus(); });
+
+  /* my logs / tree (delegated) */
+  $('#myList').addEventListener('click', function(ev){
+    var ed = ev.target.closest('[data-edit]'); if(ed){ startEdit(ed.getAttribute('data-edit')); return; }
+    var dl = ev.target.closest('[data-del]'); if(dl){ deleteEntry(dl.getAttribute('data-del')); return; }
+    if(ev.target.closest('[data-gowrite]')) switchTab('write');
+    if(ev.target.closest('[data-gojoin]')){ S.teacherView = false; showJoinView(); }
+  });
+  $('#treeList').addEventListener('click', function(ev){
+    var lk = ev.target.closest('[data-like]'); if(lk){ toggleLike(lk.getAttribute('data-like')); return; }
+    if(ev.target.closest('[data-gowrite]')) switchTab('write');
+    if(ev.target.closest('[data-gojoin]')){ S.teacherView = false; showJoinView(); }
+  });
+  $('#treeSort').addEventListener('click', function(ev){
+    var b = ev.target.closest('[data-sort]'); if(!b) return;
+    S.treeSort = b.getAttribute('data-sort');
+    $$('#treeSort button').forEach(function(x){ x.classList.toggle('on', x.getAttribute('data-sort') === S.treeSort); });
+    renderTree();
+  });
+
+  /* teacher filters */
+  $('#filterStatus').addEventListener('click', function(ev){ var b = ev.target.closest('[data-status]'); if(!b) return; S.tFilter.status = b.getAttribute('data-status'); $$('#filterStatus button').forEach(function(x){ x.classList.toggle('on', x === b); }); renderTeacherList(); });
+  $('#filterNo').addEventListener('change', function(){ S.tFilter.no = $('#filterNo').value; renderTeacherList(); });
+  $('#filterGenre').addEventListener('change', function(){ S.tFilter.genre = $('#filterGenre').value; renderTeacherList(); });
+  $('#filterQuery').addEventListener('input', function(){ S.tFilter.q = $('#filterQuery').value; renderTeacherList(); });
+  $('#teacherList').addEventListener('click', function(ev){ var b = ev.target.closest('[data-fb]'); if(b) openFbModal(b.getAttribute('data-fb')); });
+
+  /* feedback modal */
+  $('#fbClose').addEventListener('click', closeFbModal);
+  $('#fbCancel').addEventListener('click', closeFbModal);
+  $('#fbModal').addEventListener('click', function(ev){ if(ev.target.closest('[data-close]')) closeFbModal(); });
+  $('#stampRow').addEventListener('click', function(ev){ var b = ev.target.closest('[data-stamp]'); if(!b) return; var id = b.getAttribute('data-stamp'); S.fbStamp = (S.fbStamp === id) ? '' : id; renderStampRow(); });
+  $('#quickRow').addEventListener('click', function(ev){ var b = ev.target.closest('[data-quick]'); if(!b) return; var ta = $('#fbText'); var p = b.getAttribute('data-quick'); ta.value = (ta.value.trim() ? ta.value.replace(/\s+$/,'') + ' ' : '') + p; ta.focus(); });
+  $('#fbSave').addEventListener('click', saveFeedback);
+  document.addEventListener('keydown', function(ev){ if(ev.key === 'Escape'){ if(!$('#fbModal').classList.contains('hidden')) closeFbModal(); if(!$('#bookModal').classList.contains('hidden')) closeBookModal(); } });
+
+  /* book maker */
+  $('#teacherBookBtn').addEventListener('click', function(){
+    var tc = $('#toolsCard'); tc.open = true;
+    try{ $('#bookBox').scrollIntoView({behavior:'smooth', block:'center'}); }catch(e){}
+    try{ $('#bkTarget').focus({preventScroll:true}); }catch(e){}
+  });
+  $('#bkMakeBtn').addEventListener('click', function(){
+    var v = $('#bkTarget').value;
+    if(v === '__class__') openBook('class', null); else openBook('pick', v);
+  });
+  $('#bkClose').addEventListener('click', closeBookModal);
+  $('#bkCancel').addEventListener('click', closeBookModal);
+  $('#bookModal').addEventListener('click', function(ev){ if(ev.target.closest('[data-bkclose]')) closeBookModal(); });
+  $('#bkTitle').addEventListener('input', rebuildBookSoon);
+  $('#bkPeriod').addEventListener('input', rebuildBookSoon);
+  $('#bkClosing').addEventListener('input', rebuildBookSoon);
+  $('#bkZoomPage').addEventListener('click', function(){ setBookZoom('page'); });
+  $('#bkZoomWidth').addEventListener('click', function(){ setBookZoom('width'); });
+  $('#bkPrint').addEventListener('click', printBook);
+  window.addEventListener('resize', function(){ if(!$('#bookModal').classList.contains('hidden')) fitBookPreview(); });
+
+  /* tools */
+  $('#copyLink').addEventListener('click', copyLink);
+  $('#downloadQR').addEventListener('click', downloadQR);
+  $('#saveRoom').addEventListener('click', changeRoom);
+  $('#savePin').addEventListener('click', changePin);
+  $('#exportCsv').addEventListener('click', exportCsv);
+  $('#exportJson').addEventListener('click', exportJson);
+  $('#importJson').addEventListener('change', function(ev){ importJsonFile(ev.target.files && ev.target.files[0]); ev.target.value = ''; });
+  $('#printBtn').addEventListener('click', printPortfolio);
+  $('#relayToggle').addEventListener('change', function(){
+    S.syncOn = $('#relayToggle').checked;
+    try{ localStorage.setItem(LS.sync, S.syncOn ? '1' : '0'); }catch(e){}
+    if(S.syncOn) relayStart(); else { Relay.stop(); S.syncStatus='local'; renderSyncBadge(); renderRelayInfo(); }
+  });
+
+  document.addEventListener('visibilitychange', function(){
+    if(!document.hidden && S.syncOn && S.syncStatus === 'online') sendHello();
+  });
+}
+
+/* ============================================================
+   시작
+   ============================================================ */
+function init(){
+  /* 저장된 값 읽기 */
+  var cid = null; try{ cid = localStorage.getItem(LS.cid); }catch(e){}
+  if(!cid){ cid = 'c' + Math.random().toString(36).slice(2,10) + Date.now().toString(36); try{ localStorage.setItem(LS.cid, cid); }catch(e){} }
+  S.cid = cid;
+
+  var qs = new URLSearchParams(location.search);
+  URL_ROOM = normalizeRoom(qs.get('room') || '');
+  var savedId = loadJSON(LS.id, null);
+  var savedRoom = null; try{ savedRoom = localStorage.getItem(LS.room); }catch(e){}
+  S.room = URL_ROOM || (savedId && savedId.room) || savedRoom || DEFAULT_ROOM;
+  S.room = normalizeRoom(S.room) || DEFAULT_ROOM;
+
+  if(savedId && savedId.no && savedId.nick && savedId.room === S.room){
+    S.me = {no: String(savedId.no), nick: savedId.nick};
+  } else { S.me = null; }
+  try{ S.syncOn = localStorage.getItem(LS.sync) !== '0'; }catch(e){ S.syncOn = true; }
+
+  STORE = loadJSON(LS.data, {rooms:{}});
+  if(!STORE || typeof STORE !== 'object' || !STORE.rooms) STORE = {rooms:{}};
+  /* 이 기기가 알고 있던 피드백 기록 */
+  Object.keys(db().feedback).forEach(function(id){ knownFb[id] = 1; });
+
+  buildStaticChips();
+  bindEvents();
+  resetForm();
+  renderRoomChip();
+
+  relayStart();
+
+  if(S.me){
+    showApp();
+    renderAll();
+  } else {
+    showJoinView();
+  }
+  booted = true;
+}
+
+if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();
+</script>
+</body>
+</html>
