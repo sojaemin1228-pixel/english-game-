@@ -68,7 +68,7 @@ img,svg{max-width:100%}
 .join-brand{display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;margin-bottom:22px}
 .brand-mark{width:64px;height:64px;border-radius:20px;display:grid;place-items:center;font-size:32px;background:linear-gradient(135deg,#7FAE82,#4C7A52);box-shadow:0 10px 20px rgba(76,122,82,.28)}
 .join-brand h1{font-size:26px;letter-spacing:-.02em;font-weight:900}
-.join-brand p{color:var(--ink2);font-size:14.5px}
+.join-brand p{color:var(--ink2);font-size:14.5px;word-break:keep-all}
 .join-form{display:flex;flex-direction:column;gap:14px}
 .field{display:flex;flex-direction:column;gap:6px;min-width:0}
 .field label,.flabel{font-size:13.5px;font-weight:800;color:var(--ink2);display:flex;align-items:center;gap:6px;flex-wrap:wrap}
@@ -136,6 +136,7 @@ textarea{resize:vertical;line-height:28px;min-height:90px;
 .subj-chip.on{background:var(--cl);border-color:var(--c);color:var(--cd);box-shadow:0 4px 12px rgba(120,90,40,.14);transform:translateY(-1px)}
 .subj-head{display:flex;align-items:center;gap:9px;background:var(--cl,#F6F0E2);border:1px solid var(--c,#D8C7A6);border-left:7px solid var(--c,#C9A96A);border-radius:14px;padding:10px 13px;color:var(--cd,#5B564A);font-weight:900;font-size:15px}
 .subj-head .sh-emoji{font-size:21px}
+.subj-head>span:not(.sh-emoji){white-space:nowrap;flex:0 0 auto}
 .subj-head small{font-weight:700;color:var(--cd,#5B564A);opacity:.82;font-size:12.5px}
 .prompt-fields{display:flex;flex-direction:column;gap:14px}
 .und-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
@@ -507,6 +508,66 @@ textarea{resize:vertical;line-height:28px;min-height:90px;
 .book-foot{flex-wrap:wrap;align-items:center}
 .bk-hint{flex:1 1 200px;font-size:12.5px;color:var(--ink2);text-align:left;line-height:1.4}
 
+/* ---------- student session bar · logout ---------- */
+.session-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:#fff;border:1px solid var(--line);border-left:6px solid var(--sage);border-radius:16px;padding:9px 12px;margin-bottom:14px;box-shadow:var(--shadow-sm)}
+.sb-who{font-size:13.5px;color:var(--ink2);font-weight:700;display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}
+.sb-who b{color:var(--ink);font-size:15px;font-weight:900}
+.sb-mode{font-size:11.5px;font-weight:800;border-radius:999px;padding:3px 9px;background:var(--gold-l);border:1px solid #EAD08A;color:var(--gold-d);white-space:nowrap}
+.logout-btn{margin-left:auto;border:1.5px solid #EDB9B0;background:var(--rose-l);color:#9C3328;border-radius:12px;padding:8px 13px;font-weight:900;font-size:13px;white-space:nowrap}
+.logout-btn:hover{background:#F7D9D3}
+
+/* ---------- join: PIN step · shared tablet · keypad ---------- */
+.join-step{display:flex;flex-direction:column;gap:14px}
+.shared-check{display:flex!important;flex-direction:row!important;align-items:center;gap:8px;font-size:12.8px;font-weight:800;color:var(--ink2);background:var(--cream2);border:1px solid var(--line);border-radius:12px;padding:9px 11px;cursor:pointer;line-height:1.35}
+.shared-check input{width:18px;height:18px;accent-color:var(--sage);flex:0 0 auto}
+.pin-who{display:flex;align-items:center;gap:7px;font-size:15px;color:var(--ink2);font-weight:700;flex-wrap:wrap}
+.pin-who b{font-size:19px;color:var(--ink);font-weight:900}
+.pin-who .no-badge{min-width:32px;height:32px;font-size:15px}
+.pin-desc{font-size:13px;color:var(--ink2);line-height:1.55;background:var(--sage-l);border:1px dashed #B9D2B8;border-radius:12px;padding:9px 12px}
+.pin-fields{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pin-fields.single{grid-template-columns:1fr}
+.pin-input{text-align:center;letter-spacing:.5em;font-size:22px!important;font-weight:900;padding:10px 8px!important}
+.pin-pad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:330px;margin:0 auto;width:100%}
+.pin-pad button{border:1.5px solid var(--line);background:#fff;border-radius:14px;padding:11px 0;font-size:20px;font-weight:900;color:var(--ink);box-shadow:0 2px 0 #EBDFC7}
+.pin-pad button:active{transform:translateY(1px);box-shadow:none}
+.pin-pad button[data-pd="del"],.pin-pad button[data-pd="clr"]{font-size:14px;color:var(--ink2);font-weight:800}
+.pin-pad button:disabled{opacity:.45}
+.pin-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.pin-actions .primary{flex:1 1 190px}
+.join-err.cd,.form-err.cd{background:var(--gold-l);border-color:#EAD08A;color:var(--gold-d)}
+
+/* ---------- teacher: sub tabs · student accounts ---------- */
+.sub-tabs{display:flex;gap:6px;margin-bottom:14px;background:var(--cream2);border:1px solid var(--line);border-radius:16px;padding:4px;width:fit-content;max-width:100%}
+.sub-tabs button{border:none;background:transparent;border-radius:12px;padding:9px 14px;font-size:13.5px;font-weight:900;color:var(--ink2);display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.sub-tabs button.on{background:#fff;color:var(--sage-d);box-shadow:0 2px 8px rgba(120,90,40,.14)}
+.sub-tabs .tab-badge{background:var(--sage)}
+.acct-note{background:var(--sage-l);border:1px dashed #B9D2B8;border-radius:16px;padding:11px 14px;font-size:12.8px;color:var(--sage-d);line-height:1.6;margin-bottom:12px}
+.acct-note b{font-weight:900}
+.acct-sub{font-size:13.5px;font-weight:800;color:var(--ink2);margin-bottom:10px}
+.acct-list{display:flex;flex-direction:column;gap:10px;max-width:1120px}
+.acct-card{background:#fff;border:1px solid var(--line);border-left:6px solid var(--sage);border-radius:18px;box-shadow:var(--shadow-sm);padding:12px 14px;display:flex;flex-direction:column;gap:7px}
+.acct-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.acct-name{font-size:16px;font-weight:900}
+.acct-pin{font-size:12px;font-weight:900;border-radius:999px;padding:4px 10px;white-space:nowrap}
+.acct-pin.ok{background:var(--sage-l);color:var(--sage-d);border:1px solid #B9D2B8}
+.acct-pin.reset{background:var(--gold-l);color:var(--gold-d);border:1px solid #EAD08A}
+.acct-pin.none{background:var(--rose-l);color:#9C3328;border:1px solid #EDB9B0}
+.acct-meta{display:flex;gap:4px 14px;flex-wrap:wrap;font-size:12.5px;color:var(--ink2);font-weight:700}
+.acct-meta b{color:var(--ink);font-weight:900}
+.acct-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.acct-btn{border:1.5px solid var(--line);background:#fff;border-radius:11px;padding:8px 12px;font-size:13px;font-weight:800;color:var(--ink2)}
+.acct-btn.reset:not(:disabled){border-color:#EAD08A;background:var(--gold-l);color:var(--gold-d)}
+.acct-btn.del{border-color:#EDB9B0;background:var(--rose-l);color:#9C3328}
+.acct-btn:disabled{opacity:.45;cursor:default}
+.small-modal{max-width:440px}
+.del-who{display:flex;align-items:center;gap:8px;font-size:14px;flex-wrap:wrap}
+.del-who b{font-size:19px;font-weight:900}
+.del-note{font-size:13.5px;color:var(--ink2);line-height:1.55}
+.del-opt{display:flex;align-items:flex-start;gap:8px;background:var(--rose-l);border:1px solid #EDB9B0;border-radius:12px;padding:10px 12px;font-size:13.5px;font-weight:800;color:#9C3328;cursor:pointer;line-height:1.4}
+.del-opt input{width:18px;height:18px;margin-top:2px;accent-color:var(--rose);flex:0 0 auto}
+.del-opt input:disabled + span{opacity:.55}
+.modal-foot .primary.danger{background:linear-gradient(135deg,#D97062,#B33F34);box-shadow:0 6px 16px rgba(179,63,52,.28)}
+
 /* ---------- toast ---------- */
 .toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,20px);z-index:80;background:var(--ink);color:#FFF9EF;font-size:13.5px;font-weight:700;border-radius:999px;padding:10px 18px;box-shadow:0 12px 28px rgba(0,0,0,.25);opacity:0;pointer-events:none;transition:all .25s;max-width:90vw;text-align:center}
 .toast.show{opacity:1;transform:translate(-50%,0)}
@@ -571,6 +632,12 @@ textarea{resize:vertical;line-height:28px;min-height:90px;
   .book-tool-row button{flex:1 1 100%}
   .log-title{font-size:18.5px}
   .fb-stamp{min-width:92px}
+  .sub-tabs{width:100%;display:grid;grid-template-columns:1fr 1fr}
+  .sub-tabs button{justify-content:center;padding:9px 6px}
+  .acct-actions{justify-content:stretch}
+  .acct-btn{flex:1 1 auto}
+  .session-bar{padding:8px 10px}
+  .logout-btn{padding:8px 11px;font-size:12.5px}
 }
 @media (max-width:400px){
   .join-row{grid-template-columns:96px 1fr}
@@ -593,23 +660,46 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
       <p>국어 · 수학 · 사회 · 과학 · 도덕을 오늘의 배움으로 채워요</p>
     </div>
     <form id="joinForm" class="join-form" novalidate>
-      <div class="field">
-        <label for="joinRoom">🏫 반 코드 <span id="joinRoomLock" class="room-lock hidden">🔒 QR로 들어왔어요</span></label>
-        <input id="joinRoom" type="text" maxlength="12" placeholder="예: 4-9" autocomplete="off" autocapitalize="characters">
-      </div>
-      <div class="join-row">
+      <div id="joinStep1" class="join-step">
         <div class="field">
-          <label for="joinNo">🔢 번호</label>
-          <input id="joinNo" type="number" inputmode="numeric" min="1" max="99" placeholder="12">
+          <label for="joinRoom">🏫 반 코드 <span id="joinRoomLock" class="room-lock hidden">🔒 QR로 들어왔어요</span></label>
+          <input id="joinRoom" type="text" maxlength="12" placeholder="예: 4-9" autocomplete="off" autocapitalize="characters">
         </div>
-        <div class="field">
-          <label for="joinNick">🙋 이름</label>
-          <input id="joinNick" type="text" maxlength="10" placeholder="예: 김하늘" autocomplete="off">
+        <div class="join-row">
+          <div class="field">
+            <label for="joinNo">🔢 번호</label>
+            <input id="joinNo" type="number" inputmode="numeric" min="1" max="99" placeholder="12">
+          </div>
+          <div class="field">
+            <label for="joinNick">🙋 이름</label>
+            <input id="joinNick" type="text" maxlength="10" placeholder="예: 김하늘" autocomplete="off">
+          </div>
+        </div>
+        <p class="join-note">✏️ 번호와 <b>이름</b>, 그리고 <b>내 PIN 4자리</b>로 내 공책을 열어요. 전화번호·주소·생일 같은 개인정보는 적지 않아요. 쓴 배움은 이 기기에 저장되고, 같은 반 코드를 쓰는 선생님 화면으로 실시간 전달돼요.</p>
+        <label class="shared-check"><input type="checkbox" id="joinShared"> 📱 공용 태블릿 (창 닫으면 자동 로그아웃)</label>
+        <div id="joinErr" class="join-err hidden"></div>
+        <button type="submit" id="joinBtn" class="primary big">다음 →</button>
+      </div>
+      <div id="joinStep2" class="join-step hidden">
+        <div class="pin-who" id="joinPinWho"></div>
+        <p class="pin-desc" id="joinPinDesc"></p>
+        <div class="pin-fields" id="joinPinFields">
+          <div class="field">
+            <label for="joinPin1" id="joinPin1Label">🔐 새 PIN 4자리</label>
+            <input id="joinPin1" class="pin-input" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="••••" aria-label="PIN 4자리">
+          </div>
+          <div class="field" id="joinPin2Wrap">
+            <label for="joinPin2">🔐 한 번 더</label>
+            <input id="joinPin2" class="pin-input" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="••••" aria-label="PIN 한 번 더">
+          </div>
+        </div>
+        <div id="pinPad" class="pin-pad" role="group" aria-label="숫자 키패드"></div>
+        <div id="joinPinErr" class="join-err hidden"></div>
+        <div class="pin-actions">
+          <button type="button" id="joinBackBtn" class="ghost">← 번호·이름 다시 쓰기</button>
+          <button type="submit" id="joinPinBtn" class="primary big">PIN 정하고 들어가기 ✓</button>
         </div>
       </div>
-      <p class="join-note">✏️ 번호와 <b>이름만</b> 적어 주세요. 전화번호·주소·생일 같은 개인정보는 적지 않아요. 쓴 배움은 이 기기에 저장되고, 같은 반 코드를 쓰는 선생님 화면으로 실시간 전달돼요.</p>
-      <div id="joinErr" class="join-err hidden"></div>
-      <button type="submit" id="joinBtn" class="primary big">교실 들어가기 →</button>
     </form>
     <div class="join-foot">
       <button type="button" id="joinTeacherLink" class="link-btn">👩‍🏫 선생님이세요? 선생님 모드로 →</button>
@@ -632,6 +722,11 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
   </header>
 
   <main class="wrap">
+    <div id="sessionBar" class="session-bar hidden">
+      <span class="sb-who" id="sessionWho"></span>
+      <span class="sb-mode hidden" id="sessionMode">📱 공용 태블릿 모드</span>
+      <button type="button" id="logoutBtn" class="logout-btn">🚪 로그아웃 (계정 전환)</button>
+    </div>
     <!-- ============ WRITE ============ -->
     <section id="tab-write" class="tab-panel active">
       <div class="panel-head">
@@ -804,7 +899,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
         <h1>선생님 모드</h1>
         <p>우리 반 배움공책과 피드백을 한눈에 보고 칭찬 도장을 남겨요.</p>
         <form id="pinForm" novalidate>
-          <input id="pinInput" type="password" inputmode="numeric" maxlength="4" placeholder="PIN 4자리" aria-label="선생님 PIN">
+          <input id="pinInput" type="password" inputmode="numeric" maxlength="8" placeholder="PIN 4~8자리" aria-label="선생님 PIN">
           <button type="submit" id="pinBtn">열기</button>
         </form>
         <div id="pinErr" class="form-err hidden">PIN이 맞지 않아요. 다시 해 보세요.</div>
@@ -823,6 +918,12 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
           </div>
         </div>
 
+        <div class="sub-tabs" id="teacherSubTabs" role="tablist" aria-label="선생님 화면">
+          <button type="button" role="tab" data-tsub="records" class="on">📋 배움 기록</button>
+          <button type="button" role="tab" data-tsub="accounts">👥 학생 계정<span class="tab-badge" id="acctCount"></span></button>
+        </div>
+
+        <div id="teacherRecordsPane">
         <div class="stat-grid">
           <div class="stat"><div class="stat-num" id="stTotal">0</div><div class="stat-lab">전체 배움 기록</div></div>
           <div class="stat pending"><div class="stat-num" id="stPending">0</div><div class="stat-lab">피드백 대기</div></div>
@@ -854,6 +955,13 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
         </div>
 
         <div id="teacherList" class="t-list"></div>
+        </div><!-- /teacherRecordsPane -->
+
+        <div id="teacherAccountsPane" class="hidden">
+          <div class="acct-note">🔐 <b>학생 PIN은 어떻게 지켜지나요?</b> PIN은 솔트를 섞어 가벼운 SHA-256으로 여러 번 해시해서 저장하고, 실시간 중계에도 PIN 원문은 보내지 않아요. 그래서 친구 계정에 잘못 들어가거나 장난으로 열어 보는 <b>실수와 엿보기</b>는 막아 주지만, 같은 반 코드를 아는 사람이 마음먹고 뚫는 것까지 막는 잠금은 아니에요. 전화번호·주소·생일 같은 개인정보는 PIN이 있어도 <b>적지 않게</b> 해 주세요. 학기마다 <b>JSON 백업</b>이 스케치까지 100% 담기는 가장 안전한 보관 방법이에요.</div>
+          <div class="acct-sub" id="accountsSub"></div>
+          <div id="accountsList" class="acct-list"></div>
+        </div>
 
         <details class="tools-card" id="toolsCard">
           <summary>🧰 선생님 도구 — 학기별 책자 · QR · 반 코드 · 백업</summary>
@@ -883,7 +991,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
               <h3>⚙️ 반 코드 · 선생님 PIN</h3>
               <label>반 코드 <input id="setRoom" type="text" maxlength="12" autocomplete="off"></label>
               <button type="button" id="saveRoom">반 코드 바꾸기</button>
-              <label>새 선생님 PIN (숫자 4자리) <input id="setPin" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="••••"></label>
+              <label>새 선생님 PIN (숫자 4~8자리) <input id="setPin" type="password" inputmode="numeric" maxlength="8" autocomplete="off" placeholder="••••"></label>
               <button type="button" id="savePin">PIN 바꾸기</button>
             </div>
 
@@ -937,6 +1045,27 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 <div id="printArea" class="print-area"></div>
 
+<!-- ============ ACCOUNT DELETE MODAL ============ -->
+<div id="acctDelModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="acctDelTitle">
+  <div class="modal-backdrop" data-acctclose="1"></div>
+  <div class="modal-card small-modal">
+    <div class="modal-head">
+      <h2 id="acctDelTitle">🗑️ 학생 계정 삭제</h2>
+      <button type="button" class="modal-x" id="acctDelX" aria-label="닫기">✕</button>
+    </div>
+    <div class="modal-scroll">
+      <div class="del-who" id="acctDelWho"></div>
+      <p class="del-note" id="acctDelNote"></p>
+      <label class="del-opt"><input type="checkbox" id="acctDelEntries"> <span id="acctDelEntriesLabel"></span></label>
+      <p class="muted small">계정 삭제와 함께 다른 기기(선생님 화면·학생 기기)에도 바로 반영돼요.</p>
+    </div>
+    <div class="modal-foot">
+      <button type="button" class="ghost" id="acctDelCancel">취소</button>
+      <button type="button" class="primary danger" id="acctDelOk">🗑️ 계정 삭제</button>
+    </div>
+  </div>
+</div>
+
 <!-- ============ BOOK PREVIEW MODAL ============ -->
 <div id="bookModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="bkModalTitle">
   <div class="modal-backdrop" data-bkclose="1"></div>
@@ -985,7 +1114,10 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
    상수 · 설정
    ============================================================ */
 var DEFAULT_ROOM = '4-9';
-var LS = {cid:'sn_cid_v1', id:'sn_id_v1', data:'sn_data_v1', pin:'sn_pin_v1', sync:'sn_sync_v1', room:'sn_room_v1'};
+var LS = {cid:'sn_cid_v1', id:'sn_id_v1', data:'sn_data_v1', pin:'sn_pin_v1', sync:'sn_sync_v1', room:'sn_room_v1', guard:'sn_guard_v1', sharedPref:'sn_shared_v1'};
+var PIN_MAX_TRIES = 5;          /* PIN 연속 5번 틀리면 잠시 멈춤 */
+var PIN_COOLDOWN_MS = 30000;    /* 30초 쉬어요 (테스트에서는 window.__SN_COOLDOWN_MS 로 줄여 확인) */
+var PIN_HASH_ITER = 64;         /* 솔트 + 반복 SHA-256 */
 var SUBJECTS = [
   {id:'korean', name:'국어', emoji:'📘', c:'#C4553F', cl:'#FBEAE3', cd:'#8D3726',
    hint:'오늘의 배움을 세 칸에 차곡차곡 — 개념, 기억에 남는 표현, 나의 생각',
@@ -1062,7 +1194,8 @@ var S = {
   fieldsBySubj:{}, sketchBySubj:{}, mathRange:null, fracMode:'frac',
   tFilter:{sem:'all', subject:'', status:'all', und:'', no:'', q:''},
   mFilter:{sem:'all', subject:'all'},
-  fbTargetId:null, fbStamp:'', _qrRoom:'', book:null, bkZoom:'page', bookTargets:{}
+  fbTargetId:null, fbStamp:'', _qrRoom:'', book:null, bkZoom:'page', bookTargets:{},
+  shared:false, sharedPref:false, join:null, pinTarget:'joinPin1', teacherSub:'records', acctDelKey:null
 };
 var STORE = {rooms:{}};
 var URL_ROOM = '';
@@ -1111,9 +1244,11 @@ function toast(msg){
 
 /* ---------- 저장소 ---------- */
 function db(){
-  if(!STORE.rooms[S.room]) STORE.rooms[S.room] = {entries:{}, feedback:{}, tombs:{}};
+  if(!STORE.rooms[S.room]) STORE.rooms[S.room] = {entries:{}, feedback:{}, tombs:{}, accounts:{}, acctTombs:{}};
   var d = STORE.rooms[S.room];
   if(!d.entries) d.entries = {}; if(!d.feedback) d.feedback = {}; if(!d.tombs) d.tombs = {};
+  if(!d.accounts || typeof d.accounts !== 'object') d.accounts = {};
+  if(!d.acctTombs || typeof d.acctTombs !== 'object') d.acctTombs = {};
   return d;
 }
 var _quotaWarned = false;
@@ -1138,6 +1273,110 @@ function fieldsPlain(e){
     out.push(p.rich ? richText(v) : String(v));
   });
   return out.join(' ');
+}
+
+/* ============================================================
+   학생 계정 · PIN (가벼운 솔트 + 반복 SHA-256 해시, PIN 원문은 저장·중계하지 않음)
+   계정 키는 기록과 같은 ownerKey 규칙(번호|소문자이름) → 기존 기록과 100% 이어 짐
+   ============================================================ */
+var sha256hex = (function(){
+  var K = [0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
+    0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
+    0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
+    0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
+    0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
+    0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
+    0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
+    0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2];
+  function utf8(s){
+    var out = [], i, c, c2, cp;
+    for(i=0;i<s.length;i++){
+      c = s.charCodeAt(i);
+      if(c < 0x80) out.push(c);
+      else if(c < 0x800) out.push(0xc0|(c>>6), 0x80|(c&63));
+      else if(c >= 0xd800 && c <= 0xdbff && i+1 < s.length){
+        c2 = s.charCodeAt(++i); cp = 0x10000 + ((c-0xd800)<<10) + (c2-0xdc00);
+        out.push(0xf0|(cp>>18), 0x80|((cp>>12)&63), 0x80|((cp>>6)&63), 0x80|(cp&63));
+      } else out.push(0xe0|(c>>12), 0x80|((c>>6)&63), 0x80|(c&63));
+    }
+    return out;
+  }
+  function rr(x,n){ return (x>>>n)|(x<<(32-n)); }
+  return function(msg){
+    var b = utf8(String(msg)), l = b.length, i, off;
+    b.push(0x80); while(b.length % 64 !== 56) b.push(0);
+    var bits = l * 8, hi = Math.floor(bits / 0x100000000), lo = bits >>> 0;
+    b.push((hi>>>24)&255,(hi>>>16)&255,(hi>>>8)&255,hi&255,(lo>>>24)&255,(lo>>>16)&255,(lo>>>8)&255,lo&255);
+    var H = [0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19];
+    var W = new Array(64);
+    for(off=0; off<b.length; off+=64){
+      for(i=0;i<16;i++) W[i] = ((b[off+i*4]<<24)|(b[off+i*4+1]<<16)|(b[off+i*4+2]<<8)|b[off+i*4+3])|0;
+      for(i=16;i<64;i++){
+        var s0 = rr(W[i-15],7)^rr(W[i-15],18)^(W[i-15]>>>3);
+        var s1 = rr(W[i-2],17)^rr(W[i-2],19)^(W[i-2]>>>10);
+        W[i] = (W[i-16] + s0 + W[i-7] + s1)|0;
+      }
+      var a=H[0],bb=H[1],c=H[2],d=H[3],e=H[4],f=H[5],g=H[6],h=H[7];
+      for(i=0;i<64;i++){
+        var S1 = rr(e,6)^rr(e,11)^rr(e,25), ch = (e&f)^((~e)&g);
+        var t1 = (h + S1 + ch + K[i] + W[i])|0;
+        var S0 = rr(a,2)^rr(a,13)^rr(a,22), maj = (a&bb)^(a&c)^(bb&c);
+        var t2 = (S0 + maj)|0;
+        h=g; g=f; f=e; e=(d+t1)|0; d=c; c=bb; bb=a; a=(t1+t2)|0;
+      }
+      H[0]=(H[0]+a)|0; H[1]=(H[1]+bb)|0; H[2]=(H[2]+c)|0; H[3]=(H[3]+d)|0;
+      H[4]=(H[4]+e)|0; H[5]=(H[5]+f)|0; H[6]=(H[6]+g)|0; H[7]=(H[7]+h)|0;
+    }
+    var out = '';
+    for(i=0;i<8;i++) out += ('00000000' + (H[i]>>>0).toString(16)).slice(-8);
+    return out;
+  };
+})();
+function newSalt(){
+  var a = new Uint8Array(12), i;
+  if(window.crypto && window.crypto.getRandomValues) window.crypto.getRandomValues(a);
+  else for(i=0;i<a.length;i++) a[i] = Math.floor(Math.random()*256);
+  var s = ''; for(i=0;i<a.length;i++) s += ('0' + a[i].toString(16)).slice(-2);
+  return s;
+}
+function hashPin(pin, salt, key){
+  var h = String(salt) + '|' + String(pin) + '|' + String(key);
+  for(var i=0;i<PIN_HASH_ITER;i++) h = sha256hex(h + '|' + i);
+  return h;
+}
+function accountKey(no, nick){ return String(no) + '|' + normNick(nick); }
+function sanitizeAccount(a){
+  var hash = String((a && a.pinHash) || '');
+  var status = (a && a.status === 'reset') ? 'reset' : 'active';
+  var out = {
+    no: String(a && a.no != null ? a.no : '').slice(0,3),
+    nick: String((a && a.nick) || '').slice(0,10),
+    salt: String((a && a.salt) || '').replace(/[^0-9a-f]/g,'').slice(0,32),
+    pinHash: /^[0-9a-f]{64}$/.test(hash) ? hash : '',
+    status: status,
+    createdAt: +(a && a.createdAt) || Date.now(),
+    updatedAt: +(a && a.updatedAt) || +(a && a.createdAt) || Date.now()
+  };
+  if(out.status === 'reset'){ out.pinHash = ''; out.salt = ''; }
+  return out;
+}
+function mergeAccount(a){
+  if(!a || a.no == null || !a.nick) return false;
+  var no = parseInt(a.no, 10); if(!(no >= 1 && no <= 99)) return false;
+  var nick = String(a.nick).trim().slice(0,10); if(nick.replace(/\s/g,'').length < 2) return false;
+  var key = accountKey(no, nick);
+  var d = db();
+  if(d.acctTombs[key] && d.acctTombs[key] >= (+a.updatedAt || 0)) return false;
+  var s = sanitizeAccount({no:String(no), nick:nick, salt:a.salt, pinHash:a.pinHash, status:a.status, createdAt:a.createdAt, updatedAt:a.updatedAt});
+  if(s.status === 'active' && !s.pinHash) return false;
+  var cur = d.accounts[key];
+  if(!cur || s.updatedAt > (+cur.updatedAt || 0)){ d.accounts[key] = s; return true; }
+  return false;
+}
+function countEntriesOf(key){
+  var d = db(), n = 0;
+  for(var id in d.entries){ if(ownerKey(d.entries[id]) === key) n++; }
+  return n;
 }
 
 /* ============================================================
@@ -1574,15 +1813,22 @@ function relayStart(){
   });
 }
 function sendHello(){
-  Relay.publish({t:'hello', have:Object.keys(db().entries)});
+  var accts = {}, d = db();
+  for(var k in d.accounts) accts[k] = d.accounts[k].updatedAt || 0;
+  Relay.publish({t:'hello', have:Object.keys(d.entries), accts:accts});
 }
-function sendSnapTo(haveArr){
+function sendSnapTo(haveArr, theirAccts){
   var have = {}; (haveArr||[]).forEach(function(id){ have[id] = 1; });
   var d = db();
   var missing = [];
   for(var id in d.entries){ var e = d.entries[id]; if(!have[id] && !(d.tombs[id] && d.tombs[id] >= e.updatedAt)) missing.push(e); }
   var fbs = Object.keys(d.feedback).map(function(id){ return {id:id, fb:d.feedback[id]}; });
-  if(!missing.length && !fbs.length) return;
+  var accts = [];
+  for(var ak in d.accounts){
+    var a = d.accounts[ak]; var theirTs = (theirAccts && theirAccts[ak]) ? +theirAccts[ak] : 0;
+    if(!theirTs || (a.updatedAt||0) > theirTs) accts.push(a);
+  }
+  if(!missing.length && !fbs.length && !accts.length) return;
   var chunks = [], cur = [], curSize = 0;
   missing.forEach(function(e){
     var sz = JSON.stringify(e).length + 160;
@@ -1592,13 +1838,14 @@ function sendSnapTo(haveArr){
   if(cur.length || !chunks.length) chunks.push(cur);
   chunks.forEach(function(items, idx){
     var msg = {t:'snap', items:items};
-    if(idx === 0) msg.fbs = fbs;
+    if(idx === 0){ msg.fbs = fbs; msg.accts = accts; }
     Relay.publish(msg);
   });
 }
 function mergeSnap(m){
   var changed = false, newFbForMe = [];
   (m.items||[]).forEach(function(e){ if(mergeEntry(e)) changed = true; });
+  (m.accts||[]).forEach(function(a){ if(mergeAccount(a)) changed = true; });
   (m.fbs||[]).forEach(function(x){
     if(x && x.id && x.fb){
       var was = !!db().feedback[x.id];
@@ -1615,9 +1862,24 @@ function onRelayMsg(m){
   if(!m || !m.t) return;
   if(m.t === 'hello'){
     var have = Array.isArray(m.have) ? m.have : [];
-    setTimeout(function(){ sendSnapTo(have); }, 180 + Math.floor(Math.random()*420));
+    var theirs = (m.accts && typeof m.accts === 'object') ? m.accts : {};
+    var dHello = db();
+    Object.keys(dHello.acctTombs || {}).forEach(function(k){
+      if(theirs[k] != null && (dHello.acctTombs[k] || 0) > (+theirs[k] || 0)) Relay.publish({t:'acctdel', key:k, ts:dHello.acctTombs[k]});
+    });
+    setTimeout(function(){ sendSnapTo(have, theirs); }, 180 + Math.floor(Math.random()*420));
   }
   else if(m.t === 'snap'){ mergeSnap(m); }
+  else if(m.t === 'acct'){
+    if(mergeAccount(m.a)){ saveStore(); afterRemoteChange([]); }
+  }
+  else if(m.t === 'acctdel'){
+    var akey = String(m.key || ''); if(!akey) return;
+    var dAd = db(), ats = +m.ts || Date.now();
+    if(!dAd.acctTombs[akey] || ats > dAd.acctTombs[akey]) dAd.acctTombs[akey] = ats;
+    if(dAd.accounts[akey]) delete dAd.accounts[akey];
+    saveStore(); afterRemoteChange([]);
+  }
   else if(m.t === 'entry'){
     if(mergeEntry(m.e)){ saveStore(); afterRemoteChange([]); }
   }
@@ -1643,6 +1905,7 @@ function afterRemoteChange(newFbForMe){
     toast('💌 선생님 피드백이 도착했어요!');
     try{ if(navigator.vibrate) navigator.vibrate(60); }catch(e){}
   }
+  if(!S.me && S.join && S.join.step === 'pin'){ try{ refreshJoinPinStep(); }catch(e){} }
   renderAll();
 }
 /* ============================================================
@@ -1658,6 +1921,13 @@ function showJoinView(){
   $('#joinNo').value = '';
   $('#joinNick').value = '';
   $('#joinErr').classList.add('hidden');
+  S.join = null; S.pinTarget = 'joinPin1';
+  stopCdTick();
+  $('#joinStep1').classList.remove('hidden');
+  $('#joinStep2').classList.add('hidden');
+  $('#joinPin1').value = ''; $('#joinPin2').value = '';
+  joinPinErr(''); joinPinLock(false);
+  $('#joinShared').checked = !!S.sharedPref;
 }
 function showApp(){
   $('#joinView').classList.add('hidden');
@@ -1685,14 +1955,23 @@ function applyTab(){
   else renderWriteState();
   updateTabBadges();
   renderSyncBadge();
+  renderSessionBar();
 }
 
 /* ============================================================
    렌더 — 공통
    ============================================================ */
 function renderRoomChip(){ $('#roomChip').textContent = S.room + '반'; }
+function renderSessionBar(){
+  var bar = $('#sessionBar'); if(!bar) return;
+  var show = !!S.me;
+  bar.classList.toggle('hidden', !show);
+  if(!show) return;
+  $('#sessionWho').innerHTML = '👤 현재 로그인: <b>' + esc(S.me.no) + '번 ' + esc(S.me.nick) + '</b>';
+  $('#sessionMode').classList.toggle('hidden', !S.shared);
+}
 function renderAll(){
-  renderRoomChip(); renderSyncBadge(); updateTabBadges();
+  renderRoomChip(); renderSyncBadge(); updateTabBadges(); renderSessionBar();
   if(S.tab === 'mine') renderMine();
   else if(S.tab === 'teacher') renderTeacher();
   else renderWriteState();
@@ -2021,6 +2300,44 @@ function updatePinHint(){
   var isDefault = !pin || pin === '1234';
   $('#pinHint').classList.toggle('hidden', !isDefault);
 }
+function showTeacherCd(){
+  var btn = $('#pinBtn'), inp = $('#pinInput');
+  if(btn) btn.disabled = true; if(inp) inp.disabled = true;
+  startCdTick('teacher', {
+    show: function(msg){ var e = $('#pinErr'); e.textContent = msg; e.classList.add('cd'); e.classList.remove('hidden'); },
+    clear: function(){ var e = $('#pinErr'); e.classList.remove('cd'); e.classList.add('hidden'); if(btn) btn.disabled = false; if(inp){ inp.disabled = false; inp.value = ''; } }
+  });
+}
+function tryPin(ev){
+  if(ev) ev.preventDefault();
+  var g = guardGet('teacher');
+  if(g.until > Date.now()){ showTeacherCd(); return; }
+  var v = ($('#pinInput').value || '').trim();
+  var pin = localStorage.getItem(LS.pin) || '1234';
+  if(v === pin){
+    guardClear('teacher'); stopCdTick();
+    S.teacherUnlocked = true; $('#pinInput').value = '';
+    $('#pinErr').classList.add('hidden');
+    renderTeacher(); updateTabBadges();
+    toast('👩‍🏫 선생님, 반가워요!');
+  } else {
+    g.fails = (g.fails || 0) + 1;
+    if(g.fails >= PIN_MAX_TRIES){
+      g.fails = 0; g.until = Date.now() + pinCooldownMs();
+      guardSave('teacher', g);
+      showTeacherCd();
+    } else {
+      guardSave('teacher', g);
+      var el = $('#pinErr');
+      el.textContent = 'PIN이 맞지 않아요. 다시 해 보세요. (남은 기회 ' + (PIN_MAX_TRIES - g.fails) + '번)';
+      el.classList.remove('cd');
+      el.classList.remove('hidden');
+      var card = $('#teacherGate');
+      card.classList.remove('shake'); void card.offsetWidth; card.classList.add('shake');
+      $('#pinInput').select();
+    }
+  }
+}
 function renderTeacherFilters(){
   var d = db();
   var nos = {};
@@ -2107,7 +2424,7 @@ function renderTeacher(){
   var unlocked = S.teacherUnlocked;
   $('#teacherGate').classList.toggle('hidden', unlocked);
   $('#teacherDash').classList.toggle('hidden', !unlocked);
-  if(!unlocked){ updatePinHint(); return; }
+  if(!unlocked){ updatePinHint(); if(guardGet('teacher').until > Date.now()) showTeacherCd(); return; }
   var d = db();
   var all = Object.keys(d.entries).map(function(k){ return d.entries[k]; });
   var done = all.filter(function(e){ return !!d.feedback[e.id]; }).length;
@@ -2138,22 +2455,141 @@ function renderTeacher(){
   $('#setRoom').placeholder = S.room;
   $('#relayToggle').checked = S.syncOn;
   renderRelayInfo();
+  setTeacherSub(S.teacherSub);
+  renderAccounts();
 }
-function tryPin(ev){
-  if(ev) ev.preventDefault();
-  var v = ($('#pinInput').value || '').trim();
-  var pin = localStorage.getItem(LS.pin) || '1234';
-  if(v === pin){
-    S.teacherUnlocked = true; $('#pinInput').value = '';
-    $('#pinErr').classList.add('hidden');
-    renderTeacher(); updateTabBadges();
-    toast('👩‍🏫 선생님, 반가워요!');
-  } else {
-    $('#pinErr').classList.remove('hidden');
-    var card = $('#teacherGate');
-    card.classList.remove('shake'); void card.offsetWidth; card.classList.add('shake');
-    $('#pinInput').select();
+
+/* ============================================================
+   선생님 — 학생 계정 관리 (번호 순 · PIN 초기화 · 중복/오타 삭제)
+   ============================================================ */
+function setTeacherSub(sub){
+  S.teacherSub = sub === 'accounts' ? 'accounts' : 'records';
+  $$('#teacherSubTabs button').forEach(function(b){
+    var on = b.getAttribute('data-tsub') === S.teacherSub;
+    b.classList.toggle('on', on); b.setAttribute('aria-selected', on ? 'true' : 'false');
+  });
+  var rp = $('#teacherRecordsPane'), ap = $('#teacherAccountsPane');
+  if(rp) rp.classList.toggle('hidden', S.teacherSub !== 'records');
+  if(ap) ap.classList.toggle('hidden', S.teacherSub !== 'accounts');
+  if(S.teacherSub === 'accounts') renderAccounts();
+}
+function accountRows(){
+  var d = db(), map = {};
+  Object.keys(d.accounts).forEach(function(k){
+    var a = d.accounts[k];
+    map[k] = {key:k, no:String(a.no), nick:a.nick, acc:a, count:0, last:0};
+  });
+  Object.keys(d.entries).forEach(function(id){
+    var e = d.entries[id]; var k = ownerKey(e);
+    if(!map[k]) map[k] = {key:k, no:String(e.no), nick:e.nick, acc:null, count:0, last:0};
+    map[k].count++;
+    map[k].last = Math.max(map[k].last, +e.updatedAt || +e.createdAt || 0);
+  });
+  var rows = Object.keys(map).map(function(k){ return map[k]; });
+  rows.sort(function(a,b){ return (parseInt(a.no,10)||0)-(parseInt(b.no,10)||0) || String(a.nick).localeCompare(String(b.nick)); });
+  return rows;
+}
+function accountCardHTML(r){
+  var a = r.acc, pinCls, pinTxt, canReset = false;
+  if(a && a.status === 'reset'){ pinCls = 'reset'; pinTxt = '🔁 초기화됨 — 다음 로그인 때 새 PIN 설정'; }
+  else if(a && a.pinHash){ pinCls = 'ok'; pinTxt = '✅ PIN 설정됨'; canReset = true; }
+  else { pinCls = 'none'; pinTxt = '⚠️ PIN 미설정 — 다음 로그인 때 학생이 설정'; }
+  var last = Math.max(r.last || 0, a ? (+a.updatedAt || 0) : 0);
+  return '<div class="acct-card" data-key="' + esc(r.key) + '">'
+    + '<div class="acct-top"><span class="no-badge">' + esc(r.no) + '</span><b class="acct-name">' + esc(r.nick) + '</b>'
+    + '<span class="acct-pin ' + pinCls + '">' + pinTxt + '</span></div>'
+    + '<div class="acct-meta"><span>📓 기록 <b>' + r.count + '</b>개</span>'
+    + '<span>🕒 최근 활동 ' + esc(last ? fmtDateTime(last) : '—') + '</span>'
+    + (a ? '<span>🔐 계정 시작 ' + esc(fmtDateShort(a.createdAt || a.updatedAt)) + '</span>' : '<span>📄 PIN 없이 쓰던 기존 기록만 있음</span>')
+    + '</div>'
+    + '<div class="acct-actions">'
+    + '<button type="button" class="acct-btn reset" data-acct-reset="' + esc(r.key) + '"' + (canReset ? '' : ' disabled') + '>🔑 PIN 초기화</button>'
+    + '<button type="button" class="acct-btn del" data-acct-del="' + esc(r.key) + '">🗑️ 계정 삭제</button>'
+    + '</div></div>';
+}
+function renderAccounts(){
+  var host = $('#accountsList'); if(!host) return;
+  var rows = accountRows();
+  var nSet = 0, nReset = 0, nNone = 0;
+  rows.forEach(function(r){
+    if(r.acc && r.acc.status === 'reset') nReset++;
+    else if(r.acc && r.acc.pinHash) nSet++;
+    else nNone++;
+  });
+  var badge = $('#acctCount'); if(badge) badge.textContent = rows.length ? String(rows.length) : '';
+  var sub = $('#accountsSub');
+  if(sub) sub.textContent = '우리 반 학생 계정 ' + rows.length + '명 · ✅ PIN 설정 ' + nSet + '명'
+    + (nReset ? ' · 🔁 초기화 ' + nReset + '명' : '') + (nNone ? ' · ⚠️ PIN 미설정 ' + nNone + '명' : '');
+  if(!rows.length){
+    host.innerHTML = '<div class="t-empty">👥 아직 등록된 학생 계정이 없어요.<br>학생이 번호·이름과 <b>PIN 4자리</b>를 정하고 들어오면 여기에 번호 순으로 나타나요.</div>';
+    return;
   }
+  host.innerHTML = rows.map(accountCardHTML).join('');
+}
+function resetAccountPin(key){
+  var d = db(), a = d.accounts[key];
+  if(!a || a.status === 'reset' || !a.pinHash) return;
+  var now = Date.now();
+  var upd = sanitizeAccount({no:a.no, nick:a.nick, salt:'', pinHash:'', status:'reset', createdAt:a.createdAt, updatedAt:now});
+  d.accounts[key] = upd;
+  saveStore();
+  Relay.publish({t:'acct', a:upd});
+  renderAccounts();
+  toast('🔑 ' + upd.no + '번 ' + upd.nick + ' PIN을 초기화했어요 — 다음 로그인 때 새 PIN을 정해요');
+}
+function openAcctDel(key){
+  var d = db(), a = d.accounts[key] || null;
+  var count = 0, nick = a ? a.nick : '', no = a ? String(a.no) : '';
+  Object.keys(d.entries).forEach(function(id){
+    var e = d.entries[id]; if(ownerKey(e) !== key) return;
+    count++; if(!nick){ nick = e.nick; no = String(e.no); }
+  });
+  S.acctDelKey = key;
+  $('#acctDelWho').innerHTML = '<span class="no-badge">' + esc(no) + '</span><b>' + esc(nick) + '</b>' + (a ? '' : '<span class="muted small">PIN 없는 기존 기록만 있는 이름</span>');
+  $('#acctDelNote').textContent = count
+    ? '계정만 지우면 PIN 잠금만 풀리고, 배움 기록 ' + count + '개는 그대로 남아요. 다음에 이 번호·이름으로 들어오면 새 PIN을 정해 이어 쓸 수 있어요.'
+    : '지울 계정 정보만 있고 배움 기록은 없어요.';
+  var cb = $('#acctDelEntries');
+  cb.checked = false; cb.disabled = !count;
+  $('#acctDelEntriesLabel').textContent = count ? ('이 계정의 배움 기록 ' + count + '개도 함께 삭제 (되돌릴 수 없어요)') : '이 계정에는 배움 기록이 없어요';
+  $('#acctDelModal').classList.remove('hidden');
+  document.body.classList.add('modal-open');
+  setTimeout(function(){ try{ $('#acctDelCancel').focus(); }catch(e){} }, 30);
+}
+function closeAcctDel(){
+  $('#acctDelModal').classList.add('hidden');
+  if($('#fbModal').classList.contains('hidden') && $('#bookModal').classList.contains('hidden')) document.body.classList.remove('modal-open');
+  S.acctDelKey = null;
+}
+function performAccountDelete(key, alsoEntries){
+  var d = db(), ts = Date.now(), a = d.accounts[key] || null;
+  var n = 0, nick = a ? a.nick : '', no = a ? String(a.no) : '';
+  Object.keys(d.entries).forEach(function(id){
+    var e = d.entries[id]; if(ownerKey(e) !== key) return;
+    n++; if(!nick){ nick = e.nick; no = String(e.no); }
+  });
+  var removedEntries = 0;
+  if(alsoEntries){
+    Object.keys(d.entries).forEach(function(id){
+      if(ownerKey(d.entries[id]) !== key) return;
+      d.tombs[id] = ts; delete d.entries[id]; delete d.feedback[id];
+      Relay.publish({t:'del', id:id, ts:ts});
+      removedEntries++;
+    });
+  }
+  d.acctTombs[key] = ts;
+  if(d.accounts[key]) delete d.accounts[key];
+  saveStore();
+  Relay.publish({t:'acctdel', key:key, ts:ts});
+  renderAll();
+  return '🗑️ ' + no + '번 ' + nick + ' 계정을 삭제했어요' + (alsoEntries ? (' (배움 기록 ' + removedEntries + '개도 함께 삭제)') : (n ? ' (배움 기록 ' + n + '개는 그대로 남아 있어요)' : ''));
+}
+function confirmAcctDel(){
+  var key = S.acctDelKey; if(!key) return;
+  var also = !!$('#acctDelEntries').checked;
+  var msg = performAccountDelete(key, also);
+  closeAcctDel();
+  toast(msg);
 }
 
 /* ============================================================
@@ -2228,8 +2664,9 @@ function exportCsv(){
 }
 function exportJson(){
   var d = db();
-  var payload = {app:'study-notebook', version:1, room:S.room, exportedAt:new Date().toISOString(),
-    entries:Object.keys(d.entries).map(function(k){ return d.entries[k]; }), feedback:d.feedback, tombs:d.tombs};
+  var payload = {app:'study-notebook', version:2, room:S.room, exportedAt:new Date().toISOString(),
+    entries:Object.keys(d.entries).map(function(k){ return d.entries[k]; }), feedback:d.feedback, tombs:d.tombs,
+    accounts:Object.keys(d.accounts).map(function(k){ return d.accounts[k]; }), acctTombs:d.acctTombs};
   downloadBlob(JSON.stringify(payload, null, 2), '배움공책_백업_'+S.room+'_'+ymdToday()+'.json', 'application/json');
   toast('🗂️ 백업 파일을 만들었어요');
 }
@@ -2246,25 +2683,101 @@ function importJsonFile(file){
         var existed = !!db().entries[e.id];
         if(mergeEntry(e)){ if(existed) merged++; else { added++; addedList.push(e.id); } }
       });
-      var fbMerged = 0;
+      var fbMerged = 0, acctMerged = 0;
       if(obj.feedback && typeof obj.feedback === 'object'){
         Object.keys(obj.feedback).forEach(function(id){ if(mergeFb(id, obj.feedback[id])) fbMerged++; });
+      }
+      if(Array.isArray(obj.accounts)){
+        obj.accounts.forEach(function(a){ if(mergeAccount(a)) acctMerged++; });
+      }
+      if(obj.acctTombs && typeof obj.acctTombs === 'object'){
+        Object.keys(obj.acctTombs).forEach(function(k){ var t = +obj.acctTombs[k] || 0; if(t > (db().acctTombs[k] || 0)){ db().acctTombs[k] = t; if(db().accounts[k] && t >= (db().accounts[k].updatedAt||0)) delete db().accounts[k]; } });
       }
       saveStore();
       addedList.forEach(function(id){ Relay.publish({t:'entry', e: db().entries[id]}); });
       Object.keys(db().feedback).forEach(function(id){ Relay.publish({t:'fb', id:id, fb:db().feedback[id]}); });
+      Object.keys(db().accounts).forEach(function(k){ Relay.publish({t:'acct', a: db().accounts[k]}); });
       renderAll();
-      toast('📥 불러왔어요 — 새 배움 '+added+'개 · 합친 배움 '+merged+'개 · 피드백 '+fbMerged+'개');
+      toast('📥 불러왔어요 — 새 배움 '+added+'개 · 합친 배움 '+merged+'개 · 피드백 '+fbMerged+'개' + (acctMerged ? ' · 계정 ' + acctMerged + '개' : ''));
     }catch(err){ toast('⚠️ JSON 파일을 읽지 못했어요'); }
   };
   reader.readAsText(file, 'utf-8');
 }
 
 /* ============================================================
-   반 · PIN · 학생 참여
+   PIN 잠금 가드(틀린 횟수 · 잠시 멈춤) · 세션 저장/로그아웃
    ============================================================ */
+var _cdTick = null;
+function stopCdTick(){ if(_cdTick){ clearInterval(_cdTick); _cdTick = null; } }
+function pinCooldownMs(){ return (window.__SN_COOLDOWN_MS && +window.__SN_COOLDOWN_MS > 0) ? +window.__SN_COOLDOWN_MS : PIN_COOLDOWN_MS; }
+function guardAll(){ try{ return JSON.parse(localStorage.getItem(LS.guard) || '{}') || {}; }catch(e){ return {}; } }
+function guardGet(scope){ var g = guardAll()[scope]; return (g && typeof g === 'object') ? {fails:+g.fails||0, until:+g.until||0} : {fails:0, until:0}; }
+function guardSave(scope, g){ var all = guardAll(); all[scope] = {fails:+g.fails||0, until:+g.until||0}; try{ localStorage.setItem(LS.guard, JSON.stringify(all)); }catch(e){} }
+function guardClear(scope){ var all = guardAll(); if(all[scope]){ delete all[scope]; try{ localStorage.setItem(LS.guard, JSON.stringify(all)); }catch(e){} } }
+function studentScope(key){ return 's|' + S.room + '|' + key; }
+function startCdTick(scope, ui){
+  stopCdTick();
+  function tick(){
+    var g = guardGet(scope), left = g.until - Date.now();
+    if(left <= 0){ stopCdTick(); try{ ui.clear(); }catch(e){} return; }
+    ui.show('⏳ PIN을 ' + PIN_MAX_TRIES + '번 틀려서 잠시 멈췄어요. ' + Math.ceil(left / 1000) + '초 뒤에 다시 해 볼 수 있어요.');
+  }
+  tick();
+  _cdTick = setInterval(tick, 250);
+}
+function joinPinErr(msg, isCd){
+  var e = $('#joinPinErr'); if(!e) return;
+  if(!msg){ e.classList.add('hidden'); e.textContent = ''; e.classList.remove('cd'); return; }
+  e.textContent = msg; e.classList.toggle('cd', !!isCd); e.classList.remove('hidden');
+}
+function joinPinLock(locked){
+  ['#joinPin1','#joinPin2','#joinPinBtn'].forEach(function(sel){ var el = $(sel); if(el) el.disabled = !!locked; });
+  $$('#pinPad button').forEach(function(b){ b.disabled = !!locked; });
+  var bk = $('#joinBackBtn'); if(bk) bk.disabled = false;
+}
+function saveSession(){
+  if(!S.me) return;
+  var obj = {cid:S.cid, room:S.room, no:String(S.me.no), nick:S.me.nick, shared:!!S.shared};
+  if(S.shared){
+    try{ sessionStorage.setItem(LS.id, JSON.stringify(obj)); }catch(e){}
+    try{ localStorage.removeItem(LS.id); }catch(e){}
+  } else {
+    saveJSON(LS.id, obj);
+    try{ sessionStorage.removeItem(LS.id); }catch(e){}
+  }
+}
+function logoutStudent(){
+  var who = S.me ? (S.me.no + '번 ' + S.me.nick) : '';
+  S.me = null; S.join = null;
+  try{ localStorage.removeItem(LS.id); }catch(e){}
+  try{ sessionStorage.removeItem(LS.id); }catch(e){}
+  stopCdTick();
+  resetForm();
+  S.teacherView = false; S.tab = 'write';
+  showJoinView();
+  renderSessionBar();
+  if(who) toast('🚪 ' + who + ' 계정에서 로그아웃했어요. 다음 친구가 이어서 써요!');
+}
+
+/* ============================================================
+   학생 참여 1단계 — 번호·이름 확인 → 계정 조회 → 2단계(PIN 설정/입력)
+   ============================================================ */
+function ensureAccountLookup(key){
+  return new Promise(function(resolve){
+    if(db().accounts[key]) return resolve();
+    if(!S.syncOn) return resolve();
+    var started = Date.now(), asked = false;
+    (function poll(){
+      if(db().accounts[key]) return resolve();
+      if(S.syncStatus === 'online' && !asked){ asked = true; sendHello(); }
+      if(Date.now() - started > 900) return resolve();
+      setTimeout(poll, 50);
+    })();
+  });
+}
 function joinSubmit(ev){
   if(ev) ev.preventDefault();
+  if(S.join && S.join.step === 'pin'){ joinPinSubmit(ev); return; }
   var room = normalizeRoom($('#joinRoom').value) || S.room || DEFAULT_ROOM;
   var noRaw = ($('#joinNo').value || '').trim();
   var nick = ($('#joinNick').value || '').trim().replace(/\s+/g,' ').slice(0,10);
@@ -2280,25 +2793,138 @@ function joinSubmit(ev){
   if(err){ var e = $('#joinErr'); e.textContent = err; e.classList.remove('hidden'); return; }
   $('#joinErr').classList.add('hidden');
   var roomChanged = room !== S.room;
-  S.room = room; S.me = {no:String(no), nick:nick};
-  saveJSON(LS.id, {cid:S.cid, room:S.room, no:String(no), nick:nick});
+  S.room = room;
   try{ localStorage.setItem(LS.room, S.room); }catch(e2){}
-  S.teacherView = false;
-  S.tab = 'write';
+  S.shared = !!$('#joinShared').checked;
+  S.sharedPref = S.shared;
+  try{ localStorage.setItem(LS.sharedPref, S.shared ? '1' : '0'); }catch(e3){}
+  if(roomChanged){ S._qrRoom = ''; relayStart(); }
+  var key = accountKey(no, nick);
+  S.join = {step:'loading', room:S.room, no:String(no), nick:nick, key:key};
+  var btn = $('#joinBtn'); if(btn) btn.disabled = true;
+  ensureAccountLookup(key).then(function(){
+    if(btn) btn.disabled = false;
+    if(!S.join || S.join.key !== key || S.join.step !== 'loading') return;
+    openJoinPinStep();
+  });
+}
+function openJoinPinStep(){
+  var j = S.join; if(!j) return;
+  var acc = db().accounts[j.key] || null;
+  var legacyCount = countEntriesOf(j.key);
+  if(acc && acc.status === 'active' && acc.pinHash){ j.mode = 'verify'; j.reason = ''; }
+  else if(acc && acc.status === 'reset'){ j.mode = 'set'; j.reason = 'reset'; }
+  else { j.mode = 'set'; j.reason = legacyCount ? 'legacy' : 'new'; }
+  j.step = 'pin';
+  renderJoinPinStep();
+}
+function renderJoinPinStep(){
+  var j = S.join; if(!j || j.step !== 'pin') return;
+  var count = countEntriesOf(j.key);
+  var isSet = j.mode === 'set';
+  $('#joinStep1').classList.add('hidden');
+  $('#joinStep2').classList.remove('hidden');
+  $('#joinPinWho').innerHTML = '<span class="no-badge">' + esc(j.no) + '</span><span>번</span> <b>' + esc(j.nick) + '</b>';
+  $('#joinPinFields').classList.toggle('single', !isSet);
+  $('#joinPin2Wrap').classList.toggle('hidden', !isSet);
+  $('#joinPin1Label').textContent = isSet ? '🔐 새 PIN 4자리 (숫자만)' : '🔐 내 PIN 4자리 (숫자만)';
+  $('#joinPinBtn').textContent = isSet ? 'PIN 정하고 들어가기 ✓' : 'PIN 확인하고 들어가기 →';
+  var desc;
+  if(!isSet) desc = '이미 PIN을 정한 계정이에요. 내 PIN 4자리를 넣으면 내 공책이 열려요.';
+  else if(j.reason === 'reset') desc = '선생님이 PIN을 초기화했어요. 새 PIN 4자리를 정해 주세요.' + (count ? ' 전에 쓴 배움 ' + count + '개는 그대로 있어요.' : '');
+  else if(j.reason === 'legacy') desc = '이 번호·이름으로 전에 쓴 배움이 ' + count + '개 있어요. 그대로 이어 쓰려면 새 PIN 4자리를 정해 주세요.';
+  else desc = '처음이에요! 다음에 다시 들어올 때 쓸 PIN 4자리를 정해 주세요. 친구는 이 PIN을 모르면 내 공책을 열 수 없어요.';
+  $('#joinPinDesc').textContent = desc;
+  $('#joinPin1').value = ''; $('#joinPin2').value = '';
+  joinPinErr('');
+  S.pinTarget = 'joinPin1';
+  var scope = studentScope(j.key);
+  if(!isSet && guardGet(scope).until > Date.now()) showStudentCd();
+  else joinPinLock(false);
+  setTimeout(function(){ try{ $('#joinPin1').focus(); }catch(e){} }, 30);
+}
+function refreshJoinPinStep(){
+  var j = S.join; if(!j || j.step !== 'pin') return;
+  var acc = db().accounts[j.key] || null;
+  var shouldVerify = !!(acc && acc.status === 'active' && acc.pinHash);
+  if(j.mode === 'set' && shouldVerify){ j.mode = 'verify'; j.reason = ''; stopCdTick(); renderJoinPinStep(); }
+  else if(j.mode === 'verify' && !shouldVerify && acc){ j.mode = 'set'; j.reason = 'reset'; stopCdTick(); renderJoinPinStep(); }
+}
+function showStudentCd(){
+  var j = S.join; if(!j) return;
+  joinPinLock(true);
+  startCdTick(studentScope(j.key), {
+    show: function(msg){ joinPinErr(msg, true); },
+    clear: function(){ joinPinErr(''); joinPinLock(false); var p1 = $('#joinPin1'), p2 = $('#joinPin2'); if(p1) p1.value = ''; if(p2) p2.value = ''; }
+  });
+}
+function joinPinSubmit(ev){
+  if(ev) ev.preventDefault();
+  var j = S.join; if(!j || j.step !== 'pin') return;
+  var scope = studentScope(j.key);
+  var g = guardGet(scope);
+  if(g.until > Date.now()){ showStudentCd(); return; }
+  var p1 = ($('#joinPin1').value || '').trim();
+  var p2 = ($('#joinPin2').value || '').trim();
+  if(!/^\d{4}$/.test(p1)){
+    joinPinErr('PIN은 숫자 4자리로 정해 주세요.');
+    try{ $('#joinPin1').focus(); }catch(e){}
+    return;
+  }
+  if(j.mode === 'set'){
+    var accNow = db().accounts[j.key];
+    if(accNow && accNow.status === 'active' && accNow.pinHash){
+      j.mode = 'verify'; j.reason = ''; renderJoinPinStep();
+      joinPinErr('이미 PIN이 있는 계정이에요. 내 PIN을 넣어 주세요.');
+      return;
+    }
+    if(p1 !== p2){
+      joinPinErr('PIN 두 번이 서로 달라요. 다시 확인해 주세요.');
+      var w2 = $('#joinPin2'); if(w2){ w2.value = ''; try{ w2.focus(); }catch(e){} }
+      return;
+    }
+    var salt = newSalt(), now = Date.now();
+    var acc = sanitizeAccount({no:j.no, nick:j.nick, salt:salt, pinHash:hashPin(p1, salt, j.key), status:'active', createdAt:(accNow && accNow.createdAt) || now, updatedAt:now});
+    db().accounts[j.key] = acc;
+    saveStore();
+    Relay.publish({t:'acct', a:acc});
+    guardClear(scope); stopCdTick();
+    finishJoin(j, true);
+    return;
+  }
+  var cur = db().accounts[j.key];
+  if(!cur || cur.status !== 'active' || !cur.pinHash){
+    openJoinPinStep();
+    return;
+  }
+  if(hashPin(p1, cur.salt, j.key) === cur.pinHash){
+    guardClear(scope); stopCdTick();
+    finishJoin(j, false);
+  } else {
+    g.fails = (g.fails || 0) + 1;
+    if(g.fails >= PIN_MAX_TRIES){
+      g.fails = 0; g.until = Date.now() + pinCooldownMs();
+      guardSave(scope, g);
+      showStudentCd();
+    } else {
+      guardSave(scope, g);
+      joinPinErr('PIN이 맞지 않아요. 다시 해 보세요. (남은 기회 ' + (PIN_MAX_TRIES - g.fails) + '번)');
+      var p1el = $('#joinPin1'); if(p1el){ p1el.value = ''; try{ p1el.focus(); }catch(e){} }
+    }
+  }
+}
+function finishJoin(j, created){
+  S.me = {no:String(j.no), nick:j.nick};
+  S.teacherView = false; S.tab = 'write';
+  saveSession();
+  S.join = null; stopCdTick();
   resetForm();
   S.mFilter = {sem:'all', subject:'all'};
-  if(roomChanged){ S._qrRoom = ''; relayStart(); }
-  else if(S.syncOn && S.syncStatus === 'online'){ sendHello(); }
-  showApp();
-  renderAll();
-  toast(nick + '님, 교실에 들어왔어요! 📓');
+  if(S.syncOn && S.syncStatus === 'online'){ sendHello(); }
+  showApp(); renderAll();
+  toast(j.nick + '님, 교실에 들어왔어요!' + (created ? ' 🔐 새 PIN을 정했어요' : ' 📓'));
 }
-function switchStudent(){
-  S.me = null; S.teacherView = false;
-  try{ localStorage.removeItem(LS.id); }catch(e){}
-  resetForm();
-  showJoinView();
-}
+function switchStudent(){ logoutStudent(); }
 function changeRoom(){
   var r = normalizeRoom($('#setRoom').value);
   if(!r){ toast('반 코드를 입력해 주세요'); return; }
@@ -2314,11 +2940,13 @@ function changeRoom(){
 }
 function changePin(){
   var v = ($('#setPin').value || '').trim();
-  if(!/^\d{4}$/.test(v)){ toast('PIN은 숫자 4자리로 정해 주세요'); return; }
+  if(!/^\d{4,8}$/.test(v)){ toast('선생님 PIN은 숫자 4~8자리로 정해 주세요'); return; }
   try{ localStorage.setItem(LS.pin, v); }catch(e){}
+  guardClear('teacher'); stopCdTick();
+  $('#pinErr').classList.add('hidden');
   $('#setPin').value = '';
   updatePinHint();
-  toast('🔐 선생님 PIN을 바꿨어요');
+  toast('🔐 선생님 PIN을 바꿨어요 (' + v.length + '자리)');
 }
 function copyLink(){
   var text = location.origin + location.pathname + '?room=' + encodeURIComponent(S.room);
@@ -2734,13 +3362,84 @@ function makeTeacherBook(){
 /* ============================================================
    이벤트 연결
    ============================================================ */
+/* ============================================================
+   학생 PIN 키패드 · 참여 1↔2단계
+   ============================================================ */
+function buildPinPad(){
+  var pad = $('#pinPad'); if(!pad) return;
+  var keys = ['1','2','3','4','5','6','7','8','9','del','0','clr'];
+  pad.innerHTML = keys.map(function(k){
+    if(k === 'del') return '<button type="button" data-pd="del" aria-label="한 글자 지우기">⌫</button>';
+    if(k === 'clr') return '<button type="button" data-pd="clr" aria-label="모두 지우기">지우기</button>';
+    return '<button type="button" data-pd="' + k + '" aria-label="숫자 ' + k + '">' + k + '</button>';
+  }).join('');
+}
+function pinActiveInput(){
+  if(S.join && S.join.mode === 'verify') return $('#joinPin1');
+  return S.pinTarget === 'joinPin2' ? $('#joinPin2') : $('#joinPin1');
+}
+function pinPadPress(k){
+  if(!S.join || S.join.step !== 'pin') return;
+  var el = pinActiveInput(); if(!el || el.disabled || el.closest('.hidden')) return;
+  if(k === 'clr'){
+    $('#joinPin1').value = ''; $('#joinPin2').value = ''; S.pinTarget = 'joinPin1';
+    try{ $('#joinPin1').focus(); }catch(e){}
+    return;
+  }
+  if(k === 'del'){
+    if(el.value){ el.value = el.value.slice(0, -1); }
+    else if(S.join.mode === 'set' && S.pinTarget === 'joinPin2'){ S.pinTarget = 'joinPin1'; try{ $('#joinPin1').focus(); }catch(e){} }
+    return;
+  }
+  if(!/^\d$/.test(k)) return;
+  if(el.value.length >= 4) return;
+  el.value += k;
+  if(S.join.mode === 'set' && el.id === 'joinPin1' && el.value.length === 4){
+    S.pinTarget = 'joinPin2';
+    try{ $('#joinPin2').focus(); }catch(e){}
+  }
+}
+function backToJoinId(){
+  stopCdTick(); joinPinErr('');
+  S.join = null; S.pinTarget = 'joinPin1';
+  $('#joinPin1').value = ''; $('#joinPin2').value = '';
+  joinPinLock(false);
+  $('#joinStep2').classList.add('hidden');
+  $('#joinStep1').classList.remove('hidden');
+  try{ $('#joinNo').focus(); }catch(e){}
+}
+
 function bindEvents(){
+  buildPinPad();
   $('#joinForm').addEventListener('submit', joinSubmit);
   $('#joinTeacherLink').addEventListener('click', enterTeacherView);
   $('#pinForm').addEventListener('submit', tryPin);
   $('#teacherLock').addEventListener('click', function(){ S.teacherUnlocked = false; renderTeacher(); updateTabBadges(); });
   $('#switchStudent').addEventListener('click', switchStudent);
+  $('#logoutBtn').addEventListener('click', logoutStudent);
+  $('#joinBackBtn').addEventListener('click', backToJoinId);
+  ['joinPin1','joinPin2'].forEach(function(id){
+    var el = document.getElementById(id); if(!el) return;
+    el.addEventListener('focus', function(){ S.pinTarget = id; });
+    el.addEventListener('input', function(){ var v = el.value.replace(/\D/g, '').slice(0, 4); if(v !== el.value) el.value = v; });
+  });
+  $('#pinPad').addEventListener('mousedown', function(ev){ ev.preventDefault(); });
+  $('#pinPad').addEventListener('click', function(ev){
+    var b = ev.target.closest('[data-pd]'); if(!b || b.disabled) return;
+    pinPadPress(b.getAttribute('data-pd'));
+  });
   $('#goJoinBtn').addEventListener('click', function(){ S.teacherView = false; showJoinView(); });
+
+  /* ---------- teacher sub tabs · student accounts ---------- */
+  $('#teacherSubTabs').addEventListener('click', function(ev){ var b = ev.target.closest('[data-tsub]'); if(b) setTeacherSub(b.getAttribute('data-tsub')); });
+  $('#accountsList').addEventListener('click', function(ev){
+    var rs = ev.target.closest('[data-acct-reset]'); if(rs){ resetAccountPin(rs.getAttribute('data-acct-reset')); return; }
+    var dl = ev.target.closest('[data-acct-del]'); if(dl){ openAcctDel(dl.getAttribute('data-acct-del')); return; }
+  });
+  $('#acctDelCancel').addEventListener('click', closeAcctDel);
+  $('#acctDelX').addEventListener('click', closeAcctDel);
+  $('#acctDelOk').addEventListener('click', confirmAcctDel);
+  $('#acctDelModal').addEventListener('click', function(ev){ if(ev.target.closest('[data-acctclose]')) closeAcctDel(); });
 
   $$('.tab-btn').forEach(function(b){ b.addEventListener('click', function(){ switchTab(b.getAttribute('data-tab')); }); });
   $('#syncBadge').addEventListener('click', function(){
@@ -2862,6 +3561,7 @@ function bindEvents(){
       if(!$('#fracPop').classList.contains('hidden')) closeFracPop();
       if(!$('#fbModal').classList.contains('hidden')) closeFbModal();
       if(!$('#bookModal').classList.contains('hidden')) closeBookModal();
+      if(!$('#acctDelModal').classList.contains('hidden')) closeAcctDel();
     }
   });
 
@@ -2914,14 +3614,18 @@ function init(){
 
   var qs = new URLSearchParams(location.search);
   URL_ROOM = normalizeRoom(qs.get('room') || '');
-  var savedId = loadJSON(LS.id, null);
+  var savedId = null;
+  try{ var sess = sessionStorage.getItem(LS.id); if(sess) savedId = JSON.parse(sess); }catch(e){}
+  if(!savedId) savedId = loadJSON(LS.id, null);
   var savedRoom = null; try{ savedRoom = localStorage.getItem(LS.room); }catch(e){}
   S.room = URL_ROOM || (savedId && savedId.room) || savedRoom || DEFAULT_ROOM;
   S.room = normalizeRoom(S.room) || DEFAULT_ROOM;
 
   if(savedId && savedId.no && savedId.nick && savedId.room === S.room){
     S.me = {no: String(savedId.no), nick: savedId.nick};
-  } else { S.me = null; }
+    S.shared = !!savedId.shared;
+  } else { S.me = null; S.shared = false; }
+  try{ S.sharedPref = localStorage.getItem(LS.sharedPref) === '1'; }catch(e){ S.sharedPref = false; }
   try{ S.syncOn = localStorage.getItem(LS.sync) !== '0'; }catch(e){ S.syncOn = true; }
 
   STORE = loadJSON(LS.data, {rooms:{}});
