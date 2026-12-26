@@ -104,6 +104,14 @@ table{width:100%;border-collapse:collapse}td,th{padding:10px;border-bottom:1px s
     <h2>내 지난 기록</h2>
     <div id="myEntries"><p class="small">아직 기록이 없어요.</p></div>
   </div>
+  <div class="card">
+    <h2>📖 내 마음의 온도 책</h2>
+    <p class="small">기록이 쌓이면 책처럼 출력할 수 있어요. 기간을 골라 미리 보고, 인쇄하거나 PDF로 저장해 보세요.</p>
+    <div class="row"><div><label>시작 날짜</label><input type="date" id="stuBookFrom"></div>
+    <div><label>끝 날짜</label><input type="date" id="stuBookTo"></div></div>
+    <div class="row"><button id="stuBookBtn">책 미리보기</button>
+    <button class="ghost" id="stuBookDlBtn">책 파일 내려받기</button></div>
+  </div>
 </div>
 
 <!-- 교사 -->
@@ -145,6 +153,16 @@ table{width:100%;border-collapse:collapse}td,th{padding:10px;border-bottom:1px s
     <button class="warn" id="resetBtn">초기화</button></div>
     <p class="small">초기화하면 새 등록 코드가 만들어져요. 학생이 그 코드로 비밀번호를 다시 정합니다.</p>
   </div>
+  <div class="card">
+    <h2>📖 책으로 출력하기</h2>
+    <p class="small">학생 한 명의 책이나 전체 학생을 모은 학급 책으로 출력할 수 있어요. 인쇄 창에서 PDF로 저장할 수도 있어요.</p>
+    <label>누구의 책인가요?</label>
+    <select id="bookWho" style="width:100%;font-size:20px;padding:14px;border-radius:12px;margin:6px 0 14px"></select>
+    <div class="row"><div><label>시작 날짜</label><input type="date" id="bookFrom"></div>
+    <div><label>끝 날짜</label><input type="date" id="bookTo"></div></div>
+    <div class="row"><button id="bookBtn">책 미리보기</button>
+    <button class="ghost" id="bookDlBtn">책 파일 내려받기</button></div>
+  </div>
   <div class="card center">
     <h2>학생 입장 QR</h2>
     <div id="qrBox"></div>
@@ -159,6 +177,16 @@ table{width:100%;border-collapse:collapse}td,th{padding:10px;border-bottom:1px s
     <button class="ghost" onclick="logout()">나가기</button>
   </div>
 </div>
+</div>
+
+<div id="bookView" class="hidden">
+  <div id="bookToolbar">
+    <button class="ghost" id="bookCloseBtn">← 닫기</button>
+    <b id="bookTitleBar"></b>
+    <button id="bookPrintBtn">🖨️ 인쇄 / PDF 저장</button>
+    <button class="ghost" id="bookDlBtn2">책 파일 내려받기</button>
+  </div>
+  <div id="bookPages"></div>
 </div>
 
 <script>
@@ -284,7 +312,7 @@ function enterStudent(){
     $('studied').value=today.studied||'';$('message').value=today.message||'';
     msg('stuMsg','오늘 기록을 이미 썼어요. 고쳐서 다시 저장할 수 있어요.','info');
   }
-  syncTempLabels();renderMyEntries();
+  syncTempLabels();renderMyEntries();setBookPeriod($('stuBookFrom'),$('stuBookTo'),myEntries);
   // 오프라인 때 저장해 둔 기록이 있으면 다시 보내기
   try{
     const pending=JSON.parse(localStorage.getItem('maeum-pending-'+selNum)||'null');
@@ -353,7 +381,7 @@ function enterTeacher(){
   if(typeof QRCode!=='undefined'){$('qrBox').innerHTML='';new QRCode($('qrBox'),{text:location.origin+location.pathname,width:280,height:280,correctLevel:QRCode.CorrectLevel.M})}
   const sel=$('resetNum');sel.innerHTML='';
   for(let i=1;i<=CLASS_SIZE;i++){const o=document.createElement('option');o.value=i;o.textContent=i+'번';sel.appendChild(o)}
-  renderTeacher();renderCodes();
+  renderTeacher();renderCodes();setBookPeriod($('bookFrom'),$('bookTo'),Object.values(state.entries));
   if(!myPeer)claimTeacherSlot(0);
 }
 $('teacherDate').onchange=renderTeacher;
@@ -487,5 +515,195 @@ function handleTeacherConn(conn){
   conn.on('close',()=>teacherConns.delete(conn.peer));
   conn.on('error',()=>teacherConns.delete(conn.peer));
 }
+
+// ---------- 책 출력 ----------
+const BOOK_CSS=`
+#bookView{position:fixed;inset:0;overflow:auto;background:#e9efe7;z-index:50;padding:16px}
+#bookToolbar{max-width:210mm;margin:0 auto 14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+#bookToolbar b{flex:1;text-align:center;font-size:20px}
+.book-page{background:#fff;max-width:210mm;margin:0 auto 18px;padding:18mm 16mm;min-height:250mm;box-shadow:0 4px 18px rgba(60,90,70,.18);border-radius:6px;color:#26332b;font-family:'Gowun Dodum','Malgun Gothic',sans-serif;font-size:17px;line-height:1.65}
+.book-cover{text-align:center;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:14px;background:linear-gradient(160deg,#fdf6ec,#eef6ef)}
+.book-cover .cover-emoji{font-size:84px}
+.book-cover h1{font-size:42px;margin:0}
+.book-cover .cover-who{font-size:30px;font-weight:700;color:#2f7d6b}
+.book-cover .cover-period{font-size:19px;color:#5b6b60}
+.book-page h2{font-size:26px;margin:0 0 6px}
+.book-page .book-date{color:#5b6b60;margin-bottom:16px}
+.book-temp{margin:14px 0}
+.book-temp .book-temp-head{display:flex;justify-content:space-between;font-weight:700}
+.book-bar{height:20px;background:#e7efe8;border-radius:999px;overflow:hidden;margin:6px 0}
+.book-bar i{display:block;height:100%;border-radius:999px}
+.book-bar .lang{background:linear-gradient(90deg,#7fb8d8,#2f7d6b)}
+.book-bar .act{background:linear-gradient(90deg,#f2c94c,#eb7a59)}
+.book-reason{color:#40534a}
+.book-sec{margin:16px 0}
+.book-sec b{display:block;margin-bottom:4px}
+.book-fb{background:#fff7e8;border:1px solid #f0dfba;border-radius:12px;padding:14px;margin-top:16px}
+.book-divider{text-align:center;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:10px}
+.book-divider .div-emoji{font-size:64px}
+.book-divider h2{font-size:34px}
+.book-stats{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin:16px 0}
+.book-stat{background:#f4f7f2;border:1px solid #dfe8dd;border-radius:14px;padding:16px;text-align:center}
+.book-stat b{display:block;font-size:30px;color:#2f7d6b}
+.book-page table{width:100%;border-collapse:collapse;margin:12px 0}
+.book-page td,.book-page th{padding:9px;border-bottom:1px solid #e3ece3;text-align:left}
+.book-empty{text-align:center;color:#5b6b60;padding:40px 0}
+@page{size:A4;margin:12mm}
+@media print{
+  body{background:#fff}
+  .wrap{display:none!important}
+  #bookToolbar{display:none!important}
+  #bookView{position:static;overflow:visible;background:#fff;padding:0}
+  .book-page{box-shadow:none;border-radius:0;max-width:none;min-height:auto;margin:0;padding:6mm 4mm;page-break-after:always}
+  .book-page:last-child{page-break-after:auto}
+  .book-cover,.book-divider{min-height:240mm}
+}`;
+(function(){const st=document.createElement('style');st.textContent=BOOK_CSS;document.head.appendChild(st)})();
+let currentBook=null;
+function fmtDate(d){const p=String(d||'').split('-');return p.length===3?p[0]+'년 '+ +p[1]+'월 '+ +p[2]+'일':esc(d)}
+function inPeriod(e,from,to){return(!from||e.date>=from)&&(!to||e.date<=to)}
+function bookPeriodLabel(from,to,list){
+  if(from&&to)return fmtDate(from)+' ~ '+fmtDate(to);
+  if(list.length)return fmtDate(list[0].date)+' ~ '+fmtDate(list[list.length-1].date);
+  return '아직 기록이 없어요';
+}
+function tempBarHtml(label,emoji,temp,reason,cls){
+  const t=Math.max(0,Math.min(40,+temp||0));
+  return '<div class="book-temp"><div class="book-temp-head"><span>'+emoji+' '+label+'</span><span>'+t+'°</span></div>'
+    +'<div class="book-bar"><i class="'+cls+'" style="width:'+(t/40*100)+'%"></i></div>'
+    +(reason?'<div class="book-reason">“'+esc(reason)+'”</div>':'')+'</div>';
+}
+function bookEntryPage(e,showNum){
+  return '<section class="book-page"><h2>'+(showNum?e.num+'번 · ':'')+fmtDate(e.date)+'</h2>'
+    +'<div class="book-date">마음의 온도 일기</div>'
+    +tempBarHtml('언어의 온도','🗣️',e.langTemp,e.langReason,'lang')
+    +tempBarHtml('행동의 온도','🤲',e.actTemp,e.actReason,'act')
+    +'<div class="book-sec"><b>📚 오늘 공부한 내용</b>'+esc(e.studied)+'</div>'
+    +'<div class="book-sec"><b>💬 하고 싶은 말</b>'+esc(e.message)+'</div>'
+    +(e.feedback?'<div class="book-fb"><b>👩‍🏫 선생님 말씀</b><br>'+esc(e.feedback)+'</div>':'')
+    +'</section>';
+}
+function bookGraphHtml(list){
+  // 날짜별 평균 온도 그래프 (SVG)
+  const byDate={};
+  list.forEach(e=>{if(!byDate[e.date])byDate[e.date]=[];byDate[e.date].push(e)});
+  const dates=Object.keys(byDate).sort();
+  if(!dates.length)return '<p class="book-empty">그래프로 보여 줄 기록이 아직 없어요.</p>';
+  const pts=dates.map(d=>{const a=byDate[d];return{date:d,
+    lang:a.reduce((s,e)=>s+ +e.langTemp,0)/a.length,
+    act:a.reduce((s,e)=>s+ +e.actTemp,0)/a.length}});
+  const W=640,H=240,L=44,R=16,T=16,B=36;
+  const x=i=>pts.length===1?(L+W-R)/2:L+i*(W-L-R)/(pts.length-1);
+  const y=v=>T+(40-v)/40*(H-T-B);
+  const line=key=>pts.map((p,i)=>x(i).toFixed(1)+','+y(p[key]).toFixed(1)).join(' ');
+  const dots=(key,color)=>pts.map((p,i)=>'<circle cx="'+x(i).toFixed(1)+'" cy="'+y(p[key]).toFixed(1)+'" r="4" fill="'+color+'"/>').join('');
+  let grid='';
+  [0,10,20,30,40].forEach(v=>{grid+='<line x1="'+L+'" y1="'+y(v)+'" x2="'+(W-R)+'" y2="'+y(v)+'" stroke="#e3ece3"/>'
+    +'<text x="'+(L-6)+'" y="'+(y(v)+4)+'" font-size="12" text-anchor="end" fill="#5b6b60">'+v+'°</text>'});
+  const labels=pts.map((p,i)=>(pts.length<=8||i%Math.ceil(pts.length/8)===0||i===pts.length-1)
+    ?'<text x="'+x(i).toFixed(1)+'" y="'+(H-12)+'" font-size="11" text-anchor="middle" fill="#5b6b60">'+p.date.slice(5).replace('-','/')+'</text>':'').join('');
+  return '<svg viewBox="0 0 '+W+' '+H+'" style="width:100%;height:auto" role="img" aria-label="온도 변화 그래프">'+grid
+    +'<polyline points="'+line('lang')+'" fill="none" stroke="#2f7d6b" stroke-width="3"/>'
+    +'<polyline points="'+line('act')+'" fill="none" stroke="#eb7a59" stroke-width="3"/>'
+    +dots('lang','#2f7d6b')+dots('act','#eb7a59')+labels+'</svg>'
+    +'<p><span style="color:#2f7d6b">●</span> 언어의 온도 &nbsp; <span style="color:#eb7a59">●</span> 행동의 온도</p>';
+}
+function bookSummaryHtml(list,isClass){
+  const avg=key=>list.length?(list.reduce((s,e)=>s+ +e[key],0)/list.length).toFixed(1)+'°':'-';
+  const days=new Set(list.map(e=>e.date)).size;
+  const fbCount=list.filter(e=>e.feedback).length;
+  let html='<section class="book-page"><h2>🌈 한 학기 요약</h2><div class="book-date">기록을 모아 보니 이런 모습이에요</div>'
+    +'<div class="book-stats">'
+    +'<div class="book-stat"><b>'+days+'일</b>기록한 날</div>'
+    +'<div class="book-stat"><b>'+list.length+'건</b>전체 기록</div>'
+    +'<div class="book-stat"><b>'+avg('langTemp')+'</b>언어의 온도 평균</div>'
+    +'<div class="book-stat"><b>'+avg('actTemp')+'</b>행동의 온도 평균</div>'
+    +'<div class="book-stat"><b>'+fbCount+'건</b>선생님 피드백</div>'
+    +'</div><h3>온도 변화</h3>'+bookGraphHtml(list);
+  if(isClass){
+    html+='<h3>학생별 요약</h3><table><tr><th>번호</th><th>기록한 날</th><th>언어 평균</th><th>행동 평균</th><th>피드백</th></tr>';
+    for(let i=1;i<=CLASS_SIZE;i++){
+      const mine=list.filter(e=>e.num===i);
+      const a=key=>mine.length?(mine.reduce((s,e)=>s+ +e[key],0)/mine.length).toFixed(1)+'°':'-';
+      html+='<tr><td>'+i+'번</td><td>'+new Set(mine.map(e=>e.date)).size+'일</td><td>'+a('langTemp')+'</td><td>'+a('actTemp')+'</td><td>'+mine.filter(e=>e.feedback).length+'건</td></tr>';
+    }
+    html+='</table>';
+  }
+  return html+'</section>';
+}
+function buildBook(opts){
+  // opts: {who:'class'|num, entries:[...], from, to}
+  const list=[...opts.entries].filter(e=>inPeriod(e,opts.from,opts.to))
+    .sort((a,b)=>a.date.localeCompare(b.date)||a.num-b.num);
+  const isClass=opts.who==='class';
+  const whoLabel=isClass?'우리 반':opts.who+'번';
+  const title='마음의 온도 책';
+  let pages='<section class="book-page book-cover"><div class="cover-emoji">🌡️</div>'
+    +'<h1>'+title+'</h1><div class="cover-who">'+esc(whoLabel)+'</div>'
+    +'<div class="cover-period">'+esc(bookPeriodLabel(opts.from,opts.to,list))+'</div>'
+    +'<p>오늘 하루, 내 마음의 온도를 적어 보세요</p></section>';
+  if(!list.length){
+    pages+='<section class="book-page"><h2>아직 기록이 없어요</h2>'
+      +'<p class="book-empty">이 기간에는 기록이 없어요.<br>기록이 쌓이면 이 책에 날짜순으로 담겨요. 🌱</p></section>';
+  }else if(isClass){
+    for(let i=1;i<=CLASS_SIZE;i++){
+      const mine=list.filter(e=>e.num===i);
+      if(!mine.length)continue;
+      pages+='<section class="book-page book-divider"><div class="div-emoji">🧒</div><h2>'+i+'번</h2>'
+        +'<p>'+mine.length+'건의 기록</p></section>';
+      pages+=mine.map(e=>bookEntryPage(e,false)).join('');
+    }
+  }else{
+    pages+=list.map(e=>bookEntryPage(e,false)).join('');
+  }
+  pages+=bookSummaryHtml(list,isClass);
+  return {title:whoLabel+' '+title,pages};
+}
+function openBook(opts){
+  currentBook=buildBook(opts);
+  $('bookTitleBar').textContent=currentBook.title;
+  $('bookPages').innerHTML=currentBook.pages;
+  $('bookView').classList.remove('hidden');
+  $('bookView').scrollTop=0;
+}
+function downloadBook(opts){
+  const book=opts?buildBook(opts):currentBook;
+  if(!book)return;
+  const html='<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8">'
+    +'<meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(book.title)+'</title>'
+    +'<link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&display=swap" rel="stylesheet">'
+    +'<style>body{margin:0;background:#e9efe7;padding:16px}'+BOOK_CSS
+    +'@media print{body{background:#fff;padding:0}}</style></head><body>'+book.pages+'</body></html>';
+  const blob=new Blob([html],{type:'text/html'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+  a.download=book.title.replace(/\s+/g,'-')+'-'+todayStr()+'.html';a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+}
+function setBookPeriod(fromEl,toEl,list){
+  const dates=list.map(e=>e.date).sort();
+  fromEl.value=dates.length?dates[0]:todayStr();
+  toEl.value=dates.length?dates[dates.length-1]:todayStr();
+}
+function teacherBookOpts(){
+  const v=$('bookWho').value;
+  return {who:v==='class'?'class':+v,entries:Object.values(state.entries),
+    from:$('bookFrom').value,to:$('bookTo').value};
+}
+function studentBookOpts(){
+  return {who:selNum,entries:myEntries,from:$('stuBookFrom').value,to:$('stuBookTo').value};
+}
+(function initBook(){
+  const who=$('bookWho');
+  who.innerHTML='<option value="class">우리 반 전체 (학급 책)</option>'
+    +Array.from({length:CLASS_SIZE},(_,i)=>'<option value="'+(i+1)+'">'+(i+1)+'번 학생 책</option>').join('');
+  $('bookBtn').onclick=()=>openBook(teacherBookOpts());
+  $('bookDlBtn').onclick=()=>downloadBook(teacherBookOpts());
+  $('stuBookBtn').onclick=()=>openBook(studentBookOpts());
+  $('stuBookDlBtn').onclick=()=>downloadBook(studentBookOpts());
+  $('bookCloseBtn').onclick=()=>$('bookView').classList.add('hidden');
+  $('bookPrintBtn').onclick=()=>window.print();
+  $('bookDlBtn2').onclick=()=>downloadBook(null);
+})();
+
 </script>
 </body></html>
