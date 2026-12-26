@@ -105,7 +105,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 <div id="joy"><div id="stick"></div></div>
 <button class="act" id="btnB">점프</button>
 <button class="act" id="btnA">액션</button>
-<div id="numPad"><div style="font-weight:900">⚾ 숫자 4개를 골라 쳐보세요!</div><div class="slots" id="numSlots">_ _ _ _</div><div class="keys" id="numKeys"></div><div class="hint">자리까지 맞히면 S · 숫자만 맞히면 B 힌트<br>S 1개=1루타 · 2개=2루타 · 3개=3루타 · 4개=홈런 · 0개=아웃!</div></div>
+<div id="numPad"><div style="font-weight:900">⚾ 1~9 중 숫자 3개를 골라 쳐보세요!</div><div class="slots" id="numSlots">_ _ _</div><div class="keys" id="numKeys"></div><div class="hint">자리까지 맞히면 S · 숫자만 맞히면 B 힌트<br>1S=1루타 · 2S=2루타 · 3S=홈런 · 0S=아웃!</div></div>
 <div id="ruleSplash"><div class="box"><h2 id="splashTitle"></h2><p id="splashBody"></p></div></div>
 <div id="endPanel"><div class="endCard"><h2 id="endTitle"></h2><div id="endScore" style="font-size:22px;font-weight:800"></div><div class="list" id="endList"></div><button class="btn green" id="againBtn">로비로 돌아가기</button></div></div>
 </div></div>
@@ -116,7 +116,7 @@ const W=960,H=540;
 const GAMES={
  dodge:{name:'피구',icon:'🔴',desc:'공 1개! 던지고 피하고 잡아요',a:'던지기',b:'잡기/점프'},
  soccer:{name:'미니 축구',icon:'⚽',desc:'드리블해서 골을 넣어요',a:'슛',b:'대시'},
- baseball:{name:'숫자 야구',icon:'⚾',desc:'숫자 4개를 맞혀 치고 달려요!',a:'치기',b:'힌트'},
+ baseball:{name:'숫자 야구',icon:'⚾',desc:'1~9 숫자 3개를 맞혀 치고 달려요!',a:'치기',b:'힌트'},
  gaga:{name:'가가볼',icon:'🟠',desc:'팔각 코트에서 공을 굴려 발을 맞혀요!',a:'굴리기',b:'점프/잡기'},
  disc:{name:'플라잉디스크',icon:'🥏',desc:'바람을 읽고 과녁·골대를 맞혀요!',a:'던지기',b:'초기화'}
 };
@@ -129,9 +129,9 @@ const RULES={
   control:['왼쪽 조이스틱으로 움직이며 공을 드리블해요.','빨간 버튼: 골대를 향해 슛!','파란 버튼을 누르고 있으면 대시로 빨라져요.'],
   score:['공이 골대 안으로 들어가면 1점!','골이 들어가면 가운데에서 다시 시작해요.','봇 난이도가 쉬움이면 봇이 느리고 슛도 자주 빗나가요.'],
   win:['시간이 끝났을 때 골을 많이 넣은 팀이 이겨요.']},
- baseball:{goal:'숫자 4개를 추리해 맞힌 만큼 치고 달리는 숫자 야구예요!',diagram:'🔢⚾　🏃➡️1️⃣➡️2️⃣➡️3️⃣➡️🏠',
-  control:['내 차례가 되면 숫자판에서 서로 다른 숫자 4개를 골라요.','“치기!” 버튼을 누르면 결과를 알려줘요.','자리까지 맞히면 S(스트라이크), 숫자만 맞히면 B(볼)예요.'],
-  score:['S 1개=1루타, 2개=2루타, 3개=3루타, 4개=홈런!','S가 0개면 아웃이에요. B는 숫자 힌트예요.','한 번의 추리가 한 타석이에요. 아웃 3개면 공수가 바뀌어요.','같은 이닝에는 정답 숫자가 그대로예요. 기록판을 보고 팀이 함께 추리해 보세요!'],
+ baseball:{goal:'1부터 9까지 서로 다른 숫자 3개를 추리해 맞힌 만큼 치고 달리는 숫자 야구예요!',diagram:'🔢⚾　🏃➡️1️⃣➡️2️⃣➡️3️⃣➡️🏠',
+  control:['내 차례가 되면 숫자판에서 1~9 중 서로 다른 숫자 3개를 골라요. 0은 없어요.','“치기!” 버튼을 누르면 결과를 알려줘요.','자리까지 맞히면 S(스트라이크), 숫자만 맞히면 B(볼)예요.'],
+  score:['1S=1루타, 2S=2루타, 3S=홈런!','S가 0개면 아웃이에요. B는 숫자 힌트예요.','한 번의 추리가 한 타석이에요. 아웃 3개면 공수가 바뀌어요.','같은 이닝에는 정답 숫자가 그대로예요. 기록판을 보고 팀이 함께 추리해 보세요!'],
   win:['2이닝 동안 점수를 많이 낸 팀이 이겨요. 동점이면 연장전을 해요.']},
  gaga:{goal:'팔각 코트 안에서 공을 바닥으로 굴려 상대 발을 맞히는 가가볼이에요!',diagram:'🟠➰➰🦶　⬡　🏃💨',
   control:['왼쪽 조이스틱으로 빠르게 움직여요. 팔각 코트 밖으로 나갈 수 없어요.','빨간 버튼: 공을 바닥으로 굴려 상대 발 노리기','파란 버튼: 점프해서 굴러오는 공 피하기 (타이밍 좋으면 잡기도 돼요)'],
@@ -176,7 +176,7 @@ class Sim{
   });
   this.resetBall(true);
   // baseball / disc state
-  this.bb={inning:1,half:0,outs:0,halfRuns:0,bases:[0,0,0],balls:0,strikes:0,phase:'guess',pt:0.8,secret:this.newSecret(),history:[],swingMsg:'숫자 4개를 골라 쳐보세요!',batterIdx:0,anim:null,lastGuess:null};
+  this.bb={inning:1,half:0,outs:0,halfRuns:0,bases:[0,0,0],balls:0,strikes:0,phase:'guess',pt:0.8,secret:this.newSecret(),history:[],swingMsg:'1~9 숫자 3개를 골라 쳐보세요!',batterIdx:0,anim:null,lastGuess:null};
   this.dc={turn:0,throws:[0,0],phase:'aim',angle:0,power:0,pt:0,disc:null,last:'',wind:rnd(-1,1),combo:[0,0],goalHit:false};
   this.rally=0;
  }
@@ -389,9 +389,9 @@ class Sim{
   this.players.forEach((p,i)=>{const s=spawnPos(this,p,this.players.filter(q=>q.team===p.team).indexOf(p));p.x=s.x;p.y=s.y;p.vx=p.vy=0;});
   this.resetBall(true);
  }
- // ---------- Baseball (number baseball: guess 4 digits, hit & run) ----------
+ // ---------- Baseball (number baseball: guess 3 digits from 1-9, hit & run) ----------
  batter(){const team=this.bb.half;const ps=this.players.filter(p=>p.team===team);return ps[this.bb.batterIdx%ps.length];}
- newSecret(){const d=[0,1,2,3,4,5,6,7,8,9];for(let i=9;i>0;i--){const j=Math.floor(Math.random()*(i+1));[d[i],d[j]]=[d[j],d[i]];}return d.slice(0,4);}
+ newSecret(){const d=[1,2,3,4,5,6,7,8,9];for(let i=8;i>0;i--){const j=Math.floor(Math.random()*(i+1));[d[i],d[j]]=[d[j],d[i]];}return d.slice(0,3);}
  stepBaseball(dt){
   const bb=this.bb;
   if(bb.anim){bb.anim.t+=dt;if(bb.anim.t>=bb.anim.dur)bb.anim=null;}
@@ -414,18 +414,18 @@ class Sim{
   let g=last.g.slice();
   // rotate last (4-last.s) positions to hunt for strikes
   const keep=this.diff==='hard'?last.s:Math.max(0,last.s-1);
-  const pool=[0,1,2,3,4,5,6,7,8,9].filter(d=>!g.includes(d));
-  for(let i=keep;i<4;i++){if(Math.random()<0.75&&pool.length){g[i]=pool.splice(Math.floor(Math.random()*pool.length),1)[0];}}
+  const pool=[1,2,3,4,5,6,7,8,9].filter(d=>!g.includes(d));
+  for(let i=keep;i<3;i++){if(Math.random()<0.75&&pool.length){g[i]=pool.splice(Math.floor(Math.random()*pool.length),1)[0];}}
   // shuffle tail
-  for(let i=3;i>keep;i--){const j=keep+Math.floor(Math.random()*(i-keep+1));[g[i],g[j]]=[g[j],g[i]];}
-  if(new Set(g).size<4||used.has(g.join('')))return randGuess();
+  for(let i=2;i>keep;i--){const j=keep+Math.floor(Math.random()*(i-keep+1));[g[i],g[j]]=[g[j],g[i]];}
+  if(new Set(g).size<3||used.has(g.join('')))return randGuess();
   return g;
  }
  submitGuess(p,digits){
   const bb=this.bb;
   if(this.over||bb.phase!=='guess'||p!==this.batter())return false;
-  if(!Array.isArray(digits)||digits.length!==4||new Set(digits).size!==4)return false;
-  if(digits.some(d=>!(d>=0&&d<=9)))return false;
+  if(!Array.isArray(digits)||digits.length!==3||new Set(digits).size!==3)return false;
+  if(digits.some(d=>!(d>=1&&d<=9)))return false;
   let S=0,B=0;
   digits.forEach((d,i)=>{if(bb.secret[i]===d)S++;else if(bb.secret.includes(d))B++;});
   bb.history.push({g:digits.slice(),s:S,b:B,team:bb.half,batterIdx:bb.batterIdx,name:p.name});
@@ -435,11 +435,11 @@ class Sim{
   this.ev('throw',480,330);
   const prevBases=bb.bases.slice();
   if(S>=1){
-    const names={1:'1루타!',2:'2루타!',3:'3루타!',4:'🎆 홈런!!'};
+    const names={1:'1루타!',2:'2루타!',3:'🎆 홈런!!'};
     bb.swingMsg=digits.join(' ')+' → '+S+'S '+B+'B · '+names[S];
-    p.score+=S;this.ev(S===4?'goal':'hit',480,220);
-    this.burst(480,210,S===4?'#ffd93d':'#fff',S===4?52:22);
-    const r=this.advanceBases(S);
+    p.score+=S;this.ev(S===3?'goal':'hit',480,220);
+    this.burst(480,210,S===3?'#ffd93d':'#fff',S===3?52:22);
+    const r=this.advanceBases(S===3?4:S); // 3S = home run, everyone scores
     bb.anim={kind:'hit',n:S,t:0,dur:2.1,prevBases,bases:bb.bases.slice(),batterTeam:bb.half};
     this.addRuns(r);
     if(!this.over)this.nextBatter();
@@ -458,7 +458,7 @@ class Sim{
   if(n>=4)runs++;else b[n-1]=1;
   bb.bases=b;return runs;
  }
- swing(p){/* number baseball: use the number pad */ if(p&&!p.bot)this.say('숫자 4개를 골라 쳐보세요!');}
+ swing(p){/* number baseball: use the number pad */ if(p&&!p.bot)this.say('1~9 숫자 3개를 골라 쳐보세요!');}
  addRuns(r){if(r>0){this.score[this.bb.half]+=r;this.bb.halfRuns+=r;this.bb.swingMsg+=' +'+r+'점';
 }}
  nextBatter(){const bb=this.bb;bb.balls=0;bb.strikes=0;bb.batterIdx++;}
@@ -739,9 +739,9 @@ function setupControls(){
 let numPick=[];
 function buildNumPad(){
  const keys=$('numKeys');keys.innerHTML='';
- for(let d=0;d<=9;d++){
+ for(let d=1;d<=9;d++){
   const b=document.createElement('button');b.textContent=d;b.dataset.d=d;
-  b.onclick=()=>{if(numPick.length<4&&!numPick.includes(d)){numPick.push(d);beep(600+d*40,.07);refreshNumPad();}};
+  b.onclick=()=>{if(numPick.length<3&&!numPick.includes(d)){numPick.push(d);beep(600+d*40,.07);refreshNumPad();}};
   keys.appendChild(b);
  }
  const del=document.createElement('button');del.textContent='⌫ 지우기';del.className='wide';
@@ -751,13 +751,13 @@ function buildNumPad(){
  refreshNumPad();
 }
 function refreshNumPad(){
- const slots=[0,1,2,3].map(i=>numPick[i]!==undefined?numPick[i]:'_').join(' ');
+ const slots=[0,1,2].map(i=>numPick[i]!==undefined?numPick[i]:'_').join(' ');
  $('numSlots').textContent=slots;
- document.querySelectorAll('#numKeys button[data-d]').forEach(b=>{b.disabled=numPick.includes(+b.dataset.d)||numPick.length>=4;});
- const go=$('guessBtn');if(go)go.disabled=numPick.length!==4;
+ document.querySelectorAll('#numKeys button[data-d]').forEach(b=>{b.disabled=numPick.includes(+b.dataset.d)||numPick.length>=3;});
+ const go=$('guessBtn');if(go)go.disabled=numPick.length!==3;
 }
 function submitNumPick(){
- if(numPick.length!==4)return;
+ if(numPick.length!==3)return;
  const digits=numPick.slice();numPick=[];refreshNumPad();
  if(mode==='guest'&&hostConn&&hostConn.open)hostConn.send({t:'guess',digits});
  else if(sim){const p=myPlayer();if(p)sim.submitGuess(p,digits);}
