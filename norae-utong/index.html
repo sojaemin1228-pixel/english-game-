@@ -1,0 +1,3471 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>우리 반 노래 만들기 우체통</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            cream: '#FAF7F0',
+            paper: '#FFFDF8',
+            indigoSoft: '#4353A3',
+            indigoDeep: '#313E82',
+            indigoMist: '#EEF0FA',
+            tealSoft: '#2B8A7E',
+            tealMist: '#E7F4F2',
+            amberWarm: '#D98A2B',
+            amberMist: '#FDF3E3',
+            coralSoft: '#D96459',
+            coralMist: '#FCECEB',
+            ink: '#262B38',
+            inkMuted: '#636A7B',
+            line: '#E6DFD2'
+          },
+          fontFamily: {
+            sans: ['"Pretendard"', '"Apple SD Gothic Neo"', '"Malgun Gothic"', '"Noto Sans KR"', 'sans-serif'],
+            serif: ['"Gowun Batang"', '"Nanum Myeongjo"', '"Batang"', 'serif']
+          },
+          boxShadow: {
+            card: '0 10px 30px -12px rgba(49, 62, 130, 0.12)',
+            postcard: '0 14px 36px -14px rgba(38, 43, 56, 0.18)',
+            soft: '0 4px 14px -4px rgba(38, 43, 56, 0.08)'
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    :root {
+      color-scheme: light;
+    }
+    body {
+      background-color: #FAF7F0;
+      color: #262B38;
+      background-image:
+        radial-gradient(#E5DDCF 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255,255,255,0.45), rgba(250,247,240,0.85));
+      background-size: 24px 24px, 100% 100%;
+      overflow-x: hidden;
+    }
+    .music-staff {
+      background-image: repeating-linear-gradient(
+        to bottom,
+        transparent 0px,
+        transparent 7px,
+        rgba(67, 83, 163, 0.14) 7px,
+        rgba(67, 83, 163, 0.14) 8px
+      );
+      height: 36px;
+    }
+    .notebook-rule {
+      background-image: repeating-linear-gradient(
+        to bottom,
+        transparent 0px,
+        transparent 27px,
+        rgba(220, 210, 192, 0.65) 27px,
+        rgba(220, 210, 192, 0.65) 28px
+      );
+      line-height: 28px;
+    }
+    .postcard-border {
+      background:
+        repeating-linear-gradient(
+          -45deg,
+          #4353A3 0px,
+          #4353A3 12px,
+          #FFFDF8 12px,
+          #FFFDF8 20px,
+          #2B8A7E 20px,
+          #2B8A7E 32px,
+          #FFFDF8 32px,
+          #FFFDF8 40px
+        );
+      padding: 6px;
+      border-radius: 20px;
+    }
+    .chip-active {
+      background-color: #4353A3;
+      color: #FFFFFF;
+      border-color: #4353A3;
+      box-shadow: 0 4px 12px -4px rgba(67, 83, 163, 0.45);
+    }
+    .pin-dot {
+      transition: transform 0.15s ease, background-color 0.15s ease;
+    }
+    .pin-dot.filled {
+      background-color: #4353A3;
+      border-color: #4353A3;
+      transform: scale(1.1);
+    }
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.92) translateY(8px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px) rotate(-4deg); }
+      50% { transform: translateY(-8px) rotate(4deg); }
+    }
+    @keyframes confettiFall {
+      0% { opacity: 1; transform: translateY(0) rotate(0deg); }
+      100% { opacity: 0; transform: translateY(90px) rotate(260deg); }
+    }
+    .animate-pop {
+      animation: popIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .animate-float {
+      animation: floatSlow 3.4s ease-in-out infinite;
+    }
+    .confetti-piece {
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      border-radius: 2px;
+      animation: confettiFall 1.6s ease-out forwards;
+      pointer-events: none;
+    }
+    .fade-in {
+      animation: popIn 0.22s ease-out forwards;
+    }
+    /* Custom scrollbar for desktop panels */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #D7CFC0; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #C2B8A6; }
+  </style>
+</head>
+<body class="font-sans antialiased min-h-screen flex flex-col">
+
+  <!-- Top Header -->
+  <header class="sticky top-0 z-30 bg-paper/90 backdrop-blur border-b border-line">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-indigoSoft text-white flex items-center justify-center shrink-0 shadow-soft">
+          <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="6" width="18" height="13" rx="3"></rect>
+            <path d="M3 9l9 5 9-5"></path>
+            <circle cx="17.5" cy="5.5" r="2" fill="#FDF3E3" stroke="#D98A2B" stroke-width="1.5"></circle>
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-base sm:text-lg font-bold tracking-tight text-ink truncate">우리 반 노래 만들기 우체통</h1>
+          <p id="header-subtitle" class="text-[11px] sm:text-xs text-inkMuted truncate">내 마음을 담은 노래 기획 엽서를 선생님께 보내 보세요</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="btn-student-nav" type="button" class="hidden inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm font-semibold bg-cream border border-line text-ink hover:bg-indigoMist hover:text-indigoDeep transition">
+          <i data-lucide="mail-plus" class="w-4 h-4"></i>
+          <span class="hidden sm:inline">학생 화면으로</span>
+        </button>
+        <button id="btn-teacher-lock" type="button" class="hidden inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-sm font-semibold bg-paper border border-line text-inkMuted hover:text-coralSoft hover:border-coralSoft transition">
+          <i data-lucide="lock" class="w-4 h-4"></i>
+          <span class="hidden sm:inline">잠그기</span>
+        </button>
+        <button id="btn-open-teacher" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-semibold bg-indigoMist text-indigoDeep border border-indigoSoft/20 hover:bg-indigoSoft hover:text-white transition">
+          <i data-lucide="shield-check" class="w-4 h-4"></i>
+          <span>교사 모드</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+    <!-- ================= STUDENT VIEW (ZERO AI EXPOSURE) ================= -->
+    <section id="view-student" class="fade-in">
+      <!-- Form + Live Postcard Preview -->
+      <div id="student-form-wrapper" class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+
+        <!-- Left: Friendly Guided Form -->
+        <div class="lg:col-span-7 bg-paper rounded-3xl border border-line shadow-card p-5 sm:p-7">
+          <div class="flex items-start justify-between gap-3 mb-5 pb-4 border-b border-line">
+            <div>
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-tealMist text-tealSoft mb-2">
+                <i data-lucide="music" class="w-3.5 h-3.5"></i>
+                우리 반 음악 공책
+              </span>
+              <h2 class="text-xl sm:text-2xl font-bold text-ink">노래 기획서 쓰기</h2>
+              <p class="text-sm text-inkMuted mt-1">빈칸을 하나씩 채우면 오른쪽에 나만의 노래 기획 카드가 완성돼요.</p>
+            </div>
+            <div class="hidden sm:flex items-center justify-center w-12 h-12 rounded-2xl bg-amberMist text-amberWarm shrink-0">
+              <i data-lucide="sparkles" class="w-6 h-6"></i>
+            </div>
+          </div>
+
+          <form id="student-form" class="space-y-5" novalidate>
+            <!-- Nickname -->
+            <div>
+              <label for="inp-nickname" class="block text-sm font-bold text-ink mb-1.5">
+                모둠명 또는 별명·번호 <span class="text-coralSoft">*</span>
+              </label>
+              <input id="inp-nickname" type="text" maxlength="30"
+                placeholder="예: 해바라기 모둠, 하늘 구름 7번"
+                class="w-full px-4 py-3 rounded-2xl bg-cream border border-line text-ink placeholder:text-inkMuted/60 focus:outline-none focus:ring-2 focus:ring-indigoSoft/40 focus:border-indigoSoft transition" />
+              <p class="text-xs text-inkMuted mt-1.5 flex items-center gap-1">
+                <i data-lucide="heart-handshake" class="w-3.5 h-3.5 text-tealSoft shrink-0"></i>
+                개인정보 보호를 위해 실제 이름이나 전화번호 대신 모둠명이나 별명을 써 주세요.
+              </p>
+            </div>
+
+            <!-- Topic -->
+            <div>
+              <label for="inp-topic" class="block text-sm font-bold text-ink mb-1.5">
+                노래 주제 <span class="text-coralSoft">*</span>
+              </label>
+              <input id="inp-topic" type="text" maxlength="40"
+                placeholder="예: 우리 반 우정, 여름방학 바다, 지구를 지키는 약속"
+                class="w-full px-4 py-3 rounded-2xl bg-cream border border-line text-ink placeholder:text-inkMuted/60 focus:outline-none focus:ring-2 focus:ring-indigoSoft/40 focus:border-indigoSoft transition" />
+              <div class="flex flex-wrap gap-1.5 mt-2">
+                <button type="button" data-quick-topic="우리 반의 소중한 우정" class="text-xs px-2.5 py-1 rounded-full bg-indigoMist/70 text-indigoDeep hover:bg-indigoMist transition">+ 우리 반 우정</button>
+                <button type="button" data-quick-topic="신나는 여름방학 바다" class="text-xs px-2.5 py-1 rounded-full bg-indigoMist/70 text-indigoDeep hover:bg-indigoMist transition">+ 여름방학 바다</button>
+                <button type="button" data-quick-topic="초록 지구를 지키는 작은 약속" class="text-xs px-2.5 py-1 rounded-full bg-indigoMist/70 text-indigoDeep hover:bg-indigoMist transition">+ 환경 보호</button>
+                <button type="button" data-quick-topic="운동회 응원가" class="text-xs px-2.5 py-1 rounded-full bg-indigoMist/70 text-indigoDeep hover:bg-indigoMist transition">+ 운동회 응원</button>
+              </div>
+            </div>
+
+            <!-- Target Audience -->
+            <div>
+              <label for="inp-target" class="block text-sm font-bold text-ink mb-1.5">
+                누구에게 들려줄 노래인가요? <span class="text-coralSoft">*</span>
+              </label>
+              <input id="inp-target" type="text" maxlength="30"
+                placeholder="예: 우리 반 친구들, 부모님, 지구, 내일의 나"
+                class="w-full px-4 py-3 rounded-2xl bg-cream border border-line text-ink placeholder:text-inkMuted/60 focus:outline-none focus:ring-2 focus:ring-indigoSoft/40 focus:border-indigoSoft transition" />
+              <div class="flex flex-wrap gap-1.5 mt-2">
+                <button type="button" data-quick-target="우리 반 친구들" class="text-xs px-2.5 py-1 rounded-full bg-tealMist text-tealSoft hover:bg-tealSoft hover:text-white transition">우리 반 친구들</button>
+                <button type="button" data-quick-target="부모님과 가족" class="text-xs px-2.5 py-1 rounded-full bg-tealMist text-tealSoft hover:bg-tealSoft hover:text-white transition">부모님</button>
+                <button type="button" data-quick-target="푸른 지구" class="text-xs px-2.5 py-1 rounded-full bg-tealMist text-tealSoft hover:bg-tealSoft hover:text-white transition">지구</button>
+                <button type="button" data-quick-target="선생님" class="text-xs px-2.5 py-1 rounded-full bg-tealMist text-tealSoft hover:bg-tealSoft hover:text-white transition">선생님</button>
+                <button type="button" data-quick-target="내일의 나" class="text-xs px-2.5 py-1 rounded-full bg-tealMist text-tealSoft hover:bg-tealSoft hover:text-white transition">내일의 나</button>
+              </div>
+            </div>
+
+            <!-- Keywords (3~5 chips or comma-separated) -->
+            <div>
+              <div class="flex items-center justify-between mb-1.5">
+                <label for="inp-keyword" class="block text-sm font-bold text-ink">
+                  꼭 넣고 싶은 핵심어 3~5개 <span class="text-coralSoft">*</span>
+                </label>
+                <span id="keyword-counter" class="text-xs font-semibold px-2 py-0.5 rounded-full bg-cream border border-line text-inkMuted">0 / 5개</span>
+              </div>
+              <div class="flex gap-2">
+                <input id="inp-keyword" type="text" maxlength="40"
+                  placeholder="단어를 입력하고 엔터! (쉼표로 여러 개도 돼요)"
+                  class="flex-1 min-w-0 px-4 py-3 rounded-2xl bg-cream border border-line text-ink placeholder:text-inkMuted/60 focus:outline-none focus:ring-2 focus:ring-indigoSoft/40 focus:border-indigoSoft transition" />
+                <button id="btn-add-keyword" type="button" class="px-4 py-3 rounded-2xl bg-tealSoft text-white font-semibold text-sm hover:opacity-90 active:scale-95 transition shrink-0">
+                  추가
+                </button>
+              </div>
+              <div id="student-keywords-list" class="flex flex-wrap gap-2 mt-2.5 min-h-[28px]">
+                <span class="text-xs text-inkMuted/80 italic">아직 추가된 핵심어가 없어요. 예: 웃음, 손잡기, 무지개</span>
+              </div>
+            </div>
+
+            <!-- Mood selection -->
+            <div>
+              <span class="block text-sm font-bold text-ink mb-2">
+                분위기 선택 <span class="text-coralSoft">*</span>
+              </span>
+              <div id="mood-chips" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
+            </div>
+
+            <!-- Genre & Tempo -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="sel-genre" class="block text-sm font-bold text-ink mb-1.5">
+                  장르·리듬 느낌 <span class="text-coralSoft">*</span>
+                </label>
+                <select id="sel-genre" class="w-full px-4 py-3 rounded-2xl bg-cream border border-line text-ink focus:outline-none focus:ring-2 focus:ring-indigoSoft/40 focus:border-indigoSoft transition">
+                  <option value="동요">동요 (맑고 따라 부르기 쉬운)</option>
+                  <option value="밝은 팝">밝은 팝 (경쾌하고 산뜻한)</option>
+                  <option value="어쿠스틱 포크">어쿠스틱 포크 (기타처럼 따뜻한)</option>
+                  <option value="랩/힙합 리듬">랩/힙합 리듬 (톡톡 튀는 리듬)</option>
+                  <option value="행진곡">행진곡 (힘차고 씩씩한)</option>
+                  <option value="발라드">발라드 (서정적이고 잔잔한)</option>
+                </select>
+              </div>
+              <div>
+                <span class="block text-sm font-bold text-ink mb-1.5">
+                  템포 (빠르기) <span class="text-coralSoft">*</span>
+                </span>
+                <div id="tempo-group" class="grid grid-cols-3 gap-1.5 bg-cream p-1.5 rounded-2xl border border-line">
+                  <button type="button" data-tempo="느리게" class="tempo-btn py-2 px-2 rounded-xl text-xs sm:text-sm font-semibold text-inkMuted transition">느리게</button>
+                  <button type="button" data-tempo="보통" class="tempo-btn py-2 px-2 rounded-xl text-xs sm:text-sm font-semibold transition chip-active">보통</button>
+                  <button type="button" data-tempo="빠르게" class="tempo-btn py-2 px-2 rounded-xl text-xs sm:text-sm font-semibold text-inkMuted transition">빠르게</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- One-line message -->
+            <div>
+              <div class="flex items-center justify-between mb-1.5">
+                <label for="inp-message" class="block text-sm font-bold text-ink">
+                  한 줄 메시지 <span class="text-coralSoft">*</span>
+                </label>
+                <span id="msg-counter" class="text-xs text-inkMuted">0 / 80자</span>
+              </div>
+              <textarea id="inp-message" rows="2" maxlength="80"
+                placeholder="노래로 꼭 전하고 싶은 한 마디를 적어 주세요."
+                class="w-full px-4 py-3 rounded-2xl bg-cream border border-line text-ink placeholder:text-inkMuted/60 focus:outline-none focus:ring-2 focus:ring-indigoSoft/40 focus:border-indigoSoft transition resize-none"></textarea>
+            </div>
+
+            <!-- Form error message -->
+            <div id="student-form-error" class="hidden rounded-2xl bg-coralMist border border-coralSoft/30 px-4 py-3 text-sm text-coralSoft font-medium flex items-start gap-2">
+              <i data-lucide="alert-circle" class="w-4 h-4 mt-0.5 shrink-0"></i>
+              <span id="student-form-error-text"></span>
+            </div>
+
+            <!-- Submit Actions -->
+            <div class="pt-2 flex flex-col sm:flex-row gap-3">
+              <button type="submit" class="flex-1 inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-2xl bg-indigoSoft text-white font-bold text-base hover:bg-indigoDeep active:scale-[0.98] shadow-soft transition">
+                <i data-lucide="send" class="w-5 h-5"></i>
+                <span>우체통에 제출하기</span>
+              </button>
+              <button id="btn-export-single-json" type="button" class="inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-2xl bg-cream border border-line text-ink font-semibold text-sm hover:bg-amberMist hover:border-amberWarm/40 transition">
+                <i data-lucide="download" class="w-4 h-4"></i>
+                <span>내 기획 카드 파일로 저장 (.json)</span>
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Right: Live Musical Postcard Preview -->
+        <div class="lg:col-span-5 lg:sticky lg:top-24 space-y-4">
+          <div class="flex items-center justify-between px-1">
+            <h3 class="text-sm font-bold text-inkMuted flex items-center gap-1.5">
+              <i data-lucide="eye" class="w-4 h-4 text-indigoSoft"></i>
+              미리보기 · 나의 노래 기획 카드
+            </h3>
+            <span class="text-xs text-tealSoft font-semibold">음악 엽서</span>
+          </div>
+
+          <div class="postcard-border shadow-postcard">
+            <div class="bg-paper rounded-[15px] p-5 sm:p-6 relative overflow-hidden">
+              <!-- Subtle watermark notes -->
+              <svg class="absolute -right-4 -bottom-4 w-28 h-28 text-indigoSoft/[0.06] pointer-events-none" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M9 18V5l12-2v13"></path>
+                <circle cx="6" cy="18" r="3"></circle>
+                <circle cx="18" cy="16" r="3"></circle>
+              </svg>
+
+              <!-- Postcard Header with Stamp -->
+              <div class="flex items-start justify-between gap-4 pb-4 border-b border-dashed border-line">
+                <div class="min-w-0">
+                  <p class="text-[11px] font-bold tracking-wider text-indigoSoft uppercase">Song Idea Postcard</p>
+                  <h4 id="prev-topic" class="text-xl sm:text-2xl font-bold text-ink mt-1 break-words font-serif">
+                    멋진 노래 주제
+                  </h4>
+                  <p class="text-sm text-inkMuted mt-1.5 flex items-center gap-1.5">
+                    <span class="inline-block w-1.5 h-1.5 rounded-full bg-tealSoft"></span>
+                    <span>들려줄 대상: <strong id="prev-target" class="text-ink">우리 반 친구들</strong></span>
+                  </p>
+                </div>
+
+                <!-- Postage Stamp SVG -->
+                <div class="shrink-0 w-16 h-20 rounded-lg border-2 border-dashed border-indigoSoft/40 bg-indigoMist/60 flex flex-col items-center justify-center p-1 text-center">
+                  <span id="prev-mood-emoji" class="text-2xl leading-none">🎵</span>
+                  <span id="prev-mood-stamp" class="text-[10px] font-bold text-indigoDeep mt-1">신나는</span>
+                  <span class="text-[9px] text-inkMuted mt-0.5">음악우표</span>
+                </div>
+              </div>
+
+              <!-- Music Staff Accent -->
+              <div class="music-staff my-4 relative rounded-lg overflow-hidden">
+                <div class="absolute inset-0 flex items-center justify-between px-3 text-indigoSoft/45 select-none">
+                  <span class="text-xl font-serif">𝄞</span>
+                  <span class="text-base">♪</span>
+                  <span class="text-base">♫</span>
+                  <span id="prev-tempo-notes" class="text-xs font-bold tracking-widest bg-paper/80 px-2 py-0.5 rounded-full text-tealSoft border border-tealSoft/20">보통 템포</span>
+                </div>
+              </div>
+
+              <!-- Badges -->
+              <div class="flex flex-wrap gap-2 mb-4">
+                <span id="prev-genre-badge" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-amberMist text-amberWarm">
+                  🎼 동요
+                </span>
+                <span id="prev-mood-badge" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-indigoMist text-indigoDeep">
+                  신나는
+                </span>
+                <span id="prev-tempo-badge" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-tealMist text-tealSoft">
+                  ● ● ○ 보통
+                </span>
+              </div>
+
+              <!-- Keywords -->
+              <div class="mb-4">
+                <p class="text-xs font-bold text-inkMuted mb-1.5">꼭 넣고 싶은 핵심어</p>
+                <div id="prev-keywords" class="flex flex-wrap gap-1.5">
+                  <span class="px-2.5 py-1 rounded-lg bg-cream border border-line text-xs text-inkMuted">핵심어를 입력해 보세요</span>
+                </div>
+              </div>
+
+              <!-- One-line Message -->
+              <div class="bg-cream/90 rounded-2xl p-4 border border-line relative">
+                <p class="text-[11px] font-bold text-tealSoft mb-1">💌 한 줄 메시지</p>
+                <p id="prev-message" class="text-sm text-ink leading-relaxed break-words italic">
+                  “노래로 전하고 싶은 따뜻한 마음을 적어 보세요.”
+                </p>
+              </div>
+
+              <!-- Sender footer -->
+              <div class="mt-4 pt-3 border-t border-line flex items-center justify-between text-xs text-inkMuted">
+                <span>보내는 사람</span>
+                <strong id="prev-nickname" class="text-sm text-indigoDeep">우리 반 작사가</strong>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-tealMist/70 border border-tealSoft/20 rounded-2xl p-4 text-xs text-inkMuted leading-relaxed flex items-start gap-2.5">
+            <i data-lucide="info" class="w-4 h-4 text-tealSoft shrink-0 mt-0.5"></i>
+            <p>카드를 완성해서 <strong>우체통에 제출하기</strong>를 누르면 선생님께 전달돼요. 태블릿을 여러 대 쓰는 교실에서는 <strong>내 기획 카드 파일로 저장 (.json)</strong>으로 제출할 수도 있어요.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Student Joyful Confirmation Screen -->
+      <div id="student-success" class="hidden max-w-xl mx-auto mt-6 bg-paper rounded-3xl border border-line shadow-card p-8 sm:p-10 text-center relative overflow-hidden">
+        <div id="confetti-container" class="absolute inset-0 pointer-events-none overflow-hidden"></div>
+        <div class="relative z-10">
+          <div class="w-24 h-24 mx-auto mb-5 rounded-3xl bg-tealMist flex items-center justify-center animate-float shadow-soft">
+            <svg class="w-14 h-14 text-tealSoft" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="8" y="18" width="48" height="32" rx="6" fill="#FFFFFF"></rect>
+              <path d="M10 22l22 16 22-16"></path>
+              <circle cx="48" cy="18" r="9" fill="#D98A2B" stroke="#FFFFFF" stroke-width="2"></circle>
+              <path d="M44 18l3 3 5-6" stroke="#FFFFFF" stroke-width="2.5"></path>
+            </svg>
+          </div>
+          <h2 class="text-2xl sm:text-3xl font-bold text-ink">선생님 우체통에 잘 도착했어요!</h2>
+          <p class="text-base text-inkMuted mt-3 leading-relaxed">
+            선생님이 확인 후 멋진 노래로 만들어 주실 거예요.<br />
+            소중한 아이디어를 보내 주어 고마워요!
+          </p>
+
+          <div class="mt-6 bg-cream rounded-2xl border border-line p-4 text-left text-sm space-y-1.5">
+            <div class="flex justify-between gap-2"><span class="text-inkMuted">보낸 사람</span><strong id="succ-nickname" class="text-ink"></strong></div>
+            <div class="flex justify-between gap-2"><span class="text-inkMuted">노래 주제</span><strong id="succ-topic" class="text-indigoDeep"></strong></div>
+            <div class="flex justify-between gap-2"><span class="text-inkMuted">분위기 · 장르</span><span id="succ-meta" class="text-ink font-medium"></span></div>
+          </div>
+
+          <!-- Method B live transfer status note (student-friendly, zero AI wording) -->
+          <div id="succ-remote-status" class="hidden mt-3 rounded-xl px-3.5 py-2 text-xs font-semibold"></div>
+
+          <!-- Method A: Student Submission QR Code -->
+          <div class="mt-5 rounded-3xl bg-indigoMist/55 border-2 border-dashed border-indigoSoft/35 p-5">
+            <p class="text-sm font-bold text-indigoDeep flex items-center justify-center gap-1.5">
+              <i data-lucide="qr-code" class="w-4 h-4"></i>
+              이 화면을 선생님께 보여 주세요!
+            </p>
+            <p class="text-xs text-inkMuted mt-1">선생님이 이 QR 코드를 스캔하면 내 기획서가 바로 전달돼요.</p>
+            <div class="mt-3 flex justify-center">
+              <div id="student-submit-qr" class="bg-white p-3 rounded-2xl border border-line shadow-soft inline-flex items-center justify-center min-w-[200px] min-h-[200px]"></div>
+            </div>
+            <div class="mt-3 flex flex-wrap items-center justify-center gap-2">
+              <button id="btn-copy-submit-qr-code" type="button" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-paper border border-line text-xs font-semibold text-ink hover:bg-cream transition">
+                <i data-lucide="copy" class="w-3.5 h-3.5"></i> 코드 복사
+              </button>
+              <button id="btn-save-submit-qr-png" type="button" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-paper border border-line text-xs font-semibold text-ink hover:bg-cream transition">
+                <i data-lucide="image" class="w-3.5 h-3.5"></i> QR 이미지 저장
+              </button>
+            </div>
+          </div>
+
+          <div class="mt-7 flex flex-col sm:flex-row gap-3 justify-center">
+            <button id="btn-next-student" type="button" class="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-2xl bg-indigoSoft text-white font-bold hover:bg-indigoDeep active:scale-95 transition shadow-soft">
+              <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+              <span>다음 친구 제출하기</span>
+            </button>
+            <button id="btn-download-last-json" type="button" class="inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-2xl bg-cream border border-line text-ink font-semibold text-sm hover:bg-amberMist transition">
+              <i data-lucide="download" class="w-4 h-4"></i>
+              <span>방금 낸 카드 저장 (.json)</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= TEACHER CONSOLE VIEW ================= -->
+    <section id="view-teacher" class="hidden fade-in space-y-5">
+
+      <!-- Safety Banner -->
+      <div class="rounded-3xl bg-gradient-to-r from-indigoDeep to-indigoSoft text-white p-5 sm:p-6 shadow-card flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div class="space-y-1.5">
+          <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/15 text-xs font-semibold">
+            <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
+            교사 전용 수합·생성 공간
+          </div>
+          <h2 class="text-xl sm:text-2xl font-bold">학생 안전을 위한 교사 통제형 노래 스튜디오</h2>
+          <p class="text-sm text-white/85">
+            AI 가사·음악 생성 작업은 교사의 안전 점검과 승인 아래에서만 실행됩니다. 학생 화면에는 AI 기능이나 프롬프트가 노출되지 않습니다.
+          </p>
+        </div>
+        <div class="flex flex-wrap gap-2 shrink-0">
+          <button id="btn-open-qr-share" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amberWarm hover:opacity-95 text-white text-xs sm:text-sm font-bold shadow-soft transition">
+            <i data-lucide="qr-code" class="w-4 h-4"></i>
+            <span>학생 배포 QR 코드</span>
+          </button>
+          <button id="btn-open-qr-scanner" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-tealSoft hover:opacity-95 text-white text-xs sm:text-sm font-bold shadow-soft transition">
+            <i data-lucide="scan-line" class="w-4 h-4"></i>
+            <span>학생 QR 스캔해서 수합</span>
+          </button>
+          <button id="btn-open-gh-guide" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs sm:text-sm font-semibold transition">
+            <i data-lucide="globe" class="w-4 h-4"></i>
+            <span>GitHub Pages 배포</span>
+          </button>
+          <button id="btn-open-guide" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs sm:text-sm font-semibold transition">
+            <i data-lucide="book-open" class="w-4 h-4"></i>
+            <span>교실 운영 안내</span>
+          </button>
+          <button id="btn-open-settings" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs sm:text-sm font-semibold transition">
+            <i data-lucide="settings" class="w-4 h-4"></i>
+            <span>설정 (PIN·시트 연동)</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Real-time Sync Status Bar (Google Sheets doGet/doPost) -->
+      <div id="teacher-sync-bar" class="bg-paper rounded-2xl border border-line shadow-soft px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <span id="sync-dot" class="w-2.5 h-2.5 rounded-full bg-inkMuted/40 shrink-0"></span>
+          <div class="min-w-0">
+            <p id="sync-status-text" class="text-xs sm:text-sm font-bold text-ink truncate">실시간 수합 연동 대기 중</p>
+            <p id="sync-last-time" class="text-[11px] text-inkMuted truncate">설정에서 Google Apps Script 웹 앱 주소를 연결하면 10초마다 자동 수합됩니다.</p>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-cream border border-line text-xs font-semibold text-ink cursor-pointer">
+            <input id="chk-auto-sync" type="checkbox" class="rounded border-line text-tealSoft focus:ring-tealSoft" />
+            <span>10초마다 자동 새로고침</span>
+          </label>
+          <button id="btn-sync-now" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-tealMist text-tealSoft border border-tealSoft/25 text-xs font-bold hover:bg-tealSoft hover:text-white transition">
+            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+            <span>지금 바로 동기화</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Teacher Action Toolbar + Stats -->
+      <div class="bg-paper rounded-2xl border border-line shadow-soft p-4 flex flex-col xl:flex-row xl:items-center justify-between gap-4">
+        <div id="teacher-stats" class="flex flex-wrap gap-2"></div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="btn-load-samples" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amberMist text-amberWarm border border-amberWarm/30 text-xs sm:text-sm font-semibold hover:bg-amberWarm hover:text-white transition">
+            <i data-lucide="wand-2" class="w-4 h-4"></i>
+            <span>가상 학생 샘플 3건 불러오기</span>
+          </button>
+
+          <label class="cursor-pointer inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-tealMist text-tealSoft border border-tealSoft/30 text-xs sm:text-sm font-semibold hover:bg-tealSoft hover:text-white transition">
+            <i data-lucide="upload" class="w-4 h-4"></i>
+            <span>JSON · CSV 불러오기</span>
+            <input id="inp-import-json" type="file" accept=".json,.csv,.tsv,application/json,text/csv,text/tab-separated-values" multiple class="hidden" />
+          </label>
+
+          <button id="btn-export-csv" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-cream border border-line text-ink text-xs sm:text-sm font-semibold hover:bg-indigoMist transition">
+            <i data-lucide="file-spreadsheet" class="w-4 h-4"></i>
+            <span>CSV 내보내기</span>
+          </button>
+          <button id="btn-export-json" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-cream border border-line text-ink text-xs sm:text-sm font-semibold hover:bg-indigoMist transition">
+            <i data-lucide="file-json" class="w-4 h-4"></i>
+            <span>JSON 백업</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Teacher Main Split Workspace -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+        <!-- Left: Submission Queue List -->
+        <div class="lg:col-span-5 bg-paper rounded-3xl border border-line shadow-card p-4 sm:p-5 space-y-4">
+          <div class="flex flex-col gap-2.5">
+            <div class="relative">
+              <i data-lucide="search" class="w-4 h-4 text-inkMuted absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+              <input id="teacher-search" type="text" placeholder="별명, 주제, 핵심어 검색..."
+                class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-cream border border-line text-sm focus:outline-none focus:ring-2 focus:ring-indigoSoft/40 focus:border-indigoSoft" />
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <select id="filter-status" class="px-3 py-2 rounded-xl bg-cream border border-line text-xs sm:text-sm font-medium text-ink focus:outline-none focus:border-indigoSoft">
+                <option value="all">전체 상태</option>
+                <option value="제출됨">제출됨</option>
+                <option value="검토완료">검토완료</option>
+                <option value="생성완료">생성완료</option>
+                <option value="보류">보류</option>
+              </select>
+              <select id="filter-mood" class="px-3 py-2 rounded-xl bg-cream border border-line text-xs sm:text-sm font-medium text-ink focus:outline-none focus:border-indigoSoft">
+                <option value="all">전체 분위기</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="submission-list" class="space-y-2.5 max-h-[650px] overflow-y-auto pr-1"></div>
+        </div>
+
+        <!-- Right: Selected Submission Detail + One-Click Lyric/Prompt Generator -->
+        <div class="lg:col-span-7 bg-paper rounded-3xl border border-line shadow-card p-5 sm:p-6 min-h-[420px]">
+          <div id="teacher-empty-detail" class="h-full min-h-[360px] flex flex-col items-center justify-center text-center p-6">
+            <div class="w-16 h-16 rounded-2xl bg-indigoMist text-indigoSoft flex items-center justify-center mb-4">
+              <i data-lucide="inbox" class="w-8 h-8"></i>
+            </div>
+            <h3 class="text-lg font-bold text-ink">왼쪽 목록에서 학생 제출물을 선택해 주세요</h3>
+            <p class="text-sm text-inkMuted mt-2 max-w-md">
+              아직 제출물이 없다면 상단의 <strong>가상 학생 샘플 3건 불러오기</strong> 버튼으로 바로 체험해 볼 수 있어요.
+            </p>
+          </div>
+
+          <div id="teacher-detail-content" class="hidden space-y-5">
+            <!-- Header Row -->
+            <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3 pb-4 border-b border-line">
+              <div class="min-w-0">
+                <div class="flex flex-wrap items-center gap-2 mb-1.5">
+                  <span id="det-status-badge" class="px-2.5 py-0.5 rounded-full text-xs font-bold"></span>
+                  <span id="det-safety-badge" class="px-2.5 py-0.5 rounded-full text-xs font-bold"></span>
+                  <span id="det-date" class="text-xs text-inkMuted"></span>
+                </div>
+                <h3 id="det-topic" class="text-xl sm:text-2xl font-bold text-ink break-words"></h3>
+                <p class="text-sm text-inkMuted mt-1">
+                  보낸 사람: <strong id="det-nickname" class="text-ink"></strong> · 대상: <strong id="det-target" class="text-ink"></strong>
+                </p>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <button id="btn-open-present" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-tealSoft text-white text-xs sm:text-sm font-bold hover:opacity-90 transition shadow-soft">
+                  <i data-lucide="presentation" class="w-4 h-4"></i>
+                  <span>학급 발표 모드</span>
+                </button>
+                <button id="btn-delete-item" type="button" title="제출물 삭제" class="p-2 rounded-xl bg-cream border border-line text-inkMuted hover:text-coralSoft hover:border-coralSoft transition">
+                  <i data-lucide="trash-2" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </div>
+
+            <!-- Automatic Safety Check Panel -->
+            <div id="det-safety-panel" class="rounded-2xl p-4 border text-sm"></div>
+
+            <!-- Submission Metadata Summary -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-cream rounded-2xl p-4 border border-line text-sm">
+              <div>
+                <p class="text-xs text-inkMuted font-semibold">분위기</p>
+                <p id="det-mood" class="font-bold text-ink mt-0.5"></p>
+              </div>
+              <div>
+                <p class="text-xs text-inkMuted font-semibold">장르 · 리듬</p>
+                <p id="det-genre" class="font-bold text-ink mt-0.5"></p>
+              </div>
+              <div>
+                <p class="text-xs text-inkMuted font-semibold">템포</p>
+                <p id="det-tempo" class="font-bold text-ink mt-0.5"></p>
+              </div>
+              <div class="sm:col-span-3 pt-2 border-t border-line">
+                <p class="text-xs text-inkMuted font-semibold mb-1.5">핵심어</p>
+                <div id="det-keywords" class="flex flex-wrap gap-1.5"></div>
+              </div>
+              <div class="sm:col-span-3 pt-2 border-t border-line">
+                <p class="text-xs text-inkMuted font-semibold mb-1">한 줄 메시지</p>
+                <p id="det-message" class="text-ink italic"></p>
+              </div>
+            </div>
+
+            <!-- Status Buttons + One-Click Generate Package -->
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span class="text-xs font-bold text-inkMuted mr-1">상태 변경:</span>
+                <button type="button" data-set-status="제출됨" class="det-status-btn px-3 py-1.5 rounded-lg text-xs font-semibold border transition">제출됨</button>
+                <button type="button" data-set-status="검토완료" class="det-status-btn px-3 py-1.5 rounded-lg text-xs font-semibold border transition">검토완료</button>
+                <button type="button" data-set-status="생성완료" class="det-status-btn px-3 py-1.5 rounded-lg text-xs font-semibold border transition">생성완료</button>
+                <button type="button" data-set-status="보류" class="det-status-btn px-3 py-1.5 rounded-lg text-xs font-semibold border transition">보류</button>
+              </div>
+              <button id="btn-generate-package" type="button" class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-indigoSoft text-white font-bold text-sm hover:bg-indigoDeep active:scale-[0.98] transition shadow-soft">
+                <i data-lucide="sparkles" class="w-4 h-4"></i>
+                <span>가사·음악 프롬프트 만들기</span>
+              </button>
+            </div>
+
+            <!-- Generated Package Area -->
+            <div id="det-package-area" class="space-y-4 pt-2 border-t border-dashed border-line">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <h4 class="text-base font-bold text-ink flex items-center gap-1.5">
+                  <i data-lucide="music-2" class="w-4 h-4 text-indigoSoft"></i>
+                  교사용 노래 기획·생성 패키지
+                </h4>
+                <div class="flex flex-wrap gap-1.5">
+                  <button id="btn-copy-lyrics" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-cream border border-line text-xs font-semibold text-ink hover:bg-indigoMist transition">
+                    <i data-lucide="copy" class="w-3.5 h-3.5"></i> 가사 복사
+                  </button>
+                  <button id="btn-copy-style" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-cream border border-line text-xs font-semibold text-ink hover:bg-indigoMist transition">
+                    <i data-lucide="copy" class="w-3.5 h-3.5"></i> 음악 스타일 프롬프트 복사
+                  </button>
+                  <button id="btn-copy-full" type="button" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-indigoMist text-indigoDeep border border-indigoSoft/20 text-xs font-bold hover:bg-indigoSoft hover:text-white transition">
+                    <i data-lucide="clipboard-check" class="w-3.5 h-3.5"></i> 통합 프롬프트 복사
+                  </button>
+                </div>
+              </div>
+
+              <!-- Title editor -->
+              <div>
+                <label for="edit-song-title" class="block text-xs font-bold text-inkMuted mb-1">노래 제목 (직접 수정 가능)</label>
+                <input id="edit-song-title" type="text" class="w-full px-3.5 py-2 rounded-xl bg-cream border border-line text-sm font-bold text-ink focus:outline-none focus:ring-2 focus:ring-indigoSoft/40" />
+              </div>
+
+              <!-- Lyrics editor -->
+              <div>
+                <label for="edit-lyrics" class="block text-xs font-bold text-inkMuted mb-1">초등 맞춤 가사 ([1절] · [후렴] · [2절] · [마무리])</label>
+                <textarea id="edit-lyrics" rows="12" class="w-full px-4 py-3 rounded-2xl bg-cream border border-line text-sm leading-relaxed text-ink font-sans focus:outline-none focus:ring-2 focus:ring-indigoSoft/40 resize-y"></textarea>
+              </div>
+
+              <!-- Style prompt summary + English tags -->
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <div class="bg-cream rounded-2xl p-3.5 border border-line">
+                  <p class="text-xs font-bold text-tealSoft mb-1">음악 스타일 요약 (한국어)</p>
+                  <textarea id="edit-style-ko" rows="3" class="w-full bg-transparent text-xs text-ink leading-relaxed focus:outline-none resize-none"></textarea>
+                </div>
+                <div class="bg-indigoMist/60 rounded-2xl p-3.5 border border-indigoSoft/20">
+                  <p class="text-xs font-bold text-indigoDeep mb-1">Suno / Udio / MusicGen 스타일 태그 (EN)</p>
+                  <textarea id="edit-style-en" rows="3" class="w-full bg-transparent text-xs text-ink font-mono leading-relaxed focus:outline-none resize-none"></textarea>
+                </div>
+              </div>
+
+              <!-- External Audio Generation Shortcuts (Teacher only) -->
+              <div class="bg-indigoMist/50 rounded-2xl p-3.5 border border-indigoSoft/20 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                <p class="text-xs font-bold text-indigoDeep flex items-center gap-1.5">
+                  <i data-lucide="disc-3" class="w-4 h-4"></i>
+                  바로 음원 생성하러 가기 (교사 전용 외부 도구)
+                </p>
+                <div class="flex flex-wrap gap-2">
+                  <a href="https://suno.com/" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-paper border border-indigoSoft/25 text-xs font-bold text-indigoDeep hover:bg-indigoSoft hover:text-white transition">
+                    Suno 열기 <i data-lucide="external-link" class="w-3 h-3"></i>
+                  </a>
+                  <a href="https://www.udio.com/" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-paper border border-indigoSoft/25 text-xs font-bold text-indigoDeep hover:bg-indigoSoft hover:text-white transition">
+                    Udio 열기 <i data-lucide="external-link" class="w-3 h-3"></i>
+                  </a>
+                </div>
+              </div>
+
+              <!-- Audio track link, local MP3 upload & teacher memo -->
+              <div class="bg-amberMist/60 rounded-2xl p-4 border border-amberWarm/25 space-y-3">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <p class="text-xs font-bold text-amberWarm flex items-center gap-1.5">
+                    <i data-lucide="headphones" class="w-4 h-4"></i>
+                    실제 음원 링크 · 로컬 MP3 첨부 · 수업 메모
+                  </p>
+                  <div class="flex items-center gap-2">
+                    <label class="cursor-pointer inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-paper border border-amberWarm/40 text-xs font-bold text-amberWarm hover:bg-amberWarm hover:text-white transition">
+                      <i data-lucide="file-audio" class="w-3.5 h-3.5"></i> MP3 파일 첨부
+                      <input id="inp-audio-file" type="file" accept="audio/*" class="hidden" />
+                    </label>
+                    <a id="det-track-open" href="#" target="_blank" rel="noopener noreferrer" class="hidden inline-flex items-center gap-1 text-xs font-bold text-indigoDeep hover:underline">
+                      음원 열기 <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+                    </a>
+                  </div>
+                </div>
+                <div id="det-audio-player-wrap" class="hidden bg-paper rounded-xl p-2.5 border border-line space-y-1">
+                  <div class="flex items-center justify-between gap-2 text-[11px] text-inkMuted px-1">
+                    <span id="det-audio-filename" class="font-semibold text-ink truncate"></span>
+                    <button id="btn-clear-audio" type="button" class="text-coralSoft hover:underline shrink-0">첨부 해제</button>
+                  </div>
+                  <audio id="det-audio-player" controls class="w-full h-9"></audio>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <input id="edit-track-url" type="url" placeholder="https://... (Suno, Udio, 드라이브 음원 링크)"
+                    class="w-full px-3 py-2 rounded-xl bg-paper border border-line text-xs focus:outline-none focus:ring-2 focus:ring-amberWarm/40" />
+                  <input id="edit-teacher-memo" type="text" placeholder="수업 메모 (예: 2교시 발표 예정, 리듬 박수 넣기)"
+                    class="w-full px-3 py-2 rounded-xl bg-paper border border-line text-xs focus:outline-none focus:ring-2 focus:ring-amberWarm/40" />
+                </div>
+                <div class="flex flex-wrap justify-end gap-2">
+                  <button id="btn-save-edits" type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-paper border border-line text-ink text-xs font-bold hover:bg-cream transition">
+                    <i data-lucide="save" class="w-3.5 h-3.5"></i>
+                    <span>수정 내용 저장</span>
+                  </button>
+                  <button id="btn-mark-done" type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-tealSoft text-white text-xs font-bold hover:opacity-90 transition">
+                    <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i>
+                    <span>저장하고 생성완료 표시</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ================= SMARTBOARD PRESENTATION VIEW ================= -->
+  <div id="view-presentation" class="hidden fixed inset-0 z-50 bg-[#FAF7F0] flex flex-col overflow-hidden">
+    <div class="bg-paper border-b border-line px-4 sm:px-8 py-3.5 flex items-center justify-between gap-3 shrink-0">
+      <div class="flex items-center gap-3 min-w-0">
+        <span class="w-9 h-9 rounded-xl bg-tealSoft text-white flex items-center justify-center shrink-0">
+          <i data-lucide="music" class="w-5 h-5"></i>
+        </span>
+        <div class="min-w-0">
+          <p class="text-[11px] font-bold text-tealSoft uppercase tracking-wider">우리 반 노래 발표</p>
+          <p id="pres-progress" class="text-xs text-inkMuted truncate">함께 따라 불러 보세요</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <div class="flex items-center bg-cream rounded-xl border border-line p-0.5">
+          <button id="btn-pres-font-down" type="button" class="px-2.5 py-1.5 text-xs font-bold text-ink hover:bg-paper rounded-lg transition" title="글자 작게">A-</button>
+          <button id="btn-pres-font-up" type="button" class="px-2.5 py-1.5 text-xs font-bold text-ink hover:bg-paper rounded-lg transition" title="글자 크게">A+</button>
+        </div>
+        <a id="pres-track-link" href="#" target="_blank" rel="noopener noreferrer" class="hidden inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-amberMist text-amberWarm text-xs font-bold hover:bg-amberWarm hover:text-white transition">
+          <i data-lucide="play" class="w-3.5 h-3.5"></i> 음원 열기
+        </a>
+        <button id="btn-close-present" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-indigoSoft text-white text-xs sm:text-sm font-bold hover:bg-indigoDeep transition">
+          <i data-lucide="x" class="w-4 h-4"></i>
+          <span>닫기</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="flex-1 overflow-y-auto px-5 sm:px-10 py-8">
+      <div class="max-w-4xl mx-auto text-center space-y-6">
+        <div class="space-y-3">
+          <div class="flex flex-wrap items-center justify-center gap-2">
+            <span id="pres-mood-badge" class="px-3.5 py-1 rounded-full text-sm font-bold bg-indigoMist text-indigoDeep"></span>
+            <span id="pres-genre-badge" class="px-3.5 py-1 rounded-full text-sm font-bold bg-amberMist text-amberWarm"></span>
+            <span id="pres-tempo-badge" class="px-3.5 py-1 rounded-full text-sm font-bold bg-tealMist text-tealSoft"></span>
+          </div>
+          <h2 id="pres-title" class="text-3xl sm:text-5xl font-bold text-ink font-serif leading-tight break-words"></h2>
+          <p class="text-base sm:text-lg text-inkMuted">
+            작사: <strong id="pres-nickname" class="text-indigoDeep"></strong> · 들려줄 대상: <strong id="pres-target" class="text-ink"></strong>
+          </p>
+          <div id="pres-keywords" class="flex flex-wrap items-center justify-center gap-2 pt-1"></div>
+        </div>
+
+        <div id="pres-audio-wrap" class="hidden bg-paper rounded-2xl border border-line shadow-soft p-4 max-w-2xl mx-auto space-y-1.5">
+          <p id="pres-audio-label" class="text-xs font-bold text-tealSoft flex items-center justify-center gap-1.5">
+            <i data-lucide="volume-2" class="w-4 h-4"></i>
+            <span>완성된 노래 함께 듣기</span>
+          </p>
+          <audio id="pres-audio-player" controls class="w-full"></audio>
+        </div>
+
+        <div class="bg-paper rounded-3xl border border-line shadow-postcard p-6 sm:p-10 text-left">
+          <div id="pres-lyrics" class="text-ink whitespace-pre-wrap leading-[1.9] font-medium text-lg sm:text-2xl text-center"></div>
+        </div>
+
+        <div class="bg-tealMist/70 rounded-2xl px-6 py-4 inline-block max-w-2xl border border-tealSoft/20">
+          <p id="pres-message" class="text-sm sm:text-base font-semibold text-tealSoft"></p>
+        </div>
+      </div>
+    </div>
+
+    <div class="bg-paper border-t border-line px-4 sm:px-8 py-3 flex items-center justify-between shrink-0">
+      <button id="btn-pres-prev" type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-cream border border-line text-sm font-semibold text-ink hover:bg-indigoMist transition">
+        <i data-lucide="chevron-left" class="w-4 h-4"></i> 이전 노래
+      </button>
+      <span class="text-xs text-inkMuted hidden sm:inline">ESC 키를 누르면 교사 화면으로 돌아갑니다</span>
+      <button id="btn-pres-next" type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-cream border border-line text-sm font-semibold text-ink hover:bg-indigoMist transition">
+        다음 노래 <i data-lucide="chevron-right" class="w-4 h-4"></i>
+      </button>
+    </div>
+  </div>
+
+  <!-- ================= PIN LOCK MODAL ================= -->
+  <div id="modal-pin" class="hidden fixed inset-0 z-40 bg-ink/45 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-paper rounded-3xl border border-line shadow-postcard w-full max-w-sm p-6 sm:p-7 animate-pop">
+      <div class="text-center mb-5">
+        <div class="w-12 h-12 rounded-2xl bg-indigoMist text-indigoDeep flex items-center justify-center mx-auto mb-3">
+          <i data-lucide="lock" class="w-6 h-6"></i>
+        </div>
+        <h3 class="text-xl font-bold text-ink">교사 모드 비밀번호</h3>
+        <p class="text-xs text-inkMuted mt-1">선생님만 들어갈 수 있어요. (초기 PIN: <span class="font-mono font-bold">1234</span>)</p>
+      </div>
+
+      <div class="flex justify-center gap-3 mb-4">
+        <div class="pin-dot w-4 h-4 rounded-full border-2 border-line"></div>
+        <div class="pin-dot w-4 h-4 rounded-full border-2 border-line"></div>
+        <div class="pin-dot w-4 h-4 rounded-full border-2 border-line"></div>
+        <div class="pin-dot w-4 h-4 rounded-full border-2 border-line"></div>
+      </div>
+
+      <input id="inp-pin-hidden" type="password" inputmode="numeric" maxlength="4" placeholder="숫자 4자리"
+        class="w-full text-center tracking-[0.5em] text-lg font-bold px-4 py-2.5 rounded-xl bg-cream border border-line mb-3 focus:outline-none focus:ring-2 focus:ring-indigoSoft/40" />
+
+      <p id="pin-error" class="hidden text-center text-xs font-semibold text-coralSoft mb-3">비밀번호가 맞지 않아요. 다시 입력해 주세요.</p>
+
+      <div class="grid grid-cols-3 gap-2 mb-4" id="pin-pad">
+        <button type="button" data-pin="1" class="py-3 rounded-xl bg-cream hover:bg-indigoMist text-lg font-bold text-ink transition">1</button>
+        <button type="button" data-pin="2" class="py-3 rounded-xl bg-cream hover:bg-indigoMist text-lg font-bold text-ink transition">2</button>
+        <button type="button" data-pin="3" class="py-3 rounded-xl bg-cream hover:bg-indigoMist text-lg font-bold text-ink transition">3</button>
+        <button type="button" data-pin="4" class="py-3 rounded-xl bg-cream hover:bg-indigoMist text-lg font-bold text-ink transition">4</button>
+        <button type="button" data-pin="5" class="py-3 rounded-xl bg-cream hover:bg-indigoMist text-lg font-bold text-ink transition">5</button>
+        <button type="button" data-pin="6" class="py-3 rounded-xl bg-cream hover:bg-indigoMist text-lg font-bold text-ink transition">6</button>
+        <button type="button" data-pin="7" class="py-3 rounded-xl bg-cream hover:bg-indigoMist text-lg font-bold text-ink transition">7</button>
+        <button type="button" data-pin="8" class="py-3 rounded-xl bg-cream hover:bg-indigoMist text-lg font-bold text-ink transition">8</button>
+        <button type="button" data-pin="9" class="py-3 rounded-xl bg-cream hover:bg-indigoMist text-lg font-bold text-ink transition">9</button>
+        <button type="button" data-pin="clear" class="py-3 rounded-xl bg-paper border border-line hover:bg-coralMist text-xs font-bold text-inkMuted transition">지우기</button>
+        <button type="button" data-pin="0" class="py-3 rounded-xl bg-cream hover:bg-indigoMist text-lg font-bold text-ink transition">0</button>
+        <button type="button" data-pin="back" class="py-3 rounded-xl bg-paper border border-line hover:bg-indigoMist text-sm font-bold text-inkMuted transition">←</button>
+      </div>
+
+      <div class="flex gap-2">
+        <button id="btn-pin-cancel" type="button" class="flex-1 py-2.5 rounded-xl bg-cream border border-line text-sm font-semibold text-inkMuted hover:bg-line/40 transition">취소</button>
+        <button id="btn-pin-submit" type="button" class="flex-1 py-2.5 rounded-xl bg-indigoSoft text-white text-sm font-bold hover:bg-indigoDeep transition">열기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= CLASSROOM GUIDE MODAL ================= -->
+  <div id="modal-guide" class="hidden fixed inset-0 z-40 bg-ink/45 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-paper rounded-3xl border border-line shadow-postcard w-full max-w-lg p-6 sm:p-7 animate-pop max-h-[90vh] overflow-y-auto">
+      <div class="flex items-start justify-between gap-3 mb-4 pb-3 border-b border-line">
+        <div>
+          <h3 class="text-xl font-bold text-ink">교실 운영 안내</h3>
+          <p class="text-xs text-inkMuted mt-0.5">우리 반 기기 환경에 맞춰 아래 두 가지 방법으로 운영해 보세요.</p>
+        </div>
+        <button id="btn-close-guide" type="button" class="p-1.5 rounded-lg hover:bg-cream text-inkMuted"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+
+      <div class="space-y-4 text-sm text-ink leading-relaxed">
+        <div class="rounded-2xl bg-tealMist/60 border border-tealSoft/20 p-4">
+          <h4 class="font-bold text-tealSoft mb-1 flex items-center gap-1.5">
+            <i data-lucide="tablet" class="w-4 h-4"></i>
+            1. 기기 1대로 모둠/학생이 돌아가며 제출할 때
+          </h4>
+          <p class="text-xs text-inkMuted">
+            같은 브라우저의 저장소(<span class="font-mono">localStorage</span>)에 자동으로 차례차례 쌓입니다. 제출이 끝나면 <strong>다음 친구 제출하기</strong>를 눌러 바로 이어서 진행하고, 수업 후 교사 모드에서 한 번에 확인하세요.
+          </p>
+        </div>
+
+        <div class="rounded-2xl bg-indigoMist/60 border border-indigoSoft/20 p-4">
+          <h4 class="font-bold text-indigoDeep mb-1 flex items-center gap-1.5">
+            <i data-lucide="layout-grid" class="w-4 h-4"></i>
+            2. 학생마다 태블릿을 따로 쓸 때 (멀티 기기 교실)
+          </h4>
+          <p class="text-xs text-inkMuted">
+            브라우저마다 저장소가 분리되어 있으므로, 학생들에게 <strong>내 기획 카드 파일로 저장 (.json)</strong>을 누르게 한 뒤 공유 폴더/메신저로 모아 주세요. 선생님이 교사 모드의 <strong>JSON 일괄 불러오기</strong>로 여러 파일을 한 번에 선택하면 자동으로 합쳐집니다.
+          </p>
+        </div>
+
+        <div class="rounded-2xl bg-amberMist/70 border border-amberWarm/25 p-4">
+          <h4 class="font-bold text-amberWarm mb-1 flex items-center gap-1.5">
+            <i data-lucide="cloud" class="w-4 h-4"></i>
+            실시간 기기 간 동기화가 필요하다면?
+          </h4>
+          <p class="text-xs text-inkMuted">
+            이 파일은 별도 서버나 유료 API 키 없이 동작하는 안전한 단일 HTML 앱입니다. 서로 다른 기기에서 실시간 자동 수합이 필요하다면 추후 Google 설문지(스프레드시트)나 학교용 백엔드를 연결해 확장할 수 있습니다.
+          </p>
+        </div>
+
+        <div class="rounded-2xl bg-cream border border-line p-4 text-xs text-inkMuted">
+          <strong class="text-ink">안전 분리 원칙:</strong> 학생 제출 화면에는 AI 생성 기능, 외부 서비스명(Suno/Udio 등), 프롬프트가 전혀 나타나지 않습니다. 교사가 금칙어·개인정보 자동 점검 결과를 확인한 뒤 직접 <strong>가사·음악 프롬프트 만들기</strong>를 눌러 생성 패키지를 만드세요.
+        </div>
+      </div>
+
+      <div class="mt-5 flex justify-end">
+        <button id="btn-ok-guide" type="button" class="px-5 py-2.5 rounded-xl bg-indigoSoft text-white text-sm font-bold hover:bg-indigoDeep transition">확인</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= TEACHER SETTINGS MODAL ================= -->
+  <div id="modal-settings" class="hidden fixed inset-0 z-40 bg-ink/45 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-paper rounded-3xl border border-line shadow-postcard w-full max-w-lg p-6 sm:p-7 animate-pop max-h-[90vh] overflow-y-auto">
+      <div class="flex items-start justify-between gap-3 mb-4 pb-3 border-b border-line">
+        <div>
+          <h3 class="text-xl font-bold text-ink">교사 설정</h3>
+          <p class="text-xs text-inkMuted mt-0.5">비밀번호 변경 및 자동 점검 금칙어를 관리합니다.</p>
+        </div>
+        <button id="btn-close-settings" type="button" class="p-1.5 rounded-lg hover:bg-cream text-inkMuted"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+
+      <div class="space-y-4">
+        <div>
+          <label for="set-new-pin" class="block text-xs font-bold text-ink mb-1">새 교사 모드 PIN (숫자 4자리)</label>
+          <div class="flex gap-2">
+            <input id="set-new-pin" type="password" inputmode="numeric" maxlength="4" placeholder="예: 5678"
+              class="flex-1 px-3.5 py-2.5 rounded-xl bg-cream border border-line text-sm focus:outline-none focus:border-indigoSoft" />
+            <button id="btn-save-pin" type="button" class="px-4 py-2.5 rounded-xl bg-indigoSoft text-white text-xs font-bold hover:bg-indigoDeep transition">변경</button>
+          </div>
+        </div>
+
+        <div>
+          <label for="set-custom-banned" class="block text-xs font-bold text-ink mb-1">추가 금칙어 (쉼표로 구분)</label>
+          <textarea id="set-custom-banned" rows="2" placeholder="예: 별명놀림, 금지단어"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-cream border border-line text-sm focus:outline-none focus:border-indigoSoft resize-none"></textarea>
+          <button id="btn-save-banned" type="button" class="mt-2 px-4 py-2 rounded-xl bg-tealSoft text-white text-xs font-bold hover:opacity-90 transition">금칙어 저장</button>
+        </div>
+
+        <!-- Method B: Google Sheets / Apps Script Integration -->
+        <div class="pt-3 border-t border-line space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <label for="set-sheets-endpoint" class="text-xs font-bold text-tealSoft flex items-center gap-1.5">
+              <i data-lucide="sheet" class="w-4 h-4"></i>
+              Google Sheets 실시간 자동 수합 URL (선택)
+            </label>
+            <button id="btn-toggle-apps-script" type="button" class="text-[11px] font-bold text-indigoDeep hover:underline">설정 방법·코드 보기</button>
+          </div>
+          <input id="set-sheets-endpoint" type="url" placeholder="https://script.google.com/macros/s/.../exec"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-cream border border-line text-xs focus:outline-none focus:border-tealSoft" />
+          <div class="flex items-center gap-2">
+            <button id="btn-save-sheets" type="button" class="px-4 py-2 rounded-xl bg-tealSoft text-white text-xs font-bold hover:opacity-90 transition">연동 주소 저장</button>
+            <button id="btn-clear-sheets" type="button" class="px-3 py-2 rounded-xl bg-cream border border-line text-inkMuted text-xs font-semibold hover:bg-line/40 transition">해제</button>
+          </div>
+
+          <div id="apps-script-guide" class="hidden rounded-2xl bg-cream border border-line p-3.5 space-y-2.5 text-[11px] text-inkMuted leading-relaxed">
+            <ol class="list-decimal pl-4 space-y-1 text-ink">
+              <li>새 <strong>Google 스프레드시트</strong>를 열고 상단 메뉴 <strong>확장 프로그램 → Apps Script</strong>를 클릭합니다.</li>
+              <li>기존 코드를 지우고 아래 코드를 붙여넣은 뒤 저장합니다.</li>
+              <li><strong>배포 → 새 배포 → 웹 앱</strong> 선택 (액세스 권한: <strong>모든 사용자</strong>) 후 나온 <span class="font-mono">exec</span> 주소를 위 칸에 붙여넣으세요.</li>
+            </ol>
+            <div class="relative">
+              <pre id="apps-script-code" class="bg-paper border border-line rounded-xl p-3 text-[10px] font-mono text-ink overflow-x-auto leading-snug">var HEADERS = ['id','nickname','topic','target','keywords','mood','genre','tempo','message','createdAt'];
+function getSheet_() {
+  var sh = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+  if (sh.getLastRow() === 0) sh.appendRow(HEADERS);
+  return sh;
+}
+function doPost(e) {
+  var sh = getSheet_();
+  var d = JSON.parse(e.postData.contents);
+  sh.appendRow([
+    d.id || '', d.nickname || '', d.topic || '', d.target || '',
+    Array.isArray(d.keywords) ? d.keywords.join(', ') : (d.keywords || ''),
+    d.mood || '', d.genre || '', d.tempo || '', d.message || '',
+    d.createdAt || new Date().toISOString()
+  ]);
+  return ContentService.createTextOutput(JSON.stringify({ ok: true }))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+function doGet() {
+  var rows = getSheet_().getDataRange().getValues();
+  var items = [];
+  for (var i = 1; i &lt; rows.length; i++) {
+    var r = rows[i];
+    if (!r[1] &amp;&amp; !r[2]) continue;
+    items.push({
+      id: String(r[0] || ''), nickname: String(r[1] || ''),
+      topic: String(r[2] || ''), target: String(r[3] || ''),
+      keywords: String(r[4] || '').split(',').map(function(s){return s.trim();}).filter(Boolean),
+      mood: String(r[5] || '신나는'), genre: String(r[6] || '동요'),
+      tempo: String(r[7] || '보통'), message: String(r[8] || ''),
+      createdAt: String(r[9] || new Date().toISOString())
+    });
+  }
+  return ContentService.createTextOutput(JSON.stringify({ ok: true, items: items }))
+    .setMimeType(ContentService.MimeType.JSON);
+}</pre>
+              <button id="btn-copy-apps-script" type="button" class="absolute top-2 right-2 px-2.5 py-1 rounded-lg bg-indigoMist text-indigoDeep text-[10px] font-bold hover:bg-indigoSoft hover:text-white transition">코드 복사</button>
+            </div>
+            <p>수합된 시트는 <strong>파일 → 다운로드 → CSV/TSV</strong>로 내려받아 교사 화면의 <strong>JSON · CSV 불러오기</strong>로 바로 가져올 수 있습니다.</p>
+          </div>
+        </div>
+
+        <div class="pt-3 border-t border-line">
+          <p class="text-xs font-bold text-coralSoft mb-1.5">데이터 초기화</p>
+          <button id="btn-reset-all" type="button" class="w-full py-2.5 rounded-xl bg-coralMist text-coralSoft border border-coralSoft/30 text-xs font-bold hover:bg-coralSoft hover:text-white transition">
+            모든 제출물 삭제하기
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= CONFIRMATION MODAL (replaces window.confirm) ================= -->
+  <div id="modal-confirm" class="hidden fixed inset-0 z-50 bg-ink/45 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-paper rounded-3xl border border-line shadow-postcard w-full max-w-sm p-6 animate-pop">
+      <h3 id="confirm-title" class="text-lg font-bold text-ink mb-2">정말 진행할까요?</h3>
+      <p id="confirm-message" class="text-sm text-inkMuted mb-5 leading-relaxed"></p>
+      <div class="flex gap-2">
+        <button id="btn-confirm-cancel" type="button" class="flex-1 py-2.5 rounded-xl bg-cream border border-line text-sm font-semibold text-inkMuted hover:bg-line/40 transition">취소</button>
+        <button id="btn-confirm-ok" type="button" class="flex-1 py-2.5 rounded-xl bg-coralSoft text-white text-sm font-bold hover:opacity-90 transition">확인</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Subtle footer (only shows discrete lock icon when in ?mode=student) -->
+  <footer class="py-3 px-4 flex justify-end">
+    <button id="btn-discrete-teacher" type="button" title="교사 모드" class="hidden inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[10px] text-inkMuted/40 hover:text-inkMuted hover:bg-paper transition">
+      <i data-lucide="lock" class="w-3 h-3"></i>
+      <span>교사용</span>
+    </button>
+  </footer>
+
+  <!-- ================= STUDENT DISTRIBUTION QR MODAL ================= -->
+  <div id="modal-qr-share" class="hidden fixed inset-0 z-40 bg-ink/45 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-paper rounded-3xl border border-line shadow-postcard w-full max-w-xl p-6 sm:p-7 animate-pop max-h-[90vh] overflow-y-auto">
+      <div class="flex items-start justify-between gap-3 mb-4 pb-3 border-b border-line">
+        <div>
+          <h3 class="text-xl font-bold text-ink flex items-center gap-2">
+            <i data-lucide="qr-code" class="w-5 h-5 text-indigoSoft"></i>
+            학생 배포 QR 코드
+          </h3>
+          <p class="text-xs text-inkMuted mt-0.5">학생들이 각자 태블릿 카메라로 스캔하면 <strong>AI 노출 없는 학생 전용 화면</strong>으로 바로 열립니다.</p>
+        </div>
+        <button id="btn-close-qr-share" type="button" class="p-1.5 rounded-lg hover:bg-cream text-inkMuted"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+
+      <div class="space-y-4">
+        <div>
+          <label for="inp-share-base-url" class="block text-xs font-bold text-ink mb-1">배포 주소 입력 (GitHub Pages · Netlify · Google Sites 등)</label>
+          <input id="inp-share-base-url" type="url" placeholder="https://example.netlify.app/"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-cream border border-line text-sm focus:outline-none focus:ring-2 focus:ring-indigoSoft/40 focus:border-indigoSoft" />
+          <div class="mt-2 flex flex-wrap items-center justify-between gap-2">
+            <label class="inline-flex items-center gap-2 text-xs text-ink cursor-pointer">
+              <input id="chk-include-endpoint" type="checkbox" class="rounded border-line text-tealSoft focus:ring-tealSoft" />
+              <span>Google Sheets 자동 수합 주소 포함하기 (<span class="font-mono">endpoint</span>)</span>
+            </label>
+            <button id="btn-copy-share-url" type="button" class="text-xs font-bold text-indigoDeep hover:underline inline-flex items-center gap-1">
+              <i data-lucide="copy" class="w-3.5 h-3.5"></i> 최종 주소 복사
+            </button>
+          </div>
+          <div class="mt-1.5 flex items-center justify-between gap-2">
+            <span id="share-host-badge" class="hidden text-[11px] font-bold px-2 py-0.5 rounded-full bg-tealMist text-tealSoft"></span>
+            <button id="btn-open-gh-from-qr" type="button" class="text-[11px] font-bold text-indigoDeep hover:underline ml-auto">GitHub Pages 3분 배포 가이드 →</button>
+          </div>
+          <p id="share-url-preview" class="mt-1.5 text-[11px] font-mono text-inkMuted bg-cream border border-line rounded-xl px-3 py-2 break-all"></p>
+        </div>
+
+        <div class="flex flex-col items-center bg-cream rounded-3xl border border-line p-5">
+          <div id="teacher-share-qr-box" class="bg-white p-4 rounded-2xl border border-line shadow-soft flex items-center justify-center min-w-[230px] min-h-[230px]"></div>
+          <p class="text-xs font-bold text-indigoDeep mt-3">학생 전용 주소 (<span class="font-mono">?mode=student</span> 자동 적용)</p>
+          <div class="mt-3 flex flex-wrap justify-center gap-2">
+            <button id="btn-qr-fullscreen" type="button" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-indigoSoft text-white text-xs sm:text-sm font-bold hover:bg-indigoDeep transition shadow-soft">
+              <i data-lucide="maximize-2" class="w-4 h-4"></i> 전체화면 크게 띄우기
+            </button>
+            <button id="btn-qr-download-png" type="button" class="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-paper border border-line text-ink text-xs sm:text-sm font-semibold hover:bg-amberMist transition">
+              <i data-lucide="download" class="w-4 h-4"></i> QR 이미지 저장 (PNG)
+            </button>
+          </div>
+        </div>
+
+        <!-- Honest Setup Tip -->
+        <div class="rounded-2xl bg-amberMist/70 border border-amberWarm/25 p-4 text-xs text-ink leading-relaxed space-y-1.5">
+          <p class="font-bold text-amberWarm flex items-center gap-1.5">
+            <i data-lucide="lightbulb" class="w-4 h-4"></i>
+            태블릿 QR 배포·수합 핵심 안내
+          </p>
+          <p class="text-inkMuted">
+            • 학생 태블릿이 각자 접속하려면 이 HTML 파일을 <strong>GitHub Pages, Netlify Drop, 또는 Google Sites</strong> 같은 외부 주소에 올린 뒤 위 칸에 해당 주소를 입력하세요.
+          </p>
+          <p class="text-inkMuted">
+            • <strong>방법 A (제출 QR 스캔):</strong> 서버나 계정 없이 바로 작동합니다. 학생 제출 완료 화면의 QR을 선생님 화면의 <strong>학생 QR 스캔해서 수합</strong>으로 스캔하세요.
+          </p>
+          <p class="text-inkMuted">
+            • <strong>방법 B (Google Sheets 자동 수합):</strong> 설정에서 Apps Script 웹 앱 URL을 연결하면 학생이 제출하는 즉시 시트에 실시간으로 쌓입니다.
+          </p>
+          <p class="text-inkMuted">
+            • <strong>방법 C (JSON/CSV 불러오기):</strong> 학생이 저장한 <span class="font-mono">.json</span> 파일이나 시트에서 받은 <span class="font-mono">.csv/.tsv</span> 파일을 한 번에 합칠 수 있습니다.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Fullscreen QR Projection Overlay for Classroom TV -->
+  <div id="overlay-qr-fullscreen" class="hidden fixed inset-0 z-50 bg-paper flex flex-col items-center justify-center p-6 text-center">
+    <button id="btn-close-qr-fullscreen" type="button" class="fixed top-5 right-5 inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-indigoSoft text-white text-sm font-bold hover:bg-indigoDeep shadow-soft transition">
+      <i data-lucide="x" class="w-4 h-4"></i> 닫기 (ESC)
+    </button>
+    <p class="text-sm sm:text-base font-bold text-tealSoft tracking-wider uppercase mb-2">우리 반 음악 수업</p>
+    <h2 class="text-3xl sm:text-5xl font-bold text-ink font-serif mb-6">우리 반 노래 만들기 우체통</h2>
+    <div id="fullscreen-qr-box" class="bg-white p-6 rounded-3xl border-4 border-indigoSoft/25 shadow-postcard inline-flex items-center justify-center"></div>
+    <p class="text-lg sm:text-2xl font-bold text-indigoDeep mt-6">태블릿 카메라로 스캔해서 노래 기획서를 보내 보세요!</p>
+    <p id="fullscreen-qr-url" class="text-xs sm:text-sm font-mono text-inkMuted mt-2 break-all max-w-xl"></p>
+  </div>
+
+  <!-- ================= TEACHER QR SCANNER MODAL (Method A) ================= -->
+  <div id="modal-qr-scanner" class="hidden fixed inset-0 z-40 bg-ink/45 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-paper rounded-3xl border border-line shadow-postcard w-full max-w-lg p-6 sm:p-7 animate-pop max-h-[90vh] overflow-y-auto">
+      <div class="flex items-start justify-between gap-3 mb-4 pb-3 border-b border-line">
+        <div>
+          <h3 class="text-xl font-bold text-ink flex items-center gap-2">
+            <i data-lucide="scan-line" class="w-5 h-5 text-tealSoft"></i>
+            학생 QR 스캔해서 수합
+          </h3>
+          <p class="text-xs text-inkMuted mt-0.5">학생 제출 완료 화면의 QR을 카메라로 비추거나 이미지/코드를 붙여넣어 바로 추가하세요.</p>
+        </div>
+        <button id="btn-close-qr-scanner" type="button" class="p-1.5 rounded-lg hover:bg-cream text-inkMuted"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+
+      <div class="space-y-4">
+        <!-- Camera preview -->
+        <div class="relative rounded-2xl overflow-hidden bg-ink/90 aspect-video flex items-center justify-center border border-line">
+          <video id="qr-video" playsinline muted class="w-full h-full object-cover hidden"></video>
+          <canvas id="qr-canvas" class="hidden"></canvas>
+          <div id="qr-camera-placeholder" class="text-center p-5 text-white/85 space-y-2">
+            <i data-lucide="camera" class="w-10 h-10 mx-auto text-tealSoft"></i>
+            <p class="text-sm font-semibold">카메라 스캔을 시작해 학생 QR을 비춰 주세요</p>
+            <p class="text-xs text-white/60">카메라가 없는 환경에서는 아래 이미지 업로드나 코드 붙여넣기를 이용하세요.</p>
+          </div>
+          <div id="qr-scan-frame" class="hidden absolute inset-6 border-2 border-tealSoft/80 rounded-2xl pointer-events-none"></div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap gap-2">
+            <button id="btn-start-camera" type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-tealSoft text-white text-xs sm:text-sm font-bold hover:opacity-90 transition">
+              <i data-lucide="camera" class="w-4 h-4"></i> 카메라 켜기
+            </button>
+            <button id="btn-stop-camera" type="button" class="hidden inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-coralSoft text-white text-xs sm:text-sm font-bold hover:opacity-90 transition">
+              <i data-lucide="camera-off" class="w-4 h-4"></i> 카메라 끄기
+            </button>
+            <label class="cursor-pointer inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-cream border border-line text-ink text-xs sm:text-sm font-semibold hover:bg-indigoMist transition">
+              <i data-lucide="image-plus" class="w-4 h-4"></i> QR 사진으로 읽기
+              <input id="inp-scan-image" type="file" accept="image/*" class="hidden" />
+            </label>
+          </div>
+          <span id="qr-scan-count" class="px-2.5 py-1 rounded-full bg-tealMist text-tealSoft text-xs font-bold">수합 0건</span>
+        </div>
+
+        <div id="qr-scan-feedback" class="hidden rounded-xl px-3.5 py-2.5 text-xs font-semibold"></div>
+
+        <!-- Text / code fallback -->
+        <div class="pt-3 border-t border-line space-y-2">
+          <label for="inp-qr-paste" class="block text-xs font-bold text-ink">QR 텍스트 / 코드 직접 붙여넣기 (대체 방법)</label>
+          <div class="flex gap-2">
+            <textarea id="inp-qr-paste" rows="2" placeholder="CSM1:... 또는 학생 카드 JSON 텍스트를 붙여넣으세요"
+              class="flex-1 px-3 py-2 rounded-xl bg-cream border border-line text-xs font-mono focus:outline-none focus:border-tealSoft resize-none"></textarea>
+            <button id="btn-submit-qr-paste" type="button" class="px-4 py-2 rounded-xl bg-indigoSoft text-white text-xs font-bold hover:bg-indigoDeep transition shrink-0">수합하기</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================= GITHUB PAGES 3-MIN DEPLOY GUIDE MODAL ================= -->
+  <div id="modal-gh-guide" class="hidden fixed inset-0 z-40 bg-ink/45 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-paper rounded-3xl border border-line shadow-postcard w-full max-w-xl p-6 sm:p-7 animate-pop max-h-[90vh] overflow-y-auto">
+      <div class="flex items-start justify-between gap-3 mb-4 pb-3 border-b border-line">
+        <div>
+          <h3 class="text-xl font-bold text-ink flex items-center gap-2">
+            <i data-lucide="globe" class="w-5 h-5 text-indigoSoft"></i>
+            GitHub Pages 3분 배포 가이드
+          </h3>
+          <p class="text-xs text-inkMuted mt-0.5">무료 HTTPS 주소로 학생 태블릿 QR 배포를 바로 시작할 수 있어요.</p>
+        </div>
+        <button id="btn-close-gh-guide" type="button" class="p-1.5 rounded-lg hover:bg-cream text-inkMuted"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+
+      <div class="space-y-4 text-sm text-ink leading-relaxed">
+        <div class="rounded-2xl bg-indigoMist/60 border border-indigoSoft/20 p-4 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <p class="font-bold text-indigoDeep">1단계 · <span class="font-mono">index.html</span> 파일 내려받기</p>
+            <button id="btn-download-index-html" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-indigoSoft text-white text-xs font-bold hover:bg-indigoDeep transition shadow-soft shrink-0">
+              <i data-lucide="download" class="w-3.5 h-3.5"></i> index.html 저장
+            </button>
+          </div>
+          <p class="text-xs text-inkMuted">이 앱은 단일 HTML 파일 구조라 별도 폴더나 설치 없이 <span class="font-mono">index.html</span> 하나만 올리면 바로 작동합니다.</p>
+        </div>
+
+        <div class="rounded-2xl bg-cream border border-line p-4 space-y-1.5">
+          <p class="font-bold text-ink">2단계 · GitHub Pages에 올리기</p>
+          <ol class="list-decimal pl-5 text-xs text-inkMuted space-y-1">
+            <li>GitHub에서 새 <strong>Public 저장소</strong>를 만듭니다 (예: <span class="font-mono">class-song-mailbox</span>).</li>
+            <li><strong>Add file → Upload files</strong>로 방금 받은 <span class="font-mono">index.html</span>을 올려 <strong>Commit changes</strong>를 누릅니다.</li>
+            <li>저장소 상단 <strong>Settings → Pages</strong>에서 Branch를 <strong>main</strong> / <strong>/ (root)</strong>로 선택하고 <strong>Save</strong>합니다.</li>
+          </ol>
+        </div>
+
+        <div class="rounded-2xl bg-tealMist/60 border border-tealSoft/20 p-4 space-y-1.5">
+          <p class="font-bold text-tealSoft">3단계 · QR 배포 + 실시간 수합 시작</p>
+          <ol class="list-decimal pl-5 text-xs text-inkMuted space-y-1">
+            <li>1~2분 뒤 생성된 <span class="font-mono">https://아이디.github.io/저장소명/</span> 주소를 엽니다.</li>
+            <li>교사 모드(초기 PIN <span class="font-mono font-bold">1234</span>) → <strong>설정</strong>에서 Google Apps Script 웹 앱 주소를 붙여넣습니다.</li>
+            <li><strong>학생 배포 QR 코드</strong>를 열면 내 GitHub Pages 주소가 자동 입력되어 있으니 <strong>전체화면 크게 띄우기</strong>로 학생 태블릿에 제공하세요!</li>
+          </ol>
+        </div>
+
+        <p class="text-[11px] text-inkMuted bg-amberMist/60 border border-amberWarm/25 rounded-xl p-3">
+          <strong>참고:</strong> GitHub Pages는 정적 웹 호스팅(HTTPS + QR 주소 제공)을 담당하고, 태블릿 간 실시간 자동 수합은 무료 <strong>Google Sheets + Apps Script</strong>가 담당합니다. 음원 파일은 교사가 프롬프트를 복사해 외부 도구(Suno/Udio)에서 만든 뒤 링크나 MP3로 첨부해 발표하세요.
+        </p>
+      </div>
+
+      <div class="mt-5 flex justify-end">
+        <button id="btn-ok-gh-guide" type="button" class="px-5 py-2.5 rounded-xl bg-indigoSoft text-white text-sm font-bold hover:bg-indigoDeep transition">닫기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none max-w-xs w-full"></div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const STORAGE_KEY = 'classSongMailbox_v1';
+      const SETTINGS_KEY = 'classSongMailbox_settings_v1';
+
+      const MOODS = [
+        { id: '신나는', emoji: '🎉', en: 'upbeat cheerful joyful', ko: '신나고 경쾌한 분위기' },
+        { id: '따뜻한', emoji: '☀️', en: 'warm heartwarming gentle', ko: '따뜻하고 포근한 분위기' },
+        { id: '잔잔한', emoji: '🌙', en: 'calm peaceful soothing', ko: '잔잔하고 편안한 분위기' },
+        { id: '씩씩한', emoji: '🚩', en: 'brave energetic confident', ko: '씩씩하고 힘찬 분위기' },
+        { id: '재미있는', emoji: '😄', en: 'playful quirky bouncy fun', ko: '재미있고 톡톡 튀는 분위기' },
+        { id: '몽환적인', emoji: '✨', en: 'dreamy magical sparkling', ko: '몽환적이고 반짝이는 분위기' }
+      ];
+
+      const GENRE_META = {
+        '동요': {
+          emoji: '🎼',
+          en: "elementary school children's song, bright simple melody, glockenspiel and piano",
+          ko: '따라 부르기 쉬운 맑은 동요, 실로폰과 피아노 반주'
+        },
+        '밝은 팝': {
+          emoji: '🎧',
+          en: 'bright sunny kids pop, hand claps, warm synth bells and acoustic strumming',
+          ko: '산뜻하고 밝은 팝, 손뼉 리듬과 경쾌한 건반'
+        },
+        '어쿠스틱 포크': {
+          emoji: '🎸',
+          en: 'bright acoustic folk, gentle guitar strumming, shaker and warm harmonies',
+          ko: '어쿠스틱 기타와 셰이커가 어우러진 포크 리듬'
+        },
+        '랩/힙합 리듬': {
+          emoji: '🎤',
+          en: 'friendly playful kids hip-hop beat, bouncy bass, crisp claps, rhythmic sing-rap',
+          ko: '톡톡 튀고 신나는 리듬의 친근한 랩/힙합 비트'
+        },
+        '행진곡': {
+          emoji: '🥁',
+          en: 'cheerful school marching band, snare drum rhythm, bright brass and flute',
+          ko: '힘찬 스네어 드럼과 관악기가 울리는 행진곡'
+        },
+        '발라드': {
+          emoji: '🎹',
+          en: 'soft heartwarming ballad, warm piano and light strings, expressive clear vocal',
+          ko: '피아노와 부드러운 현악기가 감싸는 발라드'
+        }
+      };
+
+      const TEMPO_META = {
+        '느리게': { bpm: 84, dots: '● ○ ○', en: 'slow tempo 84 BPM', ko: '느리게 (약 84 BPM)' },
+        '보통': { bpm: 108, dots: '● ● ○', en: 'moderate tempo 108 BPM', ko: '보통 빠르기 (약 108 BPM)' },
+        '빠르게': { bpm: 126, dots: '● ● ●', en: 'upbeat fast tempo 126 BPM', ko: '빠르게 (약 126 BPM)' }
+      };
+
+      const STATUS_STYLES = {
+        '제출됨': 'bg-indigoMist text-indigoDeep border-indigoSoft/30',
+        '검토완료': 'bg-amberMist text-amberWarm border-amberWarm/30',
+        '생성완료': 'bg-tealMist text-tealSoft border-tealSoft/30',
+        '보류': 'bg-coralMist text-coralSoft border-coralSoft/30'
+      };
+
+      const DEFAULT_BANNED_WORDS = [
+        '바보', '멍청이', '꺼져', '죽어', '짜증', '혐오', '병신', '시발', '씨발', '존나',
+        '개새끼', '닥쳐', '왕따', '때릴', '폭력', '담배', '술집', '도박'
+      ];
+
+      // Safe localStorage helpers
+      function safeGetStorage(key, fallback) {
+        try {
+          const raw = localStorage.getItem(key);
+          return raw ? JSON.parse(raw) : fallback;
+        } catch (err) {
+          return fallback;
+        }
+      }
+      function safeSetStorage(key, value) {
+        try {
+          localStorage.setItem(key, JSON.stringify(value));
+          return true;
+        } catch (err) {
+          return false;
+        }
+      }
+
+      // App State
+      const state = {
+        mode: 'student', // 'student' | 'teacher'
+        teacherUnlocked: false,
+        submissions: safeGetStorage(STORAGE_KEY, []),
+        settings: Object.assign({ pin: '1234', customBanned: [], sheetsEndpoint: '' }, safeGetStorage(SETTINGS_KEY, {})),
+        studentKeywords: [],
+        selectedMood: '신나는',
+        selectedTempo: '보통',
+        lastSubmitted: null,
+        selectedId: null,
+        searchQuery: '',
+        filterStatus: 'all',
+        filterMood: 'all',
+        presIndex: 0,
+        presFontScale: 1,
+        pinBuffer: '',
+        confirmCallback: null,
+        studentOnlyMode: false,
+        urlEndpoint: '',
+        lastSubmitQrCode: '',
+        qrStream: null,
+        qrRafId: null,
+        qrScannedCount: 0,
+        lastScannedText: '',
+        lastScannedAt: 0,
+        syncTimerId: null,
+        isSyncing: false,
+        sessionAudioMap: {} // id -> { url, name }
+      };
+
+      // DOM Helper
+      const $ = (id) => document.getElementById(id);
+      const escapeHtml = (str) => String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+
+      function refreshIcons() {
+        if (window.lucide && typeof window.lucide.createIcons === 'function') {
+          window.lucide.createIcons();
+        }
+      }
+
+      // Toast notifications
+      function showToast(message, type = 'info') {
+        const container = $('toast-container');
+        const colors = {
+          success: 'bg-tealSoft text-white',
+          error: 'bg-coralSoft text-white',
+          warning: 'bg-amberWarm text-white',
+          info: 'bg-indigoDeep text-white'
+        };
+        const el = document.createElement('div');
+        el.className = `pointer-events-auto rounded-2xl px-4 py-3 text-sm font-semibold shadow-postcard animate-pop flex items-center gap-2 ${colors[type] || colors.info}`;
+        el.textContent = message;
+        container.appendChild(el);
+        setTimeout(() => {
+          el.style.opacity = '0';
+          el.style.transition = 'opacity 0.25s ease';
+          setTimeout(() => el.remove(), 260);
+        }, 2800);
+      }
+
+      // In-page confirmation modal
+      function openConfirm(title, message, onConfirm) {
+        $('confirm-title').textContent = title;
+        $('confirm-message').textContent = message;
+        state.confirmCallback = onConfirm;
+        $('modal-confirm').classList.remove('hidden');
+      }
+      function closeConfirm() {
+        $('modal-confirm').classList.add('hidden');
+        state.confirmCallback = null;
+      }
+
+      // Clipboard helper with execCommand fallback
+      function copyText(text, successMsg) {
+        if (!text) {
+          showToast('복사할 내용이 없습니다.', 'warning');
+          return;
+        }
+        const fallbackCopy = () => {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          try {
+            document.execCommand('copy');
+            showToast(successMsg, 'success');
+          } catch (e) {
+            showToast('복사에 실패했습니다. 직접 선택해 복사해 주세요.', 'error');
+          }
+          document.body.removeChild(ta);
+        };
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+          navigator.clipboard.writeText(text)
+            .then(() => showToast(successMsg, 'success'))
+            .catch(fallbackCopy);
+        } else {
+          fallbackCopy();
+        }
+      }
+
+      // Generate unique ID
+      function makeId() {
+        return 'song_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
+      }
+
+      // Download helper
+      function downloadFile(content, filename, mimeType) {
+        const blob = new Blob([content], { type: mimeType });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      }
+
+      // Safe URL check for external links
+      function sanitizeUrl(url) {
+        const trimmed = (url || '').trim();
+        if (!trimmed) return '';
+        if (/^https?:\/\//i.test(trimmed)) return trimmed;
+        return '';
+      }
+
+      // ================= SAFETY & APPROPRIATENESS CHECK =================
+      function runSafetyCheck(item) {
+        const warnings = [];
+        const combinedText = [
+          item.nickname, item.topic, item.target,
+          ...(item.keywords || []), item.message
+        ].join(' ');
+
+        const bannedList = [...DEFAULT_BANNED_WORDS, ...(state.settings.customBanned || [])]
+          .map((w) => w.trim()).filter(Boolean);
+
+        const foundBanned = [];
+        bannedList.forEach((word) => {
+          if (combinedText.includes(word) && !foundBanned.includes(word)) {
+            foundBanned.push(word);
+          }
+        });
+        if (foundBanned.length > 0) {
+          warnings.push({
+            level: 'high',
+            text: `부적절·주의 표현 감지: ${foundBanned.join(', ')}`
+          });
+        }
+
+        // Phone number patterns
+        const phoneRegex = /(01[016789][-\s.]?\d{3,4}[-\s.]?\d{4}|0\d{1,2}[-\s.]?\d{3,4}[-\s.]?\d{4})/;
+        if (phoneRegex.test(combinedText)) {
+          warnings.push({
+            level: 'high',
+            text: '전화번호로 보이는 숫자가 포함되어 있어요. 개인정보 노출 여부를 확인하세요.'
+          });
+        }
+
+        // Email pattern
+        if (/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/.test(combinedText)) {
+          warnings.push({
+            level: 'high',
+            text: '이메일 주소 패턴이 포함되어 있어요.'
+          });
+        }
+
+        // Address / apartment pattern
+        if (/(\d+동\s*\d+호|[가-힣]+(로|길)\s*\d+|아파트\s*\d+)/.test(combinedText)) {
+          warnings.push({
+            level: 'medium',
+            text: '집 주소나 동·호수 패턴이 감지되었어요.'
+          });
+        }
+
+        // Missing or too few keywords
+        const kwCount = (item.keywords || []).filter(Boolean).length;
+        if (kwCount < 3) {
+          warnings.push({
+            level: 'low',
+            text: `핵심어가 ${kwCount}개예요. 3~5개가 들어가면 노래가 더 풍성해져요.`
+          });
+        }
+
+        if ((item.message || '').trim().length < 4) {
+          warnings.push({
+            level: 'low',
+            text: '한 줄 메시지가 너무 짧아요.'
+          });
+        }
+
+        const hasHigh = warnings.some((w) => w.level === 'high' || w.level === 'medium');
+        return {
+          safe: warnings.length === 0,
+          needsAttention: hasHigh,
+          warnings
+        };
+      }
+
+      // ================= DETERMINISTIC LYRIC & PROMPT GENERATOR =================
+      function generateSongPackage(item) {
+        const kw = (item.keywords || []).filter(Boolean);
+        const k1 = kw[0] || item.topic;
+        const k2 = kw[1] || '웃음';
+        const k3 = kw[2] || '마음';
+        const k4 = kw[3] || '내일';
+        const k5 = kw[4] || '약속';
+        const topic = item.topic || '우리들의 이야기';
+        const target = item.target || '우리 반 친구들';
+        const mood = item.mood || '신나는';
+        const genre = item.genre || '동요';
+        const tempo = item.tempo || '보통';
+        const msg = (item.message || `${topic}, 함께여서 좋아요`).trim();
+
+        const moodInfo = MOODS.find((m) => m.id === mood) || MOODS[0];
+        const genreInfo = GENRE_META[genre] || GENRE_META['동요'];
+        const tempoInfo = TEMPO_META[tempo] || TEMPO_META['보통'];
+
+        const titleTemplates = {
+          '신나는': `${topic}, 랄랄라!`,
+          '따뜻한': `${target}에게 전하는 ${topic}`,
+          '잔잔한': `${topic}의 작은 노래`,
+          '씩씩한': `힘차게 외쳐, ${topic}!`,
+          '재미있는': `통통 튀는 ${topic}`,
+          '몽환적인': `별빛 속 ${topic}`
+        };
+        const title = titleTemplates[mood] || `${topic} 노래`;
+
+        let lyrics = '';
+        if (genre === '랩/힙합 리듬') {
+          lyrics = [
+            `[1절]`,
+            `예아! ${target} 모두 여기 모여 봐`,
+            `오늘의 주제는 바로 ${topic}야`,
+            `${k1} 챙기고 ${k2}도 챙겨`,
+            `우리 리듬 맞춰서 한 걸음 더 가`,
+            ``,
+            `[후렴]`,
+            `${topic}! ${k1}과 ${k2}로 가득 채워`,
+            `${k3}이 커지는 우리들의 비트`,
+            `손뼉을 짝짝, 발을 쿵쿵`,
+            `"${msg}" 다 함께 외쳐 봐!`,
+            ``,
+            `[2절]`,
+            `가끔 어려워도 걱정하지 마`,
+            `${k4}이 우리를 반겨 줄 거야`,
+            `${k5}을 기억해 두 손을 맞잡고`,
+            `${target}와 함께 웃으며 달려가`,
+            ``,
+            `[마무리]`,
+            `하나 둘 셋, 우리의 리듬은 계속돼`,
+            `${k1}, ${k2}, ${k3} 기억해 줘`,
+            `${msg} — 우리 반 최고!`
+          ].join('\n');
+        } else if (mood === '잔잔한' || mood === '몽환적인' || genre === '발라드') {
+          lyrics = [
+            `[1절]`,
+            `조용히 불어오는 바람을 타고`,
+            `${topic} 이야기가 들려오네`,
+            `${k1} 하나 마음에 살짝 담고`,
+            `${target}의 미소를 떠올려 봐요`,
+            ``,
+            `[후렴]`,
+            `${k2}처럼 반짝이는 우리의 날들`,
+            `${k3}이 조용히 번져 가는 밤`,
+            `언제라도 기억해 주고 싶어요`,
+            `${msg}`,
+            ``,
+            `[2절]`,
+            `천천히 걸어가도 괜찮아요`,
+            `${k4}의 하늘이 넓게 펼쳐져`,
+            `작은 ${k5}을 노래에 실어서`,
+            `${target} 곁으로 보내 줄게요`,
+            ``,
+            `[마무리]`,
+            `라라라, 포근한 이 선율 끝에`,
+            `${topic}의 꿈을 오래 간직해`,
+            `${msg}`
+          ].join('\n');
+        } else if (mood === '씩씩한' || genre === '행진곡') {
+          lyrics = [
+            `[1절]`,
+            `하나 둘, 하나 둘, 발맞춰 걸어가`,
+            `${target}와 함께 여는 ${topic}의 날`,
+            `${k1}을 가슴에 꼭 품고서`,
+            `${k2}으로 하늘을 올려다봐`,
+            ``,
+            `[후렴]`,
+            `앞으로 나아가자, 씩씩한 우리들`,
+            `${k3}이 울려 퍼지는 이 길 위에서`,
+            `목소리 크게 모아 함께 외쳐 보자`,
+            `${msg}`,
+            ``,
+            `[2절]`,
+            `조금 지쳐도 다시 일어설 수 있어`,
+            `${k4}이 우리를 응원하고 있잖아`,
+            `힘찬 ${k5}을 굳게 지키며`,
+            `멋진 오늘을 만들어 가자`,
+            ``,
+            `[마무리]`,
+            `쿵짝 쿵짝, 힘찬 북소리처럼`,
+            `${topic}! 우리가 해낼 거야`,
+            `만세! ${msg}`
+          ].join('\n');
+        } else {
+          lyrics = [
+            `[1절]`,
+            `반짝이는 아침 햇살처럼`,
+            `${target}에게 들려주고 싶은 말`,
+            `${k1} 가득 담은 ${topic} 노래`,
+            `${k2}이 피어나는 즐거운 하루`,
+            ``,
+            `[후렴]`,
+            `랄랄라 함께 불러요, ${topic}`,
+            `${k3}이 커지는 마법 같은 시간`,
+            `마음을 모아 모두 다 같이`,
+            `${msg}`,
+            ``,
+            `[2절]`,
+            `기분 좋은 바람이 불어올 때`,
+            `${k4}의 꿈이 활짝 열리죠`,
+            `소중한 ${k5}을 두 손에 잡고`,
+            `${target}와 나란히 걸어가요`,
+            ``,
+            `[마무리]`,
+            `언제나 빛나는 우리의 목소리`,
+            `${k1}, ${k2}, ${k3} 잊지 말아요`,
+            `${msg}`
+          ].join('\n');
+        }
+
+        const styleKo = `${moodInfo.ko}, ${genreInfo.ko}, ${tempoInfo.ko}. 초등학생이 따라 부르기 쉬운 맑은 멜로디와 또렷한 한국어 발음, 긍정적이고 안전한 교실용 편곡.`;
+        const styleEn = `Korean vocal, ${genreInfo.en}, ${moodInfo.en}, ${tempoInfo.en}, clear sing-along melody, wholesome classroom-friendly elementary school music, warm bright production, no explicit content`;
+
+        return {
+          title,
+          lyrics,
+          styleKo,
+          styleEn,
+          generatedAt: new Date().toISOString()
+        };
+      }
+
+      function buildCombinedPrompt(item) {
+        const kwText = (item.keywords || []).join(', ');
+        return [
+          `[초등 음악 수업용 창작 노래 요청 — 교사 검토본]`,
+          `- 곡 제목 제안: ${item.songTitle || item.topic}`,
+          `- 노래 주제: ${item.topic}`,
+          `- 들려줄 대상: ${item.target}`,
+          `- 핵심어: ${kwText}`,
+          `- 분위기: ${item.mood} / 장르·리듬: ${item.genre} / 템포: ${item.tempo}`,
+          `- 꼭 전할 한 줄 메시지: ${item.message}`,
+          ``,
+          `[작성 조건]`,
+          `1. 초등학생이 안전하고 즐겁게 따라 부를 수 있는 밝고 건강한 어휘만 사용하세요.`,
+          `2. [1절] - [후렴] - [2절] - [마무리] 구성으로 작성하고 핵심어를 자연스럽게 녹여 주세요.`,
+          `3. 음악 생성 도구용 영어 스타일 태그도 함께 정리해 주세요.`,
+          ``,
+          `[현재 초안 가사]`,
+          item.lyrics || '(아직 생성 전)',
+          ``,
+          `[음악 스타일 태그 (EN)]`,
+          item.styleEn || '(아직 생성 전)'
+        ].join('\n');
+      }
+
+      // ================= QR PAYLOAD, RENDERING & SHEETS HELPERS =================
+      function utf8ToBase64Url(str) {
+        const bytes = new TextEncoder().encode(str);
+        let bin = '';
+        for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+        return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+      }
+
+      function base64UrlToUtf8(b64url) {
+        const pad = b64url.length % 4 ? '='.repeat(4 - (b64url.length % 4)) : '';
+        const b64 = b64url.replace(/-/g, '+').replace(/_/g, '/') + pad;
+        const bin = atob(b64);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        return new TextDecoder().decode(bytes);
+      }
+
+      function encodeSubmissionToQrText(item) {
+        const compact = {
+          id: item.id,
+          n: item.nickname,
+          t: item.topic,
+          tg: item.target,
+          k: (item.keywords || []).slice(0, 5),
+          m: item.mood,
+          g: item.genre,
+          tp: item.tempo,
+          msg: item.message,
+          ts: item.createdAt
+        };
+        return 'CSM1:' + utf8ToBase64Url(JSON.stringify(compact));
+      }
+
+      function decodeQrTextToSubmission(rawText) {
+        const text = String(rawText || '').trim();
+        if (!text) return null;
+        let obj = null;
+        if (text.startsWith('CSM1:')) {
+          const jsonStr = base64UrlToUtf8(text.slice(5).trim());
+          const d = JSON.parse(jsonStr);
+          obj = {
+            id: d.id || makeId(),
+            nickname: d.n || '',
+            topic: d.t || '',
+            target: d.tg || '우리 반 친구들',
+            keywords: Array.isArray(d.k) ? d.k : [],
+            mood: d.m || '신나는',
+            genre: d.g || '동요',
+            tempo: d.tp || '보통',
+            message: d.msg || '',
+            createdAt: d.ts || new Date().toISOString()
+          };
+        } else {
+          const parsed = JSON.parse(text);
+          obj = Array.isArray(parsed) ? parsed[0] : parsed;
+        }
+        if (!obj || typeof obj !== 'object' || (!obj.topic && !obj.nickname)) return null;
+        return {
+          id: String(obj.id || makeId()),
+          nickname: String(obj.nickname || '이름없음').slice(0, 40),
+          topic: String(obj.topic || '제목 없음').slice(0, 60),
+          target: String(obj.target || '우리 반 친구들').slice(0, 40),
+          keywords: Array.isArray(obj.keywords) ? obj.keywords.map((k) => String(k).trim()).filter(Boolean).slice(0, 5) : [],
+          mood: MOODS.some((m) => m.id === obj.mood) ? obj.mood : '신나는',
+          genre: GENRE_META[obj.genre] ? obj.genre : '동요',
+          tempo: TEMPO_META[obj.tempo] ? obj.tempo : '보통',
+          message: String(obj.message || '').slice(0, 120),
+          status: STATUS_STYLES[obj.status] ? obj.status : '제출됨',
+          createdAt: obj.createdAt || new Date().toISOString(),
+          songTitle: String(obj.songTitle || ''),
+          lyrics: String(obj.lyrics || ''),
+          styleKo: String(obj.styleKo || ''),
+          styleEn: String(obj.styleEn || ''),
+          trackUrl: String(obj.trackUrl || ''),
+          teacherMemo: String(obj.teacherMemo || '')
+        };
+      }
+
+      function renderQrToElement(container, text, sizePx = 210, ecLevel = 'M') {
+        if (!container) return;
+        container.innerHTML = '';
+        if (typeof window.qrcode !== 'function') {
+          container.innerHTML = '<div class="text-xs text-coralSoft p-3 text-center">QR 라이브러리를 불러오지 못했어요.<br/>인터넷 연결을 확인해 주세요.</div>';
+          return;
+        }
+        try {
+          const qr = window.qrcode(0, ecLevel);
+          qr.addData(text, 'Byte');
+          qr.make();
+          const svgMarkup = qr.createSvgTag({ scalable: true, margin: 2 });
+          const wrapper = document.createElement('div');
+          wrapper.style.width = `${sizePx}px`;
+          wrapper.style.height = `${sizePx}px`;
+          wrapper.innerHTML = svgMarkup;
+          const svgEl = wrapper.querySelector('svg');
+          if (svgEl) {
+            svgEl.style.width = '100%';
+            svgEl.style.height = '100%';
+            svgEl.style.display = 'block';
+          }
+          container.appendChild(wrapper);
+        } catch (err) {
+          container.innerHTML = '<div class="text-xs text-coralSoft p-3 text-center">내용이 길어 QR 생성에 실패했어요.<br/>아래 코드 복사를 이용해 주세요.</div>';
+        }
+      }
+
+      function downloadQrAsPng(text, filename, headingText) {
+        if (typeof window.qrcode !== 'function') {
+          showToast('QR 라이브러리를 불러오지 못했어요.', 'error');
+          return;
+        }
+        try {
+          const qr = window.qrcode(0, 'M');
+          qr.addData(text, 'Byte');
+          qr.make();
+          const moduleCount = qr.getModuleCount();
+          const cellSize = Math.max(4, Math.floor(380 / moduleCount));
+          const qrSize = moduleCount * cellSize;
+          const pad = 40;
+          const headerH = headingText ? 54 : 0;
+
+          const canvas = document.createElement('canvas');
+          canvas.width = qrSize + pad * 2;
+          canvas.height = qrSize + pad * 2 + headerH;
+          const ctx = canvas.getContext('2d');
+          ctx.fillStyle = '#FFFFFF';
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+          if (headingText) {
+            ctx.fillStyle = '#262B38';
+            ctx.font = 'bold 20px "Apple SD Gothic Neo", "Malgun Gothic", sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(headingText, canvas.width / 2, pad + 18);
+          }
+
+          ctx.fillStyle = '#262B38';
+          const ox = pad;
+          const oy = pad + headerH;
+          for (let r = 0; r < moduleCount; r++) {
+            for (let c = 0; c < moduleCount; c++) {
+              if (qr.isDark(r, c)) {
+                ctx.fillRect(ox + c * cellSize, oy + r * cellSize, cellSize, cellSize);
+              }
+            }
+          }
+          const a = document.createElement('a');
+          a.href = canvas.toDataURL('image/png');
+          a.download = filename;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          showToast('QR 이미지(PNG)를 저장했어요!', 'success');
+        } catch (err) {
+          showToast('QR 이미지 저장에 실패했어요.', 'error');
+        }
+      }
+
+      function getDefaultShareBaseUrl() {
+        try {
+          const u = new URL(window.location.href);
+          u.search = '';
+          u.hash = '';
+          return u.toString();
+        } catch (e) {
+          return 'https://example.netlify.app/';
+        }
+      }
+
+      function buildStudentShareUrl() {
+        const raw = ($('inp-share-base-url').value || '').trim() || getDefaultShareBaseUrl();
+        try {
+          const u = new URL(raw);
+          u.searchParams.set('mode', 'student');
+          const ep = (state.settings.sheetsEndpoint || '').trim();
+          if ($('chk-include-endpoint').checked && ep) {
+            u.searchParams.set('endpoint', ep);
+          } else {
+            u.searchParams.delete('endpoint');
+          }
+          return u.toString();
+        } catch (e) {
+          const sep = raw.includes('?') ? '&' : '?';
+          return raw + sep + 'mode=student';
+        }
+      }
+
+      function refreshShareQrModal() {
+        const url = buildStudentShareUrl();
+        const badge = $('share-host-badge');
+        if (/\.github\.io/i.test(url)) {
+          badge.textContent = '✓ GitHub Pages 주소 자동 감지됨';
+          badge.classList.remove('hidden');
+        } else if (/^https?:\/\//i.test(url)) {
+          badge.textContent = '✓ HTTPS 배포 주소';
+          badge.classList.remove('hidden');
+        } else {
+          badge.classList.add('hidden');
+        }
+        $('share-url-preview').textContent = url;
+        renderQrToElement($('teacher-share-qr-box'), url, 210, 'M');
+        $('fullscreen-qr-url').textContent = url;
+        renderQrToElement($('fullscreen-qr-box'), url, Math.min(340, Math.floor(window.innerWidth * 0.65)), 'M');
+      }
+
+      async function sendToSheetsEndpoint(draft) {
+        const ep = sanitizeUrl(state.urlEndpoint || state.settings.sheetsEndpoint);
+        const statusBox = $('succ-remote-status');
+        if (!ep) {
+          statusBox.classList.add('hidden');
+          return;
+        }
+        statusBox.className = 'mt-3 rounded-xl px-3.5 py-2 text-xs font-semibold bg-indigoMist text-indigoDeep';
+        statusBox.textContent = '선생님 우체통으로 보내는 중이에요...';
+        statusBox.classList.remove('hidden');
+        try {
+          await fetch(ep, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify(draft)
+          });
+          statusBox.className = 'mt-3 rounded-xl px-3.5 py-2 text-xs font-semibold bg-tealMist text-tealSoft';
+          statusBox.textContent = '✓ 선생님 우체통으로 바로 전송했어요! 아래 QR도 함께 보여 드리면 더 확실해요.';
+        } catch (err) {
+          statusBox.className = 'mt-3 rounded-xl px-3.5 py-2 text-xs font-semibold bg-amberMist text-amberWarm';
+          statusBox.textContent = '인터넷 연결이 불안정해요. 기기에 저장되었으니 아래 QR 코드를 선생님께 보여 주세요!';
+        }
+      }
+
+      // ================= REAL-TIME SHEETS SYNC (doGet) =================
+      function updateSyncStatusBar(status, text, subText) {
+        const dot = $('sync-dot');
+        const dotColors = {
+          idle: 'bg-inkMuted/40',
+          ok: 'bg-tealSoft',
+          syncing: 'bg-amberWarm animate-pulse',
+          error: 'bg-coralSoft'
+        };
+        dot.className = `w-2.5 h-2.5 rounded-full shrink-0 ${dotColors[status] || dotColors.idle}`;
+        if (text) $('sync-status-text').textContent = text;
+        if (subText) $('sync-last-time').textContent = subText;
+      }
+
+      async function syncFromSheets(manual = false) {
+        const ep = sanitizeUrl(state.settings.sheetsEndpoint || state.urlEndpoint);
+        if (!ep) {
+          updateSyncStatusBar('idle', '실시간 수합 연동 대기 중', '설정에서 Google Apps Script 웹 앱 주소를 연결해 주세요.');
+          if (manual) showToast('먼저 설정에서 Google Sheets 연동 주소를 저장해 주세요.', 'warning');
+          return;
+        }
+        if (state.isSyncing) return;
+        state.isSyncing = true;
+        updateSyncStatusBar('syncing', 'Google Sheets에서 새 제출물 확인 중...', '잠시만 기다려 주세요.');
+        try {
+          const sep = ep.includes('?') ? '&' : '?';
+          const res = await fetch(`${ep}${sep}_t=${Date.now()}`, { method: 'GET' });
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          const data = await res.json();
+          const items = Array.isArray(data.items) ? data.items : (Array.isArray(data) ? data : []);
+          const existingIds = new Set(state.submissions.map((s) => s.id));
+          let added = 0;
+          items.forEach((raw) => {
+            if (!raw || (!raw.topic && !raw.nickname)) return;
+            const id = String(raw.id || makeId());
+            if (existingIds.has(id)) return;
+            existingIds.add(id);
+            state.submissions.unshift({
+              id,
+              nickname: String(raw.nickname || '이름없음').slice(0, 40),
+              topic: String(raw.topic || '제목 없음').slice(0, 60),
+              target: String(raw.target || '우리 반 친구들').slice(0, 40),
+              keywords: Array.isArray(raw.keywords) ? raw.keywords.map((k) => String(k).trim()).filter(Boolean).slice(0, 5) : [],
+              mood: MOODS.some((m) => m.id === raw.mood) ? raw.mood : '신나는',
+              genre: GENRE_META[raw.genre] ? raw.genre : '동요',
+              tempo: TEMPO_META[raw.tempo] ? raw.tempo : '보통',
+              message: String(raw.message || '').slice(0, 120),
+              status: STATUS_STYLES[raw.status] ? raw.status : '제출됨',
+              createdAt: raw.createdAt || new Date().toISOString(),
+              songTitle: '', lyrics: '', styleKo: '', styleEn: '', trackUrl: '', teacherMemo: ''
+            });
+            added++;
+          });
+          if (added > 0) {
+            if (!state.selectedId && state.submissions.length > 0) state.selectedId = state.submissions[0].id;
+            persistSubmissions();
+            renderTeacherAll();
+            showToast(`실시간 동기화: 새 제출물 ${added}건 도착!`, 'success');
+          } else if (manual) {
+            showToast('새로 도착한 제출물이 없어요.', 'info');
+          }
+          const now = new Date();
+          const tStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}`;
+          updateSyncStatusBar('ok', `실시간 수합 연결됨 (총 ${state.submissions.length}건)`, `최근 확인: ${tStr}` + (added > 0 ? ` · 신규 ${added}건 추가` : ''));
+        } catch (err) {
+          updateSyncStatusBar('error', '실시간 동기화에 실패했어요', '웹 앱 배포 권한(모든 사용자) 및 네트워크를 확인하세요.');
+          if (manual) showToast('시트에서 불러오지 못했어요. 배포 권한을 확인해 주세요.', 'error');
+        } finally {
+          state.isSyncing = false;
+        }
+      }
+
+      function toggleAutoSync(enabled) {
+        if (state.syncTimerId) {
+          clearInterval(state.syncTimerId);
+          state.syncTimerId = null;
+        }
+        if (enabled) {
+          syncFromSheets(false);
+          state.syncTimerId = setInterval(() => syncFromSheets(false), 10000);
+          showToast('10초마다 실시간 수합을 확인합니다.', 'info');
+        } else {
+          const ep = sanitizeUrl(state.settings.sheetsEndpoint);
+          updateSyncStatusBar(ep ? 'ok' : 'idle', ep ? '실시간 수합 대기 중 (자동 확인 꺼짐)' : '실시간 수합 연동 대기 중', '필요할 때 [지금 바로 동기화]를 눌러 주세요.');
+        }
+      }
+
+      function downloadCurrentIndexHtml() {
+        const html = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+        downloadFile(html, 'index.html', 'text/html;charset=utf-8;');
+        showToast('index.html 파일을 내려받았어요! GitHub 저장소에 그대로 업로드하세요.', 'success');
+      }
+
+      // ================= TEACHER QR SCANNER LOGIC =================
+      function setScanFeedback(message, type = 'success') {
+        const el = $('qr-scan-feedback');
+        const cls = {
+          success: 'bg-tealMist text-tealSoft border border-tealSoft/25',
+          warning: 'bg-amberMist text-amberWarm border border-amberWarm/25',
+          error: 'bg-coralMist text-coralSoft border border-coralSoft/25'
+        };
+        el.className = `rounded-xl px-3.5 py-2.5 text-xs font-semibold ${cls[type] || cls.success}`;
+        el.textContent = message;
+        el.classList.remove('hidden');
+      }
+
+      function ingestScannedQrText(rawText) {
+        const now = Date.now();
+        if (rawText === state.lastScannedText && now - state.lastScannedAt < 2500) {
+          return false;
+        }
+        state.lastScannedText = rawText;
+        state.lastScannedAt = now;
+
+        let item = null;
+        try {
+          item = decodeQrTextToSubmission(rawText);
+        } catch (err) {
+          setScanFeedback('읽을 수 없는 QR 코드예요. 학생 제출 완료 화면의 QR이 맞는지 확인해 주세요.', 'error');
+          return false;
+        }
+        if (!item) {
+          setScanFeedback('노래 기획 카드 정보가 들어 있지 않은 QR 코드예요.', 'warning');
+          return false;
+        }
+        if (state.submissions.some((s) => s.id === item.id)) {
+          setScanFeedback(`이미 수합된 카드예요: ${item.nickname} — ${item.topic}`, 'warning');
+          return false;
+        }
+
+        state.submissions.unshift(item);
+        state.selectedId = item.id;
+        state.qrScannedCount++;
+        $('qr-scan-count').textContent = `수합 ${state.qrScannedCount}건`;
+        persistSubmissions();
+        renderTeacherAll();
+        setScanFeedback(`✓ 수합 완료! ${item.nickname} — "${item.topic}"`, 'success');
+        showToast(`QR 수합 완료: ${item.nickname}`, 'success');
+        return true;
+      }
+
+      function stopQrCamera() {
+        if (state.qrRafId) {
+          cancelAnimationFrame(state.qrRafId);
+          state.qrRafId = null;
+        }
+        if (state.qrStream) {
+          state.qrStream.getTracks().forEach((t) => t.stop());
+          state.qrStream = null;
+        }
+        const video = $('qr-video');
+        video.srcObject = null;
+        video.classList.add('hidden');
+        $('qr-scan-frame').classList.add('hidden');
+        $('qr-camera-placeholder').classList.remove('hidden');
+        $('btn-start-camera').classList.remove('hidden');
+        $('btn-stop-camera').classList.add('hidden');
+      }
+
+      async function startQrCamera() {
+        if (!navigator.mediaDevices || typeof navigator.mediaDevices.getUserMedia !== 'function') {
+          setScanFeedback('이 환경에서는 카메라를 열 수 없어요. 아래 [QR 사진으로 읽기]나 [코드 붙여넣기]를 이용해 주세요.', 'warning');
+          return;
+        }
+        try {
+          stopQrCamera();
+          const stream = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: { ideal: 'environment' } },
+            audio: false
+          });
+          state.qrStream = stream;
+          const video = $('qr-video');
+          video.srcObject = stream;
+          await video.play();
+          video.classList.remove('hidden');
+          $('qr-scan-frame').classList.remove('hidden');
+          $('qr-camera-placeholder').classList.add('hidden');
+          $('btn-start-camera').classList.add('hidden');
+          $('btn-stop-camera').classList.remove('hidden');
+          setScanFeedback('카메라가 켜졌어요. 학생 태블릿의 QR 코드를 사각형 안에 비춰 주세요.', 'success');
+
+          let detector = null;
+          if ('BarcodeDetector' in window) {
+            try {
+              detector = new window.BarcodeDetector({ formats: ['qr_code'] });
+            } catch (e) {
+              detector = null;
+            }
+          }
+
+          const canvas = $('qr-canvas');
+          const ctx = canvas.getContext('2d', { willReadFrequently: true });
+
+          const scanLoop = async () => {
+            if (!state.qrStream) return;
+            if (video.readyState === video.HAVE_ENOUGH_DATA) {
+              if (detector) {
+                try {
+                  const codes = await detector.detect(video);
+                  if (codes && codes.length > 0 && codes[0].rawValue) {
+                    ingestScannedQrText(codes[0].rawValue);
+                  }
+                } catch (e) { /* fallback to jsQR below */ }
+              } else if (typeof window.jsQR === 'function') {
+                canvas.width = video.videoWidth;
+                canvas.height = video.videoHeight;
+                ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+                const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+                const code = window.jsQR(imgData.data, imgData.width, imgData.height, { inversionAttempts: 'dontInvert' });
+                if (code && code.data) {
+                  ingestScannedQrText(code.data);
+                }
+              }
+            }
+            state.qrRafId = requestAnimationFrame(scanLoop);
+          };
+          state.qrRafId = requestAnimationFrame(scanLoop);
+        } catch (err) {
+          stopQrCamera();
+          setScanFeedback('카메라 권한이 없거나 장치를 찾을 수 없어요. 아래 [QR 사진으로 읽기] 또는 [코드 붙여넣기]를 이용해 주세요.', 'error');
+        }
+      }
+
+      function handleQrImageFile(file) {
+        if (!file) return;
+        if (typeof window.jsQR !== 'function') {
+          setScanFeedback('QR 디코딩 라이브러리를 불러오지 못했어요.', 'error');
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = new Image();
+          img.onload = () => {
+            const canvas = $('qr-canvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = img.width;
+            canvas.height = img.height;
+            ctx.drawImage(img, 0, 0);
+            const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+            const code = window.jsQR(imgData.data, imgData.width, imgData.height);
+            if (code && code.data) {
+              ingestScannedQrText(code.data);
+            } else {
+              setScanFeedback('사진에서 QR 코드를 찾지 못했어요. 밝고 선명한 QR 이미지를 선택해 주세요.', 'warning');
+            }
+          };
+          img.src = String(reader.result || '');
+        };
+        reader.readAsDataURL(file);
+      }
+
+      // ================= STUDENT VIEW LOGIC =================
+      function initMoodChips() {
+        const container = $('mood-chips');
+        container.innerHTML = MOODS.map((m) => `
+          <button type="button" data-mood="${escapeHtml(m.id)}"
+            class="mood-btn flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-2xl border text-sm font-semibold transition ${m.id === state.selectedMood ? 'chip-active' : 'bg-cream border-line text-ink hover:bg-indigoMist'}">
+            <span>${m.emoji}</span>
+            <span>${escapeHtml(m.id)}</span>
+          </button>
+        `).join('');
+
+        container.querySelectorAll('.mood-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.selectedMood = btn.dataset.mood;
+            container.querySelectorAll('.mood-btn').forEach((b) => {
+              const active = b.dataset.mood === state.selectedMood;
+              b.className = `mood-btn flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-2xl border text-sm font-semibold transition ${active ? 'chip-active' : 'bg-cream border-line text-ink hover:bg-indigoMist'}`;
+            });
+            updatePostcardPreview();
+          });
+        });
+
+        // Also populate teacher mood filter
+        const filterMood = $('filter-mood');
+        MOODS.forEach((m) => {
+          const opt = document.createElement('option');
+          opt.value = m.id;
+          opt.textContent = `${m.emoji} ${m.id}`;
+          filterMood.appendChild(opt);
+        });
+      }
+
+      function renderStudentKeywords() {
+        const list = $('student-keywords-list');
+        $('keyword-counter').textContent = `${state.studentKeywords.length} / 5개`;
+        if (state.studentKeywords.length === 0) {
+          list.innerHTML = '<span class="text-xs text-inkMuted/80 italic">아직 추가된 핵심어가 없어요. 예: 웃음, 손잡기, 무지개</span>';
+        } else {
+          list.innerHTML = state.studentKeywords.map((kw, idx) => `
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-tealMist text-tealSoft text-xs font-bold border border-tealSoft/20">
+              #${escapeHtml(kw)}
+              <button type="button" data-remove-kw="${idx}" class="hover:text-coralSoft transition" aria-label="삭제">×</button>
+            </span>
+          `).join('');
+          list.querySelectorAll('[data-remove-kw]').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              state.studentKeywords.splice(Number(btn.dataset.removeKw), 1);
+              renderStudentKeywords();
+              updatePostcardPreview();
+            });
+          });
+        }
+      }
+
+      function addKeywordsFromInput() {
+        const inp = $('inp-keyword');
+        const raw = inp.value.trim();
+        if (!raw) return;
+        const parts = raw.split(/[,，]/).map((s) => s.trim().replace(/^#/, '')).filter(Boolean);
+        let added = 0;
+        for (const p of parts) {
+          if (state.studentKeywords.length >= 5) {
+            showToast('핵심어는 최대 5개까지 넣을 수 있어요.', 'warning');
+            break;
+          }
+          if (p.length > 15) {
+            showToast(`"${p.slice(0, 8)}..." 는 조금 길어요. 15자 이하로 적어 주세요.`, 'warning');
+            continue;
+          }
+          if (!state.studentKeywords.includes(p)) {
+            state.studentKeywords.push(p);
+            added++;
+          }
+        }
+        if (added > 0) {
+          inp.value = '';
+          renderStudentKeywords();
+          updatePostcardPreview();
+        } else {
+          inp.value = '';
+        }
+      }
+
+      function getCurrentStudentDraft() {
+        return {
+          id: makeId(),
+          nickname: $('inp-nickname').value.trim(),
+          topic: $('inp-topic').value.trim(),
+          target: $('inp-target').value.trim(),
+          keywords: [...state.studentKeywords],
+          mood: state.selectedMood,
+          genre: $('sel-genre').value,
+          tempo: state.selectedTempo,
+          message: $('inp-message').value.trim(),
+          status: '제출됨',
+          createdAt: new Date().toISOString(),
+          songTitle: '',
+          lyrics: '',
+          styleKo: '',
+          styleEn: '',
+          trackUrl: '',
+          teacherMemo: ''
+        };
+      }
+
+      function updatePostcardPreview() {
+        const nickname = $('inp-nickname').value.trim();
+        const topic = $('inp-topic').value.trim();
+        const target = $('inp-target').value.trim();
+        const genre = $('sel-genre').value;
+        const message = $('inp-message').value.trim();
+        const moodInfo = MOODS.find((m) => m.id === state.selectedMood) || MOODS[0];
+        const genreInfo = GENRE_META[genre] || GENRE_META['동요'];
+        const tempoInfo = TEMPO_META[state.selectedTempo] || TEMPO_META['보통'];
+
+        $('prev-nickname').textContent = nickname || '우리 반 작사가';
+        $('prev-topic').textContent = topic || '멋진 노래 주제';
+        $('prev-target').textContent = target || '우리 반 친구들';
+        $('prev-mood-emoji').textContent = moodInfo.emoji;
+        $('prev-mood-stamp').textContent = moodInfo.id;
+        $('prev-mood-badge').textContent = `${moodInfo.emoji} ${moodInfo.id}`;
+        $('prev-genre-badge').textContent = `${genreInfo.emoji} ${genre}`;
+        $('prev-tempo-badge').textContent = `${tempoInfo.dots} ${state.selectedTempo}`;
+        $('prev-tempo-notes').textContent = `${state.selectedTempo} 템포`;
+        $('prev-message').textContent = message ? `“${message}”` : '“노래로 전하고 싶은 따뜻한 마음을 적어 보세요.”';
+        $('msg-counter').textContent = `${message.length} / 80자`;
+
+        const kwContainer = $('prev-keywords');
+        if (state.studentKeywords.length === 0) {
+          kwContainer.innerHTML = '<span class="px-2.5 py-1 rounded-lg bg-cream border border-line text-xs text-inkMuted">핵심어를 입력해 보세요</span>';
+        } else {
+          kwContainer.innerHTML = state.studentKeywords.map((kw) =>
+            `<span class="px-2.5 py-1 rounded-full bg-indigoMist text-indigoDeep text-xs font-bold">#${escapeHtml(kw)}</span>`
+          ).join('');
+        }
+      }
+
+      function validateStudentForm(draft) {
+        if (!draft.nickname) return '모둠명 또는 별명·번호를 적어 주세요.';
+        if (!draft.topic) return '노래 주제를 적어 주세요.';
+        if (!draft.target) return '누구에게 들려줄 노래인지 적어 주세요.';
+        if (draft.keywords.length < 1) return '꼭 넣고 싶은 핵심어를 1개 이상 (추천: 3~5개) 추가해 주세요.';
+        if (!draft.message) return '노래로 전하고 싶은 한 줄 메시지를 적어 주세요.';
+        return null;
+      }
+
+      function launchConfetti() {
+        const box = $('confetti-container');
+        box.innerHTML = '';
+        const palette = ['#4353A3', '#2B8A7E', '#D98A2B', '#D96459', '#7B8CDE'];
+        for (let i = 0; i < 22; i++) {
+          const piece = document.createElement('span');
+          piece.className = 'confetti-piece';
+          piece.style.left = `${Math.random() * 94 + 3}%`;
+          piece.style.top = `${Math.random() * 20}%`;
+          piece.style.backgroundColor = palette[i % palette.length];
+          piece.style.animationDelay = `${Math.random() * 0.4}s`;
+          box.appendChild(piece);
+        }
+      }
+
+      function resetStudentForm() {
+        $('student-form').reset();
+        state.studentKeywords = [];
+        state.selectedMood = '신나는';
+        state.selectedTempo = '보통';
+        $('student-form-error').classList.add('hidden');
+        document.querySelectorAll('.mood-btn').forEach((b) => {
+          const active = b.dataset.mood === state.selectedMood;
+          b.className = `mood-btn flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-2xl border text-sm font-semibold transition ${active ? 'chip-active' : 'bg-cream border-line text-ink hover:bg-indigoMist'}`;
+        });
+        document.querySelectorAll('.tempo-btn').forEach((b) => {
+          const active = b.dataset.tempo === state.selectedTempo;
+          b.className = `tempo-btn py-2 px-2 rounded-xl text-xs sm:text-sm font-semibold transition ${active ? 'chip-active' : 'text-inkMuted'}`;
+        });
+        renderStudentKeywords();
+        updatePostcardPreview();
+        $('student-success').classList.add('hidden');
+        $('student-form-wrapper').classList.remove('hidden');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      function persistSubmissions() {
+        safeSetStorage(STORAGE_KEY, state.submissions);
+      }
+      function persistSettings() {
+        safeSetStorage(SETTINGS_KEY, state.settings);
+      }
+
+      // ================= MODE SWITCHING & PIN LOCK =================
+      function switchMode(mode) {
+        state.mode = mode;
+        if (mode === 'student') {
+          $('view-student').classList.remove('hidden');
+          $('view-teacher').classList.add('hidden');
+          $('btn-student-nav').classList.add('hidden');
+          $('btn-teacher-lock').classList.add('hidden');
+          $('btn-open-teacher').classList.remove('hidden');
+          $('header-subtitle').textContent = '내 마음을 담은 노래 기획 엽서를 선생님께 보내 보세요';
+        } else {
+          $('view-student').classList.add('hidden');
+          $('view-teacher').classList.remove('hidden');
+          $('btn-student-nav').classList.remove('hidden');
+          $('btn-teacher-lock').classList.remove('hidden');
+          $('btn-open-teacher').classList.add('hidden');
+          $('header-subtitle').textContent = '교사 전용 수합 · 안전 점검 · 노래 패키지 관리';
+          if (sanitizeUrl(state.settings.sheetsEndpoint)) {
+            updateSyncStatusBar('ok', '실시간 수합 연동 준비됨', '지금 바로 동기화 또는 10초 자동 새로고침을 켜 보세요.');
+          }
+          renderTeacherAll();
+        }
+        refreshIcons();
+      }
+
+      function openPinModal() {
+        if (state.teacherUnlocked) {
+          switchMode('teacher');
+          return;
+        }
+        state.pinBuffer = '';
+        $('inp-pin-hidden').value = '';
+        $('pin-error').classList.add('hidden');
+        updatePinDots();
+        $('modal-pin').classList.remove('hidden');
+        setTimeout(() => $('inp-pin-hidden').focus(), 80);
+      }
+
+      function closePinModal() {
+        $('modal-pin').classList.add('hidden');
+        state.pinBuffer = '';
+      }
+
+      function updatePinDots() {
+        document.querySelectorAll('#modal-pin .pin-dot').forEach((dot, i) => {
+          dot.classList.toggle('filled', i < state.pinBuffer.length);
+        });
+      }
+
+      function verifyPin() {
+        const expected = String(state.settings.pin || '1234');
+        if (state.pinBuffer === expected) {
+          state.teacherUnlocked = true;
+          closePinModal();
+          switchMode('teacher');
+          showToast('교사 모드가 열렸습니다.', 'success');
+        } else {
+          $('pin-error').classList.remove('hidden');
+          state.pinBuffer = '';
+          $('inp-pin-hidden').value = '';
+          updatePinDots();
+        }
+      }
+
+      // ================= TEACHER CONSOLE RENDERING =================
+      function getFilteredSubmissions() {
+        const q = state.searchQuery.trim().toLowerCase();
+        return state.submissions
+          .filter((item) => {
+            if (state.filterStatus !== 'all' && item.status !== state.filterStatus) return false;
+            if (state.filterMood !== 'all' && item.mood !== state.filterMood) return false;
+            if (q) {
+              const hay = [
+                item.nickname, item.topic, item.target,
+                ...(item.keywords || []), item.message, item.songTitle
+              ].join(' ').toLowerCase();
+              return hay.includes(q);
+            }
+            return true;
+          })
+          .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+      }
+
+      function renderTeacherStats() {
+        const counts = {
+          total: state.submissions.length,
+          '제출됨': 0, '검토완료': 0, '생성완료': 0, '보류': 0, flagged: 0
+        };
+        state.submissions.forEach((item) => {
+          if (counts[item.status] !== undefined) counts[item.status]++;
+          if (!runSafetyCheck(item).safe) counts.flagged++;
+        });
+        $('teacher-stats').innerHTML = `
+          <span class="px-3 py-1.5 rounded-xl bg-cream border border-line text-xs font-bold text-ink">전체 ${counts.total}</span>
+          <span class="px-3 py-1.5 rounded-xl bg-indigoMist text-indigoDeep text-xs font-bold">제출됨 ${counts['제출됨']}</span>
+          <span class="px-3 py-1.5 rounded-xl bg-amberMist text-amberWarm text-xs font-bold">검토완료 ${counts['검토완료']}</span>
+          <span class="px-3 py-1.5 rounded-xl bg-tealMist text-tealSoft text-xs font-bold">생성완료 ${counts['생성완료']}</span>
+          <span class="px-3 py-1.5 rounded-xl bg-coralMist text-coralSoft text-xs font-bold">보류 ${counts['보류']}</span>
+          ${counts.flagged > 0 ? `<span class="px-3 py-1.5 rounded-xl bg-coralSoft text-white text-xs font-bold">주의 점검 ${counts.flagged}</span>` : ''}
+        `;
+      }
+
+      function formatDateShort(iso) {
+        try {
+          const d = new Date(iso);
+          return `${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+        } catch (e) {
+          return '';
+        }
+      }
+
+      function renderSubmissionList() {
+        const list = $('submission-list');
+        const filtered = getFilteredSubmissions();
+        if (filtered.length === 0) {
+          list.innerHTML = `
+            <div class="rounded-2xl bg-cream border border-dashed border-line p-8 text-center">
+              <p class="text-sm font-semibold text-inkMuted">조건에 맞는 제출물이 없습니다.</p>
+              <p class="text-xs text-inkMuted/80 mt-1">학생이 제출하거나 위 샘플 불러오기를 눌러 보세요.</p>
+            </div>
+          `;
+          return;
+        }
+
+        list.innerHTML = filtered.map((item) => {
+          const isSelected = item.id === state.selectedId;
+          const safety = runSafetyCheck(item);
+          const moodInfo = MOODS.find((m) => m.id === item.mood) || MOODS[0];
+          const statusCls = STATUS_STYLES[item.status] || STATUS_STYLES['제출됨'];
+          return `
+            <button type="button" data-select-id="${escapeHtml(item.id)}"
+              class="w-full text-left p-3.5 rounded-2xl border transition ${isSelected ? 'bg-indigoMist/80 border-indigoSoft ring-2 ring-indigoSoft/20' : 'bg-cream/60 border-line hover:bg-cream hover:border-indigoSoft/40'}">
+              <div class="flex items-start justify-between gap-2 mb-1.5">
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="px-2 py-0.5 rounded-full text-[11px] font-bold border ${statusCls}">${escapeHtml(item.status)}</span>
+                  ${safety.needsAttention
+                    ? '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-coralSoft text-white">점검 필요</span>'
+                    : (!safety.safe ? '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amberMist text-amberWarm">확인 권장</span>' : '')}
+                </div>
+                <span class="text-[11px] text-inkMuted shrink-0">${formatDateShort(item.createdAt)}</span>
+              </div>
+              <p class="text-sm font-bold text-ink truncate">${escapeHtml(item.songTitle || item.topic)}</p>
+              <p class="text-xs text-inkMuted mt-0.5 truncate">${escapeHtml(item.nickname)} · ${moodInfo.emoji} ${escapeHtml(item.mood)} · ${escapeHtml(item.genre)}</p>
+            </button>
+          `;
+        }).join('');
+
+        list.querySelectorAll('[data-select-id]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.selectedId = btn.dataset.selectId;
+            renderSubmissionList();
+            renderTeacherDetail();
+          });
+        });
+      }
+
+      function renderTeacherDetail() {
+        const item = state.submissions.find((s) => s.id === state.selectedId);
+        if (!item) {
+          $('teacher-empty-detail').classList.remove('hidden');
+          $('teacher-detail-content').classList.add('hidden');
+          return;
+        }
+        $('teacher-empty-detail').classList.add('hidden');
+        $('teacher-detail-content').classList.remove('hidden');
+
+        const safety = runSafetyCheck(item);
+        const statusCls = STATUS_STYLES[item.status] || STATUS_STYLES['제출됨'];
+        $('det-status-badge').className = `px-2.5 py-0.5 rounded-full text-xs font-bold border ${statusCls}`;
+        $('det-status-badge').textContent = item.status;
+
+        const safetyBadge = $('det-safety-badge');
+        if (safety.safe) {
+          safetyBadge.className = 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-tealMist text-tealSoft';
+          safetyBadge.textContent = '✓ 자동 안전 점검 통과';
+        } else if (safety.needsAttention) {
+          safetyBadge.className = 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-coralSoft text-white';
+          safetyBadge.textContent = '⚠ 주의 항목 감지';
+        } else {
+          safetyBadge.className = 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-amberMist text-amberWarm';
+          safetyBadge.textContent = '• 보완 권장';
+        }
+
+        $('det-date').textContent = formatDateShort(item.createdAt);
+        $('det-topic').textContent = item.topic;
+        $('det-nickname').textContent = item.nickname;
+        $('det-target').textContent = item.target;
+
+        const moodInfo = MOODS.find((m) => m.id === item.mood) || MOODS[0];
+        $('det-mood').textContent = `${moodInfo.emoji} ${item.mood}`;
+        $('det-genre').textContent = item.genre;
+        $('det-tempo').textContent = item.tempo;
+        $('det-message').textContent = `“${item.message}”`;
+        $('det-keywords').innerHTML = (item.keywords || []).map((k) =>
+          `<span class="px-2.5 py-0.5 rounded-full bg-paper border border-line text-xs font-semibold text-indigoDeep">#${escapeHtml(k)}</span>`
+        ).join('') || '<span class="text-xs text-inkMuted">핵심어 없음</span>';
+
+        // Safety panel details
+        const sp = $('det-safety-panel');
+        if (safety.safe) {
+          sp.className = 'rounded-2xl p-3.5 border border-tealSoft/25 bg-tealMist/50 text-xs text-tealSoft font-medium';
+          sp.innerHTML = '<strong>안전·적절성 자동 점검 결과:</strong> 금칙어, 개인정보(전화번호·주소), 핵심어 누락 항목이 발견되지 않았습니다.';
+        } else {
+          const isHigh = safety.needsAttention;
+          sp.className = `rounded-2xl p-4 border text-xs space-y-1.5 ${isHigh ? 'border-coralSoft/40 bg-coralMist/70 text-coralSoft' : 'border-amberWarm/35 bg-amberMist/70 text-amberWarm'}`;
+          sp.innerHTML = `<p class="font-bold">${isHigh ? '⚠ 생성 전 확인이 필요한 항목이 있어요' : '참고: 아래 항목을 살펴보세요'}</p>
+            <ul class="list-disc pl-4 space-y-1">${safety.warnings.map((w) => `<li>${escapeHtml(w.text)}</li>`).join('')}</ul>`;
+        }
+
+        // Status buttons
+        document.querySelectorAll('.det-status-btn').forEach((btn) => {
+          const active = btn.dataset.setStatus === item.status;
+          btn.className = `det-status-btn px-3 py-1.5 rounded-lg text-xs font-semibold border transition ${active ? (STATUS_STYLES[btn.dataset.setStatus] + ' ring-2 ring-offset-1 ring-indigoSoft/20') : 'bg-paper border-line text-inkMuted hover:bg-cream'}`;
+        });
+
+        // Editors
+        $('edit-song-title').value = item.songTitle || '';
+        $('edit-lyrics').value = item.lyrics || '';
+        $('edit-style-ko').value = item.styleKo || '';
+        $('edit-style-en').value = item.styleEn || '';
+        $('edit-track-url').value = item.trackUrl || '';
+        $('edit-teacher-memo').value = item.teacherMemo || '';
+
+        const safeTrack = sanitizeUrl(item.trackUrl);
+        const openLink = $('det-track-open');
+        if (safeTrack) {
+          openLink.href = safeTrack;
+          openLink.classList.remove('hidden');
+        } else {
+          openLink.classList.add('hidden');
+        }
+
+        const audioInfo = state.sessionAudioMap[item.id];
+        const playerWrap = $('det-audio-player-wrap');
+        const player = $('det-audio-player');
+        if (audioInfo && audioInfo.url) {
+          $('det-audio-filename').textContent = `🎵 ${audioInfo.name}`;
+          if (player.src !== audioInfo.url) player.src = audioInfo.url;
+          playerWrap.classList.remove('hidden');
+        } else {
+          player.pause();
+          player.removeAttribute('src');
+          playerWrap.classList.add('hidden');
+        }
+        refreshIcons();
+      }
+
+      function renderTeacherAll() {
+        renderTeacherStats();
+        renderSubmissionList();
+        renderTeacherDetail();
+      }
+
+      function saveCurrentEdits(markAsDone = false) {
+        const item = state.submissions.find((s) => s.id === state.selectedId);
+        if (!item) return;
+        item.songTitle = $('edit-song-title').value.trim();
+        item.lyrics = $('edit-lyrics').value;
+        item.styleKo = $('edit-style-ko').value.trim();
+        item.styleEn = $('edit-style-en').value.trim();
+        item.trackUrl = $('edit-track-url').value.trim();
+        item.teacherMemo = $('edit-teacher-memo').value.trim();
+        if (markAsDone) item.status = '생성완료';
+        persistSubmissions();
+        renderTeacherAll();
+        showToast(markAsDone ? '저장하고 생성완료로 표시했어요!' : '수정 내용을 저장했어요.', 'success');
+      }
+
+      // ================= SAMPLE DATA =================
+      function loadSampleSubmissions() {
+        const samples = [
+          {
+            id: 'sample_friendship_' + Date.now().toString(36),
+            nickname: '해바라기 모둠',
+            topic: '우리 반의 소중한 우정',
+            target: '우리 반 친구들',
+            keywords: ['웃음', '손잡기', '쉬는시간', '무지개', '약속'],
+            mood: '신나는',
+            genre: '밝은 팝',
+            tempo: '빠르게',
+            message: '혼자가 아니라 함께여서 매일이 즐겁고 고마워!',
+            status: '제출됨',
+            createdAt: new Date(Date.now() - 1000 * 60 * 35).toISOString(),
+            songTitle: '', lyrics: '', styleKo: '', styleEn: '', trackUrl: '', teacherMemo: ''
+          },
+          {
+            id: 'sample_earth_' + Date.now().toString(36),
+            nickname: '초록나무 12번',
+            topic: '지구를 지키는 작은 약속',
+            target: '푸른 지구',
+            keywords: ['분리수거', '텀블러', '나무', '맑은하늘'],
+            mood: '따뜻한',
+            genre: '어쿠스틱 포크',
+            tempo: '보통',
+            message: '작은 실천이 모여서 지구가 활짝 웃으면 좋겠어요.',
+            status: '검토완료',
+            createdAt: new Date(Date.now() - 1000 * 60 * 18).toISOString(),
+            songTitle: '', lyrics: '', styleKo: '', styleEn: '', trackUrl: '', teacherMemo: ''
+          },
+          {
+            id: 'sample_check_' + Date.now().toString(36),
+            nickname: '로켓 5번',
+            topic: '여름방학 바다 여행',
+            target: '가족들',
+            keywords: ['파도', '수박'],
+            mood: '재미있는',
+            genre: '랩/힙합 리듬',
+            tempo: '빠르게',
+            message: '바다 가서 연락할게 010-1234-5678 바보처럼 신나게 놀자',
+            status: '제출됨',
+            createdAt: new Date(Date.now() - 1000 * 60 * 5).toISOString(),
+            songTitle: '', lyrics: '', styleKo: '', styleEn: '', trackUrl: '', teacherMemo: ''
+          }
+        ];
+
+        state.submissions = [...samples, ...state.submissions];
+        // Auto-generate package for the second sample so presentation mode is ready immediately
+        const pkg = generateSongPackage(state.submissions[1]);
+        state.submissions[1].songTitle = pkg.title;
+        state.submissions[1].lyrics = pkg.lyrics;
+        state.submissions[1].styleKo = pkg.styleKo;
+        state.submissions[1].styleEn = pkg.styleEn;
+
+        state.selectedId = samples[0].id;
+        persistSubmissions();
+        renderTeacherAll();
+        showToast('가상 학생 샘플 3건을 불러왔어요! 3번째 샘플에서 자동 안전 점검을 확인해 보세요.', 'success');
+      }
+
+      // ================= IMPORT / EXPORT =================
+      function parseDelimitedText(text, delimiter) {
+        const rows = [];
+        let row = [];
+        let field = '';
+        let inQuotes = false;
+        for (let i = 0; i < text.length; i++) {
+          const ch = text[i];
+          const next = text[i + 1];
+          if (inQuotes) {
+            if (ch === '"' && next === '"') { field += '"'; i++; }
+            else if (ch === '"') inQuotes = false;
+            else field += ch;
+          } else {
+            if (ch === '"') inQuotes = true;
+            else if (ch === delimiter) { row.push(field); field = ''; }
+            else if (ch === '\n') { row.push(field); rows.push(row); row = []; field = ''; }
+            else if (ch !== '\r') field += ch;
+          }
+        }
+        if (field.length > 0 || row.length > 0) { row.push(field); rows.push(row); }
+        return rows;
+      }
+
+      function rowsToSubmissionObjects(rows) {
+        if (!rows || rows.length < 2) return [];
+        const header = rows[0].map((h) => String(h || '').trim().toLowerCase());
+        const findIdx = (names) => header.findIndex((h) => names.some((n) => h === n || h.includes(n)));
+        const idxMap = {
+          id: findIdx(['id']),
+          nickname: findIdx(['nickname', '별명', '모둠']),
+          topic: findIdx(['topic', '주제']),
+          target: findIdx(['target', '대상']),
+          keywords: findIdx(['keywords', '핵심어']),
+          mood: findIdx(['mood', '분위기']),
+          genre: findIdx(['genre', '장르']),
+          tempo: findIdx(['tempo', '템포']),
+          message: findIdx(['message', '메시지', '한줄']),
+          status: findIdx(['status', '상태']),
+          songTitle: findIdx(['songtitle', '노래제목']),
+          lyrics: findIdx(['lyrics', '가사']),
+          styleEn: findIdx(['styleen', '음악스타일']),
+          trackUrl: findIdx(['trackurl', '음원링크']),
+          teacherMemo: findIdx(['teachermemo', '교사메모']),
+          createdAt: findIdx(['createdat', '제출시각', 'timestamp'])
+        };
+        const out = [];
+        for (let i = 1; i < rows.length; i++) {
+          const r = rows[i];
+          if (!r || r.every((c) => !String(c || '').trim())) continue;
+          const get = (k) => (idxMap[k] >= 0 ? String(r[idxMap[k]] || '').trim() : '');
+          const kwRaw = get('keywords');
+          out.push({
+            id: get('id') || makeId(),
+            nickname: get('nickname'),
+            topic: get('topic'),
+            target: get('target') || '우리 반 친구들',
+            keywords: kwRaw ? kwRaw.split(/[,，]/).map((s) => s.trim()).filter(Boolean) : [],
+            mood: get('mood') || '신나는',
+            genre: get('genre') || '동요',
+            tempo: get('tempo') || '보통',
+            message: get('message'),
+            status: get('status') || '제출됨',
+            songTitle: get('songTitle'),
+            lyrics: get('lyrics'),
+            styleEn: get('styleEn'),
+            trackUrl: get('trackUrl'),
+            teacherMemo: get('teacherMemo'),
+            createdAt: get('createdAt') || new Date().toISOString()
+          });
+        }
+        return out;
+      }
+
+      function handleImportJsonFiles(fileList) {
+        const files = Array.from(fileList || []);
+        if (files.length === 0) return;
+
+        let addedCount = 0;
+        let skippedCount = 0;
+        let processed = 0;
+        const existingIds = new Set(state.submissions.map((s) => s.id));
+
+        files.forEach((file) => {
+          const reader = new FileReader();
+          reader.onload = () => {
+            try {
+              const rawText = String(reader.result || '').replace(/^\uFEFF/, '');
+              const lowerName = (file.name || '').toLowerCase();
+              let arr = [];
+              if (lowerName.endsWith('.csv') || lowerName.endsWith('.tsv')) {
+                const delim = lowerName.endsWith('.tsv') ? '\t' : ',';
+                arr = rowsToSubmissionObjects(parseDelimitedText(rawText, delim));
+              } else {
+                const parsed = JSON.parse(rawText);
+                arr = Array.isArray(parsed) ? parsed : [parsed];
+              }
+              arr.forEach((raw) => {
+                if (!raw || typeof raw !== 'object' || (!raw.topic && !raw.nickname)) {
+                  skippedCount++;
+                  return;
+                }
+                const id = raw.id || makeId();
+                if (existingIds.has(id)) {
+                  skippedCount++;
+                  return;
+                }
+                existingIds.add(id);
+                state.submissions.push({
+                  id,
+                  nickname: String(raw.nickname || '이름없음').slice(0, 40),
+                  topic: String(raw.topic || '제목 없음').slice(0, 60),
+                  target: String(raw.target || '우리 반 친구들').slice(0, 40),
+                  keywords: Array.isArray(raw.keywords) ? raw.keywords.map((k) => String(k).trim()).filter(Boolean).slice(0, 5) : [],
+                  mood: MOODS.some((m) => m.id === raw.mood) ? raw.mood : '신나는',
+                  genre: GENRE_META[raw.genre] ? raw.genre : '동요',
+                  tempo: TEMPO_META[raw.tempo] ? raw.tempo : '보통',
+                  message: String(raw.message || '').slice(0, 120),
+                  status: STATUS_STYLES[raw.status] ? raw.status : '제출됨',
+                  createdAt: raw.createdAt || new Date().toISOString(),
+                  songTitle: String(raw.songTitle || ''),
+                  lyrics: String(raw.lyrics || ''),
+                  styleKo: String(raw.styleKo || ''),
+                  styleEn: String(raw.styleEn || ''),
+                  trackUrl: String(raw.trackUrl || ''),
+                  teacherMemo: String(raw.teacherMemo || '')
+                });
+                addedCount++;
+              });
+            } catch (e) {
+              skippedCount++;
+            } finally {
+              processed++;
+              if (processed === files.length) {
+                persistSubmissions();
+                if (!state.selectedId && state.submissions.length > 0) {
+                  state.selectedId = state.submissions[0].id;
+                }
+                renderTeacherAll();
+                showToast(`파일 불러오기 완료: ${addedCount}건 추가` + (skippedCount ? ` (${skippedCount}건 중복/제외)` : ''), addedCount > 0 ? 'success' : 'warning');
+              }
+            }
+          };
+          reader.onerror = () => {
+            skippedCount++;
+            processed++;
+          };
+          reader.readAsText(file, 'utf-8');
+        });
+      }
+
+      function exportAllCsv() {
+        if (state.submissions.length === 0) {
+          showToast('내보낼 제출물이 없습니다.', 'warning');
+          return;
+        }
+        const headers = ['별명/모둠', '주제', '대상', '핵심어', '분위기', '장르', '템포', '한줄메시지', '상태', '노래제목', '가사', '음악스타일(EN)', '음원링크', '교사메모', '제출시각'];
+        const csvCell = (val) => `"${String(val || '').replace(/"/g, '""')}"`;
+        const rows = state.submissions.map((s) => [
+          s.nickname, s.topic, s.target, (s.keywords || []).join(', '),
+          s.mood, s.genre, s.tempo, s.message, s.status, s.songTitle,
+          s.lyrics, s.styleEn, s.trackUrl, s.teacherMemo, s.createdAt
+        ].map(csvCell).join(','));
+        const csv = '\uFEFF' + [headers.map(csvCell).join(','), ...rows].join('\r\n');
+        downloadFile(csv, `우리반_노래우체통_백업_${new Date().toISOString().slice(0, 10)}.csv`, 'text/csv;charset=utf-8;');
+        showToast('CSV 파일을 내려받았어요.', 'success');
+      }
+
+      function exportAllJson() {
+        if (state.submissions.length === 0) {
+          showToast('백업할 제출물이 없습니다.', 'warning');
+          return;
+        }
+        downloadFile(
+          JSON.stringify(state.submissions, null, 2),
+          `우리반_노래우체통_백업_${new Date().toISOString().slice(0, 10)}.json`,
+          'application/json;charset=utf-8;'
+        );
+        showToast('JSON 백업 파일을 내려받았어요.', 'success');
+      }
+
+      // ================= SMARTBOARD PRESENTATION VIEW =================
+      function getPresentableSongs() {
+        return state.submissions.filter((s) => s.id === state.selectedId || (s.lyrics && s.lyrics.trim().length > 0));
+      }
+
+      function openPresentation(itemId) {
+        const list = getPresentableSongs();
+        if (list.length === 0) {
+          showToast('발표할 노래를 먼저 선택해 주세요.', 'warning');
+          return;
+        }
+        const idx = list.findIndex((s) => s.id === itemId);
+        state.presIndex = idx >= 0 ? idx : 0;
+        renderPresentation();
+        $('view-presentation').classList.remove('hidden');
+        document.body.style.overflow = 'hidden';
+      }
+
+      function closePresentation() {
+        const p = $('pres-audio-player');
+        if (p) p.pause();
+        $('view-presentation').classList.add('hidden');
+        document.body.style.overflow = '';
+      }
+
+      function renderPresentation() {
+        const list = getPresentableSongs();
+        if (list.length === 0) return;
+        const item = list[state.presIndex % list.length];
+        const moodInfo = MOODS.find((m) => m.id === item.mood) || MOODS[0];
+        const genreInfo = GENRE_META[item.genre] || GENRE_META['동요'];
+        const tempoInfo = TEMPO_META[item.tempo] || TEMPO_META['보통'];
+
+        $('pres-progress').textContent = `${state.presIndex + 1} / ${list.length} 곡 · 함께 따라 불러 보세요`;
+        $('pres-mood-badge').textContent = `${moodInfo.emoji} ${item.mood}`;
+        $('pres-genre-badge').textContent = `${genreInfo.emoji} ${item.genre}`;
+        $('pres-tempo-badge').textContent = `${tempoInfo.dots} ${item.tempo}`;
+        $('pres-title').textContent = item.songTitle || item.topic;
+        $('pres-nickname').textContent = item.nickname;
+        $('pres-target').textContent = item.target;
+        $('pres-keywords').innerHTML = (item.keywords || []).map((k) =>
+          `<span class="px-3 py-1 rounded-full bg-paper border border-line text-sm font-bold text-indigoDeep shadow-xs">#${escapeHtml(k)}</span>`
+        ).join('');
+        $('pres-lyrics').textContent = item.lyrics && item.lyrics.trim()
+          ? item.lyrics
+          : '아직 가사가 준비되지 않았어요.\n교사 화면에서 [가사·음악 프롬프트 만들기]를 먼저 눌러 주세요.';
+        $('pres-lyrics').style.fontSize = `${Math.round(22 * state.presFontScale)}px`;
+        $('pres-message').textContent = `“${item.message}”`;
+
+        const safeTrack = sanitizeUrl(item.trackUrl);
+        const presTrackLink = $('pres-track-link');
+        if (safeTrack) {
+          presTrackLink.href = safeTrack;
+          presTrackLink.classList.remove('hidden');
+        } else {
+          presTrackLink.classList.add('hidden');
+        }
+
+        const audioInfo = state.sessionAudioMap[item.id];
+        const presAudioWrap = $('pres-audio-wrap');
+        const presAudioPlayer = $('pres-audio-player');
+        if (audioInfo && audioInfo.url) {
+          if (presAudioPlayer.src !== audioInfo.url) presAudioPlayer.src = audioInfo.url;
+          presAudioWrap.classList.remove('hidden');
+        } else {
+          presAudioPlayer.pause();
+          presAudioPlayer.removeAttribute('src');
+          presAudioWrap.classList.add('hidden');
+        }
+        refreshIcons();
+      }
+
+      // ================= EVENT LISTENERS =================
+      function bindEvents() {
+        // Header nav
+        $('btn-open-teacher').addEventListener('click', openPinModal);
+        $('btn-discrete-teacher').addEventListener('click', openPinModal);
+
+        // Student submission QR copy/save
+        $('btn-copy-submit-qr-code').addEventListener('click', () => {
+          copyText(state.lastSubmitQrCode, '제출 QR 코드를 복사했어요!');
+        });
+        $('btn-save-submit-qr-png').addEventListener('click', () => {
+          if (!state.lastSubmitQrCode || !state.lastSubmitted) return;
+          const safeName = state.lastSubmitted.nickname.replace(/[^\w가-힣]/g, '_') || '우리반';
+          downloadQrAsPng(state.lastSubmitQrCode, `제출QR_${safeName}.png`, `${state.lastSubmitted.nickname} 노래 기획서`);
+        });
+
+        // Teacher QR Share modal
+        $('btn-open-qr-share').addEventListener('click', () => {
+          if (!$('inp-share-base-url').value.trim()) {
+            $('inp-share-base-url').value = getDefaultShareBaseUrl();
+          }
+          $('chk-include-endpoint').checked = Boolean(state.settings.sheetsEndpoint);
+          refreshShareQrModal();
+          $('modal-qr-share').classList.remove('hidden');
+          refreshIcons();
+        });
+        $('btn-close-qr-share').addEventListener('click', () => $('modal-qr-share').classList.add('hidden'));
+        $('inp-share-base-url').addEventListener('input', refreshShareQrModal);
+        $('chk-include-endpoint').addEventListener('change', refreshShareQrModal);
+        $('btn-copy-share-url').addEventListener('click', () => {
+          copyText(buildStudentShareUrl(), '학생 배포 주소를 복사했어요!');
+        });
+        $('btn-qr-fullscreen').addEventListener('click', () => {
+          refreshShareQrModal();
+          $('overlay-qr-fullscreen').classList.remove('hidden');
+          refreshIcons();
+        });
+        $('btn-close-qr-fullscreen').addEventListener('click', () => $('overlay-qr-fullscreen').classList.add('hidden'));
+        $('btn-qr-download-png').addEventListener('click', () => {
+          downloadQrAsPng(buildStudentShareUrl(), '우리반_노래우체통_학생배포QR.png', '우리 반 노래 만들기 우체통');
+        });
+
+        // Teacher QR Scanner modal
+        $('btn-open-qr-scanner').addEventListener('click', () => {
+          state.qrScannedCount = 0;
+          $('qr-scan-count').textContent = '수합 0건';
+          $('qr-scan-feedback').classList.add('hidden');
+          $('inp-qr-paste').value = '';
+          $('modal-qr-scanner').classList.remove('hidden');
+          refreshIcons();
+        });
+        $('btn-close-qr-scanner').addEventListener('click', () => {
+          stopQrCamera();
+          $('modal-qr-scanner').classList.add('hidden');
+        });
+        $('btn-start-camera').addEventListener('click', startQrCamera);
+        $('btn-stop-camera').addEventListener('click', stopQrCamera);
+        $('inp-scan-image').addEventListener('change', (e) => {
+          if (e.target.files && e.target.files[0]) handleQrImageFile(e.target.files[0]);
+          e.target.value = '';
+        });
+        $('btn-submit-qr-paste').addEventListener('click', () => {
+          const val = $('inp-qr-paste').value.trim();
+          if (!val) {
+            setScanFeedback('붙여넣은 코드가 비어 있어요.', 'warning');
+            return;
+          }
+          if (ingestScannedQrText(val)) {
+            $('inp-qr-paste').value = '';
+          }
+        });
+        $('btn-student-nav').addEventListener('click', () => switchMode('student'));
+        $('btn-teacher-lock').addEventListener('click', () => {
+          state.teacherUnlocked = false;
+          switchMode('student');
+          showToast('교사 모드가 잠겼습니다.', 'info');
+        });
+
+        // Student form quick chips
+        document.querySelectorAll('[data-quick-topic]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            $('inp-topic').value = btn.dataset.quickTopic;
+            updatePostcardPreview();
+          });
+        });
+        document.querySelectorAll('[data-quick-target]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            $('inp-target').value = btn.dataset.quickTarget;
+            updatePostcardPreview();
+          });
+        });
+
+        // Tempo segmented control
+        document.querySelectorAll('.tempo-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            state.selectedTempo = btn.dataset.tempo;
+            document.querySelectorAll('.tempo-btn').forEach((b) => {
+              const active = b.dataset.tempo === state.selectedTempo;
+              b.className = `tempo-btn py-2 px-2 rounded-xl text-xs sm:text-sm font-semibold transition ${active ? 'chip-active' : 'text-inkMuted'}`;
+            });
+            updatePostcardPreview();
+          });
+        });
+
+        // Live preview bindings
+        ['inp-nickname', 'inp-topic', 'inp-target', 'sel-genre', 'inp-message'].forEach((id) => {
+          $(id).addEventListener('input', updatePostcardPreview);
+          $(id).addEventListener('change', updatePostcardPreview);
+        });
+
+        // Keyword chip input
+        $('btn-add-keyword').addEventListener('click', addKeywordsFromInput);
+        $('inp-keyword').addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            addKeywordsFromInput();
+          }
+        });
+
+        // Single JSON export from student form
+        $('btn-export-single-json').addEventListener('click', () => {
+          // If user typed a keyword without pressing Enter, add it gently
+          if ($('inp-keyword').value.trim()) addKeywordsFromInput();
+          const draft = getCurrentStudentDraft();
+          const err = validateStudentForm(draft);
+          if (err) {
+            $('student-form-error-text').textContent = err;
+            $('student-form-error').classList.remove('hidden');
+            return;
+          }
+          $('student-form-error').classList.add('hidden');
+          const safeName = draft.nickname.replace(/[^\w가-힣]/g, '_') || '우리반';
+          downloadFile(JSON.stringify(draft, null, 2), `노래기획카드_${safeName}.json`, 'application/json;charset=utf-8;');
+          showToast('내 기획 카드 파일(.json)이 저장되었어요!', 'success');
+        });
+
+        // Student form submit
+        $('student-form').addEventListener('submit', (e) => {
+          e.preventDefault();
+          if ($('inp-keyword').value.trim()) addKeywordsFromInput();
+          const draft = getCurrentStudentDraft();
+          const err = validateStudentForm(draft);
+          if (err) {
+            $('student-form-error-text').textContent = err;
+            $('student-form-error').classList.remove('hidden');
+            return;
+          }
+          $('student-form-error').classList.add('hidden');
+          state.submissions.unshift(draft);
+          state.lastSubmitted = draft;
+          persistSubmissions();
+
+          $('succ-nickname').textContent = draft.nickname;
+          $('succ-topic').textContent = draft.topic;
+          $('succ-meta').textContent = `${draft.mood} · ${draft.genre} · ${draft.tempo}`;
+          state.lastSubmitQrCode = encodeSubmissionToQrText(draft);
+          renderQrToElement($('student-submit-qr'), state.lastSubmitQrCode, 196, 'M');
+          $('student-form-wrapper').classList.add('hidden');
+          $('student-success').classList.remove('hidden');
+          launchConfetti();
+          refreshIcons();
+          sendToSheetsEndpoint(draft);
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+
+        $('btn-next-student').addEventListener('click', resetStudentForm);
+        $('btn-download-last-json').addEventListener('click', () => {
+          if (!state.lastSubmitted) return;
+          const safeName = state.lastSubmitted.nickname.replace(/[^\w가-힣]/g, '_') || '우리반';
+          downloadFile(JSON.stringify(state.lastSubmitted, null, 2), `노래기획카드_${safeName}.json`, 'application/json;charset=utf-8;');
+          showToast('방금 낸 기획 카드를 저장했어요!', 'success');
+        });
+
+        // PIN Modal
+        $('btn-pin-cancel').addEventListener('click', closePinModal);
+        $('btn-pin-submit').addEventListener('click', verifyPin);
+        $('inp-pin-hidden').addEventListener('input', (e) => {
+          state.pinBuffer = e.target.value.replace(/\D/g, '').slice(0, 4);
+          e.target.value = state.pinBuffer;
+          updatePinDots();
+          if (state.pinBuffer.length === 4) verifyPin();
+        });
+        $('inp-pin-hidden').addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') verifyPin();
+        });
+        document.querySelectorAll('#pin-pad [data-pin]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const val = btn.dataset.pin;
+            if (val === 'clear') state.pinBuffer = '';
+            else if (val === 'back') state.pinBuffer = state.pinBuffer.slice(0, -1);
+            else if (state.pinBuffer.length < 4) state.pinBuffer += val;
+            $('inp-pin-hidden').value = state.pinBuffer;
+            $('pin-error').classList.add('hidden');
+            updatePinDots();
+            if (state.pinBuffer.length === 4) verifyPin();
+          });
+        });
+
+        // Teacher toolbar
+        $('btn-load-samples').addEventListener('click', loadSampleSubmissions);
+        $('inp-import-json').addEventListener('change', (e) => {
+          handleImportJsonFiles(e.target.files);
+          e.target.value = '';
+        });
+        $('btn-export-csv').addEventListener('click', exportAllCsv);
+        $('btn-export-json').addEventListener('click', exportAllJson);
+
+        // Filters & Search
+        $('teacher-search').addEventListener('input', (e) => {
+          state.searchQuery = e.target.value;
+          renderSubmissionList();
+        });
+        $('filter-status').addEventListener('change', (e) => {
+          state.filterStatus = e.target.value;
+          renderSubmissionList();
+        });
+        $('filter-mood').addEventListener('change', (e) => {
+          state.filterMood = e.target.value;
+          renderSubmissionList();
+        });
+
+        // Status change buttons in detail
+        document.querySelectorAll('.det-status-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const item = state.submissions.find((s) => s.id === state.selectedId);
+            if (!item) return;
+            item.status = btn.dataset.setStatus;
+            persistSubmissions();
+            renderTeacherAll();
+            showToast(`상태를 '${item.status}'(으)로 변경했어요.`, 'info');
+          });
+        });
+
+        // Generate package
+        $('btn-generate-package').addEventListener('click', () => {
+          const item = state.submissions.find((s) => s.id === state.selectedId);
+          if (!item) return;
+          const pkg = generateSongPackage(item);
+          item.songTitle = pkg.title;
+          item.lyrics = pkg.lyrics;
+          item.styleKo = pkg.styleKo;
+          item.styleEn = pkg.styleEn;
+          if (item.status === '제출됨') item.status = '검토완료';
+          persistSubmissions();
+          renderTeacherAll();
+          showToast('가사와 음악 스타일 프롬프트 패키지가 준비되었어요!', 'success');
+        });
+
+        // Copy buttons
+        $('btn-copy-lyrics').addEventListener('click', () => {
+          const title = $('edit-song-title').value.trim();
+          const lyrics = $('edit-lyrics').value.trim();
+          copyText(title ? `[제목] ${title}\n\n${lyrics}` : lyrics, '가사를 복사했어요!');
+        });
+        $('btn-copy-style').addEventListener('click', () => {
+          copyText($('edit-style-en').value.trim(), '음악 스타일 프롬프트(EN)를 복사했어요!');
+        });
+        $('btn-copy-full').addEventListener('click', () => {
+          const item = state.submissions.find((s) => s.id === state.selectedId);
+          if (!item) return;
+          const snapshot = Object.assign({}, item, {
+            songTitle: $('edit-song-title').value.trim(),
+            lyrics: $('edit-lyrics').value,
+            styleEn: $('edit-style-en').value.trim()
+          });
+          copyText(buildCombinedPrompt(snapshot), '통합 프롬프트(붙여넣기용)를 복사했어요!');
+        });
+
+        // Save edits & mark done
+        $('btn-save-edits').addEventListener('click', () => saveCurrentEdits(false));
+        $('btn-mark-done').addEventListener('click', () => saveCurrentEdits(true));
+
+        // Delete item
+        $('btn-delete-item').addEventListener('click', () => {
+          const item = state.submissions.find((s) => s.id === state.selectedId);
+          if (!item) return;
+          openConfirm('제출물 삭제', `"${item.topic}" (${item.nickname}) 제출물을 우체통에서 삭제할까요?`, () => {
+            state.submissions = state.submissions.filter((s) => s.id !== item.id);
+            state.selectedId = state.submissions[0] ? state.submissions[0].id : null;
+            persistSubmissions();
+            renderTeacherAll();
+            showToast('제출물을 삭제했어요.', 'info');
+          });
+        });
+
+        // Presentation view
+        $('btn-open-present').addEventListener('click', () => openPresentation(state.selectedId));
+        $('btn-close-present').addEventListener('click', closePresentation);
+        $('btn-pres-prev').addEventListener('click', () => {
+          const list = getPresentableSongs();
+          if (list.length === 0) return;
+          state.presIndex = (state.presIndex - 1 + list.length) % list.length;
+          renderPresentation();
+        });
+        $('btn-pres-next').addEventListener('click', () => {
+          const list = getPresentableSongs();
+          if (list.length === 0) return;
+          state.presIndex = (state.presIndex + 1) % list.length;
+          renderPresentation();
+        });
+        $('btn-pres-font-up').addEventListener('click', () => {
+          state.presFontScale = Math.min(1.6, state.presFontScale + 0.15);
+          renderPresentation();
+        });
+        $('btn-pres-font-down').addEventListener('click', () => {
+          state.presFontScale = Math.max(0.75, state.presFontScale - 0.15);
+          renderPresentation();
+        });
+
+        // GitHub Pages guide modal & download index.html
+        $('btn-open-gh-guide').addEventListener('click', () => { $('modal-gh-guide').classList.remove('hidden'); refreshIcons(); });
+        $('btn-open-gh-from-qr').addEventListener('click', () => {
+          $('modal-qr-share').classList.add('hidden');
+          $('modal-gh-guide').classList.remove('hidden');
+          refreshIcons();
+        });
+        $('btn-close-gh-guide').addEventListener('click', () => $('modal-gh-guide').classList.add('hidden'));
+        $('btn-ok-gh-guide').addEventListener('click', () => $('modal-gh-guide').classList.add('hidden'));
+        $('btn-download-index-html').addEventListener('click', downloadCurrentIndexHtml);
+
+        // Real-time sync controls
+        $('btn-sync-now').addEventListener('click', () => syncFromSheets(true));
+        $('chk-auto-sync').addEventListener('change', (e) => toggleAutoSync(e.target.checked));
+
+        // Local MP3 attach & clear
+        $('inp-audio-file').addEventListener('change', (e) => {
+          const item = state.submissions.find((s) => s.id === state.selectedId);
+          const file = e.target.files && e.target.files[0];
+          if (!item || !file) return;
+          if (state.sessionAudioMap[item.id] && state.sessionAudioMap[item.id].url) {
+            URL.revokeObjectURL(state.sessionAudioMap[item.id].url);
+          }
+          state.sessionAudioMap[item.id] = { url: URL.createObjectURL(file), name: file.name };
+          if (item.status !== '생성완료') {
+            item.status = '생성완료';
+            persistSubmissions();
+          }
+          renderTeacherAll();
+          showToast(`음원 파일(${file.name})을 첨부했어요! 발표 모드에서 바로 재생됩니다.`, 'success');
+          e.target.value = '';
+        });
+        $('btn-clear-audio').addEventListener('click', () => {
+          const item = state.submissions.find((s) => s.id === state.selectedId);
+          if (!item) return;
+          if (state.sessionAudioMap[item.id] && state.sessionAudioMap[item.id].url) {
+            URL.revokeObjectURL(state.sessionAudioMap[item.id].url);
+          }
+          delete state.sessionAudioMap[item.id];
+          renderTeacherDetail();
+          showToast('첨부된 음원 파일을 해제했어요.', 'info');
+        });
+
+        // Guide modal
+        $('btn-open-guide').addEventListener('click', () => $('modal-guide').classList.remove('hidden'));
+        $('btn-close-guide').addEventListener('click', () => $('modal-guide').classList.add('hidden'));
+        $('btn-ok-guide').addEventListener('click', () => $('modal-guide').classList.add('hidden'));
+
+        // Settings modal
+        $('btn-open-settings').addEventListener('click', () => {
+          $('set-new-pin').value = '';
+          $('set-custom-banned').value = (state.settings.customBanned || []).join(', ');
+          $('set-sheets-endpoint').value = state.settings.sheetsEndpoint || '';
+          $('modal-settings').classList.remove('hidden');
+        });
+        $('btn-toggle-apps-script').addEventListener('click', () => {
+          $('apps-script-guide').classList.toggle('hidden');
+        });
+        $('btn-copy-apps-script').addEventListener('click', () => {
+          copyText($('apps-script-code').textContent, 'Apps Script 코드를 복사했어요!');
+        });
+        $('btn-save-sheets').addEventListener('click', () => {
+          const val = $('set-sheets-endpoint').value.trim();
+          if (val && !sanitizeUrl(val)) {
+            showToast('https:// 로 시작하는 웹 앱 주소를 입력해 주세요.', 'warning');
+            return;
+          }
+          state.settings.sheetsEndpoint = val;
+          persistSettings();
+          showToast(val ? 'Google Sheets 연동 주소를 저장했어요!' : '연동 주소를 비웠습니다.', 'success');
+        });
+        $('btn-clear-sheets').addEventListener('click', () => {
+          state.settings.sheetsEndpoint = '';
+          $('set-sheets-endpoint').value = '';
+          persistSettings();
+          showToast('Google Sheets 연동을 해제했어요.', 'info');
+        });
+        $('btn-close-settings').addEventListener('click', () => $('modal-settings').classList.add('hidden'));
+        $('btn-save-pin').addEventListener('click', () => {
+          const next = $('set-new-pin').value.replace(/\D/g, '');
+          if (next.length !== 4) {
+            showToast('PIN은 숫자 4자리로 입력해 주세요.', 'warning');
+            return;
+          }
+          state.settings.pin = next;
+          persistSettings();
+          $('set-new-pin').value = '';
+          showToast('교사 모드 PIN을 변경했어요!', 'success');
+        });
+        $('btn-save-banned').addEventListener('click', () => {
+          const words = $('set-custom-banned').value.split(/[,，]/).map((s) => s.trim()).filter(Boolean);
+          state.settings.customBanned = words;
+          persistSettings();
+          renderTeacherAll();
+          showToast(`추가 금칙어 ${words.length}개를 저장했어요.`, 'success');
+        });
+        $('btn-reset-all').addEventListener('click', () => {
+          openConfirm('모든 제출물 삭제', '저장된 모든 학생 제출물과 가사가 영구적으로 삭제됩니다. 계속할까요?', () => {
+            state.submissions = [];
+            state.selectedId = null;
+            persistSubmissions();
+            renderTeacherAll();
+            $('modal-settings').classList.add('hidden');
+            showToast('모든 데이터를 초기화했어요.', 'info');
+          });
+        });
+
+        // Confirm modal buttons
+        $('btn-confirm-cancel').addEventListener('click', closeConfirm);
+        $('btn-confirm-ok').addEventListener('click', () => {
+          const fn = state.confirmCallback;
+          closeConfirm();
+          if (typeof fn === 'function') fn();
+        });
+
+        // Global Escape key
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') {
+            if (!$('overlay-qr-fullscreen').classList.contains('hidden')) $('overlay-qr-fullscreen').classList.add('hidden');
+            else if (!$('view-presentation').classList.contains('hidden')) closePresentation();
+            else if (!$('modal-qr-scanner').classList.contains('hidden')) { stopQrCamera(); $('modal-qr-scanner').classList.add('hidden'); }
+            else if (!$('modal-qr-share').classList.contains('hidden')) $('modal-qr-share').classList.add('hidden');
+            else if (!$('modal-confirm').classList.contains('hidden')) closeConfirm();
+            else if (!$('modal-pin').classList.contains('hidden')) closePinModal();
+            else if (!$('modal-gh-guide').classList.contains('hidden')) $('modal-gh-guide').classList.add('hidden');
+            else if (!$('modal-guide').classList.contains('hidden')) $('modal-guide').classList.add('hidden');
+            else if (!$('modal-settings').classList.contains('hidden')) $('modal-settings').classList.add('hidden');
+          }
+        });
+      }
+
+      // Initialize app
+      function init() {
+        try {
+          const params = new URLSearchParams(window.location.search);
+          if (params.get('mode') === 'student') {
+            state.studentOnlyMode = true;
+            $('btn-open-teacher').classList.add('hidden');
+            $('btn-discrete-teacher').classList.remove('hidden');
+          }
+          const ep = params.get('endpoint');
+          if (ep && sanitizeUrl(ep)) {
+            state.urlEndpoint = sanitizeUrl(ep);
+          }
+        } catch (e) { /* ignore malformed URL params */ }
+
+        initMoodChips();
+        renderStudentKeywords();
+        updatePostcardPreview();
+        bindEvents();
+        if (state.submissions.length > 0) {
+          state.selectedId = state.submissions[0].id;
+        }
+        refreshIcons();
+      }
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+      } else {
+        init();
+      }
+    })();
+  </script>
+</body>
+</html>
