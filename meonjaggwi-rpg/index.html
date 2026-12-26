@@ -65,13 +65,22 @@ const HATS=[null,'🎀','🌸','👒','😎','👑'];
 let S=JSON.parse(localStorage.getItem('meonjaggwi-save')||'null')||{hero:'chiikawa',map:0,x:0.5,y:0.6,lv:1,xp:0,coins:20,hp:64,hat:0,quest:null,done:[]};
 let hero=HEROES.find(h=>h.id===S.hero)||HEROES[0];
 let items=[],mons=[],npc={x:.72,y:.35},portal={x:.5,y:.12},keys={},joy={x:0,y:0,id:null,cx:85,cy:0,ox:85,oy:0},atkFx=0,started=false;
-let lastT=0,vel={x:0,y:0},face=1,walkT=0,atkCdUntil=0,talkCdUntil=0,missMsgUntil=0;
+let lastT=0,vel={x:0,y:0},face=1,walkT=0,atkCdUntil=0,talkCdUntil=0,missMsgUntil=0,invulnT=0;
 const SPEED=220; // px per second, same in every direction
 function save(){localStorage.setItem('meonjaggwi-save',JSON.stringify(S));hud()}
 function maxHp(){return hero.hp+(S.lv-1)*8}
+// Monsters always appear well away from the player (never right beside them),
+// with a gentle warning sparkle first, so nothing suddenly pops out.
+function farPos(){let best=null,bestD=-1;
+ for(let i=0;i<60;i++){const p={x:.12+Math.random()*.76,y:.24+Math.random()*.54};
+  const d=dist(S,p);
+  if(d>bestD){bestD=d;best=p}
+  if(d>=270&&dist(p,npc)>110&&dist(p,portal)>110&&mons.every(mo=>mo.deadT>0||dist(p,mo)>110))return p}
+ return best}
+function newMon(){const p=farPos();return{x:p.x,y:p.y,hp:20+S.map*6+S.lv*2,max:20+S.map*6+S.lv*2,dir:Math.random()*6.28,dirT:1+Math.random()*2,hitCd:0,warnT:1.1,fadeT:0,deadT:0}}
 function spawn(){const m=MAPS[S.map];items=[];for(let i=0;i<6;i++)items.push({x:.12+Math.random()*.76,y:.18+Math.random()*.68,taken:false});
- mons=[];const n=S.map===7?2:3;for(let i=0;i<n;i++)mons.push({x:.2+Math.random()*.6,y:.25+Math.random()*.5,hp:20+S.map*6+S.lv*2,max:20+S.map*6+S.lv*2,dir:Math.random()*6.28,dirT:Math.random()*1.5,hitCd:0});
- npc={x:.72,y:.35};portal={x:.5,y:.13}}
+ npc={x:.72,y:.35};portal={x:.5,y:.13};
+ mons=[];for(let i=0;i<2;i++)mons.push(newMon())}
 function hud(){const m=MAPS[S.map];document.getElementById('hud').innerHTML=`${hero.name} Lv.${S.lv} ❤️${Math.max(0,Math.round(S.hp))}/${maxHp()}<br>⭐${S.xp}/${S.lv*30} 🪙${S.coins} 📍${m.name}`;
  const q=S.quest;document.getElementById('quest').textContent=q?`퀘스트: ${MAPS[q.map].itemName} ${q.got}/${q.need} 모으기`:'친구에게 말 걸어봐요!'}
 let msgT;function msg(t){const e=document.getElementById('msg');e.textContent=t;e.style.display='block';clearTimeout(msgT);msgT=setTimeout(()=>e.style.display='none',3200)}
@@ -114,6 +123,13 @@ function drawChar(c,x,y,s,id,hat,flip){
  if(hat){c.font='30px serif';c.textAlign='center';c.fillText(hat,0,-44)}
  c.restore()}
 function drawMon(m){const map=MAPS[S.map];ctx.save();ctx.translate(m.x*W,m.y*H);
+ if(m.warnT>0){ // gentle warning: soft sparkle ring before the monster fades in
+  const p=1-m.warnT/1.1;ctx.globalAlpha=.35+.4*Math.sin(p*12);
+  ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.setLineDash([6,7]);
+  ctx.beginPath();ctx.ellipse(0,18,30,11,0,0,7);ctx.stroke();ctx.setLineDash([]);
+  ctx.globalAlpha=.8;ctx.font='20px serif';ctx.textAlign='center';ctx.fillText('✨',0,4);ctx.restore();return}
+ ctx.globalAlpha=Math.min(1,m.fadeT/.7); // fade in slowly instead of popping out
+ const rise=(1-Math.min(1,m.fadeT/.7))*14;ctx.translate(0,rise);
  ctx.fillStyle='rgba(0,0,0,.15)';ctx.beginPath();ctx.ellipse(0,26,24,7,0,0,7);ctx.fill();
  ctx.fillStyle=map.monC;ctx.strokeStyle='rgba(90,60,40,.35)';ctx.beginPath();ctx.ellipse(0,0,30,28,0,0,7);ctx.fill();ctx.stroke();
  ctx.fillStyle='#3a2a22';[-10,10].forEach(dx=>{ctx.beginPath();ctx.arc(dx,-4,3.4,0,7);ctx.fill()});
@@ -129,7 +145,9 @@ function talk(){const now=performance.now();if(now<talkCdUntil)return;talkCdUnti
  else msg(`${m.npcName}: ${m.itemName} ${S.quest.got}/3개 모았네. 조금만 더!`);
  save()}
 function attack(){const now=performance.now();if(now<atkCdUntil)return;atkCdUntil=now+280;atkFx=.22;let hit=false;
- mons.forEach(m=>{if(dist(S,m)<105){m.hp-=hero.atk+S.lv*2;hit=true;if(m.hp<=0){S.coins+=6;msg(MAPS[S.map].mon+'를 이겼어요! 🪙+6');gainXp(12);m.x=.15+Math.random()*.7;m.y=.2+Math.random()*.6;m.hp=m.max}}});
+ mons.forEach(m=>{if(m.deadT>0||m.warnT>0)return;if(dist(S,m)<105){m.hp-=hero.atk+S.lv*2;hit=true;
+  const d=Math.max(1,dist(S,m));m.x=Math.min(1-40/W,Math.max(40/W,m.x+(m.x-S.x)*W/d*26/W));m.y=Math.min(1-50/H,Math.max(70/H,m.y+(m.y-S.y)*H/d*26/H)); // gentle knock-back
+  if(m.hp<=0){S.coins+=6;msg(MAPS[S.map].mon+'를 이겼어요! 🪙+6');gainXp(12);m.deadT=7;m.hp=m.max}}}); // rests 7s, then reappears far away with a warning
  if(hit)save();else if(now>missMsgUntil){missMsgUntil=now+1600;msg('몬스터 가까이에서 공격해봐요!')}}
 function loop(t){requestAnimationFrame(loop);const dt=Math.min(.05,lastT?(t-lastT)/1000:.016);lastT=t;if(!started)return;const m=MAPS[S.map];
  // move: time-based px/s so speed is the same at any frame rate and in every direction
@@ -165,15 +183,22 @@ function loop(t){requestAnimationFrame(loop);const dt=Math.min(.05,lastT?(t-last
  ctx.font='bold 15px sans-serif';ctx.fillStyle='#5b3a29';ctx.fillText(m.npcName,npc.x*W,npc.y*H+58);
  if(S.quest&&S.quest.map===S.map&&S.quest.got>=S.quest.need)ctx.fillText('❗',npc.x*W,npc.y*H-62);
  // monsters
- mons.forEach(mo=>{mo.dirT-=dt;mo.hitCd-=dt;if(mo.dirT<=0){mo.dirT=1.5;mo.dir=Math.random()*6.28}
-  const d=dist(S,mo);let vx=Math.cos(mo.dir)*52,vy=Math.sin(mo.dir)*52; // px/s
-  if(d<190&&d>1){vx+=(S.x-mo.x)*W/d*82;vy+=(S.y-mo.y)*H/d*82}
+ invulnT=Math.max(0,invulnT-dt);
+ mons.forEach(mo=>{
+  if(mo.deadT>0){mo.deadT-=dt;if(mo.deadT<=0){const p=farPos();mo.x=p.x;mo.y=p.y;mo.warnT=1.1;mo.fadeT=0}return}
+  if(mo.warnT>0){mo.warnT-=dt;drawMon(mo);return} // warning sparkle only: no moving, no touching
+  mo.fadeT+=dt;mo.dirT-=dt;mo.hitCd-=dt;if(mo.dirT<=0){mo.dirT=2.5;mo.dir=Math.random()*6.28}
+  const d=dist(S,mo);let vx=Math.cos(mo.dir)*24,vy=Math.sin(mo.dir)*24; // slow wander, px/s
+  if(d<150&&d>64){const sp=34*(d-64)/86;vx+=(S.x-mo.x)*W/d*sp;vy+=(S.y-mo.y)*H/d*sp} // only drifts closer when the player is near, and slows down up close
   mo.x=Math.min(1-40/W,Math.max(40/W,mo.x+vx*dt/W));mo.y=Math.min(1-50/H,Math.max(70/H,mo.y+vy*dt/H));
-  if(d<58&&mo.hitCd<=0){mo.hitCd=.9;S.hp-=3;msg('아야! ❤️-3');if(S.hp<=0){S.hp=maxHp();S.map=0;S.x=.5;S.y=.6;spawn();msg('마을에서 다시 일어났어요!')}save()}
+  if(d<54&&mo.hitCd<=0&&invulnT<=0){mo.hitCd=1.6;invulnT=1.4;S.hp-=2;msg('아야! ❤️-2');
+   const dd=Math.max(1,d);mo.x=Math.min(1-40/W,Math.max(40/W,mo.x+(mo.x-S.x)*W/dd*30/W));mo.y=Math.min(1-50/H,Math.max(70/H,mo.y+(mo.y-S.y)*H/dd*30/H)); // monster bounces back a little
+   if(S.hp<=0){S.hp=maxHp();S.map=0;S.x=.5;S.y=.6;spawn();msg('마을에서 다시 일어났어요!')}save()}
   drawMon(mo)});
  // player (gentle walk bob + facing)
  const moving=Math.hypot(vel.x,vel.y)>24,bob=moving?Math.abs(Math.sin(walkT*.055))*-4:0;
- drawChar(ctx,S.x*W,S.y*H+bob,1.08,hero.id,HATS[S.hat],face);
+ if(invulnT>0)ctx.globalAlpha=.55+.35*Math.sin(performance.now()*.02); // brief invincibility blink after a touch
+ drawChar(ctx,S.x*W,S.y*H+bob,1.08,hero.id,HATS[S.hat],face);ctx.globalAlpha=1;
  if(atkFx>0){atkFx-=dt;const p=1-Math.max(0,atkFx)/.22;ctx.strokeStyle=`rgba(255,95,158,${.85*(1-p)})`;ctx.lineWidth=7;ctx.beginPath();ctx.arc(S.x*W,S.y*H,52+p*30,-.6+p*1.2,1.4+p*1.2);ctx.stroke()}
 }
 // input: each touch tracked by its own pointerId so joystick and buttons never interfere
