@@ -69,13 +69,32 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 #endPanel{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.55);z-index:9}
 .endCard{background:#fff;border-radius:24px;padding:26px 34px;text-align:center;max-width:92vw;max-height:92vh;overflow:auto}
 .endCard h2{margin:0 0 8px;font-size:34px}.endCard .list{text-align:left;font-size:17px;line-height:1.8;margin:12px 0}
+#profileBar{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;align-items:center;font-weight:900}
+.pill{background:rgba(0,0,0,.35);border-radius:999px;padding:7px 14px}
+#xpWrap{width:min(320px,80vw);height:14px;background:rgba(255,255,255,.25);border-radius:999px;overflow:hidden}
+#xpFill{height:100%;background:linear-gradient(90deg,#68d391,#ffd93d);width:0%}
+.styleBtn{background:rgba(255,255,255,.16);color:#fff;border:2px solid rgba(255,255,255,.4);border-radius:14px;padding:9px 13px;font-size:15px;font-weight:800;cursor:pointer}
+.styleBtn.sel{border-color:#ffd93d;background:#b7791f}
+#cheerBar{position:absolute;top:108px;left:8px;display:flex;flex-direction:column;gap:6px;z-index:6}
+.cheerBtn{width:52px;height:52px;border-radius:50%;border:2px solid rgba(255,255,255,.65);background:rgba(0,0,0,.45);font-size:24px;cursor:pointer}
+.cheerBtn:active{transform:scale(1.15)}
+#teamRed,#teamBlue{width:150px}
+.badge{display:inline-block;background:#fff3c4;color:#744210;border-radius:999px;padding:3px 10px;margin:2px;font-size:13px;font-weight:800}
+.trophy{font-size:74px;line-height:1.1;animation:bob 1s ease-in-out infinite alternate}
+@keyframes bob{from{transform:translateY(0) rotate(-3deg)}to{transform:translateY(-10px) rotate(3deg)}}
+#ver{position:absolute;right:10px;bottom:6px;color:rgba(255,255,255,.65);font-size:12px;font-weight:800}
 </style></head><body><div id="app">
 <div id="lobby"><div class="wrap">
 <h1>🏆 우리 반 e스포츠 게임방</h1>
 <div class="sub">각자 태블릿으로 실시간 대전! 혼자 하기부터 4:4까지</div>
+<div class="panel"><div id="profileBar"></div>
+<div class="row" style="margin-top:10px"><span>🎨 유니폼</span><span id="styleColors"></span></div>
+<div class="row" style="margin-top:8px"><span>🧢 모자·헤어</span><span id="styleHats"></span><span>🔢 등번호</span><span id="styleNums"></span></div>
+<div id="badgeBox" style="text-align:center;margin-top:8px"></div></div>
 <div class="games" id="games"></div>
 <div class="panel">
 <div class="row"><label>닉네임</label><input id="nick" maxlength="8" placeholder="닉네임"></div>
+<div class="row" style="margin-top:10px"><label>🔴 팀 이름</label><input id="teamRed" maxlength="10" value="불꽃팀"><label>🔵 팀 이름</label><input id="teamBlue" maxlength="10" value="파도팀"></div>
 <div class="row" style="margin-top:12px"><label>인원</label><span id="sizes"></span></div>
 <div class="row" style="margin-top:10px"><label>시간</label><span id="times"></span></div>
 <div class="row" style="margin-top:10px"><label>봇 난이도</label><span id="diffs"></span></div>
@@ -101,13 +120,14 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 <div id="gameWrap">
 <canvas id="cv"></canvas>
 <div id="hud"></div><div id="rank"></div><div id="msg"></div>
+<div id="cheerBar"></div><div id="ver">v7</div>
 <button id="exitBtn">✕ 나가기</button>
 <div id="joy"><div id="stick"></div></div>
 <button class="act" id="btnB">점프</button>
 <button class="act" id="btnA">액션</button>
 <div id="numPad"><div style="font-weight:900">⚾ 1~9 중 숫자 3개를 골라 쳐보세요!</div><div class="slots" id="numSlots">_ _ _</div><div class="keys" id="numKeys"></div><div class="hint" id="numHint">자리까지 맞히면 S · 숫자만 맞히면 B 힌트<br>1S=1루타 · 2S=2루타 · 3S=홈런 · 0S=아웃!</div></div>
 <div id="ruleSplash"><div class="box"><h2 id="splashTitle"></h2><p id="splashBody"></p></div></div>
-<div id="endPanel"><div class="endCard"><h2 id="endTitle"></h2><div id="endScore" style="font-size:22px;font-weight:800"></div><div class="list" id="endList"></div><button class="btn green" id="againBtn">로비로 돌아가기</button></div></div>
+<div id="endPanel"><div class="endCard"><div class="trophy" id="endTrophy">🏆</div><h2 id="endTitle"></h2><div id="endMvp" style="font-size:20px;font-weight:900;color:#b7791f"></div><div id="endReward" style="font-size:16px;font-weight:800;color:#2f855a;margin-top:6px"></div><div id="endScore" style="font-size:22px;font-weight:800"></div><div class="list" id="endList"></div><button class="btn green" id="againBtn">로비로 돌아가기</button></div></div>
 </div></div>
 <div id="ruleModal"><div class="ruleCard"><h2 id="ruleTitle"></h2><div class="goal" id="ruleGoal"></div><div class="diagram" id="ruleDiagram"></div><h3>🕹️ 조작법</h3><ul id="ruleControl"></ul><h3>🏅 득점 · 아웃 규칙</h3><ul id="ruleScore"></ul><h3>🏆 승리 조건</h3><ul id="ruleWin"></ul><div class="row" style="margin-top:18px"><button class="btn green" id="ruleClose">알겠어요! 닫기</button></div></div></div>
 <script>
@@ -124,41 +144,43 @@ const GAMES={
 const RULES={
  dodge:{goal:'공을 던져 상대 팀을 맞히고, 우리 팀은 피하거나 잡아요!',diagram:'🔴🏃　➰⚾➰　🏃🔵',
   control:['왼쪽 조이스틱으로 움직여요. 중앙선을 넘을 수 없어요.','빨간 버튼: 공을 들고 있을 때 던지기','파란 버튼: 점프하거나 공 잡기'],
-  score:['공에 맞으면 아웃! 상대 팀 1점, 4초 뒤 다시 들어와요.','공을 잡아도 던진 친구는 아웃되지 않아요. 잡은 친구가 공을 가지고 바로 던질 수 있어요.','바닥에 굴러간 공은 주워서 다시 던져요. 공은 딱 1개예요.'],
+  score:['공에 맞으면 아웃! 상대 팀 1점, 4초 뒤 다시 들어와요.','공을 잡아도 던진 친구는 아웃되지 않아요. 잡은 친구가 공을 가지고 바로 던질 수 있어요.','바닥에 굴러간 공은 주워서 다시 던져요. 공은 딱 1개예요.','🔥 파워 게이지가 가득 차면 다음 던지기가 불꽃 파워샷! 공을 잡으면 게이지가 빨리 차요.'],
   win:['시간이 끝났을 때 점수가 많은 팀이 이겨요.']},
  soccer:{goal:'공을 몰고 가서 상대 골대에 슛을 넣어요!',diagram:'🔴⚽　➡️　🥅🔵',
   control:['왼쪽 조이스틱으로 움직이며 공을 드리블해요.','빨간 버튼: 골대를 향해 슛!','파란 버튼: 슬라이딩 태클! 상대 공을 뺏을 수 있어요. 태클 뒤에는 잠깐 경직되고, 다시 쓰려면 쿨다운이 필요해요.'],
-  score:['태클이 닿으면 공이 튕겨 나가며 태클한 쪽이 공을 가져갈 수 있어요. 빗나가면 잠깐 경직되니 타이밍이 중요해요.','공이 골대 안으로 들어가면 1점!','골이 들어가면 가운데에서 다시 시작해요.','봇 난이도가 쉬움이면 봇이 느리고 슛도 자주 빗나가요.'],
+  score:['태클이 닿으면 공이 튕겨 나가며 태클한 쪽이 공을 가져갈 수 있어요. 빗나가면 잠깐 경직되니 타이밍이 중요해요.','공이 골대 안으로 들어가면 1점!','골이 들어가면 가운데에서 다시 시작해요.','봇 난이도가 쉬움이면 봇이 느리고 슛도 자주 빗나가요.','⚡ 필살 슛 게이지가 가득 차면 다음 슛이 번개 필살 슛!'],
   win:['시간이 끝났을 때 골을 많이 넣은 팀이 이겨요.']},
  baseball:{goal:'1부터 9까지 서로 다른 숫자 3개를 추리해 맞힌 만큼 치고 달리는 숫자 야구예요!',diagram:'🔢⚾　🏃➡️1️⃣➡️2️⃣➡️3️⃣➡️🏠',
   control:['내 차례가 되면 숫자판에서 1~9 중 서로 다른 숫자 3개를 골라요. 0은 없어요.','“치기!” 버튼을 누르면 결과를 알려줘요.','자리까지 맞히면 S(스트라이크), 숫자만 맞히면 B(볼)예요.'],
-  score:['1S=1루타, 2S=2루타, 3S=홈런!','S가 0개면 아웃이에요. B는 숫자 힌트예요.','한 번의 추리가 한 타석이에요. 아웃 3개면 공수가 바뀌어요.','이미 낸 숫자 조합은 같은 정답 구간에서 다시 낼 수 없어요. 다른 숫자를 골라 보세요!','홈런(3S)을 치면 정답 숫자가 새로 바뀌고, 냈던 숫자도 다시 낼 수 있어요. 기록판의 “새 숫자” 표시를 보고 다시 추리해 보세요!','한 이닝은 아웃 3개 또는 타석 12회까지예요.'],
+  score:['1S=1루타, 2S=2루타, 3S=홈런!','S가 0개면 아웃이에요. B는 숫자 힌트예요.','한 번의 추리가 한 타석이에요. 아웃 3개면 공수가 바뀌어요.','이미 낸 숫자 조합은 같은 정답 구간에서 다시 낼 수 없어요. 다른 숫자를 골라 보세요!','홈런(3S)을 치면 정답 숫자가 새로 바뀌고, 냈던 숫자도 다시 낼 수 있어요. 기록판의 “새 숫자” 표시를 보고 다시 추리해 보세요!','한 이닝은 아웃 3개 또는 타석 12회까지예요.','💡 힌트 아이템: 팀마다 2번, 정답 숫자 하나의 자리를 알려줘요!'],
   win:['2이닝 동안 점수를 많이 낸 팀이 이겨요. 동점이면 연장 1이닝을 하고, 그래도 동점이면 무승부예요.']},
  gaga:{goal:'팔각 코트 안에서 공을 바닥으로 굴려 상대 발을 맞히는 가가볼이에요!',diagram:'🟠➰➰🦶　⬡　🏃💨',
   control:['왼쪽 조이스틱으로 빠르게 움직여요. 팔각 코트 밖으로 나갈 수 없어요.','빨간 버튼: 공을 바닥으로 굴려 상대 발 노리기','파란 버튼: 점프해서 굴러오는 공 피하기 (타이밍 좋으면 잡기도 돼요)'],
-  score:['굴러온 공이 발에 닿으면 아웃! 상대 팀 1점, 4초 뒤 다시 들어와요.','점프하면 공이 발 아래로 지나가서 안전해요.','공을 잡으면 던지는 사람이 바뀌어요. 잡은 친구가 바로 굴릴 수 있어요.','벽에 맞은 공은 튕겨 돌아오니 방심하면 안 돼요.'],
+  score:['굴러온 공이 발에 닿으면 아웃! 상대 팀 1점, 4초 뒤 다시 들어와요.','점프하면 공이 발 아래로 지나가서 안전해요.','공을 잡으면 던지는 사람이 바뀌어요. 잡은 친구가 바로 굴릴 수 있어요.','벽에 맞은 공은 튕겨 돌아오니 방심하면 안 돼요.','💨 공을 잡으면 스피드 부스트! 3초 동안 훨씬 빨라요.'],
   win:['시간이 끝났을 때 점수가 많은 팀이 이겨요.']},
  disc:{goal:'원반을 던져 움직이는 과녁과 골대를 맞히는 플라잉디스크예요!',diagram:'🥏💨　➡️　🎯⭐⭕',
   control:['방향 화살표가 움직일 때 빨간 버튼을 눌러 방향을 정해요.','힘 게이지가 찰 때 다시 빨간 버튼을 눌러 던져요.','화면 위 바람 표시를 보세요. 바람이 원반을 밀어요!'],
-  score:['과녁에 닿으면 적힌 점수! 5점 과녁은 위아래로 움직여요.','⭐ 아이템 과녁(4점)을 맞히면 한 번 더 던질 수 있어요.','오른쪽 골대 링을 통과하면 골인 6점!','연속으로 맞히면 콤보 보너스 점수가 붙어요. 빗나가면 콤보가 끊겨요.','팀마다 5번씩 번갈아 던져요.'],
+  score:['과녁에 닿으면 적힌 점수! 5점 과녁은 위아래로 움직여요.','⭐ 아이템 과녁(4점)을 맞히면 한 번 더 던질 수 있어요.','오른쪽 골대 링을 통과하면 골인 6점!','연속으로 맞히면 콤보 보너스 점수가 붙어요. 빗나가면 콤보가 끊겨요.','팀마다 5번씩 번갈아 던져요.','🌟 황금 과녁(8점)이 가끔 나타나요!'],
   win:['5번씩 다 던진 뒤 점수가 많은 팀이 이겨요.']},
  bowling:{goal:'레인에서 공을 굴려 핀 10개를 쓰러뜨리는 볼링이에요!',diagram:'🎳➰➰　🎳🎳🎳',
   control:['조이스틱 위아래로 공 위치를 정하고 빨간 버튼을 눌러요.','흔들리는 화살표가 원하는 각도일 때 빨간 버튼!','힘 게이지가 찰 때 빨간 버튼을 눌러 굴려요.','파란 버튼: 공을 가운데로 되돌리기'],
-  score:['한 프레임에 2번 굴려요. 첫 공에 10개 다 쓰러뜨리면 스트라이크!','두 번 합쳐 10개면 스페어! 스트라이크·스페어는 보너스 점수가 붙어요.','레인 밖 거터로 빠지면 0개예요. 가운데 핀 사이를 노려보세요.','5프레임째 스트라이크·스페어를 하면 보너스 공을 더 굴려요.'],
+  score:['한 프레임에 2번 굴려요. 첫 공에 10개 다 쓰러뜨리면 스트라이크!','두 번 합쳐 10개면 스페어! 스트라이크·스페어는 보너스 점수가 붙어요.','레인 밖 거터로 빠지면 0개예요. 가운데 핀 사이를 노려보세요.','5프레임째 스트라이크·스페어를 하면 보너스 공을 더 굴려요.','🎉 스페어를 하면 코인 비 보너스 연출과 MVP 점수가 올라가요!'],
   win:['5프레임 점수를 합쳐 많은 팀이 이겨요.']}
 };
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const rnd=(a,b)=>a+Math.random()*(b-a);
 let uid=1;
-function makePlayer(name,team,bot){return{id:uid++,name,team,bot:!!bot,x:0,y:0,vx:0,vy:0,dir:team?Math.PI:0,alive:true,respawn:0,hasBall:false,cool:0,jump:0,score:0,dx:0,dy:0,flash:0,stun:0,tackle:0,tackleCd:0,tackleDir:0};}
+const BOT_STYLES=[{color:'#e53e3e',hat:'🧢',num:7},{color:'#3182ce',hat:'⭐',num:10},{color:'#38a169',hat:'🎧',num:3},{color:'#805ad5',hat:'👑',num:1},{color:'#dd6b20',hat:'🔥',num:9},{color:'#d53f8c',hat:'🎀',num:5},{color:'#319795',hat:'🕶️',num:11},{color:'#718096',hat:'⚡',num:4}];
+function makePlayer(name,team,bot,style){return{id:uid++,name,team,bot:!!bot,style:style||BOT_STYLES[uid%BOT_STYLES.length],x:0,y:0,vx:0,vy:0,dir:team?Math.PI:0,alive:true,respawn:0,hasBall:false,cool:0,jump:0,score:0,dx:0,dy:0,flash:0,stun:0,tackle:0,tackleCd:0,tackleDir:0,power:0,boost:0,stats:{outs:0,catches:0,goals:0,homeruns:0,strikes:0,spares:0,gold:0,tackles:0}};}
 function spawnPos(sim,p,i){
  const per=sim.perTeam, idx=i%per, t=per===1?0.5:idx/(per-1);
  if(sim.game==='gaga'){const a=(p.team?Math.PI:0)+(t-0.5)*1.7;return{x:480+Math.cos(a)*165,y:285+Math.sin(a)*135};}
  return{x:p.team?760:200,y:110+t*330};
 }
 class Sim{
- constructor(game,perTeam,duration,humans,difficulty){
+ constructor(game,perTeam,duration,humans,difficulty,teamNames){
+  this.teamNames=teamNames&&teamNames.length===2?teamNames:['불꽃팀','파도팀'];this.cheers=[];this.shake=0;
   this.diff=difficulty||'easy';
   const DP={easy:{sp:0.6,react:0.5,err:46,catch:0.16},normal:{sp:0.8,react:1,err:18,catch:0.4},hard:{sp:0.96,react:1.45,err:6,catch:0.62}};
   // soccer is gentler: easy bots are slower/less reactive, normal = previous easy level
@@ -174,14 +196,14 @@ class Sim{
   for(let i=0;i<perTeam*2;i++)slots.push(i%2);
   slots.forEach((team,i)=>{
     const h=list.shift();
-    const p=makePlayer(h?h.name:('봇'+(i+1)),team,!h);
+    const p=makePlayer(h?h.name:('봇'+(i+1)),team,!h,h?h.style:null);
     if(h)p.humanId=h.id;
     const s=spawnPos(this,p,Math.floor(i/2));p.x=s.x;p.y=s.y;
     this.players.push(p);
   });
   this.resetBall(true);
   // baseball / disc state
-  this.bb={inning:1,half:0,outs:0,atBats:0,halfRuns:0,bases:[0,0,0],balls:0,strikes:0,phase:'guess',pt:0.8,secret:this.newSecret(),history:[],usedGuesses:[],swingMsg:'1~9 숫자 3개를 골라 쳐보세요!',batterIdx:0,anim:null,lastGuess:null};
+  this.bb={inning:1,half:0,outs:0,atBats:0,halfRuns:0,bases:[0,0,0],balls:0,strikes:0,phase:'guess',pt:0.8,secret:this.newSecret(),history:[],usedGuesses:[],swingMsg:'1~9 숫자 3개를 골라 쳐보세요!',batterIdx:0,anim:null,lastGuess:null,hints:[2,2],hintMsg:''};
   this.dc={turn:0,throws:[0,0],phase:'aim',angle:0,power:0,pt:0,disc:null,last:'',wind:rnd(-1,1),combo:[0,0],goalHit:false};
   this.bw={turn:0,frame:1,roll:1,rolls:[[],[]],f5:[],phase:'pos',pt:0,posY:285,angle:0,power:0,ball:null,pins:[],last:'',downBefore:0,gutter:false};
   if(game==='bowling')this.resetPins();
@@ -200,19 +222,21 @@ class Sim{
  say(m){this.msg=m;this.msgT=2.2;}
  ev(type,x,y){this.events.push({type,x:x||480,y:y||270});}
  burst(x,y,color,n){for(let i=0;i<(n||14);i++){const a=rnd(0,6.28),s=rnd(40,220);this.particles.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:rnd(.35,.8),color,r:rnd(2,5)});}}
- outPlayer(p,byTeam){
-  p.alive=false;p.respawn=4;p.hasBall=false;this.score[byTeam]++;
-  const scorer=this.players.find(q=>q.team===byTeam&&q.alive);if(scorer)scorer.score++;
+ outPlayer(p,byTeam,scorerP){
+  p.alive=false;p.respawn=4;p.hasBall=false;this.score[byTeam]++;this.shake=0.35;
+  const scorer=scorerP||this.players.find(q=>q.team===byTeam&&q.alive);if(scorer){scorer.score++;scorer.stats.outs++;}
   this.say(p.name+' 아웃!');this.ev('hit',p.x,p.y);this.burst(p.x,p.y,p.team?'#63b3ed':'#fc8181',18);
  }
  step(dt){
   if(this.over)return;
   this.t+=dt;if(this.msgT>0)this.msgT-=dt;
   this.particles=this.particles.filter(pt=>{pt.life-=dt;pt.x+=pt.vx*dt;pt.y+=pt.vy*dt;pt.vy+=300*dt;return pt.life>0;});
+  this.cheers=this.cheers.filter(c=>{c.life-=dt;c.y-=34*dt;return c.life>0;});if(this.shake>0)this.shake-=dt;
   if(this.game==='baseball'){this.stepBaseball(dt);return;}
   if(this.game==='disc'){this.stepDisc(dt);return;}
   if(this.game==='bowling'){this.stepBowling(dt);return;}
   this.time-=dt;if(this.time<=0){this.time=0;this.finish();return;}
+  this.players.forEach(p=>{if(p.alive)p.power=Math.min(100,p.power+dt*(this.game==='soccer'?7:6));if(p.boost>0)p.boost-=dt;});
   this.players.forEach(p=>this.botThink(p,dt));
   this.players.forEach(p=>this.movePlayer(p,dt));
   this.separatePlayers();
@@ -226,7 +250,7 @@ class Sim{
   if(p.stun>0)p.stun-=dt;
   if(p.tackle>0){p.tackle-=dt;if(p.tackle<=0){p.tackle=0;p.stun=Math.max(p.stun,0.45);p.vx*=0.25;p.vy*=0.25;}} // short recovery after a tackle
   if(!p.alive){p.respawn-=dt;if(p.respawn<=0){p.alive=true;const s=spawnPos(this,p,this.players.filter(q=>q.team===p.team).indexOf(p));p.x=s.x;p.y=s.y;this.burst(p.x,p.y,'#fff',10);}return;}
-  let sp=(p.bot?235*this.dp.sp:245)*(this.game==='gaga'?1.18:this.game==='dodge'?1.08:1);
+  let sp=(p.bot?235*this.dp.sp:245)*(this.game==='gaga'?1.18:this.game==='dodge'?1.08:1)*(p.boost>0?1.45:1);
   const m=Math.hypot(p.dx,p.dy)||1;
   let tx=p.dx/m*Math.min(1,Math.hypot(p.dx,p.dy))*sp, ty=p.dy/m*Math.min(1,Math.hypot(p.dx,p.dy))*sp;
   if(p.stun>0){tx=0;ty=0;} // 경직: cannot move right after tackling / being tackled
@@ -318,7 +342,8 @@ class Sim{
     p.hasBall=false;p.cool=0.5;
     let ax=p.aimX,ay=p.aimY;
     if(ax===undefined){const f=this.players.filter(q=>q.team!==p.team&&q.alive).sort((a,b)=>dist(p,a)-dist(p,b))[0];ax=f?f.x:(p.team?100:860);ay=f?f.y:285;}
-    const a=Math.atan2(ay-p.y,ax-p.x),sp=this.game==='gaga'?500:630; // gaga: roll it low along the ground
+    const a=Math.atan2(ay-p.y,ax-p.x);let sp=this.game==='gaga'?500:630;
+    if(this.game==='dodge'&&p.power>=100){sp=940;p.power=0;ball.powerShot=true;this.say('🔥 '+p.name+' 파워샷!!');this.burst(p.x,p.y,'#f6ad2d',26);this.shake=0.3;}else ball.powerShot=false;
     ball.heldBy=0;ball.flying=true;ball.looseT=0;ball.team=p.team;ball.x=p.x+Math.cos(a)*26;ball.y=p.y+Math.sin(a)*26;
     ball.vx=Math.cos(a)*sp;ball.vy=Math.sin(a)*sp;ball.thrower=p.id;ball.flyT=0;
     this.ev('throw',p.x,p.y);
@@ -326,7 +351,8 @@ class Sim{
     if(dist(p,ball)>52)return;p.cool=0.45;
     let ax=p.aimX!==undefined?p.aimX:(p.team?35:925),ay=p.aimY!==undefined?p.aimY:285;
     const a=Math.atan2(ay-ball.y,ax-ball.x);
-    ball.vx=Math.cos(a)*720;ball.vy=Math.sin(a)*720;this.ev('kick',ball.x,ball.y);this.burst(ball.x,ball.y,'#fff',8);
+    let ksp=720;if(p.power>=100){ksp=1080;p.power=0;ball.powerShot=true;this.say('⚡ '+p.name+' 필살 슛!!');this.shake=0.3;}else ball.powerShot=false;
+    ball.vx=Math.cos(a)*ksp;ball.vy=Math.sin(a)*ksp;this.ev('kick',ball.x,ball.y);this.burst(ball.x,ball.y,ball.powerShot?'#f6e05e':'#fff',ball.powerShot?24:8);
   }
  }
  pressB(p){
@@ -368,14 +394,15 @@ class Sim{
       if(hitD<34){
         if(p.catchT>0&&Math.random()<(p.bot?this.dp.catch:0.85)){
           // catch! catcher becomes the new thrower; nobody is out on a catch
-          this.say(p.name+' 잡았다! 이제 '+p.name+' 차례!');this.ev('catch',p.x,p.y);this.burst(p.x,p.y,'#ffd93d',16);
+          p.stats.catches++;p.power=Math.min(100,p.power+45);if(this.game==='gaga'){p.boost=3;this.say('💨 '+p.name+' 잡았다! 스피드 부스트!');}else this.say(p.name+' 잡았다! 이제 '+p.name+' 차례!');
+          this.ev('catch',p.x,p.y);this.burst(p.x,p.y,'#ffd93d',16);
           ball.flying=false;ball.vx=ball.vy=0;ball.heldBy=p.id;p.hasBall=true;ball.team=p.team;ball.thrower=null;
           return;
         }
         if(p.jump>0.08&&this.game==='gaga'){continue;} // jumped over
         if(p.jump>0.25&&this.game==='dodge'&&Math.random()<0.6){continue;}
         ball.flying=false;ball.vx*=-0.25;ball.vy*=-0.25;
-        this.outPlayer(p,ball.team);
+        this.outPlayer(p,ball.team,this.players.find(q=>q.id===ball.thrower));
         return;
       }
     }
@@ -405,7 +432,7 @@ class Sim{
       ball.vx=Math.cos(p.tackleDir)*430+p.vx*0.25;ball.vy=Math.sin(p.tackleDir)*430+p.vy*0.25;
       if(carrier){carrier.stun=Math.max(carrier.stun,0.45);carrier.vx*=0.2;carrier.vy*=0.2;}
       p.tackle=Math.min(p.tackle,0.1); // slide ends soon -> recovery stun follows
-      ball.stealCd=0.4;this.say(carrier?p.name+' 태클 성공!':p.name+' 공을 쳐냈어요!');this.ev('steal',ball.x,ball.y);this.burst(ball.x,ball.y,'#ffd93d',16);
+      ball.stealCd=0.4;p.stats.tackles++;this.say(carrier?p.name+' 태클 성공!':p.name+' 공을 쳐냈어요!');this.ev('steal',ball.x,ball.y);this.burst(ball.x,ball.y,'#ffd93d',16);
       break;
     }
   }
@@ -423,10 +450,10 @@ class Sim{
   if(ball.x<34||ball.x>926){ball.vx*=-0.8;ball.x=clamp(ball.x,34,926);}
  }
  goal(team){
-  this.score[team]++;this.say(team?'파랑 팀 골!':'빨강 팀 골!');this.ev('goal',480,285);
+  this.score[team]++;this.shake=0.45;this.say('⚽ '+this.teamNames[team]+' 골!!');this.ev('goal',480,285);
   this.burst(480,285,'#ffd93d',36);
   const scorer=this.players.filter(p=>p.team===team).sort((a,b)=>dist(a,this.balls[0])-dist(b,this.balls[0]))[0];
-  if(scorer)scorer.score++;
+  if(scorer){scorer.score++;scorer.stats.goals++;}
   this.players.forEach((p,i)=>{const s=spawnPos(this,p,this.players.filter(q=>q.team===p.team).indexOf(p));p.x=s.x;p.y=s.y;p.vx=p.vy=0;p.tackle=0;p.stun=0;p.tackleCd=0;});
   this.resetBall(true);
  }
@@ -485,7 +512,7 @@ class Sim{
   if(S>=1){
     const names={1:'1루타!',2:'2루타!',3:'🎆 홈런!!'};
     bb.swingMsg=digits.join(' ')+' → '+S+'S '+B+'B · '+names[S];
-    p.score+=S;this.ev(S===3?'goal':'hit',480,220);
+    p.score+=S;if(S===3){p.stats.homeruns++;this.shake=0.5;}this.ev(S===3?'goal':'hit',480,220);
     this.burst(480,210,S===3?'#ffd93d':'#fff',S===3?52:22);
     const r=this.advanceBases(S===3?4:S); // 3S = home run, everyone scores
     bb.anim={kind:'hit',n:S,t:0,dur:2.1,prevBases,bases:bb.bases.slice(),batterTeam:bb.half};
@@ -507,7 +534,18 @@ class Sim{
   if(n>=4)runs++;else b[n-1]=1;
   bb.bases=b;return runs;
  }
- swing(p){/* number baseball: use the number pad */ if(p&&!p.bot)this.say('1~9 숫자 3개를 골라 쳐보세요!');}
+ swing(p){if(p&&!p.bot)this.say('1~9 숫자 3개를 골라 쳐보세요!');}
+ useHint(p){
+  const bb=this.bb;
+  if(this.over||this.game!=='baseball'||p!==this.batter()||bb.phase!=='guess')return false;
+  if(bb.hints[bb.half]<=0){bb.swingMsg='💡 힌트를 다 썼어요!';return false;}
+  bb.hints[bb.half]--;
+  const i=Math.floor(Math.random()*3);
+  bb.hintMsg='💡 힌트: '+(i+1)+'번째 자리는 '+bb.secret[i]+'! (남은 힌트 '+bb.hints[bb.half]+'개)';
+  bb.swingMsg=bb.hintMsg;this.ev('catch',480,240);this.burst(480,240,'#f6e05e',18);
+  return true;
+ }
+ addCheer(name,team,text){this.cheers.push({name,team,text,x:rnd(180,780),y:470,life:2.6});if(this.cheers.length>14)this.cheers.shift();this.ev('catch',480,430);}
  addRuns(r){if(r>0){this.score[this.bb.half]+=r;this.bb.halfRuns+=r;this.bb.swingMsg+=' +'+r+'점';
 }}
  nextBatter(){const bb=this.bb;bb.balls=0;bb.strikes=0;bb.batterIdx++;}
@@ -563,16 +601,16 @@ class Sim{
     if(!dc.goalHit&&d.vx>60&&Math.hypot(d.x-ring.x,d.y-ring.y)<ring.r*0.72){dc.goalHit=true;this.say('골대 통과!');this.ev('goal',ring.x,ring.y);this.burst(ring.x,ring.y,'#68d391',26);}
     if(Math.hypot(d.vx,d.vy)<26||d.x>940||d.y<40||d.y>520){
       // score vs targets
-      let best=0,itemHit=false;const targets=this.discTargets();
-      targets.forEach(t=>{const dd=Math.hypot(d.x-t.x,d.y-t.y);if(dd<t.r&&t.pts>=best){best=t.pts;itemHit=!!t.item;}});
+      let best=0,itemHit=false,goldHit=false;const targets=this.discTargets();
+      targets.forEach(t=>{const dd=Math.hypot(d.x-t.x,d.y-t.y);if(dd<t.r&&t.pts>=best){best=t.pts;itemHit=!!t.item;goldHit=!!t.gold;}});
       if(dc.goalHit)best=Math.max(best,this.discGoal().pts);
       let bonus=0;
       if(best>0){dc.combo[dc.turn]++;bonus=Math.min(3,Math.max(0,dc.combo[dc.turn]-1));}
       else dc.combo[dc.turn]=0;
       const total=best+bonus;
       this.score[dc.turn]+=total;
-      const thrower=this.discThrower();if(thrower)thrower.score+=total;
-      dc.last=best>0?(dc.goalHit?'골인! ':'')+best+'점 명중!'+(bonus?' 콤보 +'+bonus:'')+(itemHit?' ⭐ 한 번 더!':''):'아쉬워요 0점 (콤보 끊김)';
+      const thrower=this.discThrower();if(thrower){thrower.score+=total;if(goldHit)thrower.stats.gold++;}
+      dc.last=best>0?(goldHit?'🌟 황금 과녁! ':'')+(dc.goalHit?'골인! ':'')+best+'점 명중!'+(bonus?' 콤보 +'+bonus:'')+(itemHit?' ⭐ 한 번 더!':''):'아쉬워요 0점 (콤보 끊김)';if(goldHit)this.shake=0.4;
       this.say(dc.last);this.ev(best>0?'goal':'bounce',d.x,d.y);
       if(best>0)this.burst(d.x,d.y,'#ffd93d',22+bonus*8);
       dc.throws[dc.turn]++;
@@ -588,7 +626,9 @@ class Sim{
   }
  }
  discTargets(){const my=285+Math.sin(this.t*1.5)*105; // 5pt target moves up/down
-  return[{x:720,y:140,r:62,pts:3},{x:815,y:my,r:52,pts:5,moving:true},{x:720,y:430,r:62,pts:3},{x:625,y:285,r:46,pts:2},{x:660,y:120+Math.sin(this.t*2.1)*36,r:34,pts:4,item:true}];}
+  const base=[{x:720,y:140,r:62,pts:3},{x:815,y:my,r:52,pts:5,moving:true},{x:720,y:430,r:62,pts:3},{x:625,y:285,r:46,pts:2},{x:660,y:120+Math.sin(this.t*2.1)*36,r:34,pts:4,item:true}];
+  if(Math.sin(this.t*0.55)>0.25)base.push({x:760+Math.sin(this.t*1.7)*55,y:285+Math.cos(this.t*1.3)*150,r:30,pts:8,gold:true});
+  return base;}
  discGoal(){return{x:905,y:285+Math.sin(this.t*0.9)*70,r:44,pts:6};} // ring to fly through
  discThrower(){const ps=this.players.filter(p=>p.team===this.dc.turn);return ps[this.dc.throws[this.dc.turn]%ps.length];}
  discPress(p){
@@ -695,9 +735,9 @@ class Sim{
   if(bw.frame===5)bw.f5.push(n);
   const firstOfFrame=bw.roll===1;
   const frameFirst=bw.frame<5?bw.rolls[bw.turn][bw.rolls[bw.turn].length-(firstOfFrame?1:2)]:bw.f5[0];
-  if(firstOfFrame&&n===10){bw.last='🎳 스트라이크!!';this.ev('goal',820,285);this.burst(820,285,'#ffd93d',44);}
-  else if(!firstOfFrame&&bw.frame<5&&frameFirst+n===10){bw.last='✨ 스페어!';this.ev('goal',820,285);this.burst(820,285,'#68d391',30);}
-  else if(bw.frame===5&&bw.roll===2&&bw.f5[0]<10&&bw.f5[0]+n===10){bw.last='✨ 스페어! 보너스 공!';this.ev('goal',820,285);this.burst(820,285,'#68d391',30);}
+  if(firstOfFrame&&n===10){bw.last='🎳 스트라이크!!';if(th)th.stats.strikes++;this.shake=0.45;this.ev('goal',820,285);this.burst(820,285,'#ffd93d',64);this.burst(760,200,'#f6e05e',30);}
+  else if(!firstOfFrame&&bw.frame<5&&frameFirst+n===10){bw.last='✨ 스페어! 🪙 코인 비 보너스!';if(th){th.stats.spares++;th.score+=2;}this.shake=0.35;this.ev('goal',820,285);this.burst(820,285,'#68d391',44);this.burst(760,180,'#ffd93d',36);}
+  else if(bw.frame===5&&bw.roll===2&&bw.f5[0]<10&&bw.f5[0]+n===10){bw.last='✨ 스페어! 🪙 코인 비 + 보너스 공!';if(th){th.stats.spares++;th.score+=2;}this.shake=0.35;this.ev('goal',820,285);this.burst(820,285,'#68d391',44);this.burst(760,180,'#ffd93d',36);}
   else bw.last=bw.gutter?'거터… 0개':(n===0?'아쉬워요 0개':n+'개 쓰러뜨렸어요!');
   this.say(bw.last);
   this.score=[this.bowlingScore(bw.rolls[0]),this.bowlingScore(bw.rolls[1])];
@@ -724,11 +764,11 @@ class Sim{
   this.finish();
  }
  snapshot(){
-  return{game:this.game,perTeam:this.perTeam,score:this.score,time:Math.ceil(this.time),msg:this.msgT>0?this.msg:'',over:this.over,rally:this.rally,
-   players:this.players.map(p=>({id:p.id,name:p.name,team:p.team,x:Math.round(p.x),y:Math.round(p.y),alive:p.alive,jump:p.jump,hasBall:p.hasBall,score:p.score,dir:p.dir,tackle:p.tackle>0,stun:p.stun>0,respawn:Math.ceil(p.respawn)})),
-   balls:this.balls.map(b=>({x:Math.round(b.x),y:Math.round(b.y),r:b.r,heldBy:b.heldBy,team:b.team,spin:b.spin})),
+  return{game:this.game,perTeam:this.perTeam,teamNames:this.teamNames,cheers:this.cheers,shake:this.shake,score:this.score,time:Math.ceil(this.time),msg:this.msgT>0?this.msg:'',over:this.over,rally:this.rally,
+   players:this.players.map(p=>({id:p.id,name:p.name,team:p.team,style:p.style,power:Math.round(p.power),boost:p.boost>0,stats:p.stats,x:Math.round(p.x),y:Math.round(p.y),alive:p.alive,jump:p.jump,hasBall:p.hasBall,score:p.score,dir:p.dir,tackle:p.tackle>0,stun:p.stun>0,respawn:Math.ceil(p.respawn)})),
+   balls:this.balls.map(b=>({x:Math.round(b.x),y:Math.round(b.y),r:b.r,heldBy:b.heldBy,team:b.team,spin:b.spin,powerShot:!!b.powerShot})),
    particles:this.particles.slice(0,60),events:this.events.splice(0),
-   bb:this.game==='baseball'?{inning:this.bb.inning,half:this.bb.half,outs:this.bb.outs,atBats:this.bb.atBats,bases:this.bb.bases,balls:this.bb.balls,strikes:this.bb.strikes,phase:this.bb.phase,swingMsg:this.bb.swingMsg,batter:this.batter().name,batterTeam:this.bb.half,batterHumanId:this.batter().humanId||null,history:this.bb.history.slice(-6),usedGuesses:(this.bb.usedGuesses||[]).slice(),lastGuess:this.bb.lastGuess,anim:this.bb.anim?{kind:this.bb.anim.kind,n:this.bb.anim.n,t:this.bb.anim.t,dur:this.bb.anim.dur,prevBases:this.bb.anim.prevBases,bases:this.bb.anim.bases,batterTeam:this.bb.anim.batterTeam}:null}:null,
+   bb:this.game==='baseball'?{inning:this.bb.inning,half:this.bb.half,outs:this.bb.outs,atBats:this.bb.atBats,bases:this.bb.bases,balls:this.bb.balls,strikes:this.bb.strikes,phase:this.bb.phase,swingMsg:this.bb.swingMsg,batter:this.batter().name,batterTeam:this.bb.half,batterHumanId:this.batter().humanId||null,history:this.bb.history.slice(-6),hints:this.bb.hints,hintMsg:this.bb.hintMsg,usedGuesses:(this.bb.usedGuesses||[]).slice(),lastGuess:this.bb.lastGuess,anim:this.bb.anim?{kind:this.bb.anim.kind,n:this.bb.anim.n,t:this.bb.anim.t,dur:this.bb.anim.dur,prevBases:this.bb.anim.prevBases,bases:this.bb.anim.bases,batterTeam:this.bb.anim.batterTeam}:null}:null,
    bw:this.game==='bowling'?{turn:this.bw.turn,frame:this.bw.frame,roll:this.bw.roll,phase:this.bw.phase,posY:Math.round(this.bw.posY),angle:this.bw.angle,power:this.bw.power,last:this.bw.last,gutter:this.bw.gutter,rolls:this.bw.rolls,thrower:this.bowlThrower().name,pins:this.bw.pins.map(q=>({x:Math.round(q.x),y:Math.round(q.y),down:q.down,fall:q.fall,spin:q.spin})),ball:this.bw.ball?{x:Math.round(this.bw.ball.x),y:Math.round(this.bw.ball.y),spin:this.bw.ball.spin}:null}:null,
    dc:this.game==='disc'?{turn:this.dc.turn,throws:this.dc.throws,phase:this.dc.phase,angle:this.dc.angle,power:this.dc.power,last:this.dc.last,wind:this.dc.wind,combo:this.dc.combo,goalHit:this.dc.goalHit,targets:this.discTargets(),ring:this.discGoal(),thrower:this.discThrower().name,disc:this.dc.disc?{x:Math.round(this.dc.disc.x),y:Math.round(this.dc.disc.y),spin:this.dc.disc.spin}:null}:null};
  }
@@ -757,7 +797,43 @@ function playEvent(e){
  else if(e.type==='pickup')beep(740,.07,'sine',.06);
 }
 function nick(){return($('nick').value.trim()||'선수').slice(0,8);}
-function buildLobby(){
+const STYLE_COLORS=[{v:'#e53e3e',n:'빨강',cost:0},{v:'#3182ce',n:'파랑',cost:0},{v:'#38a169',n:'초록',cost:30},{v:'#805ad5',n:'보라',cost:60},{v:'#d53f8c',n:'핑크',cost:90},{v:'#1a202c',n:'블랙',cost:150}];
+const STYLE_HATS=[{v:'🧢',n:'캡모자',cost:0},{v:'⭐',n:'별',cost:0},{v:'🎧',n:'헤드셋',cost:40},{v:'🔥',n:'불꽃',cost:80},{v:'👑',n:'왕관',cost:200},{v:'🕶️',n:'선글라스',cost:120}];
+const STYLE_NUMS=[7,10,3,9,11,1,23,99];
+const BADGES={firstGoal:'⚽ 첫 골',homerun:'🎆 홈런왕',strike:'🎳 스트라이크',spare:'✨ 스페어',gold:'🌟 황금 과녁',catch3:'🧤 캐치 3회',out3:'🎯 아웃 3회',tackle3:'🦵 태클 3회',mvp:'👑 MVP',win:'🏆 첫 승리'};
+let profile={coins:50,xp:0,badges:[],owned:[],style:{color:'#e53e3e',hat:'🧢',num:7}};
+try{const saved=JSON.parse(localStorage.getItem('esports-profile')||'null');if(saved&&saved.style)profile=Object.assign(profile,saved);}catch(e){}
+function saveProfile(){try{localStorage.setItem('esports-profile',JSON.stringify(profile));}catch(e){}}
+function levelOf(xp){return Math.floor(Math.sqrt(xp/60))+1;}
+function myStyle(){return Object.assign({},profile.style);}
+function teamNames(){return[($('teamRed').value.trim()||'불꽃팀').slice(0,10),($('teamBlue').value.trim()||'파도팀').slice(0,10)];}
+function renderProfile(){
+ const lv=levelOf(profile.xp),cur=(lv-1)*(lv-1)*60,next=lv*lv*60;
+ $('profileBar').innerHTML='<span class="pill">⭐ 레벨 '+lv+'</span><span id="xpWrap"><div id="xpFill" style="width:'+Math.min(100,(profile.xp-cur)/(next-cur)*100)+'%"></div></span><span class="pill">🪙 '+profile.coins+' 코인</span><span class="pill">'+profile.style.hat+' 등번호 '+profile.style.num+'</span>';
+ const mk=(el,items,key)=>{
+   const box=$(el);box.innerHTML='';
+   items.forEach(it=>{
+     const owned=it.cost===0||profile.owned.includes(key+it.v);
+     const b=document.createElement('button');b.className='styleBtn'+(profile.style[key]===it.v?' sel':'');
+     b.textContent=(key==='color'?'⬤ ':'')+it.n+(owned?'':' 🪙'+it.cost);
+     if(key==='color')b.style.color=it.v;
+     b.onclick=()=>{
+       if(!owned){
+         if(profile.coins<it.cost){setStatus('코인이 부족해요! 경기를 해서 코인을 모아보세요.');beep(220,.15,'sawtooth',.08);return;}
+         profile.coins-=it.cost;profile.owned.push(key+it.v);setStatus(it.n+' 해금! 🎉');
+       }
+       profile.style[key]=it.v;saveProfile();renderProfile();beep(880,.09);
+     };
+     box.appendChild(b);
+   });
+ };
+ mk('styleColors',STYLE_COLORS,'color');mk('styleHats',STYLE_HATS,'hat');
+ const nb=$('styleNums');nb.innerHTML='';
+ STYLE_NUMS.forEach(n=>{const b=document.createElement('button');b.className='styleBtn'+(profile.style.num===n?' sel':'');b.textContent=n;
+   b.onclick=()=>{profile.style.num=n;saveProfile();renderProfile();beep(760,.07);};nb.appendChild(b);});
+ $('badgeBox').innerHTML=profile.badges.length?profile.badges.map(b=>'<span class="badge">'+(BADGES[b]||b)+'</span>').join(''):'<span style="opacity:.85;font-size:13px">업적 배지를 모아보세요! 첫 골 · 홈런 · 스트라이크…</span>';
+}
+function buildLobby(){renderProfile();
  const g=$('games');g.innerHTML='';
  Object.keys(GAMES).forEach(k=>{
   const d=document.createElement('div');d.className='game'+(k===selGame?' sel':'');
@@ -810,17 +886,17 @@ function showRoom(){
 function renderLobbyPlayers(){
  $('playerList').innerHTML='👥 참가자 '+lobbyPlayers.length+'명<br>'+lobbyPlayers.map((p,i)=>(i%2?'🔵':'🔴')+' '+p.name).join('　');
 }
-function startGame(humans,game,size,time,diff){
+function startGame(humans,game,size,time,diff,tnames){rewarded=false;
  mode='game';$('lobby').style.display='none';$('gameWrap').style.display='block';$('endPanel').style.display='none';
  $('btnA').textContent=GAMES[game].a;$('btnB').textContent=GAMES[game].b;
  resize();showSplash(game);
  if(isHost||mode==='solo'){
-   sim=new Sim(game,size,time,humans,diff||selDiff);
+   sim=new Sim(game,size,time,humans,diff||selDiff,tnames||teamNames());
  }
 }
 function startSolo(){
  isHost=true;mode='solo';myId='me';
- startGame([{id:'me',name:nick()}],selGame,selSize,selTime,selDiff);
+ startGame([{id:'me',name:nick(),style:myStyle()}],selGame,selSize,selTime,selDiff,teamNames());
 }
 function createRoom(){
  if(typeof Peer==='undefined'){setStatus('네트워크를 불러오지 못했어요. 인터넷을 확인해 주세요.');return;}
@@ -828,7 +904,7 @@ function createRoom(){
  setStatus('방 만드는 중…');
  peer=new Peer('jem-esports-room-'+roomCode);
  peer.on('open',()=>{
-   lobbyPlayers=[{id:'host',name:nick()}];showRoom();setStatus('방이 열렸어요! 친구에게 코드나 QR을 보여주세요.');
+   lobbyPlayers=[{id:'host',name:nick(),style:myStyle()}];showRoom();setStatus('방이 열렸어요! 친구에게 코드나 QR을 보여주세요.');
  });
  peer.on('connection',conn=>{
    conns.push(conn);
@@ -845,15 +921,21 @@ function createRoom(){
  });
 }
 function broadcastLobby(){
- conns.forEach(c=>{try{c.send({t:'lobby',players:lobbyPlayers,game:selGame,size:selSize,time:selTime,diff:selDiff,code:roomCode});}catch(e){}});
+ conns.forEach(c=>{try{c.send({t:'lobby',players:lobbyPlayers,game:selGame,size:selSize,time:selTime,diff:selDiff,code:roomCode,teamNames:teamNames()});}catch(e){}});
 }
 function onHostData(conn,data){
  if(data.t==='join'){
-   if(!lobbyPlayers.find(p=>p.id===conn.peer))lobbyPlayers.push({id:conn.peer,name:(data.name||'선수').slice(0,8)});
+   if(!lobbyPlayers.find(p=>p.id===conn.peer))lobbyPlayers.push({id:conn.peer,name:(data.name||'선수').slice(0,8),style:data.style});
    renderLobbyPlayers();broadcastLobby();beep(880,.1);
  }else if(data.t==='guess'&&sim){
    const p=sim.players.find(q=>q.humanId===conn.peer);
    if(p)sim.submitGuess(p,data.digits);
+ }else if(data.t==='cheer'&&sim){
+   const p=sim.players.find(q=>q.humanId===conn.peer);
+   if(p)sim.addCheer(p.name,p.team,String(data.text||'📣').slice(0,12));
+ }else if(data.t==='hint'&&sim){
+   const p=sim.players.find(q=>q.humanId===conn.peer);
+   if(p)sim.useHint(p);
  }else if(data.t==='input'&&sim){
    const p=sim.players.find(q=>q.humanId===conn.peer);
    if(p)applyInput(p,data);
@@ -872,10 +954,10 @@ function joinRoom(code){
  peer.on('open',id=>{
    myId=id;
    hostConn=peer.connect('jem-esports-room-'+code,{reliable:true});
-   hostConn.on('open',()=>{hostConn.send({t:'join',name:nick()});setStatus('입장했어요! 방장이 시작하면 경기가 시작돼요.');});
+   hostConn.on('open',()=>{hostConn.send({t:'join',name:nick(),style:myStyle()});setStatus('입장했어요! 방장이 시작하면 경기가 시작돼요.');});
    hostConn.on('data',data=>{
      if(data.t==='lobby'){lobbyPlayers=data.players;selGame=data.game;selSize=data.size;selTime=data.time;selDiff=data.diff||'easy';buildLobby();showRoom();}
-     else if(data.t==='start'){mode='guest';$('lobby').style.display='none';$('gameWrap').style.display='block';$('endPanel').style.display='none';
+     else if(data.t==='start'){rewarded=false;mode='guest';$('lobby').style.display='none';$('gameWrap').style.display='block';$('endPanel').style.display='none';
        $('btnA').textContent=GAMES[data.game].a;$('btnB').textContent=GAMES[data.game].b;resize();showSplash(data.game);}
      else if(data.t==='state'){remoteState=data.state;(remoteState.events||[]).forEach(playEvent);
        if(remoteState.over)showEnd(remoteState);}
@@ -885,14 +967,25 @@ function joinRoom(code){
  peer.on('error',e=>setStatus('입장 실패: 코드를 확인해 주세요. ('+e.type+')'));
 }
 function hostStart(){
- const humans=lobbyPlayers.map(p=>({id:p.id,name:p.name}));
+ const humans=lobbyPlayers.map(p=>({id:p.id,name:p.name,style:p.style}));
  conns.forEach(c=>{try{c.send({t:'start',game:selGame,diff:selDiff});}catch(e){}});
- isHost=true;startGame(humans,selGame,selSize,selTime,selDiff);
+ isHost=true;startGame(humans,selGame,selSize,selTime,selDiff,teamNames());
 }
 // input
 function myPlayer(){return sim?sim.players.find(p=>p.humanId===myId):null;}
 function sendInput(){
  if(mode==='guest'&&hostConn&&hostConn.open)hostConn.send({t:'input',dx:input.dx,dy:input.dy,a:input.a,b:input.b});
+}
+const CHEERS=['📣','🔥','👏','💪','🎉','😎'];
+function buildCheer(){
+ const bar=$('cheerBar');bar.innerHTML='';
+ CHEERS.forEach(c=>{const b=document.createElement('button');b.className='cheerBtn';b.textContent=c;
+   b.onclick=()=>sendCheer(c);bar.appendChild(b);});
+}
+function sendCheer(text){
+ beep(990,.1,'triangle',.1);
+ if(mode==='guest'&&hostConn&&hostConn.open)hostConn.send({t:'cheer',text});
+ else if(sim){const p=myPlayer();sim.addCheer(p?p.name:nick(),p?p.team:0,text);}
 }
 function setupControls(){
  const joy=$('joy'),stick=$('stick');let joyId=null;
@@ -938,7 +1031,13 @@ function buildNumPad(){
  }
  const del=document.createElement('button');del.textContent='⌫ 지우기';del.className='wide';
  del.onclick=()=>{numPick.pop();refreshNumPad();};keys.appendChild(del);
- const go=document.createElement('button');go.textContent='⚾ 치기!';go.id='guessBtn';go.className='wide';
+ const hintBtn=document.createElement('button');hintBtn.textContent='💡 힌트';hintBtn.id='hintBtn';
+ hintBtn.onclick=()=>{
+   if(mode==='guest'&&hostConn&&hostConn.open)hostConn.send({t:'hint'});
+   else if(sim){const p=myPlayer();if(p)sim.useHint(p);}
+ };
+ keys.appendChild(hintBtn);
+ const go=document.createElement('button');go.textContent='⚾ 치기!';go.id='guessBtn';
  go.onclick=submitNumPick;keys.appendChild(go);
  refreshNumPad();
 }
@@ -986,15 +1085,20 @@ function drawPlayer(ctx,p,t){
  const run=Math.sin(t*14+p.id*2)*((Math.abs(p.vx||0)+Math.abs(p.vy||0))>30?5:0);
  ctx.strokeStyle='#263238';ctx.lineWidth=6;ctx.lineCap='round';
  ctx.beginPath();ctx.moveTo(-4,8+jumpY);ctx.lineTo(-6+run,20+jumpY);ctx.moveTo(4,8+jumpY);ctx.lineTo(6-run,20+jumpY);ctx.stroke();
- const col=p.team?'#2b6cb0':'#c53030',col2=p.team?'#63b3ed':'#fc8181';
+ const col=(p.style&&p.style.color)||(p.team?'#2b6cb0':'#c53030'),col2=col;
  const grad=ctx.createLinearGradient(0,-16+jumpY,0,12+jumpY);grad.addColorStop(0,col2);grad.addColorStop(1,col);
  ctx.fillStyle=grad;ctx.beginPath();ctx.roundRect(-13,-15+jumpY,26,27,9);ctx.fill();
- ctx.fillStyle='#fff';ctx.font='900 12px sans-serif';ctx.textAlign='center';ctx.fillText(p.team?'B':'R',0,3+jumpY);
+ ctx.fillStyle='#fff';ctx.font='900 12px sans-serif';ctx.textAlign='center';ctx.fillText(p.style&&p.style.num!==undefined?p.style.num:(p.team?'B':'R'),0,3+jumpY);
  ctx.strokeStyle='#f6c89f';ctx.lineWidth=5;
  ctx.beginPath();ctx.moveTo(-12,-8+jumpY);ctx.lineTo(-19,-1+jumpY+run*.6);ctx.moveTo(12,-8+jumpY);ctx.lineTo(19,-1+jumpY-run*.6);ctx.stroke();
  ctx.fillStyle='#f6c89f';ctx.beginPath();ctx.arc(0,-24+jumpY,10,0,6.29);ctx.fill();
  ctx.fillStyle='#3b2f2f';ctx.beginPath();ctx.arc(0,-28+jumpY,10,Math.PI,6.29);ctx.fill();
  ctx.fillStyle=col;ctx.fillRect(-10,-31+jumpY,20,5);
+ if(p.style&&p.style.hat){ctx.font='15px sans-serif';ctx.textAlign='center';ctx.fillText(p.style.hat,0,-36+jumpY);}
+ if(p.boost){ctx.font='16px sans-serif';ctx.fillText('💨',-20,6+jumpY);}
+ if(p.power!==undefined&&(p.power>0)){ctx.fillStyle='rgba(0,0,0,.45)';ctx.fillRect(-16,24+jumpY,32,6);
+   ctx.fillStyle=p.power>=100?'#ffd93d':'#f6ad2d';ctx.fillRect(-16,24+jumpY,32*Math.min(1,p.power/100),6);
+   if(p.power>=100){ctx.font='13px sans-serif';ctx.fillText('🔥',20,22+jumpY);}}
  ctx.restore();
  ctx.fillStyle='rgba(0,0,0,.55)';const w=ctx.measureText(p.name).width+14;
  ctx.font='700 12px sans-serif';const tw=ctx.measureText(p.name).width+14;
@@ -1013,6 +1117,7 @@ function drawBall(ctx,b,game){
    ctx.strokeStyle='rgba(255,255,255,.75)';ctx.lineWidth=2.4;
    ctx.beginPath();ctx.arc(0,0,b.r*.72,b.spin,b.spin+3.4);ctx.stroke();
  }
+ if(b.powerShot){ctx.font='22px sans-serif';ctx.textAlign='center';ctx.fillText('🔥',0,-b.r-4);}
  ctx.restore();
 }
 function field(ctx,game){
@@ -1172,6 +1277,9 @@ function drawDisc(ctx,st,t){
  const dc=st.dc;
  const targets=dc.targets||[];
  targets.forEach(tg=>{
+   if(tg.gold){const gg=ctx.createRadialGradient(tg.x-8,tg.y-8,4,tg.x,tg.y,tg.r);gg.addColorStop(0,'#fffbe6');gg.addColorStop(1,'#d69e2e');
+     ctx.fillStyle=gg;ctx.beginPath();ctx.arc(tg.x,tg.y,tg.r,0,6.29);ctx.fill();ctx.strokeStyle='#975a16';ctx.lineWidth=3;ctx.stroke();
+     ctx.fillStyle='#744210';ctx.font='900 15px sans-serif';ctx.textAlign='center';ctx.fillText('🌟8점',tg.x,tg.y+5);return;}
    if(tg.item){ctx.fillStyle='#ffd93d';ctx.strokeStyle='#b7791f';ctx.lineWidth=3;
      ctx.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,r=i%2?tg.r*.48:tg.r;const x=tg.x+Math.cos(a)*r,y=tg.y+Math.sin(a)*r;i?ctx.lineTo(x,y):ctx.moveTo(x,y);}ctx.closePath();ctx.fill();ctx.stroke();
      ctx.fillStyle='#744210';ctx.font='900 14px sans-serif';ctx.textAlign='center';ctx.fillText('⭐4점',tg.x,tg.y+5);return;}
@@ -1280,7 +1388,8 @@ function render(st,t){updateNumPad(st);
  const cv=$('cv'),ctx=cv.getContext('2d');
  const sx=cv.width/W,sy=cv.height/H,s=Math.min(sx,sy);
  ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#0b1e3a';ctx.fillRect(0,0,cv.width,cv.height);
- ctx.setTransform(s,0,0,s,(cv.width-W*s)/2,(cv.height-H*s)/2);
+ const shx=st.shake>0?rnd(-7,7)*st.shake*2:0,shy=st.shake>0?rnd(-5,5)*st.shake*2:0;
+ ctx.setTransform(s,0,0,s,(cv.width-W*s)/2+shx*s,(cv.height-H*s)/2+shy*s);
  if(st.game==='baseball')drawBaseball(ctx,st,t);
  else if(st.game==='disc')drawDisc(ctx,st,t);
  else if(st.game==='bowling')drawBowling(ctx,st,t);
@@ -1307,23 +1416,67 @@ function render(st,t){updateNumPad(st);
    confetti=confetti.filter(c=>{c.life-=0.016;c.x+=c.vx*0.016;c.y+=c.vy*0.016;c.vy+=160*0.016;ctx.globalAlpha=Math.min(1,c.life);ctx.fillStyle=c.c;ctx.fillRect(c.x,c.y,c.r,c.r*0.6);ctx.globalAlpha=1;return c.life>0&&c.y<H+20;});
    (st.particles||[]).forEach(pt=>{ctx.globalAlpha=Math.max(0,pt.life*1.6);ctx.fillStyle=pt.color;ctx.beginPath();ctx.arc(pt.x,pt.y,pt.r,0,6.29);ctx.fill();ctx.globalAlpha=1;});
  }
+ // cheers floating (all games)
+ (st.cheers||[]).forEach(c=>{
+   ctx.globalAlpha=Math.min(1,c.life);
+   ctx.font='900 30px sans-serif';ctx.textAlign='center';
+   ctx.fillText(c.text,c.x,c.y);
+   ctx.font='800 13px sans-serif';ctx.fillStyle='#fff';
+   ctx.fillText(c.name,c.x,c.y+18);ctx.globalAlpha=1;
+ });
+ if(st.msg&&st.msg!==lastMsg&&(st.msg.includes('골')||st.msg.includes('홈런')||st.msg.includes('스트라이크')||st.msg.includes('파워샷')||st.msg.includes('필살'))){
+   for(let i=0;i<50;i++)confetti.push({x:480+rnd(-300,300),y:-10,vx:rnd(-50,50),vy:rnd(130,320),life:rnd(1,1.9),c:['#ffd93d','#fc8181','#63b3ed','#68d391','#e9d8fd'][i%5],r:rnd(3,6)});
+ }
+ if(st.game==='baseball'||st.game==='disc'||st.game==='bowling'){
+   confetti=confetti.filter(c=>{c.life-=0.016;c.x+=c.vx*0.016;c.y+=c.vy*0.016;c.vy+=160*0.016;ctx.globalAlpha=Math.min(1,c.life);ctx.fillStyle=c.c;ctx.fillRect(c.x,c.y,c.r,c.r*0.6);ctx.globalAlpha=1;return c.life>0&&c.y<H+20;});
+   (st.particles||[]).forEach(pt=>{ctx.globalAlpha=Math.max(0,pt.life*1.6);ctx.fillStyle=pt.color;ctx.beginPath();ctx.arc(pt.x,pt.y,pt.r,0,6.29);ctx.fill();ctx.globalAlpha=1;});
+ }
  const vg=ctx.createRadialGradient(480,270,320,480,270,640);
  vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(0,0,0,.22)');
  ctx.fillStyle=vg;ctx.fillRect(0,0,W,H);
  // HUD
  const mm=st.game==='baseball'||st.game==='disc'||st.game==='bowling'?'':(' · ⏱ '+Math.floor(st.time/60)+':'+String(st.time%60).padStart(2,'0'));
- $('hud').textContent='🔴 '+st.score[0]+' : '+st.score[1]+' 🔵'+mm;
+ $('hud').textContent='🔴 '+(st.teamNames?st.teamNames[0]:'')+' '+st.score[0]+' : '+st.score[1]+' '+(st.teamNames?st.teamNames[1]:'')+' 🔵'+mm;
  $('msg').textContent=st.msg||'';
  const top=st.players.slice().sort((a,b)=>b.score-a.score).slice(0,5);
  $('rank').innerHTML='🏅 순위<br>'+top.map((p,i)=>(i+1)+'. '+(p.team?'🔵':'🔴')+p.name+' '+p.score).join('<br>');
 }
+let rewarded=false;
 function showEnd(st){
  if($('endPanel').style.display==='flex')return;
  $('endPanel').style.display='flex';
- $('endTitle').textContent=st.score[0]===st.score[1]?'🤝 무승부!':(st.score[0]>st.score[1]?'🔴 빨강 팀 승리!':'🔵 파랑 팀 승리!');
+ const tn=st.teamNames||['빨강 팀','파랑 팀'];
+ const draw=st.score[0]===st.score[1];
+ $('endTrophy').textContent=draw?'🤝':'🏆';
+ $('endTitle').textContent=draw?'무승부!':((st.score[0]>st.score[1]?'🔴 '+tn[0]:'🔵 '+tn[1])+' 승리!');
  $('endScore').textContent=st.score[0]+' : '+st.score[1];
  const top=st.players.slice().sort((a,b)=>b.score-a.score);
- $('endList').innerHTML=top.map((p,i)=>(['🥇','🥈','🥉'][i]||'　'+(i+1)+'.')+' '+(p.team?'🔵':'🔴')+' '+p.name+' — '+p.score+'점').join('<br>');
+ const mvp=top[0];
+ $('endMvp').textContent=mvp?'👑 MVP: '+(mvp.style?mvp.style.hat+' ':'')+mvp.name+' ('+mvp.score+'점)':'';
+ $('endList').innerHTML=top.map((p,i)=>(['🥇','🥈','🥉'][i]||'　'+(i+1)+'.')+' '+(p.team?'🔵':'🔴')+' '+(p.style?p.style.hat+' ':'')+p.name+' — '+p.score+'점').join('<br>');
+ if(!rewarded){
+   rewarded=true;
+   const me=st.players.find(p=>p.name===nick())||top.find(p=>!p.bot);
+   let coins=10,xp=20;const newBadges=[];
+   if(me){
+     coins+=me.score*3;xp+=me.score*6;
+     const myTeamWon=!draw&&((st.score[0]>st.score[1]?0:1)===me.team);
+     if(myTeamWon){coins+=30;xp+=40;if(!profile.badges.includes('win'))newBadges.push('win');}
+     if(mvp&&me.name===mvp.name){coins+=20;xp+=30;if(!profile.badges.includes('mvp'))newBadges.push('mvp');}
+     const stt=me.stats||{};
+     const check=(cond,key)=>{if(cond&&!profile.badges.includes(key))newBadges.push(key);};
+     check(stt.goals>0,'firstGoal');check(stt.homeruns>0,'homerun');check(stt.strikes>0,'strike');
+     check(stt.spares>0,'spare');check(stt.gold>0,'gold');check(stt.catches>=3,'catch3');
+     check(stt.outs>=3,'out3');check(stt.tackles>=3,'tackle3');
+   }
+   const beforeLv=levelOf(profile.xp);
+   profile.coins+=coins;profile.xp+=xp;
+   newBadges.forEach(b=>profile.badges.push(b));
+   saveProfile();renderProfile();
+   const afterLv=levelOf(profile.xp);
+   $('endReward').innerHTML='🪙 +'+coins+' 코인 · ⭐ +'+xp+' XP'+(afterLv>beforeLv?'<br>🎉 레벨 업! Lv.'+afterLv:'')+(newBadges.length?'<br>🏅 새 업적: '+newBadges.map(b=>BADGES[b]).join(' · '):'');
+   [523,659,784,1046,1318].forEach((f,i)=>setTimeout(()=>beep(f,.25,'triangle',.14),i*130));
+ }
 }
 let lastTs=0,sendTimer=0,inputTimer=0;
 function loop(ts){
@@ -1348,7 +1501,7 @@ function loop(ts){
  if(inputTimer<=0){inputTimer=0.05;sendInput();}
 }
 function init(){
- buildLobby();setupControls();buildNumPad();resize();
+ buildLobby();setupControls();buildNumPad();buildCheer();resize();
  $('soloBtn').onclick=startSolo;
  $('ruleClose').onclick=()=>{$('ruleModal').style.display='none';};
  $('ruleModal').onclick=e=>{if(e.target.id==='ruleModal')$('ruleModal').style.display='none';};
