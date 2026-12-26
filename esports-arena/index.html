@@ -2544,7 +2544,10 @@ function renderDisc(ctx,st,t,myHid){
     }
     const cols=tg.moving?['#ffffff','#9a6bff','#f3e8ff','#9a6bff']:['#ffffff','#e8434d','#ffe4e4','#e8434d'];
     [[tg.r,cols[0]],[tg.r*.72,cols[1]],[tg.r*.42,cols[2]],[tg.r*.2,cols[1]]].forEach(([r,c])=>{ ctx.fillStyle=c; ctx.beginPath(); ctx.arc(tg.x,tg.y,r,0,TAU); ctx.fill(); });
-    ctx.fillStyle='#12264b'; ctx.font='900 17px "Apple SD Gothic Neo",sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText(tg.pts+'점',tg.x,tg.y+1);
+    ctx.font='900 16px "Apple SD Gothic Neo",sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
+    const lbl=tg.pts+'점', lw=ctx.measureText(lbl).width+14;
+    ctx.fillStyle='#ffffff'; ctx.beginPath(); ctx.roundRect(tg.x-lw/2,tg.y-11,lw,22,10); ctx.fill();
+    ctx.fillStyle='#12264b'; ctx.fillText(lbl,tg.x,tg.y+1);
     ctx.strokeStyle='rgba(0,0,0,.25)'; ctx.lineWidth=2; ctx.beginPath(); ctx.arc(tg.x,tg.y,tg.r,0,TAU); ctx.stroke();
   });
   // ring
