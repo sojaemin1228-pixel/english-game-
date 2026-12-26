@@ -180,7 +180,7 @@ h1.title{margin:0;font-size:clamp(23px,4.6vw,42px);font-weight:900;letter-spacin
 #pauseBtn{left:max(8px,var(--safe-l));top:8px}
 #soundBtn{left:max(8px,var(--safe-l));top:54px}
 #verBadge{position:absolute;right:max(8px,var(--safe-r));top:8px;background:rgba(9,23,48,.72);color:#fff;font-size:11px;font-weight:900;border-radius:999px;padding:3px 9px;border:2px solid rgba(255,255,255,.4);z-index:8;pointer-events:none}
-@media(max-width:640px){#verBadge{font-size:0;padding:3px 7px;top:6px;right:max(6px,var(--safe-r))}#verBadge::after{content:'v2';font-size:10px;line-height:1.3}}
+@media(max-width:640px){#verBadge{font-size:0;padding:3px 7px;top:6px;right:max(6px,var(--safe-r))}#verBadge::after{content:'v3';font-size:10px;line-height:1.3}}
 @media(max-width:520px){.hud{font-size:12.5px;gap:5px;padding:4px 9px}.hud .tname{max-width:56px}}
 @media(max-width:380px){.hud{font-size:11.5px;gap:4px;padding:3px 7px}.hud .tname{max-width:46px}}
 #rotateHint{position:absolute;left:50%;top:82px;transform:translateX(-50%);display:none;font-size:10.5px;font-weight:800;color:rgba(255,255,255,.78);background:rgba(9,23,48,.55);border-radius:999px;padding:3px 10px;pointer-events:none;z-index:5;white-space:nowrap}
@@ -228,6 +228,11 @@ h1.title{margin:0;font-size:clamp(23px,4.6vw,42px);font-weight:900;letter-spacin
 #btnA{right:max(16px,var(--safe-r));bottom:max(24px,calc(env(safe-area-inset-bottom,0px) + 14px));width:102px;height:102px;font-size:17px;background:radial-gradient(circle at 34% 28%,#ff9a8a,#e8434d 62%,#a81f2c)}
 #btnB{right:calc(max(16px,var(--safe-r)) + 112px);bottom:var(--btn-b);width:78px;height:78px;font-size:14px;background:radial-gradient(circle at 34% 28%,#8fc7ff,#2f7de1 62%,#174ea6)}
 #btnC{right:calc(max(16px,var(--safe-r)) + 104px);bottom:calc(var(--btn-b) + 88px);width:78px;height:78px;font-size:14px;background:radial-gradient(circle at 34% 28%,#8ff5c4,#18b06a 62%,#0b6e40)}
+#btnC.passmode{background:radial-gradient(circle at 34% 28%,#c9ffe9,#22d68c 60%,#0a8f56);animation:passGlow .68s ease-in-out infinite alternate}
+@keyframes passGlow{from{box-shadow:0 5px 0 rgba(0,0,0,.38),inset 0 2px 0 rgba(255,255,255,.55),0 0 0 4px rgba(125,242,168,.30),0 0 14px rgba(90,240,170,.60)}to{box-shadow:0 5px 0 rgba(0,0,0,.38),inset 0 2px 0 rgba(255,255,255,.65),0 0 0 6px rgba(125,242,168,.52),0 0 30px rgba(130,255,195,.95)}}
+.act .lbl{display:inline-flex;align-items:center;justify-content:center}
+.act .pico{width:1.08em;height:1.08em;display:inline-block;flex:none;margin-right:1px;fill:none;stroke:#fff;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 1px 0 rgba(0,0,0,.35))}
+.act .pico circle{fill:#fff;stroke:none}
 @media(max-width:480px){
   #joy{width:108px;height:108px;left:max(14px,var(--safe-l));bottom:max(28px,calc(env(safe-area-inset-bottom,0px) + 18px))}
   #stick{width:48px;height:48px;margin:-24px 0 0 -24px}
@@ -316,7 +321,7 @@ h1.title{margin:0;font-size:clamp(23px,4.6vw,42px);font-weight:900;letter-spacin
 .endBtns .btn{padding:11px 18px;font-size:16px}
 .endNote{text-align:center;font-size:11px;font-weight:700;color:#b8cdf0;margin-top:6px}
 
-/* ================= v2 TWILIGHT ESPORTS THEME ================= */
+/* ================= v2–v3 TWILIGHT ESPORTS THEME ================= */
 #lobby{background:
   radial-gradient(1100px 520px at 50% -140px, rgba(255,190,90,.42), transparent 65%),
   radial-gradient(700px 500px at 86% 30%, rgba(255,46,136,.22), transparent 70%),
@@ -461,7 +466,7 @@ h1.title .hl{color:#ff2e88;display:inline-block}
             <button class="btn blue" id="joinBtn">🚪 코드로 입장</button>
           </div>
           <div id="status"></div>
-          <div class="help">조이스틱 이동 · <b>빨간 버튼</b> 던지기/슛/굴리기(길게 눌러 파워!) · <b>파란 버튼</b> 잡기/태클/점프 · <b>초록 버튼</b> 대시/패스<br>PC: WASD·방향키 이동 · Space/Z=A · X/K=B · C/L=C · Esc/P=일시정지</div>
+          <div class="help">조이스틱 이동 · <b>빨간 버튼</b> 던지기/슛/굴리기(길게 눌러 파워!) · <b>파란 버튼</b> 잡기/태클/점프 · <b>초록 버튼</b> 패스(공 들었을 때)/대시<br>PC: WASD·방향키 이동 · Space/Z=A · X/K=B · C/L=C · Esc/P=일시정지</div>
         </div>
         <div class="card cream" id="roomPanel">
           <h2>🎟️ 우리 방 <span class="tag">대기실</span></h2>
@@ -495,7 +500,7 @@ h1.title .hl{color:#ff2e88;display:inline-block}
   <div id="msg"></div>
   <button id="pauseBtn" class="cornerBtn" aria-label="일시정지">⏸</button>
   <button id="soundBtn" class="cornerBtn" aria-label="소리 켜기/끄기">🔊</button>
-  <div id="verBadge">v2 · e스포츠 아레나</div>
+  <div id="verBadge">v3 · e스포츠 아레나</div>
   <div id="rotateHint">↻ 가로로 돌리면 화면이 꽉 차요!</div>
   <div class="emoteBar" id="emoteBar"></div>
   <div id="joy"><span class="chev up">▲</span><span class="chev down">▼</span><span class="chev left">◀</span><span class="chev right">▶</span><div id="stick"></div></div>
@@ -555,7 +560,7 @@ h1.title .hl{color:#ff2e88;display:inline-block}
 <script>
 'use strict';
 /* ============================================================
-   우리 반 e스포츠 아레나 v2  —  core / data / audio / profile / avatar
+   우리 반 e스포츠 아레나 v3  —  core / data / audio / profile / avatar
    ============================================================ */
 const W=960, H=540;
 const $=id=>document.getElementById(id);
@@ -576,10 +581,10 @@ if(typeof CanvasRenderingContext2D!=='undefined'&&!CanvasRenderingContext2D.prot
 
 /* ---------- Sport metadata & SVG icons ---------- */
 const GAMES={
-  dodge:{name:'피구',tag:'DODGEBALL',desc:'차지 파워샷·퍼펙트 캐치·대시 회피!',a:'던지기',b:'잡기',c:'대시',hasC:true},
+  dodge:{name:'피구',tag:'DODGEBALL',desc:'차지 파워샷·패스 콤보·퍼펙트 캐치!',a:'던지기',b:'잡기',c:'대시',hasC:true},
   soccer:{name:'미니 축구',tag:'MINI SOCCER',desc:'드리블·태클·필살 슛! 🧤 자동 골키퍼',a:'슛',b:'태클',c:'패스',hasC:true},
   baseball:{name:'숫자 야구',tag:'NUMBER BALL',desc:'1~9 숫자 4개를 맞혀 홈런까지!',a:'치기',b:'힌트',c:'',hasC:false},
-  gaga:{name:'가가볼',tag:'GAGA BALL',desc:'팔각 코트에서 점프 피하기·뱅크샷!',a:'굴리기',b:'점프',c:'대시',hasC:true},
+  gaga:{name:'가가볼',tag:'GAGA BALL',desc:'넓어진 팔각 코트에서 패스·점프·뱅크샷!',a:'굴리기',b:'점프',c:'대시',hasC:true},
   disc:{name:'플라잉디스크',tag:'FLYING DISC',desc:'바람을 읽고 과녁·링을 통과!',a:'던지기',b:'',c:'',hasC:false},
   bowling:{name:'볼링',tag:'BOWLING',desc:'위치→각도→파워·스핀 스트라이크!',a:'굴리기',b:'',c:'',hasC:false}
 };
@@ -624,8 +629,8 @@ function iconSvg(k,cls){
 /* ---------- Rules ---------- */
 const RULES={
  dodge:{goal:'공을 던져 상대를 맞히고, 공은 잡아서 되던지자!',diagram:'🔴🏃  〰️🔴〰️  🏃🔵',
-  control:['왼쪽 화면 아무 곳이나 누르고 끌어서 이동해요. 중앙선은 넘을 수 없어요.','🔴 던지기: 꾹 눌러 차지! 놓으면 던져요. 가득 채우면 🔥파이어 샷!','🔵 잡기: 공이 닿기 직전에 누르면 PERFECT CATCH! 상대를 아웃시키고 +1점, 0.3초 슬로모션!','🟢 대시: 짧게 순간이동하듯 굴러 공을 피해요(무적).'],
-  score:['공에 맞으면 아웃! 던진 팀이 +1점, 4초 뒤 부활해요.','퍼펙트 캐치에 성공하면 잡은 팀이 +1점 보너스!','벽에 맞고 튕겨 나온 공도 살아 있어요!','⚡🧲🔴 아이템: 스피드 신발·자석 글러브·빅볼!','🔥 피버 타임(마지막 25초): 골든볼이 되어 득점 2배!'],
+  control:['왼쪽 화면 아무 곳이나 누르고 끌어서 이동해요. 중앙선은 넘을 수 없어요.','🔴 던지기: 꾹 눌러 차지! 놓으면 던져요. 가득 채우면 🔥파이어 샷!','🟢 패스/대시: 공을 들면 🟢패스! 초록 점선으로 표시된 팀원에게 빠른 패스(팀원은 아웃되지 않아요). 공이 없을 땐 🟢대시로 무적으로 피해요.','🔵 잡기: 공이 닿기 직전에 누르면 PERFECT CATCH! 상대를 아웃시키고 +1점, 0.3초 슬로모션!'],
+  score:['공에 맞으면 아웃! 던진 팀이 +1점, 4초 뒤 부활해요.','퍼펙트 캐치에 성공하면 잡은 팀이 +1점 보너스!','🤝 패스를 받고 1.5초 안에 던지면 ⚡COMBO PASS! 슛이 조금 더 빨라져요.','벽에 맞고 튕겨 나온 공도 살아 있어요!','⚡🧲🔴 아이템: 스피드 신발·자석 글러브·빅볼!','🔥 피버 타임(마지막 25초): 골든볼이 되어 득점 2배!'],
   win:['시간이 끝났을 때 점수가 많은 팀이 승리!']},
  soccer:{goal:'공을 몰고 골대에 넣어 이겨요!',diagram:'🔴⚽  ➡️  🥅🔵',
   control:['왼쪽 화면 아무 곳이나 누르고 끌어서 빠르게 드리블해요.','🔴 슛: 꾹 눌러 차지! 놓으면 슛. 가득 채우면 ⚡필살 슛! 스틱 방향으로 조준돼요.','🟢 패스: 가까운 팀원에게 자동 리드 패스! (1:1은 벽 패스)','🔵 태클: 슬라이딩 태클로 상대 공을 뺏어요. 빗나가면 잠깐 굳어요.'],
@@ -633,11 +638,11 @@ const RULES={
   win:['시간이 끝났을 때 골이 많은 팀이 승리!']},
  baseball:{goal:'1~9 중 서로 다른 숫자 4개를 추리해 맞힌 만큼 치고 달려요!',diagram:'1️⃣2️⃣3️⃣4️⃣ ⚾ 🏃➡️1️⃣➡️2️⃣➡️3️⃣➡️🏠',
   control:['내 차례가 되면 숫자판에서 1~9 중 서로 다른 4개를 골라요.','⚾ 치기!를 누르면 결과가 나와요.','💡 힌트: 팀마다 2번, 정답 숫자 하나의 자리를 알려줘요.'],
-  score:['자리까지 맞히면 S, 숫자만 맞히면 B!','1S=1루타 · 2S=2루타 · 3S=3루타 · 4S=홈런!','0S=아웃 · 아웃 4개 또는 타석 15회면 공수 교대!','한 번 낸 조합은 다시 낼 수 없어요. 홈런을 치면 정답이 새로 바뀌어요!','🔥 피버 이닝(2회): 득점 2배!'],
+  score:['자리까지 맞히면 S, 숫자만 맞히면 B!','1S=1루타 · 2S=2루타 · 3S=3루타 · 4S=홈런!','0S=아웃 · 2아웃 또는 타석 15회면 공수 교대!','한 번 낸 조합은 다시 낼 수 없어요. 홈런을 치면 정답이 새로 바뀌어요!','🔥 피버 이닝(2회): 득점 2배!'],
   win:['2이닝 동안 점수가 많은 팀! 동점이면 연장 1이닝, 그래도 동점이면 무승부.']},
  gaga:{goal:'팔각 코트에서 공을 굴려 상대 발을 맞혀요!',diagram:'⬡ 🔴💨  🦶  💨🔵',
-  control:['왼쪽 화면 아무 곳이나 누르고 끌어서 빠르게 이동! 팔각 벽 안에서만 움직여요.','🔴 굴리기: 꾹 눌러 차지 → 놓으면 굴러요. 가득 채우면 🔥파워 스핀!','🔵 점프: 공이 발밑을 지나가게 피해요!','🟢 대시: 짧게 굴러 무적으로 피해요.'],
-  score:['굴러온 공이 발에 맞으면 아웃! 상대 +1점, 4초 뒤 부활.','벽에 맞고 튕기는 뱅크샷도 살아 있어요!','⚡🧲🔴 아이템: 스피드·자석·빅볼!','🔥 피버 타임(마지막 25초): 공이 빨라지고 골든볼 2배!'],
+  control:['왼쪽 화면 아무 곳이나 누르고 끌어서 빠르게 이동! 넓어진 팔각 벽 안에서만 움직여요.','🔴 굴리기: 꾹 눌러 차지 → 놓으면 굴러요. 가득 채우면 🔥파워 스핀!','🟢 패스/대시: 공을 들면 🟢패스! 초록 점선으로 표시된 팀원에게 빠른 패스(팀원은 아웃되지 않아요). 공이 없을 땐 🟢대시로 무적으로 피해요.','🔵 점프: 공이 발밑을 지나가게 피해요!'],
+  score:['굴러온 공이 발에 맞으면 아웃! 상대 +1점, 4초 뒤 부활.','🤝 패스를 받고 1.5초 안에 굴리면 ⚡COMBO PASS! 공이 조금 더 빨라져요.','벽에 맞고 튕기는 뱅크샷도 살아 있어요!','⚡🧲🔴 아이템: 스피드·자석·빅볼!','🔥 피버 타임(마지막 25초): 공이 빨라지고 골든볼 2배!'],
   win:['시간이 끝났을 때 점수가 많은 팀이 승리!']},
  disc:{goal:'원반을 던져 과녁을 맞히고 링을 통과시켜요!',diagram:'🥏💨 ➡️ 🎯 ⭕',
   control:['방향이 움직일 때 🔴버튼으로 각도 고정!','힘 게이지가 움직일 때 다시 🔴버튼으로 던지기! (점선 미리보기 참고)','바람 화살표를 보고 조준하세요. 바람이 원반을 밀어요!'],
@@ -1073,7 +1078,7 @@ const DIFF={
   normal:{sp:0.80,react:0.9,err:34,catch:0.30,pow:0.88},
   hard:{sp:0.95,react:1.35,err:12,catch:0.52,pow:0.96}
 };
-const GAGA_RX=332, GAGA_RY=234, OCT_C=Math.cos(Math.PI/8);
+const GAGA_RX=424, GAGA_RY=242, OCT_C=Math.cos(Math.PI/8);
 const BOT_NAMES=['번개','호돌','콩콩','모찌','두부','라라','토리','삐요'];
 const BOT_HATS=['cap','star','headset','shades','flame','crown'];
 const BOT_NUMS=[3,8,11,17,21,24,33,9];
@@ -1113,12 +1118,12 @@ function makePlayer(id,name,team,bot,style,humanId){
   return {id,humanId:humanId||null,name,team,bot:!!bot,style:{hat:style&&style.hat||'none',num:(style&&style.num)||7},
     x:0,y:0,hx:0,hy:0,vx:0,vy:0,dx:0,dy:0,dir:team?Math.PI:0,face:team?-1:1,
     alive:true,respawn:0,hasBall:false,cool:0,flash:0,jump:0,stun:0,
-    tackle:0,tackleCd:0,tackleDir:0,passCd:0,charge:0,charging:false,catchT:0,
+    tackle:0,tackleCd:0,tackleDir:0,passCd:0,charge:0,charging:false,catchT:0,passComboT:0,lastPassFromId:0,lastPassFromT:0,
     dashT:0,dashCd:0,dashDir:0,boost:0,magnet:0,big:0,emote:null,emoteT:0,
     score:0,botSkill:rnd(0.75,1.15),botCharge:0.6,botDecide:0,gk:false,holdT:0,diveT:0,diveCd:0,diveDir:0,
     stats:{outs:0,catches:0,perfect:0,goals:0,saves:0,homeruns:0,strikes:0,spares:0,gold:0,tackles:0,passes:0,items:0,pins:0,points:0,maxCombo:0,deaths:0}};
 }
-const BB_LEN=4, BB_OUTS=4, BB_ATBATS=15;
+const BB_LEN=4, BB_OUTS=2, BB_ATBATS=15;
 
 class Sim{
   constructor(game,perTeam,duration,humans,diff,teamNames,opts){
@@ -1128,7 +1133,7 @@ class Sim{
     this.itemsOn=!(opts&&opts.items===false);
     this.t=0; this.score=[0,0]; this.msg=''; this.msgT=0; this.over=false;
     this.freeze=0; this.slow=0; this.shake=0; this.celebrate=0; this.fever=false;
-    this.events=[]; this.parts=[]; this.popups=[]; this.items=[]; this.itemTimer=rnd(5.5,8);
+    this.events=[]; this.parts=[]; this.popups=[]; this.items=[]; this.itemTimer=rnd(5.5,8); this.botPassCd=0;
     this.players=[]; this.balls=[]; this.uid=1;
     const hs=(humans||[]).slice();
     const total=perTeam*2, teamCount=[0,0];
@@ -1163,7 +1168,7 @@ class Sim{
     this.players.forEach(p=>p.hasBall=false);
     const first=this.players.find(p=>p.team===0)||this.players[0];
     first.hasBall=true;
-    this.balls=[{x:first.x+24,y:first.y,vx:0,vy:0,r:15,heldBy:first.id,team:0,thrower:0,flying:false,spin:0,powerShot:false,power:0,golden:false,looseT:0,curve:0}];
+    this.balls=[{x:first.x+24,y:first.y,vx:0,vy:0,r:15,heldBy:first.id,team:0,thrower:0,flying:false,spin:0,powerShot:false,power:0,golden:false,looseT:0,curve:0,isPass:false,passTo:0,passFrom:0,fromTeam:-1}];
   }
   initBaseball(){
     this.bb={inning:1,half:0,outs:0,atBats:0,bases:[0,0,0],secret:this.newSecret(),history:[],used:[],hints:[2,2],phase:'guess',pt:0.9,batterIdx:0,anim:null,last:null,swingMsg:'1~9 숫자 4개를 골라 쳐보세요!',hintMsg:'',lastResult:''};
@@ -1182,7 +1187,7 @@ class Sim{
   }
   spawnPos(p,idx){
     const per=this.perTeam, t=per===1?0.5:idx/(per-1);
-    if(this.game==='gaga'){ const a=(p.team?0:Math.PI)+(t-0.5)*2.0; return {x:480+Math.cos(a)*205,y:285+Math.sin(a)*130}; }
+    if(this.game==='gaga'){ const a=(p.team?0:Math.PI)+(t-0.5)*2.0; return {x:480+Math.cos(a)*262,y:285+Math.sin(a)*136}; }
     if(p.gk)return {x:p.team?894:66,y:285};
     if(this.game==='soccer'){ return {x:p.team?800:160,y:285+(t-0.5)*240}; }
     return {x:p.team?800:160,y:120+t*330};
@@ -1255,7 +1260,8 @@ class Sim{
     else if(this.game==='gaga'){ if(p.jump<=0){ p.jump=0.55; this.ev('jump',p.x,p.y); } }
   }
   onC(p){
-    if(this.game==='dodge'||this.game==='gaga')this.tryDash(p);
+    if(this.game==='dodge'){ if(p.hasBall&&this.dodgePass(p))return; this.tryDash(p); }
+    else if(this.game==='gaga'){ if(p.hasBall&&this.gagaPass(p))return; this.tryDash(p); }
     else if(this.game==='soccer')this.soccerPass(p);
   }
   tryDash(p){
@@ -1279,6 +1285,8 @@ class Sim{
     if(p.holdT>-2)p.holdT-=dt; if(p.diveT>0)p.diveT-=dt; if(p.diveCd>0)p.diveCd-=dt;
     if(p.emoteT>0)p.emoteT-=dt; else if(p.emote)p.emote=null;
     if(p.passTargetT>0)p.passTargetT-=dt;
+    if(p.passComboT>0)p.passComboT-=dt;
+    if(p.lastPassFromT>0)p.lastPassFromT-=dt;
     if(p.charging)p.charge=Math.min(1,p.charge+dt/0.72);
     if(p.tackle>0){ p.tackle-=dt; if(p.tackle<=0){ p.tackle=0; p.stun=Math.max(p.stun,0.3); p.vx*=.2; p.vy*=.2; } }
     if(!p.alive){
@@ -1401,6 +1409,7 @@ class Sim{
     if(this.time<=0){ this.time=0; this.finish(); return; }
     this.updateFever();
     if(this.game==='dodge'){
+      if(this.botPassCd>0)this.botPassCd-=dt;
       this.players.forEach(p=>this.botDodge(p,dt));
       this.players.forEach(p=>{ this.updCommon(p,dt); this.movePlayer(p,dt,p.bot?250*this.D.sp:268); });
       this.separatePlayers(); this.stepBallDodge(dt); this.stepItems(dt);
@@ -1410,6 +1419,7 @@ class Sim{
       this.players.forEach(p=>{ this.updCommon(p,dt); this.movePlayer(p,dt,p.gk?gkSp:(p.bot?318*this.D.sp:326)); });
       this.separatePlayers(); this.stepBallSoccer(dt); this.stepItems(dt);
     } else if(this.game==='gaga'){
+      if(this.botPassCd>0)this.botPassCd-=dt;
       this.players.forEach(p=>this.botGaga(p,dt));
       this.players.forEach(p=>{ this.updCommon(p,dt); this.movePlayer(p,dt,p.bot?258*this.D.sp:276); });
       this.separatePlayers(); this.stepBallGaga(dt); this.stepItems(dt);
@@ -1431,25 +1441,103 @@ class Sim{
     let sp=530+ch*340, r=15, pw=0;
     if(ch>=0.98){ sp=990; r=19; pw=1; this.say('🔥 '+p.name+' 파이어 샷!!'); this.popup('FIRE SHOT!',p.x,p.y-44,'#ffb020',18); }
     if(p.big>0){ sp*=1.1; r=Math.max(r,20); }
+    let combo=false;
+    if(p.passComboT>0){ combo=true; p.passComboT=0; sp*=1.12; }
     ball.x=p.x+Math.cos(a)*(22+r*0.4); ball.y=p.y+Math.sin(a)*(22+r*0.4);
     ball.r=r; ball.power=pw; ball.powerShot=!!pw; ball.golden=this.fever;
     ball.team=p.team; ball.thrower=p.id; ball.vx=Math.cos(a)*sp; ball.vy=Math.sin(a)*sp;
     ball.spin=0; ball.looseT=0; ball.flyT=0; ball.flying=true;
+    ball.isPass=false; ball.passTo=0; ball.passFrom=0; ball.fromTeam=-1;
     p.cool=0.25;
     this.ev(pw?'fire':'throw',p.x,p.y);
     this.burst(ball.x,ball.y,pw?'#ffb020':'#ffffff',pw?18:6,200);
+    if(combo){ this.popup('COMBO PASS!',p.x,p.y-60,'#ffe066',17); this.burst(ball.x,ball.y,'#ffe066',14,260); this.addRing(p.x,p.y,'#ffe066',34); }
+  }
+  /* ---------- dodgeball pass ---------- */
+  dodgeOpenScore(q){
+    let nearFoe=480;
+    for(const o of this.players){ if(o.team===q.team||!o.alive)continue; const d=Math.hypot(o.x-q.x,o.y-q.y); if(d<nearFoe)nearFoe=d; }
+    const open=clamp(nearFoe/480,0,1);
+    const toward=q.team===0?clamp((q.x-56)/392,0,1):clamp((904-q.x)/392,0,1);
+    return open*0.8+toward*0.2;
+  }
+  dodgePassTarget(p){
+    if(!p||!p.alive||!p.hasBall)return 0;
+    const mates=this.players.filter(q=>q.alive&&q.team===p.team&&q.id!==p.id);
+    if(!mates.length)return 0;
+    const mx=p.dx||0,my=p.dy||0,mv=Math.hypot(mx,my);
+    const fx=mv>0.25?mx/mv:Math.cos(p.dir||0), fy=mv>0.25?my/mv:Math.sin(p.dir||0);
+    let best=null,bs=-1e9;
+    for(const q of mates){
+      const dx=q.x-p.x,dy=q.y-p.y,d=Math.hypot(dx,dy);
+      const dot=d>6?((dx*fx+dy*fy)/d):1;
+      let nearFoe=480;
+      for(const o of this.players){ if(o.team===p.team||!o.alive)continue; const od=Math.hypot(o.x-q.x,o.y-q.y); if(od<nearFoe)nearFoe=od; }
+      const open=clamp(1-nearFoe/480,0,1);
+      let sc=dot*130-d*0.45+open*55;
+      if(mv<=0.25&&dot<0.15)sc-=70;
+      if(sc>bs){bs=sc;best=q;}
+    }
+    return best?best.id:0;
+  }
+  dodgePass(p,pref){
+    if(this.over||!p||!p.alive||!p.hasBall)return false;
+    const ball=this.balls[0]; if(!ball||ball.heldBy!==p.id)return false;
+    if(p.passCd>0)return false;
+    let mate=null;
+    if(pref&&pref.alive&&pref.team===p.team&&pref.id!==p.id)mate=pref;
+    if(!mate){ const tid=this.dodgePassTarget(p); if(tid)mate=this.players.find(q=>q.id===tid&&q.alive)||null; }
+    if(!mate)return false;
+    const d=Math.hypot(mate.x-p.x,mate.y-p.y);
+    p.passCd=0.38; p.passTarget=mate.id; p.passTargetT=0.55; p.charging=false; p.charge=0; p.hasBall=false;
+    ball.heldBy=0; ball.team=p.team; ball.thrower=0; ball.power=0; ball.powerShot=false; ball.r=15; ball.spin=0; ball.looseT=0; ball.flyT=0;
+    ball.isPass=true; ball.passTo=mate.id; ball.passFrom=p.id; ball.fromTeam=p.team; ball.golden=this.fever; ball.flying=true;
+    const lead=clamp(d/1000,0.05,0.22);
+    const tx=clamp(mate.x+mate.vx*lead,p.team?514:46,p.team?914:446);
+    const ty=clamp(mate.y+mate.vy*lead,90,480);
+    const a=Math.atan2(ty-p.y,tx-p.x), sp=clamp(d*5.2,600,920);
+    ball.x=p.x+Math.cos(a)*24; ball.y=p.y+Math.sin(a)*24;
+    ball.vx=Math.cos(a)*sp; ball.vy=Math.sin(a)*sp; p.dir=a;
+    mate.lastPassFromId=p.id; mate.lastPassFromT=1.4;
+    p.stats.passes++;
+    this.popup('PASS!',p.x,p.y-46,'#8ff5c4',15);
+    this.ev('pass',p.x,p.y);
+    this.burst(ball.x,ball.y,'#8ff5c4',9,180); this.addRing(p.x,p.y,'#8ff5c4',30);
+    return true;
+  }
+  dodgePassCatch(mate,ball){
+    ball.heldBy=mate.id; mate.hasBall=true; ball.team=mate.team; ball.vx=0; ball.vy=0; ball.r=15; ball.power=0; ball.powerShot=false; ball.thrower=0; ball.looseT=0; ball.golden=this.fever; ball.flying=false;
+    ball.isPass=false; ball.passTo=0; ball.passFrom=0; ball.fromTeam=-1;
+    mate.passTarget=0; mate.passTargetT=0; mate.catchT=0; mate.flash=Math.max(mate.flash||0,0.3); mate.passComboT=1.5;
+    this.ev('passcatch',mate.x,mate.y);
+    this.burst(mate.x,mate.y,'#8ff5c4',8,150); this.addRing(mate.x,mate.y,'#8ff5c4',26);
   }
   stepBallDodge(dt){
     const ball=this.balls[0]; if(!ball)return;
     if(ball.heldBy){
       const h=this.players.find(q=>q.id===ball.heldBy);
-      if(h&&h.alive){ ball.x=h.x+Math.cos(h.dir)*24; ball.y=h.y+Math.sin(h.dir)*24; ball.team=h.team; ball.vx=0; ball.vy=0; ball.golden=this.fever; ball.r=h.big>0?20:(ball.power?19:15); }
-      else ball.heldBy=0;
+      if(h&&h.alive){ ball.x=h.x+Math.cos(h.dir)*24; ball.y=h.y+Math.sin(h.dir)*24; ball.team=h.team; ball.vx=0; ball.vy=0; ball.golden=this.fever; ball.r=h.big>0?20:(ball.power?19:15); ball.isPass=false; ball.passTo=0; ball.passFrom=0; ball.fromTeam=-1; h.passTarget=this.dodgePassTarget(h); }
+      else { ball.heldBy=0; if(h)h.passTarget=0; }
       return;
     }
     ball.flyT=(ball.flyT||0)+dt;
     ball.golden=this.fever;
-    const drag=Math.pow(0.42,dt); ball.vx*=drag; ball.vy*=drag;
+    // pass flight: fast, smooth homing to the chosen teammate (slight lead on their movement)
+    if(ball.isPass&&ball.passTo){
+      const mate=this.players.find(q=>q.id===ball.passTo&&q.alive);
+      if(!mate){ ball.isPass=false; ball.passTo=0; ball.passFrom=0; ball.fromTeam=-1; }
+      else{
+        const d=Math.hypot(mate.x-ball.x,mate.y-ball.y);
+        if(d<40){ this.dodgePassCatch(mate,ball); return; }
+        const lead=clamp(d/1000,0.03,0.20);
+        const want=Math.atan2((mate.y+mate.vy*lead)-ball.y,(mate.x+mate.vx*lead)-ball.x);
+        const cur=Math.atan2(ball.vy,ball.vx);
+        const na=cur+clamp(angDiff(cur,want),-dt*11,dt*11);
+        const sp=Math.max(Math.hypot(ball.vx,ball.vy),560);
+        ball.vx=Math.cos(na)*sp; ball.vy=Math.sin(na)*sp;
+      }
+    }
+    const drag=Math.pow(ball.isPass?0.72:0.42,dt); ball.vx*=drag; ball.vy*=drag;
     ball.x+=ball.vx*dt; ball.y+=ball.vy*dt; ball.spin+=dt*12;
     let bounced=false;
     if(ball.y<84+ball.r){ ball.y=84+ball.r; ball.vy=Math.abs(ball.vy)*0.82; bounced=true; }
@@ -1458,9 +1546,10 @@ class Sim{
     if(ball.x>916-ball.r){ ball.x=916-ball.r; ball.vx=-Math.abs(ball.vx)*0.78; bounced=true; }
     if(bounced){ this.ev('bounce',ball.x,ball.y); this.burst(ball.x,ball.y,'#ffffff',5,130); }
     const sp=Math.hypot(ball.vx,ball.vy);
-    if(sp>150){
+    if(sp>150&&!ball.isPass){
       for(const p of this.players){
         if(!p.alive||p.team===ball.team||p.id===ball.thrower)continue;
+        if(ball.isPass&&(p.id===ball.passFrom||p.id===ball.passTo))continue;
         const rr=26+(ball.r-15)*0.7+(p.magnet>0?16:0);
         if(dist(p,ball)<rr){
           if(p.dashT>0)continue;
@@ -1479,14 +1568,14 @@ class Sim{
         if(!p.alive)continue;
         const inZone=p.team===0?ball.x<484:ball.x>476;
         if(inZone&&dist(p,ball)<32){
-          p.hasBall=true; ball.heldBy=p.id; ball.team=p.team; ball.vx=ball.vy=0; ball.looseT=0; ball.r=15; ball.power=0; ball.powerShot=false;
+          p.hasBall=true; ball.heldBy=p.id; ball.team=p.team; ball.vx=ball.vy=0; ball.looseT=0; ball.r=15; ball.power=0; ball.powerShot=false; ball.isPass=false; ball.passTo=0; ball.passFrom=0; ball.fromTeam=-1;
           this.ev('pickup',p.x,p.y); break;
         }
       }
     }
   }
   dodgeCatch(p,ball){
-    ball.heldBy=p.id; p.hasBall=true; ball.team=p.team; ball.vx=ball.vy=0; ball.r=15; ball.power=0; ball.powerShot=false; ball.thrower=0; ball.looseT=0; ball.golden=this.fever;
+    ball.heldBy=p.id; p.hasBall=true; ball.team=p.team; ball.vx=ball.vy=0; ball.r=15; ball.power=0; ball.powerShot=false; ball.thrower=0; ball.looseT=0; ball.golden=this.fever; ball.isPass=false; ball.passTo=0; ball.passFrom=0; ball.fromTeam=-1;
     p.catchT=0; p.flash=0.55; p.stats.catches++; p.stats.perfect++;
     p.emote='🔥'; p.emoteT=1.7;
     const v=1*this.mult(); this.score[p.team]+=v;
@@ -1506,7 +1595,7 @@ class Sim{
     this.freeze=0.065; this.shake=Math.max(this.shake,0.5);
     this.ev('out',p.x,p.y);
     this.burst(p.x,p.y,p.team?TEAM_COL[1].light:TEAM_COL[0].light,28,320); this.addRing(p.x,p.y,'#ff5a6a',55);
-    ball.vx*=-0.22; ball.vy*=-0.22; ball.thrower=0; ball.looseT=0; ball.flying=false; ball.powerShot=false;
+    ball.vx*=-0.22; ball.vy*=-0.22; ball.thrower=0; ball.looseT=0; ball.flying=false; ball.powerShot=false; ball.isPass=false; ball.passTo=0; ball.passFrom=0; ball.fromTeam=-1;
   }
   botDodge(p,dt){
     if(!p.bot||!p.alive)return;
@@ -1519,6 +1608,18 @@ class Sim{
         p.dx=0; p.dy=0;
         if(p.charge>=p.botCharge||p.charge>=1){ const c=p.charge; p.charging=false; p.charge=0; this.throwDodge(p,c); }
       } else {
+        // smart team play: occasionally pass to a better-positioned, more open teammate (no ping-pong)
+        if(this.botPassCd<=0&&p.lastPassFromT<=0){
+          const mates=this.players.filter(q=>q.alive&&q.team===p.team&&q.id!==p.id&&Math.hypot(q.x-p.x,q.y-p.y)<460);
+          if(mates.length){
+            const mine=this.dodgeOpenScore(p);
+            let best=null,bs=mine+0.06;
+            for(const q of mates){ const sc=this.dodgeOpenScore(q); if(sc>bs){bs=sc;best=q;} }
+            if(best&&Math.random()<dt*1.0*this.D.react*p.botSkill){
+              if(this.dodgePass(p,best)){ this.botPassCd=2.6; return; }
+            }
+          }
+        }
         const f=foes.slice().sort((a,b)=>dist(p,a)-dist(p,b))[0];
         const tx=p.team?540:420, ty=f?clamp(f.y,120,450):285;
         p.dx=clamp((tx-p.x)/40,-1,1); p.dy=clamp((ty-p.y)/40,-1,1);
@@ -1927,33 +2028,89 @@ class Sim{
     else if(Math.hypot(p.dx,p.dy)>0.25)a=Math.atan2(p.dy,p.dx);
     else a=this.autoAim(p);
     p.dir=a;
-    let sp=410+ch*370, pw=0, curve=0;
-    if(ch>=0.98){ sp=840; pw=1; curve=(Math.floor(this.t*7)%2?1:-1)*1.7; this.say('🔥 '+p.name+' 파워 스핀!'); this.popup('POWER SPIN!',p.x,p.y-44,'#ffb020',18); }
+    let sp=450+ch*400, pw=0, curve=0;
+    if(ch>=0.98){ sp=920; pw=1; curve=(Math.floor(this.t*7)%2?1:-1)*1.7; this.say('🔥 '+p.name+' 파워 스핀!'); this.popup('POWER SPIN!',p.x,p.y-44,'#ffb020',18); }
     if(p.big>0){ sp*=1.1; ball.r=20; } else ball.r=16;
+    let combo=false;
+    if(p.passComboT>0){ combo=true; p.passComboT=0; sp*=1.12; }
     ball.x=p.x+Math.cos(a)*22; ball.y=p.y+Math.sin(a)*22;
     ball.vx=Math.cos(a)*sp; ball.vy=Math.sin(a)*sp;
     ball.team=p.team; ball.thrower=p.id; ball.curve=curve; ball.power=pw; ball.powerShot=!!pw; ball.golden=this.fever; ball.looseT=0;
+    ball.isPass=false; ball.passTo=0; ball.passFrom=0; ball.fromTeam=-1;
     p.cool=0.25;
     this.ev(pw?'fire':'throw',p.x,p.y);
     this.burst(ball.x,ball.y,pw?'#ffb020':'#ffffff',pw?18:6,200);
+    if(combo){ this.popup('COMBO PASS!',p.x,p.y-60,'#ffe066',17); this.burst(ball.x,ball.y,'#ffe066',14,260); this.addRing(p.x,p.y,'#ffe066',34); }
+  }
+  gagaOpenScore(q){
+    let nearFoe=520;
+    for(const o of this.players){ if(o.team===q.team||!o.alive)continue; const d=Math.hypot(o.x-q.x,o.y-q.y); if(d<nearFoe)nearFoe=d; }
+    return clamp(1-nearFoe/520,0,1);
+  }
+  gagaPass(p,pref){
+    if(this.over||!p||!p.alive||!p.hasBall)return false;
+    const ball=this.balls[0]; if(!ball||ball.heldBy!==p.id)return false;
+    if(p.passCd>0)return false;
+    let mate=null;
+    if(pref&&pref.alive&&pref.team===p.team&&pref.id!==p.id)mate=pref;
+    if(!mate){ const tid=this.dodgePassTarget(p); if(tid)mate=this.players.find(q=>q.id===tid&&q.alive)||null; }
+    if(!mate)return false;
+    const d=Math.hypot(mate.x-p.x,mate.y-p.y);
+    p.passCd=0.38; p.passTarget=mate.id; p.passTargetT=0.55; p.charging=false; p.charge=0; p.hasBall=false;
+    ball.heldBy=0; ball.team=p.team; ball.thrower=0; ball.power=0; ball.powerShot=false; ball.r=16; ball.looseT=0; ball.curve=0;
+    ball.isPass=true; ball.passTo=mate.id; ball.passFrom=p.id; ball.fromTeam=p.team; ball.golden=this.fever; ball.flying=true;
+    const lead=clamp(d/1000,0.05,0.22);
+    const tx=clamp(mate.x+mate.vx*lead,60,900), ty=clamp(mate.y+12+mate.vy*lead,72,498);
+    const a=Math.atan2(ty-p.y,tx-p.x), sp=clamp(d*5.0,560,860);
+    ball.x=p.x+Math.cos(a)*22; ball.y=p.y+Math.sin(a)*22;
+    ball.vx=Math.cos(a)*sp; ball.vy=Math.sin(a)*sp; p.dir=a;
+    mate.lastPassFromId=p.id; mate.lastPassFromT=1.4;
+    p.stats.passes++;
+    this.popup('PASS!',p.x,p.y-46,'#8ff5c4',15);
+    this.ev('pass',p.x,p.y);
+    this.burst(ball.x,ball.y,'#8ff5c4',9,180); this.addRing(p.x,p.y,'#8ff5c4',30);
+    return true;
+  }
+  gagaPassCatch(mate,ball){
+    ball.heldBy=mate.id; mate.hasBall=true; ball.team=mate.team; ball.vx=0; ball.vy=0; ball.r=16; ball.power=0; ball.powerShot=false; ball.thrower=0; ball.looseT=0; ball.golden=this.fever; ball.curve=0; ball.flying=false;
+    ball.isPass=false; ball.passTo=0; ball.passFrom=0; ball.fromTeam=-1;
+    mate.passTarget=0; mate.passTargetT=0; mate.flash=Math.max(mate.flash||0,0.3); mate.passComboT=1.5;
+    this.ev('passcatch',mate.x,mate.y);
+    this.burst(mate.x,mate.y,'#8ff5c4',8,150); this.addRing(mate.x,mate.y,'#8ff5c4',26);
   }
   stepBallGaga(dt){
     const ball=this.balls[0]; if(!ball)return;
     if(ball.heldBy){
       const h=this.players.find(q=>q.id===ball.heldBy);
-      if(h&&h.alive){ ball.x=h.x+Math.cos(h.dir)*24; ball.y=h.y+Math.sin(h.dir)*24; ball.team=h.team; ball.vx=0; ball.vy=0; ball.golden=this.fever; ball.r=h.big>0?20:(ball.power?19:16); }
-      else ball.heldBy=0;
+      if(h&&h.alive){ ball.x=h.x+Math.cos(h.dir)*24; ball.y=h.y+Math.sin(h.dir)*24; ball.team=h.team; ball.vx=0; ball.vy=0; ball.golden=this.fever; ball.r=h.big>0?20:(ball.power?19:16); ball.isPass=false; ball.passTo=0; ball.passFrom=0; ball.fromTeam=-1; h.passTarget=this.dodgePassTarget(h); }
+      else { ball.heldBy=0; if(h)h.passTarget=0; }
       return;
     }
     ball.golden=this.fever;
+    // pass flight: fast, smooth homing to the chosen teammate (slight lead)
+    if(ball.isPass&&ball.passTo){
+      const mate=this.players.find(q=>q.id===ball.passTo&&q.alive);
+      if(!mate){ ball.isPass=false; ball.passTo=0; ball.passFrom=0; ball.fromTeam=-1; }
+      else{
+        const d=Math.hypot(mate.x-ball.x,(mate.y+12)-ball.y);
+        if(d<38){ this.gagaPassCatch(mate,ball); return; }
+        const lead=clamp(d/1000,0.03,0.20);
+        const want=Math.atan2((mate.y+12+mate.vy*lead)-ball.y,(mate.x+mate.vx*lead)-ball.x);
+        const cur=Math.atan2(ball.vy,ball.vx);
+        const na=cur+clamp(angDiff(cur,want),-dt*11,dt*11);
+        const sp=Math.max(Math.hypot(ball.vx,ball.vy),560);
+        ball.vx=Math.cos(na)*sp; ball.vy=Math.sin(na)*sp;
+      }
+    }
     const drag=Math.pow(this.fever?0.55:0.5,dt);
     ball.vx*=drag; ball.vy*=drag;
+    if(ball.isPass){ const sp=Math.hypot(ball.vx,ball.vy)||1; if(sp<560){ const k=560/sp; ball.vx*=k; ball.vy*=k; } }
     if(ball.curve){ const sp=Math.hypot(ball.vx,ball.vy)||1; const px=-ball.vy/sp, py=ball.vx/sp; ball.vx+=px*ball.curve*430*dt; ball.vy+=py*ball.curve*430*dt; ball.curve*=Math.pow(0.4,dt); }
     ball.x+=ball.vx*dt; ball.y+=ball.vy*dt; ball.spin+=dt*12;
     const hit=octClampObj(ball,GAGA_RX,GAGA_RY,(ball.r-4)/255,0.86);
     if(hit>=0){ this.ev('bounce',ball.x,ball.y); this.burst(ball.x,ball.y,'#ffffff',5,130); }
     const sp=Math.hypot(ball.vx,ball.vy);
-    if(sp>140){
+    if(sp>140&&!ball.isPass){
       for(const p of this.players){
         if(!p.alive||p.team===ball.team||p.id===ball.thrower)continue;
         const fx=p.x, fy=p.y+16;
@@ -1970,7 +2127,7 @@ class Sim{
       for(const p of this.players){
         if(!p.alive||p.jump>0.07)continue;
         if(Math.hypot(p.x-ball.x,p.y+10-ball.y)<30){
-          p.hasBall=true; ball.heldBy=p.id; ball.team=p.team; ball.vx=ball.vy=0; ball.looseT=0; ball.r=16; ball.power=0; ball.powerShot=false; ball.curve=0;
+          p.hasBall=true; ball.heldBy=p.id; ball.team=p.team; ball.vx=ball.vy=0; ball.looseT=0; ball.r=16; ball.power=0; ball.powerShot=false; ball.curve=0; ball.isPass=false; ball.passTo=0; ball.passFrom=0; ball.fromTeam=-1;
           this.ev('pickup',p.x,p.y); break;
         }
       }
@@ -1986,13 +2143,25 @@ class Sim{
     this.freeze=0.065; this.shake=Math.max(this.shake,0.5);
     this.ev('out',p.x,p.y);
     this.burst(p.x,p.y,p.team?TEAM_COL[1].light:TEAM_COL[0].light,28,320); this.addRing(p.x,p.y,'#ff5a6a',55);
-    ball.vx*=-0.22; ball.vy*=-0.22; ball.thrower=0; ball.looseT=0; ball.powerShot=false; ball.curve=0;
+    ball.vx*=-0.22; ball.vy*=-0.22; ball.thrower=0; ball.looseT=0; ball.powerShot=false; ball.curve=0; ball.isPass=false; ball.passTo=0; ball.passFrom=0; ball.fromTeam=-1;
   }
   botGaga(p,dt){
     if(!p.bot||!p.alive)return;
     const ball=this.balls[0]; if(!ball)return;
     if(p.hasBall){
       if(!p.charging){
+        // smart team play: occasionally pass to a better-positioned teammate (no ping-pong)
+        if(this.botPassCd<=0&&p.lastPassFromT<=0){
+          const mates=this.players.filter(q=>q.alive&&q.team===p.team&&q.id!==p.id&&Math.hypot(q.x-p.x,q.y-p.y)<440);
+          if(mates.length){
+            const mine=this.gagaOpenScore(p);
+            let best=null,bs=mine+0.08;
+            for(const q of mates){ const sc=this.gagaOpenScore(q); if(sc>bs){bs=sc;best=q;} }
+            if(best&&Math.random()<dt*3.2*this.D.react*p.botSkill){
+              if(this.gagaPass(p,best)){ this.botPassCd=2.6; return; }
+            }
+          }
+        }
         const f=this.players.filter(q=>q.team!==p.team&&q.alive).sort((a,b)=>dist(p,a)-dist(p,b))[0];
         if(!f){p.dx=0;p.dy=0;return;}
         const tx=lerp(p.x,f.x,0.28), ty=lerp(p.y,f.y,0.28);
@@ -2011,10 +2180,10 @@ class Sim{
     if(sp>140&&ball.team!==p.team){
       const toMe=Math.hypot(ball.x-p.x,ball.y-(p.y+16));
       const approach=(ball.vx*(p.x-ball.x)+ball.vy*(p.y+12-ball.y))>0;
-      if(toMe<130&&approach){
+      if(toMe<150&&approach){
         if(toMe<62&&p.jump<=0&&Math.random()<dt*this.D.react*4.2){ p.jump=0.55; this.ev('jump',p.x,p.y); }
         else { const away=(p.x-ball.x)>0?1:-1; p.dx=away*0.7; p.dy=p.y>ball.y?1:-1; }
-        if(this.diff==='hard'&&toMe<85&&p.dashCd<=0&&Math.random()<dt*1.4)this.tryDash(p);
+        if(this.diff==='hard'&&toMe<95&&p.dashCd<=0&&Math.random()<dt*1.4)this.tryDash(p);
       } else {
         const ty=285+Math.sin(this.t*1.1+p.id)*120;
         p.dx=clamp((480-p.x)/80,-1,1); p.dy=clamp((ty-p.y)/60,-1,1);
@@ -2470,7 +2639,7 @@ class Sim{
         catchT:+Math.max(0,p.catchT).toFixed(2),charge:+p.charge.toFixed(2),charging:p.charging?1:0,
         boost:+Math.max(0,p.boost).toFixed(1),magnet:+Math.max(0,p.magnet).toFixed(1),big:+Math.max(0,p.big).toFixed(1),
         emote:p.emote,emoteT:+Math.max(0,p.emoteT).toFixed(2),flash:+Math.max(0,p.flash).toFixed(2),
-        passTarget:p.passTarget||0,stats:p.stats})),
+        passTarget:p.passTarget||0,passCd:+Math.max(0,p.passCd).toFixed(2),stats:p.stats})),
       balls:this.balls.map(b=>({x:Math.round(b.x),y:Math.round(b.y),vx:Math.round(b.vx||0),vy:Math.round(b.vy||0),r:b.r,heldBy:b.heldBy||0,owner:b.owner||0,team:b.team,
         spin:+(b.spin||0).toFixed(1),golden:b.golden?1:0,power:b.power?1:0,powerShot:b.powerShot?1:0})),
       items:this.items.map(it=>({x:Math.round(it.x),y:Math.round(it.y),type:it.type,t:+it.t.toFixed(1),life:+it.life.toFixed(1)})),
@@ -2880,6 +3049,11 @@ function renderDodge(ctx,st,t,myHid){
     drawAimArrow(ctx,me.x,me.y,a,110+ch*110,ch>=0.98?'#ff7a2e':(ch>0?'#ffe033':'rgba(255,255,255,.88)'),3+ch*4.5,ch>0);
     if(ch>0)drawChargeRing(ctx,me.x,me.y-18,31,ch,'#ffe033');
   }
+  // pass preview: subtle glowing target ring + dashed pass line to the chosen teammate
+  if(me&&me.hasBall&&ball&&ball.heldBy===me.id&&me.passTarget){
+    const pm=st.players.find(q=>q.id===me.passTarget);
+    if(pm&&pm.alive)drawPassPreview(ctx,me,pm,t);
+  }
   for(const p of st.players){ if(p.charging&&p.alive&&!(me&&p.id===me.id)) drawChargeRing(ctx,p.x,p.y-18,28,p.charge,'#ffe033'); }
   // trail
   if(ball&&!ball.heldBy&&Math.hypot(ball.vx,ball.vy)>200){ Vfx.trail.push({x:ball.x,y:ball.y}); if(Vfx.trail.length>11)Vfx.trail.shift(); } else if(Vfx.trail.length)Vfx.trail.shift();
@@ -2892,6 +3066,35 @@ function autoAimFrom(st,p){
   let best=null,bd=1e9;
   for(const q of st.players){ if(q.team===p.team||!q.alive)continue; const d=Math.hypot(q.x-p.x,q.y-p.y); if(d<bd){bd=d;best=q;} }
   return best?Math.atan2(best.y-p.y,best.x-p.x):p.dir;
+}
+function drawPassPreview(ctx,me,m,t){
+  ctx.save();
+  const cy=(me.y+m.y)/2-16;
+  ctx.lineCap='round';
+  // soft glow under-stroke + crisp dashed arc (hunter green)
+  ctx.strokeStyle='rgba(90,255,180,.22)'; ctx.lineWidth=9; ctx.setLineDash([12,11]); ctx.lineDashOffset=-t*46;
+  ctx.beginPath(); ctx.moveTo(me.x,me.y-8); ctx.quadraticCurveTo((me.x+m.x)/2,cy,m.x,m.y-8); ctx.stroke();
+  ctx.strokeStyle='rgba(143,245,196,.95)'; ctx.lineWidth=3; ctx.setLineDash([12,11]); ctx.lineDashOffset=-t*46;
+  ctx.beginPath(); ctx.moveTo(me.x,me.y-8); ctx.quadraticCurveTo((me.x+m.x)/2,cy,m.x,m.y-8); ctx.stroke();
+  ctx.setLineDash([]);
+  // arrow head arriving at the teammate
+  const ang=Math.atan2((m.y-8)-cy,m.x-(me.x+m.x)/2);
+  const hx=m.x-Math.cos(ang)*30, hy=(m.y-8)-Math.sin(ang)*30;
+  ctx.fillStyle='#8ff5c4';
+  ctx.beginPath(); ctx.moveTo(hx+Math.cos(ang)*13,hy+Math.sin(ang)*13);
+  ctx.lineTo(hx+Math.cos(ang+2.5)*9,hy+Math.sin(ang+2.5)*9);
+  ctx.lineTo(hx+Math.cos(ang-2.5)*9,hy+Math.sin(ang-2.5)*9); ctx.closePath(); ctx.fill();
+  // glowing pulsing target ring at the teammate's feet
+  const pulse=0.5+0.5*Math.sin(t*6);
+  const gr=ctx.createRadialGradient(m.x,m.y+3,4,m.x,m.y+3,48);
+  gr.addColorStop(0,'rgba(125,242,168,.34)'); gr.addColorStop(1,'rgba(125,242,168,0)');
+  ctx.fillStyle=gr; ctx.beginPath(); ctx.ellipse(m.x,m.y+3,48,24,0,0,TAU); ctx.fill();
+  ctx.strokeStyle='#8ff5c4'; ctx.lineWidth=3.6; ctx.setLineDash([9,6]); ctx.lineDashOffset=-t*36;
+  ctx.beginPath(); ctx.ellipse(m.x,m.y+3,28+pulse*3,13+pulse*1.4,0,0,TAU); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.strokeStyle='rgba(255,255,255,.92)'; ctx.lineWidth=1.8;
+  ctx.beginPath(); ctx.ellipse(m.x,m.y+3,22+pulse*2,10+pulse,0,0,TAU); ctx.stroke();
+  ctx.restore();
 }
 function drawAimArrow(ctx,x,y,a,len,color,w,dash){
   ctx.save(); ctx.strokeStyle=color; ctx.lineWidth=w; ctx.lineCap='round';
@@ -3031,8 +3234,8 @@ function renderGaga(ctx,st,t,myHid){
     for(let px=((py/26)|0)%2*60;px<W;px+=120){ ctx.beginPath(); ctx.moveTo(px,py); ctx.lineTo(px,py+26); ctx.stroke(); } }
   // sun haze
   const sun=ctx.createRadialGradient(300,150,10,300,150,330); sun.addColorStop(0,'rgba(255,236,180,.35)'); sun.addColorStop(1,'rgba(255,236,180,0)'); ctx.fillStyle=sun; ctx.fillRect(0,60,W,460);
-  ctx.strokeStyle='rgba(255,255,255,.7)'; ctx.lineWidth=3; ctx.beginPath(); ctx.arc(480,285,74,0,TAU); ctx.stroke();
-  ctx.fillStyle='rgba(255,255,255,.75)'; ctx.font='900 30px Arial, sans-serif'; ctx.textAlign='center'; ctx.fillText('GA·GA',480,296);
+  ctx.strokeStyle='rgba(255,255,255,.7)'; ctx.lineWidth=3.5; ctx.beginPath(); ctx.arc(480,285,94,0,TAU); ctx.stroke();
+  ctx.fillStyle='rgba(255,255,255,.75)'; ctx.font='900 36px Arial, sans-serif'; ctx.textAlign='center'; ctx.fillText('GA·GA',480,298);
   ctx.restore();
   drawMotes(ctx,t,16,'rgba(255,240,210,0.2)');
   drawSpotBeams(ctx,t,st.fever);
@@ -3045,6 +3248,11 @@ function renderGaga(ctx,st,t,myHid){
     const ch=me.charging?me.charge:0;
     drawAimArrow(ctx,me.x,me.y,a,95+ch*110,ch>=0.98?'#ff7a2e':(ch>0?'#ffe033':'rgba(255,255,255,.88)'),3+ch*4.5,ch>0);
     if(ch>0)drawChargeRing(ctx,me.x,me.y-18,31,ch,'#ffe033');
+  }
+  // pass preview: subtle glowing target ring + dashed pass line to the chosen teammate
+  if(me&&me.hasBall&&ball&&ball.heldBy===me.id&&me.passTarget){
+    const pm=st.players.find(q=>q.id===me.passTarget);
+    if(pm&&pm.alive)drawPassPreview(ctx,me,pm,t);
   }
   for(const p of st.players){ if(p.charging&&p.alive&&!(me&&p.id===me.id)) drawChargeRing(ctx,p.x,p.y-18,28,p.charge,'#ffe033'); }
   if(ball&&!ball.heldBy&&Math.hypot(ball.vx,ball.vy)>180){ Vfx.trail.push({x:ball.x,y:ball.y}); if(Vfx.trail.length>11)Vfx.trail.shift(); } else if(Vfx.trail.length)Vfx.trail.shift();
@@ -3650,10 +3858,25 @@ function setGameButtons(st){
   $('btnA').querySelector('.lbl').textContent=g.a;
   $('btnB').querySelector('.lbl').textContent=g.b||'';
   $('btnC').querySelector('.lbl').textContent=g.c||'';
+  $('btnC').dataset.clbl='def'; $('btnC').classList.remove('passmode');
   $('btnB').style.display=g.b?'flex':'none';
   $('btnC').style.display=g.hasC?'flex':'none';
   $('btnA').style.display=curGame==='baseball'?'none':'flex';
   $('joy').style.display=curGame==='baseball'?'none':'block';
+}
+function setBtnCPass(on){
+  const btn=$('btnC'); if(!btn)return;
+  const key=on?'pass':'def';
+  if(btn.dataset.clbl===key)return;
+  btn.dataset.clbl=key;
+  const l=btn.querySelector('.lbl'); if(!l)return;
+  if(on){
+    l.innerHTML='<svg class="pico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="4.4" cy="12" r="2.2"/><path d="M9 12h9M14 8l4 4-4 4"/></svg>패스';
+    btn.classList.add('passmode');
+  } else {
+    l.textContent=(GAMES[curGame]&&GAMES[curGame].c)||'';
+    btn.classList.remove('passmode');
+  }
 }
 function showSplash(game){
   const g=GAMES[game], r=RULES[game];
@@ -3769,10 +3992,18 @@ function updateHud(st){
     else guide=bw.last||'';
   } else if(game==='dodge'&&st.players){
     const me=st.players.find(p=>p.hid===myCid);
-    if(me){ if(me.hasBall)guide=me.charging?'차지 중… 놓으면 던져요!':'🔴 꾹 눌러 차지 → 놓으면 던지기!'; else guide='🔵 잡기 · 🟢 대시로 피해요!'; }
+    if(me){
+      const hasMate=st.players.some(q=>q.alive&&q.team===me.team&&q.id!==me.id);
+      if(me.hasBall)guide=me.charging?'차지 중… 놓으면 던져요!':(hasMate?'🔴 던지기(꾹!) · 🟢 패스':'🔴 꾹 눌러 차지 → 놓으면 던지기!');
+      else guide='🔵 잡기 · 🟢 대시로 피해요!';
+    }
   } else if(game==='gaga'){
     const me=st.players.find(p=>p.hid===myCid);
-    if(me){ if(me.hasBall)guide=me.charging?'차지 중… 놓으면 굴려요!':'🔴 꾹 눌러 차지 → 놓으면 굴리기!'; else guide='🔵 점프 · 🟢 대시로 피해요!'; }
+    if(me){
+      const hasMate=st.players.some(q=>q.alive&&q.team===me.team&&q.id!==me.id);
+      if(me.hasBall)guide=me.charging?'차지 중… 놓으면 굴려요!':(hasMate?'🔴 굴리기(꾹!) · 🟢 패스':'🔴 꾹 눌러 차지 → 놓으면 굴리기!');
+      else guide='🔵 점프 · 🟢 대시로 피해요!';
+    }
   } else if(game==='soccer'){
     const me=st.players.find(p=>p.hid===myCid);
     if(me){ if(me.charging)guide='차지 중… 놓으면 슛!'; else if(me.hasBall||st.balls[0]&&st.balls[0].owner===me.id)guide='🔴 슛(꾹!) · 🟢 패스 · 🔵 태클'; else guide='공을 뺏아 슛! 🔵 태클'; }
@@ -3781,16 +4012,18 @@ function updateHud(st){
   // action rings & cooldowns
   const me=st.players?st.players.find(p=>p.hid===myCid):null;
   const btnA=$('btnA'), btnB=$('btnB'), btnC=$('btnC');
+  const dodgePass=!!((game==='dodge'||game==='gaga')&&me&&me.alive&&me.hasBall&&(st.players||[]).some(q=>q.alive&&q.team===me.team&&q.id!==me.id));
+  setBtnCPass(dodgePass);
   if(me){
     const ch=me.charging?me.charge:0;
     setRing(btnA,ch,'#ffd23f',ch>0);
     if(game==='dodge'){
       const ct=me.catchT>0?1-Math.min(1,me.catchT/0.26):0;
       setRing(btnB,ct,'#ffffff',me.catchT>0);
-      setCd(btnC, Math.min(1,me.dashCd/1.5));
+      setCd(btnC, dodgePass?Math.min(1,(me.passCd||0)/0.38):Math.min(1,me.dashCd/1.5));
     } else if(game==='gaga'){
       setRing(btnB,0,'#fff',false);
-      setCd(btnC, Math.min(1,me.dashCd/1.5));
+      setCd(btnC, dodgePass?Math.min(1,(me.passCd||0)/0.38):Math.min(1,me.dashCd/1.5));
     } else if(game==='soccer'){
       setCd(btnB, Math.min(1,me.tackleCd/1.4));
       setCd(btnC, Math.min(1,me.passCd/0.4));
@@ -3856,7 +4089,7 @@ function onGuessResult(ok){
 }
 
 /* ---------- events -> audio + VFX ---------- */
-const SOUND_MAP={click:'click',select:'select',error:'error',coin:'coin',buy:'buy',tick:'tick',go:'go',whistle:'whistle',throw:'throw',fire:'fire',hit:'hit',double:'hit',out:'out',baseout:'out',catch:'catch',catchready:'click',perfect:'perfect',dash:'dash',jump:'jump',bounce:'bounce',kick:'kick',goal:'goal',save:'save',pass:'pass',steal:'steal',tackle:'tackle',item:'item',itemspawn:'coin',fever:'fever',strike:'strike',spare:'spare',pin:'pin',homerun:'homerun',target:'coin',gold:'gold',combo:'coin',hint:'coin',half:'whistle',respawn:'jump',miss:'bounce',emote:'click',end:'whistle'};
+const SOUND_MAP={click:'click',select:'select',error:'error',coin:'coin',buy:'buy',tick:'tick',go:'go',whistle:'whistle',throw:'throw',fire:'fire',hit:'hit',double:'hit',out:'out',baseout:'out',catch:'catch',catchready:'click',perfect:'perfect',dash:'dash',jump:'jump',bounce:'bounce',kick:'kick',goal:'goal',save:'save',pass:'pass',passcatch:'catch',steal:'steal',tackle:'tackle',item:'item',itemspawn:'coin',fever:'fever',strike:'strike',spare:'spare',pin:'pin',homerun:'homerun',target:'coin',gold:'gold',combo:'coin',hint:'coin',half:'whistle',respawn:'jump',miss:'bounce',emote:'click',end:'whistle'};
 function handleEvents(events,st){
   if(!events||!events.length)return;
   for(const ev of events){
