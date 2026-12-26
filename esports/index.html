@@ -46,6 +46,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .act:active{transform:translateY(3px)}
 #btnA{right:22px;background:radial-gradient(circle at 35% 30%,#fc8181,#c53030)}
 #btnB{right:122px;bottom:20px;width:70px;height:70px;background:radial-gradient(circle at 35% 30%,#63b3ed,#2b6cb0)}
+#btnC{right:116px;bottom:108px;width:76px;height:76px;display:none;background:radial-gradient(circle at 35% 30%,#68d391,#2f855a)}
 #numPad{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:8;background:rgba(10,25,47,.92);border:2px solid #ffd93d;border-radius:20px;padding:10px 14px;display:none;text-align:center;color:#fff;box-shadow:0 10px 30px rgba(0,0,0,.5)}
 #numPad .slots{font-size:34px;font-weight:900;letter-spacing:10px;color:#ffd93d;min-height:44px}
 #numPad .keys{display:grid;grid-template-columns:repeat(5,52px);gap:6px;justify-content:center}
@@ -115,15 +116,16 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 <div id="playerList"></div>
 <div class="row" style="margin-top:12px"><button class="btn green" id="startBtn">▶ 경기 시작</button></div>
 </div>
-<div class="help">조작: 왼쪽 조이스틱 이동 · 빨간 버튼 액션(던지기/슛/치기) · 파란 버튼 점프/잡기<br>방을 만든 친구가 종목과 인원을 정해요. 빈자리는 봇이 채워요.</div>
+<div class="help">조작: 왼쪽 조이스틱 이동 · 빨간 버튼 액션(던지기/슛/치기) · 파란 버튼 점프/잡기 · 축구는 초록 패스 버튼까지 3개<br>방을 만든 친구가 종목과 인원을 정해요. 빈자리는 봇이 채워요.</div>
 </div></div>
 <div id="gameWrap">
 <canvas id="cv"></canvas>
 <div id="hud"></div><div id="rank"></div><div id="msg"></div>
-<div id="cheerBar"></div><div id="ver">v7</div>
+<div id="cheerBar"></div><div id="ver">v8</div>
 <button id="exitBtn">✕ 나가기</button>
 <div id="joy"><div id="stick"></div></div>
 <button class="act" id="btnB">점프</button>
+<button class="act" id="btnC">패스</button>
 <button class="act" id="btnA">액션</button>
 <div id="numPad"><div style="font-weight:900">⚾ 1~9 중 숫자 3개를 골라 쳐보세요!</div><div class="slots" id="numSlots">_ _ _</div><div class="keys" id="numKeys"></div><div class="hint" id="numHint">자리까지 맞히면 S · 숫자만 맞히면 B 힌트<br>1S=1루타 · 2S=2루타 · 3S=홈런 · 0S=아웃!</div></div>
 <div id="ruleSplash"><div class="box"><h2 id="splashTitle"></h2><p id="splashBody"></p></div></div>
@@ -135,7 +137,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 const W=960,H=540;
 const GAMES={
  dodge:{name:'피구',icon:'🔴',desc:'공 1개! 던지고 피하고 잡아요',a:'던지기',b:'잡기/점프'},
- soccer:{name:'미니 축구',icon:'⚽',desc:'드리블·태클해서 골을 넣어요',a:'슛',b:'태클'},
+ soccer:{name:'미니 축구',icon:'⚽',desc:'드리블·패스·태클·슛으로 골을 넣어요',a:'슛',b:'태클',c:'패스'},
  baseball:{name:'숫자 야구',icon:'⚾',desc:'1~9 숫자 3개를 맞혀 치고 달려요!',a:'치기',b:'힌트'},
  gaga:{name:'가가볼',icon:'🟠',desc:'팔각 코트에서 공을 굴려 발을 맞혀요!',a:'굴리기',b:'점프/잡기'},
  disc:{name:'플라잉디스크',icon:'🥏',desc:'바람을 읽고 과녁·골대를 맞혀요!',a:'던지기',b:'초기화'},
@@ -147,8 +149,8 @@ const RULES={
   score:['공에 맞으면 아웃! 상대 팀 1점, 4초 뒤 다시 들어와요.','공을 잡아도 던진 친구는 아웃되지 않아요. 잡은 친구가 공을 가지고 바로 던질 수 있어요.','바닥에 굴러간 공은 주워서 다시 던져요. 공은 딱 1개예요.','🔥 파워 게이지가 가득 차면 다음 던지기가 불꽃 파워샷! 공을 잡으면 게이지가 빨리 차요.'],
   win:['시간이 끝났을 때 점수가 많은 팀이 이겨요.']},
  soccer:{goal:'공을 몰고 가서 상대 골대에 슛을 넣어요!',diagram:'🔴⚽　➡️　🥅🔵',
-  control:['왼쪽 조이스틱으로 움직이며 공을 드리블해요.','빨간 버튼: 골대를 향해 슛!','파란 버튼: 슬라이딩 태클! 상대 공을 뺏을 수 있어요. 태클 뒤에는 잠깐 경직되고, 다시 쓰려면 쿨다운이 필요해요.'],
-  score:['태클이 닿으면 공이 튕겨 나가며 태클한 쪽이 공을 가져갈 수 있어요. 빗나가면 잠깐 경직되니 타이밍이 중요해요.','공이 골대 안으로 들어가면 1점!','골이 들어가면 가운데에서 다시 시작해요.','봇 난이도가 쉬움이면 봇이 느리고 슛도 자주 빗나가요.','⚡ 필살 슛 게이지가 가득 차면 다음 슛이 번개 필살 슛!'],
+  control:['왼쪽 조이스틱으로 빠르게 움직이며 공을 드리블해요.','🔴 빨간 슛 버튼: 공을 가졌을 때 골대를 향해 슛!','🟢 초록 패스 버튼: 공을 가졌을 때 가까운 팀원에게 패스!','🔵 파란 태클 버튼: 공이 없을 때 슬라이딩 태클! 상대 공을 뺏을 수 있어요. 태클 뒤에는 잠깐 경직되고, 다시 쓰려면 쿨다운이 필요해요.'],
+  score:['패스는 가까운 팀원에게 정확히 가고, 받는 친구가 바로 이어서 드리블할 수 있어요.','태클이 닿으면 공이 튕겨 나가며 태클한 쪽이 공을 가져갈 수 있어요. 빗나가면 잠깐 경직되니 타이밍이 중요해요.','공이 골대 안으로 들어가면 1점!','골이 들어가면 가운데에서 다시 시작해요.','봇 난이도가 쉬움이면 봇이 느리고 슛도 자주 빗나가요.','⚡ 필살 슛 게이지가 가득 차면 다음 슛이 번개 필살 슛!'],
   win:['시간이 끝났을 때 골을 많이 넣은 팀이 이겨요.']},
  baseball:{goal:'1부터 9까지 서로 다른 숫자 3개를 추리해 맞힌 만큼 치고 달리는 숫자 야구예요!',diagram:'🔢⚾　🏃➡️1️⃣➡️2️⃣➡️3️⃣➡️🏠',
   control:['내 차례가 되면 숫자판에서 1~9 중 서로 다른 숫자 3개를 골라요. 0은 없어요.','“치기!” 버튼을 누르면 결과를 알려줘요.','자리까지 맞히면 S(스트라이크), 숫자만 맞히면 B(볼)예요.'],
@@ -172,7 +174,7 @@ const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const rnd=(a,b)=>a+Math.random()*(b-a);
 let uid=1;
 const BOT_STYLES=[{color:'#e53e3e',hat:'🧢',num:7},{color:'#3182ce',hat:'⭐',num:10},{color:'#38a169',hat:'🎧',num:3},{color:'#805ad5',hat:'👑',num:1},{color:'#dd6b20',hat:'🔥',num:9},{color:'#d53f8c',hat:'🎀',num:5},{color:'#319795',hat:'🕶️',num:11},{color:'#718096',hat:'⚡',num:4}];
-function makePlayer(name,team,bot,style){return{id:uid++,name,team,bot:!!bot,style:style||BOT_STYLES[uid%BOT_STYLES.length],x:0,y:0,vx:0,vy:0,dir:team?Math.PI:0,alive:true,respawn:0,hasBall:false,cool:0,jump:0,score:0,dx:0,dy:0,flash:0,stun:0,tackle:0,tackleCd:0,tackleDir:0,power:0,boost:0,stats:{outs:0,catches:0,goals:0,homeruns:0,strikes:0,spares:0,gold:0,tackles:0}};}
+function makePlayer(name,team,bot,style){return{id:uid++,name,team,bot:!!bot,style:style||BOT_STYLES[uid%BOT_STYLES.length],x:0,y:0,vx:0,vy:0,dir:team?Math.PI:0,alive:true,respawn:0,hasBall:false,cool:0,jump:0,score:0,dx:0,dy:0,flash:0,stun:0,tackle:0,tackleCd:0,tackleDir:0,power:0,boost:0,stats:{outs:0,catches:0,goals:0,homeruns:0,strikes:0,spares:0,gold:0,tackles:0,passes:0}};}
 function spawnPos(sim,p,i){
  const per=sim.perTeam, idx=i%per, t=per===1?0.5:idx/(per-1);
  if(sim.game==='gaga'){const a=(p.team?Math.PI:0)+(t-0.5)*1.7;return{x:480+Math.cos(a)*165,y:285+Math.sin(a)*135};}
@@ -250,11 +252,11 @@ class Sim{
   if(p.stun>0)p.stun-=dt;
   if(p.tackle>0){p.tackle-=dt;if(p.tackle<=0){p.tackle=0;p.stun=Math.max(p.stun,0.45);p.vx*=0.25;p.vy*=0.25;}} // short recovery after a tackle
   if(!p.alive){p.respawn-=dt;if(p.respawn<=0){p.alive=true;const s=spawnPos(this,p,this.players.filter(q=>q.team===p.team).indexOf(p));p.x=s.x;p.y=s.y;this.burst(p.x,p.y,'#fff',10);}return;}
-  let sp=(p.bot?235*this.dp.sp:245)*(this.game==='gaga'?1.18:this.game==='dodge'?1.08:1)*(p.boost>0?1.45:1);
+  let sp=(this.game==='soccer'?(p.bot?285*this.dp.sp:340):(p.bot?235*this.dp.sp:245))*(this.game==='gaga'?1.18:this.game==='dodge'?1.08:1)*(p.boost>0?1.45:1);
   const m=Math.hypot(p.dx,p.dy)||1;
   let tx=p.dx/m*Math.min(1,Math.hypot(p.dx,p.dy))*sp, ty=p.dy/m*Math.min(1,Math.hypot(p.dx,p.dy))*sp;
   if(p.stun>0){tx=0;ty=0;} // 경직: cannot move right after tackling / being tackled
-  const acc=1-Math.pow(0.0001,dt);p.vx+=(tx-p.vx)*acc;p.vy+=(ty-p.vy)*acc;
+  const acc=1-Math.exp(-dt*(this.game==='soccer'?24:this.game==='gaga'?15:10));p.vx+=(tx-p.vx)*acc;p.vy+=(ty-p.vy)*acc;
   if(p.tackle>0){const ts=560*(0.55+0.45*(p.tackle/0.32));p.vx=Math.cos(p.tackleDir)*ts;p.vy=Math.sin(p.tackleDir)*ts;p.dir=p.tackleDir;}
   p.x+=p.vx*dt;p.y+=p.vy*dt;
   if(Math.hypot(p.vx,p.vy)>20)p.dir=Math.atan2(p.vy,p.vx);
@@ -271,7 +273,7 @@ class Sim{
     if(p.x===minX&&p.vx<0)p.vx=0;if(p.x===maxX&&p.vx>0)p.vx=0;
     if(p.y===78&&p.vy<0)p.vy=0;if(p.y===492&&p.vy>0)p.vy=0;
   }else{p.x=clamp(p.x,40,920);p.y=clamp(p.y,65,505);}
-  if(p.hasBall&&this.balls[0]){const b=this.balls[0];b.x=p.x+Math.cos(p.dir)*24;b.y=p.y+Math.sin(p.dir)*24;b.team=p.team;}
+  if(p.hasBall&&this.balls[0]&&(this.game==='dodge'||this.game==='gaga')){const b=this.balls[0];b.x=p.x+Math.cos(p.dir)*24;b.y=p.y+Math.sin(p.dir)*24;b.team=p.team;}
  }
  separatePlayers(){
   const ps=this.players;
@@ -296,7 +298,7 @@ class Sim{
  }
  botThink(p,dt){
   if(!p.bot||!p.alive)return;
-  const ball=this.balls[0];let tx=p.x,ty=p.y;p.aPressed=false;p.bPressed=false;
+  const ball=this.balls[0];let tx=p.x,ty=p.y;p.aPressed=false;p.bPressed=false;p.cPressed=false;
   const foes=this.players.filter(q=>q.team!==p.team&&q.alive);
   const mates=this.players.filter(q=>q.team===p.team&&q.alive);
   if(this.game==='dodge'||this.game==='gaga'){
@@ -317,8 +319,12 @@ class Sim{
     const myIdx=mates.indexOf(p);
     if(ball){
       const d=dist(p,ball);
-      if(myIdx===0||d<150){tx=ball.x-(p.team?-18:18);ty=ball.y;
-        if(d<46&&Math.random()<dt*(Math.abs(ball.x-goalX)<520?4.5:1.6)*this.dp.react){p.aimX=goalX;p.aimY=285+rnd(-60-this.dp.err,60+this.dp.err);p.aPressed=true;}}
+      if(ball.passTo===p.id){tx=ball.x;ty=ball.y;}
+      else if(myIdx===0||d<150){tx=ball.x-(p.team?-18:18);ty=ball.y;
+        const mateNear=mates.some(q=>q!==p&&q.alive);
+        const foeNear=foes.some(q=>dist(p,q)<125);
+        if(d<50&&mateNear&&Math.abs(ball.x-goalX)>300&&(foeNear||Math.random()<0.35)&&Math.random()<dt*2.2*this.dp.react)p.cPressed=true;
+        else if(d<50&&Math.random()<dt*(Math.abs(ball.x-goalX)<520?4.5:1.6)*this.dp.react){p.aimX=goalX;p.aimY=285+rnd(-60-this.dp.err,60+this.dp.err);p.aPressed=true;}}
       else if(myIdx===mates.length-1&&mates.length>1){tx=p.team?850:110;ty=clamp(285+(ball.y-285)*this.gkTrack+Math.sin(this.t*0.9+p.id)*this.dp.err*0.55,190,380);} // goalie: partial tracking, weaker saves on easy
       else{tx=480+(p.team?150:-150);ty=140+myIdx*110;}
       // bots also tackle: slide in when an opponent is dribbling nearby
@@ -330,6 +336,7 @@ class Sim{
   p.dx=d>14?dx/d:0;p.dy=d>14?dy/d:0;
   if(p.aPressed)this.pressA(p);
   if(p.bPressed)this.pressB(p);
+  if(p.cPressed)this.pressC(p);
  }
  pressA(p){
   if(this.over||!p.alive||p.cool>0)return;
@@ -352,13 +359,15 @@ class Sim{
     let ax=p.aimX!==undefined?p.aimX:(p.team?35:925),ay=p.aimY!==undefined?p.aimY:285;
     const a=Math.atan2(ay-ball.y,ax-ball.x);
     let ksp=720;if(p.power>=100){ksp=1080;p.power=0;ball.powerShot=true;this.say('⚡ '+p.name+' 필살 슛!!');this.shake=0.3;}else ball.powerShot=false;
-    ball.vx=Math.cos(a)*ksp;ball.vy=Math.sin(a)*ksp;this.ev('kick',ball.x,ball.y);this.burst(ball.x,ball.y,ball.powerShot?'#f6e05e':'#fff',ball.powerShot?24:8);
+    ball.passTo=0;ball.passT=0;ball.vx=Math.cos(a)*ksp;ball.vy=Math.sin(a)*ksp;this.ev('kick',ball.x,ball.y);this.burst(ball.x,ball.y,ball.powerShot?'#f6e05e':'#fff',ball.powerShot?24:8);
   }
  }
  pressB(p){
   if(this.over||!p.alive)return;
   if(this.game==='bowling'){if(p===this.bowlThrower()&&this.bw.phase==='pos')this.bw.posY=285;return;}
   if(this.game==='soccer'){
+    const ball=this.balls[0];
+    if(ball&&dist(p,ball)<52&&Math.hypot(ball.vx,ball.vy)<560)return; // carrier uses pass/shoot, tackle is for players without the ball
     if(p.tackle>0||p.tackleCd>0||p.stun>0)return; // cooldown / recovery blocks re-tackle
     const im=Math.hypot(p.dx,p.dy);
     p.tackleDir=im>0.15?Math.atan2(p.dy,p.dx):p.dir;
@@ -370,6 +379,25 @@ class Sim{
   if(p.jump<=0){p.jump=this.game==='gaga'?0.62:0.45;this.ev('jump',p.x,p.y);}
   // catch attempt in dodge/gaga handled in ball step via catchWindow flag
   p.catchT=0.35;
+ }
+ pressC(p){
+  if(this.over||!p.alive||p.cool>0||this.game!=='soccer')return false;
+  const ball=this.balls[0];if(!ball||dist(p,ball)>58)return false;
+  const mates=this.players.filter(q=>q.alive&&q.team===p.team&&q!==p)
+    .sort((a,b)=>dist(p,a)-dist(p,b));
+  if(!mates.length){this.say('패스할 팀원이 없어요!');return false;}
+  const mate=mates[0];
+  // Lead the receiver slightly so the pass arrives where they are running.
+  const lead=clamp(dist(p,mate)/680,0.12,0.55);
+  const tx=clamp(mate.x+mate.vx*lead,45,915),ty=clamp(mate.y+mate.vy*lead,70,500);
+  const a=Math.atan2(ty-ball.y,tx-ball.x);
+  const sp=clamp(dist(p,mate)*2.15,540,860);
+  p.cool=0.42;p.stats.passes=(p.stats.passes||0)+1;
+  ball.passTo=mate.id;ball.passTeam=p.team;ball.passT=1.15;ball.stealCd=Math.max(ball.stealCd||0,0.18);
+  ball.vx=Math.cos(a)*sp;ball.vy=Math.sin(a)*sp;ball.powerShot=false;
+  this.say(p.name+' → '+mate.name+' 패스!');
+  this.ev('pass',ball.x,ball.y);this.burst(ball.x,ball.y,'#68d391',10);
+  return true;
  }
  stepThrowBall(dt){
   const ball=this.balls[0];if(!ball)return;
@@ -420,6 +448,7 @@ class Sim{
  stepSoccer(dt){
   const ball=this.balls[0];if(!ball)return;
   if(ball.stealCd>0)ball.stealCd-=dt;
+  if(ball.passT>0){ball.passT-=dt;if(ball.passT<=0)ball.passTo=0;}
   ball.x+=ball.vx*dt;ball.y+=ball.vy*dt;ball.spin+=Math.hypot(ball.vx,ball.vy)*dt*0.05;
   ball.vx*=Math.pow(0.35,dt);ball.vy*=Math.pow(0.35,dt);
   // sliding tackle: knock the ball loose toward the tackler and stun the carrier briefly
@@ -429,19 +458,33 @@ class Sim{
       const carrier=this.players.filter(q=>q.alive&&q.team!==p.team&&dist(q,ball)<52)
         .sort((a,b)=>dist(a,ball)-dist(b,ball))[0];
       ball.x=p.x+Math.cos(p.tackleDir)*40;ball.y=p.y+Math.sin(p.tackleDir)*40;
-      ball.vx=Math.cos(p.tackleDir)*430+p.vx*0.25;ball.vy=Math.sin(p.tackleDir)*430+p.vy*0.25;
+      ball.passTo=0;ball.passT=0;ball.vx=Math.cos(p.tackleDir)*430+p.vx*0.25;ball.vy=Math.sin(p.tackleDir)*430+p.vy*0.25;
       if(carrier){carrier.stun=Math.max(carrier.stun,0.45);carrier.vx*=0.2;carrier.vy*=0.2;}
       p.tackle=Math.min(p.tackle,0.1); // slide ends soon -> recovery stun follows
       ball.stealCd=0.4;p.stats.tackles++;this.say(carrier?p.name+' 태클 성공!':p.name+' 공을 쳐냈어요!');this.ev('steal',ball.x,ball.y);this.burst(ball.x,ball.y,'#ffd93d',16);
       break;
     }
   }
-  // dribble push
-  for(const p of this.players){
-    if(!p.alive||p.stun>0)continue;const d=dist(p,ball);
-    if(d<34&&d>0){const a=Math.atan2(ball.y-p.y,ball.x-p.x);
-      ball.x=p.x+Math.cos(a)*34;ball.y=p.y+Math.sin(a)*34;
-      ball.vx+=Math.cos(a)*160*dt*8+p.vx*0.25;ball.vy+=Math.sin(a)*160*dt*8+p.vy*0.25;}
+  // Pass reception: intended receiver traps the ball cleanly.
+  if(ball.passTo){
+    const mate=this.players.find(p=>p.id===ball.passTo&&p.alive);
+    if(mate&&dist(mate,ball)<46){
+      ball.passTo=0;ball.passT=0;ball.vx=mate.vx*0.55;ball.vy=mate.vy*0.55;
+      this.ev('pickup',mate.x,mate.y);this.burst(mate.x,mate.y,'#68d391',8);
+    }
+  }
+  // Natural dribble: nearest player controls a slow ball just in front of their feet.
+  const ballSpeed=Math.hypot(ball.vx,ball.vy);
+  const carrier=this.players.filter(p=>p.alive&&p.stun<=0&&dist(p,ball)<44)
+    .sort((a,b)=>dist(a,ball)-dist(b,ball))[0];
+  this.players.forEach(p=>p.hasBall=!!carrier&&p.id===carrier.id&&ballSpeed<580);
+  if(carrier&&ballSpeed<580&&!ball.passTo){
+    const dir=Math.hypot(carrier.vx,carrier.vy)>28?Math.atan2(carrier.vy,carrier.vx):carrier.dir;
+    const tx=carrier.x+Math.cos(dir)*37,ty=carrier.y+Math.sin(dir)*37;
+    const k=1-Math.exp(-dt*18);
+    ball.x+=(tx-ball.x)*k;ball.y+=(ty-ball.y)*k;
+    ball.vx=carrier.vx*1.04+Math.cos(dir)*42;
+    ball.vy=carrier.vy*1.04+Math.sin(dir)*42;
   }
   const inGoalY=ball.y>195&&ball.y<375;
   if(ball.x<34&&inGoalY){this.goal(1);return;}
@@ -765,8 +808,8 @@ class Sim{
  }
  snapshot(){
   return{game:this.game,perTeam:this.perTeam,teamNames:this.teamNames,cheers:this.cheers,shake:this.shake,score:this.score,time:Math.ceil(this.time),msg:this.msgT>0?this.msg:'',over:this.over,rally:this.rally,
-   players:this.players.map(p=>({id:p.id,name:p.name,team:p.team,style:p.style,power:Math.round(p.power),boost:p.boost>0,stats:p.stats,x:Math.round(p.x),y:Math.round(p.y),alive:p.alive,jump:p.jump,hasBall:p.hasBall,score:p.score,dir:p.dir,tackle:p.tackle>0,stun:p.stun>0,respawn:Math.ceil(p.respawn)})),
-   balls:this.balls.map(b=>({x:Math.round(b.x),y:Math.round(b.y),r:b.r,heldBy:b.heldBy,team:b.team,spin:b.spin,powerShot:!!b.powerShot})),
+   players:this.players.map(p=>({id:p.id,name:p.name,team:p.team,style:p.style,power:Math.round(p.power),boost:p.boost>0,stats:p.stats,x:Math.round(p.x),y:Math.round(p.y),vx:Math.round(p.vx),vy:Math.round(p.vy),alive:p.alive,jump:p.jump,hasBall:p.hasBall,score:p.score,dir:p.dir,tackle:p.tackle>0,stun:p.stun>0,respawn:Math.ceil(p.respawn)})),
+   balls:this.balls.map(b=>({x:Math.round(b.x),y:Math.round(b.y),vx:Math.round(b.vx||0),vy:Math.round(b.vy||0),r:b.r,heldBy:b.heldBy,team:b.team,spin:b.spin,powerShot:!!b.powerShot})),
    particles:this.particles.slice(0,60),events:this.events.splice(0),
    bb:this.game==='baseball'?{inning:this.bb.inning,half:this.bb.half,outs:this.bb.outs,atBats:this.bb.atBats,bases:this.bb.bases,balls:this.bb.balls,strikes:this.bb.strikes,phase:this.bb.phase,swingMsg:this.bb.swingMsg,batter:this.batter().name,batterTeam:this.bb.half,batterHumanId:this.batter().humanId||null,history:this.bb.history.slice(-6),hints:this.bb.hints,hintMsg:this.bb.hintMsg,usedGuesses:(this.bb.usedGuesses||[]).slice(),lastGuess:this.bb.lastGuess,anim:this.bb.anim?{kind:this.bb.anim.kind,n:this.bb.anim.n,t:this.bb.anim.t,dur:this.bb.anim.dur,prevBases:this.bb.anim.prevBases,bases:this.bb.anim.bases,batterTeam:this.bb.anim.batterTeam}:null}:null,
    bw:this.game==='bowling'?{turn:this.bw.turn,frame:this.bw.frame,roll:this.bw.roll,phase:this.bw.phase,posY:Math.round(this.bw.posY),angle:this.bw.angle,power:this.bw.power,last:this.bw.last,gutter:this.bw.gutter,rolls:this.bw.rolls,thrower:this.bowlThrower().name,pins:this.bw.pins.map(q=>({x:Math.round(q.x),y:Math.round(q.y),down:q.down,fall:q.fall,spin:q.spin})),ball:this.bw.ball?{x:Math.round(this.bw.ball.x),y:Math.round(this.bw.ball.y),spin:this.bw.ball.spin}:null}:null,
@@ -778,8 +821,8 @@ if(typeof module!=='undefined')module.exports={Sim,GAMES};
 let selGame='dodge',selSize=2,selTime=120,selDiff='easy';
 let mode='lobby',sim=null,myId=null,peer=null,conns=[],hostConn=null,roomCode='',isHost=false;
 let lobbyPlayers=[]; // {id,name}
-let remoteState=null,displayPlayers={},ballTrail=[],confetti=[],lastMsg='';
-let input={dx:0,dy:0,a:false,b:false};
+let remoteState=null,displayPlayers={},displayBalls={},lastRenderT=0,ballTrail=[],confetti=[],lastMsg='';
+let input={dx:0,dy:0,a:false,b:false,c:false};
 let audioCtx=null;
 const $=id=>document.getElementById(id);
 function beep(f,d,type,vol){try{audioCtx=audioCtx||new(window.AudioContext||window.webkitAudioContext)();const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type=type||'sine';o.frequency.value=f;g.gain.setValueAtTime(vol||0.12,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(0.001,audioCtx.currentTime+(d||0.12));o.connect(g).connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+(d||0.12));}catch(e){}}
@@ -794,9 +837,16 @@ function playEvent(e){
  else if(e.type==='jump')beep(660,.08,'sine',.05);
  else if(e.type==='tackle')beep(140,.16,'sawtooth',.09);
  else if(e.type==='steal'){beep(990,.14,'triangle',.12);}
+ else if(e.type==='pass'){beep(784,.11,'triangle',.1);setTimeout(()=>beep(1046,.1,'triangle',.09),70);}
  else if(e.type==='pickup')beep(740,.07,'sine',.06);
 }
 function nick(){return($('nick').value.trim()||'선수').slice(0,8);}
+function setActionButtons(game){
+ $('btnA').textContent=GAMES[game].a;
+ $('btnB').textContent=GAMES[game].b;
+ $('btnC').textContent=GAMES[game].c||'패스';
+ $('btnC').style.display=game==='soccer'?'':'none';
+}
 const STYLE_COLORS=[{v:'#e53e3e',n:'빨강',cost:0},{v:'#3182ce',n:'파랑',cost:0},{v:'#38a169',n:'초록',cost:30},{v:'#805ad5',n:'보라',cost:60},{v:'#d53f8c',n:'핑크',cost:90},{v:'#1a202c',n:'블랙',cost:150}];
 const STYLE_HATS=[{v:'🧢',n:'캡모자',cost:0},{v:'⭐',n:'별',cost:0},{v:'🎧',n:'헤드셋',cost:40},{v:'🔥',n:'불꽃',cost:80},{v:'👑',n:'왕관',cost:200},{v:'🕶️',n:'선글라스',cost:120}];
 const STYLE_NUMS=[7,10,3,9,11,1,23,99];
@@ -888,7 +938,7 @@ function renderLobbyPlayers(){
 }
 function startGame(humans,game,size,time,diff,tnames){rewarded=false;
  mode='game';$('lobby').style.display='none';$('gameWrap').style.display='block';$('endPanel').style.display='none';
- $('btnA').textContent=GAMES[game].a;$('btnB').textContent=GAMES[game].b;
+ setActionButtons(game);
  resize();showSplash(game);
  if(isHost||mode==='solo'){
    sim=new Sim(game,size,time,humans,diff||selDiff,tnames||teamNames());
@@ -945,7 +995,8 @@ function applyInput(p,data){
  p.dx=data.dx;p.dy=data.dy;p.bHeld=data.b;
  if(data.a&&!p._aHeld)sim.pressA(p);
  if(data.b&&!p._bHeld)sim.pressB(p);
- p._aHeld=data.a;p._bHeld=data.b;
+ if(data.c&&!p._cHeld)sim.pressC(p);
+ p._aHeld=data.a;p._bHeld=data.b;p._cHeld=data.c;
 }
 function joinRoom(code){
  if(typeof Peer==='undefined'){setStatus('네트워크를 불러오지 못했어요.');return;}
@@ -958,7 +1009,7 @@ function joinRoom(code){
    hostConn.on('data',data=>{
      if(data.t==='lobby'){lobbyPlayers=data.players;selGame=data.game;selSize=data.size;selTime=data.time;selDiff=data.diff||'easy';buildLobby();showRoom();}
      else if(data.t==='start'){rewarded=false;mode='guest';$('lobby').style.display='none';$('gameWrap').style.display='block';$('endPanel').style.display='none';
-       $('btnA').textContent=GAMES[data.game].a;$('btnB').textContent=GAMES[data.game].b;resize();showSplash(data.game);}
+       setActionButtons(data.game);resize();showSplash(data.game);}
      else if(data.t==='state'){remoteState=data.state;(remoteState.events||[]).forEach(playEvent);
        if(remoteState.over)showEnd(remoteState);}
    });
@@ -974,7 +1025,7 @@ function hostStart(){
 // input
 function myPlayer(){return sim?sim.players.find(p=>p.humanId===myId):null;}
 function sendInput(){
- if(mode==='guest'&&hostConn&&hostConn.open)hostConn.send({t:'input',dx:input.dx,dy:input.dy,a:input.a,b:input.b});
+ if(mode==='guest'&&hostConn&&hostConn.open)hostConn.send({t:'input',dx:input.dx,dy:input.dy,a:input.a,b:input.b,c:input.c});
 }
 const CHEERS=['📣','🔥','👏','💪','🎉','😎'];
 function buildCheer(){
@@ -997,26 +1048,31 @@ function setupControls(){
  function moveJoy(e){
    const r=joy.getBoundingClientRect();
    let dx=(e.clientX-(r.left+r.width/2))/(r.width/2),dy=(e.clientY-(r.top+r.height/2))/(r.height/2);
-   const m=Math.hypot(dx,dy);if(m>1){dx/=m;dy/=m;}
-   if(m<0.08){dx=0;dy=0;}
+   const m=Math.hypot(dx,dy);
+   if(m<0.05){dx=0;dy=0;}
+   else{
+     // Responsive curve: small tilts already move briskly, full tilt is full speed.
+     const mag=Math.pow(clamp((m-0.05)/0.95,0,1),0.72);
+     dx=dx/m*mag;dy=dy/m*mag;
+   }
    input.dx=dx;input.dy=dy;setStick(dx,dy);sendInput();
  }
  const bind=(id,key)=>{
    const el=$(id);
    el.addEventListener('pointerdown',e=>{e.preventDefault();input[key]=true;sendInput();
-     if(sim){const p=myPlayer();if(p){if(key==='a')sim.pressA(p);else sim.pressB(p);}}});
+     if(sim){const p=myPlayer();if(p){if(key==='a')sim.pressA(p);else if(key==='b')sim.pressB(p);else sim.pressC(p);}}});
    const off=e=>{input[key]=false;sendInput();};
    el.addEventListener('pointerup',off);el.addEventListener('pointercancel',off);el.addEventListener('pointerleave',off);
  };
- bind('btnA','a');bind('btnB','b');
+ bind('btnA','a');bind('btnB','b');bind('btnC','c');
  const keys={};
  addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;keyInput();
-   if(e.key===' '&&sim){const p=myPlayer();if(p)sim.pressA(p);} if(e.key.toLowerCase()==='k'&&sim){const p=myPlayer();if(p)sim.pressB(p);}});
+   if(e.key===' '&&sim){const p=myPlayer();if(p)sim.pressA(p);} if(e.key.toLowerCase()==='k'&&sim){const p=myPlayer();if(p)sim.pressB(p);} if(e.key.toLowerCase()==='l'&&sim){const p=myPlayer();if(p)sim.pressC(p);}});
  addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false;keyInput();});
  function keyInput(){
    input.dx=(keys['d']||keys['arrowright']?1:0)-(keys['a']||keys['arrowleft']?1:0);
    input.dy=(keys['s']||keys['arrowdown']?1:0)-(keys['w']||keys['arrowup']?1:0);
-   input.a=!!keys[' '];input.b=!!keys['k'];sendInput();
+   input.a=!!keys[' '];input.b=!!keys['k'];input.c=!!keys['l'];sendInput();
  }
  document.addEventListener('dblclick',e=>e.preventDefault());
  document.addEventListener('gesturestart',e=>e.preventDefault());
@@ -1067,7 +1123,7 @@ function updateNumPad(st){
  const show=st&&st.game==='baseball'&&st.bb&&st.bb.phase==='guess'&&st.bb.batterHumanId===myId&&!st.over;
  $('numPad').style.display=show?'block':'none';
  const bbGame=st&&st.game==='baseball';
- $('joy').style.display=bbGame?'none':'';$('btnA').style.display=bbGame?'none':'';$('btnB').style.display=bbGame?'none':'';
+ $('joy').style.display=bbGame?'none':'';$('btnA').style.display=bbGame?'none':'';$('btnB').style.display=bbGame?'none':'';$('btnC').style.display=(!bbGame&&st.game==='soccer')?'':'none';
 }
 function resize(){
  const cv=$('cv'),dpr=Math.min(2,devicePixelRatio||1);
@@ -1397,18 +1453,36 @@ function render(st,t){updateNumPad(st);
    field(ctx,st.game);
    // interpolate guest positions
    const sorted=st.players.slice().sort((a,b)=>a.y-b.y);
+   const rdt=lastRenderT?clamp(t-lastRenderT,0,0.05):0.016;lastRenderT=t;
    sorted.forEach(p=>{
      let dp=displayPlayers[p.id];
      if(!dp){dp={x:p.x,y:p.y};displayPlayers[p.id]=dp;}
-     dp.x+=(p.x-dp.x)*0.55;dp.y+=(p.y-dp.y)*0.55;if(Math.hypot(p.x-dp.x,p.y-dp.y)>90){dp.x=p.x;dp.y=p.y;}
-     drawPlayer(ctx,Object.assign({},p,{x:dp.x,y:dp.y,vx:0,vy:0}),t);
+     if(mode==='guest'){
+       // Predict between 20Hz snapshots, then gently correct toward the authoritative spot.
+       dp.x+=(p.vx||0)*rdt;dp.y+=(p.vy||0)*rdt;
+       const k=1-Math.exp(-rdt*16);
+       dp.x+=(p.x-dp.x)*k;dp.y+=(p.y-dp.y)*k;
+       if(Math.hypot(p.x-dp.x,p.y-dp.y)>110){dp.x=p.x;dp.y=p.y;}
+     }else{dp.x=p.x;dp.y=p.y;}
+     drawPlayer(ctx,Object.assign({},p,{x:dp.x,y:dp.y,vx:p.vx||0,vy:p.vy||0}),t);
    });
-   st.balls.forEach(b=>{
+   const drawBalls=st.balls.map((b,i)=>{
+     let db=displayBalls[i];
+     if(!db){db={x:b.x,y:b.y};displayBalls[i]=db;}
+     if(mode==='guest'){
+       db.x+=(b.vx||0)*rdt;db.y+=(b.vy||0)*rdt;
+       const k=1-Math.exp(-rdt*18);
+       db.x+=(b.x-db.x)*k;db.y+=(b.y-db.y)*k;
+       if(Math.hypot(b.x-db.x,b.y-db.y)>120){db.x=b.x;db.y=b.y;}
+     }else{db.x=b.x;db.y=b.y;}
+     return Object.assign({},b,{x:db.x,y:db.y});
+   });
+   drawBalls.forEach(b=>{
      ballTrail.push({x:b.x,y:b.y,r:b.r,life:0.28});
      if(ballTrail.length>26)ballTrail.shift();
    });
    ballTrail=ballTrail.filter(tr=>{tr.life-=0.016;ctx.globalAlpha=Math.max(0,tr.life*1.4);ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(tr.x,tr.y,tr.r*0.55,0,6.29);ctx.fill();ctx.globalAlpha=1;return tr.life>0;});
-   st.balls.forEach(b=>drawBall(ctx,b,st.game));
+   drawBalls.forEach(b=>drawBall(ctx,b,st.game));
    if(st.msg&&st.msg!==lastMsg&&(st.msg.includes('골')||st.msg.includes('득점')||st.msg.includes('아웃')||st.msg.includes('스트라이크')||st.msg.includes('스페어'))){
      for(let i=0;i<42;i++)confetti.push({x:480+rnd(-260,260),y:-10,vx:rnd(-40,40),vy:rnd(120,300),life:rnd(1,1.8),c:['#ffd93d','#fc8181','#63b3ed','#68d391','#e9d8fd'][i%5],r:rnd(3,6)});
    }
@@ -1492,13 +1566,13 @@ function loop(ts){
    render(st,ts/1000);
    if(st.over)showEnd(st);
    sendTimer-=dt;
-   if(sendTimer<=0){sendTimer=0.066; // ~15Hz broadcast
+   if(sendTimer<=0){sendTimer=0.05; // 20Hz broadcast
      conns.forEach(c=>{try{c.send({t:'state',state:st});}catch(e){}});}
  }else if(remoteState){
    render(remoteState,ts/1000);
  }
  inputTimer-=dt;
- if(inputTimer<=0){inputTimer=0.05;sendInput();}
+ if(inputTimer<=0){inputTimer=0.033;sendInput();} // 30Hz guest input
 }
 function init(){
  buildLobby();setupControls();buildNumPad();buildCheer();resize();
