@@ -212,6 +212,7 @@ class Sim{
   this.time-=dt;if(this.time<=0){this.time=0;this.finish();return;}
   this.players.forEach(p=>this.botThink(p,dt));
   this.players.forEach(p=>this.movePlayer(p,dt));
+  this.separatePlayers();
   if(this.game==='dodge'||this.game==='gaga')this.stepThrowBall(dt);
   else if(this.game==='soccer')this.stepSoccer(dt);
   else if(this.game==='kinball')this.stepKinball(dt);
@@ -242,6 +243,27 @@ class Sim{
   }else{p.x=clamp(p.x,40,920);p.y=clamp(p.y,65,505);}
   if(p.hasBall&&this.balls[0]){const b=this.balls[0];b.x=p.x+Math.cos(p.dir)*24;b.y=p.y+Math.sin(p.dir)*24;b.team=p.team;}
  }
+ separatePlayers(){
+  const ps=this.players;
+  for(let i=0;i<ps.length;i++)for(let j=i+1;j<ps.length;j++){
+   const a=ps[i],b=ps[j];if(!a.alive||!b.alive)continue;
+   let dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy);
+   if(d<38){
+     if(d<0.01){dx=(j-i);dy=0.6;d=Math.hypot(dx,dy);}
+     const push=(38-d)/2,ux=dx/d,uy=dy/d;
+     a.x-=ux*push;a.y-=uy*push;b.x+=ux*push;b.y+=uy*push;
+     this.clampPlayer(a);this.clampPlayer(b);
+   }
+  }
+ }
+ clampPlayer(p){
+  if(this.game==='gaga'){
+    const cx=480,cy=285,rx=300,ry=205,nx=(p.x-cx)/rx,ny=(p.y-cy)/ry,d=Math.hypot(nx,ny);
+    if(d>0.9){p.x=cx+nx/d*rx*0.9;p.y=cy+ny/d*ry*0.9;}
+  }else if(this.game==='dodge'){
+    p.x=clamp(p.x,p.team?508:52,p.team?908:452);p.y=clamp(p.y,78,492);
+  }else{p.x=clamp(p.x,40,920);p.y=clamp(p.y,65,505);}
+ }
  botThink(p,dt){
   if(!p.bot||!p.alive)return;
   const ball=this.balls[0];let tx=p.x,ty=p.y;p.aPressed=false;p.bPressed=false;
@@ -271,7 +293,7 @@ class Sim{
       else{tx=480+(p.team?150:-150);ty=140+myIdx*110;}
     }
   }else if(this.game==='kinball'){
-    if(ball){tx=ball.x+(mates.indexOf(p)-(mates.length-1)/2)*90;ty=clamp(ball.y+70,140,480);
+    if(ball){const slot=p.team*this.perTeam+mates.indexOf(p);tx=ball.x+(slot-(this.perTeam*2-1)/2)*78;ty=clamp(ball.y+70+(slot%2)*36,140,480);
       if(dist(p,ball)<95&&ball.vy>60&&Math.random()<dt*2.2*this.dp.react)p.aPressed=true;}
   }
   const dx=tx-p.x,dy=ty-p.y,d=Math.hypot(dx,dy);
