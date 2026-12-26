@@ -572,7 +572,7 @@ function defaultSave(){
     equip: { char: 0, color: 0, face: 0, hat: 0, hand: 0, back: 0 },
     best: { obby: 0, catch: 0, fish: 0, run: 0, color: 0 },
     fishBook: {}, rod: 0, lastGift: '',
-    home: { items: [], theme: 0, themes: [0] },
+    home: { items: [], owned: ['rug', 'plant', 'wallart'], theme: 0, themes: [0] },
     tycoon: { owned: [false, false, false, false, false, false, false, false, false], served: 0, earned: 0 },
     pets: { owned: {}, equip: [], hatches: 0, shiny: {}, rainbow: {} },
     daily: { date: '', counters: {}, claimed: {} },
@@ -581,13 +581,29 @@ function defaultSave(){
   };
 }
 let S = defaultSave();
+function cloneSaveVal(v){
+  if(Array.isArray(v)) return v.map(cloneSaveVal);
+  if(v && typeof v === 'object'){ const o = {}; for(const k of Object.keys(v)) o[k] = cloneSaveVal(v[k]); return o; }
+  return v;
+}
 function mergeSave(dst, src){
   if(!src || typeof src !== 'object') return dst;
   for(const k of Object.keys(dst)){
     if(src[k] === undefined) continue;
-    if(Array.isArray(dst[k])){ if(Array.isArray(src[k])) dst[k] = src[k]; }
-    else if(dst[k] && typeof dst[k] === 'object'){ mergeSave(dst[k], src[k]); }
+    if(Array.isArray(dst[k])){ if(Array.isArray(src[k])) dst[k] = src[k].slice(); }
+    else if(dst[k] && typeof dst[k] === 'object'){
+      // empty map-style object in the default save (fishBook, pets.owned, daily.counters, ach.claimed …): take the saved copy
+      if(Object.keys(dst[k]).length === 0 && src[k] && typeof src[k] === 'object' && !Array.isArray(src[k])) dst[k] = cloneSaveVal(src[k]);
+      else mergeSave(dst[k], src[k]);
+    }
     else if(typeof src[k] === typeof dst[k]){ dst[k] = src[k]; }
+  }
+  // map-style collections start empty ({}) in the default save, so their keys are not in dst yet:
+  // bring over the saved entries (fishBook, pets.owned, daily.counters, daily.claimed, ach.claimed …)
+  for(const k of Object.keys(src)){
+    if(Object.prototype.hasOwnProperty.call(dst, k)) continue;
+    const v = src[k];
+    if(v && typeof v === 'object') dst[k] = cloneSaveVal(v);
   }
   return dst;
 }
