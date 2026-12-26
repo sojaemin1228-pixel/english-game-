@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>먼작귀 대모험 RPG</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;touch-action:none}
+html,body{margin:0;height:100%;overflow:hidden;font-family:"Apple SD Gothic Neo","Noto Sans KR",sans-serif;background:#bfe8ff}
+#game{position:fixed;inset:0;width:100%;height:100%;display:block}
+.panel{position:fixed;background:rgba(255,255,255,.92);border:3px solid #ffd3e2;border-radius:18px;box-shadow:0 4px 14px rgba(0,0,0,.15);padding:8px 12px;color:#5b3a29;font-weight:700}
+#hud{top:10px;left:10px;font-size:15px;line-height:1.45;max-width:62vw}
+#quest{top:10px;right:10px;font-size:14px;max-width:34vw;text-align:right}
+#msg{left:50%;transform:translateX(-50%);bottom:118px;font-size:16px;display:none;max-width:92vw;text-align:center;z-index:5}
+.btn{position:fixed;border:3px solid #fff;border-radius:50%;color:#fff;font-weight:900;box-shadow:0 4px 12px rgba(0,0,0,.25);z-index:6}
+#atk{right:22px;bottom:96px;width:84px;height:84px;background:#ff7aa8;font-size:17px}
+#talk{right:118px;bottom:28px;width:72px;height:72px;background:#ffb84d;font-size:16px}
+#mapBtn{right:22px;bottom:192px;width:58px;height:58px;background:#6ec6ff;font-size:14px}
+#dressBtn{left:22px;top:118px;width:58px;height:58px;background:#b388ff;font-size:13px}
+#joy{position:fixed;left:26px;bottom:26px;width:118px;height:118px;border-radius:50%;background:rgba(255,255,255,.35);border:3px solid rgba(255,255,255,.8);z-index:6}
+#stick{position:absolute;left:34px;top:34px;width:50px;height:50px;border-radius:50%;background:rgba(255,255,255,.9);box-shadow:0 3px 8px rgba(0,0,0,.25)}
+#start{position:fixed;inset:0;background:linear-gradient(#aee3ff,#fff3fa);z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:16px;text-align:center}
+#start h1{margin:0;font-size:min(11vw,54px);color:#5b3a29}#start h1 span{color:#ff5f9e}
+#start p{margin:0;color:#7a5a44;font-weight:700}
+.cards{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.card{background:#fff;border:4px solid #ffe0ec;border-radius:22px;padding:12px 18px;font-size:19px;font-weight:900;color:#5b3a29;cursor:pointer}
+.card.sel{border-color:#ff5f9e;background:#fff0f6}
+.card canvas{display:block;margin:0 auto 6px}
+#play{background:#ff5f9e;color:#fff;border:0;border-radius:999px;padding:16px 44px;font-size:22px;font-weight:900;box-shadow:0 6px 0 #d63d7d;cursor:pointer}
+#mapMenu{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:15;display:none;align-items:center;justify-content:center}
+#mapMenu .box{background:#fff;border-radius:24px;padding:18px;width:min(92vw,430px);text-align:center}
+#mapMenu button{margin:5px;padding:12px 16px;border:0;border-radius:999px;background:#ffe0ec;font-size:16px;font-weight:900;color:#5b3a29;cursor:pointer}
+#lvl{position:fixed;inset:0;display:none;align-items:center;justify-content:center;z-index:18;pointer-events:none;font-size:min(13vw,64px);font-weight:900;color:#ff5f9e;text-shadow:3px 3px 0 #fff,-2px -2px 0 #fff}
+</style></head><body>
+<canvas id="game"></canvas>
+<div id="hud" class="panel"></div><div id="quest" class="panel"></div><div id="msg" class="panel"></div>
+<div id="joy"><div id="stick"></div></div>
+<button class="btn" id="atk">공격!</button><button class="btn" id="talk">말하기</button>
+<button class="btn" id="mapBtn">지도</button><button class="btn" id="dressBtn">꾸미기</button>
+<div id="lvl">레벨 업! 🎉</div>
+<div id="mapMenu"><div class="box"><h2>어디로 갈까?</h2><div id="mapList"></div><br><button onclick="closeMap()">닫기</button></div></div>
+<div id="start"><h1>먼작귀 <span>대모험</span></h1>
+<p>마을·숲·바다·눈마을·사막·하늘섬·동굴·축제 광장을 탐험해요!</p>
+<div class="cards" id="cards"></div>
+<button id="play">모험 시작!</button><p id="cont"></p></div>
+<script>
+const cv=document.getElementById('game'),ctx=cv.getContext('2d');
+let W,H;function rs(){W=cv.width=innerWidth;H=cv.height=innerHeight}addEventListener('resize',rs);rs();
+const MAPS=[
+{name:'먼작귀 마을',bg:'#a8e063',bg2:'#8fd14f',item:'🍓',itemName:'딸기',npc:'kurimanju',npcName:'쿠리만쥬',mon:'젤리',monC:'#ff9ec6',deco:'🌼'},
+{name:'반짝 숲',bg:'#7ed491',bg2:'#5cb87a',item:'🍄',itemName:'버섯',npc:'momonga',npcName:'모몽가',mon:'버섯몬',monC:'#c39bff',deco:'🌲'},
+{name:'푸른 바다',bg:'#ffe9a8',bg2:'#ffd97a',item:'🐚',itemName:'조개',npc:'shisa',npcName:'시사',mon:'게',monC:'#ff8a65',deco:'🌴'},
+{name:'눈꽃 눈마을',bg:'#eaf6ff',bg2:'#cfe9ff',item:'❄️',itemName:'눈꽃',npc:'kani',npcName:'카니',mon:'눈사람',monC:'#ffffff',deco:'⛄'},
+{name:'사막 오아시스',bg:'#ffe3ae',bg2:'#ffd08a',item:'🍉',itemName:'수박',npc:'rako',npcName:'라코',mon:'선인장',monC:'#66bb6a',deco:'🌵'},
+{name:'무지개 하늘섬',bg:'#cfe8ff',bg2:'#b3d9ff',item:'🍭',itemName:'구름사탕',npc:'hachiware',npcName:'하치와레',mon:'구름몬',monC:'#ffffff',deco:'☁️'},
+{name:'반짝 보석 동굴',bg:'#5b5f97',bg2:'#454a7a',item:'💎',itemName:'보석',npc:'armor',npcName:'갑옷씨',mon:'박쥐',monC:'#9575cd',deco:'🔮'},
+{name:'반짝 축제 광장',bg:'#ffd9ec',bg2:'#ffc2dd',item:'🍎',itemName:'사과사탕',npc:'usagi',npcName:'우사기',mon:'왕젤리',monC:'#ff5f9e',deco:'🎈'}];
+const HEROES=[{id:'chiikawa',name:'치이카와',hp:64,atk:12},{id:'hachiware',name:'하치와레',hp:58,atk:13},{id:'usagi',name:'우사기',hp:74,atk:16}];
+const HATS=[null,'🎀','🌸','👒','😎','👑'];
+let S=JSON.parse(localStorage.getItem('meonjaggwi-save')||'null')||{hero:'chiikawa',map:0,x:0.5,y:0.6,lv:1,xp:0,coins:20,hp:64,hat:0,quest:null,done:[]};
+let hero=HEROES.find(h=>h.id===S.hero)||HEROES[0];
+let items=[],mons=[],npc={x:.72,y:.35},portal={x:.5,y:.12},keys={},joy={x:0,y:0,id:null},atkFx=0,started=false;
+function save(){localStorage.setItem('meonjaggwi-save',JSON.stringify(S));hud()}
+function maxHp(){return hero.hp+(S.lv-1)*8}
+function spawn(){const m=MAPS[S.map];items=[];for(let i=0;i<6;i++)items.push({x:.12+Math.random()*.76,y:.18+Math.random()*.68,taken:false});
+ mons=[];const n=S.map===7?2:3;for(let i=0;i<n;i++)mons.push({x:.2+Math.random()*.6,y:.25+Math.random()*.5,hp:20+S.map*6+S.lv*2,max:20+S.map*6+S.lv*2,dir:Math.random()*6.28,t:Math.random()*100});
+ npc={x:.72,y:.35};portal={x:.5,y:.13}}
+function hud(){const m=MAPS[S.map];document.getElementById('hud').innerHTML=`${hero.name} Lv.${S.lv} ❤️${Math.max(0,Math.round(S.hp))}/${maxHp()}<br>⭐${S.xp}/${S.lv*30} 🪙${S.coins} 📍${m.name}`;
+ const q=S.quest;document.getElementById('quest').textContent=q?`퀘스트: ${MAPS[q.map].itemName} ${q.got}/${q.need} 모으기`:'친구에게 말 걸어봐요!'}
+let msgT;function msg(t){const e=document.getElementById('msg');e.textContent=t;e.style.display='block';clearTimeout(msgT);msgT=setTimeout(()=>e.style.display='none',3200)}
+function gainXp(n){S.xp+=n;if(S.xp>=S.lv*30){S.xp-=S.lv*30;S.lv++;S.hp=maxHp();const e=document.getElementById('lvl');e.style.display='flex';setTimeout(()=>e.style.display='none',1600);msg('레벨 업! 꾸미기도 열렸어요!')}save()}
+// character drawing
+function drawChar(c,x,y,s,id,hat){
+ c.save();c.translate(x,y);c.scale(s,s);
+ c.fillStyle='rgba(0,0,0,.15)';c.beginPath();c.ellipse(0,34,26,8,0,0,7);c.fill();
+ let body='#fff',ear='#fff';
+ if(id==='usagi'){body='#fff3b0';ear='#fff3b0'} if(id==='kurimanju')body='#ffe3b3';
+ if(id==='shisa')body='#fff6d8'; if(id==='kani')body='#ffe4ec'; if(id==='armor')body='#b0bec5';
+ if(id==='rako')body='#f5efe0';
+ // ears
+ c.fillStyle=ear;c.strokeStyle='rgba(90,60,40,.35)';c.lineWidth=2;
+ if(id==='usagi'){[-14,14].forEach(dx=>{c.beginPath();c.ellipse(dx,-52,9,26,dx<0?-.12:.12,0,7);c.fill();c.stroke();c.fillStyle='#ffb3c8';c.beginPath();c.ellipse(dx,-52,4,17,0,0,7);c.fill();c.fillStyle=ear})}
+ else if(id==='hachiware'){c.fillStyle='#5b8def';[-20,20].forEach(dx=>{c.beginPath();c.moveTo(dx-13,-24);c.lineTo(dx,-52);c.lineTo(dx+13,-24);c.closePath();c.fill();c.stroke()})}
+ else if(id==='kani'){c.fillStyle='#ff9ec6';[-18,18].forEach(dx=>{c.beginPath();c.arc(dx,-36,12,0,7);c.fill()})}
+ else if(id==='shisa'){c.fillStyle='#ff9f43';for(let i=0;i<10;i++){const a=i/10*6.28;c.beginPath();c.arc(Math.cos(a)*34,Math.sin(a)*34-4,11,0,7);c.fill()}}
+ else if(id==='momonga'){c.fillStyle='#d6ecff';c.beginPath();c.ellipse(36,-16,16,34,.5,0,7);c.fill();c.stroke();c.fillStyle='#fff';[-18,18].forEach(dx=>{c.beginPath();c.arc(dx,-32,11,0,7);c.fill();c.stroke()})}
+ else{[-22,22].forEach(dx=>{c.beginPath();c.arc(dx,-30,12,0,7);c.fill();c.stroke()})}
+ if(id==='kurimanju'){c.fillStyle='#8d5a3b';c.beginPath();c.ellipse(0,-34,24,12,0,Math.PI,0);c.fill()}
+ // body
+ c.fillStyle=body;c.beginPath();c.ellipse(0,0,36,38,0,0,7);c.fill();c.stroke();
+ c.fillStyle='rgba(255,240,220,.9)';c.beginPath();c.ellipse(0,16,20,18,0,0,7);c.fill();
+ // cheeks
+ c.fillStyle='#ffb3c8';[-24,24].forEach(dx=>{c.beginPath();c.ellipse(dx,4,8,5,0,0,7);c.fill()});
+ // face
+ c.fillStyle='#3a2a22';
+ if(id==='armor'){c.fillStyle='#546e7a';c.fillRect(-24,-14,48,14);c.fillStyle='#263238';c.fillRect(-20,-10,40,6)}
+ else{[-12,12].forEach(dx=>{c.beginPath();c.arc(dx,-6,3.6,0,7);c.fill()});
+  c.strokeStyle='#3a2a22';c.lineWidth=2.4;c.beginPath();
+  if(id==='usagi'){c.fillStyle='#ff8fab';c.beginPath();c.ellipse(0,6,6,8,0,0,7);c.fill()}
+  else if(id==='hachiware'){c.arc(-4,4,5,0,Math.PI);c.stroke();c.beginPath();c.arc(5,4,5,0,Math.PI);c.stroke()}
+  else{c.arc(0,2,6,.15*Math.PI,.85*Math.PI);c.stroke()}}
+ if(id==='rako'){c.strokeStyle='#8d6e63';c.beginPath();c.moveTo(-26,-22);c.lineTo(-14,-10);c.moveTo(-14,-22);c.lineTo(-26,-10);c.stroke();c.fillStyle='#78909c';c.fillRect(-30,18,60,10)}
+ if(id==='hachiware'){c.fillStyle='#37474f';c.fillRect(-15,16,30,20);c.fillStyle='#4fc3f7';c.beginPath();c.arc(0,26,7,0,7);c.fill()}
+ if(id==='kurimanju'){c.fillStyle='#ff8a65';c.fillRect(-46,-6,14,24);c.fillStyle='#fff';c.fillRect(-46,2,14,6)}
+ if(id==='shisa'){c.fillStyle='#fff';c.beginPath();c.ellipse(0,24,24,12,0,0,7);c.fill();c.stroke();c.fillStyle='#ffb74d';c.beginPath();c.ellipse(0,20,20,7,0,0,7);c.fill()}
+ if(id==='kani'){c.fillStyle='#fff59d';c.fillRect(-16,14,32,22);c.strokeRect(-16,14,32,22)}
+ if(hat){c.font='30px serif';c.textAlign='center';c.fillText(hat,0,-44)}
+ c.restore()}
+function drawMon(m){const map=MAPS[S.map];ctx.save();ctx.translate(m.x*W,m.y*H);
+ ctx.fillStyle='rgba(0,0,0,.15)';ctx.beginPath();ctx.ellipse(0,26,24,7,0,0,7);ctx.fill();
+ ctx.fillStyle=map.monC;ctx.strokeStyle='rgba(90,60,40,.35)';ctx.beginPath();ctx.ellipse(0,0,30,28,0,0,7);ctx.fill();ctx.stroke();
+ ctx.fillStyle='#3a2a22';[-10,10].forEach(dx=>{ctx.beginPath();ctx.arc(dx,-4,3.4,0,7);ctx.fill()});
+ ctx.strokeStyle='#3a2a22';ctx.beginPath();ctx.arc(0,8,7,Math.PI*1.1,Math.PI*1.9);ctx.stroke();
+ ctx.fillStyle='#fff';ctx.fillRect(-24,-42,48,8);ctx.fillStyle='#ff5f9e';ctx.fillRect(-24,-42,48*Math.max(0,m.hp/m.max),8);
+ ctx.font='bold 13px sans-serif';ctx.textAlign='center';ctx.fillStyle='#5b3a29';ctx.fillText(map.mon,0,44);ctx.restore()}
+function dist(a,b){return Math.hypot((a.x-b.x)*W,(a.y-b.y)*H)}
+function talk(){const m=MAPS[S.map];
+ if(dist(S,npc)>110){msg(m.npcName+'에게 가까이 가서 말 걸어봐요!');return}
+ if(!S.quest){S.quest={map:S.map,need:3,got:0};msg(`${m.npcName}: ${m.itemName} 3개를 모아줄래?`)}
+ else if(S.quest.map!==S.map){msg(`${m.npcName}: 먼저 ${MAPS[S.quest.map].name} 퀘스트를 끝내줘!`)}
+ else if(S.quest.got>=S.quest.need){const r=15+S.map*5;S.coins+=r;S.done.push(S.map);S.quest=null;msg(`${m.npcName}: 고마워! 🪙${r}개 줄게!`);gainXp(20)}
+ else msg(`${m.npcName}: ${m.itemName} ${S.quest.got}/3개 모았네. 조금만 더!`);
+ save()}
+function attack(){atkFx=12;let hit=false;
+ mons.forEach(m=>{if(dist(S,m)<105){m.hp-=hero.atk+S.lv*2;hit=true;if(m.hp<=0){S.coins+=6;msg(MAPS[S.map].mon+'를 이겼어요! 🪙+6');gainXp(12);m.x=.15+Math.random()*.7;m.y=.2+Math.random()*.6;m.hp=m.max}}});
+ if(!hit)msg('몬스터 가까이에서 공격해봐요!');save()}
+function loop(){requestAnimationFrame(loop);if(!started)return;const m=MAPS[S.map];
+ // move
+ let dx=joy.x,dy=joy.y;
+ if(keys.ArrowLeft||keys.a)dx-=1;if(keys.ArrowRight||keys.d)dx+=1;if(keys.ArrowUp||keys.w)dy-=1;if(keys.ArrowDown||keys.s)dy+=1;
+ const len=Math.hypot(dx,dy);if(len>0){dx/=Math.max(1,len);dy/=Math.max(1,len);S.x=Math.min(.96,Math.max(.04,S.x+dx*.0045));S.y=Math.min(.94,Math.max(.1,S.y+dy*.006))}
+ // bg
+ const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,m.bg);g.addColorStop(1,m.bg2);ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+ ctx.font='34px serif';for(let i=0;i<14;i++){const x=((i*173)%100)/100*W,y=((i*271)%80+12)/100*H;ctx.fillText(m.deco,x,y)}
+ if(S.map===2){ctx.fillStyle='#4fc3f7';ctx.fillRect(0,0,W,H*.22)}
+ if(S.map===5){ctx.font='44px serif';ctx.fillText('🌈',W*.06,H*.16)}
+ // portal
+ ctx.save();ctx.translate(portal.x*W,portal.y*H);ctx.strokeStyle='#ff5f9e';ctx.lineWidth=6;ctx.beginPath();ctx.ellipse(0,0,42,52,0,0,7);ctx.stroke();
+ ctx.fillStyle='rgba(255,255,255,.55)';ctx.beginPath();ctx.ellipse(0,0,36,46,0,0,7);ctx.fill();ctx.font='30px serif';ctx.textAlign='center';ctx.fillText('✨',0,10);ctx.restore();
+ ctx.font='bold 14px sans-serif';ctx.textAlign='center';ctx.fillStyle='#5b3a29';ctx.fillText('다음 장소 →',portal.x*W,portal.y*H+72);
+ if(dist(S,portal)<62){S.map=(S.map+1)%MAPS.length;S.x=.5;S.y=.82;spawn();msg(MAPS[S.map].name+'에 도착했어요!');save()}
+ // items
+ ctx.font='34px serif';ctx.textAlign='center';
+ items.forEach(it=>{if(it.taken)return;ctx.fillText(m.item,it.x*W,it.y*H);
+  if(dist(S,it)<52){it.taken=true;if(S.quest&&S.quest.map===S.map&&S.quest.got<S.quest.need){S.quest.got++;msg(`${m.itemName} ${S.quest.got}/3 모았어요!`)}else{S.coins+=2;msg(m.itemName+' 발견! 🪙+2')}gainXp(3);save()}});
+ // npc
+ drawChar(ctx,npc.x*W,npc.y*H,1,m.npc,null);
+ ctx.font='bold 15px sans-serif';ctx.fillStyle='#5b3a29';ctx.fillText(m.npcName,npc.x*W,npc.y*H+58);
+ if(S.quest&&S.quest.map===S.map&&S.quest.got>=S.quest.need)ctx.fillText('❗',npc.x*W,npc.y*H-62);
+ // monsters
+ mons.forEach(mo=>{mo.t++;if(mo.t%90===0)mo.dir=Math.random()*6.28;
+  const d=dist(S,mo);let vx=Math.cos(mo.dir)*.0012,vy=Math.sin(mo.dir)*.0016;
+  if(d<190){vx+=(S.x-mo.x)*.004;vy+=(S.y-mo.y)*.004}
+  mo.x=Math.min(.95,Math.max(.05,mo.x+vx));mo.y=Math.min(.92,Math.max(.14,mo.y+vy));
+  if(d<58&&mo.t%55===0){S.hp-=3;msg('아야! ❤️-3');if(S.hp<=0){S.hp=maxHp();S.map=0;S.x=.5;S.y=.6;spawn();msg('마을에서 다시 일어났어요!')}save()}
+  drawMon(mo)});
+ // player
+ drawChar(ctx,S.x*W,S.y*H,1.08,hero.id,HATS[S.hat]);
+ if(atkFx>0){atkFx--;ctx.strokeStyle='rgba(255,95,158,.8)';ctx.lineWidth=7;ctx.beginPath();ctx.arc(S.x*W,S.y*H,74-atkFx*2,-.6,1.4);ctx.stroke()}
+}
+// input
+addEventListener('keydown',e=>{keys[e.key]=true;if(e.key===' ')attack();if(e.key==='Enter')talk()});
+addEventListener('keyup',e=>keys[e.key]=false);
+const joyEl=document.getElementById('joy'),stick=document.getElementById('stick');
+function joyMove(e){const r=joyEl.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
+ let dx=(e.clientX-cx)/(r.width/2),dy=(e.clientY-cy)/(r.height/2);const l=Math.hypot(dx,dy);if(l>1){dx/=l;dy/=l}
+ joy.x=dx;joy.y=dy;stick.style.left=(34+dx*32)+'px';stick.style.top=(34+dy*32)+'px'}
+joyEl.addEventListener('pointerdown',e=>{joy.id=e.pointerId;joyEl.setPointerCapture(e.pointerId);joyMove(e)});
+joyEl.addEventListener('pointermove',e=>{if(e.pointerId===joy.id)joyMove(e)});
+const joyEnd=e=>{if(e.pointerId===joy.id){joy.id=null;joy.x=joy.y=0;stick.style.left='34px';stick.style.top='34px'}};
+joyEl.addEventListener('pointerup',joyEnd);joyEl.addEventListener('pointercancel',joyEnd);
+document.getElementById('atk').addEventListener('pointerdown',e=>{e.preventDefault();attack()});
+document.getElementById('talk').addEventListener('pointerdown',e=>{e.preventDefault();talk()});
+document.getElementById('dressBtn').onclick=()=>{const max=Math.min(HATS.length-1,S.lv);S.hat=(S.hat+1)%(max+1);msg(S.hat?HATS[S.hat]+' 꾸미기 착용!':'꾸미기를 벗었어요');save()};
+const mapMenu=document.getElementById('mapMenu');
+function closeMap(){mapMenu.style.display='none'}
+document.getElementById('mapBtn').onclick=()=>{const list=document.getElementById('mapList');list.innerHTML='';
+ MAPS.forEach((m,i)=>{const b=document.createElement('button');b.textContent=(i===S.map?'📍':'')+m.name;
+  b.onclick=()=>{S.map=i;S.x=.5;S.y=.75;spawn();closeMap();msg(m.name+'에 도착했어요!');save()};list.appendChild(b)});
+ mapMenu.style.display='flex'};
+// start screen
+const cards=document.getElementById('cards');
+HEROES.forEach(h=>{const d=document.createElement('div');d.className='card'+(h.id===S.hero?' sel':'');
+ const c=document.createElement('canvas');c.width=110;c.height=120;drawChar(c.getContext('2d'),55,66,.95,h.id,null);
+ d.appendChild(c);d.append(h.name);d.onclick=()=>{S.hero=h.id;hero=h;document.querySelectorAll('.card').forEach(x=>x.classList.remove('sel'));d.classList.add('sel');save()};
+ cards.appendChild(d)});
+if(S.lv>1||S.done.length)document.getElementById('cont').textContent=`이어하기: Lv.${S.lv} · ${MAPS[S.map].name}`;
+document.getElementById('play').onclick=()=>{document.getElementById('start').style.display='none';started=true;spawn();hud();msg('친구에게 말 걸어 퀘스트를 받아봐요!')};
+spawn();hud();loop();
+</script></body></html>
