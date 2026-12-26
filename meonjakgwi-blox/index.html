@@ -5671,18 +5671,23 @@ const tycoon = {
     this.customers = []; this.coins = []; this.waitT = 1.0; this.dwellPad = -1; this.dwellT = 0;
     this.padLock = TY_FAC.map(() => 0);
     this.px = 380; this.py = 560; this.tx = null; this.ty = null;
+    this.camX = 500;
     this.layout();
   },
   exit(){ save(); },
   layout(){
     const W = App.W, H = App.H;
     const top = 58, availH = H - top - 10;
-    this.z = Math.min(W / 1000, availH / 650);
-    this.ox = (W - 1000 * this.z) / 2;
+    if(W / H < 0.82){ this.z = Math.min(availH / 650, 1.7); this.ox = 0; }
+    else { this.z = Math.min(W / 1000, availH / 650); this.ox = (W - 1000 * this.z) / 2; }
     this.oy = top + (availH - 650 * this.z) / 2;
+    this.visW = W / this.z;
+    const minX = Math.min(500, this.visW / 2), maxX = Math.max(500, 1000 - this.visW / 2);
+    if(this.camX === undefined) this.camX = 500;
+    this.camX = clamp(this.camX, minX, maxX);
   },
   resize(){ this.layout(); },
-  toWorld(sx, sy){ return { x: (sx - this.ox) / this.z, y: (sy - this.oy) / this.z }; },
+  toWorld(sx, sy){ const wx = (sx - (App.W / 2 - this.camX * this.z)) / this.z; return { x: wx, y: (sy - this.oy) / this.z }; },
   saleValue(){ let v = 4; for(const f of TY_FAC) if(S.tycoon.owned[f.id]) v += f.spend; return v; },
   interval(){ let iv = 3.6; for(const f of TY_FAC) if(S.tycoon.owned[f.id]) iv -= f.interval; return Math.max(1.4, iv); },
   pointerDown(sx, sy){
@@ -5753,6 +5758,8 @@ const tycoon = {
       if(d > 10){ vx = dx / d * 320; vy = dy / d * 320; } else { this.tx = null; this.ty = null; }
     }
     this.px = clamp(this.px + vx * dt, 30, 970); this.py = clamp(this.py + vy * dt, 160, 632);
+    // camera pan (portrait phones)
+    if(this.visW < 1000){ const tc = clamp(this.px, this.visW / 2, 1000 - this.visW / 2); this.camX += (tc - this.camX) * Math.min(1, dt * 5.5); } else this.camX = 500;
     this.moving = Math.hypot(vx, vy) > 20;
     if(this.moving){ this.walk += dt * 13; this.walkF += dt * 13; if(Math.abs(vx) > 10) this.facing = vx > 0 ? 1 : -1; }
     this.squash += (0 - this.squash) * Math.min(1, dt * 10);
@@ -5846,7 +5853,7 @@ const tycoon = {
     const bg = ctx.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#FFE9F0'); bg.addColorStop(1, '#FFD9C2');
     ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
 
-    ctx.save(); ctx.translate(ox, oy); ctx.scale(z, z);
+    ctx.save(); ctx.translate(W / 2 - this.camX * z, oy); ctx.scale(z, z);
     ctx.beginPath(); ctx.rect(0, 0, 1000, 650); ctx.clip();
     // floor
     const fg = ctx.createLinearGradient(0, 100, 0, 650); fg.addColorStop(0, '#FFF6EC'); fg.addColorStop(1, '#FFE4D2');
