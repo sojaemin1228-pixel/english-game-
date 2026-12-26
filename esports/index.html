@@ -105,7 +105,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 <div id="joy"><div id="stick"></div></div>
 <button class="act" id="btnB">점프</button>
 <button class="act" id="btnA">액션</button>
-<div id="numPad"><div style="font-weight:900">⚾ 1~9 중 숫자 3개를 골라 쳐보세요!</div><div class="slots" id="numSlots">_ _ _</div><div class="keys" id="numKeys"></div><div class="hint">자리까지 맞히면 S · 숫자만 맞히면 B 힌트<br>1S=1루타 · 2S=2루타 · 3S=홈런 · 0S=아웃!</div></div>
+<div id="numPad"><div style="font-weight:900">⚾ 1~9 중 숫자 3개를 골라 쳐보세요!</div><div class="slots" id="numSlots">_ _ _</div><div class="keys" id="numKeys"></div><div class="hint" id="numHint">자리까지 맞히면 S · 숫자만 맞히면 B 힌트<br>1S=1루타 · 2S=2루타 · 3S=홈런 · 0S=아웃!</div></div>
 <div id="ruleSplash"><div class="box"><h2 id="splashTitle"></h2><p id="splashBody"></p></div></div>
 <div id="endPanel"><div class="endCard"><h2 id="endTitle"></h2><div id="endScore" style="font-size:22px;font-weight:800"></div><div class="list" id="endList"></div><button class="btn green" id="againBtn">로비로 돌아가기</button></div></div>
 </div></div>
@@ -132,7 +132,7 @@ const RULES={
   win:['시간이 끝났을 때 골을 많이 넣은 팀이 이겨요.']},
  baseball:{goal:'1부터 9까지 서로 다른 숫자 3개를 추리해 맞힌 만큼 치고 달리는 숫자 야구예요!',diagram:'🔢⚾　🏃➡️1️⃣➡️2️⃣➡️3️⃣➡️🏠',
   control:['내 차례가 되면 숫자판에서 1~9 중 서로 다른 숫자 3개를 골라요. 0은 없어요.','“치기!” 버튼을 누르면 결과를 알려줘요.','자리까지 맞히면 S(스트라이크), 숫자만 맞히면 B(볼)예요.'],
-  score:['1S=1루타, 2S=2루타, 3S=홈런!','S가 0개면 아웃이에요. B는 숫자 힌트예요.','한 번의 추리가 한 타석이에요. 아웃 3개면 공수가 바뀌어요.','홈런(3S)을 치면 정답 숫자가 새로 바뀌어요. 기록판의 “새 숫자” 표시를 보고 다시 추리해 보세요!','한 이닝은 아웃 3개 또는 타석 12회까지예요.'],
+  score:['1S=1루타, 2S=2루타, 3S=홈런!','S가 0개면 아웃이에요. B는 숫자 힌트예요.','한 번의 추리가 한 타석이에요. 아웃 3개면 공수가 바뀌어요.','이미 낸 숫자 조합은 같은 정답 구간에서 다시 낼 수 없어요. 다른 숫자를 골라 보세요!','홈런(3S)을 치면 정답 숫자가 새로 바뀌고, 냈던 숫자도 다시 낼 수 있어요. 기록판의 “새 숫자” 표시를 보고 다시 추리해 보세요!','한 이닝은 아웃 3개 또는 타석 12회까지예요.'],
   win:['2이닝 동안 점수를 많이 낸 팀이 이겨요. 동점이면 연장 1이닝을 하고, 그래도 동점이면 무승부예요.']},
  gaga:{goal:'팔각 코트 안에서 공을 바닥으로 굴려 상대 발을 맞히는 가가볼이에요!',diagram:'🟠➰➰🦶　⬡　🏃💨',
   control:['왼쪽 조이스틱으로 빠르게 움직여요. 팔각 코트 밖으로 나갈 수 없어요.','빨간 버튼: 공을 바닥으로 굴려 상대 발 노리기','파란 버튼: 점프해서 굴러오는 공 피하기 (타이밍 좋으면 잡기도 돼요)'],
@@ -181,7 +181,7 @@ class Sim{
   });
   this.resetBall(true);
   // baseball / disc state
-  this.bb={inning:1,half:0,outs:0,atBats:0,halfRuns:0,bases:[0,0,0],balls:0,strikes:0,phase:'guess',pt:0.8,secret:this.newSecret(),history:[],swingMsg:'1~9 숫자 3개를 골라 쳐보세요!',batterIdx:0,anim:null,lastGuess:null};
+  this.bb={inning:1,half:0,outs:0,atBats:0,halfRuns:0,bases:[0,0,0],balls:0,strikes:0,phase:'guess',pt:0.8,secret:this.newSecret(),history:[],usedGuesses:[],swingMsg:'1~9 숫자 3개를 골라 쳐보세요!',batterIdx:0,anim:null,lastGuess:null};
   this.dc={turn:0,throws:[0,0],phase:'aim',angle:0,power:0,pt:0,disc:null,last:'',wind:rnd(-1,1),combo:[0,0],goalHit:false};
   this.bw={turn:0,frame:1,roll:1,rolls:[[],[]],f5:[],phase:'pos',pt:0,posY:285,angle:0,power:0,ball:null,pins:[],last:'',downBefore:0,gutter:false};
   if(game==='bowling')this.resetPins();
@@ -444,7 +444,7 @@ class Sim{
  }
  botGuess(){
   const bb=this.bb;
-  const used=new Set(bb.history.filter(h=>h.g&&h.team===bb.half).map(h=>h.g.join('')));
+  const used=new Set(bb.usedGuesses||[]);
   const randGuess=()=>{let g;do{g=this.newSecret();}while(used.has(g.join('')));return g;};
   if(this.diff==='easy')return randGuess();
   // normal/hard: keep digits that scored S/B, shuffle positions (hard keeps S positions)
@@ -467,6 +467,12 @@ class Sim{
   if(this.over||bb.phase!=='guess'||p!==this.batter())return false;
   if(!Array.isArray(digits)||digits.length!==3||new Set(digits).size!==3)return false;
   if(digits.some(d=>!(d>=1&&d<=9)))return false;
+  if((bb.usedGuesses||[]).includes(digits.join(''))){
+    bb.swingMsg='이미 낸 숫자예요! 다른 숫자를 골라 보세요.';
+    this.ev('strike');
+    return 'duplicate'; // rejected without consuming the at-bat
+  }
+  bb.usedGuesses.push(digits.join(''));
   let S=0,B=0;
   digits.forEach((d,i)=>{if(bb.secret[i]===d)S++;else if(bb.secret.includes(d))B++;});
   bb.atBats++;
@@ -508,7 +514,7 @@ class Sim{
  rotateSecret(){
   const bb=this.bb;const old=bb.secret.join('');
   do{bb.secret=this.newSecret();}while(bb.secret.join('')===old);
-  bb.history=[{marker:'✨ 새 숫자!',team:bb.half}];
+  bb.history=[{marker:'✨ 새 숫자!',team:bb.half}];bb.usedGuesses=[];
   bb.lastGuess=null;bb.balls=0;bb.strikes=0;
   bb.swingMsg+=' ✨ 새 숫자로 다시 추리!';
  }
@@ -519,7 +525,7 @@ class Sim{
  }
  endHalf(reason){
   const bb=this.bb;
-  bb.outs=0;bb.atBats=0;bb.bases=[0,0,0];bb.halfRuns=0;bb.secret=this.newSecret();bb.history=[];bb.lastGuess=null;
+  bb.outs=0;bb.atBats=0;bb.bases=[0,0,0];bb.halfRuns=0;bb.secret=this.newSecret();bb.history=[];bb.usedGuesses=[];bb.lastGuess=null;
   if(reason)bb.swingMsg+=' '+reason;
   if(bb.half===0){bb.half=1;bb.swingMsg+=' 공수 교대!';return;}
   bb.half=0;bb.inning++;
@@ -722,7 +728,7 @@ class Sim{
    players:this.players.map(p=>({id:p.id,name:p.name,team:p.team,x:Math.round(p.x),y:Math.round(p.y),alive:p.alive,jump:p.jump,hasBall:p.hasBall,score:p.score,dir:p.dir,tackle:p.tackle>0,stun:p.stun>0,respawn:Math.ceil(p.respawn)})),
    balls:this.balls.map(b=>({x:Math.round(b.x),y:Math.round(b.y),r:b.r,heldBy:b.heldBy,team:b.team,spin:b.spin})),
    particles:this.particles.slice(0,60),events:this.events.splice(0),
-   bb:this.game==='baseball'?{inning:this.bb.inning,half:this.bb.half,outs:this.bb.outs,atBats:this.bb.atBats,bases:this.bb.bases,balls:this.bb.balls,strikes:this.bb.strikes,phase:this.bb.phase,swingMsg:this.bb.swingMsg,batter:this.batter().name,batterTeam:this.bb.half,batterHumanId:this.batter().humanId||null,history:this.bb.history.slice(-6),lastGuess:this.bb.lastGuess,anim:this.bb.anim?{kind:this.bb.anim.kind,n:this.bb.anim.n,t:this.bb.anim.t,dur:this.bb.anim.dur,prevBases:this.bb.anim.prevBases,bases:this.bb.anim.bases,batterTeam:this.bb.anim.batterTeam}:null}:null,
+   bb:this.game==='baseball'?{inning:this.bb.inning,half:this.bb.half,outs:this.bb.outs,atBats:this.bb.atBats,bases:this.bb.bases,balls:this.bb.balls,strikes:this.bb.strikes,phase:this.bb.phase,swingMsg:this.bb.swingMsg,batter:this.batter().name,batterTeam:this.bb.half,batterHumanId:this.batter().humanId||null,history:this.bb.history.slice(-6),usedGuesses:(this.bb.usedGuesses||[]).slice(),lastGuess:this.bb.lastGuess,anim:this.bb.anim?{kind:this.bb.anim.kind,n:this.bb.anim.n,t:this.bb.anim.t,dur:this.bb.anim.dur,prevBases:this.bb.anim.prevBases,bases:this.bb.anim.bases,batterTeam:this.bb.anim.batterTeam}:null}:null,
    bw:this.game==='bowling'?{turn:this.bw.turn,frame:this.bw.frame,roll:this.bw.roll,phase:this.bw.phase,posY:Math.round(this.bw.posY),angle:this.bw.angle,power:this.bw.power,last:this.bw.last,gutter:this.bw.gutter,rolls:this.bw.rolls,thrower:this.bowlThrower().name,pins:this.bw.pins.map(q=>({x:Math.round(q.x),y:Math.round(q.y),down:q.down,fall:q.fall,spin:q.spin})),ball:this.bw.ball?{x:Math.round(this.bw.ball.x),y:Math.round(this.bw.ball.y),spin:this.bw.ball.spin}:null}:null,
    dc:this.game==='disc'?{turn:this.dc.turn,throws:this.dc.throws,phase:this.dc.phase,angle:this.dc.angle,power:this.dc.power,last:this.dc.last,wind:this.dc.wind,combo:this.dc.combo,goalHit:this.dc.goalHit,targets:this.discTargets(),ring:this.discGoal(),thrower:this.discThrower().name,disc:this.dc.disc?{x:Math.round(this.dc.disc.x),y:Math.round(this.dc.disc.y),spin:this.dc.disc.spin}:null}:null};
  }
@@ -939,12 +945,22 @@ function buildNumPad(){
 function refreshNumPad(){
  const slots=[0,1,2].map(i=>numPick[i]!==undefined?numPick[i]:'_').join(' ');
  $('numSlots').textContent=slots;
+ const hint=$('numHint');if(hint&&!hint.dataset.dup)hint.innerHTML='자리까지 맞히면 S · 숫자만 맞히면 B 힌트<br>1S=1루타 · 2S=2루타 · 3S=홈런 · 0S=아웃!';
  document.querySelectorAll('#numKeys button[data-d]').forEach(b=>{b.disabled=numPick.includes(+b.dataset.d)||numPick.length>=3;});
  const go=$('guessBtn');if(go)go.disabled=numPick.length!==3;
 }
 function submitNumPick(){
  if(numPick.length!==3)return;
- const digits=numPick.slice();numPick=[];refreshNumPad();
+ const digits=numPick.slice();
+ const st=sim?sim.snapshot():remoteState;
+ const used=(st&&st.bb&&st.bb.usedGuesses)||[];
+ if(used.includes(digits.join(''))){
+   const hint=$('numHint');
+   if(hint){hint.dataset.dup='1';hint.innerHTML='⚠️ 이미 낸 숫자예요! 다른 숫자를 골라 보세요.';setTimeout(()=>{delete hint.dataset.dup;refreshNumPad();},2200);}
+   beep(220,.16,'sawtooth',.08);
+   return; // keep the pick on screen; the at-bat is not consumed
+ }
+ numPick=[];refreshNumPad();
  if(mode==='guest'&&hostConn&&hostConn.open)hostConn.send({t:'guess',digits});
  else if(sim){const p=myPlayer();if(p)sim.submitGuess(p,digits);}
 }
