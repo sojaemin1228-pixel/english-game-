@@ -8,211 +8,242 @@
 <title>스스로에게 책 추천하기</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800;900&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#fff6e9; --bg2:#ffe9d2; --card:#ffffff; --ink:#3b2a20; --sub:#7a6555;
-  --line:#f0dcc4; --accent:#ff7a45; --accent2:#ffb03a; --teal:#1fa8a0; --pink:#ff5d8f;
-  --chip:#fff; --chip-on:#3b2a20; --shadow:0 10px 28px rgba(160,90,30,.16);
-  --good:#1d9e75;
+  --bg:#f3f6f1; --card:#fffefa; --ink:#26362f; --sub:#68796f; --line:#dbe4da;
+  --accent:#2e6f68; --accent-soft:#e4efe8; --accent-ink:#ffffff;
+  --shadow:0 4px 18px rgba(46,80,70,.07);
 }
 @media (prefers-color-scheme: dark){
-  :root{ --bg:#211812; --bg2:#2c1f16; --card:#2e2119; --ink:#fdf0e2; --sub:#cbb49e;
-    --line:#4a3728; --chip:#382a20; --chip-on:#ffb03a; --shadow:0 10px 28px rgba(0,0,0,.45); }
+  :root{ --bg:#151f1b; --card:#1e2a25; --ink:#edf3ee; --sub:#a9bab0; --line:#33443b;
+    --accent:#8fc9ba; --accent-soft:#263a33; --accent-ink:#17302a;
+    --shadow:0 4px 18px rgba(0,0,0,.28); }
 }
 *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
 html{touch-action:manipulation}
-body{margin:0; font-family:"Noto Sans KR",system-ui,sans-serif; color:var(--ink);
-  background:radial-gradient(900px 500px at 85% -5%, var(--bg2), transparent 60%), var(--bg);
+body{margin:0; font-family:"Noto Sans KR",system-ui,sans-serif; color:var(--ink); background:var(--bg);
   padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));}
 button{font-family:inherit; cursor:pointer; touch-action:manipulation; user-select:none; -webkit-user-select:none}
-.wrap{max-width:1080px; margin:0 auto; padding:18px 16px 48px}
-h1,h2,.jua{font-family:"Jua","Noto Sans KR",sans-serif; font-weight:400; letter-spacing:.01em}
-.hero{display:flex; gap:16px; align-items:stretch; flex-wrap:wrap; margin:6px 0 18px}
-.hero-text{flex:1 1 300px; padding:10px 4px}
-.hero-text .date{font-weight:700; color:var(--accent); font-size:15px}
-.hero-text h1{font-size:clamp(34px,6vw,52px); line-height:1.12; margin:6px 0 8px}
-.hero-text p{margin:0; color:var(--sub); font-size:17px; line-height:1.55}
-.today{flex:1 1 300px; background:linear-gradient(135deg,#ff7a45,#ffb03a); color:#fff;
-  border-radius:26px; padding:20px 22px; box-shadow:var(--shadow); display:flex; gap:16px; align-items:center}
-.today .big-emoji{font-size:64px; line-height:1; background:rgba(255,255,255,.22);
-  width:104px; height:104px; border-radius:22px; display:grid; place-items:center; flex:none}
-.today .label{font-size:14px; font-weight:900; opacity:.92}
-.today h2{margin:4px 0 2px; font-size:28px; line-height:1.2}
-.today .author{font-weight:700; opacity:.95}
-.today p{margin:8px 0 0; line-height:1.5; font-size:15px}
-.panel{background:var(--card); border:1.5px solid var(--line); border-radius:26px;
-  padding:20px; box-shadow:var(--shadow); margin-bottom:16px}
-.step-head{display:flex; align-items:center; gap:12px; margin-bottom:14px}
-.step-num{width:38px;height:38px;border-radius:50%;background:var(--accent);color:#fff;
-  display:grid;place-items:center;font-family:"Jua";font-size:20px;flex:none}
-.step-head h2{margin:0; font-size:26px}
-.step-head span{color:var(--sub); font-size:14px; font-weight:700}
-.grades{display:grid; grid-template-columns:repeat(6,1fr); gap:10px}
-.grade-btn{border:2.5px solid var(--line); background:var(--chip); color:var(--ink);
-  border-radius:20px; padding:14px 4px 12px; font-size:17px; font-weight:900; min-height:76px}
-.grade-btn .g-emoji{display:block; font-size:28px; margin-bottom:2px}
-.grade-btn[aria-pressed="true"]{background:var(--accent); border-color:var(--accent); color:#fff;
-  transform:translateY(-2px); box-shadow:0 8px 18px rgba(255,122,69,.4)}
-.q{margin:18px 0 4px}
-.q:first-of-type{margin-top:2px}
-.q h3{margin:0 0 10px; font-size:19px}
-.q h3 small{color:var(--sub); font-weight:700; font-size:14px}
-.chips{display:flex; flex-wrap:wrap; gap:9px}
-.chip{border:2.5px solid var(--line); background:var(--chip); color:var(--ink);
-  border-radius:999px; padding:11px 18px; font-size:17px; font-weight:800; min-height:52px}
-.chip[aria-pressed="true"]{background:var(--chip-on); border-color:var(--chip-on); color:#fff}
-@media (prefers-color-scheme: dark){ .chip[aria-pressed="true"]{color:#3b2a20} }
-.seg{display:flex; gap:9px; flex-wrap:wrap}
-.seg .chip{flex:1 1 140px; border-radius:18px}
-.recommend-btn{width:100%; border:0; border-radius:22px; padding:20px; margin-top:20px;
-  background:linear-gradient(135deg,var(--accent),var(--pink)); color:#fff;
-  font-family:"Jua"; font-size:27px; box-shadow:0 12px 26px rgba(255,93,143,.35); min-height:72px}
-.recommend-btn:active{transform:scale(.985)}
-.results-head{display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; margin:26px 2px 14px}
-.results-head h2{margin:0; font-size:30px}
-.results-head p{margin:2px 0 0; color:var(--sub); font-weight:700}
-.results-head .library-note{margin-top:6px; color:var(--teal); font-size:15.5px}
-.again-btn{border:2.5px solid var(--teal); background:var(--chip); color:var(--teal);
-  border-radius:999px; padding:13px 22px; font-size:17px; font-weight:900; min-height:54px}
-.cards{display:grid; grid-template-columns:repeat(3,1fr); gap:16px}
-.book{background:var(--card); border:1.5px solid var(--line); border-radius:26px; overflow:hidden;
-  box-shadow:var(--shadow); display:flex; flex-direction:column; animation:pop .45s ease both}
-.book:nth-child(2){animation-delay:.08s}.book:nth-child(3){animation-delay:.16s}
-@keyframes pop{from{opacity:0; transform:translateY(14px) scale(.98)} to{opacity:1; transform:none}}
-@media (prefers-reduced-motion: reduce){ .book{animation:none} }
-.cover{height:150px; display:grid; place-items:center; position:relative}
-.cover .emoji{font-size:76px; filter:drop-shadow(0 8px 10px rgba(0,0,0,.18))}
-.cover .rank{position:absolute; top:12px; left:12px; background:rgba(255,255,255,.92); color:#3b2a20;
-  font-family:"Jua"; border-radius:999px; padding:4px 13px; font-size:16px}
-.cover .band{position:absolute; top:12px; right:12px; background:rgba(0,0,0,.28); color:#fff;
+button:focus-visible{outline:3px solid var(--accent); outline-offset:2px}
+.wrap{max-width:980px; margin:0 auto; padding:14px 20px 56px}
+.hidden{display:none !important}
+
+/* 진행 표시 */
+.topbar{position:sticky; top:0; z-index:20; background:var(--bg); padding:10px 0 14px;
+  border-bottom:1.5px solid var(--line); margin-bottom:30px}
+.date{font-size:15px; font-weight:700; color:var(--sub); margin-bottom:8px}
+.progress-text{display:flex; align-items:baseline; gap:12px}
+.progress-text strong{font-size:30px; font-weight:900; color:var(--accent); letter-spacing:.02em}
+.progress-text span{font-size:19px; font-weight:800}
+.progress-bar{height:8px; border-radius:99px; background:var(--line); margin:10px 0 8px; overflow:hidden}
+.progress-bar span{display:block; height:100%; width:33.3%; border-radius:99px; background:var(--accent);
+  transition:width .35s ease}
+.progress-steps{display:flex; gap:8px; list-style:none; margin:0; padding:0}
+.progress-steps li{flex:1; text-align:center; font-size:14.5px; font-weight:700; color:var(--sub)}
+.progress-steps li.on{color:var(--accent); font-weight:900}
+
+/* 단계 공통 */
+.step{animation:fade .3s ease both}
+@keyframes fade{from{opacity:0} to{opacity:1}}
+@media (prefers-reduced-motion: reduce){ .step{animation:none} .progress-bar span{transition:none} }
+.step h1{font-size:clamp(32px,5.5vw,44px); font-weight:900; line-height:1.2; margin:0 0 10px; letter-spacing:-.01em}
+.lead{margin:0 0 26px; color:var(--sub); font-size:18px; line-height:1.55; font-weight:500}
+.nav{display:flex; gap:12px; margin-top:30px; flex-wrap:wrap}
+.primary{flex:1 1 260px; border:0; border-radius:18px; padding:20px 24px; min-height:70px;
+  background:var(--accent); color:var(--accent-ink); font-size:21px; font-weight:900}
+.primary:active{transform:scale(.99)}
+.ghost{flex:0 1 auto; border:2px solid var(--line); border-radius:18px; padding:20px 26px; min-height:70px;
+  background:var(--card); color:var(--ink); font-size:19px; font-weight:800}
+
+/* 1단계: 학년 */
+.grades{display:grid; grid-template-columns:repeat(3,1fr); gap:14px}
+.grade-btn{position:relative; border:2px solid var(--line); background:var(--card); color:var(--ink);
+  border-radius:20px; padding:24px 8px 20px; min-height:124px; font-size:20px; font-weight:800}
+.grade-btn .g-num{display:block; font-size:46px; font-weight:900; line-height:1.05; margin-bottom:4px}
+.grade-btn[aria-pressed="true"]{background:var(--accent); border-color:var(--accent); color:var(--accent-ink)}
+.grade-btn[aria-pressed="true"]::after,.chip[aria-pressed="true"]::after{content:"✓"; position:absolute;
+  top:10px; right:10px; width:26px; height:26px; border-radius:50%; background:var(--accent-ink);
+  color:var(--accent); font-size:16px; font-weight:900; display:grid; place-items:center; line-height:1}
+@media (prefers-color-scheme: dark){
+  .grade-btn[aria-pressed="true"]::after,.chip[aria-pressed="true"]::after{color:var(--accent-ink); background:#fff}
+}
+
+/* 오늘의 책 */
+.today{margin-top:26px; background:var(--accent-soft); border:1.5px solid var(--line); border-radius:22px;
+  padding:20px 22px; display:flex; gap:18px; align-items:center}
+.today .big-emoji{font-size:52px; line-height:1; width:88px; height:88px; flex:none; border-radius:18px;
+  background:var(--card); display:grid; place-items:center}
+.today .label{font-size:14.5px; font-weight:900; color:var(--accent); letter-spacing:.03em}
+.today h2{margin:4px 0 2px; font-size:26px; font-weight:900; line-height:1.25}
+.today .author{font-weight:700; color:var(--sub); font-size:15.5px}
+.today p{margin:7px 0 0; line-height:1.55; font-size:16px}
+
+/* 2단계: 취향 */
+.q{margin:0 0 30px}
+.q h2{margin:0 0 14px; font-size:22px; font-weight:900}
+.q h2 small{color:var(--sub); font-weight:700; font-size:15px; margin-left:6px}
+.chips{display:grid; grid-template-columns:repeat(3,1fr); gap:11px}
+.chip{position:relative; border:2px solid var(--line); background:var(--card); color:var(--ink);
+  border-radius:16px; padding:15px 34px 15px 16px; min-height:62px; font-size:17.5px; font-weight:800; text-align:left}
+.chip[aria-pressed="true"]{background:var(--accent); border-color:var(--accent); color:var(--accent-ink)}
+.seg{display:flex; gap:11px; flex-wrap:wrap}
+.seg .chip{flex:1 1 150px; text-align:center; padding-left:16px}
+
+/* 3단계: 추천 카드 */
+.results-sub{margin:0 0 8px; color:var(--sub); font-size:17px; font-weight:700; line-height:1.55}
+.library-note{margin:0 0 24px; color:var(--accent); font-size:16px; font-weight:800}
+.cards{display:grid; grid-template-columns:repeat(3,1fr); gap:22px}
+.book{background:var(--card); border:1.5px solid var(--line); border-radius:24px; overflow:hidden;
+  box-shadow:var(--shadow); display:flex; flex-direction:column}
+.cover{height:132px; display:grid; place-items:center; position:relative}
+.cover .emoji{font-size:60px}
+.cover .rank{position:absolute; top:12px; left:12px; background:rgba(255,255,255,.9); color:#33473e;
+  border-radius:999px; padding:4px 13px; font-size:14.5px; font-weight:900}
+.cover .band{position:absolute; top:12px; right:12px; background:rgba(38,54,47,.32); color:#fff;
   border-radius:999px; padding:4px 11px; font-size:13px; font-weight:800}
-.book-body{padding:16px 18px 18px; display:flex; flex-direction:column; gap:8px; flex:1}
-.book-body h3{margin:0; font-family:"Jua"; font-weight:400; font-size:25px; line-height:1.25}
-.author-line{color:var(--sub); font-weight:800; font-size:15px}
-.intro{margin:0; line-height:1.6; font-size:16px}
-.why{background:var(--bg); border:1.5px dashed var(--line); border-radius:16px; padding:11px 13px;
-  font-size:15px; line-height:1.55}
+.book-body{padding:20px 20px 20px; display:flex; flex-direction:column; gap:9px; flex:1}
+.book-body h3{margin:0; font-size:28px; font-weight:900; line-height:1.28; letter-spacing:-.01em}
+.author-line{color:var(--sub); font-weight:800; font-size:15.5px}
+.intro{margin:0; line-height:1.65; font-size:16.5px}
+.why{background:var(--accent-soft); border-radius:14px; padding:12px 14px; font-size:15.5px; line-height:1.6}
 .why b{color:var(--accent)}
 .meta{display:flex; flex-wrap:wrap; gap:6px}
-.tag{background:var(--bg2); color:var(--ink); border-radius:999px; padding:4px 11px; font-size:13.5px; font-weight:800}
-.time{font-size:14.5px; color:var(--sub); font-weight:800}
-.actions{display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:auto; padding-top:6px}
-.act{border:2.5px solid var(--line); background:var(--chip); color:var(--ink); border-radius:16px;
-  padding:12px 6px; font-size:16px; font-weight:900; min-height:52px}
-.act.fav-on{background:#ffe3ee; border-color:var(--pink); color:#d6336c}
-.act.read-on{background:#dcf5ea; border-color:var(--good); color:#0e7a57}
-@media (prefers-color-scheme: dark){ .act.fav-on{background:#4a2436} .act.read-on{background:#173d30} }
-.act.copy{grid-column:1/-1; border-style:dashed}
-.shelf{display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin-top:16px}
-.stat{background:var(--card); border:1.5px solid var(--line); border-radius:22px; padding:16px;
-  text-align:center; box-shadow:var(--shadow)}
-.stat .num{font-family:"Jua"; font-size:40px; line-height:1.1}
-.stat .cap{color:var(--sub); font-weight:800; font-size:14.5px}
-.praise{text-align:center; font-family:"Jua"; font-size:23px; margin:18px 0 4px}
-.mybooks{margin-top:8px}
-.mybooks h3{font-size:20px; margin:16px 0 10px}
+.tag{background:var(--bg); border:1px solid var(--line); color:var(--sub); border-radius:999px;
+  padding:4px 11px; font-size:13.5px; font-weight:800}
+.time{font-size:14.5px; color:var(--sub); font-weight:700}
+.actions{display:grid; grid-template-columns:1fr 1fr; gap:9px; margin-top:auto; padding-top:8px}
+.act{border:2px solid var(--line); background:var(--card); color:var(--ink); border-radius:14px;
+  padding:13px 6px; font-size:16px; font-weight:900; min-height:54px}
+.act.fav-on,.act.read-on{background:var(--accent-soft); border-color:var(--accent); color:var(--accent)}
+.act.copy{grid-column:1/-1; border-style:dashed; color:var(--sub)}
+
+/* 독서 기록 */
+.praise{text-align:center; font-size:21px; font-weight:900; margin:44px 0 16px}
+.shelf{display:grid; grid-template-columns:repeat(3,1fr); gap:14px}
+.stat{background:var(--card); border:1.5px solid var(--line); border-radius:20px; padding:18px 10px; text-align:center}
+.stat .num{font-size:36px; font-weight:900; line-height:1.15; color:var(--accent)}
+.stat .cap{color:var(--sub); font-weight:800; font-size:14.5px; margin-top:2px}
+.mybooks h3{font-size:19px; font-weight:900; margin:26px 0 11px}
 .pills{display:flex; flex-wrap:wrap; gap:8px}
-.pill{background:var(--card); border:1.5px solid var(--line); border-radius:999px;
-  padding:9px 15px; font-weight:800; font-size:15px}
-.empty{color:var(--sub); font-weight:700}
-footer{margin-top:30px; color:var(--sub); font-size:14px; line-height:1.7; text-align:center}
-footer a{color:var(--teal); font-weight:800; padding:8px 4px; display:inline-block}
+.pill{background:var(--card); border:1.5px solid var(--line); border-radius:999px; padding:9px 15px;
+  font-weight:800; font-size:15px}
+.empty{color:var(--sub); font-weight:700; font-size:15.5px}
+footer{margin-top:36px; color:var(--sub); font-size:14px; line-height:1.75; text-align:center}
+footer a{color:var(--accent); font-weight:800; padding:8px 4px; display:inline-block}
 .toast{position:fixed; left:50%; bottom:calc(24px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
-  transform:translate(-50%,90px); background:#3b2a20; color:#fff; border-radius:999px;
-  padding:14px 24px; font-weight:900; font-size:16.5px; box-shadow:0 14px 30px rgba(0,0,0,.3);
+  transform:translate(-50%,90px); background:#26362f; color:#fff; border-radius:999px;
+  padding:14px 24px; font-weight:900; font-size:16.5px; box-shadow:0 10px 26px rgba(0,0,0,.22);
   transition:transform .35s ease, opacity .35s ease; z-index:50; max-width:92vw; text-align:center;
   opacity:0; visibility:hidden; pointer-events:none}
 .toast.show{transform:translate(-50%,0); opacity:1; visibility:visible}
-.hidden{display:none !important}
-@media (max-width:820px){
+
+@media (max-width:900px){
   .cards{grid-template-columns:1fr}
-  .cover{height:128px}
-  .grades{grid-template-columns:repeat(3,1fr)}
-  .shelf{grid-template-columns:repeat(3,1fr); gap:9px}
-  .stat .num{font-size:32px}
-  .panel{padding:16px}
-  .step-head{flex-wrap:wrap}
-  .step-head h2{font-size:24px; white-space:nowrap}
-  .step-head span{margin-left:50px}
+  .cover{height:118px}
+}
+@media (max-width:560px){
+  .wrap{padding:12px 14px 48px}
+  .grades{gap:10px}
+  .grade-btn{min-height:108px; font-size:18px; padding:18px 4px 16px}
+  .grade-btn .g-num{font-size:38px}
+  .chips{grid-template-columns:repeat(2,1fr); gap:9px}
+  .chip{font-size:16.5px; min-height:58px; padding:13px 32px 13px 13px}
+  .seg .chip{flex:1 1 42%}
+  .today{gap:14px; padding:16px}
+  .today .big-emoji{width:70px; height:70px; font-size:42px}
+  .today h2{font-size:23px}
+  .shelf{gap:9px}
+  .stat .num{font-size:29px}
+  .nav .ghost{flex:1 1 120px}
 }
 </style>
 </head>
 <body>
 <div class="wrap">
-  <header class="hero">
-    <div class="hero-text">
-      <div class="date" id="dateLine"></div>
-      <h1>오늘은 어떤 책을<br>읽어 볼까? 📚</h1>
-      <p>내 학년을 고르고, 오늘 읽고 싶은 책을 체크해 보세요.<br>그림책부터 고전·과학·시·만화까지, 학교 도서관에서 빌려 읽을 책 3권을 골라 드릴게요.</p>
-    </div>
-    <div class="today" id="todayCard" aria-live="polite"></div>
+  <header class="topbar">
+    <div class="date" id="dateLine"></div>
+    <div class="progress-text"><strong id="progressNum">1 / 3</strong><span id="progressLabel">학년 고르기</span></div>
+    <div class="progress-bar" aria-hidden="true"><span id="progressFill"></span></div>
+    <ol class="progress-steps">
+      <li data-step-label="1" class="on">1 · 학년</li>
+      <li data-step-label="2">2 · 읽고 싶은 책</li>
+      <li data-step-label="3">3 · 추천 책</li>
+    </ol>
   </header>
 
-  <section class="panel" aria-label="학년 고르기">
-    <div class="step-head"><div class="step-num">1</div><h2>내 학년은?</h2></div>
+  <section class="step" id="step1" aria-label="학년 고르기">
+    <h1>내 학년을 골라요</h1>
+    <p class="lead">학년을 누르면, 그 학년에 맞는 책을 골라 드려요.</p>
     <div class="grades" id="grades"></div>
+    <div class="today" id="todayCard" aria-live="polite"></div>
+    <div class="nav">
+      <button class="primary" id="toStep2" type="button">다음 · 읽고 싶은 책 고르기</button>
+    </div>
   </section>
 
-  <section class="panel" aria-label="읽고 싶은 책 체크하기">
-    <div class="step-head"><div class="step-num">2</div><h2>오늘은 이런 책이 좋아요</h2><span>마음에 드는 걸 눌러 보세요</span></div>
+  <section class="step hidden" id="step2" aria-label="읽고 싶은 책 체크하기">
+    <h1>오늘은 어떤 책이 좋아요?</h1>
+    <p class="lead">마음에 드는 것을 눌러 보세요. 체크 표시가 보이면 고른 거예요.</p>
 
     <div class="q">
-      <h3>어떤 이야기가 읽고 싶어요? <small>(여러 개 골라도 돼요)</small></h3>
+      <h2>어떤 이야기가 읽고 싶어요?<small>여러 개 골라도 돼요</small></h2>
       <div class="chips" id="tagChips"></div>
     </div>
 
     <div class="q">
-      <h3>책 길이는요?</h3>
+      <h2>책 길이는요?</h2>
       <div class="seg" id="lenSeg"></div>
     </div>
 
     <div class="q">
-      <h3>어려운 정도는요?</h3>
+      <h2>어려운 정도는요?</h2>
       <div class="seg" id="diffSeg"></div>
     </div>
 
     <div class="q">
-      <h3>그림은요?</h3>
+      <h2>그림은요?</h2>
       <div class="seg" id="picSeg"></div>
     </div>
 
-    <button class="recommend-btn" id="recommendBtn" type="button">✨ 나에게 맞는 책 추천받기</button>
+    <div class="nav">
+      <button class="ghost" id="backTo1" type="button">← 학년 다시 고르기</button>
+      <button class="primary" id="recommendBtn" type="button">나에게 맞는 책 추천받기</button>
+    </div>
   </section>
 
-  <section id="resultsSection" class="hidden" aria-label="추천 결과">
-    <div class="results-head">
-      <div>
-        <h2 id="resultsTitle">너를 위한 책 3권 🎁</h2>
-        <p id="resultsSub"></p>
-        <p class="library-note">🏫 학교 도서관에서 제목으로 찾아보세요. 제목 복사 버튼을 누르면 검색할 때 편해요.</p>
-      </div>
-      <button class="again-btn" id="againBtn" type="button">🔀 다른 책도 보여줘</button>
-    </div>
+  <section class="step hidden" id="resultsSection" aria-label="추천 결과">
+    <h1 id="resultsTitle">너를 위한 책 3권</h1>
+    <p class="results-sub" id="resultsSub"></p>
+    <p class="library-note">학교 도서관에서 제목으로 찾아보세요. 제목 복사 버튼을 누르면 검색할 때 편해요.</p>
     <div class="cards" id="cards"></div>
-  </section>
-
-  <section aria-label="나의 독서 기록">
-    <div class="praise" id="praise"></div>
-    <div class="shelf">
-      <div class="stat"><div class="num" id="streakNum">0일</div><div class="cap">🔥 연속 독서</div></div>
-      <div class="stat"><div class="num" id="weekNum">0권</div><div class="cap">📅 이번 주 읽은 책</div></div>
-      <div class="stat"><div class="num" id="totalNum">0권</div><div class="cap">🏆 지금까지 읽은 책</div></div>
+    <div class="nav">
+      <button class="ghost" id="editPrefsBtn" type="button">← 취향 다시 고르기</button>
+      <button class="primary" id="againBtn" type="button">다른 책도 보여줘</button>
     </div>
-    <div class="mybooks">
-      <h3>💗 내가 찜한 책</h3>
-      <div class="pills" id="favList"></div>
-      <h3>✅ 다 읽은 책</h3>
-      <div class="pills" id="readList"></div>
-    </div>
-  </section>
 
-  <footer>
-    <div id="bookCounts"></div>
-    책 목록은 교육부·국립어린이청소년도서관·대구 학생도서추천위원회 등 공개 추천 목록을 참고해 골랐어요.
-    <a href="https://library.daegu.go.kr/resources/common/pdf/bookList_05.pdf" target="_blank" rel="noopener">대구 학생 추천도서 목록 보기</a><br>
-    찜·읽은 책 기록은 이 태블릿에만 남아요. 매일 날짜가 바뀌면 오늘의 책과 추천 조합도 새로워져요.
-  </footer>
+    <section aria-label="나의 독서 기록">
+      <div class="praise" id="praise"></div>
+      <div class="shelf">
+        <div class="stat"><div class="num" id="streakNum">0일</div><div class="cap">연속 독서</div></div>
+        <div class="stat"><div class="num" id="weekNum">0권</div><div class="cap">이번 주 읽은 책</div></div>
+        <div class="stat"><div class="num" id="totalNum">0권</div><div class="cap">지금까지 읽은 책</div></div>
+      </div>
+      <div class="mybooks">
+        <h3>내가 찜한 책</h3>
+        <div class="pills" id="favList"></div>
+        <h3>다 읽은 책</h3>
+        <div class="pills" id="readList"></div>
+      </div>
+    </section>
+
+    <footer>
+      <div id="bookCounts"></div>
+      책 목록은 교육부·국립어린이청소년도서관·대구 학생도서추천위원회 등 공개 추천 목록을 참고해 골랐어요.
+      <a href="https://library.daegu.go.kr/resources/common/pdf/bookList_05.pdf" target="_blank" rel="noopener">대구 학생 추천도서 목록 보기</a><br>
+      찜·읽은 책 기록은 이 태블릿에만 남아요. 매일 날짜가 바뀌면 오늘의 책과 추천 조합도 새로워져요.
+    </footer>
+  </section>
 </div>
 <div class="toast" id="toast" role="status"></div>
 
@@ -549,10 +580,10 @@ var BANDS = ["12","34","56"];
 var BAND_LABEL = {"12":"1~2학년","34":"3~4학년","56":"5~6학년"};
 var GRADE_EMOJI = ["🌱","🌿","🌳","⭐","🔥","👑"];
 var COVER_COLORS = [
-  "linear-gradient(135deg,#ffd66e,#ff9a5a)","linear-gradient(135deg,#8be0d4,#3fb6c9)",
-  "linear-gradient(135deg,#ffb3c7,#ff7aa2)","linear-gradient(135deg,#b8e986,#5cb85c)",
-  "linear-gradient(135deg,#a5c8ff,#7a8cff)","linear-gradient(135deg,#e3b8ff,#a06cd5)",
-  "linear-gradient(135deg,#ffe29a,#ffb03a)","linear-gradient(135deg,#ffc4a3,#ff7a45)"
+  "linear-gradient(135deg,#e8e3cf,#d9cfae)","linear-gradient(135deg,#d7e6dd,#b3cfc0)",
+  "linear-gradient(135deg,#dbe4ee,#b6c8dc)","linear-gradient(135deg,#eadfd8,#d8bfb2)",
+  "linear-gradient(135deg,#e2e0ec,#c3bcd6)","linear-gradient(135deg,#dce8e2,#aecabd)",
+  "linear-gradient(135deg,#eee6d4,#ddcdaa)","linear-gradient(135deg,#dfe7ea,#bccfd6)"
 ];
 
 /* 책 객체로 변환 */
@@ -583,6 +614,7 @@ var state = {
   diff: 2,       /* 1 쉬운 2 딱 맞는 3 도전 */
   pic: 0,        /* 3 그림 많음 0 상관없음 1 글 위주 */
   round: 0,
+  step: 1,
   current: []
 };
 
@@ -605,6 +637,22 @@ function bandOf(grade){ return grade <= 2 ? "12" : grade <= 4 ? "34" : "56"; }
 function $(id){ return document.getElementById(id); }
 function esc(s){ return s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
 
+/* ---------- 단계 이동 ---------- */
+var STEP_LABELS = {1:"학년 고르기", 2:"읽고 싶은 책 고르기", 3:"추천 책 보기"};
+function showStep(n){
+  state.step = n;
+  $("step1").classList.toggle("hidden", n !== 1);
+  $("step2").classList.toggle("hidden", n !== 2);
+  $("resultsSection").classList.toggle("hidden", n !== 3);
+  $("progressNum").textContent = n + " / 3";
+  $("progressLabel").textContent = STEP_LABELS[n];
+  $("progressFill").style.width = (n / 3 * 100) + "%";
+  Array.prototype.forEach.call(document.querySelectorAll("[data-step-label]"), function(li){
+    li.classList.toggle("on", parseInt(li.getAttribute("data-step-label"), 10) === n);
+  });
+  window.scrollTo(0, 0);
+}
+
 /* ---------- 오늘의 책 ---------- */
 function renderToday(){
   var band = bandOf(state.grade);
@@ -612,7 +660,7 @@ function renderToday(){
   var book = pool[hashStr(todayStr() + "|today|" + state.grade) % pool.length];
   $("todayCard").innerHTML =
     '<div class="big-emoji">' + book.emoji + '</div><div>' +
-    '<div class="label">🌞 오늘의 책 · ' + state.grade + '학년</div>' +
+    '<div class="label">오늘의 책 · ' + state.grade + '학년</div>' +
     '<h2>' + esc(book.title) + '</h2>' +
     '<div class="author">' + esc(book.author) + ' 지음</div>' +
     '<p>' + esc(book.intro) + '</p></div>';
@@ -623,7 +671,7 @@ function renderGrades(){
   var html = "";
   for (var g = 1; g <= 6; g++){
     html += '<button type="button" class="grade-btn" data-grade="' + g + '" aria-pressed="' +
-      (state.grade === g) + '"><span class="g-emoji">' + GRADE_EMOJI[g-1] + '</span>' + g + '학년</button>';
+      (state.grade === g) + '"><span class="g-num">' + g + '</span>학년</button>';
   }
   $("grades").innerHTML = html;
   Array.prototype.forEach.call($("grades").children, function(btn){
@@ -631,7 +679,6 @@ function renderGrades(){
       state.grade = parseInt(btn.getAttribute("data-grade"), 10);
       state.round = 0;
       renderGrades(); renderToday();
-      if (state.current.length) recommend();
     });
   });
 }
@@ -762,18 +809,17 @@ function whyText(p){
 function timeText(book){
   var base = book.band === "12" ? [10, 20, 30] : book.band === "34" ? [15, 30, 50] : [20, 40, 70];
   var mins = base[book.len - 1];
-  if (book.len === 1) return "⏱️ 한 번에 다 읽을 수 있어요 · 약 " + mins + "분";
-  if (book.len === 2) return "⏱️ 앉은자리에서 읽어 볼 만해요 · 약 " + mins + "분";
-  return "⏱️ 며칠 나눠 읽으면 좋아요 · 하루 20분씩";
+  if (book.len === 1) return "한 번에 다 읽을 수 있어요 · 약 " + mins + "분";
+  if (book.len === 2) return "앉은자리에서 읽어 볼 만해요 · 약 " + mins + "분";
+  return "며칠 나눠 읽으면 좋아요 · 하루 20분씩";
 }
 
 function renderResults(){
-  $("resultsSection").classList.remove("hidden");
   var tagNames = Object.keys(state.tags).filter(function(t){ return state.tags[t]; })
-    .map(function(t){ return TAG_LABEL[t]; });
-  $("resultsTitle").textContent = state.grade + "학년 너를 위한 책 3권 🎁";
+    .map(function(t){ return TAG_LABEL[t].replace(/^\S+\s/, ""); });
+  $("resultsTitle").textContent = state.grade + "학년 너를 위한 책 3권";
   $("resultsSub").textContent = tagNames.length
-    ? tagNames.join("  ") + " 를(을) 골랐네요!"
+    ? "고른 취향: " + tagNames.join(" · ")
     : "오늘은 골고루 골라 봤어요. 마음에 드는 걸 체크하면 더 잘 맞춰 드려요.";
   $("cards").innerHTML = state.current.map(function(p, idx){
     var b = p.book;
@@ -789,17 +835,17 @@ function renderResults(){
         '<h3>' + esc(b.title) + '</h3>' +
         '<div class="author-line">' + esc(b.author) + ' 지음</div>' +
         '<p class="intro">' + esc(b.intro) + '</p>' +
-        '<div class="why">💡 ' + whyText(p) + '</div>' +
+        '<div class="why"><b>추천 이유</b> · ' + whyText(p) + '</div>' +
         '<div class="meta">' + b.tags.map(function(t){
           return '<span class="tag">' + TAG_LABEL[t] + '</span>';
         }).join("") + '</div>' +
         '<div class="time">' + timeText(b) + '</div>' +
         '<div class="actions">' +
           '<button type="button" class="act' + (fav ? " fav-on" : "") + '" data-act="fav" data-id="' + b.id + '">' +
-            (fav ? "💗 찜했어요" : "🤍 찜하기") + '</button>' +
+            (fav ? "♥ 찜했어요" : "♡ 찜하기") + '</button>' +
           '<button type="button" class="act' + (read ? " read-on" : "") + '" data-act="read" data-id="' + b.id + '">' +
-            (read ? "✅ 읽었어요!" : "📖 다 읽었어요") + '</button>' +
-          '<button type="button" class="act copy" data-act="copy" data-id="' + b.id + '">📋 제목 복사해서 도서관에서 찾기</button>' +
+            (read ? "✓ 읽었어요" : "다 읽었어요") + '</button>' +
+          '<button type="button" class="act copy" data-act="copy" data-id="' + b.id + '">제목 복사해서 도서관에서 찾기</button>' +
         '</div>' +
       '</div></article>';
   }).join("");
@@ -825,7 +871,7 @@ function toast(msg){
 }
 function toggleFav(id){
   var i = store.fav.indexOf(id);
-  if (i === -1){ store.fav.push(id); toast("💗 찜했어요! 아래 내 책장에서 볼 수 있어요."); }
+  if (i === -1){ store.fav.push(id); toast("찜했어요. 아래 내 책장에서 볼 수 있어요."); }
   else { store.fav.splice(i, 1); toast("찜을 취소했어요."); }
   save(); renderResults(); renderShelf();
 }
@@ -833,15 +879,15 @@ function toggleRead(id){
   if (store.read[id]){ delete store.read[id]; toast("읽음 표시를 지웠어요."); }
   else {
     store.read[id] = todayStr();
-    var praises = ["🎉 대단해요! 책 한 권 완독!", "🌟 멋져요! 오늘도 독서 성공!",
-      "🏆 최고예요! 다음 책도 골라 볼까요?", "💪 잘했어요! 독서 근육이 쑥쑥 자라요!"];
+    var praises = ["대단해요. 책 한 권을 다 읽었어요.", "멋져요. 오늘도 독서 성공이에요.",
+      "최고예요. 다음 책도 골라 볼까요?", "잘했어요. 독서 습관이 자라고 있어요."];
     toast(praises[Math.floor(Math.random() * praises.length)]);
   }
   save(); renderResults(); renderShelf();
 }
 function copyTitle(id){
   var title = BY_ID[id].title;
-  function done(){ toast("📋 제목을 복사했어요: " + title); }
+  function done(){ toast("제목을 복사했어요: " + title); }
   if (navigator.clipboard && navigator.clipboard.writeText){
     navigator.clipboard.writeText(title).then(done, function(){ fallback(); });
   } else fallback();
@@ -882,23 +928,23 @@ function renderShelf(){
   $("totalNum").textContent = readIds.length + "권";
 
   var praise;
-  if (readIds.length === 0) praise = "🌱 첫 책을 읽으면 독서 기록이 시작돼요!";
-  else if (streak >= 7) praise = "🔥 " + streak + "일 연속 독서 중! 진짜 독서왕이에요!";
-  else if (streak >= 3) praise = "⭐ " + streak + "일 연속으로 읽고 있어요. 멋져요!";
-  else if (weekCount >= 3) praise = "📚 이번 주 벌써 " + weekCount + "권! 대단해요!";
-  else praise = "💛 책 읽는 습관이 자라고 있어요. 오늘도 한 권 어때요?";
+  if (readIds.length === 0) praise = "첫 책을 읽으면 독서 기록이 시작돼요.";
+  else if (streak >= 7) praise = streak + "일 연속 독서 중이에요. 진짜 독서왕이에요.";
+  else if (streak >= 3) praise = streak + "일 연속으로 읽고 있어요. 멋져요.";
+  else if (weekCount >= 3) praise = "이번 주 벌써 " + weekCount + "권을 읽었어요.";
+  else praise = "책 읽는 습관이 자라고 있어요. 오늘도 한 권 어때요?";
   $("praise").textContent = praise;
 
   $("favList").innerHTML = store.fav.length
     ? store.fav.map(function(id){
         var b = BY_ID[id]; return b ? '<span class="pill">' + b.emoji + " " + esc(b.title) + "</span>" : "";
       }).join("")
-    : '<span class="empty">아직 찜한 책이 없어요. 마음에 드는 책에 🤍를 눌러 보세요.</span>';
+    : '<span class="empty">아직 찜한 책이 없어요. 마음에 드는 책에서 찜하기를 눌러 보세요.</span>';
   $("readList").innerHTML = readIds.length
     ? readIds.map(function(id){
-        var b = BY_ID[id]; return b ? '<span class="pill">✅ ' + esc(b.title) + "</span>" : "";
+        var b = BY_ID[id]; return b ? '<span class="pill">✓ ' + esc(b.title) + "</span>" : "";
       }).join("")
-    : '<span class="empty">아직 읽은 책이 없어요. 다 읽으면 📖 버튼을 눌러 주세요.</span>';
+    : '<span class="empty">아직 읽은 책이 없어요. 다 읽으면 다 읽었어요 버튼을 눌러 주세요.</span>';
 }
 
 /* ---------- 시작 ---------- */
@@ -908,25 +954,29 @@ function renderShelf(){
   $("dateLine").textContent = (now.getMonth()+1) + "월 " + now.getDate() + "일 " + days[now.getDay()] + "요일";
   $("bookCounts").textContent = "1~2학년 " + BOOKS["12"].length + "권 · 3~4학년 " +
     BOOKS["34"].length + "권 · 5~6학년 " + BOOKS["56"].length + "권, 모두 " + ALL.length +
-    "권 중에서 골라 드려요. 그림책·동화·판타지·추리·과학·역사·예술·스포츠·만화·시·고전·환경·요리·진로·정보책까지 골고루 담았고, 한 학년 위 도전 책과 한 학년 아래 쉬운 책도 섞어 추천해요.";
+    "권 중에서 골라 드려요. 한 학년 위 도전 책과 한 학년 아래 쉬운 책도 섞어 추천해요.";
   renderGrades();
   renderTags();
-  renderSeg("lenSeg", [[1,"🐣 짧게 읽을래요"],[2,"📖 보통이 좋아요"],[3,"🐘 길게 푹 빠질래요"],[0,"🤷 상관없어요"]], "len");
-  renderSeg("diffSeg", [[1,"😊 쉬운 책"],[2,"🎯 딱 맞는 책"],[3,"🚀 도전하는 책"]], "diff");
-  renderSeg("picSeg", [[3,"🎨 그림이 많으면 좋아요"],[0,"🤷 상관없어요"],[1,"📝 글 위주가 좋아요"]], "pic");
+  renderSeg("lenSeg", [[1,"짧게 읽을래요"],[2,"보통이 좋아요"],[3,"길게 푹 빠질래요"],[0,"상관없어요"]], "len");
+  renderSeg("diffSeg", [[1,"쉬운 책"],[2,"딱 맞는 책"],[3,"도전하는 책"]], "diff");
+  renderSeg("picSeg", [[3,"그림이 많으면 좋아요"],[0,"상관없어요"],[1,"글 위주가 좋아요"]], "pic");
   renderToday();
   renderShelf();
 
+  showStep(1);
+  $("toStep2").addEventListener("click", function(){ showStep(2); });
+  $("backTo1").addEventListener("click", function(){ showStep(1); });
+  $("editPrefsBtn").addEventListener("click", function(){ showStep(2); });
   $("recommendBtn").addEventListener("click", function(){
     state.round = 0;
     recommend();
-    $("resultsSection").scrollIntoView({ behavior: "smooth", block: "start" });
+    showStep(3);
   });
   $("againBtn").addEventListener("click", function(){
     var exclude = state.current.map(function(p){ return p.book.id; });
     state.round++;
     recommend(exclude);
-    toast("🔀 새로운 책 3권을 골랐어요!");
+    toast("새로운 책 3권을 골랐어요.");
   });
 })();
 </script>
