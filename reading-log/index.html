@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#FFF9EF">
 <title>우리 반 독서록 · 선생님 피드백</title>
-<meta name="description" content="초등 교실 독서록 웹앱 — 번호와 닉네임으로 독서록을 쓰고, 우리 반 책나무에 책을 걸고, 선생님의 칭찬 도장과 피드백을 받아요.">
+<meta name="description" content="초등 교실 독서록 웹앱 — 번호와 이름으로 독서록을 쓰고, 우리 반 책나무에 책을 걸고, 선생님의 칭찬 도장과 피드백을 받아요.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%93%96%3C/text%3E%3C/svg%3E">
 <style>
 /* ============================================================
@@ -291,6 +291,7 @@ textarea{resize:vertical;line-height:28px;min-height:90px;
 .tool-box button{border:1.5px solid var(--line);background:#fff;border-radius:11px;padding:9px 12px;font-weight:800;font-size:13.5px;color:var(--ink2)}
 .tool-box button:hover{border-color:#D8C7A6}
 .tool-box button.primary{border:none;color:#fff}
+.privacy-note{margin:2px 0 0;padding:8px 10px;border-radius:11px;background:var(--sage-l);color:var(--sage-d);line-height:1.5}
 .btn-row{display:flex;gap:8px;flex-wrap:wrap}
 .btn-row button{flex:1 1 auto}
 .qr-box{background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px;width:190px;max-width:100%;aspect-ratio:1;display:grid;place-items:center;margin:0 auto}
@@ -534,15 +535,15 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
           <input id="joinNo" type="number" inputmode="numeric" min="1" max="99" placeholder="12">
         </div>
         <div class="field">
-          <label for="joinNick">🐯 닉네임</label>
-          <input id="joinNick" type="text" maxlength="12" placeholder="예: 호랑이, 책벌레" autocomplete="off">
+          <label for="joinNick">🙋 이름</label>
+          <input id="joinNick" type="text" maxlength="10" placeholder="예: 김하늘" autocomplete="off">
         </div>
       </div>
       <div id="joinErr" class="join-err hidden"></div>
       <button type="submit" id="joinBtn" class="primary big">교실 들어가기 →</button>
     </form>
     <div class="join-note" style="margin-top:14px">
-      🔒 <b>이름·전화번호는 받지 않아요.</b> 번호와 별명만으로 시작해요. 선생님이 같은 반 코드로 피드백을 남겨 주면 여기에 바로 보여요.
+      🔒 <b>번호와 이름만 적어요.</b> 전화번호·주소·생일 같은 개인정보는 적지 않아요. 선생님이 같은 반 코드로 피드백을 남겨 주면 여기에 바로 보여요.
     </div>
     <div class="join-foot">
       <button type="button" id="joinTeacherLink" class="link-btn">👩‍🏫 선생님이세요? 선생님 모드로 →</button>
@@ -583,7 +584,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
       <div id="needStudent" class="need-card hidden">
         <div class="need-emoji">🙋</div>
         <h2>학생으로 들어오면 독서록을 쓸 수 있어요</h2>
-        <p>번호와 닉네임만 있으면 바로 시작할 수 있어요.</p>
+        <p>번호와 이름만 있으면 바로 시작할 수 있어요.</p>
         <button type="button" id="goJoinBtn" class="primary big">교실에 참여하기 →</button>
       </div>
 
@@ -663,7 +664,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
 
           <label class="check-share" for="fShare">
             <input type="checkbox" id="fShare" checked>
-            <span>🌳 <b>우리 반 책나무</b>에 내 닉네임으로 함께 걸기 <small>— 끄면 나와 선생님만 볼 수 있어요</small></span>
+            <span>🌳 <b>우리 반 책나무</b>에 내 이름으로 함께 걸기 <small>— 끄면 나와 선생님만 볼 수 있어요</small></span>
           </label>
 
           <div id="formErr" class="form-err hidden"></div>
@@ -763,7 +764,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
           </div>
           <select id="filterNo" aria-label="번호로 거르기"><option value="">번호 전체</option></select>
           <select id="filterGenre" aria-label="분야로 거르기"><option value="">분야 전체</option></select>
-          <input id="filterQuery" type="search" placeholder="🔍 책 제목·내용·닉네임 검색" aria-label="검색">
+          <input id="filterQuery" type="search" placeholder="🔍 책 제목·내용·이름 검색" aria-label="검색">
         </div>
         <div id="teacherList" class="t-list"></div>
 
@@ -795,7 +796,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
               <button type="button" id="saveRoom">반 코드 바꾸기</button>
               <label>새 선생님 PIN (숫자 4자리) <input id="setPin" type="password" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="••••"></label>
               <button type="button" id="savePin">PIN 바꾸기</button>
-              <p class="muted small">PIN은 아이들이 실수로 들어오지 않게 막는 잠금이에요. 공개 중계 서버를 쓰니 실명·전화번호 같은 개인정보는 적지 않도록 알려 주세요.</p>
+              <p class="muted small">PIN은 아이들이 실수로 들어오지 않게 막는 잠금이에요.</p>
             </div>
             <div class="tool-box">
               <h3>💾 내보내기 · 백업</h3>
@@ -810,6 +811,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
               <span id="relayState" class="relay-state local">● 기기 저장</span>
               <label class="switch-row"><input type="checkbox" id="relayToggle" checked> 실시간 연동 사용</label>
               <p class="muted small">같은 반 코드로 접속한 기기끼리 독서록과 피드백이 자동으로 오가요. 무료 공개 중계 서버(MQTT)를 거치므로 연결이 끊기면 이 기기 저장본만 남아요 — 그럴 땐 <b>JSON 백업</b>으로 안전하게 보관하세요. (중계 서버가 잠시 안 되면 다른 공개 서버로 자동 우회해요.)</p>
+              <p id="relayPrivacyNote" class="muted small privacy-note">🔐 <b>개인정보 안내:</b> 실시간 연동을 켜면 독서록이 무료 공개 중계 서버를 거쳐요. 아이들에게는 <b>이름과 번호만</b> 적게 하고, 전화번호·주소·생일 같은 개인정보는 적지 않도록 미리 알려 주세요.</p>
             </div>
           </div>
         </details>
@@ -977,7 +979,7 @@ function sortedByNo(){ return Object.keys(db().entries).map(function(k){ return 
    ============================================================ */
 function sanitizeEntry(e){
   return {
-    id: String(e.id).slice(0,40), room: S.room, no: String(e.no==null?'':e.no).slice(0,3), nick: String(e.nick||'').slice(0,12),
+    id: String(e.id).slice(0,40), room: S.room, no: String(e.no==null?'':e.no).slice(0,3), nick: String(e.nick || e.name || '').slice(0,12),
     cid: String(e.cid||'').slice(0,40), title: String(e.title||'').slice(0,60), author: String(e.author||'').slice(0,30),
     genre: GENRES.indexOf(e.genre)>=0 ? e.genre : '', pages: (e.pages==null||e.pages==='') ? '' : String(e.pages).slice(0,4),
     date: String(e.date||'').slice(0,10), rating: Math.max(0, Math.min(5, parseInt(e.rating,10)||0)),
@@ -1273,7 +1275,7 @@ function updateTabBadges(){
   $$('.tab-btn[data-tab="mine"]').forEach(function(b){ if(!S.me) b.classList.remove('on'); });
 }
 function needStudentHTML(){
-  return '<div class="need-card"><div class="need-emoji">🙋</div><h2>학생으로 들어오면 이 화면을 볼 수 있어요</h2><p>번호와 닉네임만 있으면 바로 시작할 수 있어요.</p><button type="button" class="primary big" data-gojoin="1">교실에 참여하기 →</button></div>';
+  return '<div class="need-card"><div class="need-emoji">🙋</div><h2>학생으로 들어오면 이 화면을 볼 수 있어요</h2><p>번호와 이름만 있으면 바로 시작할 수 있어요.</p><button type="button" class="primary big" data-gojoin="1">교실에 참여하기 →</button></div>';
 }
 
 /* ============================================================
@@ -1729,7 +1731,7 @@ function downloadBlob(content, name, type){
 }
 function exportCsv(){
   var d = db();
-  var rows = [['번호','닉네임','읽은날짜','책제목','지은이','분야','읽은쪽수','별점','느낌','글틀','내용1','내용2','책나무공개','제출일시','피드백도장','선생님피드백','피드백일시']];
+  var rows = [['번호','이름','읽은날짜','책제목','지은이','분야','읽은쪽수','별점','느낌','글틀','내용1','내용2','책나무공개','제출일시','피드백도장','선생님피드백','피드백일시']];
   sortedByNo().forEach(function(e){
     var t = TEMPLATES[e.template] || TEMPLATES.simple;
     var vals = t.fields.map(function(f){ return (e.fields && e.fields[f.key]) || ''; });
@@ -1805,12 +1807,16 @@ function joinSubmit(ev){
   if(ev) ev.preventDefault();
   var room = normalizeRoom($('#joinRoom').value) || S.room || DEFAULT_ROOM;
   var noRaw = ($('#joinNo').value || '').trim();
-  var nick = ($('#joinNick').value || '').trim().replace(/\s+/g,' ').slice(0,12);
+  var nick = ($('#joinNick').value || '').trim().replace(/\s+/g,' ').slice(0,10);
   var no = parseInt(noRaw, 10);
   var err = '';
+  var nickCompact = nick.replace(/\s/g,'');
   if(!(no >= 1 && no <= 99)) err = '번호는 1~99 사이 숫자로 적어 주세요.';
-  else if(!nick) err = '닉네임을 적어 주세요. (예: 호랑이, 책벌레)';
-  else if(/^1?[0-9]{2,3}[- .]?[0-9]{3,4}[- .]?[0-9]{4}$/.test(nick.replace(/\s/g,''))) err = '전화번호처럼 보여요. 별명으로 바꿔 주세요!';
+  else if(!nick) err = '이름을 적어 주세요. (예: 김하늘)';
+  else if(nickCompact.length < 2) err = '이름은 두 글자 이상 적어 주세요. (예: 김하늘)';
+  else if(/^1?[0-9]{2,3}[- .]?[0-9]{3,4}[- .]?[0-9]{4}$/.test(nickCompact) || /[0-9]/.test(nick)) err = '숫자는 이름에 넣지 않아요. 전화번호 대신 이름만 적어 주세요!';
+  else if(!/^[가-힣A-Za-z·ㆍ\s-]+$/.test(nick)) err = '이름은 한글이나 영문으로 적어 주세요. (예: 김하늘)';
+  else if(nickCompact.length > 10) err = '이름은 10글자까지 적을 수 있어요.';
   if(err){ var e = $('#joinErr'); e.textContent = err; e.classList.remove('hidden'); return; }
   $('#joinErr').classList.add('hidden');
   var roomChanged = room !== S.room;
@@ -2117,7 +2123,7 @@ function openBook(mode, key){
     var priv = Object.keys(d.entries).filter(function(k){ return d.entries[k].share === false; }).length;
     opts.title = '우리 반 독서 문집';
     opts.whoLine = S.room + '반 · ' + Object.keys(stu).length + '명이 함께 만든 책';
-    note = '🌳 책나무에 공개한 독서록 ' + list.length + '권이 실려요.' + (priv ? ' (비공개 ' + priv + '권은 빠져요.)' : '') + ' 학생 이름 대신 번호·닉네임으로 나와요.';
+    note = '🌳 책나무에 공개한 독서록 ' + list.length + '권이 실려요.' + (priv ? ' (비공개 ' + priv + '권은 빠져요.)' : '') + ' 번호와 이름으로 나와요.';
   } else if(mode === 'student'){
     opts.title = '나의 독서 이야기';
     opts.whoLine = '번호 ' + S.me.no + ' · ' + S.me.nick;
