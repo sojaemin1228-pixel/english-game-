@@ -133,7 +133,8 @@ let W,H,Z=1,VW=0,VH=0,gradKey='',gradCache=null;
 function rs(){W=innerWidth;H=innerHeight;Z=W<=640?.78:1;VW=W/Z;VH=H/Z;const d=Math.min(2,devicePixelRatio||1);cv.width=Math.round(W*d);cv.height=Math.round(H*d);ctx.setTransform(d,0,0,d,0,0);gradKey=''}
 addEventListener('resize',rs);if(window.visualViewport)visualViewport.addEventListener('resize',rs);rs();
 // Each map is a big world (about 3x the old play area); the camera follows the hero.
-const WORLD={w:2600,h:1800};
+const WORLD={w:3200,h:2200};
+const FINAL_MAP=11;
 const MAPS=[
 {name:'먼작귀 마을',bg:'#a8e063',bg2:'#8fd14f',item:'🍓',itemName:'딸기',npc:'kurimanju',npcName:'쿠리만쥬',mon:'젤리',monC:'#ff9ec6',deco:'🌼',boss:'딸기젤리 대장',bossC:'#ff6b9d'},
 {name:'반짝 숲',bg:'#7ed491',bg2:'#5cb87a',item:'🍄',itemName:'버섯',npc:'momonga',npcName:'모몽가',mon:'버섯몬',monC:'#c39bff',deco:'🌲',boss:'버섯왕 대장',bossC:'#9b6bff'},
@@ -142,6 +143,10 @@ const MAPS=[
 {name:'사막 오아시스',bg:'#ffe3ae',bg2:'#ffd08a',item:'🍉',itemName:'수박',npc:'rako',npcName:'라코',mon:'선인장',monC:'#66bb6a',deco:'🌵',boss:'선인장왕 대장',bossC:'#43a047'},
 {name:'무지개 하늘섬',bg:'#cfe8ff',bg2:'#b3d9ff',item:'🍭',itemName:'구름사탕',npc:'hachiware',npcName:'하치와레',mon:'구름몬',monC:'#ffffff',deco:'☁️',boss:'구름왕 대장',bossC:'#d7ecff'},
 {name:'반짝 보석 동굴',bg:'#5b5f97',bg2:'#454a7a',item:'💎',itemName:'보석',npc:'armor',npcName:'갑옷씨',mon:'박쥐',monC:'#9575cd',deco:'🔮',boss:'보석박쥐 대장',bossC:'#7e57c2'},
+{name:'달빛 밤하늘 언덕',bg:'#2b3a67',bg2:'#1d2749',item:'⭐',itemName:'별조각',npc:'momonga',npcName:'모몽가',mon:'별몬',monC:'#ffe082',deco:'🌙',boss:'달님 대장',bossC:'#ffd54f'},
+{name:'용암 화산섬',bg:'#ffccbc',bg2:'#ffab91',item:'🍠',itemName:'군고구마',npc:'shisa',npcName:'시사',mon:'불꽃몬',monC:'#ff7043',deco:'🌋',boss:'화산왕 대장',bossC:'#e64a19'},
+{name:'사탕 과자마을',bg:'#ffe0f0',bg2:'#ffc7e3',item:'🍬',itemName:'사탕',npc:'kani',npcName:'카니',mon:'젤리곰',monC:'#f48fb1',deco:'🧁',boss:'사탕왕 대장',bossC:'#ec407a'},
+{name:'무지개 폭포 계곡',bg:'#c8f4e8',bg2:'#9fe8d8',item:'🍇',itemName:'포도',npc:'hachiware',npcName:'하치와레',mon:'물방울',monC:'#4fc3f7',deco:'💧',boss:'폭포왕 대장',bossC:'#29b6f6'},
 {name:'반짝 축제 광장',bg:'#ffd9ec',bg2:'#ffc2dd',item:'🍎',itemName:'사과사탕',npc:'usagi',npcName:'우사기',mon:'왕젤리',monC:'#ff5f9e',deco:'🎈',boss:'무지개 왕젤리 최종 대장',bossC:'#ff5f9e'}];
 const HEROES=[{id:'chiikawa',name:'치이카와',hp:64,atk:12},{id:'hachiware',name:'하치와레',hp:58,atk:13},{id:'usagi',name:'우사기',hp:74,atk:16}];
 const HATS=[null,'🎀','🌸','👒','😎','👑'];
@@ -156,14 +161,25 @@ const ENEMY_TYPES={
  teleport:{name:'반짝이',icon:'✨',hp:.95,spd:96,dmg:2,size:.92,weak:'ice',mat:'gem'}};
 const POOLS=[['tank','fast','swarm'],['fast','ranged','swarm','shield'],['tank','ranged','fast','swarm'],
  ['shield','teleport','fast','swarm'],['tank','ranged','shield','fast'],['teleport','fast','ranged','swarm'],
- ['teleport','shield','ranged','tank'],['tank','fast','ranged','shield','teleport','swarm']];
+ ['teleport','shield','ranged','tank'],
+ ['teleport','fast','shield','swarm'],['tank','ranged','fast','shield'],['swarm','fast','teleport','ranged'],['shield','ranged','teleport','tank'],
+ ['tank','fast','ranged','shield','teleport','swarm']];
 const PETS=[
 {id:'beetle',name:'풍뎅이',face:'🪲',unlock:1,special:'coin',desc:'코인 보너스가 가장 커요'},
 {id:'jelly',name:'아기젤리',face:'🍮',unlock:3,special:'xp',desc:'경험치 보너스가 가장 커요'},
 {id:'fairy',name:'별요정',face:'🧚',unlock:5,special:'heal',desc:'체력 회복이 가장 빨라요'},
 {id:'sheep',name:'구름양',face:'🐑',unlock:8,special:'speed',desc:'이동 속도가 가장 빨라요'}];
 const STICKERS=['🍓','🌸','⭐','🍭','🐥','🎀','🍄','💎','🌈','👑'];
-let S=JSON.parse(localStorage.getItem('meonjaggwi-save')||'null')||{hero:'chiikawa',map:0,x:.5,y:.6,lv:1,xp:0,coins:20,hp:64,hat:0,quest:null,done:[]};
+let S=null;try{S=JSON.parse(localStorage.getItem('meonjaggwi-save')||'null')}catch(_){S=null}
+if(!S||typeof S!=='object')S={hero:'chiikawa',map:0,x:.5,y:.6,lv:1,xp:0,coins:20,hp:64,hat:0,quest:null,done:[]};
+// v14: four new regions were inserted before the festival, so old festival index 7 moves to 11.
+if((S.v|0)<14){const remap=a=>Array.isArray(a)?[...new Set(a.map(i=>i===7?FINAL_MAP:i))]:a;
+ S.bosses=remap(S.bosses);S.unlocked=remap(S.unlocked);S.done=remap(S.done);
+ if(S.map===7)S.map=FINAL_MAP;if(S.quest&&S.quest.map===7)S.quest.map=FINAL_MAP;S.v=14}
+S.map=Math.max(0,Math.min(MAPS.length-1,S.map|0));S.lv=Math.max(1,S.lv|0||1);
+S.xp=Math.max(0,+S.xp||0);S.coins=Math.max(0,Math.round(+S.coins||0));S.hat=Math.max(0,Math.min(HATS.length-1,S.hat|0));
+if(S.quest&&(!MAPS[S.quest.map]||!(S.quest.need>0)))S.quest=null;
+if(S.quest){S.quest.need=S.quest.need|0||3;S.quest.got=Math.max(0,Math.min(S.quest.need,S.quest.got|0))}
 // Preserve every old field; only add new defaults and convert old 0..1 positions to world px.
 S.done=Array.isArray(S.done)?S.done:[];S.stickers=S.stickers||[];S.lastGift=S.lastGift||'';S.mission=S.mission||null;
 if(S.x<=1.5&&S.y<=1.5){S.x=Math.round(S.x*WORLD.w);S.y=Math.round(S.y*WORLD.h)}
@@ -171,7 +187,9 @@ S.x=Math.max(60,Math.min(WORLD.w-60,S.x||1300));S.y=Math.max(60,Math.min(WORLD.h
 S.unlocked=Array.isArray(S.unlocked)?S.unlocked:[0];
 for(let i=0;i<=S.map;i++)if(!S.unlocked.includes(i))S.unlocked.push(i);
 S.done.forEach(i=>{if(i+1<MAPS.length&&!S.unlocked.includes(i+1))S.unlocked.push(i+1)});
-S.bosses=Array.isArray(S.bosses)?S.bosses:[];
+S.bosses=[...new Set((Array.isArray(S.bosses)?S.bosses:[]).filter(i=>i>=0&&i<MAPS.length))];
+S.unlocked=[...new Set(S.unlocked.filter(i=>i>=0&&i<MAPS.length))];S.done=[...new Set(S.done.filter(i=>i>=0&&i<MAPS.length))];
+S.stickers=[...new Set(S.stickers.filter(x=>STICKERS.includes(x)))];
 S.mats=Object.assign({wood:0,star:0,gem:0},S.mats||{});
 S.items=Object.assign({potion:1,snack:0,candy:0},S.items||{});
 S.weapon=Object.assign({el:'fire',lv:0},S.weapon||{});if(!ELEMENTS[S.weapon.el])S.weapon.el='fire';
@@ -182,9 +200,10 @@ S.pets=S.pets&&typeof S.pets==='object'?S.pets:{};
 PETS.forEach(pt=>{const old=S.pets[pt.id]||{};S.pets[pt.id]={lv:Math.max(1,Math.min(10,old.lv|0||1)),exp:Math.max(0,old.exp|0||0)}});
 if(!PETS.some(pt=>pt.id===S.petId&&S.lv>=pt.unlock))S.petId='beetle';
 delete S.pet;
-let hero=HEROES.find(h=>h.id===S.hero)||HEROES[0];
+let hero=HEROES.find(h=>h.id===S.hero)||HEROES[0];S.hero=hero.id;
+S.hp=Math.max(1,Math.min(hero.hp+(S.lv-1)*8+((S.bonus&&S.bonus.hp)|0),+S.hp||hero.hp));
 let items=[],mons=[],projectiles=[],particles=[],dmgNums=[],decoPts=[];
-let npc={x:520,y:520},portal={x:2320,y:300},bossPos={x:2120,y:1420};
+let npc={x:620,y:620},portal={x:2860,y:360},bossPos={x:2550,y:1750};
 let keys={},joy={x:0,y:0,id:null,cx:85,cy:0,ox:85,oy:0},started=false,paused=false;
 let lastT=0,vel={x:0,y:0},face=1,walkT=0,atkCdUntil=0,talkCdUntil=0,missMsgUntil=0,invulnT=0;
 let combo=0,comboT=0,feverT=0,ult=0,dashT=0,dashCd=0,freezeCd=0,healCd=0,petPos={x:S.x-60,y:S.y+30},trail=[],petHealT=0;
@@ -192,7 +211,7 @@ let atkFx=null,gameT=0,weatherKey='',phaseKey='',rainbowT=0,rainbowCd=55,goldenC
 const SPEED=228,cam={x:0,y:0};
 function clamp(v,a,b){return Math.max(a,Math.min(b,v))}
 function dist(a,b){return Math.hypot(a.x-b.x,a.y-b.y)}
-function save(){localStorage.setItem('meonjaggwi-save',JSON.stringify(S));hud()}
+function save(){try{try{localStorage.setItem('meonjaggwi-save',JSON.stringify(S))}catch(_){}}catch(_){}hud()}
 function maxHp(){return hero.hp+(S.lv-1)*8+S.bonus.hp}
 function petDef(id){return PETS.find(pt=>pt.id===(id||S.petId))||PETS[0]}
 function petState(id){return S.pets[petDef(id).id]}
@@ -213,7 +232,7 @@ const ACHIEVEMENTS=[
 {id:'k50',name:'몬스터 친구 50',test:()=>S.kills>=50,reward:80,title:'몬스터 박사'},
 {id:'b1',name:'첫 대장 승리',test:()=>S.bosses.length>=1,reward:50,title:'대장 이긴 친구'},
 {id:'b4',name:'대장 4명 승리',test:()=>S.bosses.length>=4,reward:120,title:'지도 탐험가'},
-{id:'ball',name:'모든 대장 승리',test:()=>S.bosses.length>=8,reward:300,title:'무지개 영웅'},
+{id:'ball',name:'모든 대장 승리',test:()=>S.bosses.length>=MAPS.length,reward:300,title:'무지개 영웅'},
 {id:'lv10',name:'레벨 10',test:()=>S.lv>=10,reward:100,title:'반짝 영웅'},
 {id:'pet10',name:'펫 최고 레벨',test:()=>PETS.some(p=>petState(p.id).lv>=10),reward:100,title:'펫 베스트프렌드'},
 {id:'sticker',name:'스티커 도감 완성',test:()=>S.stickers.length>=STICKERS.length,reward:100,title:'수집왕'}];
@@ -241,7 +260,7 @@ function farPos(minD){let best=null,bestD=-1;
   const d=dist(S,p);if(d>bestD){bestD=d;best=p}
   if(d>=(minD||520)&&dist(p,npc)>180&&dist(p,portal)>180&&dist(p,bossPos)>220&&mons.every(mo=>mo.deadT>0||dist(p,mo)>120))return p}
  return best}
-function makeMon(type,x,y,opts){opts=opts||{};const def=ENEMY_TYPES[type],boss=!!opts.boss,final=boss&&S.map===7;
+function makeMon(type,x,y,opts){opts=opts||{};const def=ENEMY_TYPES[type],boss=!!opts.boss,final=boss&&S.map===FINAL_MAP;
  const base=boss?(final?520:300)+S.map*55+S.lv*16:22+S.map*7+S.lv*2.2;
  const hp=Math.round(base*(boss?1:def.hp)*(opts.gold?1.4:1));
  return{type:type,x:x,y:y,hp:hp,max:hp,dir:Math.random()*6.28,dirT:1+Math.random()*2,hitCd:0,
@@ -249,11 +268,11 @@ function makeMon(type,x,y,opts){opts=opts||{};const def=ENEMY_TYPES[type],boss=!
   spd:boss?(final?104:92):def.spd+Math.random()*14,alertT:0,chasing:false,shootCd:1.5+Math.random(),
   teleCd:2.5+Math.random()*2,teleWarnT:0,chargeState:0,chargeT:0,chargeCd:3.5,radialCd:5,summoned66:false,summoned33:false,
   shieldHp:type==='shield'?Math.round(hp*.55):0,frozenT:0,tx:0,ty:0,flashT:0}}
-function spawn(){items=[];projectiles=[];particles=[];dmgNums=[];
- npc={x:520,y:520};portal={x:2320,y:300};
- bossPos={x:2050+(S.map%3)*120,y:1320+((S.map+1)%2)*180};
- for(let i=0;i<16;i++)items.push({x:180+seeded(i*3+1)*(WORLD.w-360),y:180+seeded(i*3+2)*(WORLD.h-360),taken:false});
- decoPts=[];for(let i=0;i<90;i++)decoPts.push({x:70+seeded(i*5+11)*(WORLD.w-140),y:90+seeded(i*5+12)*(WORLD.h-180),s:.75+seeded(i*5+13)*.8});
+function spawn(){vel.x=0;vel.y=0;items=[];projectiles=[];particles=[];dmgNums=[];
+ npc={x:620,y:620};portal={x:2860,y:360};
+ bossPos={x:2480+(S.map%3)*140,y:1620+((S.map+1)%2)*220};
+ for(let i=0;i<24;i++)items.push({x:180+seeded(i*3+1)*(WORLD.w-360),y:180+seeded(i*3+2)*(WORLD.h-360),taken:false});
+ decoPts=[];for(let i=0;i<130;i++)decoPts.push({x:70+seeded(i*5+11)*(WORLD.w-140),y:90+seeded(i*5+12)*(WORLD.h-180),s:.75+seeded(i*5+13)*.8});
  mons=[];const pool=POOLS[S.map].concat(POOLS[S.map][S.map%POOLS[S.map].length]);
  pool.forEach((type,i)=>{const p=farPos(560);mons.push(makeMon(type,p.x,p.y));
   if(type==='swarm')for(let k=0;k<2;k++){const q={x:clamp(p.x+(k?90:-90),80,WORLD.w-80),y:clamp(p.y+(k?-70:80),90,WORLD.h-90)};mons.push(makeMon('swarm',q.x,q.y))}});
@@ -281,7 +300,7 @@ function addDmg(x,y,text,color,big){dmgNums.push({x:x,y:y-52,text:text,color:col
 function dropMat(m){const mat=m.boss?'gem':ENEMY_TYPES[m.type].mat;const n=m.boss?4:m.gold?3:1;S.mats[mat]+=n;
  return mat==='wood'?'🪵':mat==='star'?'✨':'🔷'}
 function killMon(m){S.kills++;const mul=m.gold?5:m.boss?(m.final?18:10):1;
- const got=gainCoins(6*mul),matIcon=dropMat(m);
+ const got=gainCoins(Math.round(6*mul*(1+S.map*.18))),matIcon=dropMat(m);
  ult=Math.min(100,ult+(m.boss?45:22));gainPetXp(m.boss?24:4*mul);
  burst(m.x,m.y,m.gold?'#ffd93b':m.boss?'#ff5f9e':'#ffb3cd',m.boss?46:20,m.boss?240:150);
  if(m.boss){const first=!S.bosses.includes(S.map);
@@ -291,7 +310,7 @@ function killMon(m){S.kills++;const mul=m.gold?5:m.boss?(m.final?18:10):1;
   m.deadT=9999; // stays defeated until the map is re-entered
  }else{msg(m.gold?`황금 몬스터! 보상 5배 🪙+${got} ${matIcon}`:`${ENEMY_TYPES[m.type].name} ${MAPS[S.map].mon}를 이겼어요! 🪙+${got} ${matIcon}`);
   m.deadT=8}
- gainXp(m.boss?70*mul/10:12*mul);missionHit();checkAchievements();save()}
+ gainXp(Math.round((m.boss?70*mul/10:12*mul)*(1+S.map*.12)));missionHit();checkAchievements();save()}
 function damageMon(m,raw,opts){opts=opts||{};if(m.deadT>0||m.warnT>0)return false;
  const el=S.weapon.el,weak=m.boss?['fire','ice','bolt'][S.map%3]:ENEMY_TYPES[m.type].weak;
  let mult=el===weak?1.5:1,crit=Math.random()<.15;
@@ -335,7 +354,7 @@ function talk(){const now=performance.now();if(now<talkCdUntil||paused)return;ta
  else if(S.quest.map!==S.map)msg(`${m.npcName}: 먼저 ${MAPS[S.quest.map].name} 퀘스트를 끝내줘!`);
  else if(S.quest.got>=S.quest.need){const r=18+S.map*6;S.coins+=r;if(!S.done.includes(S.map))S.done.push(S.map);S.quest=null;
   msg(`${m.npcName}: 고마워! 🪙${r}개! 마을이 더 예뻐졌어. 대장을 이기고 포털로 가봐!`);gainXp(24)}
- else msg(`${m.npcName}: ${m.itemName} ${S.quest.got}/3개 모았네. 조금만 더!`);
+ else msg(`${m.npcName}: ${m.itemName} ${S.quest.got}/${S.quest.need}개 모았네. 조금만 더!`);
  save()}
 // ---------- menus ----------
 function openMenu(id){paused=true;document.getElementById(id).style.display='flex'}
@@ -525,19 +544,27 @@ function drawWorld(){const m=MAPS[S.map];
  ctx.fillStyle='rgba(255,255,255,.16)';
  for(let i=0;i<decoPts.length;i+=3){const p=decoPts[i];if(onScreen(p.x,p.y,150)){ctx.beginPath();ctx.ellipse(sx(p.x),sy(p.y),110*p.s,42*p.s,0,0,7);ctx.fill()}}
  ctx.strokeStyle='rgba(255,244,214,.65)';ctx.lineWidth=54;ctx.lineCap='round';
- ctx.beginPath();ctx.moveTo(sx(220),sy(WORLD.h-260));ctx.quadraticCurveTo(sx(1050),sy(1050),sx(npc.x),sy(npc.y));
- ctx.quadraticCurveTo(sx(1650),sy(620),sx(portal.x),sy(portal.y));ctx.stroke();
- ctx.beginPath();ctx.moveTo(sx(1050),sy(1050));ctx.quadraticCurveTo(sx(1650),sy(1450),sx(bossPos.x),sy(bossPos.y));ctx.stroke();
+ ctx.beginPath();ctx.moveTo(sx(220),sy(WORLD.h-260));ctx.quadraticCurveTo(sx(1300),sy(1300),sx(npc.x),sy(npc.y));
+ ctx.quadraticCurveTo(sx(2050),sy(760),sx(portal.x),sy(portal.y));ctx.stroke();
+ ctx.beginPath();ctx.moveTo(sx(1300),sy(1300));ctx.quadraticCurveTo(sx(2050),sy(1800),sx(bossPos.x),sy(bossPos.y));ctx.stroke();
  if(S.map===2){ctx.fillStyle='#4fc3f7';ctx.fillRect(0,0,W,Math.max(0,sy(330)))}
  if(S.map===5||rainbowT>0){ctx.save();ctx.globalAlpha=rainbowT>0?.95:.75;ctx.font='64px serif';ctx.textAlign='left';
   ctx.fillText('🌈',Math.max(8,W*.05),120);ctx.restore()}
+ if(S.map===7){ctx.font='54px serif';ctx.textAlign='left';ctx.fillText('🌙',Math.max(8,W*.06),110);
+  ctx.font='22px serif';for(let i=0;i<26;i++)ctx.fillText('⭐',(i*173)%W,60+(i*97)%Math.max(120,H*.5))}
+ if(S.map===8){ctx.fillStyle='rgba(255,87,34,.5)';ctx.fillRect(0,Math.max(0,sy(980)),W,54);
+  ctx.font='40px serif';ctx.textAlign='center';for(let i=0;i<10;i++){const x=240+i*300;if(onScreen(x,1007,80))ctx.fillText('🔥',sx(x),sy(1007))}}
+ if(S.map===9){ctx.font='44px serif';ctx.textAlign='center';for(let i=0;i<9;i++){const x=260+i*330,y=360+(i%2)*260;
+  if(onScreen(x,y,90))ctx.fillText(i%2?'🍭':'🍬',sx(x),sy(y))}}
+ if(S.map===10){ctx.fillStyle='rgba(79,195,247,.55)';ctx.fillRect(Math.max(0,sx(1560)),0,110,H);
+  ctx.font='46px serif';ctx.textAlign='center';for(let i=0;i<8;i++){const y=240+i*250;if(onScreen(1615,y,90))ctx.fillText('💦',sx(1615),sy(y))}}
  drawVillage();
  const decoCount=Math.min(decoPts.length,34+growthLevel()*6);
  ctx.textAlign='center';
  for(let i=0;i<decoCount;i++){const p=decoPts[i];if(!onScreen(p.x,p.y,70))continue;
   ctx.font=Math.round(32*p.s)+'px serif';ctx.fillText(i%9===0?'🌸':m.deco,sx(p.x),sy(p.y))}
  // festival flags (festival map, or after enough growth)
- if(S.map===7||growthLevel()>=5){ctx.font='30px serif';
+ if(S.map===FINAL_MAP||growthLevel()>=5){ctx.font='30px serif';
   for(let i=0;i<16;i++){const x=180+i*150,y=210+Math.sin(i)*24;if(onScreen(x,y,80))ctx.fillText(i%2?'🎏':'🎈',sx(x),sy(y))}}
  // portal
  ctx.save();ctx.translate(sx(portal.x),sy(portal.y));
@@ -597,7 +624,7 @@ function hurtPlayer(raw){if(invulnT>0||dashT>0)return;
   msg('마을에서 다시 일어났어요! 체력이 가득 찼어요.')}
  save()}
 function updateWeather(dt){const phases=['day','sunset','night'],phase=phases[Math.floor(gameT/55)%3];
- const weathers=S.map===3?['snow','clear','snow','festival']:S.map===7?['festival','clear','rain','festival']:['clear','rain','clear','snow'];
+ const weathers=S.map===3?['snow','clear','snow','festival']:S.map===FINAL_MAP?['festival','clear','rain','festival']:S.map===7?['clear','clear','snow','clear']:S.map===9?['festival','clear','festival','rain']:['clear','rain','clear','snow'];
  const weather=weathers[Math.floor(gameT/70+S.map)%weathers.length];
  if(phase!==phaseKey){if(phaseKey)msg(phase==='day'?'☀️ 아침이 밝았어요!':phase==='sunset'?'🌇 노을이 예뻐요!':'🌙 밤이 됐어요. 등불이 반짝여요!');phaseKey=phase}
  if(weather!==weatherKey){if(weatherKey)msg(weather==='rain'?'🌧️ 비가 와요!':weather==='snow'?'❄️ 눈이 와요!':weather==='festival'?'🎉 축제 분위기예요!':'☀️ 날씨가 맑아졌어요!');
@@ -659,7 +686,7 @@ function updateMon(m,dt){if(m.deadT>0){m.deadT-=dt;
  if(d<(m.boss?92:56)&&m.hitCd<=0){m.hitCd=1.5;
   hurtPlayer(m.boss?(m.final?7:5):ENEMY_TYPES[m.type].dmg+S.map*.35);
   const dd=Math.max(1,d);m.x=clamp(m.x+(m.x-S.x)/dd*34,55,WORLD.w-55);m.y=clamp(m.y+(m.y-S.y)/dd*34,70,WORLD.h-60)}}
-function loop(t){requestAnimationFrame(loop);const dt=Math.min(.05,lastT?(t-lastT)/1000:.016);lastT=t;
+function loop(t){requestAnimationFrame(loop);const dt=Math.max(0,Math.min(.05,lastT?(t-lastT)/1000:.016));lastT=t;
  if(!started||paused)return;gameT+=dt;const m=MAPS[S.map];updateWeather(dt);
  let dx=joy.x,dy=joy.y;
  if(keys.ArrowLeft||keys.a)dx-=1;if(keys.ArrowRight||keys.d)dx+=1;if(keys.ArrowUp||keys.w)dy-=1;if(keys.ArrowDown||keys.s)dy+=1;
@@ -681,6 +708,7 @@ function loop(t){requestAnimationFrame(loop);const dt=Math.min(.05,lastT?(t-last
  if(combo>=2){ce.style.display='block';ce.textContent=(feverT>0?'🔥 피버! ':'')+combo+' 콤보!'}else ce.style.display='none';
  trail.push({x:S.x,y:S.y});if(trail.length>30)trail.shift();
  const tp=trail[0]||S;petPos.x+=(tp.x-46-petPos.x)*Math.min(1,dt*4.5);petPos.y+=(tp.y+34-petPos.y)*Math.min(1,dt*4.5);
+ petPos.x=clamp(petPos.x,40,WORLD.w-40);petPos.y=clamp(petPos.y,50,WORLD.h-50);
  ctx.save();ctx.scale(Z,Z);drawWorld();
  if(dist(S,portal)<76){if(S.map+1<MAPS.length&&!S.unlocked.includes(S.map+1)){
    if(performance.now()>missMsgUntil){missMsgUntil=performance.now()+2400;
@@ -723,13 +751,13 @@ function loop(t){requestAnimationFrame(loop);const dt=Math.min(.05,lastT?(t-last
    ctx.fillStyle=d.color;ctx.fillText(d.text,sx(d.x),sy(d.y));ctx.globalAlpha=1}return d.t>0});
  ctx.restore();drawWeather();drawMinimap();
  hudT+=dt;if(hudT>.25){hudT=0;hud()}
- saveT+=dt;if(saveT>5){saveT=0;localStorage.setItem('meonjaggwi-save',JSON.stringify(S))}}
+ saveT+=dt;if(saveT>5){saveT=0;try{localStorage.setItem('meonjaggwi-save',JSON.stringify(S))}catch(_){}}}
 // ---------- input ----------
 addEventListener('contextmenu',e=>e.preventDefault());
 addEventListener('keydown',e=>{if([' ','ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key))e.preventDefault();
- keys[e.key]=true;if(e.repeat)return;
+ keys[e.key.length===1?e.key.toLowerCase():e.key]=true;if(e.repeat)return;
  if(e.key===' ')attack();if(e.key==='Enter')talk();if(e.key==='q')useUlt();if(e.key==='e')useFreeze();if(e.key==='r')useHeal()});
-addEventListener('keyup',e=>keys[e.key]=false);
+addEventListener('keyup',e=>keys[e.key.length===1?e.key.toLowerCase():e.key]=false);
 const joyEl=document.getElementById('joy'),stick=document.getElementById('stick'),joyZone=document.getElementById('joyZone');
 function joyMove(e){let dx=e.clientX-joy.ox,dy=e.clientY-joy.oy;const max=36;
  joy.x=clamp(dx/max,-1,1);joy.y=dy>0?Math.min(1,dy/22):Math.max(-1,dy/max);
@@ -752,7 +780,7 @@ joyZone.addEventListener('lostpointercapture',joyEnd);
 addEventListener('pointerup',joyEnd);addEventListener('pointercancel',joyEnd);
 addEventListener('blur',()=>{keys={};joyEnd({pointerId:joy.id});vel.x=vel.y=0});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){joyEnd({pointerId:joy.id});
- localStorage.setItem('meonjaggwi-save',JSON.stringify(S))}});
+ try{localStorage.setItem('meonjaggwi-save',JSON.stringify(S))}catch(_){}}});
 document.addEventListener('gesturestart',e=>e.preventDefault());
 document.addEventListener('touchmove',e=>{if(started)e.preventDefault()},{passive:false});
 function bindBtn(id,fn){const el=document.getElementById(id);
@@ -777,7 +805,7 @@ HEROES.forEach(h=>{const d=document.createElement('div');d.className='card'+(h.i
  d.onclick=()=>{S.hero=h.id;hero=h;document.querySelectorAll('.card').forEach(x=>x.classList.remove('sel'));d.classList.add('sel');save()};
  cards.appendChild(d)});
 if(S.lv>1||S.done.length||S.bosses.length)
- document.getElementById('cont').textContent=`이어하기: Lv.${S.lv} · ${MAPS[S.map].name} · 대장 승리 ${S.bosses.length}/8`;
+ document.getElementById('cont').textContent=`이어하기: Lv.${S.lv} · ${MAPS[S.map].name} · 대장 승리 ${S.bosses.length}/${MAPS.length}`;
 document.getElementById('play').onclick=()=>{document.getElementById('start').style.display='none';started=true;spawn();
  const today=new Date().toDateString();
  if(S.lastGift!==today){S.lastGift=today;S.coins+=30;S.mission={got:0,need:5};
@@ -790,5 +818,5 @@ spawn();hud();requestAnimationFrame(loop);
 window.__MEON__={S:S,MAPS:MAPS,ENEMY_TYPES:ENEMY_TYPES,WORLD:WORLD,spawn:spawn,
  getMons:()=>mons,getCam:()=>cam,getZoom:()=>Z,getView:()=>({w:VW,h:VH}),attack:attack,useFreeze:useFreeze,useHeal:useHeal,useUlt:useUlt,
  setStarted:v=>{started=v},setPaused:v=>{paused=v},renderPets:renderPets,renderBag:renderBag,
- damageMon:damageMon,killMon:killMon};
+ damageMon:damageMon,killMon:killMon,loop:loop,joy:joy,keys:keys,getVel:()=>vel,talk:talk,getNpc:()=>npc,getPortal:()=>portal};
 </script></body></html>
