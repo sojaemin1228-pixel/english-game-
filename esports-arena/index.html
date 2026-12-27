@@ -180,7 +180,7 @@ h1.title{margin:0;font-size:clamp(23px,4.6vw,42px);font-weight:900;letter-spacin
 #pauseBtn{left:max(8px,var(--safe-l));top:8px}
 #soundBtn{left:max(8px,var(--safe-l));top:54px}
 #verBadge{position:absolute;right:max(8px,var(--safe-r));top:8px;background:rgba(9,23,48,.72);color:#fff;font-size:11px;font-weight:900;border-radius:999px;padding:3px 9px;border:2px solid rgba(255,255,255,.4);z-index:8;pointer-events:none}
-@media(max-width:640px){#verBadge{font-size:0;padding:3px 7px;top:6px;right:max(6px,var(--safe-r))}#verBadge::after{content:'v6';font-size:10px;line-height:1.3}}
+@media(max-width:640px){#verBadge{font-size:0;padding:3px 7px;top:6px;right:max(6px,var(--safe-r))}#verBadge::after{content:'v7';font-size:10px;line-height:1.3}}
 @media(max-width:520px){.hud{font-size:12.5px;gap:5px;padding:4px 9px}.hud .tname{max-width:56px}}
 @media(max-width:380px){.hud{font-size:11.5px;gap:4px;padding:3px 7px}.hud .tname{max-width:46px}}
 #rotateHint{position:absolute;left:50%;top:82px;transform:translateX(-50%);display:none;font-size:10.5px;font-weight:800;color:rgba(255,255,255,.78);background:rgba(9,23,48,.55);border-radius:999px;padding:3px 10px;pointer-events:none;z-index:5;white-space:nowrap}
@@ -463,7 +463,7 @@ h1.title .hl{color:#ff2e88;display:inline-block}
 #gameWrap.chess-on{background:radial-gradient(1200px 700px at 50% 38%,#182950,#080d20 78%)}
 #gameWrap.chess-on #hud,#gameWrap.chess-on #msg,#gameWrap.chess-on #guide,#gameWrap.chess-on #joy,#gameWrap.chess-on #btnA,#gameWrap.chess-on #btnB,#gameWrap.chess-on #btnC,#gameWrap.chess-on #emoteBar,#gameWrap.chess-on #rotateHint,#gameWrap.chess-on #pauseBtn,#gameWrap.chess-on #soundBtn{display:none!important}
 #gameWrap.chess-on #verBadge{top:auto;bottom:3px;right:6px;font-size:0;padding:2px 6px;opacity:.55}
-#gameWrap.chess-on #verBadge::after{content:'v6';font-size:9px}
+#gameWrap.chess-on #verBadge::after{content:'v7';font-size:9px}
 #gameWrap.chess-on #splash{z-index:30}
 #chessUI{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:flex-start;gap:6px;z-index:7;padding:calc(6px + env(safe-area-inset-top,0px)) 8px calc(10px + var(--safe-b));overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;touch-action:pan-y;--bs:min(94vw,560px,calc(100dvh - 252px))}
 #chessUI.show{display:flex}
@@ -595,6 +595,77 @@ h1.title .hl{color:#ff2e88;display:inline-block}
 .chRTxt b i{font-style:normal;color:#b86b00;font-size:15px}
 .chRTxt span{font-size:11.5px;font-weight:800;color:#35537c;line-height:1.38}
 @media(max-width:420px){ #chessRulesModal .modalCard{padding:10px 9px 10px} #chessRulesModal h2{font-size:18px} #chessRulesModal .goal{font-size:12.5px;margin:2px 0 4px} .chRTabs{margin:5px 0 6px} .chRTab{padding:6px 2px;font-size:11.5px} .chPieceCards{gap:5px} .chPCard{padding:5px 5px 6px;gap:3px} .chPHead svg{width:32px;height:32px} .chPHead b{font-size:13.5px} .chPDesc{font-size:10.5px;min-height:0;line-height:1.32} .chRLegend{margin-top:5px;font-size:10.5px} #chRulesClose{padding:9px 18px;font-size:15px} }
+/* ================= v7 CHESS TABLET REAL-TIME ROOM ================= */
+.chip.hot{background:linear-gradient(180deg,#7df2a8,#26c76a);color:#06341b;border-color:#fff}
+.chip.hot.on{background:linear-gradient(180deg,#ffe066,#ffb020);color:#3b1d00}
+#chessOnline{display:none;margin-top:8px}
+#chessOnline.show{display:block}
+.choPick{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.choCard{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:2.5px solid #fff;border-radius:16px;padding:11px 6px 10px;font-weight:900;cursor:pointer;color:#fff;box-shadow:0 4px 0 #06081c;line-height:1.2;min-width:0}
+.choCard.host{background:linear-gradient(180deg,#00d4ff,#1f7dff);color:#06203a}
+.choCard.join{background:linear-gradient(180deg,#ff6aa8,#ff2e88)}
+.choCard .choIc{font-size:22px;line-height:1}
+.choCard b{font-size:15px;white-space:nowrap}
+.choCard small{font-size:10.5px;font-weight:800;opacity:.92;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.choCard:active{transform:translateY(3px);box-shadow:0 1px 0 #06081c}
+.choJoinBox{display:none;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px;background:rgba(10,16,44,.6);border:2px dashed rgba(0,212,255,.45);border-radius:14px;padding:8px}
+#choCodeIn{width:118px;font-size:22px;letter-spacing:6px;font-weight:900;padding:8px 6px 8px 12px;border-radius:14px;border:3px solid #00d4ff;text-align:center;outline:none;color:#ffe033;background:#0e1233}
+#choCodeIn.shake{animation:choShake .3s}
+@keyframes choShake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.choMiniBtn{border:2px solid rgba(255,255,255,.35);background:#1b1d4a;color:#cfd9ff;border-radius:999px;padding:6px 10px;font-weight:900;font-size:12px;cursor:pointer}
+.choRoom{display:none;margin-top:8px;background:linear-gradient(180deg,rgba(12,22,58,.92),rgba(8,14,40,.95));border:2.5px solid #00d4ff;border-radius:16px;padding:10px;box-shadow:0 0 22px rgba(0,212,255,.22)}
+.choTop{display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap}
+.choCodeCol{display:flex;flex-direction:column;align-items:center;gap:4px}
+.choLbl{font-size:11px;font-weight:900;color:#8fe6ff;letter-spacing:.5px}
+.choCode{font-size:46px;font-weight:900;letter-spacing:10px;padding-left:10px;color:#ffe033;text-shadow:3px 3px 0 #ff2e88;line-height:1}
+.choCopy{border:2px solid #fff;background:linear-gradient(180deg,#ffe066,#ffb020);color:#3b1d00;border-radius:999px;padding:6px 12px;font-weight:900;font-size:12.5px;cursor:pointer;box-shadow:0 3px 0 #06081c}
+.choCopy:active{transform:translateY(2px);box-shadow:none}
+.choCopy:disabled{opacity:.45;cursor:default}
+.choQRWrap{display:flex;flex-direction:column;align-items:center;gap:3px}
+.choQR{background:#fff;padding:6px;border:3px solid #fff;border-radius:14px;line-height:0;box-shadow:0 0 0 3px #00d4ff;display:flex;align-items:center;justify-content:center}
+.choQR img,.choQR canvas{display:block}
+.choQRCap{font-size:10.5px;font-weight:900;color:#8fe6ff}
+.choLive{margin-top:8px;text-align:center;font-weight:900;font-size:13.5px;border-radius:14px;padding:6px 10px;line-height:1.3}
+.choLive.wait{background:#3b2f10;color:#ffe033;border:2px solid rgba(255,224,51,.45)}
+.choLive.ok{background:#0d3b2c;color:#7df2a8;border:2px solid rgba(125,242,168,.6);animation:choLivePulse 1s ease-in-out infinite alternate}
+@keyframes choLivePulse{from{box-shadow:0 0 0 0 rgba(125,242,168,.45)}to{box-shadow:0 0 0 7px rgba(125,242,168,0)}}
+.choSlots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:8px}
+.choSlot{display:flex;align-items:center;gap:7px;border:2px solid rgba(255,255,255,.28);border-radius:12px;padding:6px 8px;background:#121846;min-width:0}
+.choSlot.host{border-color:rgba(0,212,255,.65);background:#10264d}
+.choSlot.guest{border-color:rgba(255,46,136,.65);background:#2c1242}
+.choSlot.empty{border-style:dashed;opacity:.8;justify-content:center;text-align:center;grid-column:1/-1}
+.choSlot.empty .choAva{background:#1b1d4a;color:#8fa0d8;font-size:20px}
+.choAva{width:40px;height:40px;border-radius:50%;overflow:hidden;border:2px solid #fff;flex:0 0 auto;background:#2a2060;display:flex;align-items:center;justify-content:center}
+.choAva canvas{width:100%;height:100%;display:block}
+.choWho{display:flex;flex-direction:column;min-width:0;flex:1 1 auto}
+.choWho b{font-size:13px;font-weight:900;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.choWho small{font-size:10px;font-weight:800;color:#a9b8e8;white-space:nowrap}
+.choWho .meTag2{font-style:normal;font-size:9px;font-weight:900;background:#ffe066;color:#3b1d00;border-radius:999px;padding:0 5px;margin-left:3px;vertical-align:middle}
+.choSide{font-size:11px;font-weight:900;border-radius:999px;border:1.5px solid rgba(255,255,255,.6);padding:2px 7px;white-space:nowrap;flex:0 0 auto}
+.choSide.w{background:#fffaf0;color:#2a1a10}.choSide.b{background:#1f2633;color:#e8eef7}.choSide.rnd{background:#3b2f10;color:#ffe033}
+.choSideRow{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;margin-top:9px}
+.choSideRow .chip{padding:4px 10px;font-size:12px}
+.choBtns{display:flex;gap:8px;margin-top:10px;align-items:stretch;flex-wrap:wrap}
+.choBtns .btn.big{flex:1 1 180px;padding:12px 14px;font-size:18px;text-align:center}
+.choBtns .btn:disabled{filter:grayscale(.55);opacity:.55}
+.choClose{border:2px solid rgba(255,255,255,.35);background:#1b1d4a;color:#cfd9ff;border-radius:14px;padding:9px 14px;font-weight:900;font-size:13px;cursor:pointer}
+.choHint{font-size:11px;font-weight:800;color:#a9b8e8;text-align:center;margin-top:7px;line-height:1.45}
+.choHint b{color:#ffe033}
+@media(max-width:420px){ .choCode{font-size:38px;letter-spacing:8px} .choCard b{font-size:14px} .choCard small{font-size:9.5px} .choSlots{grid-template-columns:1fr} }
+
+/* v7 online turn banner + resync */
+.chTurnBar{display:none;align-items:center;justify-content:center;gap:7px;width:100%;max-width:min(94vw,560px);border-radius:999px;padding:5px 10px;font-weight:900;border:2px solid rgba(255,255,255,.25);background:rgba(14,20,50,.9);color:#fff;flex:0 0 auto;min-height:32px}
+.chTurnBar.show{display:flex}
+.chTurnBar.my{background:linear-gradient(180deg,#7df2a8,#22b573);color:#05301c;border-color:#fff;box-shadow:0 0 18px rgba(125,242,168,.45);animation:chTurnPulse .8s ease-in-out infinite alternate}
+@keyframes chTurnPulse{from{box-shadow:0 0 8px rgba(125,242,168,.35)}to{box-shadow:0 0 26px rgba(125,242,168,.95),0 0 0 3px rgba(125,242,168,.35)}}
+.chTurnBar.wait{background:rgba(14,20,50,.9);color:#cfd9ff}
+.chTurnBar.over{background:#1a2150;color:#ffe066}
+.chTurnBar .tbDot{width:10px;height:10px;border-radius:50%;background:currentColor;flex:0 0 auto}
+.chTurnBar b{font-size:15px;letter-spacing:-.2px;white-space:nowrap}
+.chTurnBar .tbSub{font-size:11.5px;font-weight:800;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:0 1 auto}
+.chSyncBtn{margin-left:auto;border:1.5px solid rgba(255,255,255,.45);background:rgba(0,0,0,.22);color:inherit;border-radius:999px;padding:3px 9px;font-size:11px;font-weight:900;cursor:pointer;flex:0 0 auto;white-space:nowrap}
+.chSyncBtn:active{transform:translateY(1px)}
+@media(max-width:420px){ .chTurnBar{gap:5px;padding:4px 8px} .chTurnBar b{font-size:13.5px} .chTurnBar .tbSub{font-size:10.5px} .chSyncBtn{font-size:10.5px;padding:2px 7px} }
 </style></head>
 <body>
 
@@ -670,16 +741,49 @@ h1.title .hl{color:#ff2e88;display:inline-block}
           </div>
           <div id="chessOpts">
             <div class="optRow"><label>♟️ 체스 모드</label><span id="chModeSel" style="display:contents"></span></div>
-            <div class="optRow"><label>내 진영</label><span id="chSideSel" style="display:contents"></span></div>
+            <div class="optRow" id="chSideRow"><label>내 진영</label><span id="chSideSel" style="display:contents"></span></div>
             <div class="optRow"><label>⏱ 클럭</label><span id="chTimeSel" style="display:contents"></span></div>
-            <div class="mini" style="margin-top:2px">🤖 AI 난이도는 위의 <b>봇 난이도</b>로 골라요 · 방 만들기(온라인)에서는 방장이 ⚪백, 친구가 ⚫흑!</div>
+            <div class="mini" style="margin-top:2px">🤖 AI 난이도는 위의 <b>봇 난이도</b>로 골라요 · 📲 실시간 대결은 <b>각자 태블릿</b>으로 1:1! 방장이 ⚪백(기본) — 백/흑/랜덤은 방에서 골라요.</div>
+            <div id="chessOnline">
+              <div class="choPick" id="choPick">
+                <button class="choCard host" id="choHostBtn" type="button"><span class="choIc">🏠</span><b>방 만들기</b><small>내가 방장 · QR 보여주기</small></button>
+                <button class="choCard join" id="choJoinBtn" type="button"><span class="choIc">🚪</span><b>방 코드로 입장</b><small>친구 방에 4자리 코드로</small></button>
+              </div>
+              <div class="choJoinBox" id="choJoinBox">
+                <input id="choCodeIn" inputmode="numeric" placeholder="0000" aria-label="방 코드 4자리" autocomplete="off">
+                <button class="btn blue" id="choJoinGo" type="button">입장!</button>
+                <button class="choMiniBtn" id="choJoinCancel" type="button">닫기</button>
+              </div>
+              <div class="choRoom" id="choRoom">
+                <div class="choTop">
+                  <div class="choCodeCol">
+                    <span class="choLbl">방 코드</span>
+                    <div class="choCode" id="choCode">----</div>
+                    <button class="choCopy" id="choCopyBtn" type="button" disabled>📋 코드 복사</button>
+                  </div>
+                  <div class="choQRWrap" id="choQRWrap">
+                    <div class="choQR" id="choQR"></div>
+                    <div class="choQRCap">📷 친구 태블릿으로 스캔!</div>
+                  </div>
+                </div>
+                <div class="choLive wait" id="choLive">⏳ 친구 기다리는 중… (1/2)</div>
+                <div class="choSlots" id="choSlots"></div>
+                <div class="choSideRow" id="choSideRow"><span class="choLbl">방장 진영</span><span id="choSideSel" style="display:contents"></span></div>
+                <div class="choBtns">
+                  <button class="btn green big" id="choStartBtn" type="button" disabled>⏳ 친구 기다리는 중… (1/2)</button>
+                  <button class="choClose" id="choCloseBtn" type="button">✖ 방 닫기</button>
+                </div>
+                <div class="choHint" id="choHint"></div>
+                <div class="transportRow" id="choTransport"></div>
+              </div>
+            </div>
             <button class="chLobbyRules" id="chessLobbyRulesBtn" type="button">📖 체스 규칙 보기 — 말 움직임·캐슬링·앙파상·프로모션</button>
           </div>
-          <div class="playRow">
+          <div class="playRow" id="lobbyPlayRow">
             <button class="btn green big" id="soloBtn">🤖 혼자 하기</button>
             <button class="btn big" id="createBtn">🏠 방 만들기</button>
           </div>
-          <div class="joinRow">
+          <div class="joinRow" id="lobbyJoinRow">
             <input id="codeIn" maxlength="4" inputmode="numeric" placeholder="0000" aria-label="방 코드 4자리">
             <button class="btn blue" id="joinBtn">🚪 코드로 입장</button>
           </div>
@@ -708,7 +812,7 @@ h1.title .hl{color:#ff2e88;display:inline-block}
       </div>
     </div>
   </div>
-  <div class="ticker"><span class="tk">🏆 우리 반 e스포츠 아레나 v6 ★ ♟️ 체스 대결 신규! 탭해서 말을 움직여 체크메이트 · 📖 그림으로 배우는 체스 규칙 · 💡 추천 수 도우미 ★ 🏀 농구 자유투 타이밍 슛 ★ 🎨 캐릭터 꾸미기 스튜디오 ★ 8종목 실시간 대전 ★ 4자리 숫자야구 ★ 축구 자동 골키퍼 ★ 피버 타임 2배 득점 ★ 🎳 STRIKE! ★ 🎆 HOME RUN! ★ 플로팅 조이스틱 ★ 우리 반 e스포츠 아레나 ★</span></div>
+  <div class="ticker"><span class="tk">🏆 우리 반 e스포츠 아레나 v7 ★ ♟️ 체스 대결 — 각자 태블릿 실시간 1:1 대전! QR 찍고 바로 시작 ★ 📖 그림으로 배우는 체스 규칙 · 💡 추천 수 도우미 ★ 🏀 농구 자유투 타이밍 슛 ★ 🎨 캐릭터 꾸미기 스튜디오 ★ 8종목 실시간 대전 ★ 4자리 숫자야구 ★ 축구 자동 골키퍼 ★ 피버 타임 2배 득점 ★ 🎳 STRIKE! ★ 🎆 HOME RUN! ★ 플로팅 조이스틱 ★ 우리 반 e스포츠 아레나 ★</span></div>
 </div>
 
 <!-- =================== GAME =================== -->
@@ -718,7 +822,7 @@ h1.title .hl{color:#ff2e88;display:inline-block}
   <div id="msg"></div>
   <button id="pauseBtn" class="cornerBtn" aria-label="일시정지">⏸</button>
   <button id="soundBtn" class="cornerBtn" aria-label="소리 켜기/끄기">🔊</button>
-  <div id="verBadge">v6 · e스포츠 아레나</div>
+  <div id="verBadge">v7 · e스포츠 아레나</div>
   <div id="rotateHint">↻ 가로로 돌리면 화면이 꽉 차요!</div>
   <div class="emoteBar" id="emoteBar"></div>
   <div id="joy"><span class="chev up">▲</span><span class="chev down">▼</span><span class="chev left">◀</span><span class="chev right">▶</span><div id="stick"></div></div>
@@ -746,6 +850,7 @@ h1.title .hl{color:#ff2e88;display:inline-block}
         <button class="chChip chIconBtn" id="chSoundBtn" aria-label="소리">🔊</button>
       </div>
       <div class="chStrip" id="chStripTop" data-side="1"></div>
+      <div class="chTurnBar" id="chTurnBar"><span class="tbDot"></span><b id="chTurnTxt">내 차례!</b><span class="tbSub" id="chTurnSub">말을 탭해서 움직이세요</span><button class="chSyncBtn" id="chSyncBtn" type="button">🔄 동기화</button></div>
       <div class="chBoardWrap"><div class="chBoard" id="chBoard"></div></div>
       <div class="chStrip" id="chStripBot" data-side="0"></div>
     </div>
@@ -4892,7 +4997,7 @@ function renderFrame(st,t,myHid,dt){
    ============================================================ */
 const localInput={dx:0,dy:0,a:false,b:false,c:false};
 const inputCount={a:0,b:0,c:0};
-const ui={previewTeam:0,selGame:'dodge',selSize:2,selTime:120,selDiff:'easy',selItems:true,selGk:true,previewT:0,selChessMode:'ai',selChessSide:'white',selChessTime:300};
+const ui={previewTeam:0,selGame:'dodge',selSize:2,selTime:120,selDiff:'easy',selItems:true,selGk:true,previewT:0,selChessMode:'online',selChessSide:'white',selChessTime:300,selChessHostSide:'white'};
 let mode='lobby', author='none';
 let sim=null, remoteState=null, lastState=null, myCid='me';
 let countdownEnd=0, inCountdown=false, countdownGame='dodge';
@@ -5122,7 +5227,7 @@ function updateLobbySel(){
   document.querySelectorAll('#diffs .chip').forEach((el,i)=>el.classList.toggle('on',['easy','normal','hard'][i]===ui.selDiff));
   document.querySelectorAll('#itemToggle .chip').forEach((el,i)=>el.classList.toggle('on',(i===0)===ui.selItems));
   document.querySelectorAll('#gkToggle .chip').forEach(el=>el.classList.toggle('on',(el.dataset.gk==='1')===ui.selGk));
-  // v6 chess-specific option block
+  // v6/v7 chess-specific option block
   const isChess=ui.selGame==='chess';
   const co=$('chessOpts'); if(co)co.classList.toggle('show',isChess);
   [['rowSize',!isChess],['rowTime',!isChess],['rowItems',!isChess],['rowGk',!isChess]].forEach(([id,show])=>{ const el=$(id); if(el)el.style.display=show?'':'none'; });
@@ -5131,6 +5236,15 @@ function updateLobbySel(){
     document.querySelectorAll('#chSideSel .chip').forEach(el=>el.classList.toggle('on',el.dataset.v===ui.selChessSide));
     document.querySelectorAll('#chTimeSel .chip').forEach(el=>el.classList.toggle('on',+el.dataset.v===+ui.selChessTime));
   }
+  // v7 chess flow: online (친구와 실시간 · 각자 기기) gets its own room panel; AI keeps the solo button
+  const chessOn=isChess&&ui.selChessMode!=='ai';
+  const pr=$('lobbyPlayRow'), jr=$('lobbyJoinRow');
+  if(pr)pr.style.display=chessOn?'none':'flex';
+  if(jr)jr.style.display=isChess?'none':'flex';
+  if($('createBtn'))$('createBtn').style.display=isChess?'none':'';
+  if($('soloBtn')){ const sb=$('soloBtn'); const lbl=isChess?'🤖 AI 대결 시작!':'🤖 혼자 하기'; if(sb.textContent!==lbl)sb.textContent=lbl; }
+  const csr=$('chSideRow'); if(csr)csr.style.display=(isChess&&ui.selChessMode==='ai')?'':'none';
+  if(typeof refreshChessOnline==='function')refreshChessOnline();
   if(roomVisible&&typeof updateRoomInfo==='function')updateRoomInfo();
 }
 function updateRoomInfo(){
@@ -5176,7 +5290,7 @@ function tickAvatar(ts){
 function teamNamesFromUI(){ readSettingsFromInputs(); return [settings.teamRed||'불꽃팀',settings.teamBlue||'파도팀']; }
 function myName(){ return ($('nick').value.trim()||settings.nick||'선수').slice(0,8); }
 function myStyle(){ return sanitizeStyle(profile.style); }
-function getSoloOpts(){ return {game:ui.selGame,size:ui.selGame==='chess'?1:ui.selSize,time:ui.selTime,diff:ui.selDiff,items:ui.selItems,gk:ui.selGk,teamNames:teamNamesFromUI(),chessMode:ui.selChessMode,chessSide:ui.selChessSide,chessTime:ui.selChessTime}; }
+function getSoloOpts(){ return {game:ui.selGame,size:ui.selGame==='chess'?1:ui.selSize,time:ui.selTime,diff:ui.selDiff,items:ui.selItems,gk:ui.selGk,teamNames:teamNamesFromUI(),chessMode:'ai',chessSide:ui.selChessSide,chessTime:ui.selChessTime}; }
 
 function setGameButtons(st){
   const g=GAMES[curGame];
@@ -5246,33 +5360,40 @@ function startSolo(opts){
   curGame=opts.game;
   let humans=[{id:'me',name:myName(),style:myStyle()}];
   let size=opts.size;
-  if(opts.game==='chess'){
-    size=1;
-    if(opts.chessMode==='local')humans=[{id:'me',name:myName(),style:myStyle()},{id:'p2',name:'친구',style:BOT_STYLES[2]}];
-  }
+  if(opts.game==='chess')size=1;
   sim=new Sim(opts.game,size,opts.time,humans,opts.diff,opts.teamNames,{items:opts.items,gk:opts.gk,chessMode:opts.chessMode||'ai',chessSide:opts.chessSide||'white',chessTime:opts.chessTime});
   enterGameScreen(opts.game);
 }
+let lastChessHostSide='white';
 function hostStartGame(){
   if(author!=='host'||!Net.active)return;
   readSettingsFromInputs();
   const humans=Net.hostHumans();
   curGame=ui.selGame;
   const isChess=ui.selGame==='chess';
+  if(isChess){
+    if(!Net.clients||Net.clients.size<1){ setStatus('⏳ 친구를 기다리는 중이에요! 친구가 QR·코드로 들어오면 시작할 수 있어요.'); return; }
+    lastChessHostSide=resolveChessHostSide();
+  }
   const size=isChess?1:ui.selSize;
-  const copts={items:ui.selItems,gk:ui.selGk,chessMode:'online',chessTime:ui.selChessTime,chessSide:'white'};
+  const copts={items:ui.selItems,gk:ui.selGk,chessMode:'online',chessTime:ui.selChessTime,chessSide:'white',chessHostSide:lastChessHostSide};
   sim=new Sim(ui.selGame,size,ui.selTime,humans,ui.selDiff,teamNamesFromUI(),copts);
-  Net.hostSendStart({game:ui.selGame,size,time:ui.selTime,diff:ui.selDiff,items:ui.selItems,gk:ui.selGk,teamNames:teamNamesFromUI(),chessTime:ui.selChessTime});
+  Net.hostSendStart({game:ui.selGame,size,time:ui.selTime,diff:ui.selDiff,items:ui.selItems,gk:ui.selGk,teamNames:teamNamesFromUI(),chessTime:ui.selChessTime,chessHostSide:lastChessHostSide});
   enterGameScreen(ui.selGame);
+}
+function resolveChessHostSide(){
+  const s=ui.selChessHostSide||'white';
+  if(s==='random')return Math.random()<0.5?'white':'black';
+  return s==='black'?'black':'white';
 }
 function hostRestart(){
   if(author!=='host'||!Net.active)return;
   const humans=Net.hostHumans();
   const isChess=ui.selGame==='chess';
   const size=isChess?1:ui.selSize;
-  const copts={items:ui.selItems,gk:ui.selGk,chessMode:'online',chessTime:ui.selChessTime,chessSide:'white'};
+  const copts={items:ui.selItems,gk:ui.selGk,chessMode:'online',chessTime:ui.selChessTime,chessSide:'white',chessHostSide:lastChessHostSide};
   sim=new Sim(ui.selGame,size,ui.selTime,humans,ui.selDiff,teamNamesFromUI(),copts);
-  Net.hostSendStart({game:ui.selGame,size,time:ui.selTime,diff:ui.selDiff,items:ui.selItems,gk:ui.selGk,teamNames:teamNamesFromUI(),chessTime:ui.selChessTime});
+  Net.hostSendStart({game:ui.selGame,size,time:ui.selTime,diff:ui.selDiff,items:ui.selItems,gk:ui.selGk,teamNames:teamNamesFromUI(),chessTime:ui.selChessTime,chessHostSide:lastChessHostSide});
   enterGameScreen(ui.selGame);
 }
 function guestEnterGame(msg){
@@ -5291,6 +5412,7 @@ function leaveGame(){
   if(typeof hideChessRules==='function')hideChessRules();
   if(typeof closeChessPromo==='function')closeChessPromo();
   if(author==='host'||author==='guest'){ roomVisible=false; $('roomPanel').style.display='none'; author='none'; Net.stop(); }
+  if(typeof resetChessOnline==='function')resetChessOnline();
   Vfx.reset();
   setStatus('');
   buildLobby(); renderProfileUI();
@@ -6274,12 +6396,16 @@ Sim.prototype.initChess=function(opts){
   const mode=opts.chessMode||'ai';
   const timeT=(opts.chessTime===0||opts.chessTime===undefined)?(opts.chessTime===0?0:300):opts.chessTime;
   const P0=this.players.find(p=>p.team===0), P1=this.players.find(p=>p.team===1);
-  let humanSide=0, botSide=1, localBoth=false;
+  let humanSide=0, botSide=1;
   if(mode==='online'){
-    // host = White (team 0), first guest = Black (team 1) — generic loop already assigned humans to team 0/1
-    botSide=P1&&P1.bot?1:-1; humanSide=0;
-  } else if(mode==='local'){
-    localBoth=true; botSide=-1; humanSide=-1;
+    // v7 tablet real-time: host side = white (default) / black / random; guest gets the other colour.
+    // the generic loop assigned humans[0] (host) to team 0 (White) and the first guest to team 1 (Black).
+    let hs=0;
+    if(opts.chessHostSide==='black')hs=1; else if(opts.chessHostSide==='random')hs=Math.random()<0.5?0:1;
+    if(hs===1&&P0&&P1){ P0.team=1; P1.team=0; P0.face=1; P1.face=-1; }
+    const botP=this.players.find(p=>p.bot);
+    botSide=botP?botP.team:-1; humanSide=hs;
+    this.chessHostSide=hs;
   } else {
     // solo vs AI — chessSide picks the human colour
     let side=0;
@@ -6287,7 +6413,7 @@ Sim.prototype.initChess=function(opts){
     if(side===1&&P0&&P1){ P0.team=1; P1.team=0; P0.face=1; P1.face=-1; }
     humanSide=side; botSide=1-side;
   }
-  this.chessMode=mode; this.chessLocalBoth=localBoth;
+  this.chessMode=mode;
   this.players.forEach(p=>{ p.score=0; p.stats.captures=0; p.stats.checkmates=0; p.style=p.style||sanitizeStyle({}); });
   const key=Chess.posKey(gs);
   this.chess={
@@ -6389,7 +6515,6 @@ Sim.prototype.chessDraw=function(bySide){
   if(c.drawOffer>=0&&c.drawOffer!==side){
     c.drawOffer=-1; this.finishChess({winner:-1,reason:'draw'}); return 'accepted';
   }
-  if(c.mode==='local'){ this.finishChess({winner:-1,reason:'draw'}); return 'accepted'; }
   if(c.mode==='ai'&&c.botSide>=0){
     const ev=Chess.evaluate(c.st); const botSign=c.botSide===0?1:-1; const botEval=ev*botSign;
     if(Math.abs(botEval)<70||Math.random()<0.1){ this.finishChess({winner:-1,reason:'draw'}); return 'accepted'; }
@@ -6435,6 +6560,8 @@ Sim.prototype.chessOnDisconnect=function(cid){
 };
 Sim.prototype.stepChess=function(dt){
   const c=this.chess; if(!c||c.over)return;
+  // v7: if the opponent tablet briefly switches tabs (away), pause the online clock until it is back
+  if(c.mode==='online'&&Net.active&&Net.role==='host'&&typeof Net.guestAway==='function'&&Net.guestAway())return;
   const side=Chess.sideOf(c.st.turn);
   if(c.clockOn){
     c.clocks[side]=Math.max(0,c.clocks[side]-dt);
@@ -6480,12 +6607,10 @@ function chessCanControl(ch,myHid,side){
   if(side===undefined)side=Chess.sideOf(ch.turn);
   if(!s[side])return false;
   if(s[side].hid&&s[side].hid===myHid)return true;
-  if(author==='solo'&&s[0].hid&&s[1].hid)return true;           // 같은 기기 2인 대전
   return false;
 }
 function chessOrientFor(ch,myHid){
   const s=ch.sides;
-  if(author==='solo'&&s[0].hid&&s[1].hid)return ch.turn==='b'?1:0;   // local pass&play auto-flip
   if(s[1].hid&&s[1].hid===myHid)return 1;                            // I am Black → flip
   return 0;
 }
@@ -6646,11 +6771,32 @@ function renderChessDOM(st,t,myHid){
     if(sub){
       let txt='';
       if(ch.over)txt=chessSideResultText(ch,si);
-      else if(act)txt=ch.sides[si].bot?'🤔 생각 중…':'👉 지금 이 차례예요!';
+      else if(act)txt=(ch.sides[si].hid&&ch.sides[si].hid===myHid)?'👉 내 차례!':(ch.sides[si].bot?'🤔 생각 중…':'⏳ 상대 차례…');
       else txt='⏳ 기다리는 중';
       if(sub.textContent!==txt)sub.textContent=txt;
     }
   });
+
+  /* ---- v7 online turn banner (내 차례! / 상대 차례…) ---- */
+  const tb=$('chTurnBar');
+  if(tb){
+    const on=ch.mode==='online';
+    tb.classList.toggle('show',on);
+    if(on){
+      const myS=chessMySide(ch,myHid);
+      const myTurn=!ch.over&&myS>=0&&myS===turnSide;
+      tb.classList.toggle('my',myTurn);
+      tb.classList.toggle('wait',!myTurn&&!ch.over);
+      tb.classList.toggle('over',!!ch.over);
+      const tx=$('chTurnTxt'), tbSub=$('chTurnSub');
+      let t1='', t2='';
+      if(ch.over){ t1='🏁 경기 종료'; t2=ch.result?(ch.result.winner<0?'무승부':(ch.result.winner===myS?'내가 이겼어요!':'상대가 이겼어요')):''; }
+      else if(myTurn){ t1='내 차례!'; t2=(ch.check>=0?'⚠️ 체크! 왕을 지키세요':'말을 탭해서 움직이세요'); }
+      else { t1='상대 차례…'; t2='상대가 두는 중이에요'; }
+      if(tx&&tx.textContent!==t1)tx.textContent=t1;
+      if(tbSub&&tbSub.textContent!==t2)tbSub.textContent=t2;
+    }
+  }
 
   /* ---- tip pill ---- */
   const tipEl=$('chTip');
@@ -6910,9 +7056,9 @@ function chessToggleHelp(){
 function buildChessOpts(){
   const md=$('chModeSel'); if(!md)return;
   md.innerHTML='';
-  [['ai','🤖 AI 대전'],['local','👥 2인 (한 기기)']].forEach(([k,label])=>{
-    const b=document.createElement('button'); b.type='button'; b.className='chip'+(ui.selChessMode===k?' on':''); b.dataset.v=k; b.textContent=label;
-    b.onclick=()=>{ if(blockGuest())return; ui.selChessMode=k; Snd.play('click'); updateLobbySel(); if(author==='host'&&Net.active)Net.hostUpdateSettings(); };
+  [['ai','🤖 AI 대전'],['online','📲 친구와 실시간 (각자 기기)']].forEach(([k,label])=>{
+    const b=document.createElement('button'); b.type='button'; b.className='chip'+(k==='online'?' hot':'')+(ui.selChessMode===k?' on':''); b.dataset.v=k; b.textContent=label;
+    b.onclick=()=>{ if(blockGuest())return; if(Net.active&&Net.role!=='none'){ setStatus('먼저 아래 방을 닫아 주세요!'); return; } ui.selChessMode=k; Snd.play('click'); updateLobbySel(); if(author==='host'&&Net.active)Net.hostUpdateSettings(); };
     md.appendChild(b);
   });
   const sd=$('chSideSel'); sd.innerHTML='';
@@ -6927,7 +7073,182 @@ function buildChessOpts(){
     b.onclick=()=>{ if(blockGuest())return; ui.selChessTime=k; Snd.play('click'); updateLobbySel(); if(author==='host'&&Net.active)Net.hostUpdateSettings(); };
     td.appendChild(b);
   });
+  // v7 host side (white / black / random) — shown inside the chess room panel
+  const hs=$('choSideSel');
+  if(hs){
+    hs.innerHTML='';
+    [['white','⚪ 백 (기본)'],['black','⚫ 흑'],['random','🎲 랜덤']].forEach(([k,label])=>{
+      const b=document.createElement('button'); b.type='button'; b.className='chip'+(ui.selChessHostSide===k?' on':''); b.dataset.v=k; b.textContent=label;
+      b.onclick=()=>{ if(Net.role!=='host')return; ui.selChessHostSide=k; Snd.play('click'); if(Net.active&&Net.role==='host')Net.hostUpdateSettings(); refreshChessOnline(); };
+      hs.appendChild(b);
+    });
+  }
 }
+
+/* ============================================================
+   v7 TABLET REAL-TIME ROOM PANEL (체스 · 각자 기기)
+   ============================================================ */
+const CHQ={joinOpen:false, qrCode:'', copyT:0};
+function chessOnlineActive(){ return ui.selGame==='chess' && ui.selChessMode!=='ai'; }
+function chessInRoom(){ return !!(Net.active&&(Net.role==='host'||Net.role==='guest')&&(author==='host'||author==='guest')); }
+function resetChessOnline(){
+  CHQ.joinOpen=false; CHQ.qrCode='';
+  const q=$('choQR'); if(q)q.innerHTML='';
+  const ci=$('choCodeIn'); if(ci)ci.value='';
+  refreshChessOnline();
+}
+function refreshChessOnline(){
+  const box=$('chessOnline'); if(!box)return;
+  const on=chessOnlineActive();
+  box.classList.toggle('show',on);
+  if(!on)return;
+  const inRoom=chessInRoom();
+  const pick=$('choPick'), jb=$('choJoinBox'), rm=$('choRoom');
+  if(pick)pick.style.display=inRoom?'none':'';
+  if(jb)jb.style.display=(!inRoom&&CHQ.joinOpen)?'flex':'none';
+  if(rm)rm.style.display=inRoom?'block':'none';
+  if(inRoom)renderChessRoom(currentLobbyPlayers());
+}
+function chessSideBadgeHtml(hostSide,isHostSlot){
+  if(hostSide==='random')return '<span class="choSide rnd">🎲 랜덤</span>';
+  const white=(hostSide==='white')===!!isHostSlot;
+  return white?'<span class="choSide w">⚪ 백</span>':'<span class="choSide b">⚫ 흑</span>';
+}
+function chessSideTeam(hostSide,isHostSlot){
+  if(hostSide==='random')return isHostSlot?0:1;
+  const white=(hostSide==='white')===!!isHostSlot;
+  return white?0:1;
+}
+function chessSlotHtml(pl,idx,hostSide,myCid){
+  const isHostSlot=idx===0;
+  if(!pl){
+    return '<div class="choSlot empty"><div class="choAva">👤</div><div class="choWho"><b>친구를 기다리는 중…</b><small>QR 스캔 또는 코드 입력</small></div>'+chessSideBadgeHtml(hostSide,false)+'</div>';
+  }
+  const me=!!(pl.cid&&pl.cid===myCid);
+  const nm=esc(pl.name||'선수');
+  return '<div class="choSlot '+(isHostSlot?'host':'guest')+'">'+
+    '<div class="choAva"><canvas width="84" height="84"></canvas></div>'+
+    '<div class="choWho"><b>'+nm+(me?'<i class="meTag2">나</i>':'')+'</b><small>'+(isHostSlot?'👑 방장':'🙋 친구')+'</small></div>'+
+    chessSideBadgeHtml(hostSide,isHostSlot)+'</div>';
+}
+function renderChessRoom(p){
+  if(!chessInRoom())return;
+  const isHost=Net.role==='host';
+  const players=(p&&p.players)||[];
+  const code=(p&&p.code)||Net.room||'----';
+  const hostSide=(p&&p.chessHostSide)||ui.selChessHostSide||'white';
+  roomVisible=true;
+  const gp=$('roomPanel'); if(gp)gp.style.display='none';
+  const pick=$('choPick'), jb=$('choJoinBox'), rm=$('choRoom');
+  if(pick)pick.style.display='none';
+  if(jb)jb.style.display='none';
+  if(rm)rm.style.display='block';
+  const codeEl=$('choCode'); if(codeEl)codeEl.textContent=code;
+  const cb=$('choCopyBtn'); if(cb){ cb.style.display=isHost?'':'none'; cb.disabled=!/^\d{4}$/.test(code); }
+  const n=players.length, full=n>=2;
+  const maxN=Math.min(2,n);
+  const live=$('choLive');
+  if(live){
+    let ltxt='', lcls='wait';
+    if(isHost){
+      if(full){ ltxt='✅ 2/2 연결됨! 아래 「체스 시작!」을 누르세요!'; lcls='ok'; }
+      else { ltxt='⏳ 친구 기다리는 중… ('+maxN+'/2)'; lcls='wait'; }
+    } else {
+      if(p&&n>=2){ ltxt='✅ 2/2 연결됨! 방장이 「체스 시작!」을 누르면 바로 시작돼요'; lcls='ok'; }
+      else { ltxt='🔄 방 '+code+'에 연결 중… ('+Math.max(1,maxN)+'/2)'; lcls='wait'; }
+    }
+    live.textContent=ltxt; live.className='choLive '+lcls;
+  }
+  // player slots (host + first guest) with v4 avatars + side badge
+  const slots=$('choSlots');
+  if(slots){
+    const hpl=players[0]||{cid:Net.role==='host'?Net.cid:'',name:Net.role==='host'?(Net.hostName||myName()):'방장',style:Net.role==='host'?Net.hostStyle:null,host:1};
+    const gpl=players[1]||null;
+    slots.innerHTML=chessSlotHtml(hpl,0,hostSide,myCid)+chessSlotHtml(gpl,1,hostSide,myCid);
+    [hpl,gpl].forEach((pl,i)=>{
+      if(!pl)return;
+      const cv=slots.querySelectorAll('.choSlot')[i].querySelector('canvas');
+      if(cv){ try{ drawPodAvatar(cv,Object.assign({team:chessSideTeam(hostSide,i===0)},sanitizeStyle(pl.style||{}))); }catch(e){} }
+    });
+  }
+  // host side chips + start button (host only)
+  const sr=$('choSideRow'); if(sr)sr.style.display=isHost?'flex':'none';
+  document.querySelectorAll('#choSideSel .chip').forEach(el=>el.classList.toggle('on',el.dataset.v===hostSide));
+  const sb=$('choStartBtn');
+  if(sb){
+    sb.style.display=isHost?'':'none';
+    sb.disabled=!full;
+    sb.textContent=full?'♟️ 체스 시작!':'⏳ 친구 기다리는 중… ('+maxN+'/2)';
+  }
+  const clb=$('choCloseBtn'); if(clb)clb.textContent=isHost?'✖ 방 닫기':'✖ 방 나가기';
+  // QR (host only) — big, opens ?room=XXXX&sport=chess directly
+  const qrWrap=$('choQRWrap'); if(qrWrap)qrWrap.style.display=isHost?'':'none';
+  if(isHost&&CHQ.qrCode!==code){
+    CHQ.qrCode=code;
+    const box=$('choQR'); if(box){
+      box.innerHTML='';
+      const px=chessQrPx();
+      try{
+        if(typeof QRCode!=='undefined'){ new QRCode(box,{text:roomUrl(code),width:px,height:px,colorDark:'#0b1230',colorLight:'#ffffff',correctLevel:QRCode.CorrectLevel.M}); }
+        else { box.innerHTML='<div style="font-size:11px;word-break:break-all;padding:6px;color:#12264b;font-weight:800">'+esc(roomUrl(code))+'</div>'; }
+      }catch(e){ box.innerHTML='<div style="font-size:11px;padding:6px;color:#12264b">'+esc(roomUrl(code))+'</div>'; }
+    }
+  }
+  const hint=$('choHint');
+  if(hint){
+    if(isHost)hint.innerHTML='친구는 <b>QR을 찍거나</b> 코드 <b>'+esc(code)+'</b>를 입력하면 바로 들어와요! 둘 다 연결되면 <b>♟️ 체스 시작!</b>을 누르세요.';
+    else hint.innerHTML='방 코드 <b>'+esc(code)+'</b> · 곧 방장이 시작해요! 화면을 그대로 두고 기다려 주세요.';
+  }
+  if(typeof renderTransport==='function')renderTransport();
+}
+function chessQrPx(){ const w=window.innerWidth||390; return w<420?168:(w<760?190:210); }
+function createChessRoom(){
+  if(blockGuest())return;
+  Snd.unlock(); Snd.play('select');
+  readSettingsFromInputs();
+  const nick=myName(); settings.nick=nick; saveSettings();
+  author='host';
+  Net.startHost(genRoomCode(),nick,myStyle());
+  qrLastRoom=''; CHQ.qrCode=''; CHQ.joinOpen=false;
+  renderRoomPanel(Net.buildLobby());
+  updateRoomStatus();
+  scrollChessPanelIntoView();
+}
+function scrollChessPanelIntoView(){
+  setTimeout(()=>{ try{ const el=$('choRoom'); if(el&&el.scrollIntoView)el.scrollIntoView({block:'center',behavior:'smooth'}); }catch(e){} },120);
+}
+function submitChessJoin(){
+  const inp=$('choCodeIn');
+  const code=(inp?inp.value:'').replace(/\D/g,'').slice(0,4);
+  if(code.length!==4){
+    setStatus('방 코드 4자리를 입력해 주세요.'); Snd.play('error');
+    if(inp){ inp.classList.add('shake'); setTimeout(()=>{ try{inp.classList.remove('shake');}catch(e){} },400); }
+    return;
+  }
+  CHQ.joinOpen=false; Snd.play('select');
+  joinRoom(code);
+  scrollChessPanelIntoView();
+}
+function copyChessCode(){
+  const code=(Net.room||($('choCode')?$('choCode').textContent:'')||'').trim();
+  if(!/^\d{4}$/.test(code))return;
+  const btn=$('choCopyBtn');
+  const done=()=>{ if(btn){ btn.textContent='✅ 복사됨!'; setTimeout(()=>{ const bb=$('choCopyBtn'); if(bb&&bb.textContent==='✅ 복사됨!')bb.textContent='📋 코드 복사'; },1600); } };
+  const fail=()=>{ if(btn){ btn.textContent='코드를 길게 눌러 복사'; setTimeout(()=>{ const bb=$('choCopyBtn'); if(bb)bb.textContent='📋 코드 복사'; },1800); } };
+  try{
+    if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(code).then(done,fail); return; }
+  }catch(e){}
+  try{
+    const ta=document.createElement('textarea'); ta.value=code; ta.style.position='fixed'; ta.style.top='-1000px'; document.body.appendChild(ta); ta.select();
+    const ok=document.execCommand('copy'); document.body.removeChild(ta); if(ok)done(); else fail();
+  }catch(e){ fail(); }
+}
+function chessResync(){
+  if(author==='guest'&&Net.active){ Net.guestAction({k:'sync',f:Net.cid}); chessToast('🔄 방장과 다시 동기화하는 중…',1500); }
+  else if(author==='host'&&Net.active){ const ok=Net.hostForceState(); chessToast(ok?'🔄 동기화 완료! 친구 화면에 바로 보내요':'🔄 지금 보낼 상태가 없어요',1500); }
+  else chessToast('온라인 대전에서만 쓸 수 있어요',1200);
+}
+
 
 function initChessUI(){
   buildChessOpts();
@@ -6951,6 +7272,20 @@ function initChessUI(){
   if(board)board.addEventListener('click',e=>{ const s=e.target.closest('.chSq'); if(!s)return; chessSquareClick(+s.dataset.sq); });
   const hb=$('chHelpBtn'); if(hb)hb.classList.toggle('on',chessHelpOn());
   const sb=$('chSoundBtn'); if(sb)sb.textContent=settings.muted?'🔇':'🔊';
+  // v7 chess tablet room panel bindings
+  on('choHostBtn',()=>{ createChessRoom(); });
+  on('choJoinBtn',()=>{ Snd.unlock(); Snd.play('click'); CHQ.joinOpen=true; refreshChessOnline(); const ci=$('choCodeIn'); if(ci){ ci.value=''; setTimeout(()=>{ try{ci.focus();}catch(e){} },60); } });
+  on('choJoinCancel',()=>{ CHQ.joinOpen=false; refreshChessOnline(); });
+  on('choJoinGo',()=>{ Snd.unlock(); submitChessJoin(); });
+  on('choCopyBtn',()=>{ copyChessCode(); });
+  on('choCloseBtn',()=>{ if(typeof cancelRoom==='function')cancelRoom(); });
+  on('choStartBtn',()=>{ if(author==='host'&&Net.active){ Snd.unlock(); Snd.play('go'); hostStartGame(); } });
+  on('chSyncBtn',()=>{ chessResync(); });
+  const ci=$('choCodeIn');
+  if(ci){
+    ci.addEventListener('input',()=>{ ci.value=ci.value.replace(/\D/g,'').slice(0,4); });
+    ci.addEventListener('keydown',e=>{ if(e.key==='Enter')submitChessJoin(); });
+  }
 }
 </script>
 
@@ -7040,7 +7375,7 @@ const Net={
   peer:null, conns:new Map(), hostConn:null, peerState:'off', relayState:'off',
   hostName:'', hostStyle:null, guestStyle:null, lobbyName:'', lastGuestLobby:null,
   clients:new Map(), seq:0, lastSeq:0, startSeq:0, midSeq:0, lastStartId:null,
-  lastHostSeen:0, lastJoinSent:0, joined:false, relayReady:false,
+  lastHostSeen:0, lastJoinSent:0, joined:false, relayReady:false, syncAskT:0,
   inputAcc:0, relayInputAcc:0, stateAcc:0, relayAcc:0, pingAcc:0, sweepAcc:0, retryAcc:0, hostCheckAcc:0,
   pendingInput:null, lastInputSent:0,
   h:{onLobby:null,onStatus:null,onNotice:null,onStart:null,onBye:null,onEmote:null,onRematch:null},
@@ -7055,7 +7390,7 @@ const Net={
     const players=[{cid:this.cid,name:this.hostName,style:this.hostStyle,host:1}];
     for(const cl of this.clients.values())players.push({cid:cl.cid,name:cl.name,style:cl.style,host:0});
     this.lobbyName=this.hostName;
-    return {k:'lobby',players,game:ui.selGame,size:ui.selSize,time:ui.selTime,diff:ui.selDiff,items:ui.selItems,gk:ui.selGk,chessTime:ui.selChessTime,teamNames:teamNamesFromUI(),code:this.room,transport:this.status()};
+    return {k:'lobby',players,game:ui.selGame,size:ui.selSize,time:ui.selTime,diff:ui.selDiff,items:ui.selItems,gk:ui.selGk,chessTime:ui.selChessTime,chessMode:ui.selChessMode,chessHostSide:ui.selChessHostSide,teamNames:teamNamesFromUI(),code:this.room,transport:this.status()};
   },
   broadcastLobby(){
     if(!this.active||this.role!=='host')return;
@@ -7073,6 +7408,13 @@ const Net={
     this.conns.forEach(conn=>{ if(conn&&conn.open){ try{ conn.send(obj); sent=true; }catch(e){} } });
     if(includeRelay!==false&&this.relayReady){ try{ if(Relay.publish(obj))sent=true; }catch(e){} }
     return sent;
+  },
+  guestAway(){ for(const cl of this.clients.values()){ if(cl.away)return true; } return false; },
+  hostForceState(){
+    // v7 resync: send the current snapshot right now (new seq) so a returning tablet catches up instantly
+    if(!this.active||this.role!=='host')return false;
+    if(mode==='game'&&sim){ return this.sendAll({k:'state',f:this.cid,seq:++this.seq,st:sim.snapshot()},true); }
+    this.broadcastLobby(); return true;
   },
 
   /* ---------- host ---------- */
@@ -7133,7 +7475,7 @@ const Net={
     if(msg.k==='join'){
       if(!cl){ cl={cid,name:String(msg.name||'선수').slice(0,8),style:sanitizeStyle(msg.style||{}),lastSeen:Date.now(),seenMid:new Set(),inState:{ac:0,bc:0,cc:0,ah:0},joined:true};
         this.clients.set(cid,cl); Snd.play('coin'); if(this.h.onNotice)this.h.onNotice('👋 '+cl.name+' 님이 입장했어요!'); }
-      else{ cl.lastSeen=Date.now(); if(msg.name)cl.name=String(msg.name).slice(0,8); if(msg.style)cl.style=sanitizeStyle(msg.style); }
+      else{ cl.lastSeen=Date.now(); cl.away=false; if(msg.name)cl.name=String(msg.name).slice(0,8); if(msg.style)cl.style=sanitizeStyle(msg.style); }
       this.broadcastLobby();
       if(mode==='game'&&sim&&!sim.over){ this.sendNotice(cid,'⏳ 경기가 진행 중이에요! 이번 판이 끝나면 다음 판부터 함께해요.'); }
       return;
@@ -7141,6 +7483,12 @@ const Net={
     if(!cl)return;
     cl.lastSeen=Date.now();
     if(msg.k==='ping')return;
+    if(msg.k==='away'){ cl.away=true; cl.awayAt=Date.now(); return; }
+    if(msg.k==='back'||msg.k==='sync'){
+      cl.away=false; cl.lastSeen=Date.now();
+      this.hostForceState();
+      return;
+    }
     if(msg.k==='input'){ if(sim&&!sim.over)this.applyGuestInput(cl,msg); return; }
     if(msg.k==='guess'){
       if(!sim||sim.game!=='baseball')return;
@@ -7161,6 +7509,7 @@ const Net={
     }
     if(msg.k==='chess'){
       if(!sim||sim.game!=='chess')return;
+      cl.away=false;
       if(msg.mid){ if(cl.seenMid.has('c'+msg.mid))return; cl.seenMid.add('c'+msg.mid); }
       const sIdx=sim.chSideOfCid(cid);
       if(sIdx<0)return;
@@ -7312,7 +7661,7 @@ const Net={
     const wasGame=(mode==='game');
     this.stop();
     if(wasGame){ leaveGame(); }
-    else { roomVisible=false; $('roomPanel').style.display='none'; author='none'; }
+    else { roomVisible=false; $('roomPanel').style.display='none'; author='none'; if(typeof resetChessOnline==='function')resetChessOnline(); }
     setStatus('📴 '+text+' 로비로 돌아왔어요.');
   },
   sendGuest(obj){
@@ -7377,9 +7726,15 @@ const Net={
       this.sweepAcc+=dt;
       if(this.sweepAcc>4){
         this.sweepAcc=0; const now=Date.now();
-        for(const cl of Array.from(this.clients.values())){ if(now-cl.lastSeen>16000)this.removeClient(cl.cid,'시간 초과'); }
+        const chessGame=(mode==='game'&&sim&&sim.game==='chess');
+        for(const cl of Array.from(this.clients.values())){
+          if(cl.away){ if(now-(cl.awayAt||now)>180000)this.removeClient(cl.cid,'시간 초과'); continue; }
+          if(now-cl.lastSeen>(chessGame?45000:16000))this.removeClient(cl.cid,'시간 초과');
+        }
       }
     } else if(this.role==='guest'){
+      // v7: a tablet that stepped away (hidden tab) stops talking — the host marks it away and pauses the clock
+      if(typeof document!=='undefined'&&document.visibilityState==='hidden')return;
       // join retry until lobby received
       this.retryAcc+=dt;
       if(!this.joined&&this.retryAcc>2.2){ this.retryAcc=0; this.sendGuestJoin(); }
@@ -7397,9 +7752,21 @@ const Net={
           if(this.hostConn&&this.hostConn.open){ this.flushInput(performance.now()); }
           else if(this.relayReady){ this.relayInputAcc+=dt; if(this.relayInputAcc>=0.07){ this.relayInputAcc=0; this.flushInput(performance.now()); } }
         }
-        // host timeout
+        // host timeout (v7: only when this tablet is visible; ask for a resync first, leave only after a long silence)
         this.hostCheckAcc+=dt;
-        if(this.hostCheckAcc>1){ this.hostCheckAcc=0; if(this.lastHostSeen&&Date.now()-this.lastHostSeen>6500)this.hostLost('방장과의 연결이 끊겼어요.'); }
+        if(this.hostCheckAcc>1){
+          this.hostCheckAcc=0;
+          const hidden=(typeof document!=='undefined'&&document.visibilityState==='hidden');
+          if(!hidden&&this.lastHostSeen){
+            const silent=Date.now()-this.lastHostSeen;
+            if(silent>7000&&(!this.syncAskT||Date.now()-this.syncAskT>6000)){
+              this.syncAskT=Date.now();
+              try{ this.guestAction({k:'sync',f:this.cid}); }catch(e){}
+              if(typeof chessToast==='function'&&curGame==='chess'&&mode==='game')chessToast('🔄 방장과 다시 동기화하는 중…',1600);
+            }
+            if(silent>24000)this.hostLost('방장과의 연결이 끊겼어요.');
+          }
+        }
       }
     }
   },
@@ -7411,19 +7778,25 @@ const Net={
     try{ if(this.hostConn){this.hostConn.close();} }catch(e){}
     try{ Relay.stop(); }catch(e){}
     this.peer=null; this.hostConn=null; this.clients=new Map(); this.peerState='off'; this.relayState='off'; this.relayReady=false;
-    this.joined=false; this.lastSeq=0; this.lastStartId=null; this.pendingInput=null;
+    this.joined=false; this.lastSeq=0; this.lastStartId=null; this.pendingInput=null; this.syncAskT=0;
     try{ myCid='me'; }catch(e){}
   }
 };
 
 /* ---------- room UI ---------- */
 let qrCacheUrl='', qrLastRoom='';
-function roomUrl(code){ return location.origin+location.pathname+'?room='+code; }
+function roomUrl(code,sport){ const sp=sport||(ui.selGame==='chess'?'chess':(ui.selGame||'')); return location.origin+location.pathname+'?room='+code+(sp?'&sport='+sp:''); }
 function currentLobbyPlayers(){ return Net.role==='host'?Net.buildLobby():Net.lastGuestLobby; }
 let lastRoomRender='';
 function renderRoomPanel(p){
   if(!p)return;
   roomVisible=true;
+  // v7: chess real-time room uses its own clean quick panel inside the chess options block
+  if((p.game||ui.selGame)==='chess'&&(Net.role==='host'||Net.role==='guest')){
+    const gp=$('roomPanel'); if(gp)gp.style.display='none';
+    if(typeof renderChessRoom==='function')renderChessRoom(p);
+    return;
+  }
   $('roomPanel').style.display='block';
   $('roomCode').textContent=p.code||Net.room||'----';
   const gname=GAMES[p.game]?GAMES[p.game].name:'';
@@ -7457,13 +7830,15 @@ function renderRoomPanel(p){
 }
 function esc(s){ return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
 function renderTransport(){
-  const el=$('transportRow'); if(!el)return;
   const st=Net.status();
   const chip=(label,state)=>{ const cls=state==='ready'||state==='online'?'ok':(state==='off'?'bad':'wait'); const txt=state==='ready'?'연결됨':state==='online'?'연결됨':state==='off'?'끊김':'연결 중…'; return '<span class="tChip '+cls+'">'+label+' '+txt+'</span>'; };
-  el.innerHTML=chip('⚡ PeerJS',st.peer)+chip('📡 443 WSS 중계',st.relay)+'<span class="tChip">'+st.mode+'</span>';
+  const html=chip('⚡ PeerJS',st.peer)+chip('📡 443 WSS 중계',st.relay)+'<span class="tChip">'+st.mode+'</span>';
+  const el=$('transportRow'); if(el)el.innerHTML=html;
+  const el2=$('choTransport'); if(el2)el2.innerHTML=html;
 }
 function updateRoomStatus(){
   if(!roomVisible||mode!=='lobby')return;
+  if(ui.selGame==='chess'){ setStatus(''); return; }   // chess quick panel shows its own live status
   const st=Net.status();
   if(Net.role==='host'){
     if(st.peer==='ready'||st.relay==='online')setStatus('방이 열렸어요! 친구는 QR을 찍거나 코드 '+Net.room+'을 입력하세요. ('+st.mode+')');
@@ -7487,6 +7862,7 @@ function cancelRoom(){
   if(author==='host')Net.hostBye(); else Net.stop();
   roomVisible=false; author='none'; $('roomPanel').style.display='none'; $('qrBox').innerHTML=''; qrLastRoom='';
   setStatus('방을 닫았어요.');
+  if(typeof resetChessOnline==='function')resetChessOnline();
 }
 function joinRoom(code){
   code=String(code||'').replace(/\D/g,'').slice(0,4);
@@ -7497,8 +7873,10 @@ function joinRoom(code){
   Net.lastGuestLobby=null;
   Net.startGuest(code,nick,myStyle());
   qrLastRoom='';
+  if(typeof CHQ!=='undefined')CHQ.joinOpen=false;
   renderRoomPanel({players:[],code,game:ui.selGame,size:ui.selSize,time:ui.selTime,diff:ui.selDiff,items:ui.selItems});
   $('startBtn').style.display='none'; $('cancelRoomBtn').style.display='none';
+  if(typeof refreshChessOnline==='function')refreshChessOnline();
   updateRoomStatus();
 }
 function applyGuestLobby(msg){
@@ -7510,6 +7888,8 @@ function applyGuestLobby(msg){
   ui.selItems=msg.items!==false;
   ui.selGk=msg.gk!==false;
   if([0,180,300,600].includes(Number(msg.chessTime)))ui.selChessTime=Number(msg.chessTime);
+  if(msg.chessMode&&['ai','online'].includes(msg.chessMode))ui.selChessMode=msg.chessMode;
+  if(msg.chessHostSide&&['white','black','random'].includes(msg.chessHostSide))ui.selChessHostSide=msg.chessHostSide;
   if(msg.teamNames&&msg.teamNames.length===2){ $('teamRed').value=msg.teamNames[0]; $('teamBlue').value=msg.teamNames[1]; }
   updateLobbySel();
   if(mode==='lobby'){ renderRoomPanel(msg); updateRoomStatus(); }
@@ -7632,12 +8012,37 @@ function init(){
   if(window.visualViewport){ try{ visualViewport.addEventListener('resize',resizeCanvas); visualViewport.addEventListener('scroll',resizeCanvas); }catch(e){} }
   addEventListener('pointerdown',()=>Snd.unlock(),{once:true});
   addEventListener('keydown',()=>Snd.unlock(),{once:true});
-  // URL ?room= auto join
-  const qRoom=new URLSearchParams(location.search).get('room');
-  if(qRoom&&/^\d{4}$/.test(qRoom)){
-    $('codeIn').value=qRoom; setStatus('방 '+qRoom+'에 자동으로 입장합니다…');
-    setTimeout(()=>{ if(mode==='lobby'&&!Net.active&&author==='none')joinRoom(qRoom); },600);
+  // URL ?room= auto join (v7: &sport=chess preselects 체스 대결 + 실시간 모드 so a QR scan lands right in the chess room)
+  const qs=new URLSearchParams(location.search);
+  const qSport=(qs.get('sport')||'').toLowerCase();
+  if(qSport&&GAMES[qSport]){
+    ui.selGame=qSport;
+    if(qSport==='chess')ui.selChessMode='online';
+    buildLobby();
   }
+  const qRoom=qs.get('room');
+  if(qRoom&&/^\d{4}$/.test(qRoom)){
+    $('codeIn').value=qRoom;
+    if(typeof CHQ!=='undefined'&&ui.selGame==='chess'){ const ci=$('choCodeIn'); if(ci)ci.value=qRoom; }
+    setStatus('방 '+qRoom+'에 자동으로 입장합니다…');
+    setTimeout(()=>{ if(mode==='lobby'&&!Net.active&&author==='none'){ joinRoom(qRoom); if(ui.selGame==='chess'&&typeof scrollChessPanelIntoView==='function')scrollChessPanelIntoView(); } },600);
+  }
+  // v7 tab-switch resilience: tell the host we stepped away / came back, then resync instantly
+  document.addEventListener('visibilitychange',()=>{
+    if(!Net.active||Net.role==='none')return;
+    if(document.visibilityState==='hidden'){
+      if(Net.role==='guest'){ try{ Net.guestAction({k:'away',f:Net.cid}); }catch(e){} }
+    } else {
+      if(Net.role==='guest'){
+        Net.lastHostSeen=Date.now(); Net.hostCheckAcc=0; Net.syncAskT=0;
+        try{ Net.sendGuestJoin(); }catch(e){}
+        try{ Net.guestAction({k:'back',f:Net.cid}); }catch(e){}
+        try{ Net.guestAction({k:'sync',f:Net.cid}); }catch(e){}
+      } else if(Net.role==='host'){
+        try{ Net.hostForceState(); }catch(e){}
+      }
+    }
+  });
   // debug hooks for automated tests
   window.ARENA={
     get sim(){return sim;}, get mode(){return mode;}, get author(){return author;}, get myCid(){return myCid;},
@@ -7661,11 +8066,12 @@ function init(){
     sanitizeStyle, packStyle, unpackStyle, styOf, hasItem,
     get studioTab(){ return studioTab; }, setStudioTab(k){ if(CAT_ITEMS[k]){ studioTab=k; renderProfileUI(); } },
     randomLook, savePreset, loadPreset, onStudioItemClick, drawAthlete, drawShoesTrail,
-    // v6 chess debug/test hooks
+    // v6/v7 chess debug/test hooks
     Chess, chessPieceSvg, showChessRules, hideChessRules, chessToast,
     chessClick(sq){ chessSquareClick(sq); }, get chessSel(){ return CUI.sel; }, get chessTargets(){ return CUI.targets.map(m=>({to:m.to,promo:m.promo||'',cap:!!m.cap,castle:m.castle||0,ep:!!m.ep})); },
     chessCommit(from,to,promo){ commitChessMove(from,to,promo||''); }, chessHint(){ chessDoHint(); }, chessUndo(){ chessDoUndo(); },
-    chessDraw(){ chessDoDraw(); }, chessResign(){ chessDoResign(); }, openChessPromo, get chessUIState(){ return {sel:CUI.sel,orient:CUI.orient,posKey:CUI.posKey,seen:Object.assign({},CUI.seen),promo:CUI.promo}; }
+    chessDraw(){ chessDoDraw(); }, chessResign(){ chessDoResign(); }, openChessPromo, get chessUIState(){ return {sel:CUI.sel,orient:CUI.orient,posKey:CUI.posKey,seen:Object.assign({},CUI.seen),promo:CUI.promo}; },
+    chessResync, createChessRoom, get CHQ(){ return CHQ; }, roomUrl(code){ return roomUrl(code); }
   };
   requestAnimationFrame(loop);
 }
