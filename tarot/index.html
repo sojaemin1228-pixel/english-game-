@@ -13,17 +13,23 @@ h1{font-size:clamp(34px,6vw,56px);margin:6px 0 4px;letter-spacing:1px;text-shado
 button{font-family:inherit;cursor:pointer;border:none;border-radius:999px;font-weight:800}
 .big{background:linear-gradient(135deg,#ffd166,#ff8fab);color:#3a1454;font-size:22px;padding:16px 38px;box-shadow:0 8px 24px rgba(255,143,171,.45);transition:transform .15s}
 .big:active{transform:scale(.96)}
+.big:disabled{opacity:.72;cursor:progress;transform:scale(.97)}
 .ghost{background:rgba(255,255,255,.12);color:#fff;font-size:17px;padding:12px 26px;border:2px solid rgba(255,255,255,.35)}
 #slots{display:flex;gap:16px;justify-content:center;margin:26px 0 8px;flex-wrap:wrap}
 .slot{width:150px}
 .slot .lab{font-size:17px;font-weight:800;color:#ffe9a8;margin-bottom:8px}
 .slot .box{height:225px;border:3px dashed rgba(255,255,255,.4);border-radius:16px;display:flex;align-items:center;justify-content:center;color:#cbb8ff;font-size:15px;padding:10px}
-#deck{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:24px auto;max-width:860px;perspective:900px}
+#deck{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:24px auto;max-width:860px;perspective:900px;position:relative}
 .card{width:74px;height:112px;border-radius:10px;position:relative;transform-style:preserve-3d;transition:transform .7s cubic-bezier(.2,.7,.3,1.2),opacity .4s;cursor:pointer;flex:none}
 .card:hover{transform:translateY(-8px)}
 .card.picked{opacity:.25;pointer-events:none;transform:scale(.9)}
-.card.shuffling{animation:shuf .5s ease-in-out}
-@keyframes shuf{0%{transform:translate(0,0) rotate(0)}30%{transform:translate(-14px,-18px) rotate(-7deg)}60%{transform:translate(14px,10px) rotate(6deg)}100%{transform:translate(0,0)}}
+#deck.shuffling{pointer-events:none}
+#deck.shuffling .card{transition:none;will-change:transform}
+.shuffle-spark{position:absolute;left:50%;top:50%;z-index:60;pointer-events:none;line-height:1;font-weight:900;text-shadow:0 0 10px currentColor;will-change:transform,opacity;animation:sparkFly .85s cubic-bezier(.15,.7,.3,1) forwards}
+@keyframes sparkFly{0%{transform:translate(-50%,-50%) scale(.2) rotate(0);opacity:0}12%{opacity:1}100%{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(var(--s)) rotate(var(--rot));opacity:0}}
+.swirl-glow{position:absolute;left:50%;top:50%;width:20px;height:20px;border-radius:50%;z-index:0;pointer-events:none;background:radial-gradient(circle,rgba(255,209,102,.55) 0,rgba(179,136,255,.32) 35%,rgba(179,136,255,0) 70%);will-change:transform,opacity;animation:glowPulse .75s ease-out forwards}
+@keyframes glowPulse{0%{transform:translate(-50%,-50%) scale(.6);opacity:0}25%{opacity:1}100%{transform:translate(-50%,-50%) scale(30);opacity:0}}
+@media(prefers-reduced-motion:reduce){.card{transition:none}.shuffle-spark,.swirl-glow{display:none}}
 .face{position:absolute;inset:0;border-radius:10px;backface-visibility:hidden;overflow:hidden}
 .back{background:linear-gradient(150deg,#5b2a86,#2a1454);border:2px solid #d9b8ff;display:flex;align-items:center;justify-content:center}
 .back:before{content:"";position:absolute;inset:6px;border:2px solid rgba(255,209,102,.8);border-radius:7px;background:radial-gradient(circle at 50% 38%,rgba(255,209,102,.35),transparent 45%),repeating-linear-gradient(45deg,rgba(255,255,255,.07) 0 6px,transparent 6px 12px)}
@@ -101,9 +107,40 @@ const CARDS=[
 const COLORS=["빨강","주황","노랑","초록","파랑","보라","분홍","하늘색"];
 const ITEMS=["연필","지우개","책갈피","스티커","손수건","물병","공책","색연필"];
 const WORDS=["오늘도 반짝이는 하루가 될 거예요.","작은 노력이 큰 행운을 불러요.","웃는 얼굴이 최고의 행운이에요.","천천히, 하지만 꾸준히 나아가세요.","너는 생각보다 훨씬 잘하고 있어요.","궁금한 마음이 배움의 시작이에요."];
-let deck=[],picked=[],sound=true,audio=null;
+
+/* ── 셔플 타임라인 (ms) ── */
+const T={GATHER:340,RIFFLE1:340,RIFFLE2:760,SWIRL:1180,SWIRL_END:1760,DEAL_DUR:340,DEAL_STAG:10};
+const REDUCED=!!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches);
+
+let deck=[],picked=[],sound=true,audio=null,noiseBuf=null,audioUnlocked=false,shuffling=false;
+let anim={raf:0,t0:0,t:0,paused:false,els:null,END:0,timers:[],render:null};
 const $=id=>document.getElementById(id);
-function beep(f,d=.15){if(!sound)return;try{audio=audio||new(window.AudioContext||window.webkitAudioContext)();const o=audio.createOscillator(),g=audio.createGain();o.frequency.value=f;o.type="sine";g.gain.setValueAtTime(.12,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+d);o.connect(g).connect(audio.destination);o.start();o.stop(audio.currentTime+d)}catch(e){}}
+
+function ensureAudio(){
+ try{
+  if(!audio)audio=new(window.AudioContext||window.webkitAudioContext)();
+  if(audio.state==="suspended")audio.resume().catch(()=>{});
+  if(!noiseBuf){const len=Math.floor(audio.sampleRate*1.2);noiseBuf=audio.createBuffer(1,len,audio.sampleRate);const ch=noiseBuf.getChannelData(0);for(let i=0;i<len;i++)ch[i]=Math.random()*2-1;}
+  return audio;
+ }catch(e){return null}
+}
+function unlockAudio(){if(audioUnlocked)return;audioUnlocked=true;ensureAudio()}
+addEventListener("pointerdown",unlockAudio,{passive:true});
+addEventListener("keydown",unlockAudio);
+function beep(f,d=.15){
+ if(!sound||!audioUnlocked)return;const ac=ensureAudio();if(!ac||ac.state!=="running")return;
+ try{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;o.type="sine";g.gain.setValueAtTime(.12,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}
+}
+function swish(delay,dur,f0,f1,vol,q){
+ if(!sound||!audioUnlocked)return;const ac=ensureAudio();if(!ac||ac.state!=="running"||!noiseBuf)return;
+ try{
+  const t0=ac.currentTime+Math.max(0,delay);
+  const src=ac.createBufferSource();src.buffer=noiseBuf;src.loop=true;
+  const bp=ac.createBiquadFilter();bp.type="bandpass";bp.Q=q||1;bp.frequency.setValueAtTime(f0,t0);bp.frequency.exponentialRampToValueAtTime(Math.max(60,f1),t0+dur);
+  const g=ac.createGain();g.gain.setValueAtTime(.0001,t0);g.gain.exponentialRampToValueAtTime(vol||.1,t0+dur*.3);g.gain.exponentialRampToValueAtTime(.0001,t0+dur);
+  src.connect(bp);bp.connect(g);g.connect(ac.destination);src.start(t0);src.stop(t0+dur+.03);
+ }catch(e){}
+}
 function chime(){[523,659,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,.25),i*110))}
 $("soundBtn").onclick=()=>{sound=!sound;$("soundBtn").textContent=sound?"🔊 소리 켜짐":"🔇 소리 꺼짐"};
 // stars
@@ -112,24 +149,216 @@ function resize(){cv.width=innerWidth;cv.height=innerHeight;stars=Array.from({le
 addEventListener("resize",resize);resize();
 (function draw(t){cx.clearRect(0,0,cv.width,cv.height);stars.forEach(s=>{cx.globalAlpha=.4+.6*Math.abs(Math.sin(t/900+s.p));cx.fillStyle="#ffe9a8";cx.beginPath();cx.arc(s.x,s.y,s.r,0,7);cx.fill()});requestAnimationFrame(draw)})(0);
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
-function buildDeck(){
+
+/* ── 이징 ── */
+const clamp01=x=>x<0?0:x>1?1:x;
+const easeInOutCubic=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
+const easeOutCubic=x=>1-Math.pow(1-x,3);
+const easeInCubic=x=>x*x*x;
+const easeInOutQuad=x=>x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2;
+function cubicBezier(x1,y1,x2,y2){
+ const cx3=3*x1,bx=3*(x2-x1)-cx3,ax=1-cx3-bx,cy3=3*y1,by=3*(y2-y1)-cy3,ay=1-cy3-by;
+ const sampX=t=>((ax*t+bx)*t+cx3)*t, sampY=t=>((ay*t+by)*t+cy3)*t;
+ return x=>{
+  if(x<=0)return 0;if(x>=1)return 1;
+  let lo=0,hi=1;
+  for(let i=0;i<14;i++){const m=(lo+hi)/2;if(sampX(m)<x)lo=m;else hi=m}
+  return sampY((lo+hi)/2);
+ };
+}
+const dealEase=cubicBezier(.34,1.45,.64,1);
+
+/* ── 리얼 셔플 시퀀스: 모으기 → 리플 2회 → 소용돌이 → 부채꼴 재전개 ── */
+function runShuffle(els){
+ const d=$("deck"),btn=$("shuffleBtn"),N=els.length,half=Math.ceil(N/2);
+ const END=T.SWIRL_END+(N-1)*T.DEAL_STAG+T.DEAL_DUR;
+ anim.END=END;anim.els=els;anim.paused=false;anim.t=0;
+ shuffling=true;
+ btn.disabled=true;btn.setAttribute("aria-busy","true");btn.textContent="섞는 중…";
+ d.classList.add("shuffling");
+ $("msg").textContent="카드를 섞는 중… ✨";
+
+ // 현재 펼쳐진 위치 측정 → 그 자리를 기준 좌표로 사용
+ const dRect=d.getBoundingClientRect(),W=dRect.width,H=dRect.height;
+ const rest=els.map(el=>{const r=el.getBoundingClientRect();return{x:r.left-dRect.left,y:r.top-dRect.top,w:r.width,h:r.height}});
+ const cw=rest[0].w,ch=rest[0].h,cenX=W/2,cenY=H/2;
+ const geo=rest.map(r=>({rx:r.x+r.w/2-cenX,ry:r.y+r.h/2-cenY}));
+ const mid=(N-1)/2;
+ const stackState=r=>({x:(r-mid)*0.8,y:(r-mid)*0.34,rz:(r-mid)*1.05,ry:0,sc:0.88});
+ const gRank=Array.from({length:N},(_,i)=>i<half?2*i:2*(i-half)+1);
+ const gap=Math.min(150,W*0.28);
+ const liftMax=Math.min(30,H*0.07);
+ const arcMax=Math.min(72,H*0.16);
+
+ d.style.height=H+"px";
+ els.forEach((el,i)=>{el.style.position="absolute";el.style.left=rest[i].x+"px";el.style.top=rest[i].y+"px";el.style.width=rest[i].w+"px";el.style.height=rest[i].h+"px";el._z=-1});
+
+ function gatherState(i,t){
+  const g=geo[i],e=stackState(i);
+  const p=easeInOutCubic(clamp01((t-i*3)/270));
+  const lift=Math.sin(p*Math.PI)*liftMax;
+  return{x:g.rx+(e.x-g.rx)*p,y:g.ry+(e.y-g.ry)*p-lift,rz:e.rz*p,ry:0,sc:1+(e.sc-1)*p};
+ }
+ function riffleState(i,t,A,B,side,st,k){
+  const D=B-A,idx=i%11;
+  const sx=side*gap+(idx-5)*0.6, sy=-4+(idx-5)*0.9;
+  const srz=side*12+(idx-5)*0.7, sry=side*30, ssc=0.9;
+  const ps=easeInOutCubic(clamp01((t-A-idx*3)/(D*0.30-20)));
+  const lift=Math.sin(ps*Math.PI)*Math.min(22,H*0.05);
+  let x=st.x+(sx-st.x)*ps, y=st.y+(sy-st.y)*ps-lift;
+  let rz=st.rz+(srz-st.rz)*ps, ry=st.ry+(sry-st.ry)*ps, sc=st.sc+(ssc-st.sc)*ps;
+  const flyDur=D*0.34;
+  const flyStart=A+D*0.34+k*((D*0.62-flyDur)/Math.max(1,N-1));
+  const pf=clamp01((t-flyStart)/flyDur);
+  if(pf>0){
+   const e=easeOutCubic(pf),end=stackState(k);
+   const cx=(sx+end.x)/2, cy=Math.min(sy,end.y)-arcMax;
+   x=(1-e)*(1-e)*sx+2*(1-e)*e*cx+e*e*end.x;
+   y=(1-e)*(1-e)*sy+2*(1-e)*e*cy+e*e*end.y;
+   rz=srz+(end.rz-srz)*e+side*12*Math.sin(e*Math.PI);
+   ry=sry*(1-e)+side*14*Math.sin(e*Math.PI);
+   sc=ssc+(end.sc-ssc)*e;
+  }
+  return{x,y,rz,ry,sc};
+ }
+ function swirlState(i,t){
+  const st=stackState(gRank[i]),D=T.SWIRL_END-T.SWIRL;
+  const p=clamp01((t-T.SWIRL)/D);
+  const outP=easeOutCubic(clamp01(p/0.34)), inP=easeInCubic(clamp01((p-0.84)/0.16));
+  const s=outP*(1-inP);
+  const outer=i<12, n=outer?12:N-12, k=outer?i:i-12, dir=outer?1:-1, R=outer?1:0.56;
+  const rot=dir*(outer?240:200)*easeInOutQuad(clamp01(p/0.88));
+  const th=(k/n)*Math.PI*2-Math.PI/2+(outer?0:0.31)+rot*Math.PI/180;
+  const rmx=Math.max(30,Math.min(W/2-cw/2-2,330)), rmy=Math.max(30,Math.min(H/2-ch/2-2,175));
+  const pulse=0.9+0.1*Math.sin(Math.min(1,p/0.9)*Math.PI);
+  const ringX=rmx*R*pulse*Math.cos(th), ringY=rmy*R*pulse*Math.sin(th);
+  const x=st.x*(1-outP)+ringX*s, y=st.y*(1-outP)+ringY*s;
+  const thDeg=th*180/Math.PI;
+  const rzT=thDeg+90+Math.sin(p*Math.PI*2)*24;
+  const rz=st.rz*(1-outP)+rzT*outP*(1-inP);
+  const ry=(st.ry*(1-outP)+dir*34*Math.sin(p*Math.PI)*outP)*(1-inP);
+  let sc=st.sc+(0.98-st.sc)*outP;sc=sc+(0.88-sc)*inP;
+  return{x,y,rz,ry,sc};
+ }
+ function dealState(i,t){
+  const g=geo[i],t0=T.SWIRL_END+i*T.DEAL_STAG;
+  const p=clamp01((t-t0)/T.DEAL_DUR);
+  const e=dealEase(p),arc=Math.sin(p*Math.PI),dir=i<12?1:-1;
+  const x=g.rx*e;
+  const y=g.ry*e-arc*Math.min(18,H*0.04);
+  const rz=dir*16*arc;
+  const ry=dir*9*arc;
+  const sc=0.88+0.12*e;
+  return{x,y,rz,ry,sc};
+ }
+ function stateAt(i,t){
+  if(t<T.GATHER)return gatherState(i,t);
+  if(t<T.RIFFLE2)return riffleState(i,t,T.RIFFLE1,T.RIFFLE2,(i%2===0)?-1:1,stackState(i),i);
+  if(t<T.SWIRL)return riffleState(i,t,T.RIFFLE2,T.SWIRL,(i<half)?-1:1,stackState(i),gRank[i]);
+  if(t<T.SWIRL_END)return swirlState(i,t);
+  return dealState(i,t);
+ }
+ function phaseAt(t){return t<T.GATHER?"gather":t<T.RIFFLE2?"riffle1":t<T.SWIRL?"riffle2":t<T.SWIRL_END?"swirl":t<END?"deal":"idle"}
+
+ let lastPhase="";
+ function renderAt(t){
+  const tt=Math.max(0,Math.min(t,END));
+  for(let i=0;i<N;i++){
+   const s=stateAt(i,tt),g=geo[i],el=els[i];
+   el.style.transform="translate3d("+(s.x-g.rx).toFixed(2)+"px,"+(s.y-g.ry).toFixed(2)+"px,0) rotateZ("+s.rz.toFixed(2)+"deg) rotateY("+s.ry.toFixed(2)+"deg) scale("+s.sc.toFixed(3)+")";
+   const z=tt<T.SWIRL?i:(tt<T.SWIRL_END?(i<12?30+i:10+i):i);
+   if(el._z!==z){el.style.zIndex=z;el._z=z}
+  }
+  const ph=phaseAt(tt);
+  if(ph!==lastPhase){lastPhase=ph;d.dataset.phase=ph}
+  if(!anim.fxFired&&tt>=T.SWIRL&&tt<T.SWIRL_END){anim.fxFired=true;swirlFX()}
+ }
+ anim.render=renderAt;anim.fxFired=false;
+
+ function swirlFX(){
+  const glow=document.createElement("div");glow.className="swirl-glow";d.appendChild(glow);setTimeout(()=>glow.remove(),850);
+  const glyphs=["✦","✧","⋆","✶","✷"],cols=["#ffd166","#ffe9a8","#b388ff","#ff8fab","#e6dcff"];
+  const maxD=Math.min(200,W*0.44);
+  for(let i=0;i<20;i++){
+   const s=document.createElement("span");s.className="shuffle-spark";s.textContent=glyphs[i%glyphs.length];
+   const ang=Math.random()*Math.PI*2,dist=50+Math.random()*maxD;
+   s.style.setProperty("--dx",(Math.cos(ang)*dist).toFixed(1)+"px");
+   s.style.setProperty("--dy",(Math.sin(ang)*dist*0.72).toFixed(1)+"px");
+   s.style.setProperty("--rot",(Math.random()*260-130).toFixed(0)+"deg");
+   s.style.setProperty("--s",(0.55+Math.random()*0.9).toFixed(2));
+   s.style.color=cols[i%cols.length];
+   s.style.fontSize=(13+Math.random()*13).toFixed(0)+"px";
+   s.style.animationDelay=(Math.random()*140).toFixed(0)+"ms";
+   d.appendChild(s);setTimeout(()=>s.remove(),1150);
+  }
+ }
+
+ const later=(fn,ms)=>{const id=setTimeout(fn,ms);anim.timers.push(id);return id};
+ later(()=>swish(0,.30,500,1500,.06,.8),0);
+ later(()=>{swish(0,.15,900,2300,.055,.9);for(let k=0;k<8;k++)swish(145+k*32,.045,1700+k*110,900,.10,2.4)},T.RIFFLE1);
+ later(()=>{swish(0,.15,1000,2400,.055,.9);for(let k=0;k<8;k++)swish(145+k*32,.045,1900+k*100,900,.10,2.4)},T.RIFFLE2);
+ later(()=>{swish(0,.60,380,3200,.13,.6);beep(988,.16);setTimeout(()=>beep(1319,.18),140);setTimeout(()=>beep(1760,.2),280)},T.SWIRL);
+ later(()=>{for(let k=0;k<6;k++)swish(k*85,.05,900+k*60,1700,.06,2.2)},T.SWIRL_END);
+
+ renderAt(0);
+ anim.t0=performance.now();
+ anim.raf=requestAnimationFrame(loop);
+}
+
+function loop(){
+ if(anim.paused||!shuffling||!anim.render)return;
+ const t=performance.now()-anim.t0;
+ anim.t=Math.min(t,anim.END);
+ anim.render(t);
+ if(t<anim.END)anim.raf=requestAnimationFrame(loop);else finishShuffle();
+}
+
+function finishShuffle(){
+ const d=$("deck");
+ cancelAnimationFrame(anim.raf);
+ anim.timers.forEach(clearTimeout);anim.timers=[];
+ d.classList.remove("shuffling");delete d.dataset.phase;d.style.height="";
+ if(anim.els)anim.els.forEach(el=>{el.style.position="";el.style.left="";el.style.top="";el.style.width="";el.style.height="";el.style.transform="";el.style.zIndex="";el._z=undefined});
+ anim.els=null;shuffling=false;anim.paused=false;anim.render=null;
+ const btn=$("shuffleBtn");btn.disabled=false;btn.removeAttribute("aria-busy");btn.textContent="카드 섞기";
+ $("msg").textContent="마음이 가는 카드 3장을 골라 보세요 (0/3)";
+ beep(523,.16);setTimeout(()=>beep(784,.18),90);
+}
+
+/* 테스트/디버그용 프레임 탐색 훅 (일반 사용에는 영향 없음) */
+window.__tarotShuffle={
+ get duration(){return anim.END},
+ get running(){return shuffling},
+ audioState(){return audio?audio.state:"none"},
+ phase(){return $("deck").dataset.phase||"idle"},
+ seek(ms){if(!shuffling||!anim.render)return false;cancelAnimationFrame(anim.raf);anim.paused=true;anim.t=Math.max(0,Math.min(ms,anim.END-1));anim.render(anim.t);return anim.t},
+ resume(){if(!shuffling)return false;anim.paused=false;anim.t0=performance.now()-anim.t;anim.raf=requestAnimationFrame(loop);return true},
+ finishNow(){if(!shuffling||!anim.render)return false;cancelAnimationFrame(anim.raf);anim.render(anim.END);finishShuffle();return true}
+};
+
+function ensureDeckVisible(){
+ const d=$("deck"),r=d.getBoundingClientRect(),vh=innerHeight||document.documentElement.clientHeight;
+ if(r.top<0||r.bottom>vh){try{d.scrollIntoView({behavior:REDUCED?"auto":"smooth",block:"center"})}catch(e){d.scrollIntoView()}}
+}
+function buildDeck(focusDeck){
+ if(shuffling)return;
  deck=shuffle(CARDS.map((c,i)=>i));picked=[];
  $("result").style.display="none";
- [0,1,2].forEach(i=>$("slot"+i).innerHTML=["첫 번째 카드","두 번째 카드","세 번째 카드"][i]);
+ [0,1,2].forEach(i=>{const s=$("slot"+i);s.innerHTML=["첫 번째 카드","두 번째 카드","세 번째 카드"][i];s.style.border=""});
  const d=$("deck");d.innerHTML="";
- deck.forEach(idx=>{
-  const el=document.createElement("div");el.className="card shuffling";
+ const els=deck.map(idx=>{
+  const el=document.createElement("div");el.className="card";
   el.innerHTML='<div class="face back"><span>✦</span></div>';
-  el.style.animationDelay=(Math.random()*.3)+"s";
   el.onclick=()=>pick(el,idx);
-  d.appendChild(el);
+  d.appendChild(el);return el;
  });
- $("msg").textContent="마음이 가는 카드 3장을 골라 보세요 (0/3)";
- beep(392,.2);setTimeout(()=>beep(523,.2),120);
+ if(REDUCED){$("msg").textContent="마음이 가는 카드 3장을 골라 보세요 (0/3)";if(focusDeck)ensureDeckVisible();beep(392,.2);return}
+ runShuffle(els);
+ if(focusDeck)ensureDeckVisible();
 }
 function sparkle(x,y){for(let i=0;i<10;i++){const s=document.createElement("div");s.className="sparkle";s.textContent="✦";s.style.left=(x+Math.random()*80-40)+"px";s.style.top=y+"px";s.style.color=["#ffd166","#ff8fab","#91a7ff"][i%3];document.body.appendChild(s);setTimeout(()=>s.remove(),1000)}}
 function pick(el,idx){
- if(picked.length>=3||picked.includes(idx))return;
+ if(shuffling||picked.length>=3||picked.includes(idx))return;
  picked.push(idx);el.classList.add("picked");beep(660+picked.length*110,.2);
  const r=el.getBoundingClientRect();sparkle(r.left+r.width/2,r.top);
  const c=CARDS[idx],slot=$("slot"+(picked.length-1));
@@ -155,8 +384,8 @@ function showResult(){
  $("result").scrollIntoView({behavior:"smooth"});
  chime();
 }
-$("shuffleBtn").onclick=buildDeck;
-$("againBtn").onclick=()=>{buildDeck();scrollTo({top:0,behavior:"smooth"})};
+$("shuffleBtn").onclick=()=>buildDeck(true);
+$("againBtn").onclick=()=>buildDeck(true);
 $("copyBtn").onclick=async()=>{try{await navigator.clipboard.writeText(resultText);$("copyBtn").textContent="복사했어요!"}catch(e){$("copyBtn").textContent="복사 실패"}};
 $("saveBtn").onclick=()=>{
  const c=document.createElement("canvas");c.width=900;c.height=1200;const g=c.getContext("2d");
