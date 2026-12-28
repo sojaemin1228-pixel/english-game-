@@ -159,21 +159,32 @@
     }
   ].map(function (w) {
     var t = nowISO();
-    return Object.assign({ createdAt: t, updatedAt: t, exported: false, hidden: false, image: null, sticker: '', styleTouched: true, subjectTouched: true, manualTheme: true }, w);
+    return Object.assign({ createdAt: t, updatedAt: t, exported: false, hidden: false, review: 'ok', selected: true, image: null, sticker: '', styleTouched: true, subjectTouched: true, manualTheme: true }, w);
   });
   CB.SAMPLE_WORKS = SAMPLE_WORKS;
 
   /* ---------- 상태 ---------- */
   var state = {
-    v: 1,
+    v: 2,
     works: [],
     book: defaultBook(),
     collect: { from: 1, to: 28 },
     checks: {},
+    share: { classCode: '' },
     backupAt: 0
   };
   CB.state = state;
-  CB.ui = { filter: 'all', search: '', view: 'write', editingId: null, backupReminded: false };
+  CB.ui = { filter: 'all', search: '', view: 'write', editingId: null, backupReminded: false, student: false, classCode: '', rvFilter: 'all' };
+  var TEACHER_SESSION_KEY = 'hangul-page-classbook-teacher-v2';
+
+  function readModeParams() {
+    var p = null;
+    try { p = new URLSearchParams(location.search); } catch (e) { p = null; }
+    var teacherFlag = false;
+    try { teacherFlag = sessionStorage.getItem(TEACHER_SESSION_KEY) === '1'; } catch (e) { }
+    CB.ui.student = !!(p && p.get('mode') === 'student' && !teacherFlag);
+    CB.ui.classCode = p ? String(p.get('class') || '').trim().slice(0, 16) : '';
+  }
 
   var draft = null;
   CB.draft = draft;
@@ -184,10 +195,14 @@
       theme: 'dawn', style: 'watercolor', subject: 'star', palette: 'theme', font: 'gowun',
       align: 'center', layout: 'full', seed: (Math.random() * 1e9) >>> 0,
       image: null, exported: false, hidden: false, sticker: '',
+      review: 'pending', selected: false, collectedAt: '', reviewedAt: '',
       styleTouched: false, subjectTouched: false, manualTheme: false,
       createdAt: nowISO(), updatedAt: nowISO()
     };
     var out = Object.assign(base, w || {});
+    if (['pending', 'ok', 'fix', 'hide'].indexOf(out.review) < 0) out.review = out.hidden ? 'hide' : 'pending';
+    if (out.review === 'hide') out.hidden = true;
+    out.selected = out.review === 'ok';
     out.genre = Art.GENRE_BY_ID[out.genre] ? out.genre : 'poem';
     out.theme = Art.THEME_BY_ID[out.theme] ? out.theme : 'dawn';
     out.style = Art.STYLES.some(function (s) { return s.id === out.style; }) ? out.style : 'watercolor';
@@ -200,10 +215,19 @@
   }
   CB.normalizeWork = normalizeWork;
 
+  CB.setReview = function (w, status) {
+    if (['pending', 'ok', 'fix', 'hide'].indexOf(status) < 0) status = 'pending';
+    w.review = status;
+    w.hidden = status === 'hide';
+    w.selected = status === 'ok';
+    w.reviewedAt = status === 'pending' ? '' : nowISO();
+    return w;
+  };
+
   CB.save = function () {
     try {
       localStorage.setItem(STORE_KEY, JSON.stringify({
-        v: 1, works: state.works, book: state.book, collect: state.collect, checks: state.checks, backupAt: state.backupAt
+        v: 2, works: state.works, book: state.book, collect: state.collect, checks: state.checks, share: state.share, backupAt: state.backupAt
       }));
     } catch (e) {
       CB.toast('저장 공간이 부족해요. 사진을 줄이거나 JSON 백업을 받아 두세요.');
@@ -213,8 +237,10 @@
     var raw = null;
     try { raw = localStorage.getItem(STORE_KEY); } catch (e) { raw = null; }
     if (!raw) {
-      state.works = SAMPLE_WORKS.map(function (w) { return JSON.parse(JSON.stringify(w)); });
+      // 학생 전용 모드의 새 기기에는 예시 작품을 넣지 않아요 (빈 공책에서 시작)
+      state.works = CB.ui.student ? [] : SAMPLE_WORKS.map(function (w) { return JSON.parse(JSON.stringify(w)); });
       state.book = defaultBook();
+      if (CB.ui.classCode) state.book.className = CB.ui.classCode;
       CB.save();
       return;
     }
@@ -224,9 +250,11 @@
       state.book = Object.assign(defaultBook(), data.book || {});
       state.collect = Object.assign({ from: 1, to: 28 }, data.collect || {});
       state.checks = data.checks || {};
+      state.share = Object.assign({ classCode: '' }, data.share || {});
       state.backupAt = data.backupAt || 0;
+      if (CB.ui.classCode && !state.book.className) state.book.className = CB.ui.classCode;
     } catch (e) {
-      state.works = SAMPLE_WORKS.map(function (w) { return JSON.parse(JSON.stringify(w)); });
+      state.works = CB.ui.student ? [] : SAMPLE_WORKS.map(function (w) { return JSON.parse(JSON.stringify(w)); });
       state.book = defaultBook();
     }
   };
@@ -721,7 +749,7 @@
       if (next < state.works.length) { state.works.splice(idx, 1); state.works.splice(next, 0, w); CB.save(); CB.renderGallery(); if (CB.renderBookRelated) CB.renderBookRelated(); }
       return;
     }
-    if (act === 'hide') { w.hidden = !w.hidden; CB.save(); CB.renderGallery(); if (CB.renderBookRelated) CB.renderBookRelated(); CB.toast(w.hidden ? '문집에서 잠시 숨겼어요 (작품은 그대로 있어요)' : '다시 문집에 보여요'); return; }
+    if (act === 'hide') { CB.setReview(w, w.hidden ? 'pending' : 'hide'); CB.save(); CB.renderGallery(); if (CB.renderBookRelated) CB.renderBookRelated(); CB.renderCollect(); CB.toast(w.hidden ? '문집에서 잠시 숨겼어요 (작품은 그대로 있어요)' : '다시 문집에 보여요'); return; }
     if (act === 'del') {
       CB.openModal('<h3>이 작품을 지울까요?</h3><p><b>' + esc(w.title || '제목 없는 글') + '</b> — ' + esc(w.authorNo ? w.authorNo + '번 ' : '') + esc(w.authorName || '') + '</p><p>지운 작품은 되돌릴 수 없어요.</p>' +
         '<div class="modal-actions"><button type="button" class="btn ghost" data-mact="cancel">취소</button><button type="button" class="btn accent" data-mact="del" data-id="' + id + '">지우기</button></div>');
@@ -939,7 +967,7 @@
             return String(x.authorNo) === String(data.authorNo) && (x.title || '') === (data.title || '') && (x.body || '').trim() === (data.body || '').trim();
           });
           if (dup) { results.push({ ok: false, dup: true, title: data.title, authorNo: data.authorNo }); return; }
-          var w = normalizeWork(Object.assign({ id: uid('w'), createdAt: nowISO(), updatedAt: nowISO(), exported: true, hidden: false, sticker: '' }, data));
+          var w = normalizeWork(Object.assign({ id: uid('w'), createdAt: nowISO(), updatedAt: nowISO(), exported: true, hidden: false, sticker: '', collectedAt: nowISO(), review: 'pending', selected: false }, data));
           state.works.push(w);
           results.push({ ok: true, title: w.title, authorNo: w.authorNo, authorName: w.authorName });
         }).catch(function (err) {
@@ -1003,8 +1031,210 @@
     }
     if ($('inpRollFrom')) $('inpRollFrom').value = from;
     if ($('inpRollTo')) $('inpRollTo').value = to;
+    renderSummaryBar();
+    renderReviewList();
+    if (CB.renderShareUI) CB.renderShareUI();
   }
   CB.renderCollect = renderCollect;
+
+  /* ---------- 교사 검수 목록 · 요약 바 (v2) ---------- */
+  var RV_LABEL = { pending: '미검수', ok: '확인 완료', fix: '보완 필요', hide: '숨김' };
+  var RV_ICON = { pending: '•', ok: '✓', fix: '✎', hide: '🙈' };
+  CB.RV_LABEL = RV_LABEL;
+
+  function pad2(n) { return String(n).padStart(2, '0'); }
+  function fmtDateTime(iso) {
+    if (!iso) return '';
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return '';
+    return d.getFullYear() + '.' + pad2(d.getMonth() + 1) + '.' + pad2(d.getDate()) + ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+  }
+  CB.fmtDateTime = fmtDateTime;
+
+  function rollRange() {
+    var from = clamp(parseInt(state.collect.from, 10) || 1, 1, 99);
+    var to = clamp(parseInt(state.collect.to, 10) || 28, from, 99);
+    return { from: from, to: to };
+  }
+  CB.rollRange = rollRange;
+
+  function reviewStats() {
+    var r = rollRange();
+    var s = { total: state.works.length, ok: 0, fix: 0, pending: 0, hide: 0, missing: 0, rollSize: r.to - r.from + 1, missingList: [], gotNumbers: 0 };
+    var present = {};
+    state.works.forEach(function (w) {
+      var st = w.hidden ? 'hide' : (w.review || 'pending');
+      if (st === 'hide') s.hide++; else if (st === 'fix') s.fix++; else if (st === 'ok') s.ok++; else s.pending++;
+      var n = parseInt(w.authorNo, 10);
+      if (!isNaN(n) && n >= r.from && n <= r.to && st !== 'hide') present[n] = true;
+    });
+    for (var n = r.from; n <= r.to; n++) if (!present[n]) { s.missing++; s.missingList.push(n); }
+    s.gotNumbers = Object.keys(present).length;
+    return s;
+  }
+  CB.reviewStats = reviewStats;
+
+  function sortedForReview(list) {
+    return list.slice().sort(function (a, b) {
+      var na = parseInt(a.authorNo, 10), nb = parseInt(b.authorNo, 10);
+      if (!isNaN(na) && !isNaN(nb) && na !== nb) return na - nb;
+      if (isNaN(na) !== isNaN(nb)) return isNaN(na) ? 1 : -1;
+      return String(a.createdAt || '').localeCompare(String(b.createdAt || ''));
+    });
+  }
+
+  function renderSummaryBar() {
+    var box = $('reviewSummary');
+    if (!box) return;
+    var s = reviewStats();
+    box.innerHTML =
+      '<div class="rs-stats">' +
+        '<div class="rs-stat"><b>' + s.total + '</b><span>전체 작품</span></div>' +
+        '<div class="rs-stat ok"><b>' + s.ok + '</b><span>확인 완료</span></div>' +
+        '<div class="rs-stat fix"><b>' + s.fix + '</b><span>보완 필요</span></div>' +
+        '<div class="rs-stat"><b>' + s.pending + '</b><span>미검수</span></div>' +
+        '<div class="rs-stat miss"><b>' + s.missing + '</b><span>미제출 번호</span></div>' +
+      '</div>' +
+      '<div class="rs-actions">' +
+        '<button type="button" class="btn rs-big" data-cact="pdf-ok">📄 선택·확인 완료 작품만 문집 PDF로 받기 <small>(' + s.ok + '편)</small></button>' +
+        '<button type="button" class="btn ghost" data-cact="pdf-all">📄 전체 문집 PDF</button>' +
+        '<button type="button" class="btn ghost small" data-cact="all-ok" title="숨김을 뺀 모든 작품을 확인 완료로">✅ 모두 확인 완료로</button>' +
+      '</div>';
+  }
+  CB.renderSummaryBar = renderSummaryBar;
+
+  function renderReviewList() {
+    var list = $('reviewList');
+    if (!list) return;
+    var s = reviewStats();
+    var filter = CB.ui.rvFilter || 'all';
+    var chips = $('rvFilters');
+    if (chips) {
+      var defs = [['all', '전체', s.total], ['ok', '✓ 확인 완료', s.ok], ['fix', '✎ 보완 필요', s.fix], ['pending', '미검수', s.pending], ['hide', '🙈 숨김', s.hide]];
+      chips.innerHTML = defs.map(function (d) {
+        return '<button type="button" class="chip' + (filter === d[0] ? ' active' : '') + '" data-rvfilter="' + d[0] + '">' + d[1] + ' ' + d[2] + '</button>';
+      }).join('');
+    }
+    var note = $('rvNote');
+    if (note) note.textContent = '전체 ' + s.total + '편 · 확인 완료 ' + s.ok + '편 · 미제출 ' + s.missing + '명';
+    var items = sortedForReview(state.works.filter(function (w) {
+      if (filter === 'all') return true;
+      return (w.hidden ? 'hide' : (w.review || 'pending')) === filter;
+    }));
+    if (!items.length) {
+      list.innerHTML = '<div class="empty-state">' + (state.works.length ? '이 상태의 작품이 없어요.' : '아직 받은 작품이 없어요. 위의 📲 학생 공유 QR로 학생들을 글쓰기 화면에 초대하고, 모인 조각·QR을 아래에서 불러오세요.') + '</div>';
+      return;
+    }
+    list.innerHTML = items.map(function (w) {
+      var st = w.hidden ? 'hide' : (w.review || 'pending');
+      var g = Art.GENRE_BY_ID[w.genre] || Art.GENRES[0];
+      var th = Art.THEME_BY_ID[w.theme] || Art.THEMES[0];
+      var author = [w.authorNo ? '<b>' + esc(w.authorNo) + '번</b>' : '', esc(w.authorName || '')].filter(Boolean).join(' ') || '작성자 없음';
+      var when = fmtDateTime(w.collectedAt || w.createdAt);
+      var len = (w.body || '').replace(/\s/g, '').length;
+      var excerpt = (w.body || '').replace(/\s+/g, ' ').trim();
+      return '<div class="rv-item is-' + st + (w.selected ? ' is-sel' : '') + '" data-id="' + w.id + '">' +
+        '<label class="rv-check" title="문집에 포함(확인 완료)"><input type="checkbox" data-ract="sel"' + (w.selected ? ' checked' : '') + (st === 'hide' ? ' disabled' : '') + ' aria-label="문집에 포함"></label>' +
+        '<img class="rv-thumb" src="' + CB.getArtURL(w) + '" alt="" loading="lazy">' +
+        '<div class="rv-main">' +
+          '<div class="rv-top"><b class="rv-title">' + esc(w.title || '제목 없는 글') + '</b><span class="rv-badge ' + st + '">' + RV_ICON[st] + ' ' + RV_LABEL[st] + '</span></div>' +
+          '<div class="rv-meta">' + author + '<span class="rv-dot">·</span>' + g.emoji + ' ' + esc(g.name) + '<span class="rv-dot">·</span>' + len + '자 <small>(공백 제외)</small><span class="rv-dot">·</span>' + esc(th.emoji + ' ' + th.name) + (when ? '<span class="rv-dot">·</span>' + esc(when) + (w.collectedAt ? ' 수집' : ' 작성') : '') + '</div>' +
+          '<div class="rv-excerpt">' + esc(excerpt) + '</div>' +
+        '</div>' +
+        '<div class="rv-acts">' +
+          '<div class="rv-toggle" role="group" aria-label="검수 상태">' +
+            '<button type="button" data-ract="rv" data-rv="ok" class="' + (st === 'ok' ? 'on-ok' : '') + '">✓ 확인 완료</button>' +
+            '<button type="button" data-ract="rv" data-rv="fix" class="' + (st === 'fix' ? 'on-fix' : '') + '">✎ 보완 필요</button>' +
+            '<button type="button" data-ract="rv" data-rv="hide" class="' + (st === 'hide' ? 'on-hide' : '') + '">🙈 숨김</button>' +
+          '</div>' +
+          '<div class="rv-mini">' +
+            '<button type="button" class="icon-btn" data-ract="edit" title="에디터에서 실명·오타 고치기">✏️ 실명·오타 수정</button>' +
+            '<button type="button" class="icon-btn danger" data-ract="del" title="이 작품 삭제">🗑 삭제</button>' +
+          '</div>' +
+        '</div>' +
+      '</div>';
+    }).join('');
+  }
+  CB.renderReviewList = renderReviewList;
+
+  function refreshAfterReview() {
+    CB.save();
+    CB.renderGallery();
+    updateCounts();
+    CB.renderCollect();
+    if (CB.renderBookRelated) CB.renderBookRelated();
+  }
+
+  function onReviewClick(e) {
+    var chip = e.target.closest('[data-rvfilter]');
+    if (chip) { CB.ui.rvFilter = chip.getAttribute('data-rvfilter'); renderReviewList(); return; }
+    var btn = e.target.closest('[data-ract]');
+    if (!btn || btn.tagName === 'INPUT') return;
+    var item = btn.closest('.rv-item');
+    if (!item) return;
+    var id = item.getAttribute('data-id');
+    var w = state.works.find(function (x) { return x.id === id; });
+    if (!w) return;
+    var act = btn.getAttribute('data-ract');
+    if (act === 'rv') {
+      var st = btn.getAttribute('data-rv');
+      CB.setReview(w, st);
+      refreshAfterReview();
+      CB.toast(st === 'ok' ? '✓ 확인 완료 — 문집에 포함돼요' : st === 'fix' ? '✎ 보완 필요 — 문집에서 잠시 빠졌어요' : '🙈 숨김 — 문집에서 빠졌어요');
+      return;
+    }
+    if (act === 'edit') {
+      CB.loadWorkIntoEditor(id);
+      CB.toast('에디터에서 고친 뒤 ✓ 저장을 누르면 돼요');
+      return;
+    }
+    if (act === 'del') {
+      CB.openModal('<h3>이 작품을 지울까요?</h3><p><b>' + esc(w.title || '제목 없는 글') + '</b> — ' + esc(w.authorNo ? w.authorNo + '번 ' : '') + esc(w.authorName || '') + '</p><p>지운 작품은 되돌릴 수 없어요.</p>' +
+        '<div class="modal-actions"><button type="button" class="btn ghost" data-mact="cancel">취소</button><button type="button" class="btn accent" data-mact="rv-del" data-id="' + id + '">지우기</button></div>');
+      return;
+    }
+  }
+
+  function onReviewChange(e) {
+    var cb = e.target.closest('input[data-ract="sel"]');
+    if (!cb) return;
+    var item = cb.closest('.rv-item');
+    if (!item) return;
+    var w = state.works.find(function (x) { return x.id === item.getAttribute('data-id'); });
+    if (!w) return;
+    if (cb.checked) CB.setReview(w, 'ok');
+    else if ((w.review || 'pending') === 'ok') CB.setReview(w, 'pending');
+    refreshAfterReview();
+  }
+
+  function onSummaryClick(e) {
+    var btn = e.target.closest('[data-cact]');
+    if (!btn) return;
+    var act = btn.getAttribute('data-cact');
+    if (act === 'pdf-ok') { if (CB.exportPDF) CB.exportPDF({ scope: 'ok' }); return; }
+    if (act === 'pdf-all') { if (CB.exportPDF) CB.exportPDF({ scope: 'all' }); return; }
+    if (act === 'all-ok') {
+      var vis = state.works.filter(function (w) { return !w.hidden && w.review !== 'hide'; });
+      if (!vis.length) { CB.toast('확인 완료로 바꿀 작품이 없어요'); return; }
+      CB.openModal('<h3>모두 확인 완료로 바꿀까요?</h3><p>숨김을 뺀 <b>' + vis.length + '편</b>을 모두 <b>확인 완료(문집 포함)</b>로 바꿔요.<br>실명·사생활이 없는지 먼저 눈으로 확인했나요?</p>' +
+        '<div class="modal-actions"><button type="button" class="btn ghost" data-mact="cancel">취소</button><button type="button" class="btn accent" data-mact="all-ok-go">모두 확인 완료</button></div>');
+      return;
+    }
+  }
+
+  CB.mergeWorks = function (list) {
+    var added = 0, dup = 0;
+    (list || []).forEach(function (raw) {
+      var w = normalizeWork(raw);
+      var dupW = state.works.find(function (x) {
+        return (raw && raw.id && x.id === raw.id) || (String(x.authorNo || '') === String(w.authorNo || '') && (x.title || '') === (w.title || '') && (x.body || '').trim() === (w.body || '').trim());
+      });
+      if (dupW) { dup++; return; }
+      if (!w.collectedAt) w.collectedAt = nowISO();
+      state.works.push(w); added++;
+    });
+    return { added: added, dup: dup };
+  };
 
   /* ---------- 페이지 카드 이미지 ---------- */
   function wrapText(ctx, text, maxWidth) {
@@ -1104,6 +1334,7 @@
 
   /* ---------- 뷰 전환 ---------- */
   CB.switchView = function (view) {
+    if (CB.ui.student && (view === 'book' || view === 'collect')) view = 'write';
     CB.ui.view = view;
     document.querySelectorAll('.view').forEach(function (s) { s.classList.toggle('active', s.id === 'view-' + view); });
     document.querySelectorAll('#tabs button').forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-view') === view); });
@@ -1213,6 +1444,29 @@
     $('btnBackupJson2').addEventListener('click', function () { if (CB.backupJSON) CB.backupJSON(); });
     $('btnGoBook').addEventListener('click', function () { CB.switchView('book'); });
 
+    // v2: 검수 목록 · 요약 바 · JSON 합치기
+    if ($('reviewList')) $('reviewList').addEventListener('click', onReviewClick);
+    if ($('reviewList')) $('reviewList').addEventListener('change', onReviewChange);
+    if ($('rvFilters')) $('rvFilters').addEventListener('click', onReviewClick);
+    if ($('reviewSummary')) $('reviewSummary').addEventListener('click', onSummaryClick);
+    if ($('btnMergeJson')) $('btnMergeJson').addEventListener('click', function () { $('inpMergeJson').click(); });
+    if ($('inpMergeJson')) $('inpMergeJson').addEventListener('change', function (e) {
+      var f = e.target.files && e.target.files[0];
+      if (!f) return;
+      var r = new FileReader();
+      r.onload = function () {
+        var data;
+        try { data = JSON.parse(String(r.result)); } catch (err) { CB.toast('JSON 파일을 읽지 못했어요'); return; }
+        if (!data || !Array.isArray(data.works)) { CB.toast('우리 반 문집 백업 파일이 아니에요'); return; }
+        var res = CB.mergeWorks(data.works);
+        CB.save(); CB.renderGallery(); updateCounts(); CB.renderCollect();
+        if (CB.renderBookRelated) CB.renderBookRelated();
+        CB.toast(res.added ? res.added + '편을 합쳤어요' + (res.dup ? ' (이미 있던 ' + res.dup + '편은 건너뜀)' : '') : '새로 합칠 작품이 없어요 (이미 있는 작품 ' + res.dup + '편)');
+      };
+      r.readAsText(f);
+      e.target.value = '';
+    });
+
     // 모달 클릭 위임
     $('modal').addEventListener('click', function (e) {
       if (e.target === $('modal')) { CB.closeModal(); return; }
@@ -1233,6 +1487,21 @@
         if (CB.ui.editingId === id) CB.ui.editingId = null;
         CB.save(); CB.renderGallery(); updateCounts(); if (CB.renderBookRelated) CB.renderBookRelated();
         CB.closeModal(); CB.toast('작품을 지웠어요');
+        return;
+      }
+      if (act === 'rv-del') {
+        var rid = btn.getAttribute('data-id');
+        state.works = state.works.filter(function (w) { return w.id !== rid; });
+        if (CB.ui.editingId === rid) CB.ui.editingId = null;
+        CB.save(); CB.renderGallery(); updateCounts(); CB.renderCollect(); if (CB.renderBookRelated) CB.renderBookRelated();
+        CB.closeModal(); CB.toast('작품을 지웠어요');
+        return;
+      }
+      if (act === 'all-ok-go') {
+        var okN = 0;
+        state.works.forEach(function (w) { if (!w.hidden && w.review !== 'hide') { CB.setReview(w, 'ok'); okN++; } });
+        refreshAfterReview();
+        CB.closeModal(); CB.toast(okN + '편을 모두 확인 완료로 바꿨어요');
         return;
       }
       if (act === 'copy-code') {
@@ -1262,7 +1531,7 @@
         var r = results[0] || {};
         if (r.ok) {
           CB.toast('📥 ' + (r.authorNo ? r.authorNo + '번 ' : '') + (r.authorName || '') + ' 작품 「' + r.title + '」을 불러왔어요', 3600);
-          CB.switchView('collect');
+          CB.switchView(CB.ui.student ? 'gallery' : 'collect');
         } else if (r.dup) CB.toast('이미 불러온 작품이에요 (중복)');
         else CB.toast('조각을 불러오지 못했어요');
       });
@@ -1273,6 +1542,7 @@
 
   /* ---------- 초기화 ---------- */
   CB.init = function () {
+    readModeParams();
     CB.load();
     wire();
 
@@ -1298,6 +1568,8 @@
     CB.renderGallery();
     CB.renderCollect();
     if (CB.initBook) CB.initBook();
+    if (CB.initShare) CB.initShare();
+    if (CB.applyStudentUI) CB.applyStudentUI();
   };
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', CB.init);

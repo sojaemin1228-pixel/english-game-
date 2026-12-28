@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Nanum+Myeongjo:wght@400;700;800&family=Nanum+Pen+Script&family=Gaegu:wght@400;700&family=Gowun+Dodum&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=1">
+<link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
 
@@ -26,12 +26,20 @@
     <button data-view="book">📖 문집 만들기</button>
     <button data-view="collect">🏫 모으기</button>
   </nav>
+  <div class="top-actions">
+    <button type="button" class="top-btn share" id="btnTopShare">📲 학생 공유 · QR</button>
+    <button type="button" class="top-btn teacher hidden" id="btnTeacherMode">🏫 선생님 모드로 전환</button>
+  </div>
 </header>
 
 <main>
   <!-- ================= 글쓰기 ================= -->
   <section class="view active" id="view-write">
     <div class="wrap">
+      <div class="student-banner" id="studentBanner">
+        <span class="sb-class" id="studentClassLabel">우리 반</span>
+        <span class="sb-text"><b>글쓰기 화면</b>이에요. 다 쓰면 <b>✓ 이 작품 저장하기</b> → <b>📤 QR로 내보내기</b>를 눌러 선생님께 보여 주세요. <small>(저절로 전송되지는 않아요)</small></span>
+      </div>
       <div class="write-grid">
         <div class="editor-card card">
           <div class="card-head">
@@ -136,8 +144,8 @@
       <div class="section-head">
         <div>
           <p class="eyebrow">WORKS</p>
-          <h2>우리 반 작품 모음</h2>
-          <p>글을 고치고, 순서를 바꾸고, 숨길 수 있어요. 문집에는 보이는 작품만 실려요.</p>
+          <h2 id="galleryTitle">우리 반 작품 모음</h2>
+          <p id="gallerySub">글을 고치고, 순서를 바꾸고, 숨길 수 있어요. 문집에는 보이는 작품만 실려요.</p>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap">
           <button class="btn ghost small" id="btnRestoreSamples" type="button">예시 작품 되돌리기</button>
@@ -222,7 +230,8 @@
             <div class="plan-list" id="planList"></div>
             <div class="book-actions" style="margin-top:14px">
               <button class="btn primary wide" id="btnRead" type="button">📖 책 펼쳐 보기</button>
-              <button class="btn accent" id="btnPrint" type="button">🖨 인쇄 · PDF 저장</button>
+              <button class="btn accent wide" id="btnPdfNow" type="button">📄 PDF 바로 다운로드 <small>(원클릭 · 실제 파일)</small></button>
+              <button class="btn ghost wide" id="btnPrint" type="button">🖨 인쇄 창으로 저장 (벡터 · 배경 그래픽 켜기)</button>
               <button class="btn ghost" id="btnExportHTML" type="button">📦 단일 HTML 책</button>
               <button class="btn ghost" id="btnBackupJson" type="button">💾 JSON 백업</button>
               <button class="btn ghost" id="btnImportJson" type="button">📥 JSON 불러오기</button>
@@ -235,16 +244,59 @@
     </div>
   </section>
 
-  <!-- ================= 모으기 ================= -->
+  <!-- ================= 모으기 · 확인 · PDF ================= -->
   <section class="view" id="view-collect">
     <div class="wrap">
       <div class="section-head">
         <div>
-          <p class="eyebrow">COLLECT</p>
-          <h2>우리 반 글 모으기</h2>
-          <p>서버를 쓰지 않고, 학생 기기에서 교사 기기로 QR·조각으로만 글을 옮겨요.</p>
+          <p class="eyebrow">COLLECT · REVIEW · PDF</p>
+          <h2>우리 반 글 모으기 · 확인 · 문집 PDF</h2>
+          <p>학생에게 공유할 QR을 띄우고, 모인 작품을 확인·검수한 뒤, 버튼 한 번으로 문집 PDF 파일을 받아요.</p>
         </div>
       </div>
+
+      <!-- 0) 학생 공유 링크 · QR -->
+      <div class="share-hero card" id="shareHero">
+        <div class="share-hero-copy">
+          <div class="sh-kicker">STEP 0 · 학생 배포</div>
+          <h3 class="sh-title">📲 학생 공유 링크 · QR</h3>
+          <p class="sh-desc">학생 태블릿·폰에서 이 링크나 QR을 열면 <b>글쓰기 화면만</b> 보여요. 문집 만들기·전체 삭제 같은 교사 기능은 숨겨져요.</p>
+          <div class="share-link-row">
+            <input type="text" id="shareLinkInput" class="share-link-input" readonly aria-label="학생 공유 링크">
+            <button type="button" class="btn primary small" id="btnCopyShare">🔗 링크 복사</button>
+          </div>
+          <div class="share-class-row">
+            <label for="shareClassInput">학급 코드 <small>(선택 · 링크에 붙어요)</small></label>
+            <input type="text" id="shareClassInput" maxlength="16" placeholder="예: 4-9" autocomplete="off">
+            <span class="share-class-hint" id="shareClassHint"></span>
+          </div>
+          <div class="share-actions">
+            <button type="button" class="btn accent" id="btnQrBoard">⛶ 전체화면 QR 띄우기 <small>(칠판·TV)</small></button>
+            <button type="button" class="btn ghost" id="btnShareModal">📲 링크·QR 크게 보기</button>
+            <button type="button" class="btn ghost" id="btnQrPng">🖼 QR 이미지(PNG) 저장</button>
+          </div>
+        </div>
+        <button type="button" class="share-hero-qr" id="shareHeroQrBtn" title="눌러서 크게 보기" aria-label="학생 공유 QR 크게 보기">
+          <span class="sh-qr-wrap" id="shareHeroQr"></span>
+          <span class="sh-qr-cap">눌러서 전체화면으로 띄우기 ⛶</span>
+        </button>
+      </div>
+
+      <div class="notice warn honest-note">⚠️ <b>자동 전송은 없어요.</b> 이 앱은 정적 GitHub Pages라서 학생이 저장을 눌러도 선생님 기기로 저절로 넘어오지 않아요. 학생이 <b>📤 QR로 내보내기</b> → 선생님이 <b>이 화면에서 QR 찍기(카메라) · 조각 붙여넣기 · JSON 파일 합치기</b>로 모아 주세요. 작품은 이 기기의 <b>localStorage(임시 보관)</b>에만 있어요.</div>
+
+      <!-- 1) 요약 바 + 검수 목록 -->
+      <div class="review-summary card" id="reviewSummary"></div>
+      <div class="review-card card">
+        <div class="card-head review-head">
+          <span class="step-no">✓</span>
+          <h3>받은 작품 확인 · 검수</h3>
+          <span class="note" id="rvNote"></span>
+          <span class="spacer"></span>
+          <div class="filter-chips rv-filters" id="rvFilters"></div>
+        </div>
+        <div class="review-list" id="reviewList"></div>
+      </div>
+
       <div class="collect-grid">
         <div class="collect-card card">
           <div class="card-head"><span class="step-no">1</span><h3>학생 조각 불러오기</h3></div>
@@ -258,6 +310,11 @@
             <button class="btn primary" id="btnImportPaste" type="button">이 조각 불러오기</button>
           </div>
           <div class="import-log" id="importLog"></div>
+          <div class="merge-json-row">
+            <div><b>📥 다른 기기에서 모은 JSON 파일 합치기</b><small>같은 작품(번호·제목·내용)은 건너뛰고 새 작품만 더해요.</small></div>
+            <button class="btn ghost small" id="btnMergeJson" type="button">JSON 파일 고르기</button>
+            <input type="file" id="inpMergeJson" accept="application/json,.json" hidden>
+          </div>
         </div>
 
         <div class="collect-card card">
@@ -276,6 +333,11 @@
             </div>
           </div>
           <div class="roll-grid" id="rollGrid"></div>
+          <div class="roll-legend">
+            <span><i class="rl rl-got"></i>모인 번호</span>
+            <span><i class="rl rl-dup"></i>같은 번호 여러 편</span>
+            <span><i class="rl rl-miss"></i>아직 안 모임</span>
+          </div>
           <div class="roll-stats" id="rollStats"></div>
         </div>
 
@@ -303,6 +365,7 @@
     <span class="rt-title" id="rtTitle">책 제목</span>
     <span class="rt-spacer"></span>
     <span class="rt-count" id="rtCount">1 / 1</span>
+    <button class="reader-fs reader-pdf" id="btnReaderPdf" type="button">📄 <span class="rp-long">PDF 바로 다운로드</span><span class="rp-short">PDF</span></button>
     <button class="reader-fs" id="btnReaderFs" type="button">⛶ 전체화면</button>
     <button class="reader-close" id="btnReaderClose" type="button">✕ 닫기</button>
   </div>
@@ -328,9 +391,48 @@
 <!-- 인쇄 전용 페이지들이 여기에 만들어져요 -->
 <div id="printRoot"></div>
 
-<script src="art.js?v=1"></script>
-<script src="qr.js?v=1"></script>
-<script src="app.js?v=1"></script>
-<script src="book.js?v=1"></script>
+<!-- 칠판·TV용 전체화면 QR -->
+<div class="qr-board" id="qrBoard" aria-hidden="true">
+  <div class="qb-top">
+    <div class="qb-brand"><span class="qb-mark">文</span><div><b>한 글 한 페이지</b><small>우리 반 문집 공방 · 글쓰기 입장</small></div></div>
+    <button type="button" class="qb-close" id="qbClose">✕ 닫기 <small>(Esc)</small></button>
+  </div>
+  <div class="qb-main">
+    <div class="qb-qr-card"><div class="qb-qr" id="qbQr"></div></div>
+    <div class="qb-side">
+      <div class="qb-class" id="qbClass">우리 반</div>
+      <h2 class="qb-title" id="qbTitle">한 글 한 페이지</h2>
+      <div class="qb-sub">휴대폰으로 QR을 찍고 들어와서 글을 써 보세요!</div>
+      <ol class="qb-steps">
+        <li>휴대폰 <b>카메라</b>나 <b>카카오톡 QR</b>로 왼쪽 QR을 찍어요.</li>
+        <li>열린 화면에서 글을 쓰고 <b>✓ 이 작품 저장하기</b>를 눌러요.</li>
+        <li><b>📤 QR로 내보내기</b> → 선생님이 <b>모으기</b> 탭에서 QR을 찍거나 조각을 붙여넣어요.</li>
+      </ol>
+      <div class="qb-url" id="qbUrl"></div>
+      <div class="qb-note">🔒 실명 대신 번호·별명을 권장해요. 교사용 문집 만들기·전체 삭제 메뉴는 학생 화면에 보이지 않아요.</div>
+    </div>
+  </div>
+</div>
+
+<!-- PDF 만들기 진행률 -->
+<div class="pdf-overlay" id="pdfOverlay" aria-hidden="true">
+  <div class="pdf-ov-card">
+    <div class="pdf-ov-spin"></div>
+    <b id="pdfOvTitle">📄 문집 PDF를 만들고 있어요</b>
+    <div class="pdf-ov-sub" id="pdfOvSub">준비 중…</div>
+    <div class="pdf-ov-bar"><i id="pdfOvBar"></i></div>
+    <p class="pdf-ov-hint">글꼴 · 삽화 · 종이 질감을 한 쪽씩 그려 넣는 중이에요. 잠시만 기다려 주세요.</p>
+  </div>
+</div>
+
+<!-- PDF 렌더링용 임시 무대 (화면 밖) -->
+<div id="pdfStage" aria-hidden="true"></div>
+
+<script src="art.js?v=2"></script>
+<script src="qr.js?v=2"></script>
+<script src="app.js?v=2"></script>
+<script src="book.js?v=2"></script>
+<script src="share.js?v=2"></script>
+<script src="pdf.js?v=2"></script>
 </body>
 </html>

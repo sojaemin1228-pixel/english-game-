@@ -22,8 +22,16 @@
   ];
 
   /* ---------- 문집 구성 ---------- */
-  function chaptersForBook() {
-    var works = state.works.filter(function (w) { return !w.hidden && ((w.title || '').trim() || (w.body || '').trim()); });
+  function workInBook(w, onlyOk) {
+    if (w.hidden || w.review === 'hide') return false;
+    if (onlyOk && w.review !== 'ok') return false;
+    return !!((w.title || '').trim() || (w.body || '').trim());
+  }
+  CB.workInBook = workInBook;
+
+  function chaptersForBook(opts) {
+    var onlyOk = !!(opts && opts.scope === 'ok');
+    var works = state.works.filter(function (w) { return workInBook(w, onlyOk); });
     var chapters = [];
     Art.GENRES.forEach(function (g) {
       var ws = works.filter(function (w) { return w.genre === g.id; });
@@ -65,9 +73,9 @@
     return chunks;
   }
 
-  CB.buildBookPages = function () {
+  CB.buildBookPages = function (opts) {
     var b = state.book;
-    var chapters = chaptersForBook();
+    var chapters = chaptersForBook(opts);
     var pages = [];
     pages.push({ type: 'cover' });
     pages.push({ type: 'titlepage' });
@@ -113,8 +121,8 @@
       '<div class="' + prefix + '-meta">' + meta + '</div>';
   }
 
-  function coverArtCount() {
-    return state.works.filter(function (w) { return !w.hidden && ((w.title || '').trim() || (w.body || '').trim()); }).length;
+  function coverArtCount(onlyOk) {
+    return state.works.filter(function (w) { return workInBook(w, onlyOk); }).length;
   }
 
   /* ---------- 문집 표지 (편집 화면용) ---------- */
@@ -220,11 +228,11 @@
   /* ---------- 페이지 HTML (리더·인쇄·단일 HTML 공용) ---------- */
   function folioOf(p) { return (p.type === 'work' || p.type === 'toc' || p.type === 'note' || p.type === 'colophon') ? String(p.index + 1) : ''; }
 
-  function readerCoverHTML() {
+  function readerCoverHTML(onlyOk) {
     var b = state.book;
     var lay = b.coverLayout || 'classic';
     var art = CB.getCoverArtURL(b);
-    var n = coverArtCount();
+    var n = coverArtCount(onlyOk);
     if (lay === 'classic') {
       return '<div class="bp-cover-art"><img src="' + art + '" alt=""></div>' +
         '<div style="position:absolute;inset:0;z-index:2;background:linear-gradient(180deg,rgba(20,12,6,.36),rgba(20,12,6,.16) 36%,rgba(20,12,6,.78) 100%)"></div>' +
@@ -245,7 +253,8 @@
       '<div class="bp-center" style="justify-content:center;padding-top:8%">' + coverTextHTML('bp-cover', b, n) + '</div>';
   }
 
-  function readerPageHTML(p, sideClass) {
+  function readerPageHTML(p, sideClass, opts) {
+    var onlyOk = !!(opts && opts.scope === 'ok');
     var b = state.book;
     var coverPal = (Art.THEME_BY_ID[b.coverTheme] || Art.THEMES[0]).pal;
     var cls = 'book-page type-' + p.type + ' ' + (sideClass || 'single');
@@ -280,7 +289,7 @@
       vars = varBase;
       if (p.type === 'cover') {
         cls += ' layout-cover';
-        inner = readerCoverHTML();
+        inner = readerCoverHTML(onlyOk);
       } else if (p.type === 'titlepage') {
         inner = '<div class="bp-titlepage-inner"><div class="t-small">우리 반 문집</div>' +
           '<h3 class="t-title">' + esc(b.title || '우리 반 문집') + '</h3>' +
@@ -295,7 +304,9 @@
             rows += '<div class="bp-toc-item"><span class="tt">' + esc(en.work.title || '제목 없는 글') + '</span><span class="dots"></span><span class="pg">' + en.page + '</span></div>';
           });
         });
-        inner = '<div class="bp-toc-inner"><h3 class="bp-toc-head">차례 <small>CONTENTS</small></h3><div class="bp-toc-list">' + rows + '</div></div>';
+        var tocN = 0;
+        p.chapters.forEach(function (ch) { tocN += ch.entries.length; });
+        inner = '<div class="bp-toc-inner"><h3 class="bp-toc-head">차례 <small>CONTENTS</small></h3><div class="bp-toc-list' + (tocN > 16 ? ' toc-many' : '') + '">' + rows + '</div></div>';
       } else if (p.type === 'chapter') {
         inner = '<div class="bp-chapter-inner"><div class="bp-chapter-no">CHAPTER ' + (p.no || 1) + '</div>' +
           '<h3 class="bp-chapter-title">' + p.genre.emoji + ' ' + p.genre.name + '</h3>' +
@@ -309,7 +320,7 @@
         inner = '<div class="bp-colophon-inner"><div class="c-mark">文</div>' +
           '<p class="c-title">' + esc(b.title || '우리 반 문집') + '</p>' +
           '<p class="c-line">' + esc(colophon).replace(/\n/g, '<br>') + '</p>' +
-          '<p class="c-line">지은이 · 우리 반 친구들<br>엮은이 · 담임 선생님<br>만든 날 · ' + dateStr + ' · ' + coverArtCount() + '편의 글</p>' +
+          '<p class="c-line">지은이 · 우리 반 친구들<br>엮은이 · 담임 선생님<br>만든 날 · ' + dateStr + ' · ' + coverArtCount(onlyOk) + '편의 글</p>' +
           '<p class="c-line">글꼴 · 고운바탕, 나눔명조, 나눔펜스크립트, 개구, 고운돋움 (Google Fonts)</p>' +
           '<p class="c-line" style="margin-top:4%;opacity:.9">ⓒ 우리 반 친구들 · 허락 없이 옮기지 마세요.</p></div>';
       }
@@ -444,7 +455,7 @@
 
   /* ---------- JSON 백업 / 불러오기 ---------- */
   CB.backupJSON = function () {
-    var data = { app: 'hangul-page-classbook', version: 1, exportedAt: new Date().toISOString(), works: state.works, book: state.book, collect: state.collect, checks: state.checks };
+    var data = { app: 'hangul-page-classbook', version: 2, exportedAt: new Date().toISOString(), works: state.works, book: state.book, collect: state.collect, checks: state.checks, share: state.share };
     var name = (state.book.title || '우리반-문집').replace(/[\\/:*?"<>|]/g, '').slice(0, 24) + '-백업-' + CB.ymd() + '.json';
     CB.download(name, JSON.stringify(data, null, 1), 'application/json;charset=utf-8');
     state.backupAt = Date.now(); CB.save();
@@ -667,6 +678,8 @@
 
     $id('btnRead').addEventListener('click', function () { CB.openReader(); });
     $id('btnPrint').addEventListener('click', function () { CB.openPrintModal(); });
+    if ($id('btnPdfNow')) $id('btnPdfNow').addEventListener('click', function () { if (CB.exportPDF) CB.exportPDF({ scope: 'all' }); });
+    if ($id('btnReaderPdf')) $id('btnReaderPdf').addEventListener('click', function () { if (CB.exportPDF) CB.exportPDF({ scope: 'all' }); });
     $id('btnExportHTML').addEventListener('click', function () { CB.exportStandalone(); });
     $id('btnBackupJson').addEventListener('click', function () { CB.backupJSON(); });
     $id('btnImportJson').addEventListener('click', function () { $id('inpJson').click(); });
