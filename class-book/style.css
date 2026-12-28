@@ -1269,3 +1269,113 @@ body.student-mode .privacy-note { background: rgba(255, 253, 248, 0.6); }
   .pin-input { font-size: 22px; letter-spacing: 0.24em; }
   .pin-modal .modal-actions .btn { flex: 1 1 auto; }
 }
+
+/* ==========================================================================
+   v4 — 학생 페이지 / 선생님 페이지 완전 분리 · 설정 0회 기본 제출함 · 짧은 학생 QR
+   ========================================================================== */
+.role-badge {
+  display: inline-flex; align-items: center; gap: 5px; flex: none;
+  font-size: 12.5px; font-weight: 800; letter-spacing: 0.02em; white-space: nowrap;
+  padding: 6px 13px; border-radius: 999px; border: 1px solid transparent;
+}
+.role-badge.student {
+  background: linear-gradient(180deg, #f6e2c8, #efd2ac); color: #7a3c17;
+  border-color: rgba(180, 86, 47, 0.35); box-shadow: 0 6px 14px -10px rgba(140, 60, 25, 0.7);
+}
+.role-badge.teacher {
+  background: linear-gradient(180deg, #3a2718, #2a1b10); color: #f3d8a8;
+  border-color: rgba(243, 207, 154, 0.45); box-shadow: 0 8px 18px -12px rgba(0, 0, 0, 0.8);
+}
+.student-page .brand { margin-right: auto; }
+@media (max-width: 720px) {
+  .role-badge { font-size: 11px; padding: 4px 9px; }
+  .student-page .topbar { gap: 6px 8px; }
+  .student-page .role-badge { order: 2; margin-left: auto; }
+  .student-page .tabs { order: 3; }
+}
+
+/* ---------- 선생님 전용 페이지: 짙은 에스프레소 톤 상단 바 ---------- */
+body.teacher-page .topbar {
+  background: linear-gradient(180deg, #312217 0%, #241811 100%);
+  border-bottom: 1px solid rgba(243, 207, 154, 0.22);
+  box-shadow: 0 14px 30px -22px rgba(0, 0, 0, 0.9);
+}
+body.teacher-page .brand-mark { background: linear-gradient(150deg, #d8a25a, #8a5a2b); color: #22150c; }
+body.teacher-page .brand b { color: #f7ead6; }
+body.teacher-page .brand small { color: #c9b294; }
+body.teacher-page .brand .role-badge.teacher { margin-left: 6px; background: rgba(243, 207, 154, 0.14); }
+body.teacher-page .tabs { background: rgba(255, 235, 205, 0.09); }
+body.teacher-page .tabs button { color: #e7d6bd; }
+body.teacher-page .tabs button:hover { background: rgba(255, 240, 220, 0.12); }
+body.teacher-page .tabs button.active { background: #f3e3c8; color: #2b1d13; box-shadow: 0 8px 16px -10px rgba(0, 0, 0, 0.8); }
+body.teacher-page .tabs button.active .count { background: rgba(43, 29, 19, 0.14); color: #2b1d13; }
+body.teacher-page .top-btn { background: rgba(255, 240, 220, 0.1); color: #f3e3c8; border-color: rgba(243, 207, 154, 0.3); text-decoration: none; }
+body.teacher-page .top-btn:hover { background: rgba(255, 240, 220, 0.2); }
+body.teacher-page .top-btn.share { background: linear-gradient(180deg, #d8a25a, #a8702f); color: #22150c; border-color: transparent; box-shadow: 0 10px 18px -12px rgba(0, 0, 0, 0.8); }
+body.teacher-page .site-foot b { color: #56493d; }
+body.teacher-page .site-foot .foot-link { color: var(--accent-dark); font-weight: 700; text-decoration: none; }
+
+/* ---------- 선생님 전용 진입 PIN 게이트 ---------- */
+.teacher-gate {
+  position: fixed; inset: 0; z-index: 3000; display: grid; place-items: center; overflow: auto;
+  padding: 26px 16px; background:
+    radial-gradient(900px 520px at 50% -10%, rgba(216, 162, 90, 0.32), rgba(216, 162, 90, 0) 62%),
+    linear-gradient(180deg, #2c1e15 0%, #1c130d 100%);
+}
+body.teacher-locked { overflow: hidden; }
+.gate-card {
+  width: min(432px, 100%); background: #fbf6ec; border-radius: 24px; padding: 30px 28px 24px;
+  border: 1px solid rgba(243, 207, 154, 0.5); text-align: center;
+  box-shadow: 0 40px 90px -36px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(255, 255, 255, 0.06);
+}
+.gate-brand { display: flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: 16px; }
+.gate-mark {
+  width: 42px; height: 42px; border-radius: 11px; display: grid; place-items: center;
+  background: linear-gradient(150deg, #d8a25a, #8a5a2b); color: #22150c;
+  font-family: var(--display); font-weight: 800; font-size: 21px;
+}
+.gate-brand b { display: block; font-family: var(--display); font-size: 18px; text-align: left; line-height: 1.2; color: #2b1d13; }
+.gate-brand small { display: block; font-size: 11px; letter-spacing: 0.08em; color: var(--muted); text-align: left; }
+.gate-badge { margin-bottom: 12px; }
+.gate-card h1 { font-family: var(--display); font-size: 26px; margin: 4px 0 8px; color: #22150c; }
+.gate-desc { font-size: 13.5px; line-height: 1.65; color: var(--ink-soft); margin: 0 0 16px; }
+.gate-field { margin-bottom: 2px; }
+.gate-submit { margin-top: 12px; padding: 13px 18px; font-size: 15px; width: 100%; }
+.gate-card .pin-fine { margin-top: 12px !important; }
+.gate-back { display: inline-block; margin-top: 14px; font-size: 12.5px; font-weight: 700; color: var(--accent-dark); text-decoration: none; }
+.gate-back:hover { text-decoration: underline; }
+@media (max-width: 720px) {
+  .gate-card { padding: 24px 18px 20px; }
+  .gate-card h1 { font-size: 22px; }
+}
+
+/* ---------- 접이식 「고급 · 제출함 주소 변경」 (inboxCard) ---------- */
+.inbox-card.inbox-adv { padding: 0; overflow: hidden; }
+.inbox-adv > .inbox-adv-head {
+  list-style: none; cursor: pointer; display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  padding: 16px 22px; margin: 0;
+}
+.inbox-adv > .inbox-adv-head::-webkit-details-marker { display: none; }
+.inbox-adv > .inbox-adv-head h3 { margin: 0; font-family: var(--display); font-size: 16px; }
+.inbox-adv > .inbox-adv-head .ina-hint { font-size: 12px; color: var(--muted); flex: 1 1 240px; }
+.inbox-adv > .inbox-adv-head::after {
+  content: '▾'; color: var(--accent); font-size: 15px; font-weight: 700; transition: transform 0.16s ease; margin-left: 4px;
+}
+.inbox-adv[open] > .inbox-adv-head::after { transform: rotate(180deg); }
+.inbox-adv[open] > .inbox-adv-head { border-bottom: 1px dashed var(--line); background: rgba(185, 138, 60, 0.07); }
+.inbox-adv > .inbox-adv-body { padding: 14px 22px 22px; }
+@media (max-width: 720px) {
+  .inbox-adv > .inbox-adv-head { padding: 13px 16px; }
+  .inbox-adv > .inbox-adv-body { padding: 12px 16px 18px; }
+}
+
+/* ---------- 학생 페이지 푸터 · 작은 선생님 페이지 링크 ---------- */
+.student-foot { display: flex; align-items: center; justify-content: center; gap: 10px 16px; flex-wrap: wrap; }
+.student-foot .teacher-link {
+  display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 700;
+  color: var(--muted); text-decoration: none; border: 1px dashed var(--line-strong);
+  border-radius: 999px; padding: 4px 10px; background: rgba(255, 255, 255, 0.4);
+}
+.student-foot .teacher-link:hover { color: var(--ink-soft); border-color: var(--accent); }
+.foot-link { color: var(--accent-dark); font-weight: 700; text-decoration: none; }
+.foot-link:hover { text-decoration: underline; }

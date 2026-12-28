@@ -7,9 +7,15 @@
   var CB = global.CB = global.CB || {};
   var U = Art._u;
 
-  var STORE_KEY = 'hangul-page-classbook-v1';
+  var STORE_KEY = 'hangul-page-classbook-v1';                // 선생님 페이지(교사 기기) 작품·문집 상태
   var DRAFT_KEY = 'hangul-page-classbook-draft-v1';
+  // v4: 학생 페이지는 별도 저장 공간 — 교사 기기에 있는 우리 반 작품이 학생 화면에 섞여 보이지 않아요.
+  var STUDENT_STORE_KEY = 'hangul-page-classbook-student-v1';
+  var STUDENT_DRAFT_KEY = 'hangul-page-classbook-student-draft-v1';
   var SAMPLE_TAG = 'sample-';
+  function isStudentRole() { return !!(CB.ui && CB.ui.role === 'student'); }
+  function storeKey() { return isStudentRole() ? STUDENT_STORE_KEY : STORE_KEY; }
+  function draftKey() { return isStudentRole() ? STUDENT_DRAFT_KEY : DRAFT_KEY; }
 
   /* ---------- 유틸 ---------- */
   function $(id) { return document.getElementById(id); }
@@ -165,7 +171,8 @@
 
   /* ---------- 상태 ---------- */
   function defaultSubmit() {
-    return { url: '', saveMode: 'append', email: '', emailOn: false, autoRefresh: false, lastSyncAt: 0, lastSyncNew: 0, lastSyncUpd: 0, lastCount: 0 };
+    // url '' = 앱에 내장된 기본 제출함(inbox.js DEFAULT_SUBMIT_URL) 사용. 교사가 바꾸면 그 주소가 우선.
+    return { url: '', saveMode: 'append', email: '', emailOn: false, autoRefresh: true, lastSyncAt: 0, lastSyncNew: 0, lastSyncUpd: 0, lastCount: 0 };
   }
   var state = {
     v: 3,
@@ -179,15 +186,18 @@
   };
   CB.state = state;
   CB.defaultSubmit = defaultSubmit;
-  CB.ui = { filter: 'all', search: '', view: 'write', editingId: null, backupReminded: false, student: false, classCode: '', rvFilter: 'all', submitUrl: '', mailTo: '', saveMode: '', submittingId: null, syncing: false, syncError: '', lastSyncResult: null };
-  var TEACHER_SESSION_KEY = 'hangul-page-classbook-teacher-v2';
+  CB.ui = { role: 'student', filter: 'all', search: '', view: 'write', editingId: null, backupReminded: false, student: true, classCode: '', rvFilter: 'all', submitUrl: '', mailTo: '', saveMode: '', submittingId: null, syncing: false, syncError: '', lastSyncResult: null };
 
+  // v4: 페이지 자체가 역할을 정해요 — <body data-role="student|teacher">
+  //  · student.html / index.html → 학생 전용 (2탭 · 교사 UI 없음)
+  //  · teacher.html → 선생님 전용 (PIN 게이트 · 모으기 기본)
   function readModeParams() {
     var p = null;
     try { p = new URLSearchParams(location.search); } catch (e) { p = null; }
-    var teacherFlag = false;
-    try { teacherFlag = sessionStorage.getItem(TEACHER_SESSION_KEY) === '1'; } catch (e) { }
-    CB.ui.student = !!(p && p.get('mode') === 'student' && !teacherFlag);
+    var role = (document.body && document.body.getAttribute('data-role') === 'teacher') ? 'teacher' : 'student';
+    CB.ui.role = role;
+    CB.ui.student = role === 'student';
+    CB.ui.view = role === 'teacher' ? 'collect' : 'write';
     CB.ui.classCode = p ? String(p.get('class') || '').trim().slice(0, 16) : '';
     CB.ui.submitUrl = p ? String(p.get('submit') || '').trim().slice(0, 800) : '';
     CB.ui.mailTo = p ? String(p.get('mail') || '').trim().slice(0, 120) : '';
@@ -235,7 +245,7 @@
 
   CB.save = function () {
     try {
-      localStorage.setItem(STORE_KEY, JSON.stringify({
+      localStorage.setItem(storeKey(), JSON.stringify({
         v: 3, works: state.works, book: state.book, collect: state.collect, checks: state.checks, share: state.share, submit: state.submit, backupAt: state.backupAt
       }));
     } catch (e) {
@@ -244,7 +254,7 @@
   };
   CB.load = function () {
     var raw = null;
-    try { raw = localStorage.getItem(STORE_KEY); } catch (e) { raw = null; }
+    try { raw = localStorage.getItem(storeKey()); } catch (e) { raw = null; }
     if (!raw) {
       // 학생 전용 모드의 새 기기에는 예시 작품을 넣지 않아요 (빈 공책에서 시작)
       state.works = CB.ui.student ? [] : SAMPLE_WORKS.map(function (w) { return JSON.parse(JSON.stringify(w)); });
@@ -296,12 +306,12 @@
   CB.saveDraftSoon = function () {
     clearTimeout(draftTimer);
     draftTimer = setTimeout(function () {
-      try { localStorage.setItem(DRAFT_KEY, JSON.stringify(Object.assign({}, draft, { editingId: CB.ui.editingId }))); } catch (e) { }
+      try { localStorage.setItem(draftKey(), JSON.stringify(Object.assign({}, draft, { editingId: CB.ui.editingId }))); } catch (e) { }
     }, 500);
   };
   CB.loadDraftFromStorage = function () {
     try {
-      var raw = localStorage.getItem(DRAFT_KEY);
+      var raw = localStorage.getItem(draftKey());
       if (!raw) return null;
       var d = JSON.parse(raw);
       var base = blankDraft();
@@ -919,7 +929,9 @@
     var w = CB.saveWork({ silent: true });
     if (!w) return;
     CB.encodeWorkCode(w).then(function (code) {
-      var base = location.origin + location.pathname;
+      // v4: QR을 찍으면 선생님 페이지(teacher.html)에서 조각을 불러와요.
+      var dir = location.pathname.replace(/[^/]*$/, '');
+      var base = location.origin + dir + 'teacher.html';
       var url = base + '#add=' + code;
       var tooLong = false;
       var qrSvg = '';
@@ -934,7 +946,7 @@
         html += '<p>글이 너무 길어 QR 한 장에 다 담기지 않아요. 아래 <b>조각 복사</b>로 전달해 주세요.</p>';
       } else {
         html += '<div class="qr-box"><div class="qr-canvas-wrap">' + qrSvg.replace('<svg ', '<svg width="100%" height="100%" ') + '</div>' +
-          '<div class="qr-meta">휴대폰 카메라로 찍으면 이 기기에 바로 추가돼요!<br>' + len + '자 · 조각 길이 ' + code.length + '자' + (warnLen ? ' · <span style="color:#9a3626">조금 촘촘해요. 잘 안 읽히면 조각 복사로!</span>' : '') + '</div></div>';
+          '<div class="qr-meta">선생님이 휴대폰 카메라로 찍으면 선생님 문집에 바로 추가돼요!<br>' + len + '자 · 조각 길이 ' + code.length + '자' + (warnLen ? ' · <span style="color:#9a3626">조금 촘촘해요. 잘 안 읽히면 조각 복사로!</span>' : '') + '</div></div>';
       }
       html += '<p style="font-size:12px;color:var(--muted);margin-top:6px">QR이 안 읽히면 아래 <b>조각</b>을 복사해 선생님께 보여 주세요.</p>' +
         '<textarea class="code-box" id="qrCodeBox" readonly rows="3">' + esc(code) + '</textarea>' +
@@ -1365,14 +1377,17 @@
 
   /* ---------- 이벤트 연결 ---------- */
   function wire() {
+    // v4: 학생 페이지에는 교사용 요소가 아예 없으므로, 없는 요소는 조용히 건너뛰어요.
+    function on(id, ev, fn) { var el = $(id); if (el) el.addEventListener(ev, fn); }
+
     // 탭
-    $('tabs').addEventListener('click', function (e) {
+    on('tabs', 'click', function (e) {
       var b = e.target.closest('button[data-view]');
       if (b) CB.switchView(b.getAttribute('data-view'));
     });
 
     // 장르 선택
-    $('genrePicker').addEventListener('click', function (e) {
+    on('genrePicker', 'click', function (e) {
       var b = e.target.closest('[data-genre]');
       if (!b) return;
       draft.genre = b.getAttribute('data-genre');
@@ -1385,6 +1400,7 @@
     var inp = function (id) { return $(id); };
     ['inpTitle', 'inpNo', 'inpName', 'inpBody'].forEach(function (id) {
       var el = inp(id);
+      if (!el) return;
       el.addEventListener('input', function () {
         readFormToDraft();
         if (id === 'inpNo') { var digits = el.value.replace(/[^0-9]/g, ''); if (digits !== el.value) el.value = digits; draft.authorNo = digits; }
@@ -1395,22 +1411,22 @@
       });
     });
 
-    $('btnIdea').addEventListener('click', function () { openIdeaBox(false); });
-    $('ideaBox').addEventListener('click', onIdeaBoxClick);
+    on('btnIdea', 'click', function () { openIdeaBox(false); });
+    on('ideaBox', 'click', onIdeaBoxClick);
 
-    $('btnNew').addEventListener('click', function () {
+    on('btnNew', 'click', function () {
       if ((draft.body || '').trim() && !CB.ui.editingId) {
         CB.openModal('<h3>새 글을 시작할까요?</h3><p>지금 쓰던 글은 아직 저장하지 않았어요. 새 글을 시작하면 이 화면의 초안이 사라져요.</p>' +
           '<div class="modal-actions"><button type="button" class="btn ghost" data-mact="close">취소</button><button type="button" class="btn accent" data-mact="new-draft">새 글 시작</button></div>');
       } else CB.newDraft();
     });
-    $('btnSave').addEventListener('click', function () { CB.saveWork(); });
-    if ($('btnSubmit')) $('btnSubmit').addEventListener('click', function () { if (CB.submitWork) CB.submitWork(); });
-    $('btnQR').addEventListener('click', function () { CB.openQRModal(); });
-    $('btnCardImg').addEventListener('click', function () { CB.saveCardImage(); });
+    on('btnSave', 'click', function () { CB.saveWork(); });
+    on('btnSubmit', 'click', function () { if (CB.submitWork) CB.submitWork(); });
+    on('btnQR', 'click', function () { CB.openQRModal(); });
+    on('btnCardImg', 'click', function () { CB.saveCardImage(); });
 
     // 분위기 후보
-    $('moodCandidates').addEventListener('click', function (e) {
+    on('moodCandidates', 'click', function (e) {
       var b = e.target.closest('.mood-chip');
       if (!b) return;
       draft.theme = b.getAttribute('data-theme');
@@ -1428,20 +1444,20 @@
       var el = $(id);
       if (el) el.addEventListener('click', onStudioClick);
     });
-    $('inpImage').addEventListener('change', onImagePick);
-    $('btnClearImage').addEventListener('click', function () { draft.image = null; rerenderArtNow(); CB.saveDraftSoon(); CB.toast('내 그림을 뺐어요'); });
-    $('btnReroll').addEventListener('click', function () { draft.seed = (Math.random() * 1e9) >>> 0; rerenderArtNow(); CB.saveDraftSoon(); });
+    on('inpImage', 'change', onImagePick);
+    on('btnClearImage', 'click', function () { draft.image = null; rerenderArtNow(); CB.saveDraftSoon(); CB.toast('내 그림을 뺐어요'); });
+    on('btnReroll', 'click', function () { draft.seed = (Math.random() * 1e9) >>> 0; rerenderArtNow(); CB.saveDraftSoon(); });
 
     // 작품 모음
-    $('galleryGrid').addEventListener('click', onGalleryClick);
-    $('filterChips').addEventListener('click', function (e) {
+    on('galleryGrid', 'click', onGalleryClick);
+    on('filterChips', 'click', function (e) {
       var chip = e.target.closest('[data-filter]');
       if (!chip) return;
       CB.ui.filter = chip.getAttribute('data-filter');
       CB.renderGallery();
     });
-    $('inpSearch').addEventListener('input', function (e) { CB.ui.search = e.target.value; CB.renderGallery(); });
-    $('btnRestoreSamples').addEventListener('click', function () {
+    on('inpSearch', 'input', function (e) { CB.ui.search = e.target.value; CB.renderGallery(); });
+    on('btnRestoreSamples', 'click', function () {
       var added = 0;
       SAMPLE_WORKS.forEach(function (s) {
         if (!state.works.some(function (w) { return w.id === s.id; })) { state.works.push(JSON.parse(JSON.stringify(s))); added++; }
@@ -1449,28 +1465,28 @@
       CB.save(); CB.renderGallery(); updateCounts(); if (CB.renderBookRelated) CB.renderBookRelated();
       CB.toast(added ? '예시 작품 ' + added + '편을 되돌렸어요' : '예시 작품은 이미 모두 있어요');
     });
-    $('btnClearAll').addEventListener('click', function () {
+    on('btnClearAll', 'click', function () {
       CB.openModal('<h3>작품을 모두 지울까요?</h3><p>지금 있는 <b>' + state.works.length + '편</b>의 작품이 이 기기에서 모두 사라져요. 되돌릴 수 없어요.</p><p>먼저 <b>문집 만들기 → JSON 백업</b>을 받아 두는 것을 권해요.</p>' +
         '<div class="modal-actions"><button type="button" class="btn ghost" data-mact="close">취소</button><button type="button" class="btn accent" data-mact="clear-all">전체 지우기</button></div>');
     });
 
     // 모으기
-    $('btnImportPaste').addEventListener('click', importPaste);
-    $('btnApplyRoll').addEventListener('click', function () {
+    on('btnImportPaste', 'click', importPaste);
+    on('btnApplyRoll', 'click', function () {
       var f = parseInt($('inpRollFrom').value, 10) || 1, t = parseInt($('inpRollTo').value, 10) || 28;
       if (t < f) { var tmp = f; f = t; t = tmp; }
       state.collect = { from: clamp(f, 1, 99), to: clamp(t, 1, 99) };
       CB.save(); CB.renderCollect(); CB.toast('번호 범위를 ' + state.collect.from + '~' + state.collect.to + '번으로 정했어요');
     });
-    $('btnBackupJson2').addEventListener('click', function () { if (CB.backupJSON) CB.backupJSON(); });
-    $('btnGoBook').addEventListener('click', function () { CB.switchView('book'); });
+    on('btnBackupJson2', 'click', function () { if (CB.backupJSON) CB.backupJSON(); });
+    on('btnGoBook', 'click', function () { CB.switchView('book'); });
 
     // v2: 검수 목록 · 요약 바 · JSON 합치기
-    if ($('reviewList')) $('reviewList').addEventListener('click', onReviewClick);
-    if ($('reviewList')) $('reviewList').addEventListener('change', onReviewChange);
-    if ($('rvFilters')) $('rvFilters').addEventListener('click', onReviewClick);
-    if ($('reviewSummary')) $('reviewSummary').addEventListener('click', onSummaryClick);
-    if ($('reviewSummary')) $('reviewSummary').addEventListener('change', function (e) {
+    on('reviewList', 'click', onReviewClick);
+    on('reviewList', 'change', onReviewChange);
+    on('rvFilters', 'click', onReviewClick);
+    on('reviewSummary', 'click', onSummaryClick);
+    on('reviewSummary', 'change', function (e) {
       if (e.target && e.target.id === 'chkAutoRefresh') {
         if (!state.submit) state.submit = defaultSubmit();
         state.submit.autoRefresh = !!e.target.checked;
@@ -1478,8 +1494,8 @@
         if (CB.onAutoRefreshChange) CB.onAutoRefreshChange(state.submit.autoRefresh);
       }
     });
-    if ($('btnMergeJson')) $('btnMergeJson').addEventListener('click', function () { $('inpMergeJson').click(); });
-    if ($('inpMergeJson')) $('inpMergeJson').addEventListener('change', function (e) {
+    on('btnMergeJson', 'click', function () { $('inpMergeJson').click(); });
+    on('inpMergeJson', 'change', function (e) {
       var f = e.target.files && e.target.files[0];
       if (!f) return;
       var r = new FileReader();

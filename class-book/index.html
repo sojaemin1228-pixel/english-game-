@@ -3,14 +3,29 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>한 글 한 페이지 — 학급 문집 공방</title>
-<meta name="description" content="학생의 시·글귀·일기·수필을 분위기 있는 삽화와 함께 학급 문집 책으로 엮는 웹앱">
+<title>한 글 한 페이지 — 학생 글쓰기</title>
+<meta name="description" content="학생 글쓰기 화면 — 번호·이름·제목·내용을 쓰고 선생님께 바로 제출해요">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Nanum+Myeongjo:wght@400;700;800&family=Nanum+Pen+Script&family=Gaegu:wght@400;700&family=Gowun+Dodum&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=3.1">
+<link rel="stylesheet" href="style.css?v=4">
+<script>
+/* v4: 예전 링크 호환 — ?mode=teacher 로 들어오면 선생님 페이지로, #add= 조각 QR이면 조각 불러오기가 있는 선생님 페이지로 보내요. */
+(function () {
+  try {
+    var q = new URLSearchParams(location.search);
+    if (q.get('mode') === 'teacher') {
+      q.delete('mode');
+      var qs = q.toString();
+      location.replace('teacher.html' + (qs ? '?' + qs : '') + location.hash);
+    } else if (location.hash && location.hash.indexOf('#add=') >= 0) {
+      location.replace('teacher.html' + location.search + location.hash);
+    }
+  } catch (e) { }
+})();
+</script>
 </head>
-<body>
+<body class="student-page student-mode" data-role="student">
 
 <header class="topbar">
   <div class="brand">
@@ -20,16 +35,11 @@
       <small>우리 반 문집 공방</small>
     </div>
   </div>
+  <span class="role-badge student" id="roleBadge">🎒 학생 글쓰기</span>
   <nav class="tabs" id="tabs" aria-label="메뉴">
     <button data-view="write" class="active">✍️ 글쓰기</button>
-    <button data-view="gallery">📚 작품 모음 <span class="count" id="workCount">0</span></button>
-    <button data-view="book">📖 문집 만들기</button>
-    <button data-view="collect">🏫 모으기</button>
+    <button data-view="gallery">📚 내 작품 <span class="count" id="workCount">0</span></button>
   </nav>
-  <div class="top-actions">
-    <button type="button" class="top-btn share" id="btnTopShare">📲 학생 공유 · QR</button>
-    <button type="button" class="top-btn teacher hidden" id="btnTeacherMode">🏫 선생님 모드로 전환</button>
-  </div>
 </header>
 
 <main>
@@ -38,7 +48,7 @@
     <div class="wrap">
       <div class="student-banner" id="studentBanner">
         <span class="sb-class" id="studentClassLabel">우리 반</span>
-        <span class="sb-text" id="studentBannerText"><b>글쓰기 화면</b>이에요. 다 쓰면 <b>✓ 이 작품 저장하기</b> → <b>📤 선생님께 제출하기</b>를 눌러 주세요. <small>(제출함이 연결돼 있으면 바로 전송돼요)</small></span>
+        <span class="sb-text" id="studentBannerText"><b>글쓰기 화면</b>이에요. 다 쓰면 <b>✓ 이 작품 저장하기</b> → <b>📤 선생님께 제출하기</b>를 누르면 선생님 제출함으로 바로 보내져요. <small>(제출 완료 시각이 표시돼요)</small></span>
       </div>
       <div class="write-grid">
         <div class="editor-card card">
@@ -85,7 +95,7 @@
           </div>
           <div class="submit-status" id="submitStatus" aria-live="polite"></div>
 
-          <p class="privacy-note" id="privacyNote">🔒 <b>번호와 이름</b>을 써 주세요. (학부모·외부 공개 시 문집 만들기에서 '번호만 표시'로 가릴 수 있어요.) 글은 이 기기에 저장되고, <b>📤 선생님께 제출하기</b>를 누르면 선생님 제출함(Google 스프레드시트)에 저장돼요. 제출함이 없을 때는 <b>📤 QR로 내보내기</b>로 넘겨 주세요.</p>
+          <p class="privacy-note" id="privacyNote">🔒 <b>번호와 이름</b>을 써 주세요. (문집에 실릴 때 선생님이 이름을 가릴 수 있어요.) 글은 이 기기에 저장되고, <b>📤 선생님께 제출하기</b>를 누르면 선생님 제출함(Google 스프레드시트)에 저장돼요. 제출함이 없을 때는 <b>📤 QR로 내보내기</b>로 넘겨 주세요.</p>
         </div>
 
         <div class="preview-col">
@@ -140,18 +150,14 @@
     </div>
   </section>
 
-  <!-- ================= 작품 모음 ================= -->
+  <!-- ================= 내 작품 ================= -->
   <section class="view" id="view-gallery">
     <div class="wrap">
       <div class="section-head">
         <div>
           <p class="eyebrow">WORKS</p>
-          <h2 id="galleryTitle">우리 반 작품 모음</h2>
-          <p id="gallerySub">글을 고치고, 순서를 바꾸고, 숨길 수 있어요. 문집에는 보이는 작품만 실려요.</p>
-        </div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap">
-          <button class="btn ghost small" id="btnRestoreSamples" type="button">예시 작품 되돌리기</button>
-          <button class="btn ghost small danger" id="btnClearAll" type="button">전체 지우기</button>
+          <h2 id="galleryTitle">내 작품</h2>
+          <p id="gallerySub">이 기기에 저장된 내 글이에요. 고치거나 지울 수 있어요.</p>
         </div>
       </div>
       <div class="gallery-tools">
@@ -162,356 +168,22 @@
     </div>
   </section>
 
-  <!-- ================= 문집 만들기 ================= -->
-  <section class="view" id="view-book">
-    <div class="wrap">
-      <div class="section-head">
-        <div>
-          <p class="eyebrow">ANTHOLOGY</p>
-          <h2>학급 문집 엮기</h2>
-          <p>표지와 판권지를 정하고, 책처럼 넘겨 보고, 인쇄·PDF·단일 HTML로 저장해요.</p>
-        </div>
-      </div>
-      <div class="book-grid">
-        <div class="book-form card" id="bookForm">
-          <div class="card-head"><span class="step-no">1</span><h3>문집 표지와 설정</h3></div>
-          <div class="field two">
-            <div><label for="bkTitle">책 제목</label><input type="text" id="bkTitle" maxlength="40" autocomplete="off"></div>
-            <div><label for="bkSubtitle">부제</label><input type="text" id="bkSubtitle" maxlength="50" autocomplete="off"></div>
-          </div>
-          <div class="field two">
-            <div><label for="bkClass">학급 표기 (비워도 돼요)</label><input type="text" id="bkClass" maxlength="20" placeholder="예: 우리 반 4학년" autocomplete="off"></div>
-            <div><label for="bkYear">연도 · 학기</label><input type="text" id="bkYear" maxlength="20" placeholder="2026년 겨울" autocomplete="off"></div>
-          </div>
-          <div class="field">
-            <label>표지 레이아웃</label>
-            <div class="cover-options" id="coverOptions"></div>
-          </div>
-          <div class="field two">
-            <div><label for="bkCoverTheme">표지 무드</label><select class="select-input" id="bkCoverTheme"></select></div>
-            <div><label for="bkCoverStyle">표지 삽화 스타일</label><select class="select-input" id="bkCoverStyle"></select></div>
-          </div>
-          <div class="field">
-            <label for="bkNote">작가의 말 · 우리 반 소개</label>
-            <textarea id="bkNote" rows="3" placeholder="우리 반 문집을 내는 마음, 아이들에게 전하고 싶은 말을 적어 주세요."></textarea>
-          </div>
-          <div class="field">
-            <label for="bkColophon">판권지 문구</label>
-            <textarea id="bkColophon" rows="2" placeholder="예: 이 책은 우리 반 친구들의 시, 글귀, 일기, 수필을 모아 만들었습니다."></textarea>
-          </div>
-
-          <div class="toggles">
-            <label class="toggle-row">
-              <input type="checkbox" id="bkPublic" checked>
-              <span><b>학부모 공개용 문집</b><small>작성자 이름은 가리고 번호만 표기해요. 공개 전 아래 검수 체크리스트를 꼭 확인하세요.</small></span>
-            </label>
-            <div class="studio-row">
-              <div><span class="ctl-label">페이지 크기</span><div class="chips" id="ctlPageSize"></div></div>
-              <div><span class="ctl-label">작성자 표기</span><div class="chips" id="ctlAuthorDisplay"></div></div>
-            </div>
-          </div>
-
-          <div class="notice">📌 <b>학기 초 개인정보 동의서</b>에 '학생 작품의 학급 문집 수록·학부모 공유'가 포함돼 있는지 확인하세요. 없으면 별도 동의가 필요해요.</div>
-
-          <div>
-            <span class="ctl-label">교사 검수 체크리스트 — 확인한 항목을 눌러 주세요</span>
-            <div class="checklist" id="checklist"></div>
-          </div>
-        </div>
-
-        <div class="book-preview-col">
-          <div class="cover-wrap">
-            <div class="book-cover cv-classic" id="bookCover"></div>
-          </div>
-          <div class="card" style="padding:18px 20px">
-            <div class="card-head" style="margin-bottom:10px">
-              <h3 style="font-size:16px">문집 차례 미리보기</h3>
-              <span class="spacer"></span>
-              <span class="note" id="planSummary"></span>
-            </div>
-            <div class="plan-list" id="planList"></div>
-            <div class="book-actions" style="margin-top:14px">
-              <button class="btn primary wide" id="btnRead" type="button">📖 책 펼쳐 보기</button>
-              <button class="btn accent wide" id="btnPdfNow" type="button">📄 PDF 바로 다운로드 <small>(원클릭 · 실제 파일)</small></button>
-              <button class="btn ghost wide" id="btnPrint" type="button">🖨 인쇄 창으로 저장 (벡터 · 배경 그래픽 켜기)</button>
-              <button class="btn ghost" id="btnExportHTML" type="button">📦 단일 HTML 책</button>
-              <button class="btn ghost" id="btnBackupJson" type="button">💾 JSON 백업</button>
-              <button class="btn ghost" id="btnImportJson" type="button">📥 JSON 불러오기</button>
-              <input type="file" id="inpJson" accept="application/json,.json" hidden>
-            </div>
-            <p class="privacy-note" style="margin-top:12px">문집을 만들기 전에 <b>수집 현황</b>에서 빠진 번호가 없는지 확인했나요? 빠진 번호는 <b>모으기</b> 탭에서 볼 수 있어요.</p>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- ================= 모으기 · 확인 · PDF ================= -->
-  <section class="view" id="view-collect">
-    <div class="wrap">
-      <div class="section-head">
-        <div>
-          <p class="eyebrow">COLLECT · REVIEW · PDF</p>
-          <h2>우리 반 글 모으기 · 확인 · 문집 PDF</h2>
-          <p>학생에게 공유할 QR을 띄우고, 모인 작품을 확인·검수한 뒤, 버튼 한 번으로 문집 PDF 파일을 받아요.</p>
-        </div>
-      </div>
-
-      <!-- 0) 실시간 제출함 연결 (v3) -->
-      <div class="inbox-card card" id="inboxCard">
-        <div class="card-head">
-          <span class="step-no">0</span>
-          <h3>📡 실시간 제출함 연결 <small>(Google 스프레드시트)</small></h3>
-          <span class="spacer"></span>
-          <span class="inbox-badge off" id="inboxBadge">⚪ 미연결</span>
-        </div>
-        <p class="inbox-desc">한 번만 연결해 두면 학생이 <b>📤 선생님께 제출하기</b>를 누를 때마다 글이 선생님의 <b>Google 스프레드시트</b>에 차곡차곡 쌓이고, 선생님은 아래 <b>🔄 제출함 불러오기</b>로 한 번에 가져와요.</p>
-        <div class="inbox-url-row">
-          <input type="text" id="inboxUrlInput" class="share-link-input" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off" spellcheck="false" aria-label="Apps Script 웹앱 URL">
-          <button type="button" class="btn ghost" id="btnInboxTest">🔌 연결 테스트</button>
-          <button type="button" class="btn primary" id="btnInboxSave">💾 저장</button>
-        </div>
-        <div class="inbox-status" id="inboxStatus">아직 연결되지 않았어요. 아래 <b>3단계 설정 가이드</b>로 Apps Script를 배포한 뒤 URL을 붙여넣어 주세요.</div>
-        <div class="inbox-row2">
-          <label class="inbox-opt" for="inboxSaveMode"><span>제출 저장 방식</span>
-            <select id="inboxSaveMode" class="select-input">
-              <option value="append">누적(append) · 제출할 때마다 새 행 — 이력 보존</option>
-              <option value="upsert">최신으로 덮어쓰기(upsert) · 같은 작품은 한 행만</option>
-            </select>
-          </label>
-          <button type="button" class="btn ghost small hidden" id="btnInboxDisconnect">🔌 연결 해제</button>
-        </div>
-
-        <details class="inbox-guide" id="inboxGuide">
-          <summary>📖 3단계 초간단 설정 가이드 + 원클릭 복사 Apps Script 코드</summary>
-          <div class="ig-body">
-            <ol class="ig-steps">
-              <li><b>시트 준비</b> — 새 Google 스프레드시트를 만들고(이름은 자유) 메뉴에서 <b>확장 프로그램 → Apps Script</b>를 엽니다.</li>
-              <li><b>코드 붙여넣기</b> — 기본 코드를 지우고 아래 <b>Code.gs</b>를 통째로 붙여넣은 뒤 저장(💾)합니다. 첫 실행 때 헤더 행은 자동으로 만들어져요.
-                <div class="ig-copy-row">
-                  <button type="button" class="btn accent small" id="btnCopyGs">📋 Apps Script 코드 원클릭 복사</button>
-                  <button type="button" class="btn ghost small" id="btnViewGs">⛶ 전체 코드 크게 보기</button>
-                  <button type="button" class="btn ghost small" id="btnDownloadGs">⬇️ Code.gs 파일로 저장</button>
-                </div>
-                <pre class="gs-preview" id="gsPreview"></pre>
-              </li>
-              <li><b>배포</b> — 오른쪽 위 <b>배포 → 새 배포</b> → 유형 <b>웹 앱</b> → <b>다음 사용자 권한으로 실행: 나</b>, <b>액세스 권한이 있는 사용자: 모든 사용자</b>로 고르고 <b>배포</b>를 누릅니다. (⚠️ ‘모든 사용자’를 고르지 않으면 학생 태블릿에서 제출이 막혀요.) 나온 <b>웹 앱 URL(…/exec)</b>을 복사해 위 칸에 붙여넣고 <b>연결 테스트 → 저장</b>!</li>
-            </ol>
-            <div class="notice">💡 코드를 고친 뒤에는 <b>배포 관리 → 수정 → 새 버전</b>으로 다시 배포해야 반영돼요. 제출은 <b>text/plain</b>으로 보내 CORS 사전 요청을 피했고, 불러오기는 <b>JSON + JSONP(callback=)</b>를 둘 다 지원해요.</div>
-          </div>
-        </details>
-
-        <details class="inbox-extra">
-          <summary>➕ 보조 옵션 · 이메일로도 사본 받기 (FormSubmit · 선택)</summary>
-          <div class="ie-body">
-            <label class="toggle-row"><input type="checkbox" id="inboxEmailOn"><span><b>제출할 때마다 선생님 이메일로도 사본 받기</b><small>FormSubmit을 쓰며, 이메일로는 <b>모아 보기만</b> 되고 앱의 <b>🔄 제출함 불러오기(자동 누적)</b>는 안 돼요. 자동 누적은 위 Google 스프레드시트 제출함이 담당해요.</small></span></label>
-            <div class="inbox-url-row" style="margin-top:8px">
-              <input type="text" id="inboxEmailInput" class="share-link-input" placeholder="선생님 이메일 (예: teacher@school.kr)" autocomplete="off" spellcheck="false" aria-label="이메일 수신 주소">
-            </div>
-            <p class="inbox-fine">🔒 입력한 이메일은 이 브라우저(localStorage)에만 저장돼요. 위 토글을 켰을 때만 학생 공유 링크에 붙어서 학생 제출 시 사본이 발송돼요. (공개용 QR에는 이메일이 들어가니 참고하세요)</p>
-          </div>
-        </details>
-      </div>
-
-      <!-- 0-1) 선생님 모드 비밀번호(PIN) 잠금 (v3.1) -->
-      <div class="lock-card card" id="lockCard">
-        <div class="card-head">
-          <span class="step-no lock-ico">🔐</span>
-          <h3>선생님 모드 비밀번호 <small>(학생 실수·장난 방지 잠금)</small></h3>
-          <span class="spacer"></span>
-          <span class="lock-badge default" id="lockBadge">기본값(1234) 사용 중</span>
-        </div>
-        <p class="lock-desc">학생 모드에서 <b>🏫 선생님 모드로 전환</b>을 누르면 비밀번호(PIN)를 물어봐요. 비밀번호를 바꾸면 아래 <b>학생 공유 링크 · QR</b>에도 해시(<code>pk=…</code>)로 자동 반영돼요.</p>
-        <div class="lock-btns">
-          <button type="button" class="btn primary small" id="btnLockChange">🔑 비밀번호 변경</button>
-          <button type="button" class="btn ghost small" id="btnLockToggle">🔓 잠금 끄기</button>
-          <button type="button" class="btn ghost small" id="btnLockReset">↩️ 기본값(1234)으로 초기화</button>
-        </div>
-        <div class="lock-status def" id="lockStatus"></div>
-        <p class="lock-honest">ℹ️ 정적 웹앱 특성상 서버 보안이 아닌 <b>학생 실수·장난 방지용 교실 잠금</b>이에요. 브라우저 데이터를 지우면 기본값(1234)으로 돌아가요.</p>
-      </div>
-
-      <!-- 1) 학생 공유 링크 · QR -->
-      <div class="share-hero card" id="shareHero">
-        <div class="share-hero-copy">
-          <div class="sh-kicker">STEP 1 · 학생 배포</div>
-          <h3 class="sh-title">📲 학생 공유 링크 · QR</h3>
-          <p class="sh-desc">학생 태블릿·폰에서 이 링크나 QR을 열면 <b>글쓰기 화면만</b> 보여요. 문집 만들기·전체 삭제 같은 교사 기능은 숨겨져요.</p>
-          <div class="share-link-row">
-            <input type="text" id="shareLinkInput" class="share-link-input" readonly aria-label="학생 공유 링크">
-            <button type="button" class="btn primary small" id="btnCopyShare">🔗 링크 복사</button>
-          </div>
-          <div class="share-class-row">
-            <label for="shareClassInput">학급 코드 <small>(선택 · 링크에 붙어요)</small></label>
-            <input type="text" id="shareClassInput" maxlength="16" placeholder="예: 4-9" autocomplete="off">
-            <span class="share-class-hint" id="shareClassHint"></span>
-          </div>
-          <div class="share-submit-state" id="shareSubmitState"></div>
-          <div class="share-actions">
-            <button type="button" class="btn accent" id="btnQrBoard">⛶ 전체화면 QR 띄우기 <small>(칠판·TV)</small></button>
-            <button type="button" class="btn ghost" id="btnShareModal">📲 링크·QR 크게 보기</button>
-            <button type="button" class="btn ghost" id="btnQrPng">🖼 QR 이미지(PNG) 저장</button>
-          </div>
-        </div>
-        <button type="button" class="share-hero-qr" id="shareHeroQrBtn" title="눌러서 크게 보기" aria-label="학생 공유 QR 크게 보기">
-          <span class="sh-qr-wrap" id="shareHeroQr"></span>
-          <span class="sh-qr-cap">눌러서 전체화면으로 띄우기 ⛶</span>
-        </button>
-      </div>
-
-      <div class="notice warn honest-note">📡 <b>실시간 제출함(Google 스프레드시트)을 위 Step 0에서 연결하면</b> 학생이 <b>📤 선생님께 제출하기</b>를 누르는 순간 글이 제출함에 차곡차곡 쌓이고, 아래 <b>🔄 제출함 불러오기</b>로 한 번에 가져와요. 제출함을 아직 연결하지 않았거나 네트워크가 막힐 때는 예전처럼 <b>📤 QR로 내보내기 → QR 찍기 · 조각 붙여넣기 · JSON 합치기</b>로도 모을 수 있어요.</div>
-
-      <!-- 1) 요약 바 + 검수 목록 -->
-      <div class="review-summary card" id="reviewSummary"></div>
-      <div class="review-card card">
-        <div class="card-head review-head">
-          <span class="step-no">✓</span>
-          <h3>받은 작품 확인 · 검수</h3>
-          <span class="note" id="rvNote"></span>
-          <span class="spacer"></span>
-          <div class="filter-chips rv-filters" id="rvFilters"></div>
-        </div>
-        <div class="review-list" id="reviewList"></div>
-      </div>
-
-      <div class="collect-grid">
-        <div class="collect-card card">
-          <div class="card-head"><span class="step-no">1</span><h3>학생 조각 불러오기</h3></div>
-          <ol class="steps-list">
-            <li>학생이 글을 저장하고 <b>📤 QR로 내보내기</b>를 눌러요.</li>
-            <li>학생 화면의 QR을 <b>휴대폰 카메라</b>로 찍으면 이 앱 주소가 열리며 이 기기에 바로 추가돼요.</li>
-            <li>QR이 잘 안 읽히면 학생이 <b>조각 복사</b>를 눌러 전해 준 글을 아래에 붙여넣고 <b>불러오기</b>를 누르세요. (한 줄에 하나씩 여러 개도 돼요.)</li>
-          </ol>
-          <textarea class="paste-area" id="inpPaste" placeholder="여기에 학생 조각(또는 …#add=… 링크)을 붙여넣으세요" spellcheck="false"></textarea>
-          <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:10px">
-            <button class="btn primary" id="btnImportPaste" type="button">이 조각 불러오기</button>
-          </div>
-          <div class="import-log" id="importLog"></div>
-          <div class="merge-json-row">
-            <div><b>📥 다른 기기에서 모은 JSON 파일 합치기</b><small>같은 작품(번호·제목·내용)은 건너뛰고 새 작품만 더해요.</small></div>
-            <button class="btn ghost small" id="btnMergeJson" type="button">JSON 파일 고르기</button>
-            <input type="file" id="inpMergeJson" accept="application/json,.json" hidden>
-          </div>
-        </div>
-
-        <div class="collect-card card">
-          <div class="card-head"><span class="step-no">2</span><h3>수집 현황 · 아직 안 모인 번호</h3></div>
-          <div class="field two">
-            <div>
-              <label>우리 반 번호 범위</label>
-              <div class="author-row">
-                <input type="number" id="inpRollFrom" min="1" max="99" value="1" aria-label="시작 번호">
-                <input type="number" id="inpRollTo" min="1" max="99" value="28" aria-label="끝 번호">
-              </div>
-            </div>
-            <div>
-              <label>&nbsp;</label>
-              <button class="btn ghost" id="btnApplyRoll" type="button">번호표 다시 그리기</button>
-            </div>
-          </div>
-          <div class="roll-grid" id="rollGrid"></div>
-          <div class="roll-legend">
-            <span><i class="rl rl-got"></i>모인 번호</span>
-            <span><i class="rl rl-dup"></i>같은 번호 여러 편</span>
-            <span><i class="rl rl-miss"></i>아직 안 모임</span>
-          </div>
-          <div class="roll-stats" id="rollStats"></div>
-        </div>
-
-        <div class="collect-card card" style="grid-column: 1 / -1">
-          <div class="card-head"><span class="step-no">3</span><h3>교사 마감 전 꼭! JSON 백업</h3></div>
-          <div class="notice warn">⚠️ <b>localStorage는 오래 보관을 약속하지 않아요.</b> 아이패드 사파리는 한동안 열지 않으면 사이트 데이터를 지우고, 학교 태블릿은 관리 정책으로 캐시가 초기화되곤 해요. 교사 기기 한 대에 30편이 모인 상태가 가장 위험해요. <b>문집 만들기로 넘어가기 전에 먼저 JSON 백업 파일을 받아 두세요.</b></div>
-          <div style="display:flex; gap:8px; flex-wrap:wrap">
-            <button class="btn accent" id="btnBackupJson2" type="button">💾 지금 JSON 백업 받기</button>
-            <button class="btn ghost" id="btnGoBook" type="button">📖 문집 만들기로 이동</button>
-          </div>
-          <p class="note" style="font-size:12px;color:var(--muted);margin:10px 0 0">· 학생이 쓴 글은 <b>수업이 끝나기 전에 QR 내보내기까지</b> 마쳐야 해요. 기기에 남은 글은 임시 보관이라고 알려 주세요.</p>
-        </div>
-      </div>
-    </div>
-  </section>
 </main>
 
-<footer class="site-foot">
-  <b>한 글 한 페이지</b> · 우리 반 문집 공방 — 모든 글은 이 기기(브라우저) 안에 저장되며, 선생님이 <b>제출함</b>을 연결한 경우에만 제출한 글이 선생님의 Google 스프레드시트로 전송돼요.
+<footer class="site-foot student-foot">
+  <span><b>한 글 한 페이지</b> · 우리 반 문집 공방 — 글은 이 기기에 저장되고, <b>📤 선생님께 제출하기</b>를 누르면 선생님 제출함으로 전해져요.</span>
+  <a class="teacher-link" id="studentTeacherLink" href="teacher.html">🔒 선생님 페이지</a>
 </footer>
-
-<!-- ================= 책 보기 (리더) ================= -->
-<div class="reader" id="reader" aria-hidden="true">
-  <div class="reader-top">
-    <span class="rt-title" id="rtTitle">책 제목</span>
-    <span class="rt-spacer"></span>
-    <span class="rt-count" id="rtCount">1 / 1</span>
-    <button class="reader-fs reader-pdf" id="btnReaderPdf" type="button">📄 <span class="rp-long">PDF 바로 다운로드</span><span class="rp-short">PDF</span></button>
-    <button class="reader-fs" id="btnReaderFs" type="button">⛶ 전체화면</button>
-    <button class="reader-close" id="btnReaderClose" type="button">✕ 닫기</button>
-  </div>
-  <div class="reader-stage" id="readerStage">
-    <div class="book" id="readerBook"></div>
-    <div class="turn-sheet" id="turnSheet"></div>
-  </div>
-  <div class="reader-bottom">
-    <div class="reader-progress"><i id="readerBar"></i></div>
-    <div class="reader-controls">
-      <button class="reader-nav" id="btnReaderPrev" type="button">← 이전</button>
-      <button class="reader-nav" id="btnReaderNext" type="button">다음 →</button>
-    </div>
-    <div class="reader-hint">← → 키로 넘기고, 모바일에서는 좌우로 밀어 넘겨요</div>
-  </div>
-</div>
 
 <div class="modal-backdrop" id="modal">
   <div class="modal" id="modalBox" role="dialog" aria-modal="true"></div>
 </div>
 <div class="toast" id="toast"></div>
 
-<!-- 인쇄 전용 페이지들이 여기에 만들어져요 -->
-<div id="printRoot"></div>
-
-<!-- 칠판·TV용 전체화면 QR -->
-<div class="qr-board" id="qrBoard" aria-hidden="true">
-  <div class="qb-top">
-    <div class="qb-brand"><span class="qb-mark">文</span><div><b>한 글 한 페이지</b><small>우리 반 문집 공방 · 글쓰기 입장</small></div></div>
-    <button type="button" class="qb-close" id="qbClose">✕ 닫기 <small>(Esc)</small></button>
-  </div>
-  <div class="qb-main">
-    <div class="qb-qr-card"><div class="qb-qr" id="qbQr"></div></div>
-    <div class="qb-side">
-      <div class="qb-class" id="qbClass">우리 반</div>
-      <h2 class="qb-title" id="qbTitle">한 글 한 페이지</h2>
-      <div class="qb-sub">휴대폰으로 QR을 찍고 들어와서 글을 써 보세요!</div>
-      <ol class="qb-steps" id="qbSteps">
-        <li>휴대폰 <b>카메라</b>나 <b>카카오톡 QR</b>로 왼쪽 QR을 찍어요.</li>
-        <li>열린 화면에서 글을 쓰고 <b>✓ 이 작품 저장하기</b> → <b>📤 선생님께 제출하기</b>를 눌러요.</li>
-        <li>제출함이 안 열리면 <b>📤 QR로 내보내기</b> → 선생님이 <b>모으기</b> 탭에서 불러와요.</li>
-      </ol>
-      <div class="qb-url" id="qbUrl"></div>
-      <div class="qb-note">🔒 번호와 이름을 써 주세요. (학부모·외부 공개 시 문집 만들기에서 '번호만 표시'로 가릴 수 있어요.) 교사용 문집 만들기·전체 삭제 메뉴는 학생 화면에 보이지 않아요.</div>
-    </div>
-  </div>
-</div>
-
-<!-- PDF 만들기 진행률 -->
-<div class="pdf-overlay" id="pdfOverlay" aria-hidden="true">
-  <div class="pdf-ov-card">
-    <div class="pdf-ov-spin"></div>
-    <b id="pdfOvTitle">📄 문집 PDF를 만들고 있어요</b>
-    <div class="pdf-ov-sub" id="pdfOvSub">준비 중…</div>
-    <div class="pdf-ov-bar"><i id="pdfOvBar"></i></div>
-    <p class="pdf-ov-hint">글꼴 · 삽화 · 종이 질감을 한 쪽씩 그려 넣는 중이에요. 잠시만 기다려 주세요.</p>
-  </div>
-</div>
-
-<!-- PDF 렌더링용 임시 무대 (화면 밖) -->
-<div id="pdfStage" aria-hidden="true"></div>
-
-<script src="art.js?v=3.1"></script>
-<script src="qr.js?v=3.1"></script>
-<script src="app.js?v=3.1"></script>
-<script src="book.js?v=3.1"></script>
-<script src="share.js?v=3.1"></script>
-<script src="pdf.js?v=3.1"></script>
-<script src="inbox.js?v=3.1"></script>
-<script src="lock.js?v=3.1"></script>
+<script src="art.js?v=4"></script>
+<script src="qr.js?v=4"></script>
+<script src="app.js?v=4"></script>
+<script src="share.js?v=4"></script>
+<script src="inbox.js?v=4"></script>
 </body>
 </html>

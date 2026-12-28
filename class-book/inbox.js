@@ -14,6 +14,11 @@
   var state = CB.state;
 
   var SYNC_INTERVAL = 30000;
+  // v4: 설정 제로 — 앱에 내장된 기본 제출함(Google Apps Script 웹앱 /exec).
+  //   localStorage가 비어 있는 새 기기·학생 태블릿에서도 열자마자 🟢 연결됨으로 동작해요.
+  //   교사가 다른 주소로 바꾸고 싶으면 모으기 탭의 「고급 · 제출함 주소 변경」에서 언제든 교체할 수 있어요.
+  var DEFAULT_SUBMIT_URL = 'https://script.google.com/macros/s/AKfycbw0985wkww913CqhkU78ySITcMg3drzIhSwmJDTSYzp_JWOwkCKov6xLIsPIQjXTgBM0g/exec';
+  CB.DEFAULT_SUBMIT_URL = DEFAULT_SUBMIT_URL;
   var autoTimer = null;
   var syncInboxPromise = null;
   var jsonpSeq = 0;
@@ -170,19 +175,32 @@ function doPost(e) {
     return false;
   };
   CB.getShareSubmitURL = function () {
+    // v4: 교사가 '기본 제출함이 아닌' 다른 주소로 바꿨을 때만 링크에 싣기
+    return CB.getCustomSubmitUrl();
+  };
+  CB.getCustomSubmitUrl = function () {
     var u = state.submit && state.submit.url ? String(state.submit.url).trim() : '';
-    return CB.isValidSubmitUrl(u) ? u : '';
+    if (!u || !CB.isValidSubmitUrl(u)) return '';
+    return u === DEFAULT_SUBMIT_URL ? '' : u;
+  };
+  // 이 화면이 실제로 제출·수합에 쓰는 주소: 링크/테스트 오버라이드(?submit=) → 교사가 바꾼 주소 → 기본 내장 주소
+  CB.getEffectiveSubmitUrl = function () {
+    if (CB.ui.submitUrl && CB.isValidSubmitUrl(CB.ui.submitUrl)) return CB.ui.submitUrl;
+    var u = state.submit && state.submit.url ? String(state.submit.url).trim() : '';
+    if (u && CB.isValidSubmitUrl(u)) return u;
+    return DEFAULT_SUBMIT_URL;
+  };
+  CB.isUsingDefaultSubmit = function () {
+    return CB.getEffectiveSubmitUrl() === DEFAULT_SUBMIT_URL;
   };
   CB.getShareMail = function () {
     var s = state.submit || {};
     return (s.emailOn && isEmail(s.email)) ? String(s.email).trim() : '';
   };
 
-  // 학생: 링크의 submit=/mail=/sm= 가 우선, 없으면 이 기기에 저장된 값
+  // 학생: 링크의 submit=/mail=/sm= 가 우선, 없으면 교사가 바꾼 주소, 그것도 없으면 기본 내장 제출함
   CB.getSubmitTarget = function () {
-    var url = '';
-    if (CB.ui.submitUrl && CB.isValidSubmitUrl(CB.ui.submitUrl)) url = CB.ui.submitUrl;
-    else if (state.submit && CB.isValidSubmitUrl(state.submit.url)) url = String(state.submit.url).trim();
+    var url = CB.getEffectiveSubmitUrl();
     var email = '';
     if (CB.ui.mailTo && isEmail(CB.ui.mailTo)) email = String(CB.ui.mailTo).trim();
     else if (state.submit && state.submit.emailOn && isEmail(state.submit.email)) email = String(state.submit.email).trim();
@@ -299,36 +317,41 @@ function doPost(e) {
     }), 12000);
   }
 
-  /* ---------- Step 0 카드 UI ---------- */
+  /* ---------- Step 0 카드 UI (v4: 기본 내장 · 접이식 고급 설정) ---------- */
   function setInboxMsg(type, html) { inboxMsg = html ? { type: type, html: html } : null; paintInboxStatus(); }
   function paintInboxStatus() {
     var st = $('inboxStatus');
     if (!st) return;
     var sub = state.submit || {};
-    var connected = CB.isValidSubmitUrl(sub.url);
+    var eff = CB.getEffectiveSubmitUrl();
+    var connected = !!eff;
+    var usingDef = CB.isUsingDefaultSubmit();
     if (inboxBusy) { st.className = 'inbox-status wait'; st.innerHTML = '⏳ 연결을 확인하고 있어요…'; return; }
     if (inboxMsg) { st.className = 'inbox-status ' + inboxMsg.type; st.innerHTML = inboxMsg.html; return; }
     if (connected) {
       st.className = 'inbox-status ok';
-      st.innerHTML = '🟢 <b>제출함 연결됨</b> — 학생 공유 링크·QR에 <code>submit=…</code> 주소가 자동으로 붙어요. 저장 방식: <b>' +
-        (sub.saveMode === 'upsert' ? '최신으로 덮어쓰기(upsert)' : '누적(append)') + '</b>' +
+      st.innerHTML = '🟢 <b>제출함 연결됨</b> — ' + (usingDef
+        ? '<b>기본 제출함</b>이 앱에 내장돼 있어 설정 없이 바로 쓸 수 있어요.'
+        : '교사가 바꾼 <b>제출함 주소</b>를 쓰고 있어요.') +
+        ' 저장 방식: <b>' + (sub.saveMode === 'upsert' ? '최신으로 덮어쓰기(upsert)' : '누적(append)') + '</b>' +
         (sub.lastSyncAt ? ' · 마지막 불러오기 <b>' + hhmm(sub.lastSyncAt) + '</b>' : '') +
         (sub.emailOn && isEmail(sub.email) ? ' · 📧 이메일 사본 켜짐' : '');
     } else {
       st.className = 'inbox-status off';
-      st.innerHTML = '아직 연결되지 않았어요. 아래 <b>3단계 설정 가이드</b>로 Apps Script를 배포한 뒤 URL을 붙여넣어 주세요.';
+      st.innerHTML = '아직 주소가 없어요. 아래 칸에 Apps Script 웹앱 URL을 붙여넣어 주세요.';
     }
   }
   function renderInboxUI() {
     var sub = state.submit || {};
-    var connected = CB.isValidSubmitUrl(sub.url);
+    var connected = !!CB.getEffectiveSubmitUrl();
+    var usingDef = CB.isUsingDefaultSubmit();
     var badge = $('inboxBadge');
     if (badge) {
       badge.className = 'inbox-badge ' + (connected ? 'on' : 'off');
-      badge.textContent = connected ? '🟢 연결됨' : '⚪ 미연결';
+      badge.textContent = connected ? (usingDef ? '🟢 연결됨 · 기본' : '🟢 연결됨 · 변경됨') : '⚪ 미연결';
     }
     var inp = $('inboxUrlInput');
-    if (inp && document.activeElement !== inp) inp.value = sub.url || '';
+    if (inp && document.activeElement !== inp) inp.value = (sub.url && CB.isValidSubmitUrl(sub.url)) ? sub.url : CB.getEffectiveSubmitUrl();
     var sm = $('inboxSaveMode');
     if (sm) sm.value = sub.saveMode === 'upsert' ? 'upsert' : 'append';
     var eo = $('inboxEmailOn');
@@ -336,7 +359,7 @@ function doPost(e) {
     var ei = $('inboxEmailInput');
     if (ei && document.activeElement !== ei) ei.value = sub.email || '';
     var dc = $('btnInboxDisconnect');
-    if (dc) dc.classList.toggle('hidden', !connected);
+    if (dc) dc.classList.toggle('hidden', !CB.getCustomSubmitUrl());
     paintInboxStatus();
   }
   CB.renderInboxUI = renderInboxUI;
@@ -361,7 +384,7 @@ function doPost(e) {
     if (btn) { btn.disabled = true; btn.textContent = '⏳ 확인 중…'; }
     fetchInbox(f.url).then(function (res) {
       inboxBusy = false;
-      setInboxMsg('ok', '✅ <b>연결 성공!</b> 제출함에 저장된 글이 <b>' + res.items.length + '건</b> 있어요. 이제 <b>💾 저장</b>을 누르면 학생 공유 링크·QR에 자동으로 붙어요.');
+      setInboxMsg('ok', '✅ <b>연결 성공!</b> 제출함에 저장된 글이 <b>' + res.items.length + '건</b> 있어요. 이 주소를 쓰려면 <b>💾 저장</b>을 누르세요.');
       CB.toast('연결 성공 · 제출함 ' + res.items.length + '건');
     }).catch(function (err) {
       inboxBusy = false;
@@ -385,27 +408,30 @@ function doPost(e) {
     var sub = state.submit;
     var oldUrl = sub.url || '';
     var oldEmail = sub.emailOn ? sub.email : '';
-    sub.url = f.url;
+    // 기본 내장 주소와 같으면 '' 로 저장 (기본값 사용)
+    sub.url = (f.url === DEFAULT_SUBMIT_URL) ? '' : f.url;
     sub.saveMode = f.saveMode;
     sub.email = f.email;
     sub.emailOn = !!(f.emailOn && isEmail(f.email));
-    if (oldUrl !== f.url) { sub.lastSyncAt = 0; sub.lastSyncNew = 0; sub.lastSyncUpd = 0; sub.lastCount = 0; }
+    if (oldUrl !== sub.url) { sub.lastSyncAt = 0; sub.lastSyncNew = 0; sub.lastSyncUpd = 0; sub.lastCount = 0; }
     CB.save();
     inboxMsg = null;
-    setInboxMsg('ok', '💾 저장했어요! 아래 <b>📲 학생 공유 링크 · QR</b> 주소에 <code>submit=…</code>이 자동으로 들어갔어요. QR을 다시 찍어 학생들에게 보여 주세요.');
+    setInboxMsg('ok', sub.url
+      ? '💾 저장했어요! 이제 학생은 이 제출함 주소로 글을 보내요. 바꾼 주소는 <b>학생 배포 링크 · QR</b>에도 자동으로 붙어요.'
+      : '💾 기본 제출함으로 저장했어요. 설정 없이 바로 제출·수합돼요.');
     renderInboxUI();
     if (CB.renderShareUI) CB.renderShareUI();
     if (CB.renderCollect) CB.renderCollect();
     if (CB.updateStudentSubmitCopy) CB.updateStudentSubmitCopy();
-    CB.toast('제출함을 저장했어요 — 공유 링크·QR에 자동 포함', 3000);
+    CB.toast(sub.url ? '제출함 주소를 바꿨어요 — 학생 배포 링크·QR에도 반영돼요' : '기본 제출함을 사용해요 — 설정 없이 바로 제출·수합', 3000);
     if (oldEmail !== (sub.emailOn ? sub.email : '')) CB.toast('📧 이메일 사본 설정도 저장했어요');
   }
 
   function disconnectInbox() {
-    CB.openModal('<h3>🔌 제출함 연결을 해제할까요?</h3>' +
-      '<p>저장된 Apps Script URL을 지워요. 이미 불러온 작품은 그대로 남아 있고, 학생 공유 링크·QR에서 <code>submit=</code>이 빠져요.</p>' +
+    CB.openModal('<h3>↩️ 기본 제출함으로 되돌릴까요?</h3>' +
+      '<p>교사가 바꾼 제출함 주소를 지우고, 앱에 내장된 <b>기본 제출함</b>으로 되돌려요. 이미 불러온 작품은 그대로 남아 있어요.</p>' +
       '<div class="modal-actions"><button type="button" class="btn ghost" data-mact="cancel">취소</button>' +
-      '<button type="button" class="btn accent" data-mact="inbox-disconnect-go">연결 해제</button></div>');
+      '<button type="button" class="btn accent" data-mact="inbox-disconnect-go">기본 제출함으로 되돌리기</button></div>');
   }
   function doDisconnect() {
     var sub = state.submit;
@@ -413,12 +439,12 @@ function doPost(e) {
     CB.save();
     CB.closeModal();
     inboxMsg = null;
-    setInboxMsg('off', '🔌 연결을 해제했어요. 이제 학생 공유 링크는 QR/조각 내보내기만 돼요.');
+    setInboxMsg('ok', '↩️ 기본 제출함으로 되돌렸어요 — 설정 없이 바로 제출·수합돼요.');
     renderInboxUI();
     if (CB.renderShareUI) CB.renderShareUI();
     if (CB.renderCollect) CB.renderCollect();
     if (CB.updateStudentSubmitCopy) CB.updateStudentSubmitCopy();
-    CB.toast('제출함 연결을 해제했어요');
+    CB.toast('기본 제출함으로 되돌렸어요');
   }
 
   function copyGs() {
@@ -534,7 +560,7 @@ function doPost(e) {
       status: 'submitted',
       saveMode: target.saveMode,
       seed: w.seed,
-      source: 'class-book-v3.1'
+      source: 'class-book-v4'
     };
   }
 
@@ -693,9 +719,10 @@ function doPost(e) {
     opts = opts || {};
     if (syncInboxPromise) return syncInboxPromise;
     var sub = state.submit || {};
-    if (!CB.isValidSubmitUrl(sub.url)) {
+    var syncUrl = CB.getEffectiveSubmitUrl();
+    if (!syncUrl) {
       if (!opts.auto) {
-        CB.toast('먼저 위 Step 0에서 실시간 제출함을 연결해 주세요 📡', 3000);
+        CB.toast('제출함 주소가 없어요 — 모으기 아래 고급 설정에서 확인해 주세요 📡', 3000);
         var card = $('inboxCard');
         if (card && card.scrollIntoView) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
       }
@@ -705,7 +732,7 @@ function doPost(e) {
     CB.ui.syncError = '';
     if (CB.renderSummaryBar) CB.renderSummaryBar();
 
-    var p = fetchInbox(sub.url).then(function (res) {
+    var p = fetchInbox(syncUrl).then(function (res) {
       var r = mergeInbox(res.items);
       sub.lastSyncAt = Date.now();
       sub.lastSyncNew = r.added;
@@ -731,7 +758,7 @@ function doPost(e) {
       CB.ui.syncing = false;
       CB.ui.syncError = (err && err.message) ? err.message : '불러오지 못했어요';
       if (CB.renderSummaryBar) CB.renderSummaryBar();
-      CB.toast('😢 제출함을 불러오지 못했어요: ' + CB.ui.syncError, 4000);
+      if (!opts.auto) CB.toast('😢 제출함을 불러오지 못했어요: ' + CB.ui.syncError, 4000);
       return null;
     }).then(function (r) {
       syncInboxPromise = null;
@@ -743,7 +770,8 @@ function doPost(e) {
 
   CB.syncBarHTML = function () {
     var sub = state.submit || {};
-    var connected = CB.isValidSubmitUrl(sub.url);
+    var connected = !!CB.getEffectiveSubmitUrl();
+    var usingDef = CB.isUsingDefaultSubmit();
     var syncing = !!CB.ui.syncing;
     var info;
     if (CB.ui.syncError) {
@@ -751,14 +779,14 @@ function doPost(e) {
     } else if (syncing) {
       info = '⏳ 제출함에서 학생 글을 불러오는 중…';
     } else if (!connected) {
-      info = '제출함 미연결 — 위 <b>Step 0</b>에서 Apps Script URL을 저장하면 학생 글이 여기로 바로 쌓여요.';
+      info = '제출함 미연결 — 고급 설정에서 Apps Script URL을 확인해 주세요.';
     } else if (sub.lastSyncAt) {
       var d = new Date(sub.lastSyncAt);
       info = '마지막 불러오기 <b>' + pad2(d.getHours()) + ':' + pad2(d.getMinutes()) + '</b> · 신규 <b>' + (sub.lastSyncNew || 0) + '</b>편' +
         (sub.lastSyncUpd ? ' · 업데이트 <b>' + sub.lastSyncUpd + '</b>편' : '') +
-        ' <small>(제출함 ' + (sub.lastCount || 0) + '건)</small>';
+        ' <small>(제출함 ' + (sub.lastCount || 0) + '건' + (usingDef ? ' · 기본 제출함' : '') + ')</small>';
     } else {
-      info = '제출함 <b>연결됨</b> · 아직 불러오지 않았어요 — <b>🔄 제출함 불러오기</b>를 눌러 주세요.';
+      info = '제출함 <b>연결됨</b>' + (usingDef ? ' (기본)' : '') + ' · 아직 불러오지 않았어요 — <b>🔄 제출함 불러오기</b>를 눌러 주세요.';
     }
     return '<div class="rs-sync">' +
       '<button type="button" class="btn rs-sync-btn" data-cact="sync"' + (syncing ? ' disabled' : '') + '>' +
@@ -781,13 +809,20 @@ function doPost(e) {
     if (autoTimer) return;
     autoTimer = setInterval(function () {
       var sub = state.submit || {};
-      if (!sub.autoRefresh || !CB.isValidSubmitUrl(sub.url)) return;
+      if (!sub.autoRefresh || !CB.getEffectiveSubmitUrl()) return;
       if (CB.ui.view !== 'collect') return;
       if (document.hidden) return;
       if (CB.ui.syncing) return;
       CB.syncInbox({ auto: true });
     }, SYNC_INTERVAL);
   }
+
+  // v4: 선생님 페이지(teacher.html) PIN 게이트를 통과하면 자동으로 제출함 GET을 1회 실행해요.
+  CB.onTeacherUnlocked = function () {
+    if (CB.ui.role !== 'teacher') return;
+    if (CB.renderCollect) CB.renderCollect();
+    setTimeout(function () { CB.syncInbox({ auto: true, initial: true }); }, 80);
+  };
 
   /* ---------- 학생 화면 문구 ---------- */
   CB.updateStudentSubmitCopy = function () {
@@ -804,7 +839,7 @@ function doPost(e) {
     }
     var pn = $('privacyNote');
     if (pn) {
-      var nameHint = '🔒 <b>번호와 이름</b>을 써 주세요. (학부모·외부 공개 시 문집 만들기에서 \'번호만 표시\'로 가릴 수 있어요.) ';
+      var nameHint = '🔒 <b>번호와 이름</b>을 써 주세요. (문집에 실릴 때 선생님이 이름을 가릴 수 있어요.) ';
       if (target.url || target.email) {
         pn.innerHTML = nameHint + '글은 이 기기에 저장되고, <b>📤 선생님께 제출하기</b>를 누르면 ' +
           (target.url ? '선생님 제출함(Google 스프레드시트)' : '선생님 이메일') +

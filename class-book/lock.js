@@ -1,12 +1,13 @@
 /* ==========================================================================
-   lock.js — v3.1 선생님 모드 비밀번호(PIN) 잠금
-   - 학생 모드에서 「🏫 선생님 모드로 전환」을 누르면 PIN 입력 모달
+   lock.js — 선생님 페이지 비밀번호(PIN) 잠금 · 진입 게이트 (v4)
+   - v4: teacher.html을 열면 「🏫 선생님 전용」 PIN 게이트가 먼저 뜨고, 통과해야 열려요.
+         (같은 탭 세션에서는 한 번 통과하면 새로고침해도 유지)
    - PIN은 평문 비교 없이 SHA-256 해시 앞 16자리로만 비교해요.
        · Web Crypto(crypto.subtle.digest) 우선, http:// 로컬에서도 되도록 순수 JS SHA-256 폴백 포함
    - 기본 PIN은 1234 (해시만 코드에 있음 · 평문 '1234' 비교문 없음)
    - 5회 연속 오입력 시 15초 잠금(카운트다운)
    - 교사 설정(모으기 탭): 비밀번호 변경(4~12자 2회 확인) · 잠금 끄기/켜기 · 기본값으로 초기화
-   - 교사가 바꾼 비밀번호는 학생 공유 링크·QR에 &pk=<해시 앞 16자> 로만 실려요. (잠금 끄면 pk=off)
+   - 교사가 바꾼 비밀번호는 학생 배포 링크에 &pk=<해시 앞 16자> 로만 실려요. (잠금 끄면 pk=off)
    - 정적 웹앱이라 서버 보안이 아닌 '학생 실수·장난 방지용 교실 잠금'이에요.
    ========================================================================== */
 (function (global) {
@@ -17,6 +18,7 @@
 
   var LOCK_KEY = 'hangul-page-classbook-pin-v1';       // { v:1, hash, custom, off }
   var FAIL_KEY = 'hangul-page-classbook-pin-fail-v1';  // { n, until }
+  var GATE_SESSION_KEY = 'hangul-page-classbook-teacher-gate-v4'; // 같은 탭 세션에서 선생님 페이지 잠금 해제 유지
 
   // SHA-256("1234") — 기본 PIN의 해시값 (평문은 비교에 쓰지 않아요)
   var DEFAULT_HASH = '03ac674216f3e15c761ee1a5e255f067953623c8b388b4459e13f978d7c846f4';
@@ -367,13 +369,13 @@
     if (st) {
       if (c.off) {
         st.className = 'lock-status off';
-        st.innerHTML = '지금은 <b>잠금이 꺼져</b> 있어요 — 학생 모드에서 <b>🏫 선생님 모드로 전환</b>을 누르면 비밀번호 없이 바로 바뀌어요. 공유 링크·QR에는 <code>pk=off</code>가 붙어요.';
+        st.innerHTML = '지금은 <b>잠금이 꺼져</b> 있어요 — <b>선생님 페이지(teacher.html)</b>를 열면 비밀번호 없이 바로 들어갈 수 있어요. 학생 배포 링크에 <code>pk=off</code>가 붙어요.';
       } else if (c.custom) {
         st.className = 'lock-status on';
-        st.innerHTML = '🟢 <b>직접 설정한 비밀번호</b> 사용 중 — 학생 공유 링크·QR에 해시 앞 16자리 <code>pk=' + esc(c.hash.slice(0, PREFIX_LEN)) + '</code>가 자동으로 붙어요. 평문 비밀번호는 링크에 들어가지 않아요.';
+        st.innerHTML = '🟢 <b>직접 설정한 비밀번호</b> 사용 중 — 선생님 페이지를 열 때 이 비밀번호를 물어봐요. 학생 배포 링크에 해시 앞 16자리 <code>pk=' + esc(c.hash.slice(0, PREFIX_LEN)) + '</code>가 자동으로 붙어요. 평문 비밀번호는 링크에 들어가지 않아요.';
       } else {
         st.className = 'lock-status def';
-        st.innerHTML = '🔐 <b>기본 비밀번호(1234)</b> 사용 중 — 공유 링크·QR에는 따로 <code>pk=</code> 값이 붙지 않아요. 비밀번호를 바꾸면 링크·QR에도 자동으로 반영돼요.';
+        st.innerHTML = '🔐 <b>기본 비밀번호(1234)</b> 사용 중 — 선생님 페이지(teacher.html)를 열 때 물어봐요. 기본값일 때는 링크에 <code>pk=</code> 값이 붙지 않아요. 비밀번호를 바꾸면 링크에도 자동으로 반영돼요.';
       }
     }
   }
@@ -466,8 +468,8 @@
   CB.savePinChange = savePinChange;
 
   function askLockOff() {
-    CB.openModal('<h3>🔐 선생님 모드 잠금을 끌까요?</h3>' +
-      '<p>끄면 학생 모드에서 <b>🏫 선생님 모드로 전환</b>을 누를 때 비밀번호를 묻지 않아요. 학생 공유 링크·QR에는 <code>pk=off</code>가 붙어 학생 태블릿에서도 잠금이 꺼져요.</p>' +
+    CB.openModal('<h3>🔐 선생님 페이지 잠금을 끌까요?</h3>' +
+      '<p>끄면 <b>선생님 페이지(teacher.html)</b>를 열 때 비밀번호를 묻지 않아요. 학생 배포 링크에는 <code>pk=off</code>가 붙어 학생 태블릿에서도 잠금이 꺼져요.</p>' +
       '<div class="modal-actions"><button type="button" class="btn ghost" data-mact="close">취소</button>' +
       '<button type="button" class="btn accent" data-mact="pin-lock-off-go">잠금 끄기</button></div>', false);
   }
@@ -509,6 +511,144 @@
   }
   CB.doLockReset = doLockReset;
 
+  /* ---------- v4: 선생님 전용 페이지(teacher.html) 진입 게이트 ---------- */
+  var gateOpen = false, gateTimer = null, gateBusy = false, gateShakeTimer = null;
+
+  function gateEl(id) { return document.getElementById(id); }
+  function gateSetMsg(html, cls) {
+    var el = gateEl('gateMsg');
+    if (!el) return;
+    el.className = 'pin-msg gate-msg' + (cls ? ' ' + cls : '');
+    el.innerHTML = html || '';
+  }
+  function gateShake() {
+    var wrap = gateEl('gateFieldWrap');
+    if (!wrap) return;
+    wrap.classList.remove('shake');
+    void wrap.offsetWidth;
+    wrap.classList.add('shake');
+    clearTimeout(gateShakeTimer);
+    gateShakeTimer = setTimeout(function () { wrap.classList.remove('shake'); }, 520);
+  }
+  function gateControls(disabled) {
+    var inp = gateEl('gatePin'), btn = gateEl('btnGateSubmit');
+    if (inp) inp.disabled = !!disabled;
+    if (btn) { btn.disabled = !!disabled; btn.textContent = disabled ? '잠시 후 다시' : '🔓 들어가기'; }
+  }
+  function stopGateTimer() { if (gateTimer) { clearInterval(gateTimer); gateTimer = null; } }
+  function gateCountdown() {
+    stopGateTimer();
+    var f = readFail();
+    if (!f.until) { gateControls(false); return; }
+    gateControls(true);
+    function tick() {
+      var left = Math.ceil((f.until - Date.now()) / 1000);
+      if (left <= 0) {
+        stopGateTimer();
+        writeFail({ n: 0, until: 0 });
+        gateControls(false);
+        gateSetMsg('✅ 이제 다시 입력할 수 있어요.', 'ok');
+        var inp = gateEl('gatePin'); if (inp) { inp.value = ''; try { inp.focus(); } catch (e) { } }
+        return;
+      }
+      gateSetMsg('🔒 <b>5회 연속 틀려서 잠겼어요.</b> <span id="gateCount">' + left + '</span>초 뒤에 다시 시도할 수 있어요.', 'lock');
+      var cEl = gateEl('gateCount');
+      if (cEl) cEl.textContent = String(left);
+    }
+    tick();
+    gateTimer = setInterval(tick, 250);
+  }
+  function gateUnlock() {
+    stopGateTimer();
+    gateOpen = false;
+    gateBusy = false;
+    try { sessionStorage.setItem(GATE_SESSION_KEY, '1'); } catch (e) { }
+    writeFail({ n: 0, until: 0 });
+    var g = gateEl('teacherGate');
+    if (g) { g.classList.add('hidden'); g.setAttribute('aria-hidden', 'true'); }
+    document.body.classList.remove('teacher-locked');
+    var inp = gateEl('gatePin'); if (inp) { inp.value = ''; inp.disabled = false; }
+    if (CB.onTeacherUnlocked) CB.onTeacherUnlocked();
+  }
+  function gateAttempt() {
+    if (!gateOpen || gateBusy) return;
+    var f = readFail();
+    if (Date.now() < f.until) { gateCountdown(); return; }
+    var inp = gateEl('gatePin');
+    var pin = inp ? String(inp.value || '') : '';
+    if (!pin) { gateSetMsg('비밀번호를 입력해 주세요.', 'err'); gateShake(); if (inp) inp.focus(); return; }
+    var prefix = effectivePrefix();
+    if (!prefix) { gateUnlock(); return; }
+    gateBusy = true;
+    var btn = gateEl('btnGateSubmit');
+    if (btn) { btn.disabled = true; btn.textContent = '확인 중…'; }
+    CB.sha256Hex(pin).then(function (hex) {
+      gateBusy = false;
+      if (hex.slice(0, PREFIX_LEN) === prefix) { gateUnlock(); return; }
+      if (btn) { btn.disabled = false; btn.textContent = '🔓 들어가기'; }
+      var cur = readFail();
+      var next = (cur.until && Date.now() < cur.until) ? cur : { n: cur.n, until: 0 };
+      next.n = (next.n || 0) + 1;
+      if (next.n >= MAX_FAIL) {
+        next.n = 0;
+        next.until = Date.now() + LOCK_SECONDS * 1000;
+        writeFail(next);
+        if (inp) inp.value = '';
+        gateShake();
+        gateCountdown();
+      } else {
+        writeFail(next);
+        if (inp) inp.value = '';
+        gateSetMsg('비밀번호가 맞지 않아요 <small>(' + (MAX_FAIL - next.n) + '회 더 틀리면 15초 동안 잠겨요)</small>', 'err');
+        gateShake();
+        if (inp) { try { inp.focus(); } catch (e) { } }
+      }
+    }).catch(function () {
+      gateBusy = false;
+      if (btn) { btn.disabled = false; btn.textContent = '🔓 들어가기'; }
+      gateSetMsg('확인 중 문제가 생겼어요. 잠시 뒤 다시 시도해 주세요.', 'err');
+    });
+  }
+  function gateToggleEye() {
+    var inp = gateEl('gatePin'), btn = gateEl('btnGateEye');
+    if (!inp) return;
+    var show = inp.type === 'password';
+    inp.type = show ? 'text' : 'password';
+    if (btn) {
+      btn.textContent = show ? '🙈' : '👁️';
+      btn.setAttribute('aria-pressed', show ? 'true' : 'false');
+      btn.setAttribute('aria-label', show ? '비밀번호 숨기기' : '비밀번호 보기');
+      btn.title = show ? '비밀번호 숨기기' : '비밀번호 보기';
+    }
+    try { inp.focus(); } catch (e) { }
+  }
+  CB.initTeacherGate = function () {
+    var g = gateEl('teacherGate');
+    if (!g) return;
+    var already = false;
+    try { already = sessionStorage.getItem(GATE_SESSION_KEY) === '1'; } catch (e) { }
+    if (already) { gateUnlock(); return; }
+    gateOpen = true;
+    document.body.classList.add('teacher-locked');
+    g.classList.remove('hidden');
+    g.setAttribute('aria-hidden', 'false');
+    var inp = gateEl('gatePin');
+    if (inp) {
+      inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); gateAttempt(); } });
+      inp.addEventListener('input', function () {
+        if (!readFail().until) {
+          var m = gateEl('gateMsg');
+          if (m && m.className.indexOf('err') >= 0) gateSetMsg('', '');
+        }
+      });
+      setTimeout(function () { try { inp.focus(); } catch (e) { } }, 60);
+    }
+    var sb = gateEl('btnGateSubmit'); if (sb) sb.addEventListener('click', gateAttempt);
+    var eb = gateEl('btnGateEye'); if (eb) eb.addEventListener('click', gateToggleEye);
+    if (Date.now() < readFail().until) gateCountdown();
+  };
+  CB.gateUnlock = gateUnlock;
+
   /* ---------- 모달 액션 체인 ---------- */
   var prevModalAct = CB.onModalAct;
   CB.onModalAct = function (act, btn) {
@@ -536,6 +676,8 @@
     });
     renderLockUI();
     if (CB.renderShareUI) CB.renderShareUI();
+    // v4: 선생님 전용 페이지면 PIN 게이트부터
+    CB.initTeacherGate();
   };
 
   if (document.readyState === 'loading') {
