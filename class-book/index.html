@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>한 글 한 페이지 — 학급 문집 공방</title>
+<meta name="description" content="학생의 시·글귀·일기·수필을 분위기 있는 삽화와 함께 학급 문집 책으로 엮는 웹앱">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Nanum+Myeongjo:wght@400;700;800&family=Nanum+Pen+Script&family=Gaegu:wght@400;700&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=1">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-mark">文</div>
+    <div>
+      <b>한 글 한 페이지</b>
+      <small>우리 반 문집 공방</small>
+    </div>
+  </div>
+  <nav class="tabs" id="tabs" aria-label="메뉴">
+    <button data-view="write" class="active">✍️ 글쓰기</button>
+    <button data-view="gallery">📚 작품 모음 <span class="count" id="workCount">0</span></button>
+    <button data-view="book">📖 문집 만들기</button>
+    <button data-view="collect">🏫 모으기</button>
+  </nav>
+</header>
+
+<main>
+  <!-- ================= 글쓰기 ================= -->
+  <section class="view active" id="view-write">
+    <div class="wrap">
+      <div class="write-grid">
+        <div class="editor-card card">
+          <div class="card-head">
+            <span class="step-no">1</span>
+            <h2>오늘의 글</h2>
+            <span class="spacer"></span>
+            <span class="note" id="draftNote">이 기기에만 저장돼요 · 쓰는 중 자동 보관</span>
+          </div>
+
+          <div class="field">
+            <label>장르 <span class="len" id="genreHint"></span></label>
+            <div class="genre-picker" id="genrePicker"></div>
+          </div>
+
+          <div class="field two">
+            <div>
+              <label for="inpTitle">제목</label>
+              <input type="text" id="inpTitle" maxlength="60" placeholder="작품 제목" autocomplete="off">
+            </div>
+            <div>
+              <label for="inpNo">작성자 (번호 · 별명)</label>
+              <div class="author-row">
+                <input type="text" id="inpNo" inputmode="numeric" maxlength="3" placeholder="번호" autocomplete="off" aria-label="번호">
+                <input type="text" id="inpName" maxlength="12" placeholder="별명 (실명 X)" autocomplete="off" aria-label="별명">
+              </div>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="inpBody">내용 <span class="len" id="lenCount">0자</span></label>
+            <textarea id="inpBody" placeholder="오늘의 마음을 글로 적어 보세요.&#10;별, 바다, 꽃처럼 마음에 남는 낱말이 있으면 그림도 함께 바뀌어요."></textarea>
+          </div>
+
+          <div class="writing-aid">
+            <div><button class="btn ghost" id="btnIdea" type="button">🎲 글감 주머니 열기 — 첫 문장이 안 떠오를 때</button></div>
+            <div class="idea-box hidden" id="ideaBox"></div>
+          </div>
+
+          <div class="editor-actions">
+            <button class="btn ghost" id="btnNew" type="button">🗒 새 글</button>
+            <button class="btn primary" id="btnSave" type="button">✓ 이 작품 저장하기</button>
+          </div>
+
+          <p class="privacy-note">🔒 실명 대신 <b>번호·별명</b>을 권장해요. 모든 글은 이 기기 안에만 저장돼요. 다만 기기 데이터가 지워질 수 있으니, 수업 끝에는 꼭 <b>📤 QR로 내보내기</b>를 눌러 선생님께 넘겨 주세요.</p>
+        </div>
+
+        <div class="preview-col">
+          <div class="preview-sticky">
+            <div class="preview-frame">
+              <span class="preview-label">PAGE PREVIEW</span>
+              <div class="page-card layout-full align-center" id="previewCard"></div>
+            </div>
+
+            <div class="mood-panel card">
+              <div class="card-head">
+                <span class="step-no">2</span>
+                <h3>어울리는 분위기</h3>
+                <span class="mood-status" id="moodStatus"></span>
+              </div>
+              <div class="mood-candidates" id="moodCandidates"></div>
+
+              <details class="studio" id="studioDetails">
+                <summary>🎨 분위기 스튜디오 — 직접 바꾸기</summary>
+                <div class="studio-body">
+                  <div><span class="ctl-label">무드</span><div class="chips" id="ctlMood"></div></div>
+                  <div><span class="ctl-label">그림 스타일</span><div class="chips" id="ctlStyle"></div></div>
+                  <div><span class="ctl-label">핵심 소재</span><div class="chips" id="ctlSubject"></div></div>
+                  <div class="studio-row">
+                    <div><span class="ctl-label">색감</span><div class="chips" id="ctlPalette"></div></div>
+                    <div><span class="ctl-label">글꼴</span><div class="chips" id="ctlFont"></div></div>
+                  </div>
+                  <div class="studio-row">
+                    <div><span class="ctl-label">정렬</span><div class="chips" id="ctlAlign"></div></div>
+                    <div><span class="ctl-label">그림 배치</span><div class="chips" id="ctlLayout"></div></div>
+                  </div>
+                  <div class="file-drop">
+                    <span>🖼 내가 그린 그림 · 풍경 사진 넣기 <small>(얼굴 사진은 안 돼요)</small></span>
+                    <span style="display:flex;gap:6px;align-items:center">
+                      <label class="btn tiny ghost" for="inpImage">파일 고르기</label>
+                      <button class="btn tiny ghost hidden" id="btnClearImage" type="button">빼기</button>
+                    </span>
+                    <input type="file" id="inpImage" accept="image/*">
+                  </div>
+                  <div><button class="btn ghost small" id="btnReroll" type="button">🎲 같은 분위기로 다른 그림 그리기</button></div>
+                </div>
+              </details>
+
+              <div class="export-actions">
+                <button class="btn accent" id="btnQR" type="button">📤 QR로 내보내기</button>
+                <button class="btn ghost" id="btnCardImg" type="button">🖼 페이지 이미지</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 작품 모음 ================= -->
+  <section class="view" id="view-gallery">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">WORKS</p>
+          <h2>우리 반 작품 모음</h2>
+          <p>글을 고치고, 순서를 바꾸고, 숨길 수 있어요. 문집에는 보이는 작품만 실려요.</p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn ghost small" id="btnRestoreSamples" type="button">예시 작품 되돌리기</button>
+          <button class="btn ghost small danger" id="btnClearAll" type="button">전체 지우기</button>
+        </div>
+      </div>
+      <div class="gallery-tools">
+        <div class="filter-chips" id="filterChips"></div>
+        <div class="search-box"><input type="text" id="inpSearch" placeholder="제목 · 별명 · 낱말로 찾기" autocomplete="off"></div>
+      </div>
+      <div class="gallery-grid" id="galleryGrid"></div>
+    </div>
+  </section>
+
+  <!-- ================= 문집 만들기 ================= -->
+  <section class="view" id="view-book">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">ANTHOLOGY</p>
+          <h2>학급 문집 엮기</h2>
+          <p>표지와 판권지를 정하고, 책처럼 넘겨 보고, 인쇄·PDF·단일 HTML로 저장해요.</p>
+        </div>
+      </div>
+      <div class="book-grid">
+        <div class="book-form card" id="bookForm">
+          <div class="card-head"><span class="step-no">1</span><h3>문집 표지와 설정</h3></div>
+          <div class="field two">
+            <div><label for="bkTitle">책 제목</label><input type="text" id="bkTitle" maxlength="40" autocomplete="off"></div>
+            <div><label for="bkSubtitle">부제</label><input type="text" id="bkSubtitle" maxlength="50" autocomplete="off"></div>
+          </div>
+          <div class="field two">
+            <div><label for="bkClass">학급 표기 (비워도 돼요)</label><input type="text" id="bkClass" maxlength="20" placeholder="예: 우리 반 4학년" autocomplete="off"></div>
+            <div><label for="bkYear">연도 · 학기</label><input type="text" id="bkYear" maxlength="20" placeholder="2026년 겨울" autocomplete="off"></div>
+          </div>
+          <div class="field">
+            <label>표지 레이아웃</label>
+            <div class="cover-options" id="coverOptions"></div>
+          </div>
+          <div class="field two">
+            <div><label for="bkCoverTheme">표지 무드</label><select class="select-input" id="bkCoverTheme"></select></div>
+            <div><label for="bkCoverStyle">표지 삽화 스타일</label><select class="select-input" id="bkCoverStyle"></select></div>
+          </div>
+          <div class="field">
+            <label for="bkNote">작가의 말 · 우리 반 소개</label>
+            <textarea id="bkNote" rows="3" placeholder="우리 반 문집을 내는 마음, 아이들에게 전하고 싶은 말을 적어 주세요."></textarea>
+          </div>
+          <div class="field">
+            <label for="bkColophon">판권지 문구</label>
+            <textarea id="bkColophon" rows="2" placeholder="예: 이 책은 우리 반 친구들의 시, 글귀, 일기, 수필을 모아 만들었습니다."></textarea>
+          </div>
+
+          <div class="toggles">
+            <label class="toggle-row">
+              <input type="checkbox" id="bkPublic" checked>
+              <span><b>학부모 공개용 문집</b><small>작성자는 번호만 표기해요. 공개 전 아래 검수 체크리스트를 꼭 확인하세요.</small></span>
+            </label>
+            <div class="studio-row">
+              <div><span class="ctl-label">페이지 크기</span><div class="chips" id="ctlPageSize"></div></div>
+              <div><span class="ctl-label">작성자 표기</span><div class="chips" id="ctlAuthorDisplay"></div></div>
+            </div>
+          </div>
+
+          <div class="notice">📌 <b>학기 초 개인정보 동의서</b>에 '학생 작품의 학급 문집 수록·학부모 공유'가 포함돼 있는지 확인하세요. 없으면 별도 동의가 필요해요.</div>
+
+          <div>
+            <span class="ctl-label">교사 검수 체크리스트 — 확인한 항목을 눌러 주세요</span>
+            <div class="checklist" id="checklist"></div>
+          </div>
+        </div>
+
+        <div class="book-preview-col">
+          <div class="cover-wrap">
+            <div class="book-cover cv-classic" id="bookCover"></div>
+          </div>
+          <div class="card" style="padding:18px 20px">
+            <div class="card-head" style="margin-bottom:10px">
+              <h3 style="font-size:16px">문집 차례 미리보기</h3>
+              <span class="spacer"></span>
+              <span class="note" id="planSummary"></span>
+            </div>
+            <div class="plan-list" id="planList"></div>
+            <div class="book-actions" style="margin-top:14px">
+              <button class="btn primary wide" id="btnRead" type="button">📖 책 펼쳐 보기</button>
+              <button class="btn accent" id="btnPrint" type="button">🖨 인쇄 · PDF 저장</button>
+              <button class="btn ghost" id="btnExportHTML" type="button">📦 단일 HTML 책</button>
+              <button class="btn ghost" id="btnBackupJson" type="button">💾 JSON 백업</button>
+              <button class="btn ghost" id="btnImportJson" type="button">📥 JSON 불러오기</button>
+              <input type="file" id="inpJson" accept="application/json,.json" hidden>
+            </div>
+            <p class="privacy-note" style="margin-top:12px">문집을 만들기 전에 <b>수집 현황</b>에서 빠진 번호가 없는지 확인했나요? 빠진 번호는 <b>모으기</b> 탭에서 볼 수 있어요.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 모으기 ================= -->
+  <section class="view" id="view-collect">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">COLLECT</p>
+          <h2>우리 반 글 모으기</h2>
+          <p>서버를 쓰지 않고, 학생 기기에서 교사 기기로 QR·조각으로만 글을 옮겨요.</p>
+        </div>
+      </div>
+      <div class="collect-grid">
+        <div class="collect-card card">
+          <div class="card-head"><span class="step-no">1</span><h3>학생 조각 불러오기</h3></div>
+          <ol class="steps-list">
+            <li>학생이 글을 저장하고 <b>📤 QR로 내보내기</b>를 눌러요.</li>
+            <li>학생 화면의 QR을 <b>휴대폰 카메라</b>로 찍으면 이 앱 주소가 열리며 이 기기에 바로 추가돼요.</li>
+            <li>QR이 잘 안 읽히면 학생이 <b>조각 복사</b>를 눌러 전해 준 글을 아래에 붙여넣고 <b>불러오기</b>를 누르세요. (한 줄에 하나씩 여러 개도 돼요.)</li>
+          </ol>
+          <textarea class="paste-area" id="inpPaste" placeholder="여기에 학생 조각(또는 …#add=… 링크)을 붙여넣으세요" spellcheck="false"></textarea>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:10px">
+            <button class="btn primary" id="btnImportPaste" type="button">이 조각 불러오기</button>
+          </div>
+          <div class="import-log" id="importLog"></div>
+        </div>
+
+        <div class="collect-card card">
+          <div class="card-head"><span class="step-no">2</span><h3>수집 현황 · 아직 안 모인 번호</h3></div>
+          <div class="field two">
+            <div>
+              <label>우리 반 번호 범위</label>
+              <div class="author-row">
+                <input type="number" id="inpRollFrom" min="1" max="99" value="1" aria-label="시작 번호">
+                <input type="number" id="inpRollTo" min="1" max="99" value="28" aria-label="끝 번호">
+              </div>
+            </div>
+            <div>
+              <label>&nbsp;</label>
+              <button class="btn ghost" id="btnApplyRoll" type="button">번호표 다시 그리기</button>
+            </div>
+          </div>
+          <div class="roll-grid" id="rollGrid"></div>
+          <div class="roll-stats" id="rollStats"></div>
+        </div>
+
+        <div class="collect-card card" style="grid-column: 1 / -1">
+          <div class="card-head"><span class="step-no">3</span><h3>교사 마감 전 꼭! JSON 백업</h3></div>
+          <div class="notice warn">⚠️ <b>localStorage는 오래 보관을 약속하지 않아요.</b> 아이패드 사파리는 한동안 열지 않으면 사이트 데이터를 지우고, 학교 태블릿은 관리 정책으로 캐시가 초기화되곤 해요. 교사 기기 한 대에 30편이 모인 상태가 가장 위험해요. <b>문집 만들기로 넘어가기 전에 먼저 JSON 백업 파일을 받아 두세요.</b></div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap">
+            <button class="btn accent" id="btnBackupJson2" type="button">💾 지금 JSON 백업 받기</button>
+            <button class="btn ghost" id="btnGoBook" type="button">📖 문집 만들기로 이동</button>
+          </div>
+          <p class="note" style="font-size:12px;color:var(--muted);margin:10px 0 0">· 학생이 쓴 글은 <b>수업이 끝나기 전에 QR 내보내기까지</b> 마쳐야 해요. 기기에 남은 글은 임시 보관이라고 알려 주세요.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-foot">
+  <b>한 글 한 페이지</b> · 우리 반 문집 공방 — 모든 글은 이 기기(브라우저) 안에만 저장되며 서버로 보내지 않아요.
+</footer>
+
+<!-- ================= 책 보기 (리더) ================= -->
+<div class="reader" id="reader" aria-hidden="true">
+  <div class="reader-top">
+    <span class="rt-title" id="rtTitle">책 제목</span>
+    <span class="rt-spacer"></span>
+    <span class="rt-count" id="rtCount">1 / 1</span>
+    <button class="reader-fs" id="btnReaderFs" type="button">⛶ 전체화면</button>
+    <button class="reader-close" id="btnReaderClose" type="button">✕ 닫기</button>
+  </div>
+  <div class="reader-stage" id="readerStage">
+    <div class="book" id="readerBook"></div>
+    <div class="turn-sheet" id="turnSheet"></div>
+  </div>
+  <div class="reader-bottom">
+    <div class="reader-progress"><i id="readerBar"></i></div>
+    <div class="reader-controls">
+      <button class="reader-nav" id="btnReaderPrev" type="button">← 이전</button>
+      <button class="reader-nav" id="btnReaderNext" type="button">다음 →</button>
+    </div>
+    <div class="reader-hint">← → 키로 넘기고, 모바일에서는 좌우로 밀어 넘겨요</div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="modal">
+  <div class="modal" id="modalBox" role="dialog" aria-modal="true"></div>
+</div>
+<div class="toast" id="toast"></div>
+
+<!-- 인쇄 전용 페이지들이 여기에 만들어져요 -->
+<div id="printRoot"></div>
+
+<script src="art.js?v=1"></script>
+<script src="qr.js?v=1"></script>
+<script src="app.js?v=1"></script>
+<script src="book.js?v=1"></script>
+</body>
+</html>
