@@ -164,17 +164,22 @@
   CB.SAMPLE_WORKS = SAMPLE_WORKS;
 
   /* ---------- 상태 ---------- */
+  function defaultSubmit() {
+    return { url: '', saveMode: 'append', email: '', emailOn: false, autoRefresh: false, lastSyncAt: 0, lastSyncNew: 0, lastSyncUpd: 0, lastCount: 0 };
+  }
   var state = {
-    v: 2,
+    v: 3,
     works: [],
     book: defaultBook(),
     collect: { from: 1, to: 28 },
     checks: {},
     share: { classCode: '' },
+    submit: defaultSubmit(),
     backupAt: 0
   };
   CB.state = state;
-  CB.ui = { filter: 'all', search: '', view: 'write', editingId: null, backupReminded: false, student: false, classCode: '', rvFilter: 'all' };
+  CB.defaultSubmit = defaultSubmit;
+  CB.ui = { filter: 'all', search: '', view: 'write', editingId: null, backupReminded: false, student: false, classCode: '', rvFilter: 'all', submitUrl: '', mailTo: '', saveMode: '', submittingId: null, syncing: false, syncError: '', lastSyncResult: null };
   var TEACHER_SESSION_KEY = 'hangul-page-classbook-teacher-v2';
 
   function readModeParams() {
@@ -184,6 +189,9 @@
     try { teacherFlag = sessionStorage.getItem(TEACHER_SESSION_KEY) === '1'; } catch (e) { }
     CB.ui.student = !!(p && p.get('mode') === 'student' && !teacherFlag);
     CB.ui.classCode = p ? String(p.get('class') || '').trim().slice(0, 16) : '';
+    CB.ui.submitUrl = p ? String(p.get('submit') || '').trim().slice(0, 800) : '';
+    CB.ui.mailTo = p ? String(p.get('mail') || '').trim().slice(0, 120) : '';
+    CB.ui.saveMode = p && p.get('sm') === 'upsert' ? 'upsert' : '';
   }
 
   var draft = null;
@@ -196,6 +204,7 @@
       align: 'center', layout: 'full', seed: (Math.random() * 1e9) >>> 0,
       image: null, exported: false, hidden: false, sticker: '',
       review: 'pending', selected: false, collectedAt: '', reviewedAt: '',
+      clientId: '', submittedAt: '', submitCount: 0,
       styleTouched: false, subjectTouched: false, manualTheme: false,
       createdAt: nowISO(), updatedAt: nowISO()
     };
@@ -227,7 +236,7 @@
   CB.save = function () {
     try {
       localStorage.setItem(STORE_KEY, JSON.stringify({
-        v: 2, works: state.works, book: state.book, collect: state.collect, checks: state.checks, share: state.share, backupAt: state.backupAt
+        v: 3, works: state.works, book: state.book, collect: state.collect, checks: state.checks, share: state.share, submit: state.submit, backupAt: state.backupAt
       }));
     } catch (e) {
       CB.toast('저장 공간이 부족해요. 사진을 줄이거나 JSON 백업을 받아 두세요.');
@@ -251,6 +260,8 @@
       state.collect = Object.assign({ from: 1, to: 28 }, data.collect || {});
       state.checks = data.checks || {};
       state.share = Object.assign({ classCode: '' }, data.share || {});
+      state.submit = Object.assign(defaultSubmit(), data.submit || {});
+      if (state.submit.saveMode !== 'upsert') state.submit.saveMode = 'append';
       state.backupAt = data.backupAt || 0;
       if (CB.ui.classCode && !state.book.className) state.book.className = CB.ui.classCode;
     } catch (e) {
@@ -579,6 +590,7 @@
     if (gh) gh.textContent = (Art.GENRE_BY_ID[draft.genre] || {}).hint || '';
     $('draftNote').textContent = CB.ui.editingId ? '수정 중 · 이 기기에만 저장돼요' : '이 기기에만 저장돼요 · 쓰는 중 자동 보관';
     $('btnSave').textContent = CB.ui.editingId ? '✓ 수정 내용 저장하기' : '✓ 이 작품 저장하기';
+    if (CB.renderSubmitStatus) CB.renderSubmitStatus();
   }
   CB.fillFormFromDraft = fillFormFromDraft;
 
@@ -651,7 +663,8 @@
     renderGallery();
     updateCounts();
     if (CB.renderBookRelated) CB.renderBookRelated();
-    if (!opts.silent) CB.toast(existing ? '수정 내용을 저장했어요 ✓' : '작품을 저장했어요 ✓ 이제 QR로 내보낼 수 있어요');
+    if (CB.renderSubmitStatus) CB.renderSubmitStatus();
+    if (!opts.silent) CB.toast(existing ? '수정 내용을 저장했어요 ✓' : '작품을 저장했어요 ✓ 이제 📤 선생님께 제출할 수 있어요');
     return w;
   };
 
@@ -702,15 +715,17 @@
       var idx = state.works.indexOf(w);
       var firstInGenre = state.works.findIndex(function (x) { return x.genre === w.genre; });
       var lastInGenre = state.works.length - 1 - state.works.slice().reverse().findIndex(function (x) { return x.genre === w.genre; });
-      return '<article class="work-card' + (w.hidden ? ' is-hidden-work' : '') + '" data-id="' + w.id + '">' +
+      return '<article class="work-card' + (w.hidden ? ' is-hidden-work' : '') + (w.submittedAt ? ' is-submitted' : '') + '" data-id="' + w.id + '">' +
         '<div class="wc-thumb"><img src="' + img + '" alt="" loading="lazy"><span class="wc-badge">' + g.emoji + ' ' + g.name + '</span>' +
-        (w.exported ? '<span class="wc-AK">📤 내보냄</span>' : '') + '</div>' +
+        (w.submittedAt ? '<span class="wc-AK wc-submitted" title="선생님 제출함으로 제출됨">✅ 제출됨</span>' : '') +
+        (w.exported ? '<span class="wc-AK' + (w.submittedAt ? ' wc-AK-second' : '') + '">📤 내보냄</span>' : '') + '</div>' +
         '<div class="wc-body">' +
         '<h3 class="wc-title">' + esc(w.title || '제목 없는 글') + '</h3>' +
         '<p class="wc-excerpt">' + esc((w.body || '').trim()) + '</p>' +
         '<div class="wc-meta"><span>' + esc(author) + ' <span class="dot">·</span> ' + th.emoji + ' ' + esc(th.name) + '</span></div>' +
         '</div>' +
         '<div class="wc-actions">' +
+        '<button type="button" class="icon-btn wc-submit' + (w.submittedAt ? ' again' : '') + '" data-act="submit"' + (CB.ui.submittingId === w.id ? ' disabled' : '') + '>' + (CB.ui.submittingId === w.id ? '⏳ 제출하는 중…' : (w.submittedAt ? '📤 다시 제출하기' : '📤 선생님께 제출하기')) + '</button>' +
         '<button type="button" class="icon-btn" data-act="edit">✏️ 수정</button>' +
         '<button type="button" class="icon-btn" data-act="up"' + (idx <= firstInGenre ? ' disabled style="opacity:.3"' : '') + '>↑</button>' +
         '<button type="button" class="icon-btn" data-act="down"' + (idx >= lastInGenre ? ' disabled style="opacity:.3"' : '') + '>↓</button>' +
@@ -736,6 +751,7 @@
     if (idx < 0) return;
     var w = state.works[idx];
     if (act === 'edit') { CB.loadWorkIntoEditor(id); return; }
+    if (act === 'submit') { if (CB.submitWork) CB.submitWork(id); else CB.toast('제출 기능을 불러오지 못했어요'); return; }
     if (act === 'up') {
       // 같은 장르 안에서 한 칸 위로
       var prev = idx - 1;
@@ -1088,6 +1104,7 @@
     if (!box) return;
     var s = reviewStats();
     box.innerHTML =
+      (CB.syncBarHTML ? CB.syncBarHTML() : '') +
       '<div class="rs-stats">' +
         '<div class="rs-stat"><b>' + s.total + '</b><span>전체 작품</span></div>' +
         '<div class="rs-stat ok"><b>' + s.ok + '</b><span>확인 완료</span></div>' +
@@ -1137,7 +1154,8 @@
         '<label class="rv-check" title="문집에 포함(확인 완료)"><input type="checkbox" data-ract="sel"' + (w.selected ? ' checked' : '') + (st === 'hide' ? ' disabled' : '') + ' aria-label="문집에 포함"></label>' +
         '<img class="rv-thumb" src="' + CB.getArtURL(w) + '" alt="" loading="lazy">' +
         '<div class="rv-main">' +
-          '<div class="rv-top"><b class="rv-title">' + esc(w.title || '제목 없는 글') + '</b><span class="rv-badge ' + st + '">' + RV_ICON[st] + ' ' + RV_LABEL[st] + '</span></div>' +
+          '<div class="rv-top"><b class="rv-title">' + esc(w.title || '제목 없는 글') + '</b><span class="rv-badge ' + st + '">' + RV_ICON[st] + ' ' + RV_LABEL[st] + '</span>' +
+            (w.submittedAt ? '<span class="rv-badge sub" title="제출함으로 받은 작품">📤 제출함' + ((w.submitCount || 0) > 1 ? ' · ' + w.submitCount + '회' : '') + '</span>' : '') + '</div>' +
           '<div class="rv-meta">' + author + '<span class="rv-dot">·</span>' + g.emoji + ' ' + esc(g.name) + '<span class="rv-dot">·</span>' + len + '자 <small>(공백 제외)</small><span class="rv-dot">·</span>' + esc(th.emoji + ' ' + th.name) + (when ? '<span class="rv-dot">·</span>' + esc(when) + (w.collectedAt ? ' 수집' : ' 작성') : '') + '</div>' +
           '<div class="rv-excerpt">' + esc(excerpt) + '</div>' +
         '</div>' +
@@ -1211,6 +1229,7 @@
     var btn = e.target.closest('[data-cact]');
     if (!btn) return;
     var act = btn.getAttribute('data-cact');
+    if (act === 'sync') { if (CB.syncInbox) CB.syncInbox(); return; }
     if (act === 'pdf-ok') { if (CB.exportPDF) CB.exportPDF({ scope: 'ok' }); return; }
     if (act === 'pdf-all') { if (CB.exportPDF) CB.exportPDF({ scope: 'all' }); return; }
     if (act === 'all-ok') {
@@ -1372,6 +1391,7 @@
         refreshPreview();
         scheduleAnalyze();
         CB.saveDraftSoon();
+        if (CB.renderSubmitStatus) CB.renderSubmitStatus();
       });
     });
 
@@ -1385,6 +1405,7 @@
       } else CB.newDraft();
     });
     $('btnSave').addEventListener('click', function () { CB.saveWork(); });
+    if ($('btnSubmit')) $('btnSubmit').addEventListener('click', function () { if (CB.submitWork) CB.submitWork(); });
     $('btnQR').addEventListener('click', function () { CB.openQRModal(); });
     $('btnCardImg').addEventListener('click', function () { CB.saveCardImage(); });
 
@@ -1449,6 +1470,14 @@
     if ($('reviewList')) $('reviewList').addEventListener('change', onReviewChange);
     if ($('rvFilters')) $('rvFilters').addEventListener('click', onReviewClick);
     if ($('reviewSummary')) $('reviewSummary').addEventListener('click', onSummaryClick);
+    if ($('reviewSummary')) $('reviewSummary').addEventListener('change', function (e) {
+      if (e.target && e.target.id === 'chkAutoRefresh') {
+        if (!state.submit) state.submit = defaultSubmit();
+        state.submit.autoRefresh = !!e.target.checked;
+        CB.save();
+        if (CB.onAutoRefreshChange) CB.onAutoRefreshChange(state.submit.autoRefresh);
+      }
+    });
     if ($('btnMergeJson')) $('btnMergeJson').addEventListener('click', function () { $('inpMergeJson').click(); });
     if ($('inpMergeJson')) $('inpMergeJson').addEventListener('change', function (e) {
       var f = e.target.files && e.target.files[0];
@@ -1476,6 +1505,7 @@
       if (act === 'close' || act === 'cancel') { CB.closeModal(); return; }
       if (act === 'new-draft') { CB.closeModal(); CB.newDraft(); return; }
       if (act === 'clear-all') {
+        state.works.forEach(function (w) { if (CB.noteDeletedWork) CB.noteDeletedWork(w); });
         state.works = []; CB.ui.editingId = null; CB.save(); CB.renderGallery(); updateCounts();
         if (CB.renderBookRelated) CB.renderBookRelated();
         CB.closeModal(); CB.toast('모든 작품을 지웠어요. ✍️ 새 글을 써 보세요');
@@ -1483,14 +1513,18 @@
       }
       if (act === 'del') {
         var id = btn.getAttribute('data-id');
+        var delW = state.works.find(function (w) { return w.id === id; });
+        if (delW && CB.noteDeletedWork) CB.noteDeletedWork(delW);
         state.works = state.works.filter(function (w) { return w.id !== id; });
         if (CB.ui.editingId === id) CB.ui.editingId = null;
-        CB.save(); CB.renderGallery(); updateCounts(); if (CB.renderBookRelated) CB.renderBookRelated();
+        CB.save(); CB.renderGallery(); updateCounts(); if (CB.renderBookRelated) CB.renderBookRelated(); CB.renderCollect();
         CB.closeModal(); CB.toast('작품을 지웠어요');
         return;
       }
       if (act === 'rv-del') {
         var rid = btn.getAttribute('data-id');
+        var rdelW = state.works.find(function (w) { return w.id === rid; });
+        if (rdelW && CB.noteDeletedWork) CB.noteDeletedWork(rdelW);
         state.works = state.works.filter(function (w) { return w.id !== rid; });
         if (CB.ui.editingId === rid) CB.ui.editingId = null;
         CB.save(); CB.renderGallery(); updateCounts(); CB.renderCollect(); if (CB.renderBookRelated) CB.renderBookRelated();

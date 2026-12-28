@@ -1,5 +1,6 @@
 /* ==========================================================================
-   share.js — 학생 공유 링크 · 큰 QR · 칠판용 전체화면 QR · 학생 전용 모드 (v2)
+   share.js — 학생 공유 링크 · 큰 QR · 칠판용 전체화면 QR · 학생 전용 모드 (v3)
+   - v3: 교사가 저장한 실시간 제출함 URL(submit=)을 공유 링크·QR에 자동 포함.
    ========================================================================== */
 (function (global) {
   'use strict';
@@ -24,7 +25,14 @@
     var q = ['mode=student'];
     var c = (code == null ? classCode() : String(code).trim()).replace(/[\s&=?#]/g, '').slice(0, 16);
     if (c) q.push('class=' + encodeURIComponent(c));
-    q.push('v=2');
+    // v3: 저장된 제출함(Apps Script URL)을 링크에 자동 포함
+    var sub = CB.getShareSubmitURL ? CB.getShareSubmitURL() : '';
+    if (sub) q.push('submit=' + encodeURIComponent(sub));
+    var sm = CB.state && CB.state.submit ? CB.state.submit.saveMode : 'append';
+    if (sub && sm === 'upsert') q.push('sm=upsert');
+    var mail = CB.getShareMail ? CB.getShareMail() : '';
+    if (mail) q.push('mail=' + encodeURIComponent(mail));
+    q.push('v=3');
     return base + '?' + q.join('&');
   }
   CB.shareURL = shareURL;
@@ -37,10 +45,15 @@
     renderShareUI();
   }
 
+  function qrEcl(url) { return String(url || '').length > 280 ? 'L' : 'M'; }
+  CB.qrEcl = qrEcl;
   function qrSvg(url) {
     try {
-      return QR.toSvg(url, { ecl: 'M', dark: '#1f1710', light: '#ffffff' });
-    } catch (e) { return '<div class="qr-fail">QR을 만들 수 없어요</div>'; }
+      return QR.toSvg(url, { ecl: qrEcl(url), dark: '#1f1710', light: '#ffffff' });
+    } catch (e) {
+      try { return QR.toSvg(url, { ecl: 'L', dark: '#1f1710', light: '#ffffff' }); }
+      catch (e2) { return '<div class="qr-fail">QR에 담기엔 주소가 너무 길어요. 🔗 링크 복사를 써 주세요.</div>'; }
+    }
   }
 
   function renderShareUI() {
@@ -65,6 +78,25 @@
     if (modalClass && document.activeElement !== modalClass) modalClass.value = classCode();
     var modalHint = $('shareModalHint');
     if (modalHint) modalHint.textContent = classCode() ? '학생 화면 위쪽에 “' + classCode() + ' 학급” 배지가 보여요' : '학급 코드를 넣으면 링크에 class=4-9 처럼 붙어요 (선택)';
+    var sState = $('shareSubmitState');
+    if (sState) {
+      var subU = CB.getShareSubmitURL ? CB.getShareSubmitURL() : '';
+      if (subU) {
+        sState.className = 'share-submit-state on';
+        sState.innerHTML = '✅ <b>제출함 연결됨</b> — 이 링크로 들어온 학생은 <b>📤 선생님께 제출하기</b>를 누르면 선생님 제출함으로 바로 보내요.' +
+          (url.length > 280 ? ' <span class="sss-warn">QR이 조금 촘촘해요 — 칠판 <b>전체화면 QR</b>이나 🔗 링크 복사를 함께 써 주세요.</span>' : '');
+      } else {
+        sState.className = 'share-submit-state off';
+        sState.innerHTML = '📡 <b>제출함 미연결</b> — 지금 링크는 QR/조각 내보내기만 돼요. 위 <b>Step 0</b>에서 제출함을 연결하면 링크에 <code>submit=</code>이 자동으로 붙어요.';
+      }
+    }
+    var qbSteps = $('qbSteps');
+    if (qbSteps) {
+      var subB = CB.getShareSubmitURL ? CB.getShareSubmitURL() : '';
+      qbSteps.innerHTML = '<li>휴대폰 <b>카메라</b>나 <b>카카오톡 QR</b>로 왼쪽 QR을 찍어요.</li>' +
+        '<li>열린 화면에서 글을 쓰고 <b>✓ 이 작품 저장하기</b> → <b>📤 선생님께 제출하기</b>를 눌러요.</li>' +
+        '<li>' + (subB ? '제출이 안 되면 <b>📤 QR로 내보내기</b>로 선생님께 보여 줘요.' : '선생님이 아직 제출함을 연결하지 않아 <b>📤 QR로 내보내기</b>로 보여 줘요.') + '</li>';
+    }
   }
   CB.renderShareUI = renderShareUI;
 
@@ -90,7 +122,9 @@
           '</div>' +
         '</div>' +
       '</div>' +
-      '<div class="qr-warn" style="margin-top:4px">⚠️ <b>정적 GitHub Pages라 자동 전송은 없어요.</b> 학생이 저장을 눌러도 선생님 기기로 저절로 넘어오지 않아요. 학생은 저장 후 <b>📤 QR로 내보내기</b> → 선생님이 <b>모으기</b> 탭에서 QR을 찍거나 조각을 붙여넣거나 JSON을 합쳐요.</div>' +
+      '<div class="qr-warn" style="margin-top:4px">' + (CB.getShareSubmitURL && CB.getShareSubmitURL()
+        ? '📡 <b>제출함이 연결돼 있어요.</b> 학생이 이 링크로 들어와 <b>📤 선생님께 제출하기</b>를 누르면 선생님 제출함(Google 스프레드시트)에 차곡차곡 쌓여요. 제출이 안 될 때만 <b>📤 QR로 내보내기</b>로 백업해요.'
+        : '⚠️ <b>아직 제출함이 연결되지 않았어요.</b> 이 링크는 QR·조각 내보내기만 돼요. 모으기 맨 위 <b>Step 0</b>에서 Google 스프레드시트 제출함을 연결하면 이 링크·QR에 <code>submit=</code>이 자동으로 붙어요.') + '</div>' +
       '<div class="modal-actions">' +
         '<button type="button" class="btn ghost" data-mact="close">닫기</button>' +
         '<button type="button" class="btn accent" data-mact="share-board">⛶ 전체화면으로 띄우기 (칠판·TV)</button>' +
@@ -150,7 +184,7 @@
     ctx.font = '700 46px "Gowun Dodum", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif';
     ctx.fillText(displayClass() + ' · 우리 반 문집 글쓰기', W / 2, 120);
     var qr;
-    try { qr = QR.make(url, 'M'); }
+    try { qr = QR.make(url, qrEcl(url)); }
     catch (e) { CB.toast('QR을 만들지 못했어요'); return; }
     var quiet = 6, total = qr.size + quiet * 2;
     var px = 1040, cell = px / total;
@@ -194,6 +228,7 @@
       ? '한 글 한 페이지 — 글쓰기' + (CB.ui.classCode ? ' (' + CB.ui.classCode + ')' : '')
       : '한 글 한 페이지 — 학급 문집 공방';
     if (st && CB.ui.view !== 'write' && CB.ui.view !== 'gallery') CB.switchView('write');
+    if (CB.updateStudentSubmitCopy) CB.updateStudentSubmitCopy();
     renderShareUI();
   };
 
