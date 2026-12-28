@@ -180,7 +180,7 @@ h1.title{margin:0;font-size:clamp(23px,4.6vw,42px);font-weight:900;letter-spacin
 #pauseBtn{left:max(8px,var(--safe-l));top:8px}
 #soundBtn{left:max(8px,var(--safe-l));top:54px}
 #verBadge{position:absolute;right:max(8px,var(--safe-r));top:8px;background:rgba(9,23,48,.72);color:#fff;font-size:11px;font-weight:900;border-radius:999px;padding:3px 9px;border:2px solid rgba(255,255,255,.4);z-index:8;pointer-events:none}
-@media(max-width:640px){#verBadge{font-size:0;padding:3px 7px;top:6px;right:max(6px,var(--safe-r))}#verBadge::after{content:'v8';font-size:10px;line-height:1.3}}
+@media(max-width:640px){#verBadge{font-size:0;padding:3px 7px;top:6px;right:max(6px,var(--safe-r))}#verBadge::after{content:'v9';font-size:10px;line-height:1.3}}
 @media(max-width:520px){.hud{font-size:12.5px;gap:5px;padding:4px 9px}.hud .tname{max-width:56px}}
 @media(max-width:380px){.hud{font-size:11.5px;gap:4px;padding:3px 7px}.hud .tname{max-width:46px}}
 #rotateHint{position:absolute;left:50%;top:82px;transform:translateX(-50%);display:none;font-size:10.5px;font-weight:800;color:rgba(255,255,255,.78);background:rgba(9,23,48,.55);border-radius:999px;padding:3px 10px;pointer-events:none;z-index:5;white-space:nowrap}
@@ -202,6 +202,7 @@ h1.title{margin:0;font-size:clamp(23px,4.6vw,42px);font-weight:900;letter-spacin
 #bkLv.lv3{border-color:#c89bff}#bkLv.lv3 b{color:#c89bff}
 #bkLv.lv4{border-color:#ff9a3c}#bkLv.lv4 b{color:#ff9a3c}
 #bkLv.lv5{border-color:#ffd23f;box-shadow:0 0 14px rgba(255,210,63,.65),0 3px 0 rgba(0,0,0,.3)}#bkLv.lv5 b{color:#ffd23f}
+#bkLv.lv6{border-color:#ff5a6a;box-shadow:0 0 14px rgba(255,90,106,.7),0 3px 0 rgba(0,0,0,.3)}#bkLv.lv6 b{color:#ff5a6a}
 #bkLv.up{animation:bkLvPulse .45s ease-in-out infinite alternate}
 @keyframes bkLvPulse{from{transform:scale(1)}to{transform:scale(1.08);box-shadow:0 0 18px rgba(255,210,63,.8)}}
 @media(max-width:640px){#bkLv{padding:2px 8px;gap:4px}#bkLv b{font-size:11px}#bkLv span{font-size:9.5px}.emoteBar button{width:30px;height:30px}}
@@ -484,7 +485,7 @@ h1.title .hl{color:#ff2e88;display:inline-block}
 #gameWrap.chess-on{background:radial-gradient(1200px 700px at 50% 38%,#182950,#080d20 78%)}
 #gameWrap.chess-on #hud,#gameWrap.chess-on #msg,#gameWrap.chess-on #guide,#gameWrap.chess-on #joy,#gameWrap.chess-on #btnA,#gameWrap.chess-on #btnB,#gameWrap.chess-on #btnC,#gameWrap.chess-on #emoteBar,#gameWrap.chess-on #rotateHint,#gameWrap.chess-on #pauseBtn,#gameWrap.chess-on #soundBtn{display:none!important}
 #gameWrap.chess-on #verBadge{top:auto;bottom:3px;right:6px;font-size:0;padding:2px 6px;opacity:.55}
-#gameWrap.chess-on #verBadge::after{content:'v8';font-size:9px}
+#gameWrap.chess-on #verBadge::after{content:'v9';font-size:9px}
 #gameWrap.chess-on #splash{z-index:30}
 #chessUI{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:flex-start;gap:6px;z-index:7;padding:calc(6px + env(safe-area-inset-top,0px)) 8px calc(10px + var(--safe-b));overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;touch-action:pan-y;--bs:min(94vw,560px,calc(100dvh - 252px))}
 #chessUI.show{display:flex}
@@ -833,7 +834,7 @@ h1.title .hl{color:#ff2e88;display:inline-block}
       </div>
     </div>
   </div>
-  <div class="ticker"><span class="tk">🏆 우리 반 e스포츠 아레나 v8 ★ 🏀 농구 자유투 대업그레이드 — 넣을수록 어려워지는 Lv.1~5 난이도 · 🌈 레인보우 볼 · ❄️ 타임프리즈 볼 · 💨 바람 · ⭐ LEVEL UP! ★ ♟️ 체스 대결 각자 태블릿 실시간 1:1 대전 ★ 🎨 캐릭터 꾸미기 스튜디오 ★ 8종목 실시간 대전 ★ 4자리 숫자야구 ★ 축구 자동 골키퍼 ★ 피버 타임 2배 득점 ★ 🎳 STRIKE! ★ 🎆 HOME RUN! ★ 플로팅 조이스틱 ★ 우리 반 e스포츠 아레나 ★</span></div>
+  <div class="ticker"><span class="tk">🏆 우리 반 e스포츠 아레나 v9 ★ 🏀 농구 자유투 하드코어 업그레이드 — 6단계 난이도(Lv.1~6) · ⏰ 샷클락 · 💨 돌풍 · 좁아진 스위트스팟 · 🔥 ON FIRE ×2/×3 · ⭐ LEVEL UP! ★ ♟️ 체스 대결 각자 태블릿 실시간 1:1 대전 ★ 🎨 캐릭터 꾸미기 스튜디오 ★ 8종목 실시간 대전 ★ 4자리 숫자야구 ★ 축구 자동 골키퍼 ★ 피버 타임 2배 득점 ★ 🎳 STRIKE! ★ 🎆 HOME RUN! ★ 플로팅 조이스틱 ★ 우리 반 e스포츠 아레나 ★</span></div>
 </div>
 
 <!-- =================== GAME =================== -->
@@ -843,7 +844,7 @@ h1.title .hl{color:#ff2e88;display:inline-block}
   <div id="msg"></div>
   <button id="pauseBtn" class="cornerBtn" aria-label="일시정지">⏸</button>
   <button id="soundBtn" class="cornerBtn" aria-label="소리 켜기/끄기">🔊</button>
-  <div id="verBadge">v8 · e스포츠 아레나</div>
+  <div id="verBadge">v9 · e스포츠 아레나</div>
   <div id="bkLv"></div>
   <div id="rotateHint">↻ 가로로 돌리면 화면이 꽉 차요!</div>
   <div class="emoteBar" id="emoteBar"></div>
@@ -981,7 +982,7 @@ const GAMES={
   gaga:{name:'가가볼',tag:'GAGA BALL',desc:'넓어진 팔각 코트에서 패스·점프·뱅크샷!',a:'굴리기',b:'점프',c:'대시',hasC:true},
   disc:{name:'플라잉디스크',tag:'FLYING DISC',desc:'바람을 읽고 과녁·링을 통과!',a:'던지기',b:'',c:'',hasC:false},
   bowling:{name:'볼링',tag:'BOWLING',desc:'위치→각도→파워·스핀 스트라이크!',a:'굴리기',b:'',c:'',hasC:false},
-  basket:{name:'농구 자유투',tag:'FREE THROW',desc:'레벨업 자유투! 🌈레인보우·❄️프리즈·🤑머니볼·💨바람',a:'슛!',b:'',c:'',hasC:false},
+  basket:{name:'농구 자유투',tag:'FREE THROW',desc:'하드코어 레벨업 자유투! ⏰샷클락·💨돌풍·🌈레인보우·❄️프리즈·🤑머니볼',a:'슛!',b:'',c:'',hasC:false},
   chess:{name:'체스 대결',tag:'CHESS DUEL',desc:'탭해서 말을 움직여 체크메이트! 📖 규칙도 쉽게 배워요',a:'',b:'',c:'',hasC:false}
 };
 const GAME_KEYS=Object.keys(GAMES);
@@ -1060,9 +1061,9 @@ const RULES={
   control:['1단계 위치: 조이스틱 ↑↓로 출발 위치를 정하고 🔴!','2단계 각도: 흔들리는 화살표가 원하는 곳일 때 🔴!','3단계 파워: 게이지가 찰 때 조이스틱 ←→로 스핀을 주고 🔴!'],
   score:['한 프레임에 2번, 5프레임 경기!','스트라이크 = 다음 2번 보너스 / 스페어 = 다음 1번 보너스!','5프레임 스트라이크·스페어는 보너스 공 1개 더!','거터(레인 밖)는 0개!','🔥 피버 프레임: 5프레임 점수 2배!'],
   win:['5프레임 합계 점수가 많은 팀이 승리!']},
- basket:{goal:'자유투 라인에서 타이밍을 맞춰 슛! 넣을수록 난이도가 올라가요 (Lv.1~Lv.5)!',diagram:'🏀 ⤴️  ▁▁▁ 🥅  ✨ SWISH · 🤑 MONEY · 🌈 RAINBOW · ❄️ FREEZE',
-  control:['빨간 🔴 슛! 버튼을 꾹 누르면 게이지가 움직여요. 초록 영역에서 놓으면 슛! (PC: Space/Z 꾹→놓기)','한 랙은 5구! 1~4구 중 한 번은 🌈 레인보우 볼(성공 3점·스위시 5점) 또는 ❄️ 타임프리즈 볼(성공 시 3초 정지!), 5구는 🤑 황금 머니볼(2배 점수)이에요.','게이지 위에 나타나는 점선으로 궤적을 미리 보고, 코트의 💨 바람 화살표와 흔들리는 림을 꼭 확인하세요.'],
-  score:['골대를 통과하면 1점! 림·백보드에 안 닿고 깔끔하게 들어가면 ✨ SWISH! 2점!','5번째 슛은 🤑 황금 머니볼 — 성공 2점, 스위시 4점! 🌈 레인보우 볼은 성공 3점·스위시 5점, ❄️ 프리즈 볼은 성공 2점·스위시 3점 + 3초 정지!','3구 연속 성공하면 🔥 ON FIRE! 성공할 때마다 +1점 보너스!','골을 넣을수록 내 자유투 레벨 업! Lv.2 💨 바람·살짝 흔들리는 림 → Lv.3 📏 3점 라인 후퇴·무빙 림 → Lv.4 무빙 림↑·변덕 바람 → Lv.5 👑 딥 3점·골든 스위트스팟(골당 +1, 스위시 +2 보너스!)','백보드에 맞고 들어가면 🏦 BANK SHOT!, 마지막 10초 골은 ⚡ CLUTCH!, 버저와 함께 넣으면 🚨 BUZZER BEATER!','🔥 피버 타임(마지막 30초): 득점 2배! 슛 라인이 더 뒤로 밀리고 림이 더 흔들려요!'],
+ basket:{goal:'자유투 라인에서 타이밍을 맞춰 슛! 넣을수록 더 어려워져요 (Lv.1~Lv.6 · 샷클락·무빙 림·돌풍)!',diagram:'🏀 ⤴️  ▁▁▁ 🥅  ✨ SWISH · 🤑 MONEY · 🌈 RAINBOW · ❄️ FREEZE · ⏰ SHOT CLOCK',
+  control:['빨간 🔴 슛! 버튼을 꾹 누르면 게이지가 움직여요. 초록 영역에서 놓으면 슛! (PC: Space/Z 꾹→놓기)','한 랙은 5구! 1~4구 중 한 번은 🌈 레인보우 볼(성공 3점·스위시 5점) 또는 ❄️ 타임프리즈 볼(성공 시 3초 정지!), 5구는 🤑 황금 머니볼(2배 점수)이에요.','게이지 위에 나타나는 점선으로 궤적을 미리 보고, 💨 바람 화살표·흔들리는 림·⏰ 샷클락을 꼭 확인하세요! 샷클락이 0이 되면 슛 기회를 잃어요.'],
+  score:['골대를 통과하면 1점! 림·백보드에 안 닿고 깔끔하게 들어가면 ✨ SWISH! 2점!','5번째 슛은 🤑 황금 머니볼 — 성공 2점, 스위시 4점! 🌈 레인보우 볼은 성공 3점·스위시 5점, ❄️ 프리즈 볼은 성공 2점·스위시 3점 + 3초 정지!','연속 성공 🔥 ON FIRE! 3연속 +1 → 5연속 ×2 +2 → 7연속 ×3 +3 보너스! 대신 림이 점점 더 세게 흔들려요!','골을 넣을수록 내 자유투 레벨 업! Lv.1 루키 → Lv.2 슈터(💨 바람·샷클락 8초) → Lv.3 프로(📏 3점 라인 후퇴·무빙 림·6초) → Lv.4 올스타(변덕 바람·상하 바운스·5초) → Lv.5 마스터(👑 딥 3점·강풍·4초·골당 +1/스위시 +2) → Lv.6 전설(🔥 돌풍·3점 라인·3.2초·골당 +2/스위시 +3)!','백보드에 맞고 들어가면 🏦 BANK SHOT!, 마지막 10초 골은 ⚡ CLUTCH!, 버저와 함께 넣으면 🚨 BUZZER BEATER!','🔥 피버 타임(마지막 30초): 득점 2배! 슛 라인이 더 뒤로 밀리고 림이 더 흔들려요!'],
   win:['경기 시간이 끝났을 때 점수가 많은 팀이 승리! 버저 때 날아간 공은 그대로 점수로 인정!']},
  chess:{goal:'체스판에서 말을 움직여 상대 왕을 체크메이트하면 승리!',diagram:'♔ ♕ ♖ ♗ ♘ ♙  vs  ♚ ♛ ♜ ♝ ♞ ♟',
   control:['말을 탭하면 움직일 수 있는 칸에 초록 점(이동)과 빨간 링(잡기)이 표시돼요. 그 칸을 탭하면 이동!','📖 규칙 보기: 말 6종의 움직임·캐슬링·앙파상·프로모션을 그림으로 쉽게 배워요.','💡 도우미: 말을 고르면 1줄 설명, 💡 추천 수 버튼으로 AI 추천을 볼 수 있어요.','↩️ 무르기(한 수 되돌리기)·🤝 무승부 제안·🏳️ 기권 버튼도 있어요.'],
@@ -1150,6 +1151,7 @@ const Snd=(function(){
       case 'clutch': chord([392,523,659,784],.16,.11,.05,'square'); noise(.4,.1,1800,.8,.05,.15); break;
       case 'buzzer_beater': tone(160,.55,'sawtooth',.12,150); chord([523,659,784,1046,1318],.2,.12,.07,'triangle',.12); noise(1.7,.2,1500,.5,.2,.4); break;
       case 'new_record': chord([659,784,988,1318,1568],.16,.11,.07,'triangle'); noise(.55,.08,4000,.8,.1,.1); break;
+      case 'shotclock': tone(880,.07,'square',.09); tone(880,.07,'square',.09,null,.14); tone(1320,.18,'square',.1,null,.3); noise(.3,.08,1500,.8,0,.28); break;
       case 'bat': noise(.06,.2,1800,1.6,0,.004); tone(900,.05,'square',.1,300); break;
       case 'homerun': noise(.07,.22,2000,1.6,0,.004); chord([523,659,784,1046,1318],.25,.13,.09,'triangle',.06); noise(2.2,.2,1400,.5,.15,.5); break;
       case 'strike': noise(.5,.18,900,.7,0,.03); tone(520,.25,'sawtooth',.08,260); chord([523,659,784],.2,.12,.08,'triangle',.1); break;
@@ -1251,7 +1253,7 @@ const BADGES=[
   {id:'homerun',label:'🎆 홈런왕'},{id:'strike',label:'🎳 스트라이크'},{id:'spare',label:'✨ 스페어'},
   {id:'perfect',label:'🧤 퍼펙트 캐치'},{id:'gold',label:'🌟 황금 과녁'},{id:'out3',label:'🎯 아웃 3'},
   {id:'item',label:'🎁 아이템 헌터'},{id:'combo',label:'🔥 콤보 마스터'},{id:'fever',label:'⚡ 피버 클리어'},
-  {id:'bk_lv5',label:'👑 자유투 Lv.5 마스터'},{id:'bk_rainbow',label:'🌈 레인보우 스위시'}
+  {id:'bk_lv5',label:'👑 자유투 Lv.5 마스터'},{id:'bk_lv6',label:'🔥 자유투 Lv.6 전설'},{id:'bk_rainbow',label:'🌈 레인보우 스위시'}
 ];
 const PROFILE_KEY='esports-arena-profile-v1';
 const SETTINGS_KEY='esports-arena-settings-v1';
@@ -1975,39 +1977,45 @@ function makePlayer(id,name,team,bot,style,humanId){
     stats:{outs:0,catches:0,perfect:0,goals:0,saves:0,homeruns:0,strikes:0,spares:0,gold:0,tackles:0,passes:0,items:0,pins:0,points:0,maxCombo:0,deaths:0,shots:0,makes:0,swishes:0,money:0,rainbow:0,freeze:0,captures:0,checkmates:0}};
 }
 const BB_LEN=4, BB_OUTS=2, BB_ATBATS=15;
-/* v5: basketball free-throw court geometry & physics constants (960x540 world) */
+/* v5: basketball free-throw court geometry & physics constants (960x540 world). v9: thinner rim opening / livelier rim & board bounce */
 const BK={
   FLOOR:470, SHOOT_X:196, HAND_DX:42, HAND_Y:356,
   HOOP_X:820, RIM_Y:214, FRONT_X:764, BACK_X:874, BOARD_X:880, BOARD_TOP:88, BOARD_BOT:212,
-  BALL_R:13.5, RIM_R:5, G:1250, ANG:55*Math.PI/180,
-  SPAN:0.62, HALF:0.95, T_FLIGHT:1.05,
+  BALL_R:13.5, RIM_R:6.2, RIM_REST:1.56, RIM_FRIC:0.87, BOARD_REST:0.52,
+  G:1250, ANG:55*Math.PI/180,
+  SPAN:0.62, HALF:0.90, T_FLIGHT:1.05,
   MAKE_LO:0.968, MAKE_HI:1.130, SW_LO:0.982, SW_HI:1.0235,
+  BOUNDS:{lo:0.974,hi:1.126,slo:0.988,shi:1.021},
   SWAY:24, BACK_LINE:64,
-  BOT_MAKE:{easy:0.42,normal:0.60,hard:0.78}, BOT_SWISH:{easy:0.12,normal:0.28,hard:0.46}
+  BOT_MAKE:{easy:0.46,normal:0.66,hard:0.84}, BOT_SWISH:{easy:0.14,normal:0.30,hard:0.48}
 };
 
-/* v8: basketball 5-level difficulty ladder (per-player cumulative makes) */
+/* v9: basketball 6-level hard ladder (per-player cumulative makes) — 샷클락·좁아지는 스위트스팟(span·lo/hi)·강풍·빠른 무빙 림
+   lo/hi/slo/shi = r(=v/vOpt) 스위트 범위. 거리가 멀수록 실측 통과 구간이 좁아지므로 레벨별로 보정(실측값보다 살짝 안쪽 = 초록이면 들어감) */
 const BK_LV=[
-  {lv:1,min:0, name:'루키',   wind:0,   sway:0,  swayW:0,   bob:0,  bobW:0,   line:0,   half:0.95, sweetK:1.00, up:''},
-  {lv:2,min:3, name:'슈터',   wind:100, sway:7,  swayW:1.5, bob:0,  bobW:0,   line:0,   half:0.95, sweetK:0.93, up:'💨 바람 등장 + 림이 살짝 흔들려요!'},
-  {lv:3,min:6, name:'프로',   wind:125, sway:20, swayW:1.9, bob:0,  bobW:0,   line:60,  half:0.87, sweetK:0.84, up:'📏 3점 라인 후퇴 + 무빙 림!'},
-  {lv:4,min:9, name:'올스타', wind:200, sway:32, swayW:2.3, bob:12, bobW:2.6, line:60,  half:0.79, sweetK:0.70, up:'🎯 무빙 림↑ + 변덕 바람 + 빠른 게이지!'},
-  {lv:5,min:13,name:'마스터', wind:300, sway:44, swayW:2.7, bob:16, bobW:3.0, line:100, half:0.71, sweetK:0.58, up:'👑 딥 3점 + 골든 스위트스팟! 골당 +1 / 스위시 +2 보너스!'}
+  {lv:1,min:0, name:'루키',   wind:0,   sway:5,  swayW:1.3, bob:0,  bobW:0,   line:0,   half:0.90, span:0.72, sweetK:1.00, clock:0,   bm:0, bs:0, lo:0.974, hi:1.126, slo:0.988, shi:1.021, up:''},
+  {lv:2,min:2, name:'슈터',   wind:130, sway:12, swayW:1.7, bob:0,  bobW:0,   line:0,   half:0.86, span:0.78, sweetK:1.00, clock:8,   bm:0, bs:0, lo:0.974, hi:1.126, slo:0.988, shi:1.021, up:'💨 바람 + 흔들리는 림 + ⏰ 샷클락 8초!'},
+  {lv:3,min:4, name:'프로',   wind:180, sway:24, swayW:2.1, bob:6,  bobW:2.2, line:60,  half:0.83, span:0.86, sweetK:1.00, clock:6,   bm:0, bs:0, lo:0.974, hi:1.111, slo:0.988, shi:1.019, up:'📏 3점 라인 후퇴 + 무빙 림 + ⏰ 샷클락 6초!'},
+  {lv:4,min:7, name:'올스타', wind:250, sway:38, swayW:2.5, bob:14, bobW:2.8, line:80,  half:0.78, span:0.96, sweetK:1.00, clock:5,   bm:0, bs:0, lo:0.975, hi:1.106, slo:0.990, shi:1.017, up:'🎯 무빙 림↑ + 변덕 바람 + 좁아진 스위트스팟 + 샷클락 5초!'},
+  {lv:5,min:10,name:'마스터', wind:340, sway:50, swayW:2.7, bob:18, bobW:3.1, line:112, half:0.73, span:1.08, sweetK:1.00, clock:4,   bm:1, bs:2, lo:0.976, hi:1.103, slo:0.989, shi:1.016, up:'👑 딥 3점 + 강풍 + 샷클락 4초! 골당 +1 / 스위시 +2 보너스!'},
+  {lv:6,min:14,name:'전설',   wind:420, sway:58, swayW:3.0, bob:22, bobW:3.4, line:135, half:0.68, span:1.22, sweetK:1.00, clock:3.2, bm:2, bs:3, lo:0.976, hi:1.100, slo:0.989, shi:1.014, up:'🔥 전설! 딥 3점 + 돌풍 + 샷클락 3.2초! 골당 +2 / 스위시 +3 보너스!'}
 ];
 function bkLvOf(made){ let lv=1; for(const c of BK_LV){ if((made||0)>=c.min)lv=c.lv; } return lv; }
 function bkCfg(lv){ return BK_LV[clamp(Math.round(lv||1),1,BK_LV.length)-1]; }
 function bkNextMin(lv){ return lv>=BK_LV.length?0:BK_LV[lv].min; }
+function bkFireTier(streak){ return (streak||0)>=7?3:(streak||0)>=5?2:(streak||0)>=3?1:0; }
 function bkFlightTime(v,dy){ const b=Math.sin(BK.ANG)*v, g=BK.G, disc=b*b-2*g*dy; if(!(disc>0))return 0; return (b+Math.sqrt(disc))/g; }
-function bkLandX(handX,v,wind){ const T=bkFlightTime(v,BK.HAND_Y-BK.RIM_Y); return handX+Math.cos(BK.ANG)*v*T+0.5*(wind||0)*T*T; }
-function bkSolveAim(handX,targetX,wind){
-  const dx=targetX-handX, dy=BK.HAND_Y-BK.RIM_Y, th=BK.ANG, c=Math.cos(th);
-  const den=2*c*c*(dx*Math.tan(th)-dy);
+function bkLandX(handX,v,wind,dy){ const T=bkFlightTime(v,dy==null?BK.HAND_Y-BK.RIM_Y:dy); return handX+Math.cos(BK.ANG)*v*T+0.5*(wind||0)*T*T; }
+function bkSolveAim(handX,targetX,wind,dy){
+  const ddy=dy==null?BK.HAND_Y-BK.RIM_Y:dy;
+  const dx=targetX-handX, th=BK.ANG, c=Math.cos(th);
+  const den=2*c*c*(dx*Math.tan(th)-ddy);
   let v=den>0?Math.sqrt(BK.G*dx*dx/den):0;
   if(!v||!wind)return v;
   for(let i=0;i<8;i++){
-    const err=bkLandX(handX,v,wind)-targetX;
+    const err=bkLandX(handX,v,wind,ddy)-targetX;
     if(Math.abs(err)<0.03)break;
-    const d=(bkLandX(handX,v+2,wind)-bkLandX(handX,v-2,wind))/4;
+    const d=(bkLandX(handX,v+2,wind,ddy)-bkLandX(handX,v-2,wind,ddy))/4;
     if(!(Math.abs(d)>1e-5))break;
     v=clamp(v-err/d,250,2600);
   }
@@ -3379,8 +3387,8 @@ class Sim{
     this.bk={turn:0,shot:0,total:[0,0],racks:[0,0],phase:'aim',pt:0,chargeT:0,meter:0,
       streak:[0,0],last:'',lastKind:'',lastPts:0,resultWait:0.95,buzzer:false,shooterId:0,
       ball:null,shootX:BK.SHOOT_X,handX:BK.SHOOT_X+BK.HAND_DX,handY:BK.HAND_Y,
-      vOpt:0,vAim:0,vOpt2:0,sweet:[0.45,0.71,0.47,0.54],botDelay:0.6,botRel:1,botReleaseT:0.5,
-      lv:1,lvMade:0,lvName:'루키',half:BK.HALF,sweetK:1,
+      vOpt:0,vAim:0,vOpt2:0,bnd:null,calKey:'',sweet:[0.45,0.71,0.47,0.54],botDelay:0.6,botReleaseT:0.5,
+      lv:1,lvMade:0,lvName:'루키',half:BK.HALF,sweetK:1,span:BK.SPAN,clock:0,clockMax:0,
       wind:0,windVar:0,windT:0,windEvery:2.6,special:'',
       hoopOff:0,hoopY:0,freezeT:0,freezeOff:0,freezeY:0,
       lvlUpLv:0,lvlUpName:'',lvlUpT:99,best:best.best||0,bestStreak:best.streak||0,newRec:false,recDone:false,bestJust:0};
@@ -3401,9 +3409,12 @@ class Sim{
     const bk=this.bk; if(!bk)return {off:0,y:0};
     if(bk.freezeT>0)return {off:bk.freezeOff||0,y:bk.freezeY||0};
     const c=bkCfg(bk.lv);
-    const sw=c.sway+(this.fever?16:0);
-    const off=sw?Math.sin(t*(c.swayW||1))*sw:0;
-    const y=c.bob?Math.sin(t*(c.bobW||2)+0.7)*c.bob:0;
+    /* v9: ON FIRE tier (3/5/7연속) escalates rim sway & bob on top of fever */
+    const tier=bkFireTier(bk.streak?(bk.streak[bk.turn]||0):0);
+    const sw=c.sway+(this.fever?16:0)+tier*8;
+    const off=sw?Math.sin(t*(c.swayW||1)*(1+tier*0.05))*sw:0;
+    const bob=c.bob+tier*3;
+    const y=bob?Math.sin(t*(c.bobW||2)+0.7)*bob:0;
     return {off,y};
   }
   bkHoopOff(t){ return this.bkHoopAt(t).off; }
@@ -3424,26 +3435,89 @@ class Sim{
     const den=2*c*c*(dx*Math.tan(th)-dy);
     return den>0?Math.sqrt(BK.G*dx*dx/den):0;
   }
-  bkSweet(vOpt,vAim,k){
-    const q=(vOpt>0&&vAim>0)?vAim/vOpt:1, kk=(k==null?1:k);
-    const f=r=>0.5+(r*q-1)/BK.SPAN, w=r=>1-(1-r)*kk;
-    return [f(w(BK.MAKE_LO)),f(w(BK.MAKE_HI)),f(w(BK.SW_LO)),f(w(BK.SW_HI))];
+  bkSweet(vOpt,vAim,k,span,bd){ /* v8 analytic sweet (fallback/debug) */
+    const q=(vOpt>0&&vAim>0)?vAim/vOpt:1, kk=(k==null?1:k), sp=(span==null?BK.SPAN:span), b=bd||BK.BOUNDS;
+    const f=r=>0.5+(r*q-1)/sp, w=r=>1-(1-r)*kk;
+    return [f(w(b.lo)),f(w(b.hi)),f(w(b.slo)),f(w(b.shi))];
   }
   bkNewWind(c){
     const dir=Math.random()<0.5?-1:1;
     return dir*Math.max(20,Math.round(c.wind*rnd(0.62,1.0)));
   }
+  /* v9: lightweight flight probe (same physics as stepBasketBall, fixed hoop at off/yo) → 'swish' | 'make' | 'miss' */
+  bkOutcome(handX,v,wind,off,yo){
+    const frontX=BK.FRONT_X+off, backX=BK.BACK_X+off, boardX=BK.BOARD_X+off, ry=BK.RIM_Y+yo;
+    const r=BK.BALL_R, dt=0.004;
+    let x=handX, y=BK.HAND_Y, vx=Math.cos(BK.ANG)*v, vy=-Math.sin(BK.ANG)*v, rim=false, board=false;
+    for(let i=0;i<800;i++){
+      const px=x, py=y;
+      vy+=BK.G*dt; vx+=(wind||0)*dt; x+=vx*dt; y+=vy*dt;
+      if(vx>0&&px+r<=boardX&&x+r>boardX&&y>BK.BOARD_TOP+yo&&y<BK.BOARD_BOT+yo){
+        x=boardX-r; vx=-vx*BK.BOARD_REST; vy*=0.96; board=true;
+      }
+      for(const rx of [frontX,backX]){
+        const dx=x-rx, dy=y-ry, d=Math.hypot(dx,dy), minD=r+BK.RIM_R;
+        if(d<minD&&d>0.01){
+          const nx=dx/d, ny=dy/d; x=rx+nx*minD; y=ry+ny*minD;
+          const vn=vx*nx+vy*ny;
+          if(vn<0){ vx-=BK.RIM_REST*vn*nx; vy-=BK.RIM_REST*vn*ny; vx*=BK.RIM_FRIC; vy*=BK.RIM_FRIC; }
+          rim=true;
+        }
+      }
+      if(vy>0&&py<=ry&&y>ry&&x>=frontX&&x<=backX) return (!rim&&!board)?'swish':'make';
+      if(y>BK.FLOOR+r+4||x>W+60||x<-60) return 'miss';
+      if(vy>0&&y>ry+90) return 'miss';
+    }
+    return 'miss';
+  }
+  bkCalibrate(){
+    /* v9: 바람·거리·림 높이를 반영해 실제 들어가는 발사 속도 구간을 수치 탐색 — 스위트스팟 = 실제 성공 구간(초록이면 들어감) */
+    const bk=this.bk, c=bkCfg(bk.lv); if(!c||!(bk.vOpt>0))return;
+    let v=bk.vOpt, hp={off:0,y:0};
+    for(let i=0;i<3;i++){
+      const T=bkFlightTime(v,BK.HAND_Y-BK.RIM_Y)||BK.T_FLIGHT;
+      hp=this.bkHoopAt(this.t+T);
+      const dy=BK.HAND_Y-(BK.RIM_Y+hp.y);
+      v=bkSolveAim(bk.handX,BK.HOOP_X+hp.off,bk.wind||0,dy);
+    }
+    if(!(v>0))return;
+    bk.vAim=v;
+    const key=[bk.lv,Math.round((bk.wind||0)/8),Math.round(hp.off/24),Math.round(hp.y/16),Math.round(bk.handX)].join('|');
+    if(bk.calKey===key&&bk.bnd){ this.bkUpdateSweet(); return; }
+    bk.calKey=key;
+    const N=88, v0=Math.max(150,v*0.72), v1=v*1.32, st=(v1-v0)/N;
+    const out=[]; for(let i=0;i<=N;i++) out.push(this.bkOutcome(bk.handX,v0+i*st,bk.wind||0,hp.off,hp.y));
+    const ci=clamp(Math.round((v-v0)/st),0,N);
+    let a=-1, b=-1;
+    for(let i=0;i<=N;i++){ if(out[i]!=='miss'){ if(a<0)a=i; b=i; } }
+    if(a<0||out[ci]==='miss'){ bk.bnd={vlo:v*c.lo,vhi:v*c.hi,vslo:v*c.slo,vshi:v*c.shi,vc:v}; this.bkUpdateSweet(); return; }
+    let sa=-1, sb=-1;
+    for(let i=a;i<=b;i++){ if(out[i]==='swish'){ if(sa<0)sa=i; sb=i; } }
+    const SH=0.92, SS=0.90, vlo=v0+(a-1)*st, vhi=v0+(b+1)*st;
+    const vslo=sa<0?v:(v0+(sa-1)*st), vshi=sb<0?v:(v0+(sb+1)*st);
+    bk.bnd={vlo:v-(v-vlo)*SH, vhi:v+(vhi-v)*SH, vslo:sa<0?v:(v-(v-vslo)*SS), vshi:sb<0?v:(v+(vshi-v)*SS), vc:v};
+    this.bkUpdateSweet();
+  }
+  bkUpdateSweet(){
+    const bk=this.bk, b=bk.bnd, sp=bk.span||BK.SPAN, vO=bk.vOpt||1;
+    if(!b)return;
+    /* 호프가 움직이면 필요한 발사 속도도 같이 이동 → 보정 창 전체를 평행이동(중심이 항상 현재 조준과 일치) */
+    const d=(bk.vAim||b.vc)-b.vc;
+    const f=x=>clamp(0.5+(x/vO-1)/sp,0.001,0.999);
+    bk.sweet=[f(b.vlo+d),f(b.vhi+d),f(b.vslo+d),f(b.vshi+d)];
+  }
   bkRefreshAim(){
     const bk=this.bk, c=bkCfg(bk.lv); if(!c)return;
-    const dy=BK.HAND_Y-BK.RIM_Y;
     let v=bk.vOpt||this.bkVopt(BK.HOOP_X,bk.handX);
-    for(let i=0;i<2;i++){
-      const T=bkFlightTime(v,dy)||BK.T_FLIGHT;
+    /* v9: predict the hoop at arrival time for BOTH sway(off) and bob(y) so the gauge sweet spot stays honest */
+    for(let i=0;i<4;i++){
+      const T=bkFlightTime(v,BK.HAND_Y-BK.RIM_Y)||BK.T_FLIGHT;
       const hp=this.bkHoopAt(this.t+T);
-      v=bkSolveAim(bk.handX,BK.HOOP_X+hp.off,bk.wind||0);
+      const dy=BK.HAND_Y-(BK.RIM_Y+hp.y);
+      v=bkSolveAim(bk.handX,BK.HOOP_X+hp.off,bk.wind||0,dy);
     }
     bk.vAim=v; bk.vOpt2=v;
-    bk.sweet=this.bkSweet(bk.vOpt,bk.vAim,bk.sweetK);
+    this.bkCalibrate();
     const hp0=this.bkHoopAt(this.t);
     bk.hoopOff=hp0.off; bk.hoopY=hp0.y;
   }
@@ -3453,41 +3527,37 @@ class Sim{
     const th=this.bkShooter();
     const made=th?th.stats.makes:0;
     const c=bkCfg(bkLvOf(made));
-    bk.lv=c.lv; bk.lvMade=made; bk.lvName=c.name; bk.half=c.half; bk.sweetK=c.sweetK;
+    bk.lv=c.lv; bk.lvMade=made; bk.lvName=c.name; bk.half=c.half; bk.sweetK=c.sweetK; bk.span=c.span||BK.SPAN;
+    bk.bnd=null; bk.calKey='';
+    bk.clockMax=c.clock||0; bk.clock=bk.clockMax;
     bk.special=this.bkSpecialKind(bk.racks[bk.turn],bk.shot);
-    if(c.wind>0){ bk.wind=this.bkNewWind(c); bk.windVar=c.lv>=4?1:0; bk.windEvery=c.lv>=5?1.9:2.6; bk.windT=bk.windEvery; }
+    if(c.wind>0){ bk.wind=this.bkNewWind(c); bk.windVar=c.lv>=4?1:0; bk.windEvery=c.lv>=6?1.5:(c.lv>=5?1.8:2.4); bk.windT=bk.windEvery; }
     else { bk.wind=0; bk.windVar=0; bk.windT=0; }
     bk.shootX=this.bkShootX(); bk.handX=bk.shootX+BK.HAND_DX; bk.handY=BK.HAND_Y;
     bk.vOpt=this.bkVopt(BK.HOOP_X,bk.handX);
     this.bkRefreshAim();
     if(th&&th.bot){
-      bk.botDelay=rnd(0.38,0.82);
-      bk.botRel=this.bkBotTargetRel(th);
-      const q=(bk.vOpt>0&&bk.vAim>0)?bk.vAim/bk.vOpt:1;
-      const m=clamp(0.5+(bk.botRel*q-1)/BK.SPAN,0.03,0.97);
-      bk.botReleaseT=m*bk.half;
+      bk.botDelay=rnd(0.30,0.70);
+      bk.botReleaseT=this.bkBotTargetMeter(th)*bk.half;
     }
   }
-  bkBotTargetRel(th){
-    const bk=this.bk, D=this.diff, k=bk.sweetK||1;
-    let mp=(BK.BOT_MAKE[D]||0.42);
+  bkBotTargetMeter(th){
+    const bk=this.bk, D=this.diff, k=BK.SPAN/(bk.span||BK.SPAN); /* v9: 봇도 자기 레벨의 좁아진 스위트스팟(span)만큼 부정확해진다 */
+    let mp=(BK.BOT_MAKE[D]||0.46);
     mp=clamp(mp+(th.botSkill-0.95)*0.28-(bk.shot===4?0.06:0)+(bk.streak[bk.turn]>=3?0.02:0),0.12,0.95);
-    const sp=(BK.BOT_SWISH[D]||0.12);
-    let rel;
-    if(Math.random()<mp){
-      if(Math.random()<sp)rel=1+rnd(BK.SW_LO-1,BK.SW_HI-1)*0.9*k;
-      else rel=1+rnd(BK.MAKE_LO-1,BK.MAKE_HI-1)*0.96*k;
-    } else {
-      rel=Math.random()<0.55?1+rnd(BK.MAKE_HI-1+0.014,BK.MAKE_HI-1+0.07):1-rnd(1-BK.MAKE_LO+0.012,1-BK.MAKE_LO+0.085);
-    }
-    return rel;
+    const sp=(BK.BOT_SWISH[D]||0.14);
+    const w=bk.sweet, c=(w[0]+w[1])/2, cw=Math.max(0.004,(w[1]-w[0])/2), sc=(w[2]+w[3])/2, sw=Math.max(0.002,(w[3]-w[2])/2);
+    let m;
+    if(Math.random()<mp){ m=(Math.random()<sp)?sc+rnd(-sw,sw)*0.9*k:c+rnd(-cw,cw)*0.92*k; }
+    else { m=Math.random()<0.55?w[1]+rnd(0.02,0.08)*(0.6+k):Math.max(0.02,w[0]-rnd(0.02,0.08)*(0.6+k)); }
+    return clamp(m,0.02,0.98);
   }
   basketLaunch(meter){
     const bk=this.bk; if(!bk||bk.phase!=='charge')return;
     const th=this.bkShooter(); if(!th)return;
     th.charging=false; th.charge=0;
     const m=clamp(meter||0,0,1);
-    const v=Math.max(80,(bk.vOpt||bk.vAim||bk.vOpt2)*(1+(m-0.5)*BK.SPAN));
+    const v=Math.max(80,(bk.vOpt||bk.vAim||bk.vOpt2)*(1+(m-0.5)*(bk.span||BK.SPAN)));
     const kind=bk.special||'', money=kind==='money', fire=bk.streak[bk.turn]>=3;
     bk.ball={x:bk.handX,y:bk.handY,vx:Math.cos(BK.ANG)*v,vy:-Math.sin(BK.ANG)*v,r:BK.BALL_R,spin:0,age:0,
       money,special:kind,fire,lv:bk.lv,touchedRim:false,touchedBoard:false,scored:false};
@@ -3505,8 +3575,8 @@ class Sim{
     const bk=this.bk; bk.pt+=dt;
     if(bk.lvlUpT<90)bk.lvlUpT+=dt;
     if(bk.bestJust>0)bk.bestJust=Math.max(0,bk.bestJust-dt);
-    // v8: wind changes direction/strength periodically on Lv.4~5
-    if(bk.windVar&&bk.windT>0){ bk.windT-=dt; if(bk.windT<=0){ bk.wind=this.bkNewWind(bkCfg(bk.lv)); bk.windT=bk.windEvery; } }
+    // v9: 변덕 바람 — 조준(aim) 중에만 방향/세기가 바뀐다. 차지·비행 중에는 유지되어 보정한 궤적이 그대로 살아 있음
+    if(bk.windVar&&bk.phase==='aim'){ bk.windT-=dt; if(bk.windT<=0){ bk.wind=this.bkNewWind(bkCfg(bk.lv)); bk.windT=bk.windEvery; } }
     // v8: freeze ball pauses the game clock + rim
     if(bk.freezeT>0)bk.freezeT=Math.max(0,bk.freezeT-dt);
     if(this.time>0&&bk.freezeT<=0){
@@ -3518,6 +3588,14 @@ class Sim{
       }
     }
     const th=this.bkShooter();
+    /* v9: shot clock — runs only while the shooter is aiming/charging (paused during time-freeze, flight & wait) */
+    if(bk.clockMax>0&&bk.freezeT<=0&&(bk.phase==='aim'||bk.phase==='charge')){
+      bk.clock=Math.max(0,(bk.clock||0)-dt);
+      if(bk.clock<=0&&!bk.buzzer){
+        if(bk.phase==='charge'){ this.say('⏰ 샷클락 버저! 급하게 발사!',1.5); this.basketLaunch(bk.meter); }
+        else { this.basketClockViolation(); return; }
+      }
+    }
     if(bk.phase==='aim'||bk.phase==='charge')this.bkRefreshAim();
     if(bk.phase==='aim'){
       if(th&&th.bot&&bk.pt>=bk.botDelay){ bk.phase='charge'; bk.chargeT=0; bk.meter=0; th.charging=true; th.charge=0; }
@@ -3545,7 +3623,7 @@ class Sim{
     const px=b.x, py=b.y;
     b.vy+=BK.G*dt; b.vx+=(bk.wind||0)*dt; b.x+=b.vx*dt; b.y+=b.vy*dt;
     if(b.vx>0&&px+b.r<=boardX&&b.x+b.r>boardX&&b.y>BK.BOARD_TOP+yo&&b.y<BK.BOARD_BOT+yo){
-      b.x=boardX-b.r; b.vx=-b.vx*0.56; b.vy*=0.96; b.touchedBoard=true;
+      b.x=boardX-b.r; b.vx=-b.vx*BK.BOARD_REST; b.vy*=0.96; b.touchedBoard=true;
       this.ev('backboard',b.x,b.y); this.burst(b.x,b.y,'#c8ecff',8,160); this.shake=Math.max(this.shake,0.10);
     }
     for(const rx of [frontX,backX]){
@@ -3554,7 +3632,7 @@ class Sim{
         const nx=dx/d, ny=dy/d;
         b.x=rx+nx*minD; b.y=ry+ny*minD;
         const vn=b.vx*nx+b.vy*ny;
-        if(vn<0){ b.vx-=1.5*vn*nx; b.vy-=1.5*vn*ny; b.vx*=0.9; b.vy*=0.9; }
+        if(vn<0){ b.vx-=BK.RIM_REST*vn*nx; b.vy-=BK.RIM_REST*vn*ny; b.vx*=BK.RIM_FRIC; b.vy*=BK.RIM_FRIC; }
         if(!b.touchedRim){ b.touchedRim=true; this.ev('rim_clang',rx,ry); this.burst(rx,ry,'#ffb347',7,150); this.shake=Math.max(this.shake,0.08); }
       }
     }
@@ -3581,12 +3659,15 @@ class Sim{
     if(kind==='rainbow')th.stats.rainbow=(th.stats.rainbow||0)+1;
     if(kind==='freeze')th.stats.freeze=(th.stats.freeze||0)+1;
     if(bk.streak[bk.turn]>th.stats.maxCombo)th.stats.maxCombo=bk.streak[bk.turn];
-    const fire=bk.streak[bk.turn]>=3;
-    const lvBonus=prevLv>=5?(swish?2:1):0; /* Lv.5 골든 스위트스팟: 던질 때의 레벨 기준 골당 +1 / 스위시 +2 */
-    const pts=(base+(fire?1:0)+lvBonus)*this.mult();
+    const fs=bk.streak[bk.turn];
+    const fireTierNow=bkFireTier(fs); /* v9: ON FIRE 3연속 +1 / 5연속 +2 / 7연속 +3 */
+    const fireBonus=fireTierNow;
+    const prevCfg=bkCfg(prevLv);
+    const lvBonus=swish?(prevCfg.bs||0):(prevCfg.bm||0); /* Lv.5 골든(+1/+2)·Lv.6 전설(+2/+3): 던질 때의 레벨 기준 */
+    const pts=(base+fireBonus+lvBonus)*this.mult();
     this.score[bk.turn]+=pts; th.score+=pts; th.stats.points+=pts;
     const feverTxt=this.fever?' ×2':'';
-    const bonusTxt=(lvBonus?' 👑+'+lvBonus:'')+(fire?' 🔥+1':'');
+    const bonusTxt=(lvBonus?' 👑+'+lvBonus:'')+(fireBonus?' 🔥+'+fireBonus:'');
     const kIcon=kind==='money'?'🤑 ':kind==='rainbow'?'🌈 ':kind==='freeze'?'❄️ ':'';
     const tag=kind==='money'?(swish?'SWISH!':'MONEY BALL!'):kind==='rainbow'?(swish?'SWISH!':'RAINBOW!'):kind==='freeze'?(swish?'SWISH!':'FREEZE!'):(swish?'SWISH!':(bank?'BANK SHOT!':'GOOD!'));
     bk.lastPts=pts; bk.lastKind=swish?'swish':(bank?'bank':'make'); bk.last=kIcon+tag+' +'+pts;
@@ -3611,12 +3692,26 @@ class Sim{
       this.addRing(cx,cy,'#aef0ff',84); this.burst(cx,cy,'#d8f6ff',26,240);
       this.say('❄️ '+th.name+' 타임프리즈! 타이머·림 정지 3초! +'+pts+'점',2.2);
     }
-    if(fire&&bk.streak[bk.turn]===3){
+    if(fs===3){
       this.ev('on_fire',cx,cy); this.ev('cheer');
       this.say('🔥 '+th.name+' ON FIRE! 연속 3슛 +1 보너스!',2.3);
       this.shake=Math.max(this.shake,0.36); this.freeze=Math.max(this.freeze,0.06);
       this.addRing(cx,cy,'#ff8a3d',92);
       th.emote='🔥'; th.emoteT=2.0;
+    } else if(fs===5){
+      this.ev('on_fire2',cx,cy); this.ev('cheer');
+      this.popup('🔥🔥 ON FIRE ×2!',480,150,'#ff7a2e',26);
+      this.say('🔥🔥 '+th.name+' ON FIRE ×2! 연속 5슛 +2 보너스! 림이 더 흔들려요!',2.4);
+      this.shake=Math.max(this.shake,0.40); this.freeze=Math.max(this.freeze,0.07);
+      this.addRing(cx,cy,'#ff7a2e',104);
+      th.emote='🔥'; th.emoteT=2.2;
+    } else if(fs===7){
+      this.ev('on_fire3',cx,cy); this.ev('cheer');
+      this.popup('🔥🔥🔥 ON FIRE ×3!',480,150,'#ff5a6a',28);
+      this.say('🔥🔥🔥 '+th.name+' ON FIRE ×3! 연속 7슛 +3 보너스! 림이 확 흔들려요!',2.5);
+      this.shake=Math.max(this.shake,0.46); this.freeze=Math.max(this.freeze,0.08);
+      this.addRing(cx,cy,'#ff5a6a',116);
+      th.emote='🔥'; th.emoteT=2.4;
     }
     if(bk.buzzer){
       this.popup('BUZZER BEATER!',480,214,'#ffe033',26); this.ev('buzzer_beater',cx,cy);
@@ -3657,6 +3752,15 @@ class Sim{
       bk.resultWait=0.88;
     }
     bk.ball=null; bk.phase='wait'; bk.pt=0;
+  }
+  basketClockViolation(){ /* v9: 샷클락 초과 — 슛 기회를 놓치고 연속 기록 리셋 */
+    const bk=this.bk, th=this.bkShooter(); if(!th)return;
+    th.charging=false; th.charge=0;
+    bk.total[bk.turn]++; bk.shooterId=th.id; th.stats.shots++;
+    bk.streak[bk.turn]=0; bk.lastKind='clock'; bk.lastPts=0; bk.last='⏰ 샷클락 초과!';
+    this.say('⏰ 샷클락 초과! '+th.name+' 슛 기회를 놓쳤어요!',1.9);
+    this.ev('shotclock',Math.round(bk.handX),Math.round(bk.handY)); if(th){ th.emote='⏰'; th.emoteT=1.4; }
+    bk.ball=null; bk.phase='wait'; bk.pt=0; bk.resultWait=1.05;
   }
   nextBasketShot(){
     const bk=this.bk;
@@ -3846,7 +3950,8 @@ class Sim{
       streak:bk.streak.slice(),last:bk.last,lastKind:bk.lastKind,lastPts:bk.lastPts,resultWait:bk.resultWait,buzzer:bk.buzzer?1:0,
       lv:lv,lvName:cfg.name,lvMade:made,lvNext:bkNextMin(lv),lvUpLv:bk.lvlUpLv||0,lvUpT:+Math.min(99,bk.lvlUpT||99).toFixed(2),
       wind:Math.round(bk.wind||0),windVar:bk.windVar?1:0,special:bk.special||'',
-      hoopOff:+hp.off.toFixed(1),hoopY:+hp.y.toFixed(1),half:+cfg.half.toFixed(2),sweetK:cfg.sweetK,lvBonus:cfg.lv>=5?1:0,
+      hoopOff:+hp.off.toFixed(1),hoopY:+hp.y.toFixed(1),half:+cfg.half.toFixed(2),span:+(cfg.span||BK.SPAN).toFixed(2),sweetK:cfg.sweetK,lvBonus:cfg.bm||0,lvBonusSwish:cfg.bs||0,
+      clock:+Math.max(0,bk.clock||0).toFixed(2),clockMax:+(bk.clockMax||0).toFixed(1),fireTier:bkFireTier(bk.streak[bk.turn]||0),
       freezeT:+Math.max(0,bk.freezeT||0).toFixed(2),
       best:Math.max(bk.best||0,...this.players.filter(p=>!p.bot&&p.humanId).map(p=>p.score||0)),bestStreak:bk.bestStreak||0,newRec:bk.newRec?1:0,bestJust:+(bk.bestJust||0).toFixed(2),
       shooter:th?th.name:'',shooterHid:th?th.humanId:null,shooterBot:th&&th.bot?1:0,shooterTeam:th?th.team:bk.turn,shooterNum:th?th.style.num:7,shooterSty:th?packStyle(th.style):'',shooterHat:th?th.style.hat:'cap',
@@ -4139,6 +4244,8 @@ const Vfx={
     else if(ty==='swish'){ this.banner={text:'SWISH!',sub:'깔끔한 스위시!',color:'#7df2a8',t:0,dur:1.25}; this.confettiBurst(38); this.goalNet=0.75; this.flash=0.12; }
     else if(ty==='make'){ this.confettiBurst(16); this.goalNet=0.62; }
     else if(ty==='on_fire'){ this.banner={text:'🔥 ON FIRE!',sub:'연속 3슛 · +1 보너스!',color:'#ff9a3c',t:0,dur:1.65}; this.confettiBurst(55); this.flash=0.16; }
+    else if(ty==='on_fire2'){ this.banner={text:'🔥🔥 ON FIRE ×2!',sub:'연속 5슛 · +2 보너스! 림 더 흔들림',color:'#ff7a2e',t:0,dur:1.8}; this.confettiBurst(70); this.flash=0.2; }
+    else if(ty==='on_fire3'){ this.banner={text:'🔥🔥🔥 ON FIRE ×3!',sub:'연속 7슛 · +3 보너스! 최대 흔들림',color:'#ff5a6a',t:0,dur:1.9}; this.confettiBurst(85); this.flash=0.24; }
     else if(ty==='money_ball'){ this.flash=0.1; this.confettiBurst(14); }
     else if(ty==='buzzer'){ this.flash=0.22; }
     else if(ty==='rim_clang'||ty==='backboard'){ /* small shake handled in sim */ }
@@ -4966,7 +5073,7 @@ function drawBkScoreboard(ctx,st,bk,t,fever){
   const pg=ctx.createLinearGradient(x,y,x,y+h); pg.addColorStop(0,'rgba(14,18,52,.95)'); pg.addColorStop(1,'rgba(8,10,30,.92)');
   ctx.fillStyle=pg; ctx.beginPath(); ctx.roundRect(x,y,w,h,14); ctx.fill();
   const lv=bk.lv||1;
-  ctx.strokeStyle=fireNow?'rgba(255,150,60,.95)':(fever?'rgba(255,210,63,.9)':lv>=5?'rgba(255,210,63,.85)':'rgba(0,212,255,.8)'); ctx.lineWidth=2.4; ctx.stroke();
+  ctx.strokeStyle=fireNow?'rgba(255,150,60,.95)':(fever?'rgba(255,210,63,.9)':lv>=6?'rgba(255,90,106,.95)':lv>=5?'rgba(255,210,63,.85)':'rgba(0,212,255,.8)'); ctx.lineWidth=2.4; ctx.stroke();
   ctx.textBaseline='middle';
   ctx.font='900 15px "Apple SD Gothic Neo","Malgun Gothic",sans-serif';
   ctx.textAlign='left'; ctx.fillStyle='#ff9ac4'; ctx.fillText('🔴 '+(st.teamNames?st.teamNames[0]:'불꽃팀'),x+12,y+19);
@@ -4985,29 +5092,29 @@ function drawBkScoreboard(ctx,st,bk,t,fever){
     else if(sp){ ctx.strokeStyle=sp==='rainbow'?'rgba(255,154,213,.85)':'rgba(143,230,255,.85)'; ctx.lineWidth=1.4; ctx.stroke(); }
   }
   ctx.textAlign='right'; ctx.font='900 12px "Apple SD Gothic Neo",sans-serif';
-  if(fireNow){ ctx.fillStyle='#ff9a3c'; ctx.fillText('🔥 ON FIRE!',x+w-10,y+47); }
+  if(fireNow){ const ft=bkFireTier(streak[bk.turn]||0); ctx.fillStyle='#ff9a3c'; ctx.fillText('🔥 ON FIRE!'+(ft>1?(' ×'+ft):''),x+w-10,y+47); }
   else if(streak[bk.turn]>0){ ctx.fillStyle='#ffb86b'; ctx.fillText('🔥 x'+streak[bk.turn],x+w-10,y+47); }
   ctx.restore();
 }
 function drawBkLevelBadge(ctx,bk,t){
-  const lv=bk.lv||1, cfg=bkCfg(lv), made=bk.lvMade||0, next=bk.lvNext||0;
+  const lv=bk.lv||1, cfg=bkCfg(lv), made=bk.lvMade||0, next=bk.lvNext||0, maxLv=BK_LV.length;
   const x=88,y=120,w=270,h=30;
   const pulse=bk.lvUpT<2?0.5+0.5*Math.sin(t*14):0;
-  const col=lv>=5?'#ffd23f':lv>=4?'#ff9a3c':lv>=3?'#c89bff':lv>=2?'#00d4ff':'#7df2a8';
+  const col=lv>=6?'#ff5a6a':lv>=5?'#ffd23f':lv>=4?'#ff9a3c':lv>=3?'#c89bff':lv>=2?'#00d4ff':'#7df2a8';
   ctx.save();
   ctx.fillStyle='rgba(9,14,40,.9)'; ctx.beginPath(); ctx.roundRect(x,y,w,h,12); ctx.fill();
   ctx.strokeStyle=col; ctx.lineWidth=pulse>0.4?3.4:2; ctx.stroke();
   ctx.textBaseline='middle'; ctx.textAlign='left';
   ctx.font='900 14px "Apple SD Gothic Neo","Malgun Gothic",sans-serif'; ctx.fillStyle=col;
   ctx.fillText('⭐ Lv.'+lv+' '+cfg.name,x+10,y+15.5);
-  for(let i=0;i<5;i++){
-    const px=x+122+i*13, py=y+15.5;
-    ctx.beginPath(); ctx.arc(px,py,4.4,0,TAU);
+  for(let i=0;i<maxLv;i++){
+    const px=x+120+i*10.5, py=y+15.5;
+    ctx.beginPath(); ctx.arc(px,py,4.0,0,TAU);
     ctx.fillStyle=i<lv?col:'rgba(255,255,255,.14)'; ctx.fill();
     if(i<lv){ ctx.strokeStyle='rgba(255,255,255,.7)'; ctx.lineWidth=1; ctx.stroke(); }
   }
   ctx.textAlign='right'; ctx.font='800 11px "Apple SD Gothic Neo",sans-serif'; ctx.fillStyle='#dfe8ff';
-  ctx.fillText(lv>=5?'MAX Lv.5':('다음 Lv.'+(lv+1)+' '+made+'/'+next),x+w-10,y+16);
+  ctx.fillText(lv>=maxLv?('MAX Lv.'+maxLv):('다음 Lv.'+(lv+1)+' '+made+'/'+next),x+w-10,y+16);
   ctx.restore();
 }
 function drawBkWindCard(ctx,bk,t){
@@ -5037,6 +5144,34 @@ function drawBkWindCard(ctx,bk,t){
   void t;
   ctx.restore();
 }
+/* v9: shot clock card (Lv.2부터 등장, 레벨이 오를수록 짧아짐) */
+function drawBkShotClock(ctx,bk,t){
+  const x=88,y=192,w=270,h=30;
+  const max=bk.clockMax||0, left=Math.max(0,bk.clock||0);
+  ctx.save();
+  ctx.fillStyle='rgba(9,14,40,.86)'; ctx.beginPath(); ctx.roundRect(x,y,w,h,12); ctx.fill();
+  ctx.textBaseline='middle';
+  if(max<=0){
+    ctx.strokeStyle='rgba(255,255,255,.22)'; ctx.lineWidth=2; ctx.stroke();
+    ctx.textAlign='left'; ctx.font='800 11.5px "Apple SD Gothic Neo","Malgun Gothic",sans-serif'; ctx.fillStyle='rgba(255,255,255,.55)';
+    ctx.fillText('⏰ 샷클락 없음 (Lv.2부터)',x+10,y+15.5);
+    ctx.restore(); return;
+  }
+  const active=(bk.phase==='aim'||bk.phase==='charge')&&(bk.freezeT||0)<=0;
+  const frac=clamp(left/max,0,1);
+  const low=active&&left<=1.2, mid=left<=max*0.4;
+  const col=low?'#ff5a6a':(mid?'#ff9a3c':'#7df2a8');
+  const pulse=low?(0.55+0.45*Math.sin(t*18)):1;
+  ctx.globalAlpha=low?pulse:1; ctx.strokeStyle=col; ctx.lineWidth=low?2.8:2; ctx.stroke(); ctx.globalAlpha=1;
+  ctx.textAlign='left'; ctx.font='900 12.5px "Apple SD Gothic Neo","Malgun Gothic",sans-serif'; ctx.fillStyle=col;
+  ctx.fillText('⏰ 샷클락'+(active?'':' ⏸'),x+10,y+10.5);
+  ctx.textAlign='right'; ctx.font='900 12.5px Arial,sans-serif'; ctx.fillStyle=low?'#ff8a9a':'#ffffff';
+  ctx.fillText(left.toFixed(1)+'초 / '+max+'초',x+w-10,y+10.5);
+  const bx=x+10, bw=w-20;
+  ctx.fillStyle='rgba(255,255,255,.13)'; ctx.beginPath(); ctx.roundRect(bx,y+19,bw,5,2.5); ctx.fill();
+  ctx.fillStyle=col; ctx.beginPath(); ctx.roundRect(bx,y+19,Math.max(2,bw*frac),5,2.5); ctx.fill();
+  ctx.restore();
+}
 function drawBkWindArrows(ctx,bk,t){
   const wind=bk.wind||0, aw=Math.abs(wind); if(aw<20)return;
   const dir=wind>0?1:-1, sp=55+aw*0.85, len=24+aw*0.085;
@@ -5059,7 +5194,8 @@ function drawBkMeter(ctx,bk,t,myHid){
   const X=m=>barX+clamp(m,0,1)*barW;
   const sp=bk.special||(bk.shot===4?'money':''); const money=sp==='money';
   const gold=(bk.lv||1)>=5;
-  const accent=sp==='rainbow'?'#ff9ad5':sp==='freeze'?'#8fe6ff':money?'#ffe033':gold?'#ffd23f':'rgba(0,212,255,.6)';
+  const legend=(bk.lv||1)>=6;
+  const accent=sp==='rainbow'?'#ff9ad5':sp==='freeze'?'#8fe6ff':money?'#ffe033':legend?'#ff9a3c':gold?'#ffd23f':'rgba(0,212,255,.6)';
   const sweetCol=gold?'rgba(255,210,63,.96)':'rgba(125,242,168,.96)';
   const zoneCol=gold?'rgba(255,210,63,.42)':'rgba(125,242,168,.42)';
   ctx.save();
@@ -5069,7 +5205,7 @@ function drawBkMeter(ctx,bk,t,myHid){
   const mine=!bk.shooterBot&&bk.shooterHid&&bk.shooterHid===myHid;
   let title;
   const spTxt=sp==='rainbow'?'🌈 레인보우 볼! 성공 3점·스위시 5점!':sp==='freeze'?'❄️ 타임프리즈 볼! 성공 시 3초 정지!':sp==='money'?'🤑 황금 머니볼 ×2 점수!':'';
-  if(bk.phase==='aim') title=mine?(spTxt||(gold?'👑 골든 스위트스팟! 스위시 +2 보너스!':'🎯 슛 게이지')):'⏳ '+bk.shooter+' 슛 준비…';
+  if(bk.phase==='aim') title=mine?(spTxt||(legend?'🔥 전설의 스위트스팟! 골당 +2·스위시 +3!':gold?'👑 골든 스위트스팟! 스위시 +2 보너스!':'🎯 슛 게이지')):'⏳ '+bk.shooter+' 슛 준비…';
   else if(bk.phase==='charge') title=mine?(spTxt||'🎯 슛 게이지'):'⏳ '+bk.shooter+' 슛…';
   else if(bk.phase==='fly') title='🏀 날아간다…';
   else title=bk.last||'';
@@ -5124,7 +5260,7 @@ function renderBasket(ctx,st,t,myHid){
   ctx.restore(); ctx.globalAlpha=1;
   drawSpotBeams(ctx,t,fever);
   drawStandBand(ctx,0,44,t,fever,0.9,'basket');
-  drawLedBoard(ctx,0,44,W,15,t,['🏀 SWISH!','⭐ LEVEL UP!','🌈 RAINBOW BALL','❄️ TIME FREEZE','🤑 MONEY BALL ×2','🔥 ON FIRE!','🏆 우리 반 e스포츠 아레나'],['#ffe033','#00d4ff','#ff2e88','#ffffff']);
+  drawLedBoard(ctx,0,44,W,15,t,['🏀 SWISH!','⏰ SHOT CLOCK!','⭐ LEVEL UP!','🌈 RAINBOW BALL','❄️ TIME FREEZE','🤑 MONEY BALL ×2','🔥 ON FIRE!','🏆 우리 반 e스포츠 아레나'],['#ffe033','#00d4ff','#ff2e88','#ffffff']);
   // hardwood court (perspective planks converging to the far side)
   {
     const fy=59;
@@ -5177,17 +5313,18 @@ function renderBasket(ctx,st,t,myHid){
   drawBkScoreboard(ctx,st,bk,t,fever);
   drawBkLevelBadge(ctx,bk,t);
   drawBkWindCard(ctx,bk,t);
+  drawBkShotClock(ctx,bk,t);
   if(bk.best>0||bk.newRec){
     ctx.save(); ctx.textAlign='left'; ctx.textBaseline='middle';
     ctx.font='900 12px "Apple SD Gothic Neo","Malgun Gothic",sans-serif';
     ctx.lineWidth=4; ctx.strokeStyle='rgba(12,16,40,.85)'; ctx.lineJoin='round';
     const rt='🏅 최고 '+bk.best+'점 · 최고 연속 '+bk.bestStreak+'골'+(bk.newRec?' · NEW!':'');
-    ctx.strokeText(rt,92,200); ctx.fillStyle=(bk.bestJust>0||bk.newRec)?'#ffe033':'rgba(255,255,255,.85)'; ctx.fillText(rt,92,200);
+    ctx.strokeText(rt,92,236); ctx.fillStyle=(bk.bestJust>0||bk.newRec)?'#ffe033':'rgba(255,255,255,.85)'; ctx.fillText(rt,92,236);
     ctx.restore();
   }
   // ---- hoop (moves left/right & bobs with the shooter's level) ----
   const hoff=bk.hoopOff||0, hoffY=bk.hoopY||0;
-  const swAmp=(cfg.sway||0)+(fever?16:0);
+  const swAmp=(cfg.sway||0)+(fever?16:0)+bkFireTier(streak[bk.turn]||0)*8;
   // moving-rim rail (static track that shows how far the hoop travels)
   if(swAmp>0){
     ctx.save();
@@ -5264,7 +5401,7 @@ function renderBasket(ctx,st,t,myHid){
   ctx.fillStyle=isMe?'#3b2900':'#fff'; ctx.fillText(nm,sx,BK.FLOOR+17.5);
   // ---- charge aim preview (dotted parabola that bends with the wind) ----
   if(bk.phase==='charge'){
-    const v=(bk.vOpt||960)*(1+(bk.meter-0.5)*BK.SPAN);
+    const v=(bk.vOpt||960)*(1+(bk.meter-0.5)*(bk.span||BK.SPAN));
     const wx=bk.wind||0;
     const vx=Math.cos(BK.ANG)*v, v0y=-Math.sin(BK.ANG)*v;
     let px=bk.handX, py=bk.handY, vyy=v0y, pvx=vx;
@@ -5810,13 +5947,13 @@ function updateHud(st){
   else if(st.game==='basket'&&st.bk) extra='<span class="tm">'+(st.bk.freezeT>0?'❄️':'')+'⏱ '+fmtTime(st.time)+'</span><span class="tm">🏀 '+(st.bk.shot+1)+'/5</span>';
   hud.innerHTML='<span class="tname red">🔴 '+tn[0]+'</span><span class="sc">'+st.score[0]+' : '+st.score[1]+'</span><span class="tname blue">'+tn[1]+' 🔵</span>'+extra+'<span class="fx'+(st.fever?' on':'')+'">🔥 ×2</span>';
   hud.classList.toggle('fever',!!st.fever);
-  // v8: basketball level badge (Lv.1~Lv.5 for the current shooter)
+  // v9: basketball level badge (Lv.1~Lv.6 for the current shooter)
   const blv=$('bkLv');
   if(blv){
     if(st.game==='basket'&&st.bk&&!inCountdown&&!st.over){
       const b=st.bk, lv=b.lv||1;
       blv.style.display='flex'; blv.className='lv'+lv+(b.lvUpT<2?' up':'');
-      blv.innerHTML='<b>⭐ Lv.'+lv+' '+(b.lvName||'')+'</b><span>'+(lv>=5?'MAX':(''+(b.lvMade||0)+'/'+(b.lvNext||0)+'골'))+'</span>';
+      blv.innerHTML='<b>⭐ Lv.'+lv+' '+(b.lvName||'')+'</b><span>'+(lv>=BK_LV.length?'MAX':(''+(b.lvMade||0)+'/'+(b.lvNext||0)+'골'))+'</span>';
     } else blv.style.display='none';
   }
   $('msg').textContent=st.msg||'';
@@ -5851,7 +5988,8 @@ function updateHud(st){
     const sp=bk.special||'';
     const spTxt=sp==='rainbow'?'🌈 레인보우 볼! 성공 3점·스위시 5점':sp==='freeze'?'❄️ 프리즈 볼! 성공 시 3초 정지':sp==='money'?'🤑 황금 머니볼! 성공 2점·스위시 4점':'';
     if(bk.freezeT>0&&bk.phase!=='fly')guide='❄️ 타임프리즈! '+bk.freezeT.toFixed(1)+'초 정지 중';
-    else if(bk.phase==='aim')guide=mine?(spTxt?spTxt+' — 🔴 꾹 눌러 슛!':((bk.lv||1)>=5?'👑 골든 스위트스팟! 🔴 꾹 눌러 슛!':'🔴 꾹 눌러 슛! 초록 영역에서 놓기')):'⏳ '+bk.shooter+' 슛 준비 중…';
+    else if(mine&&bk.clock>0&&bk.clock<=1.5&&(bk.phase==='aim'||bk.phase==='charge'))guide='⏰ 샷클락 임박 '+bk.clock.toFixed(1)+'초! 빨리 슛!';
+    else if(bk.phase==='aim')guide=mine?(spTxt?spTxt+' — 🔴 꾹 눌러 슛!':((bk.lv||1)>=6?'🔥 전설의 스위트스팟! 🔴 꾹 눌러 슛!':(bk.lv||1)>=5?'👑 골든 스위트스팟! 🔴 꾹 눌러 슛!':'🔴 꾹 눌러 슛! 초록 영역에서 놓기')):'⏳ '+bk.shooter+' 슛 준비 중…';
     else if(bk.phase==='charge')guide=mine?'🎯 지금! 초록 영역에서 놓아요!':'⏳ '+bk.shooter+' 슛…';
     else guide='';
   } else if(game==='dodge'&&st.players){
@@ -5953,7 +6091,7 @@ function onGuessResult(ok){
 }
 
 /* ---------- events -> audio + VFX ---------- */
-const SOUND_MAP={click:'click',select:'select',error:'error',coin:'coin',buy:'buy',tick:'tick',go:'go',whistle:'whistle',throw:'throw',fire:'fire',hit:'hit',double:'hit',out:'out',baseout:'out',catch:'catch',catchready:'click',perfect:'perfect',dash:'dash',jump:'jump',bounce:'bounce',kick:'kick',goal:'goal',save:'save',pass:'pass',passcatch:'catch',steal:'steal',tackle:'tackle',item:'item',itemspawn:'coin',fever:'fever',strike:'strike',spare:'spare',pin:'pin',homerun:'homerun',target:'coin',gold:'gold',combo:'coin',hint:'coin',half:'whistle',respawn:'jump',miss:'bounce',emote:'click',end:'whistle',swish:'swish',make:'make',rim_clang:'rim_clang',backboard:'backboard',money_ball:'money_ball',on_fire:'on_fire',buzzer:'buzzer',cheer:'cheer',levelup:'levelup',rainbow:'rainbow',rainbow_ball:'rainbow',rainbow_swish:'rainbow',freeze:'freeze',freeze_ball:'freeze',freeze_swish:'freeze',money_swish:'money_ball',bank:'bank',clutch:'clutch',buzzer_beater:'buzzer_beater',new_record:'new_record',chess_move:'clack',chess_capture:'thud',chess_check:'check',chess_castle:'castle',chess_promo:'promo',chess_mate:'mate',chess_win:'win',chess_draw:'draw_snd'};
+const SOUND_MAP={click:'click',select:'select',error:'error',coin:'coin',buy:'buy',tick:'tick',go:'go',whistle:'whistle',throw:'throw',fire:'fire',hit:'hit',double:'hit',out:'out',baseout:'out',catch:'catch',catchready:'click',perfect:'perfect',dash:'dash',jump:'jump',bounce:'bounce',kick:'kick',goal:'goal',save:'save',pass:'pass',passcatch:'catch',steal:'steal',tackle:'tackle',item:'item',itemspawn:'coin',fever:'fever',strike:'strike',spare:'spare',pin:'pin',homerun:'homerun',target:'coin',gold:'gold',combo:'coin',hint:'coin',half:'whistle',respawn:'jump',miss:'bounce',emote:'click',end:'whistle',swish:'swish',make:'make',rim_clang:'rim_clang',backboard:'backboard',money_ball:'money_ball',on_fire:'on_fire',buzzer:'buzzer',cheer:'cheer',levelup:'levelup',rainbow:'rainbow',rainbow_ball:'rainbow',rainbow_swish:'rainbow',freeze:'freeze',freeze_ball:'freeze',freeze_swish:'freeze',money_swish:'money_ball',bank:'bank',clutch:'clutch',buzzer_beater:'buzzer_beater',new_record:'new_record',shotclock:'shotclock',on_fire2:'on_fire',on_fire3:'on_fire',chess_move:'clack',chess_capture:'thud',chess_check:'check',chess_castle:'castle',chess_promo:'promo',chess_mate:'mate',chess_win:'win',chess_draw:'draw_snd'};
 function handleEvents(events,st){
   if(!events||!events.length)return;
   for(const ev of events){
@@ -6043,7 +6181,7 @@ function showEnd(st){
       const add=(cond,key)=>{ if(cond&&!profile.badges.includes(key))newBadges.push(key); };
       add(stt.goals>0,'goal'); add(stt.homeruns>0,'homerun'); add(stt.strikes>0,'strike'); add(stt.spares>0,'spare');
       add(stt.swishes>0,'swish'); add(stt.checkmates>0,'checkmate');
-      add(bkLvOf(stt.makes||0)>=5,'bk_lv5'); add((stt.rainbow||0)>0,'bk_rainbow');
+      add(bkLvOf(stt.makes||0)>=5,'bk_lv5'); add(bkLvOf(stt.makes||0)>=6,'bk_lv6'); add((stt.rainbow||0)>0,'bk_rainbow');
       add(stt.perfect>0,'perfect'); add(stt.gold>0,'gold'); add(stt.outs>=3,'out3'); add((stt.items||0)>=1,'item');
       add((stt.maxCombo||0)>=2,'combo'); add(st.fever?1:0,'fever');
     }
@@ -8461,8 +8599,8 @@ function init(){
     chessCommit(from,to,promo){ commitChessMove(from,to,promo||''); }, chessHint(){ chessDoHint(); }, chessUndo(){ chessDoUndo(); },
     chessDraw(){ chessDoDraw(); }, chessResign(){ chessDoResign(); }, openChessPromo, get chessUIState(){ return {sel:CUI.sel,orient:CUI.orient,posKey:CUI.posKey,seen:Object.assign({},CUI.seen),promo:CUI.promo}; },
     chessResync, createChessRoom, get CHQ(){ return CHQ; }, roomUrl(code){ return roomUrl(code); },
-    // v8 basketball debug/test hooks
-    BK, bkLvOf, bkCfg, bkLoadBest, bkSaveBest, bkSolveAim, bkLandX, bkFlightTime
+    // v8/v9 basketball debug/test hooks
+    BK, BK_LV, bkLvOf, bkCfg, bkFireTier, bkLoadBest, bkSaveBest, bkSolveAim, bkLandX, bkFlightTime
   };
   requestAnimationFrame(loop);
 }
