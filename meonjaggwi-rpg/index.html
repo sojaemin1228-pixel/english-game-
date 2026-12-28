@@ -123,7 +123,7 @@ body.menuOpen #gachaBtn{display:block;top:278px}
 <button class="choice" onclick="chooseLevel('speed')">💨<br>속도 +4%</button>
 </div></div></div>
 <div id="start"><h1>먼작귀 <span>대모험</span></h1>
-<p>넓어진 맵을 탐험하고, 다양한 적과 맵마다 대장을 이겨 보세요!</p>
+<p>24개 지역을 탐험하고, 지역마다 대장을 이겨 보세요!</p>
 <div class="cards" id="cards"></div>
 <button id="play">모험 시작!</button><p id="cont"></p></div>
 <script>
@@ -134,7 +134,7 @@ function rs(){W=innerWidth;H=innerHeight;Z=W<=640?.78:1;VW=W/Z;VH=H/Z;const d=Ma
 addEventListener('resize',rs);if(window.visualViewport)visualViewport.addEventListener('resize',rs);rs();
 // Each map is a big world (about 3x the old play area); the camera follows the hero.
 const WORLD={w:3200,h:2200};
-const FINAL_MAP=11;
+const FINAL_MAP=23;
 const MAPS=[
 {name:'먼작귀 마을',bg:'#a8e063',bg2:'#8fd14f',item:'🍓',itemName:'딸기',npc:'kurimanju',npcName:'쿠리만쥬',mon:'젤리',monC:'#ff9ec6',deco:'🌼',boss:'딸기젤리 대장',bossC:'#ff6b9d'},
 {name:'반짝 숲',bg:'#7ed491',bg2:'#5cb87a',item:'🍄',itemName:'버섯',npc:'momonga',npcName:'모몽가',mon:'버섯몬',monC:'#c39bff',deco:'🌲',boss:'버섯왕 대장',bossC:'#9b6bff'},
@@ -147,6 +147,18 @@ const MAPS=[
 {name:'용암 화산섬',bg:'#ffccbc',bg2:'#ffab91',item:'🍠',itemName:'군고구마',npc:'shisa',npcName:'시사',mon:'불꽃몬',monC:'#ff7043',deco:'🌋',boss:'화산왕 대장',bossC:'#e64a19'},
 {name:'사탕 과자마을',bg:'#ffe0f0',bg2:'#ffc7e3',item:'🍬',itemName:'사탕',npc:'kani',npcName:'카니',mon:'젤리곰',monC:'#f48fb1',deco:'🧁',boss:'사탕왕 대장',bossC:'#ec407a'},
 {name:'무지개 폭포 계곡',bg:'#c8f4e8',bg2:'#9fe8d8',item:'🍇',itemName:'포도',npc:'hachiware',npcName:'하치와레',mon:'물방울',monC:'#4fc3f7',deco:'💧',boss:'폭포왕 대장',bossC:'#29b6f6'},
+{name:'벚꽃 강변길',bg:'#ffe3ee',bg2:'#ffc9dd',item:'🌸',itemName:'벚꽃잎',npc:'kani',npcName:'카니',mon:'꽃잎몬',monC:'#ff9ec6',deco:'🌸',boss:'벚꽃여왕 대장',bossC:'#f06292'},
+{name:'단풍 산책로',bg:'#ffe0b2',bg2:'#ffcc80',item:'🍁',itemName:'단풍잎',npc:'rako',npcName:'라코',mon:'낙엽몬',monC:'#ff8a65',deco:'🍂',boss:'단풍왕 대장',bossC:'#e65100'},
+{name:'반딧불 연못',bg:'#1d4e4a',bg2:'#12332f',item:'🪷',itemName:'연꽃',npc:'momonga',npcName:'모몽가',mon:'반딧불몬',monC:'#fff59d',deco:'🌿',boss:'반딧불여왕 대장',bossC:'#ffee58'},
+{name:'구름 빵집 거리',bg:'#fff3e0',bg2:'#ffe0b2',item:'🥐',itemName:'크루아상',npc:'kurimanju',npcName:'쿠리만쥬',mon:'빵몬',monC:'#d7a86e',deco:'🍞',boss:'빵왕 대장',bossC:'#a1887f'},
+{name:'얼음 수정 호수',bg:'#e1f5fe',bg2:'#b3e5fc',item:'🧊',itemName:'얼음조각',npc:'kani',npcName:'카니',mon:'얼음몬',monC:'#81d4fa',deco:'💠',boss:'수정여왕 대장',bossC:'#29b6f6'},
+{name:'해바라기 들판',bg:'#fff9c4',bg2:'#fff59d',item:'🌻',itemName:'해바라기씨',npc:'shisa',npcName:'시사',mon:'해바라기몬',monC:'#fdd835',deco:'🌻',boss:'해바라기왕 대장',bossC:'#f9a825'},
+{name:'포도빛 노을 언덕',bg:'#e1bee7',bg2:'#ce93d8',item:'🫐',itemName:'블루베리',npc:'hachiware',npcName:'하치와레',mon:'노을몬',monC:'#ba68c8',deco:'🌇',boss:'노을여왕 대장',bossC:'#8e24aa'},
+{name:'꿀벌 요정 마을',bg:'#fff8e1',bg2:'#ffecb3',item:'🍯',itemName:'꿀단지',npc:'momonga',npcName:'모몽가',mon:'꿀벌몬',monC:'#ffca28',deco:'🐝',boss:'여왕벌 대장',bossC:'#ffb300'},
+{name:'산호 궁전',bg:'#b2ebf2',bg2:'#80deea',item:'🪸',itemName:'산호',npc:'shisa',npcName:'시사',mon:'해파리몬',monC:'#f48fb1',deco:'🫧',boss:'해파리여왕 대장',bossC:'#ec407a'},
+{name:'별똥별 사막',bg:'#3e2723',bg2:'#26150f',item:'🌠',itemName:'별똥별',npc:'armor',npcName:'갑옷씨',mon:'모래몬',monC:'#d7ccc8',deco:'🏜️',boss:'별똥별왕 대장',bossC:'#ffd54f'},
+{name:'선물 마을',bg:'#e8f5e9',bg2:'#c8e6c9',item:'🎁',itemName:'선물상자',npc:'usagi',npcName:'우사기',mon:'선물몬',monC:'#ef5350',deco:'🎄',boss:'선물왕 대장',bossC:'#c62828'},
+{name:'무지개 다리 정상',bg:'#e3f2fd',bg2:'#bbdefb',item:'🌈',itemName:'무지개조각',npc:'hachiware',npcName:'하치와레',mon:'무지개몬',monC:'#90caf9',deco:'🌈',boss:'무지개문지기 대장',bossC:'#42a5f5'},
 {name:'반짝 축제 광장',bg:'#ffd9ec',bg2:'#ffc2dd',item:'🍎',itemName:'사과사탕',npc:'usagi',npcName:'우사기',mon:'왕젤리',monC:'#ff5f9e',deco:'🎈',boss:'무지개 왕젤리 최종 대장',bossC:'#ff5f9e'}];
 const HEROES=[{id:'chiikawa',name:'치이카와',hp:64,atk:12},{id:'hachiware',name:'하치와레',hp:58,atk:13},{id:'usagi',name:'우사기',hp:74,atk:16}];
 const HATS=[null,'🎀','🌸','👒','😎','👑'];
@@ -163,6 +175,10 @@ const POOLS=[['tank','fast','swarm'],['fast','ranged','swarm','shield'],['tank',
  ['shield','teleport','fast','swarm'],['tank','ranged','shield','fast'],['teleport','fast','ranged','swarm'],
  ['teleport','shield','ranged','tank'],
  ['teleport','fast','shield','swarm'],['tank','ranged','fast','shield'],['swarm','fast','teleport','ranged'],['shield','ranged','teleport','tank'],
+ ['fast','swarm','ranged','teleport'],['tank','fast','shield','swarm'],['teleport','swarm','fast','ranged'],
+ ['tank','shield','swarm','fast'],['shield','teleport','ranged','fast'],['swarm','fast','tank','ranged'],
+ ['teleport','ranged','shield','fast'],['swarm','fast','teleport','shield'],['ranged','teleport','swarm','shield'],
+ ['tank','teleport','ranged','fast'],['shield','tank','swarm','ranged'],['teleport','shield','tank','ranged','fast'],
  ['tank','fast','ranged','shield','teleport','swarm']];
 const PETS=[
 {id:'beetle',name:'풍뎅이',face:'🪲',unlock:1,special:'coin',desc:'코인 보너스가 가장 커요'},
@@ -173,9 +189,18 @@ const STICKERS=['🍓','🌸','⭐','🍭','🐥','🎀','🍄','💎','🌈','�
 let S=null;try{S=JSON.parse(localStorage.getItem('meonjaggwi-save')||'null')}catch(_){S=null}
 if(!S||typeof S!=='object')S={hero:'chiikawa',map:0,x:.5,y:.6,lv:1,xp:0,coins:20,hp:64,hat:0,quest:null,done:[]};
 // v14: four new regions were inserted before the festival, so old festival index 7 moves to 11.
-if((S.v|0)<14){const remap=a=>Array.isArray(a)?[...new Set(a.map(i=>i===7?FINAL_MAP:i))]:a;
+if((S.v|0)<14){const remap=a=>Array.isArray(a)?[...new Set(a.map(i=>i===7?11:i))]:a;
  S.bosses=remap(S.bosses);S.unlocked=remap(S.unlocked);S.done=remap(S.done);
- if(S.map===7)S.map=FINAL_MAP;if(S.quest&&S.quest.map===7)S.quest.map=FINAL_MAP;S.v=14}
+ if(S.map===7)S.map=11;if(S.quest&&S.quest.map===7)S.quest.map=11;S.v=14}
+// v15: twelve new regions were inserted before the festival, so old festival index 11 moves to 23.
+// Anyone who had reached the festival keeps it and also gains the new regions.
+if((S.v|0)<15){const hadFestival=(Array.isArray(S.unlocked)&&S.unlocked.includes(11))||S.map===11;
+ const remap=a=>Array.isArray(a)?[...new Set(a.map(i=>i===11?FINAL_MAP:i))]:a;
+ S.bosses=remap(S.bosses);S.unlocked=remap(S.unlocked);S.done=remap(S.done);
+ if(S.map===11)S.map=FINAL_MAP;if(S.quest&&S.quest.map===11)S.quest.map=FINAL_MAP;
+ if(hadFestival){S.unlocked=Array.isArray(S.unlocked)?S.unlocked:[];
+  for(let i=11;i<=FINAL_MAP;i++)if(!S.unlocked.includes(i))S.unlocked.push(i)}
+ S.v=15}
 S.map=Math.max(0,Math.min(MAPS.length-1,S.map|0));S.lv=Math.max(1,S.lv|0||1);
 S.xp=Math.max(0,+S.xp||0);S.coins=Math.max(0,Math.round(+S.coins||0));S.hat=Math.max(0,Math.min(HATS.length-1,S.hat|0));
 if(S.quest&&(!MAPS[S.quest.map]||!(S.quest.need>0)))S.quest=null;
@@ -232,6 +257,7 @@ const ACHIEVEMENTS=[
 {id:'k50',name:'몬스터 친구 50',test:()=>S.kills>=50,reward:80,title:'몬스터 박사'},
 {id:'b1',name:'첫 대장 승리',test:()=>S.bosses.length>=1,reward:50,title:'대장 이긴 친구'},
 {id:'b4',name:'대장 4명 승리',test:()=>S.bosses.length>=4,reward:120,title:'지도 탐험가'},
+{id:'b12',name:'대장 12명 승리',test:()=>S.bosses.length>=12,reward:180,title:'먼작귀 탐험대장'},
 {id:'ball',name:'모든 대장 승리',test:()=>S.bosses.length>=MAPS.length,reward:300,title:'무지개 영웅'},
 {id:'lv10',name:'레벨 10',test:()=>S.lv>=10,reward:100,title:'반짝 영웅'},
 {id:'pet10',name:'펫 최고 레벨',test:()=>PETS.some(p=>petState(p.id).lv>=10),reward:100,title:'펫 베스트프렌드'},
@@ -261,7 +287,7 @@ function farPos(minD){let best=null,bestD=-1;
   if(d>=(minD||520)&&dist(p,npc)>180&&dist(p,portal)>180&&dist(p,bossPos)>220&&mons.every(mo=>mo.deadT>0||dist(p,mo)>120))return p}
  return best}
 function makeMon(type,x,y,opts){opts=opts||{};const def=ENEMY_TYPES[type],boss=!!opts.boss,final=boss&&S.map===FINAL_MAP;
- const base=boss?(final?520:300)+S.map*55+S.lv*16:22+S.map*7+S.lv*2.2;
+ const base=boss?(final?540:260)+S.map*32+S.lv*14:20+S.map*5+S.lv*2;
  const hp=Math.round(base*(boss?1:def.hp)*(opts.gold?1.4:1));
  return{type:type,x:x,y:y,hp:hp,max:hp,dir:Math.random()*6.28,dirT:1+Math.random()*2,hitCd:0,
   warnT:opts.instant?0:1.0,fadeT:opts.instant?1:0,deadT:0,gold:!!opts.gold,boss:boss,final:final,
@@ -310,7 +336,7 @@ function killMon(m){S.kills++;const mul=m.gold?5:m.boss?(m.final?18:10):1;
   m.deadT=9999; // stays defeated until the map is re-entered
  }else{msg(m.gold?`황금 몬스터! 보상 5배 🪙+${got} ${matIcon}`:`${ENEMY_TYPES[m.type].name} ${MAPS[S.map].mon}를 이겼어요! 🪙+${got} ${matIcon}`);
   m.deadT=8}
- gainXp(Math.round((m.boss?70*mul/10:12*mul)*(1+S.map*.12)));missionHit();checkAchievements();save()}
+ gainXp(Math.round((m.boss?80*mul/10:13*mul)*(1+S.map*.1)));missionHit();checkAchievements();save()}
 function damageMon(m,raw,opts){opts=opts||{};if(m.deadT>0||m.warnT>0)return false;
  const el=S.weapon.el,weak=m.boss?['fire','ice','bolt'][S.map%3]:ENEMY_TYPES[m.type].weak;
  let mult=el===weak?1.5:1,crit=Math.random()<.15;
@@ -539,7 +565,7 @@ function drawVillage(){if(S.map!==0)return;const g=growthLevel();
 function drawWorld(){const m=MAPS[S.map];
  const gk=S.map+'x'+W+'x'+H;
  if(gk!==gradKey){gradKey=gk;gradCache=ctx.createLinearGradient(0,0,0,H);gradCache.addColorStop(0,m.bg);gradCache.addColorStop(1,m.bg2)}
- ctx.fillStyle=gradCache;ctx.fillRect(0,0,W,H);
+ ctx.fillStyle=gradCache;ctx.fillRect(0,0,VW,VH);
  // ground patches + paths so the big map does not feel empty
  ctx.fillStyle='rgba(255,255,255,.16)';
  for(let i=0;i<decoPts.length;i+=3){const p=decoPts[i];if(onScreen(p.x,p.y,150)){ctx.beginPath();ctx.ellipse(sx(p.x),sy(p.y),110*p.s,42*p.s,0,0,7);ctx.fill()}}
@@ -624,7 +650,7 @@ function hurtPlayer(raw){if(invulnT>0||dashT>0)return;
   msg('마을에서 다시 일어났어요! 체력이 가득 찼어요.')}
  save()}
 function updateWeather(dt){const phases=['day','sunset','night'],phase=phases[Math.floor(gameT/55)%3];
- const weathers=S.map===3?['snow','clear','snow','festival']:S.map===FINAL_MAP?['festival','clear','rain','festival']:S.map===7?['clear','clear','snow','clear']:S.map===9?['festival','clear','festival','rain']:['clear','rain','clear','snow'];
+ const weathers=S.map===3?['snow','clear','snow','festival']:S.map===FINAL_MAP?['festival','clear','rain','festival']:S.map===7?['clear','clear','snow','clear']:S.map===9||S.map===21?['festival','clear','festival','rain']:S.map===13||S.map===20?['clear','clear','rain','clear']:S.map===15?['snow','clear','snow','clear']:['clear','rain','clear','snow'];
  const weather=weathers[Math.floor(gameT/70+S.map)%weathers.length];
  if(phase!==phaseKey){if(phaseKey)msg(phase==='day'?'☀️ 아침이 밝았어요!':phase==='sunset'?'🌇 노을이 예뻐요!':'🌙 밤이 됐어요. 등불이 반짝여요!');phaseKey=phase}
  if(weather!==weatherKey){if(weatherKey)msg(weather==='rain'?'🌧️ 비가 와요!':weather==='snow'?'❄️ 눈이 와요!':weather==='festival'?'🎉 축제 분위기예요!':'☀️ 날씨가 맑아졌어요!');
@@ -684,7 +710,7 @@ function updateMon(m,dt){if(m.deadT>0){m.deadT-=dt;
   else m.chasing=false}
  m.x=clamp(m.x+vx*dt,55,WORLD.w-55);m.y=clamp(m.y+vy*dt,70,WORLD.h-60);
  if(d<(m.boss?92:56)&&m.hitCd<=0){m.hitCd=1.5;
-  hurtPlayer(m.boss?(m.final?7:5):ENEMY_TYPES[m.type].dmg+S.map*.35);
+  hurtPlayer(m.boss?(m.final?7:5):ENEMY_TYPES[m.type].dmg+S.map*.22);
   const dd=Math.max(1,d);m.x=clamp(m.x+(m.x-S.x)/dd*34,55,WORLD.w-55);m.y=clamp(m.y+(m.y-S.y)/dd*34,70,WORLD.h-60)}}
 function loop(t){requestAnimationFrame(loop);const dt=Math.max(0,Math.min(.05,lastT?(t-lastT)/1000:.016));lastT=t;
  if(!started||paused)return;gameT+=dt;const m=MAPS[S.map];updateWeather(dt);
