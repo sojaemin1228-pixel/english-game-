@@ -1,6 +1,7 @@
 /* ==========================================================================
-   share.js — 학생 공유 링크 · 큰 QR · 칠판용 전체화면 QR · 학생 전용 모드 (v3)
+   share.js — 학생 공유 링크 · 큰 QR · 칠판용 전체화면 QR · 학생 전용 모드 (v3.1)
    - v3: 교사가 저장한 실시간 제출함 URL(submit=)을 공유 링크·QR에 자동 포함.
+   - v3.1: 선생님 모드 PIN 잠금 — 교사가 바꾼 비밀번호 해시 앞 16자리(pk=)를 링크에 자동 포함(잠금 꺼짐은 pk=off).
    ========================================================================== */
 (function (global) {
   'use strict';
@@ -32,7 +33,10 @@
     if (sub && sm === 'upsert') q.push('sm=upsert');
     var mail = CB.getShareMail ? CB.getShareMail() : '';
     if (mail) q.push('mail=' + encodeURIComponent(mail));
-    q.push('v=3');
+    // v3.1: 선생님 모드 비밀번호 잠금 — 기본값이면 생략, 직접 설정이면 해시 앞 16자리, 꺼짐이면 off
+    var pk = CB.getSharePinParam ? CB.getSharePinParam() : '';
+    if (pk) q.push('pk=' + encodeURIComponent(pk));
+    q.push('v=3.1');
     return base + '?' + q.join('&');
   }
   CB.shareURL = shareURL;
@@ -249,6 +253,15 @@
     CB.toast('🏫 선생님 모드로 전환했어요 — 모든 메뉴가 보여요');
   };
 
+  // v3.1: 「🏫 선생님 모드로 전환」 — 잠금이 켜져 있으면 PIN 모달, 꺼져 있으면 바로 전환
+  CB.requestTeacherMode = function () {
+    if (CB.isTeacherLockOn && CB.isTeacherLockOn() && CB.openPinModal) {
+      CB.openPinModal();
+      return;
+    }
+    CB.setTeacherMode();
+  };
+
   /* ---------- 초기화 ---------- */
   CB.initShare = function () {
     var bind = function (id, fn) { var el = $(id); if (el) el.addEventListener('click', fn); };
@@ -258,7 +271,7 @@
     bind('btnTopShare', openShareModal);
     bind('btnQrPng', saveQrPng);
     bind('qbClose', closeBoard);
-    bind('btnTeacherMode', CB.setTeacherMode);
+    bind('btnTeacherMode', CB.requestTeacherMode);
     bind('btnCopyShare', function () {
       CB.copyText(shareURL()).then(function (ok) {
         CB.toast(ok ? '학생 공유 링크를 복사했어요 🔗' : '복사가 안 됐어요. 링크를 길게 눌러 직접 복사해 주세요');

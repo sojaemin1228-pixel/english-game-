@@ -208,7 +208,7 @@
     }).join('');
     // 작성자 표기
     var ad = $id('ctlAuthorDisplay');
-    if (ad) ad.innerHTML = [{ id: 'number', name: '번호만' }, { id: 'both', name: '번호 + 별명' }].map(function (o) {
+    if (ad) ad.innerHTML = [{ id: 'number', name: '번호만 표시' }, { id: 'both', name: '번호 · 이름 표시' }].map(function (o) {
       return '<button type="button" class="chip' + (b.authorDisplay === o.id ? ' active' : '') + '" data-authdisp="' + o.id + '">' + o.name + '</button>';
     }).join('');
     // 검수 체크리스트
@@ -655,7 +655,7 @@
       state.book.publicMode = e.target.checked;
       if (e.target.checked) state.book.authorDisplay = 'number';
       renderBookForm(); CB.save();
-      CB.toast(e.target.checked ? '학부모 공개용 — 작성자 번호만 표기해요' : '학급 감상용 — 번호와 별명을 함께 표기해요');
+      CB.toast(e.target.checked ? '학부모 공개용 — 작성자 이름은 가리고 번호만 표기해요' : '학급 감상용 — 번호와 이름을 함께 표기해요');
     });
     $id('bookForm').addEventListener('click', function (e) {
       var ps = e.target.closest('[data-pagesize]');
@@ -663,7 +663,7 @@
       var ad = e.target.closest('[data-authdisp]');
       if (ad) {
         if (state.book.publicMode && ad.getAttribute('data-authdisp') === 'both') {
-          CB.toast('공개용 문집은 번호만 표기해요. 별명도 같이 보이려면 “학부모 공개용”을 끄세요.');
+          CB.toast('공개용 문집은 번호만 표시해요. 이름도 같이 보이려면 “학부모 공개용”을 끄세요.');
           return;
         }
         state.book.authorDisplay = ad.getAttribute('data-authdisp'); renderBookForm(); CB.save(); CB.renderBookRelated(); return;

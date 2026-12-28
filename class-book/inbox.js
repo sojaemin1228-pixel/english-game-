@@ -285,7 +285,7 @@ function doPost(e) {
       _captcha: 'false',
       제출시각: payload.submittedAt,
       번호: payload.number,
-      별명: payload.nickname,
+      이름: payload.nickname,
       제목: payload.title,
       내용: payload.body,
       장르: payload.genre,
@@ -534,7 +534,7 @@ function doPost(e) {
       status: 'submitted',
       saveMode: target.saveMode,
       seed: w.seed,
-      source: 'class-book-v3'
+      source: 'class-book-v3.1'
     };
   }
 
@@ -671,7 +671,7 @@ function doPost(e) {
           if (!existing.collectedAt) existing.collectedAt = iso;
           updated++;
         } else {
-          // 같은 제출이거나 더 오래된 행 → 교사가 고친 내용(실명·오타 수정)을 덮어쓰지 않음
+          // 같은 제출이거나 더 오래된 행 → 교사가 고친 내용(내용·오타 수정)을 덮어쓰지 않음
           if (g.count > (existing.submitCount || 0)) existing.submitCount = g.count;
           unchanged++;
         }
@@ -804,12 +804,13 @@ function doPost(e) {
     }
     var pn = $('privacyNote');
     if (pn) {
+      var nameHint = '🔒 <b>번호와 이름</b>을 써 주세요. (학부모·외부 공개 시 문집 만들기에서 \'번호만 표시\'로 가릴 수 있어요.) ';
       if (target.url || target.email) {
-        pn.innerHTML = '🔒 실명 대신 <b>번호·별명</b>을 써 주세요. 글은 이 기기에 저장되고, <b>📤 선생님께 제출하기</b>를 누르면 ' +
+        pn.innerHTML = nameHint + '글은 이 기기에 저장되고, <b>📤 선생님께 제출하기</b>를 누르면 ' +
           (target.url ? '선생님 제출함(Google 스프레드시트)' : '선생님 이메일') +
           '에 저장돼요. 제출이 안 되면 <b>📤 QR로 내보내기</b>를 써 주세요.';
       } else {
-        pn.innerHTML = '🔒 실명 대신 <b>번호·별명</b>을 써 주세요. 글은 이 기기에만 저장돼요. 다 쓴 글은 <b>📤 QR로 내보내기</b>로 선생님께 넘겨 주세요.';
+        pn.innerHTML = nameHint + '글은 이 기기에만 저장돼요. 다 쓴 글은 <b>📤 QR로 내보내기</b>로 선생님께 넘겨 주세요.';
       }
     }
     if (CB.renderSubmitStatus) CB.renderSubmitStatus();

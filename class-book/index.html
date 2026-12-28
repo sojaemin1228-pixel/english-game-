@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Nanum+Myeongjo:wght@400;700;800&family=Nanum+Pen+Script&family=Gaegu:wght@400;700&family=Gowun+Dodum&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=3">
+<link rel="stylesheet" href="style.css?v=3.1">
 </head>
 <body>
 
@@ -60,10 +60,10 @@
               <input type="text" id="inpTitle" maxlength="60" placeholder="작품 제목" autocomplete="off">
             </div>
             <div>
-              <label for="inpNo">작성자 (번호 · 별명)</label>
+              <label for="inpNo">작성자 (번호 · 이름)</label>
               <div class="author-row">
                 <input type="text" id="inpNo" inputmode="numeric" maxlength="3" placeholder="번호" autocomplete="off" aria-label="번호">
-                <input type="text" id="inpName" maxlength="12" placeholder="별명 (실명 X)" autocomplete="off" aria-label="별명">
+                <input type="text" id="inpName" maxlength="12" placeholder="이름 (예: 김민준)" autocomplete="off" aria-label="이름">
               </div>
             </div>
           </div>
@@ -85,7 +85,7 @@
           </div>
           <div class="submit-status" id="submitStatus" aria-live="polite"></div>
 
-          <p class="privacy-note" id="privacyNote">🔒 실명 대신 <b>번호·별명</b>을 써 주세요. 글은 이 기기에 저장되고, <b>📤 선생님께 제출하기</b>를 누르면 선생님 제출함(Google 스프레드시트)에 저장돼요. 제출함이 없을 때는 <b>📤 QR로 내보내기</b>로 넘겨 주세요.</p>
+          <p class="privacy-note" id="privacyNote">🔒 <b>번호와 이름</b>을 써 주세요. (학부모·외부 공개 시 문집 만들기에서 '번호만 표시'로 가릴 수 있어요.) 글은 이 기기에 저장되고, <b>📤 선생님께 제출하기</b>를 누르면 선생님 제출함(Google 스프레드시트)에 저장돼요. 제출함이 없을 때는 <b>📤 QR로 내보내기</b>로 넘겨 주세요.</p>
         </div>
 
         <div class="preview-col">
@@ -156,7 +156,7 @@
       </div>
       <div class="gallery-tools">
         <div class="filter-chips" id="filterChips"></div>
-        <div class="search-box"><input type="text" id="inpSearch" placeholder="제목 · 별명 · 낱말로 찾기" autocomplete="off"></div>
+        <div class="search-box"><input type="text" id="inpSearch" placeholder="제목 · 이름 · 낱말로 찾기" autocomplete="off"></div>
       </div>
       <div class="gallery-grid" id="galleryGrid"></div>
     </div>
@@ -203,7 +203,7 @@
           <div class="toggles">
             <label class="toggle-row">
               <input type="checkbox" id="bkPublic" checked>
-              <span><b>학부모 공개용 문집</b><small>작성자는 번호만 표기해요. 공개 전 아래 검수 체크리스트를 꼭 확인하세요.</small></span>
+              <span><b>학부모 공개용 문집</b><small>작성자 이름은 가리고 번호만 표기해요. 공개 전 아래 검수 체크리스트를 꼭 확인하세요.</small></span>
             </label>
             <div class="studio-row">
               <div><span class="ctl-label">페이지 크기</span><div class="chips" id="ctlPageSize"></div></div>
@@ -311,6 +311,24 @@
             <p class="inbox-fine">🔒 입력한 이메일은 이 브라우저(localStorage)에만 저장돼요. 위 토글을 켰을 때만 학생 공유 링크에 붙어서 학생 제출 시 사본이 발송돼요. (공개용 QR에는 이메일이 들어가니 참고하세요)</p>
           </div>
         </details>
+      </div>
+
+      <!-- 0-1) 선생님 모드 비밀번호(PIN) 잠금 (v3.1) -->
+      <div class="lock-card card" id="lockCard">
+        <div class="card-head">
+          <span class="step-no lock-ico">🔐</span>
+          <h3>선생님 모드 비밀번호 <small>(학생 실수·장난 방지 잠금)</small></h3>
+          <span class="spacer"></span>
+          <span class="lock-badge default" id="lockBadge">기본값(1234) 사용 중</span>
+        </div>
+        <p class="lock-desc">학생 모드에서 <b>🏫 선생님 모드로 전환</b>을 누르면 비밀번호(PIN)를 물어봐요. 비밀번호를 바꾸면 아래 <b>학생 공유 링크 · QR</b>에도 해시(<code>pk=…</code>)로 자동 반영돼요.</p>
+        <div class="lock-btns">
+          <button type="button" class="btn primary small" id="btnLockChange">🔑 비밀번호 변경</button>
+          <button type="button" class="btn ghost small" id="btnLockToggle">🔓 잠금 끄기</button>
+          <button type="button" class="btn ghost small" id="btnLockReset">↩️ 기본값(1234)으로 초기화</button>
+        </div>
+        <div class="lock-status def" id="lockStatus"></div>
+        <p class="lock-honest">ℹ️ 정적 웹앱 특성상 서버 보안이 아닌 <b>학생 실수·장난 방지용 교실 잠금</b>이에요. 브라우저 데이터를 지우면 기본값(1234)으로 돌아가요.</p>
       </div>
 
       <!-- 1) 학생 공유 링크 · QR -->
@@ -468,7 +486,7 @@
         <li>제출함이 안 열리면 <b>📤 QR로 내보내기</b> → 선생님이 <b>모으기</b> 탭에서 불러와요.</li>
       </ol>
       <div class="qb-url" id="qbUrl"></div>
-      <div class="qb-note">🔒 실명 대신 번호·별명을 권장해요. 교사용 문집 만들기·전체 삭제 메뉴는 학생 화면에 보이지 않아요.</div>
+      <div class="qb-note">🔒 번호와 이름을 써 주세요. (학부모·외부 공개 시 문집 만들기에서 '번호만 표시'로 가릴 수 있어요.) 교사용 문집 만들기·전체 삭제 메뉴는 학생 화면에 보이지 않아요.</div>
     </div>
   </div>
 </div>
@@ -487,12 +505,13 @@
 <!-- PDF 렌더링용 임시 무대 (화면 밖) -->
 <div id="pdfStage" aria-hidden="true"></div>
 
-<script src="art.js?v=3"></script>
-<script src="qr.js?v=3"></script>
-<script src="app.js?v=3"></script>
-<script src="book.js?v=3"></script>
-<script src="share.js?v=3"></script>
-<script src="pdf.js?v=3"></script>
-<script src="inbox.js?v=3"></script>
+<script src="art.js?v=3.1"></script>
+<script src="qr.js?v=3.1"></script>
+<script src="app.js?v=3.1"></script>
+<script src="book.js?v=3.1"></script>
+<script src="share.js?v=3.1"></script>
+<script src="pdf.js?v=3.1"></script>
+<script src="inbox.js?v=3.1"></script>
+<script src="lock.js?v=3.1"></script>
 </body>
 </html>

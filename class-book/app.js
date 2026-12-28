@@ -108,8 +108,8 @@
     };
   }
   var CHECK_ITEMS = [
-    { id: 'realname', text: '글 속에 학생 실명 · 학교명 · 학급 정보가 없어요' },
-    { id: 'peer', text: '친구를 특정할 수 있는 이름 · 별명 · 갈등 내용이 없어요' },
+    { id: 'realname', text: '글 속에 친구 이름 · 학교명 · 학급 정보가 없어요' },
+    { id: 'peer', text: '친구 별명·놀림 등으로 특정되거나 갈등이 드러나는 내용이 없어요' },
     { id: 'family', text: '가족의 직업 · 형편 · 건강 같은 사생활이 없어요' },
     { id: 'photo', text: '학생 얼굴 사진은 넣지 않았어요 (내가 그린 그림 · 풍경 사진만)' },
     { id: 'consent', text: '개인정보 동의서에 문집 수록 · 학부모 공유 범위가 들어 있어요' }
@@ -118,42 +118,42 @@
 
   var SAMPLE_WORKS = [
     {
-      id: 'sample-1', genre: 'poem', title: '창문 너머', authorNo: '3', authorName: '하늘',
+      id: 'sample-1', genre: 'poem', title: '창문 너머', authorNo: '3', authorName: '김하늘',
       body: '비가 내리는 날에는\n창문에 손가락으로\n작은 길을 그려 본다\n\n빗방울이 미끄럼틀을 타고\n내 마음까지\n쏘옥 내려온다',
       theme: 'rainywindow', style: 'watercolor', subject: 'window', palette: 'theme', font: 'gowun', align: 'center', layout: 'full', seed: 1103
     },
     {
-      id: 'sample-2', genre: 'poem', title: '별을 주웠다', authorNo: '12', authorName: '별이',
+      id: 'sample-2', genre: 'poem', title: '별을 주웠다', authorNo: '12', authorName: '박서준',
       body: '어젯밤 꿈에서\n별 하나를 주웠다\n주머니에 넣으니\n주머니가 환해졌다\n\n오늘 아침\n주머니를 열어 보니\n별은 없고\n작은 소원 하나가\n반짝이고 있었다',
       theme: 'starlight', style: 'night', subject: 'star', palette: 'theme', font: 'myeongjo', align: 'center', layout: 'full', seed: 1207
     },
     {
-      id: 'sample-3', genre: 'quote', title: '봄의 속삭임', authorNo: '5', authorName: '민들레',
+      id: 'sample-3', genre: 'quote', title: '봄의 속삭임', authorNo: '5', authorName: '이지민',
       body: '꽃잎 하나 피는 데도\n봄은 온 힘을 다했더라.',
       theme: 'spring', style: 'watercolor', subject: 'petal', palette: 'theme', font: 'gowun', align: 'center', layout: 'postcard', seed: 1311
     },
     {
-      id: 'sample-4', genre: 'quote', title: '괜찮아, 한 걸음', authorNo: '18', authorName: '고양이',
+      id: 'sample-4', genre: 'quote', title: '괜찮아, 한 걸음', authorNo: '18', authorName: '최유나',
       body: '넘어져도 괜찮아.\n한 걸음 더 내딛는 너는\n이미 이긴 거야.',
       theme: 'courage', style: 'pastel', subject: 'sun', palette: 'warm', font: 'gaegu', align: 'center', layout: 'top', seed: 1422
     },
     {
-      id: 'sample-5', genre: 'diary', title: '우리 집 김치찌개', authorNo: '9', authorName: '단풍',
+      id: 'sample-5', genre: 'diary', title: '우리 집 김치찌개', authorNo: '9', authorName: '정다은',
       body: '오늘 저녁, 엄마가 김치찌개를 끓여 주셨다.\n뚝배기가 보글보글 소리를 낼 때마다\n부엌에 따뜻한 김이 가득 올라왔다.\n\n나는 밥을 세 그릇이나 먹었다.\n엄마는 "오늘따라 잘 먹네?" 하고 웃으셨다.\n아빠는 라면도 먹고 싶다고 하셔서\n우리는 밤늦게 라면까지 나눠 먹었다.\n\n우리 집 저녁은 항상 시끄럽고 따뜻하다.',
       theme: 'home', style: 'watercolor', subject: 'house', palette: 'theme', font: 'gowun', align: 'left', layout: 'top', seed: 1533
     },
     {
-      id: 'sample-6', genre: 'diary', title: '소나기와 우산', authorNo: '21', authorName: '소나기',
+      id: 'sample-6', genre: 'diary', title: '소나기와 우산', authorNo: '21', authorName: '한소민',
       body: '오후에 하늘이 갑자기 시커멓게 변했다.\n소나기가 쏟아지기 시작했다.\n우산 하나를 들고 친구와 나는 마냥 뛰었다.\n신발이 흠뻑 젖었지만 웃음이 멈추지 않았다.',
       theme: 'summer-rain', style: 'watercolor', subject: 'rain', palette: 'cool', font: 'gowun', align: 'left', layout: 'band', seed: 1644
     },
     {
-      id: 'sample-7', genre: 'essay', title: '할머니 댁 가는 기차', authorNo: '15', authorName: '기차',
+      id: 'sample-7', genre: 'essay', title: '할머니 댁 가는 기차', authorNo: '15', authorName: '강지호',
       body: '방학이 되면 나는 할머니 댁에 가는 기차를 탄다.\n창가 자리에 앉아 바깥을 바라보면 들판이 빠르게 지나가고,\n멀리 작은 산과 시냇물이 이어져 있다.\n\n기차가 덜컹거릴 때마다 내 마음도 같이 설레었다.\n할머니는 보일러를 빵빵하게 켜 두고\n시장에서 사 온 따끈한 호떡을 손에 쥐여 주신다.\n그 냄새만 맡아도 나는 금세 여섯 살이 된다.',
       theme: 'dream', style: 'watercolor', subject: 'train', palette: 'warm', font: 'gowun', align: 'left', layout: 'top', seed: 1755
     },
     {
-      id: 'sample-8', genre: 'essay', title: '바다로 간 여름', authorNo: '2', authorName: '파도',
+      id: 'sample-8', genre: 'essay', title: '바다로 간 여름', authorNo: '2', authorName: '윤서아',
       body: '여름 방학에 바다에 갔다.\n수평선 끝에서 해가 반짝이고\n파도가 모래발에 사르르 부서졌다.\n\n나는 젖은 손으로 모래성을 쌓았다.\n파도가 와서 성을 무너뜨려도\n나는 웃으면서 다시 쌓았다.\n\n에메랄드빛 바다는\n한참을 바라보아도 지겹지 않았다.',
       theme: 'sea', style: 'watercolor', subject: 'wave', palette: 'theme', font: 'gowun', align: 'left', layout: 'full', seed: 1866
     }
@@ -639,7 +639,7 @@
     if (!body) { CB.toast('내용을 먼저 적어 주세요 ✍️'); $('inpBody').focus(); return null; }
     if (!title) { CB.toast('제목을 적어 주세요 📔'); $('inpTitle').focus(); return null; }
     if (!draft.authorNo && !(draft.authorName || '').trim()) {
-      CB.toast('작성자 번호나 별명을 적어 주세요 (실명 말고요!)');
+      CB.toast('작성자 번호와 이름을 적어 주세요');
       $('inpNo').focus(); return null;
     }
     var existing = CB.ui.editingId ? state.works.find(function (x) { return x.id === CB.ui.editingId; }) : null;
@@ -1166,7 +1166,7 @@
             '<button type="button" data-ract="rv" data-rv="hide" class="' + (st === 'hide' ? 'on-hide' : '') + '">🙈 숨김</button>' +
           '</div>' +
           '<div class="rv-mini">' +
-            '<button type="button" class="icon-btn" data-ract="edit" title="에디터에서 실명·오타 고치기">✏️ 실명·오타 수정</button>' +
+            '<button type="button" class="icon-btn" data-ract="edit" title="에디터에서 내용·오타 고치기">✏️ 내용·오타 수정</button>' +
             '<button type="button" class="icon-btn danger" data-ract="del" title="이 작품 삭제">🗑 삭제</button>' +
           '</div>' +
         '</div>' +
@@ -1235,7 +1235,7 @@
     if (act === 'all-ok') {
       var vis = state.works.filter(function (w) { return !w.hidden && w.review !== 'hide'; });
       if (!vis.length) { CB.toast('확인 완료로 바꿀 작품이 없어요'); return; }
-      CB.openModal('<h3>모두 확인 완료로 바꿀까요?</h3><p>숨김을 뺀 <b>' + vis.length + '편</b>을 모두 <b>확인 완료(문집 포함)</b>로 바꿔요.<br>실명·사생활이 없는지 먼저 눈으로 확인했나요?</p>' +
+      CB.openModal('<h3>모두 확인 완료로 바꿀까요?</h3><p>숨김을 뺀 <b>' + vis.length + '편</b>을 모두 <b>확인 완료(문집 포함)</b>로 바꿔요.<br>친구를 특정하는 내용이나 사생활이 없는지 먼저 눈으로 확인했나요?</p>' +
         '<div class="modal-actions"><button type="button" class="btn ghost" data-mact="cancel">취소</button><button type="button" class="btn accent" data-mact="all-ok-go">모두 확인 완료</button></div>');
       return;
     }
