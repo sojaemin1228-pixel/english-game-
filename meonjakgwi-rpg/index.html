@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1, user-scalable=no">
 <meta name="theme-color" content="#ffe4ee">
-<meta name="version" content="v5">
+<meta name="version" content="v6">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <title>말랑 먼작귀 용사단 RPG — 은서의 별빛 토벌 대모험!</title>
-<meta name="description" content="동글동글 파스텔 용사단과 함께 시즌 1~3, 30개 월드 120개 스테이지를 모험하는 귀여운 타이밍 액션 RPG! 8종 직업, 120종 몬스터 도감, 12마리 펫, 장비 뽑기·강화, 피버 타임, 무한 도전 탑, 오늘의 도전.">
+<meta name="description" content="동글동글 파스텔 용사단과 함께 시즌 1~4, 60개 월드 240개 스테이지를 모험하는 귀여운 타이밍 액션 RPG! 9종 직업, 240종 몬스터 도감, 17마리 펫, 신화 장비, 피버 타임, 무한 도전 탑, 오늘의 도전.">
 <style>
 :root{
   --ink:#4a342e; --ink2:#6f564c; --ink3:#9a8177;
@@ -254,7 +254,7 @@ h1,h2,h3,h4,p,ul,li{margin:0;padding:0;list-style:none;}
 .eslot-info b{display:block;font-size:.82rem;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .eslot-info small{font-size:.68rem;color:var(--ink2);font-weight:800;white-space:nowrap;}
 .eslot .btn{position:absolute;right:6px;bottom:6px;}
-.g0{--gc:#b9a89b;--gb:#f3ece4;} .g1{--gc:#3f9bff;--gb:#dff0ff;} .g2{--gc:#9257ff;--gb:#ece0ff;} .g3{--gc:#ff9d1a;--gb:#ffefc0;}
+.g0{--gc:#b9a89b;--gb:#f3ece4;} .g1{--gc:#3f9bff;--gb:#dff0ff;} .g2{--gc:#9257ff;--gb:#ece0ff;} .g3{--gc:#ff9d1a;--gb:#ffefc0;} .g4{--gc:#ff3f97;--gb:#ffe4f0;}
 .grade-tag{font-size:.62rem;font-weight:900;border-radius:7px;padding:0 5px;background:var(--gb);color:var(--gc);border:1.5px solid var(--gc);}
 .inv-list{display:flex;flex-direction:column;gap:7px;}
 .inv-item{display:flex;align-items:center;gap:8px;background:#fffdf9;border:2.5px solid var(--out);border-radius:16px;padding:6px 8px;}
@@ -962,6 +962,90 @@ button.hc-title:active{transform:translateY(1px);}
   .bt-top{gap:5px;}
   .bt-top .icon-btn{width:34px;height:34px;}
 }
+/* ============ v6: 시즌 4 — 별빛 너머 우주 대모험 (지역 5곳 · 월드 31~60 · 120스테이지) ============ */
+#season-tabs .tab-btn[data-season="4"].on{background:linear-gradient(180deg,#e0d6ff,#8fa6ff);color:#1a1670;}
+#season-tabs .tab-btn{padding:8px 2px;font-size:.8rem;}
+.season-banner.s4{background:linear-gradient(135deg,#d6e4ff,#e6d6ff 38%,#ffd9ee 68%,#fff3b8);}
+.pull-card.g4{box-shadow:0 0 0 3px #ffb3e0,0 0 18px rgba(255,80,170,.95);animation:cardFlip .45s cubic-bezier(.2,1.4,.4,1) backwards, legendGlow 1.2s ease-in-out infinite alternate;}
+/* 지역 탭 (시즌 4) */
+.region-tabs{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 6px;margin:0 0 6px;scrollbar-width:none;-webkit-overflow-scrolling:touch;}
+.region-tabs::-webkit-scrollbar{display:none;}
+.region-tabs.hidden{display:none;}
+.rt-btn{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:1px;border:2.5px solid var(--out);border-radius:16px;background:linear-gradient(180deg,#fffdf9,#ffeef8);padding:6px 2px;box-shadow:0 3px 0 rgba(74,52,46,.25);white-space:nowrap;overflow:hidden;}
+.rt-btn b{font-size:.72rem;font-weight:900;line-height:1.15;}
+.rt-btn small{font-size:.62rem;font-weight:900;color:#c2506f;}
+.rt-btn.on{background:linear-gradient(180deg,#e6dcff,#b3a0ff);box-shadow:0 0 0 3px #ffe08a,0 3px 0 rgba(74,52,46,.25);transform:translateY(-1px);}
+.rt-btn.locked{filter:grayscale(.75) opacity(.8);}
+.region-head{margin:0 0 10px;}
+.region-head.hidden{display:none;}
+.rh-banner{display:flex;align-items:center;gap:10px;border:3px solid var(--out);border-radius:22px;padding:8px 12px;background:linear-gradient(135deg,#fff3ff,#e6ecff 50%,#e6fbff);box-shadow:inset 0 2px 0 rgba(255,255,255,.92), 0 4px 0 rgba(74,52,46,.22), 0 10px 22px rgba(74,52,46,.12);}
+.rh-banner.locked{background:linear-gradient(135deg,#efe9f6,#f6eff9 60%,#e6e0f2);}
+.rh-ico{font-size:1.7rem;flex:none;line-height:1;}
+.rh-txt{flex:1;min-width:0;}
+.rh-txt b{display:block;font-size:.92rem;font-weight:900;color:#4a3a8a;}
+.rh-txt small{display:block;font-size:.68rem;font-weight:800;color:var(--ink2);line-height:1.35;}
+.rh-chips{display:flex;flex-wrap:wrap;gap:3px;margin-top:3px;}
+.rh-chips .sb-chip{display:inline-block;font-size:.6rem;font-weight:900;background:#fff;border:2px solid var(--out);border-radius:999px;padding:0 6px;color:#c2506f;}
+.rh-boss{width:56px;height:56px;flex:none;}
+.rh-boss svg{width:100%;height:100%;filter:drop-shadow(0 2px 0 rgba(74,52,46,.2));}
+.rh-banner.locked .rh-boss svg{filter:grayscale(1) brightness(1.4) opacity(.45);}
+/* 시즌 4 월드 배너 색감 (31~60) */
+.wbg-31{background:linear-gradient(120deg,#bfe6ff,#ffe0f0 50%,#fff6e0);}
+.wbg-32{background:linear-gradient(120deg,#a8e0ff,#ffd0e8 55%,#fff0c4);}
+.wbg-33{background:linear-gradient(120deg,#ff9fb8,#ffc58f 30%,#fff0a0 52%,#a8e6b0 72%,#9fd4ff);}
+.wbg-34{background:linear-gradient(120deg,#ffd0e6,#fff0b8 50%,#bfe6ff);}
+.wbg-35{background:linear-gradient(120deg,#c9e6ff,#e6dcff 50%,#ffe9c2);}
+.wbg-36{background:linear-gradient(120deg,#a8d4ff,#e6d0ff 50%,#ffe0ec);}
+.wbg-37{background:linear-gradient(120deg,#e6f6ff,#ffffff 50%,#cfe8ff);}
+.wbg-38{background:linear-gradient(120deg,#bfe6ff,#e6f6ff 50%,#c9d6ff);}
+.wbg-39{background:linear-gradient(120deg,#dff4ff,#fff0f8 50%,#cfe6ff);}
+.wbg-40{background:linear-gradient(120deg,#2f4a8a,#3fa6c9 40%,#9fe0d6 65%,#c9b8ff);color:#fff;}
+.wbg-41{background:linear-gradient(120deg,#cfe0f0,#eaf2ff 50%,#bfe6ff);}
+.wbg-42{background:linear-gradient(120deg,#8fd0ff,#d9f0ff 45%,#ffe0f5);}
+.wbg-43{background:linear-gradient(120deg,#2a2468,#4a3aa8 50%,#8fd8ff);color:#fff;}
+.wbg-44{background:linear-gradient(120deg,#2a2a7a,#6a4ab8 45%,#ff9fd0);color:#fff;}
+.wbg-45{background:linear-gradient(120deg,#3a1f5e,#8a3a6e 45%,#ffb86b);color:#fff;}
+.wbg-46{background:linear-gradient(120deg,#3a2a7a,#ff8fb8 55%,#ffe08a);color:#fff;}
+.wbg-47{background:linear-gradient(120deg,#1f2a6e,#3aa0d9 50%,#ffe9a8);color:#fff;}
+.wbg-48{background:linear-gradient(120deg,#1a1248,#6a3fb0 40%,#ff8fb3 68%,#ffd75e 92%);color:#fff;}
+.wbg-49{background:linear-gradient(120deg,#1e5a4a,#3fa07a 45%,#ffe08a 85%);color:#fff;}
+.wbg-50{background:linear-gradient(120deg,#5a3a22,#a06a3c 50%,#e6c8a0);color:#fff;}
+.wbg-51{background:linear-gradient(120deg,#3a2a6e,#7a4ab8 45%,#ff9cc0);color:#fff;}
+.wbg-52{background:linear-gradient(120deg,#2a5a3a,#8fd86a 45%,#ffe9a8);color:#fff;}
+.wbg-53{background:linear-gradient(120deg,#1f3a5a,#2f8a8a 45%,#c9b8ff);color:#fff;}
+.wbg-54{background:linear-gradient(120deg,#14503e,#4ac98a 38%,#ffe08a 78%);color:#fff;}
+.wbg-55{background:linear-gradient(120deg,#120a3a,#3a1a6a 45%,#8fd8ff);color:#fff;}
+.wbg-56{background:linear-gradient(120deg,#3a2a5e,#b07a4a 45%,#ffe0a8);color:#fff;}
+.wbg-57{background:linear-gradient(120deg,#1a1a5a,#4a3aa0 45%,#ffb85c);color:#fff;}
+.wbg-58{background:linear-gradient(120deg,#0a0628,#3a1a6a 45%,#ff6fd0);color:#fff;}
+.wbg-59{background:linear-gradient(120deg,#101a52,#2a3aa8 45%,#b9a6ff);color:#fff;}
+.wbg-60{background:linear-gradient(120deg,#0a0628,#4a1a8a 30%,#ff6fb0 55%,#ffd75e 85%);color:#fff;}
+.wbg-40::after,.wbg-43::after,.wbg-44::after,.wbg-45::after,.wbg-46::after,.wbg-47::after,.wbg-48::after,.wbg-49::after,.wbg-50::after,.wbg-51::after,.wbg-52::after,.wbg-53::after,.wbg-54::after,.wbg-55::after,.wbg-56::after,.wbg-57::after,.wbg-58::after,.wbg-59::after,.wbg-60::after{background:linear-gradient(90deg,rgba(12,8,44,.84) 0%,rgba(12,8,44,.48) 44%,rgba(12,8,44,0) 84%);}
+.wbg-40 h3,.wbg-43 h3,.wbg-44 h3,.wbg-45 h3,.wbg-46 h3,.wbg-47 h3,.wbg-48 h3,.wbg-49 h3,.wbg-50 h3,.wbg-51 h3,.wbg-52 h3,.wbg-53 h3,.wbg-54 h3,.wbg-55 h3,.wbg-56 h3,.wbg-57 h3,.wbg-58 h3,.wbg-59 h3,.wbg-60 h3{text-shadow:0 1px 2px rgba(0,0,0,.55);}
+.wbg-40 .wc-num,.wbg-43 .wc-num,.wbg-44 .wc-num,.wbg-45 .wc-num,.wbg-46 .wc-num,.wbg-47 .wc-num,.wbg-48 .wc-num,.wbg-49 .wc-num,.wbg-50 .wc-num,.wbg-51 .wc-num,.wbg-52 .wc-num,.wbg-53 .wc-num,.wbg-54 .wc-num,.wbg-55 .wc-num,.wbg-56 .wc-num,.wbg-57 .wc-num,.wbg-58 .wc-num,.wbg-59 .wc-num,.wbg-60 .wc-num{color:#4a3a9a;}
+/* 보스 등급 배지 (보스 / 중간 / 대왕) */
+.stage-btn .sn em.mid{background:#bfe6ff;color:#1a4b8a;}
+.stage-btn .sn em.king{background:linear-gradient(180deg,#ffe98f,#ffb01f);color:#6a3a00;}
+.stage-btn.mid{background:linear-gradient(180deg,#e6f6ff,#b3e0ff);}
+.stage-btn.mid .sn{color:#1a4b8a;}
+.stage-btn.king{background:linear-gradient(180deg,#fff3c9,#ffd24a);}
+.stage-btn.king .sn{color:#8a4a00;}
+.stage-btn.king.cleared{background:linear-gradient(180deg,#fff8d9,#ffd75e);}
+.wc-boss.king svg{filter:drop-shadow(0 0 8px rgba(255,200,60,.95)) drop-shadow(0 3px 0 rgba(74,52,46,.25));}
+/* 대왕보스 큰 체력바 */
+.bossbar.king{background:linear-gradient(180deg,#fff6d6,#ffe2a0);border-color:#b06400;box-shadow:0 4px 0 #b06400, 0 0 22px rgba(255,170,40,.6);}
+.bossbar.king .boss-row b{color:#a24b00;font-size:.98rem;}
+.bossbar.king .bighp{height:26px;background:#ffe9c2;border-color:#b06400;}
+.bossbar.king .bighp i{background:linear-gradient(180deg,#ffe27a,#ff9d1e);}
+.bt-banner span.king{animation:bannerIn 1.6s ease-out forwards, kingGlow .5s ease-in-out infinite alternate;}
+@keyframes kingGlow{from{box-shadow:0 5px 0 var(--out), 0 0 0 rgba(255,200,60,0);}to{box-shadow:0 5px 0 var(--out), 0 0 30px rgba(255,200,60,1);}}
+.bossbar.king::after{content:"👑 지역 대왕보스";display:block;font-size:.6rem;font-weight:900;color:#a24b00;text-align:right;margin-top:-2px;}
+@media (max-width:430px){
+  #season-tabs .tab-btn{font-size:.72rem;padding:7px 1px;}
+  .rt-btn{padding:5px 1px;}
+  .rt-btn b{font-size:.66rem;}
+  .rt-btn small{font-size:.58rem;}
+}
 </style>
 </head>
 <body>
@@ -995,7 +1079,7 @@ button.hc-title:active{transform:translateY(1px);}
         <button id="t-start" class="btn btn-gold btn-xl">🌈 모험 시작</button>
       </div>
       <div class="t-badges">
-        <span>🗺️ 30개 월드 (시즌 1~3)</span><span>🏟️ 120개 스테이지</span><span>👾 120종 몬스터</span><span>🌌 시즌 3 별빛 천공</span><span>⚔️ 8종 직업</span><span>🎭 외형 8종</span><span>🐾 12마리 펫</span><span>📈 능력치 강화</span><span>🔥 피버 타임</span><span>🎡 반짝 보물 룰렛</span><span>⏩ 2배속 전투</span><span>⭐ 오늘의 도전</span>
+        <span>🗺️ 60개 월드 (시즌 1~4)</span><span>🏟️ 240개 스테이지</span><span>👾 240종 몬스터</span><span>🌌 시즌 4 우주 대모험</span><span>⚔️ 9종 직업</span><span>🎭 외형 9종</span><span>🐾 17마리 펫</span><span>📈 능력치 강화</span><span>🔥 피버 타임</span><span>🎡 반짝 보물 룰렛</span><span>⏩ 2배속 전투</span><span>⭐ 오늘의 도전</span>
       </div>
       <p class="t-note">동글동글 말랑 용사단과 별빛을 되찾아 줘!</p>
     </div>
@@ -1039,8 +1123,11 @@ button.hc-title:active{transform:translateY(1px);}
         <button class="tab-btn on" data-season="1" role="tab">🌼 시즌 1<span class="tb-sub"> · 별빛 토벌</span></button>
         <button class="tab-btn" data-season="2" role="tab">✨ 시즌 2<span class="tb-sub"> · 반짝 너머</span></button>
         <button class="tab-btn" data-season="3" role="tab">🌌 시즌 3<span class="tb-sub"> · 별빛 천공</span></button>
+        <button class="tab-btn" data-season="4" role="tab">🪐 시즌 4<span class="tb-sub"> · 우주 대모험</span></button>
       </div>
       <div class="season-banner" id="season-banner"></div>
+      <div class="tabs region-tabs hidden" id="region-tabs" role="tablist" aria-label="지역 선택"></div>
+      <div class="region-head hidden" id="region-head"></div>
       <section class="world-list" id="world-list"></section>
     </div>
   </section>
@@ -1108,9 +1195,9 @@ button.hc-title:active{transform:translateY(1px);}
     </header>
     <div class="page-scroll">
       <div class="tabs" id="codex-tabs">
-        <button class="tab-btn on" data-ctab="codex">📖 도감 <span id="codex-count">0/120</span></button>
-        <button class="tab-btn" data-ctab="ach">🏆 업적 <span id="ach-count">0/45</span></button>
-        <button class="tab-btn" data-ctab="titles">🏅 칭호 <span id="title-count">0/15</span></button>
+        <button class="tab-btn on" data-ctab="codex">📖 도감 <span id="codex-count">0/240</span></button>
+        <button class="tab-btn" data-ctab="ach">🏆 업적 <span id="ach-count">0/76</span></button>
+        <button class="tab-btn" data-ctab="titles">🏅 칭호 <span id="title-count">0/22</span></button>
       </div>
       <div id="codex-pane-codex"></div>
       <div id="codex-pane-ach" class="hidden"></div>
@@ -1639,7 +1726,7 @@ const SEASONS = {
   1: { id: 1, ico: '🌼', name: '시즌 1 · 별빛 토벌',       short: '시즌 1', sub: '별빛 토벌',       range: [1, 12],  coinBonus: 1,   expBonus: 1,    tag: '12개 월드 · 48개 스테이지' },
   2: { id: 2, ico: '✨', name: '시즌 2 · 반짝 너머 대모험', short: '시즌 2', sub: '반짝 너머 대모험', range: [13, 20], coinBonus: 1.3, expBonus: 1.15, tag: '새 월드 8개 · 새 몬스터 32종 · 별코인 +30%' }
 };
-function seasonOf(worldId) { return worldId >= 21 ? 3 : worldId >= 13 ? 2 : 1; }
+function seasonOf(worldId) { return worldId >= 31 ? 4 : worldId >= 21 ? 3 : worldId >= 13 ? 2 : 1; }
 function seasonMeta(seasonId) { return SEASONS[seasonId] || SEASONS[1]; }
 
 /* ---------- 시즌 2 월드 8개 (월드 13~20) × 4스테이지 = 32스테이지 ---------- */
@@ -1929,6 +2016,517 @@ ACHS.push(
 
 /* ---------- 시즌 3 보물 제작 레시피 1종 ---------- */
 RECIPES.push({ id: 'skyGem', name: '천공의 보석', icon: '💠', need: { rainbowShard: 4, fairyTear: 6 }, desc: '하트젬 45개로 바꿔요', act: 'gems', val: 45 });
+
+/* ============================================================
+   시즌 4 — 별빛 너머 우주 대모험 (지역 5곳 · 월드 31~60 · 스테이지 120개 · 몬스터 120종)
+   시즌 1~3 데이터는 그대로 두고, 아래 시즌 4 데이터만 뒤에 이어 붙인다.
+   지역 5곳 × 6월드 × 4스테이지 = 120스테이지 (전체 60월드 240스테이지·240종 도감)
+   매 월드 4번째 스테이지 = 보스, 매 지역 3번째 월드 = 중간보스, 6번째 월드 = 지역 대왕보스!
+   ============================================================ */
+SEASONS[4] = { id: 4, ico: '🌌', name: '시즌 4 · 별빛 너머 우주 대모험', short: '시즌 4', sub: '별빛 너머 우주 대모험', range: [31, 60], coinBonus: 2.0, expBonus: 1.5, tag: '새 지역 5곳 · 새 월드 30개 · 새 몬스터 120종 · 별코인 +100% · 경험치 +50%' };
+
+/* ---------- 시즌 4 지역 5곳 (각 6월드 = 24스테이지) ---------- */
+const S4_REGIONS = [
+  { id: 1, key: 'skycandy',   ico: '🍬', short: '하늘섬',   name: '구름 사탕 하늘섬', sub: '솜사탕 같은 구름이 둥실둥실 떠 있는 하늘섬', worlds: [31, 32, 33, 34, 35, 36], king: 'skyIslandKing',     pet: 'p_skySheep' },
+  { id: 2, key: 'ice',        ico: '❄️', short: '얼음궁전', name: '반짝 얼음 궁전',   sub: '눈꽃과 얼음 수정이 반짝반짝 빛나는 궁전',   worlds: [37, 38, 39, 40, 41, 42], king: 'icePalaceQueen',    pet: 'p_snowPenguin' },
+  { id: 3, key: 'plaza',      ico: '🌈', short: '무지개광장', name: '별빛 무지개 광장', sub: '별빛과 무지개 물결이 쏟아지는 광장',       worlds: [43, 44, 45, 46, 47, 48], king: 'rainbowPlazaKing',  pet: 'p_rainbowCat' },
+  { id: 4, key: 'magicforest',ico: '🍄', short: '마법숲',   name: '달콤 마법숲',     sub: '사탕버섯과 반딧불 마법이 가득한 숲',       worlds: [49, 50, 51, 52, 53, 54], king: 'magicForestQueen',  pet: 'p_forestFairy' },
+  { id: 5, key: 'spacejelly', ico: '🪐', short: '우주젤리', name: '우주 젤리 성',    sub: '은하 너머 젤리로 지어진 신비한 성',        worlds: [55, 56, 57, 58, 59, 60], king: 'cosmicJellyEmperor', pet: 'p_spaceJellyStar' }
+];
+function regionOfWorld(id) { for (const r of S4_REGIONS) if (r.worlds.includes(id)) return r; return null; }
+function regionMeta(id) { return S4_REGIONS.find(r => r.id === id) || S4_REGIONS[0]; }
+
+/* ---------- 시즌 4 월드 30개 (월드 31~60) × 4스테이지 = 120스테이지 ---------- */
+const S4_WORLDS = [
+  /* ===== 지역 1: 구름 사탕 하늘섬 (31~36) ===== */
+  { id: 31, season: 4, region: 1, name: '솜사탕 구름 언덕', sub: '폭신폭신 사탕 구름이 몽글몽글', ico: '🍬', mobs: ['flossSheep', 'bonbonBird', 'candyCloudPup'], boss: 'sugarGateKeeper',
+    stages: [ { name: '솜사탕 구름 오솔길', foes: [['flossSheep', 2]] }, { name: '봉봉 새 노랫둥지', foes: [['bonbonBird', 2]] }, { name: '구름사탕 강아지 언덕', foes: [['candyCloudPup', 2], ['flossSheep', 1]] }, { name: '사탕 구름 문지기의 구름문', boss: true, foes: [['sugarGateKeeper', 1]] } ] },
+  { id: 32, season: 4, region: 1, name: '하늘사탕 분수 광장', sub: '사탕물이 톡톡 솟는 하늘 광장', ico: '⛲', mobs: ['dropCandySlime', 'skyMacaronBat', 'twinkleCandyFish'], boss: 'fountainCandyQueen',
+    stages: [ { name: '사탕방울 슬라임 샘', foes: [['dropCandySlime', 2]] }, { name: '하늘 마카롱 박쥐 지붕', foes: [['skyMacaronBat', 2]] }, { name: '반짝 사탕 물고기 연못', foes: [['twinkleCandyFish', 2], ['dropCandySlime', 1]] }, { name: '사탕 분수 여왕의 분수대', boss: true, foes: [['fountainCandyQueen', 1]] } ] },
+  { id: 33, season: 4, region: 1, name: '무지개 사탕다리', sub: '무지개를 건너는 사탕 다리', ico: '🌈', mobs: ['rainbowBunny', 'bridgeCloudFox', 'lollipopOwl'], boss: 'rainbowBridgeKeeper',
+    stages: [ { name: '무지개 사탕 토끼 길', foes: [['rainbowBunny', 2]] }, { name: '구름다리 여우 난간', foes: [['bridgeCloudFox', 2]] }, { name: '막대사탕 부엉이 등대', foes: [['lollipopOwl', 2], ['rainbowBunny', 1]] }, { name: '무지개 다리지기의 무지개 다리', boss: true, tier: 'mid', foes: [['rainbowBridgeKeeper', 1]] } ] },
+  { id: 34, season: 4, region: 1, name: '솜구름 놀이공원', sub: '관람차와 풍선이 반짝반짝', ico: '🎡', mobs: ['ferrisHamster', 'cottonCandyJelly', 'skyBalloonCat'], boss: 'amusementCandyRingmaster',
+    stages: [ { name: '관람차 햄스터 탑', foes: [['ferrisHamster', 2]] }, { name: '솜사탕 젤리 부스', foes: [['cottonCandyJelly', 2]] }, { name: '하늘 풍선 고양이 마당', foes: [['skyBalloonCat', 2], ['ferrisHamster', 1]] }, { name: '놀이공원 사탕 단장의 무대', boss: true, foes: [['amusementCandyRingmaster', 1]] } ] },
+  { id: 35, season: 4, region: 1, name: '하늘 기차 구름역', sub: '구름 위를 달리는 하늘 기차', ico: '🚝', mobs: ['cloudTrainChick', 'ticketMouse', 'cloudConductorBear'], boss: 'skyTrainCaptain',
+    stages: [ { name: '구름기차 병아리 승강장', foes: [['cloudTrainChick', 2]] }, { name: '사탕 승차권 생쥐 매표소', foes: [['ticketMouse', 2]] }, { name: '구름 기관사 곰 기관실', foes: [['cloudConductorBear', 2], ['cloudTrainChick', 1]] }, { name: '하늘기차 대장의 구름 레일', boss: true, foes: [['skyTrainCaptain', 1]] } ] },
+  { id: 36, season: 4, region: 1, name: '하늘섬 대왕의 구름궁전', sub: '구름사탕 하늘섬의 대왕이 사는 궁전', ico: '🏰', mobs: ['royalCloudGuard', 'flossDragon', 'palaceCloudMaid'], boss: 'skyIslandKing',
+    stages: [ { name: '구름 왕궁 수호병 성문', foes: [['royalCloudGuard', 2]] }, { name: '솜사탕 아기용 정원', foes: [['flossDragon', 2]] }, { name: '구름 궁전 시녀 응접실', foes: [['palaceCloudMaid', 2], ['royalCloudGuard', 1]] }, { name: '구름사탕 하늘섬 대왕의 구름궁전', boss: true, tier: 'king', foes: [['skyIslandKing', 1]] } ] },
+  /* ===== 지역 2: 반짝 얼음 궁전 (37~42) ===== */
+  { id: 37, season: 4, region: 2, name: '눈꽃 입구 마을', sub: '눈꽃이 소복소복 내리는 마을', ico: '❄️', mobs: ['snowflakeBunny', 'frostPudding', 'iceBellPenguin'], boss: 'snowGateKeeper',
+    stages: [ { name: '눈꽃 토끼 오솔길', foes: [['snowflakeBunny', 2]] }, { name: '서리 푸딩 언덕', foes: [['frostPudding', 2]] }, { name: '얼음 방울 펭귄 종탑', foes: [['iceBellPenguin', 2], ['snowflakeBunny', 1]] }, { name: '눈꽃 문지기의 눈꽃 대문', boss: true, foes: [['snowGateKeeper', 1]] } ] },
+  { id: 38, season: 4, region: 2, name: '얼음 거울 호수', sub: '호수에 비친 별빛이 반짝반짝', ico: '🧊', mobs: ['mirrorIceFish', 'skateSeal', 'frostFox'], boss: 'iceMirrorQueen',
+    stages: [ { name: '거울 얼음 물고기 나루', foes: [['mirrorIceFish', 2]] }, { name: '스케이트 물개 빙판', foes: [['skateSeal', 2]] }, { name: '서리 여우 호숫가', foes: [['frostFox', 2], ['mirrorIceFish', 1]] }, { name: '얼음 거울 여왕의 거울 호수', boss: true, foes: [['iceMirrorQueen', 1]] } ] },
+  { id: 39, season: 4, region: 2, name: '눈사탕 회랑', sub: '고드름과 눈사탕이 반짝이는 회랑', ico: '🍧', mobs: ['snowConeSheep', 'icicleSparrow', 'frostMoth'], boss: 'iceCorridorKnight',
+    stages: [ { name: '눈사탕 양 진열장', foes: [['snowConeSheep', 2]] }, { name: '고드름 참새 창가', foes: [['icicleSparrow', 2]] }, { name: '서리 나방 천장', foes: [['frostMoth', 2], ['snowConeSheep', 1]] }, { name: '얼음 회랑 기사의 회랑', boss: true, tier: 'mid', foes: [['iceCorridorKnight', 1]] } ] },
+  { id: 40, season: 4, region: 2, name: '오로라 스케이트 광장', sub: '오로라 아래 신나게 스케이트!', ico: '⛸️', mobs: ['auroraPenguin', 'skateRibbonCat', 'twinkleIceSlime'], boss: 'auroraIceDancer',
+    stages: [ { name: '오로라 펭귄 링크', foes: [['auroraPenguin', 2]] }, { name: '리본 스케이트 고양이 트랙', foes: [['skateRibbonCat', 2]] }, { name: '반짝 얼음 슬라임 조각광장', foes: [['twinkleIceSlime', 2], ['auroraPenguin', 1]] }, { name: '오로라 아이스 댄서의 무대', boss: true, foes: [['auroraIceDancer', 1]] } ] },
+  { id: 41, season: 4, region: 2, name: '얼음 시계탑 성채', sub: '째깍째깍 얼음 시계탑이 있는 성채', ico: '🕰️', mobs: ['frostClockOwl', 'iceHelmetChick', 'snowGolem'], boss: 'frostTowerGiant',
+    stages: [ { name: '서리 시계 부엉이 종루', foes: [['frostClockOwl', 2]] }, { name: '얼음 투구 병아리 초소', foes: [['iceHelmetChick', 2]] }, { name: '눈 골렘 성벽', foes: [['snowGolem', 2], ['frostClockOwl', 1]] }, { name: '얼음 시계탑 거인의 심장', boss: true, foes: [['frostTowerGiant', 1]] } ] },
+  { id: 42, season: 4, region: 2, name: '반짝 얼음 궁전 옥좌', sub: '반짝 얼음 궁전의 여왕이 기다려요', ico: '👑', mobs: ['palaceIceKnight', 'snowCrystalDeer', 'winterCrownFairy'], boss: 'icePalaceQueen',
+    stages: [ { name: '궁전 얼음 기사 회랑', foes: [['palaceIceKnight', 2]] }, { name: '눈결정 사슴 정원', foes: [['snowCrystalDeer', 2]] }, { name: '겨울 왕관 요정 예배당', foes: [['winterCrownFairy', 2], ['palaceIceKnight', 1]] }, { name: '반짝 얼음 궁전 여왕의 옥좌', boss: true, tier: 'king', foes: [['icePalaceQueen', 1]] } ] },
+  /* ===== 지역 3: 별빛 무지개 광장 (43~48) ===== */
+  { id: 43, season: 4, region: 3, name: '별빛 광장 입구', sub: '별빛이 반짝이는 광장 입구', ico: '🌟', mobs: ['starlightPigeon', 'lanternMouse', 'rainbowCandyDog'], boss: 'plazaGateLion',
+    stages: [ { name: '별빛 비둘기 계단', foes: [['starlightPigeon', 2]] }, { name: '등불 생쥐 가로등길', foes: [['lanternMouse', 2]] }, { name: '무지개 사탕 강아지 문턱', foes: [['rainbowCandyDog', 2], ['starlightPigeon', 1]] }, { name: '광장 입구 사자의 별빛 문', boss: true, foes: [['plazaGateLion', 1]] } ] },
+  { id: 44, season: 4, region: 3, name: '무지개 분수대', sub: '무지개 물줄기가 춤추는 분수대', ico: '⛲', mobs: ['rainbowDropSlime', 'fountainJelly', 'prismCat'], boss: 'rainbowFountainSpirit',
+    stages: [ { name: '무지개 방울 슬라임 못', foes: [['rainbowDropSlime', 2]] }, { name: '분수 해파리 물줄기', foes: [['fountainJelly', 2]] }, { name: '프리즘 고양이 조각상', foes: [['prismCat', 2], ['rainbowDropSlime', 1]] }, { name: '무지개 분수 정령의 분수대', boss: true, foes: [['rainbowFountainSpirit', 1]] } ] },
+  { id: 45, season: 4, region: 3, name: '별사탕 골목 시장', sub: '별사탕과 등불이 가득한 골목 시장', ico: '🏮', mobs: ['marketSquirrel', 'lanternFox', 'starCandyCrab'], boss: 'marketCandyBoss',
+    stages: [ { name: '시장 다람쥐 과일가게', foes: [['marketSquirrel', 2]] }, { name: '등불 여우 등잔길', foes: [['lanternFox', 2]] }, { name: '별사탕 게 노점', foes: [['starCandyCrab', 2], ['marketSquirrel', 1]] }, { name: '골목 시장 대장의 구멍가게', boss: true, tier: 'mid', foes: [['marketCandyBoss', 1]] } ] },
+  { id: 46, season: 4, region: 3, name: '별빛 회전목마', sub: '음악에 맞춰 빙글빙글 회전목마', ico: '🎠', mobs: ['carouselUnicorn', 'musicStarSheep', 'ribbonRaccoon'], boss: 'starlightCarouselQueen',
+    stages: [ { name: '회전목마 유니콘 탈것', foes: [['carouselUnicorn', 2]] }, { name: '음악 별 양 오르골', foes: [['musicStarSheep', 2]] }, { name: '리본 너구리 매표소', foes: [['ribbonRaccoon', 2], ['carouselUnicorn', 1]] }, { name: '별빛 회전목마 여왕의 무대', boss: true, foes: [['starlightCarouselQueen', 1]] } ] },
+  { id: 47, season: 4, region: 3, name: '무지개 지붕 성당', sub: '스테인드글라스 빛이 쏟아지는 성당', ico: '⛪', mobs: ['choirBird', 'stainedGlassBat', 'bellRingerBunny'], boss: 'rainbowCathedralDragon',
+    stages: [ { name: '성가대 새 합창단', foes: [['choirBird', 2]] }, { name: '스테인드글라스 박쥐 창문', foes: [['stainedGlassBat', 2]] }, { name: '종지기 토끼 종탑', foes: [['bellRingerBunny', 2], ['choirBird', 1]] }, { name: '무지개 성당 용의 제단', boss: true, foes: [['rainbowCathedralDragon', 1]] } ] },
+  { id: 48, season: 4, region: 3, name: '별빛 무지개 광장 대성문', sub: '별빛 무지개 광장을 지키는 대왕', ico: '👑', mobs: ['rainbowGuardian', 'starParadeDragon', 'plazaMoonPriest'], boss: 'rainbowPlazaKing',
+    stages: [ { name: '무지개 수호병 대문', foes: [['rainbowGuardian', 2]] }, { name: '별 퍼레이드 용 광장', foes: [['starParadeDragon', 2]] }, { name: '광장 달빛 사제 성소', foes: [['plazaMoonPriest', 2], ['rainbowGuardian', 1]] }, { name: '별빛 무지개 광장 대왕의 대성문', boss: true, tier: 'king', foes: [['rainbowPlazaKing', 1]] } ] },
+  /* ===== 지역 4: 달콤 마법숲 (49~54) ===== */
+  { id: 49, season: 4, region: 4, name: '사탕버섯 숲 입구', sub: '사탕버섯이 통통하게 피어난 숲', ico: '🍄', mobs: ['candyMushroom', 'magicFirefly', 'mossBunny'], boss: 'mushroomGuardian',
+    stages: [ { name: '사탕 버섯 그루터기', foes: [['candyMushroom', 2]] }, { name: '마법 반딧불이 풀숲', foes: [['magicFirefly', 2]] }, { name: '이끼 토끼 바위', foes: [['mossBunny', 2], ['candyMushroom', 1]] }, { name: '사탕버섯 수호자의 버섯동굴', boss: true, foes: [['mushroomGuardian', 1]] } ] },
+  { id: 50, season: 4, region: 4, name: '초코 개울가', sub: '달콤한 초코가 졸졸 흐르는 개울', ico: '🍫', mobs: ['chocoFrog', 'cocoaFish', 'marshmallowSnail'], boss: 'chocolateStreamSpirit',
+    stages: [ { name: '초코 개구리 연잎', foes: [['chocoFrog', 2]] }, { name: '코코아 물고기 여울', foes: [['cocoaFish', 2]] }, { name: '마시멜로 달팽이 돌다리', foes: [['marshmallowSnail', 2], ['chocoFrog', 1]] }, { name: '초코 개울 정령의 샘', boss: true, foes: [['chocolateStreamSpirit', 1]] } ] },
+  { id: 51, season: 4, region: 4, name: '마녀의 사탕 오두막', sub: '달콤한 마법을 부리는 마녀의 오두막', ico: '🧙', mobs: ['witchHatCat', 'cauldronSlime', 'broomRabbit'], boss: 'sweetWitchUrsula',
+    stages: [ { name: '마녀 모자 고양이 현관', foes: [['witchHatCat', 2]] }, { name: '가마솥 슬라임 부엌', foes: [['cauldronSlime', 2]] }, { name: '빗자루 토끼 창고', foes: [['broomRabbit', 2], ['witchHatCat', 1]] }, { name: '사탕 마녀 우르술라의 오두막', boss: true, tier: 'mid', foes: [['sweetWitchUrsula', 1]] } ] },
+  { id: 52, season: 4, region: 4, name: '반딧불 꽃동산', sub: '반딧불이와 꽃들이 반짝반짝', ico: '🌼', mobs: ['glowPetalFairy', 'nectarBee', 'flowerDeer'], boss: 'glowflowerQueen',
+    stages: [ { name: '빛꽃잎 요정 화단', foes: [['glowPetalFairy', 2]] }, { name: '꿀방울 꿀벌 꽃밭', foes: [['nectarBee', 2]] }, { name: '꽃사슴 언덕', foes: [['flowerDeer', 2], ['glowPetalFairy', 1]] }, { name: '반딧불 꽃 여왕의 꽃동산', boss: true, foes: [['glowflowerQueen', 1]] } ] },
+  { id: 53, season: 4, region: 4, name: '달빛 덩굴 미로', sub: '달빛이 스며든 덩굴 미로', ico: '🌿', mobs: ['vineSquirrel', 'moonGlowOwl', 'thornHedgehog'], boss: 'mazeVineDragon',
+    stages: [ { name: '덩굴 다람쥐 입구', foes: [['vineSquirrel', 2]] }, { name: '달빛 부엉이 나무터널', foes: [['moonGlowOwl', 2]] }, { name: '가시 고슴도치 가시길', foes: [['thornHedgehog', 2], ['vineSquirrel', 1]] }, { name: '덩굴 미로 드래곤의 중심', boss: true, foes: [['mazeVineDragon', 1]] } ] },
+  { id: 54, season: 4, region: 4, name: '달콤 마법숲 세계수 옥좌', sub: '달콤 마법숲을 다스리는 대왕의 세계수', ico: '👑', mobs: ['worldTreeGuardian', 'rainbowMushroomPrince', 'magicStag'], boss: 'magicForestQueen',
+    stages: [ { name: '세계수 수호정령 뿌리', foes: [['worldTreeGuardian', 2]] }, { name: '무지개 버섯 왕자 정원', foes: [['rainbowMushroomPrince', 2]] }, { name: '마법 사슴 샘터', foes: [['magicStag', 2], ['worldTreeGuardian', 1]] }, { name: '달콤 마법숲 대왕의 세계수 옥좌', boss: true, tier: 'king', foes: [['magicForestQueen', 1]] } ] },
+  /* ===== 지역 5: 우주 젤리 성 (55~60) ===== */
+  { id: 55, season: 4, region: 5, name: '별똥별 계류장', sub: '하늘 너머 우주로 출발하는 계류장', ico: '🚀', mobs: ['cometBunny', 'spaceJelly', 'starDockChick'], boss: 'dockGuardian',
+    stages: [ { name: '혜성 토끼 발사대', foes: [['cometBunny', 2]] }, { name: '우주 젤리 연료탱크', foes: [['spaceJelly', 2]] }, { name: '계류장 병아리 관제탑', foes: [['starDockChick', 2], ['cometBunny', 1]] }, { name: '계류장 수호기사의 계류장', boss: true, foes: [['dockGuardian', 1]] } ] },
+  { id: 56, season: 4, region: 5, name: '토성 고리 정원', sub: '고리 위에 꽃이 핀 신비한 정원', ico: '🪐', mobs: ['ringSheep', 'planetPudding', 'saturnCat'], boss: 'saturnRingQueen',
+    stages: [ { name: '고리 양 궤도', foes: [['ringSheep', 2]] }, { name: '행성 푸딩 온실', foes: [['planetPudding', 2]] }, { name: '토성 고양이 전망대', foes: [['saturnCat', 2], ['ringSheep', 1]] }, { name: '토성 고리 여왕의 고리 정원', boss: true, foes: [['saturnRingQueen', 1]] } ] },
+  { id: 57, season: 4, region: 5, name: '은하 젤리 공장', sub: '젤리가 통통 만들어지는 신기한 공장', ico: '🍮', mobs: ['jellyRobot', 'gummyOcto', 'galaxyBear'], boss: 'jellyFactoryGolem',
+    stages: [ { name: '젤리 로봇 조립라인', foes: [['jellyRobot', 2]] }, { name: '구미 문어 숙성실', foes: [['gummyOcto', 2]] }, { name: '은하 곰 품질검사실', foes: [['galaxyBear', 2], ['jellyRobot', 1]] }, { name: '젤리 공장 거인의 공장', boss: true, tier: 'mid', foes: [['jellyFactoryGolem', 1]] } ] },
+  { id: 58, season: 4, region: 5, name: '블랙홀 놀이터', sub: '빙글빙글 도는 블랙홀 놀이터', ico: '🕳️', mobs: ['blackholePup', 'cosmicMoth', 'wobbleJelly'], boss: 'blackholeDragon',
+    stages: [ { name: '블랙홀 강아지 미끄럼틀', foes: [['blackholePup', 2]] }, { name: '우주 나방 회전그네', foes: [['cosmicMoth', 2]] }, { name: '흔들 젤리 트램펄린', foes: [['wobbleJelly', 2], ['blackholePup', 1]] }, { name: '블랙홀 드래곤의 사건의 지평선', boss: true, foes: [['blackholeDragon', 1]] } ] },
+  { id: 59, season: 4, region: 5, name: '별빛 은하 성문', sub: '은하수가 흐르는 거대한 성문', ico: '🌌', mobs: ['galaxyKnight', 'nebulaPriestess', 'meteorWolf'], boss: 'galaxyGateDragon',
+    stages: [ { name: '은하 기사 성문', foes: [['galaxyKnight', 2]] }, { name: '성운 사제 기도실', foes: [['nebulaPriestess', 2]] }, { name: '유성 늑대 성벽', foes: [['meteorWolf', 2], ['galaxyKnight', 1]] }, { name: '은하 성문 수호룡의 성문', boss: true, foes: [['galaxyGateDragon', 1]] } ] },
+  { id: 60, season: 4, region: 5, name: '우주 젤리 성 옥좌', sub: '시즌 4 최종 결전! 우주 젤리를 다스리는 대왕', ico: '👑', mobs: ['cosmicGuardian', 'jellyStarDragon', 'galaxyJellyMage'], boss: 'cosmicJellyEmperor',
+    stages: [ { name: '우주 수호병 성문', foes: [['cosmicGuardian', 2]] }, { name: '젤리 별용 보물고', foes: [['jellyStarDragon', 2]] }, { name: '은하 젤리 마법사 탑', foes: [['galaxyJellyMage', 2], ['cosmicGuardian', 1]] }, { name: '우주 젤리 대왕의 은하 옥좌', boss: true, tier: 'king', foes: [['cosmicJellyEmperor', 1]] } ] }
+];
+
+/* ---------- 시즌 4 몬스터 120종 (일반 90 + 보스 30, 그중 중간보스 5 · 지역 대왕보스 5) ---------- */
+const S4_MONSTERS = {
+  /* ===== 월드 31: 솜사탕 구름 언덕 ===== */
+  flossSheep: { name: '솜사탕 양', elem: 'cloud', desc: '솜사탕처럼 폭신폭신한 양! 안으면 달콤한 냄새가 나요.',
+    art: { kind: 'chibi', fill: '#ffd9ec', fill2: '#fff2f8', inner: '#ffc0d8', ear: 'floppy', top: 'fluff', cap: '#ffffff', eyes: 'dot', mouth: 'w' } },
+  bonbonBird: { name: '봉봉 새', elem: 'star', desc: '동그란 사탕을 닮은 아기 새! 봉봉 노래하며 날아다녀요.',
+    art: { kind: 'chibi', fill: '#fff0b8', fill2: '#fffbe6', inner: '#ffd98a', ear: 'none', wings: 'bird', beak: true, accent: '#ffb54d', top: 'bow', eyes: 'dot', mouth: 'tiny' } },
+  candyCloudPup: { name: '구름사탕 강아지', elem: 'strawberry', desc: '머리에 구름사탕을 얹은 강아지! 신나게 멍멍 달려요.',
+    art: { kind: 'chibi', fill: '#bfe6ff', fill2: '#f0faff', inner: '#ffc9de', ear: 'floppy', tail: 'puff', top: 'icecream', cap: '#ffc6de', eyes: 'sparkle', mouth: 'w' } },
+  sugarGateKeeper: { boss: true, name: '사탕 구름 문지기', elem: 'cloud', desc: '구름사탕 하늘섬의 첫 번째 문을 지키는 문지기! 솜사탕 회오리를 일으켜요.',
+    art: { kind: 'cloud', fill: '#ffd0e6', fill2: '#fff0f8', top: 'crown', accent: '#ffd75e', eyes: 'happy', mouth: 'w' },
+    rage: { name: '솜사탕 회오리', mult: 1.06, heal: 0.06 } },
+  /* ===== 월드 32: 하늘사탕 분수 광장 ===== */
+  dropCandySlime: { name: '사탕방울 슬라임', elem: 'cloud', desc: '톡 터지면 사탕물이 방울방울! 하늘빛 슬라임이에요.',
+    art: { kind: 'slime', fill: '#a8e4ff', fill2: '#e0f8ff', eyes: 'dot', mouth: 'w', sparkle: true } },
+  skyMacaronBat: { name: '하늘 마카롱 박쥐', elem: 'star', desc: '보랏빛 마카롱 날개를 팔랑팔랑! 하늘을 자유롭게 날아요.',
+    art: { kind: 'chibi', fill: '#d9b8ff', fill2: '#f0e6ff', inner: '#ffd0e8', ear: 'cat', wings: 'bat', eyes: 'dot', mouth: 'fang' } },
+  twinkleCandyFish: { name: '반짝 사탕 물고기', elem: 'strawberry', desc: '비늘마다 사탕이 반짝반짝! 분수 연못을 헤엄쳐요.',
+    art: { kind: 'fish', fill: '#ffb7d5', fill2: '#ffe6f0', eyes: 'sparkle', mouth: 'w' } },
+  fountainCandyQueen: { boss: true, name: '사탕 분수 여왕', elem: 'star', desc: '하늘사탕 분수 광장의 여왕! 사탕물 폭포를 쏟아 내려요.',
+    art: { kind: 'chibi', fill: '#ffc2e2', fill2: '#fff0f8', inner: '#ffd6ea', ear: 'long', top: 'royal', accent: '#ffd75e', eyes: 'happy', mouth: 'w' },
+    rage: { name: '사탕 분수 폭포', mult: 1.10, heal: 0.08 } },
+  /* ===== 월드 33: 무지개 사탕다리 (중간보스) ===== */
+  rainbowBunny: { name: '무지개 사탕 토끼', elem: 'strawberry', desc: '무지개 솜털을 얹은 토끼! 사탕다리를 폴짝폴짝 건너요.',
+    art: { kind: 'chibi', fill: '#ffd6ea', fill2: '#fff2f8', inner: '#ffc0d8', ear: 'long', top: 'rainbowfluff', eyes: 'happy', mouth: 'w' } },
+  bridgeCloudFox: { name: '구름다리 여우', elem: 'cloud', desc: '구름으로 만든 꼬리를 흔드는 여우! 다리 위를 살금살금 걸어요.',
+    art: { kind: 'chibi', fill: '#d6ecff', fill2: '#f6fbff', inner: '#ffd6e6', ear: 'point', tail: 'fox', eyes: 'dot', mouth: 'w' } },
+  lollipopOwl: { name: '막대사탕 부엉이', elem: 'star', desc: '머리에 막대사탕 등불을 단 부엉이! 밤에도 반짝반짝.',
+    art: { kind: 'chibi', fill: '#e6d9ff', fill2: '#f8f4ff', inner: '#ffe08a', ear: 'tuft', wings: 'bird', beak: true, accent: '#ffb54d', top: 'flower', eyes: 'sparkle', mouth: 'tiny' } },
+  rainbowBridgeKeeper: { boss: true, name: '무지개 다리지기', elem: 'strawberry', desc: '무지개 사탕다리를 지키는 중간보스! 무지개 사탕 소나기를 쏟아요.',
+    art: { kind: 'chibi', fill: '#c9e6ff', fill2: '#f4fbff', inner: '#ffc9de', ear: 'cat', wings: 'fairy', top: 'crown', accent: '#ffd75e', eyes: 'happy', mouth: 'w' },
+    hpMul: 1.08, rage: { name: '무지개 사탕 소나기', mult: 1.14, atkUp: 0.1 } },
+  /* ===== 월드 34: 솜구름 놀이공원 ===== */
+  ferrisHamster: { name: '관람차 햄스터', elem: 'star', desc: '관람차 칸처럼 동그란 햄스터! 빙글빙글 돌며 신나 해요.',
+    art: { kind: 'chibi', fill: '#ffe0b8', fill2: '#fff4e0', inner: '#ffc9d6', ear: 'round', tail: 'puff', eyes: 'dot', mouth: 'w' } },
+  cottonCandyJelly: { name: '솜사탕 젤리', elem: 'cloud', desc: '솜사탕처럼 하늘하늘한 젤리! 냄새만 맡아도 달콤해요.',
+    art: { kind: 'jelly', fill: '#ffc6e0', fill2: '#ffe9f4', eyes: 'dot', mouth: 'w' } },
+  skyBalloonCat: { name: '하늘 풍선 고양이', elem: 'strawberry', desc: '하늘색 풍선을 단 고양이! 둥실둥실 놀이공원 위를 떠다녀요.',
+    art: { kind: 'chibi', fill: '#b8e0ff', fill2: '#eaf6ff', inner: '#ffc0d8', ear: 'cat', tail: 'puff', top: 'bow', accent: '#ff8fb8', eyes: 'sparkle', mouth: 'w' } },
+  amusementCandyRingmaster: { boss: true, name: '놀이공원 사탕 단장', elem: 'cloud', desc: '솜구름 놀이공원의 단장! 관람차를 빙글빙글 돌려 모두를 어지럽게 해요.',
+    art: { kind: 'chibi', fill: '#ffd75e', fill2: '#fff3c4', inner: '#ffc9d6', ear: 'round', top: 'conductor', accent: '#ff7fa5', wings: 'fairy', eyes: 'wink', mouth: 'open' },
+    rage: { name: '관람차 대회전', mult: 1.10, heal: 0.05 } },
+  /* ===== 월드 35: 하늘 기차 구름역 ===== */
+  cloudTrainChick: { name: '구름기차 병아리', elem: 'cloud', desc: '구름기차 모자를 쓴 병아리! 삐약삐약 역을 알려요.',
+    art: { kind: 'chibi', fill: '#fff0b8', fill2: '#fffbe8', inner: '#ffd98a', ear: 'none', beak: true, accent: '#ffb54d', top: 'conductor', eyes: 'dot', mouth: 'tiny' } },
+  ticketMouse: { name: '사탕 승차권 생쥐', elem: 'strawberry', desc: '사탕 승차권을 나눠 주는 생쥐! 표가 없으면 못 지나가요.',
+    art: { kind: 'chibi', fill: '#ffd0dc', fill2: '#fff0f5', inner: '#ffc0d0', ear: 'round', tail: 'puff', top: 'bow', accent: '#ff8fb8', eyes: 'dot', mouth: 'w' } },
+  cloudConductorBear: { name: '구름 기관사 곰', elem: 'star', desc: '구름 기관사 모자를 쓴 곰! 하늘 기차를 신나게 몰아요.',
+    art: { kind: 'chibi', fill: '#e6dcff', fill2: '#f7f3ff', inner: '#ffd0e0', ear: 'round', top: 'conductor', accent: '#6a5ac0', eyes: 'dot', mouth: 'w' } },
+  skyTrainCaptain: { boss: true, name: '하늘기차 대장', elem: 'star', desc: '하늘 기차 구름역의 대장! 구름 레일 위를 무섭게 돌진해요.',
+    art: { kind: 'train', fill: '#8fd0ff', fill2: '#ffe08a', eyes: 'dot', mouth: 'smile' },
+    rage: { name: '구름 레일 돌진', mult: 1.14, atkUp: 0.1 } },
+  /* ===== 월드 36: 하늘섬 대왕의 구름궁전 (지역 대왕보스) ===== */
+  royalCloudGuard: { name: '구름 왕궁 수호병', elem: 'star', desc: '구름 왕궁 대문을 지키는 수호병! 하늘빛 창이 번쩍번쩍.',
+    art: { kind: 'chibi', fill: '#cfe4ff', fill2: '#f4faff', inner: '#ffd0dc', ear: 'none', top: 'helmet', accent: '#8fc8f0', front: 'spear', eyes: 'dot', mouth: 'smile' } },
+  flossDragon: { name: '솜사탕 아기용', elem: 'strawberry', desc: '솜사탕으로 만든 아기 용! 하늘을 둥실둥실 날아요.',
+    art: { kind: 'chibi', fill: '#ffd0e6', fill2: '#fff0f8', inner: '#ffe08a', ear: 'horn', tail: 'dragon', wings: 'fairy', eyes: 'dot', mouth: 'w' } },
+  palaceCloudMaid: { name: '구름 궁전 시녀', elem: 'cloud', desc: '구름궁전을 정성껏 닦는 시녀! 인사성이 아주 밝아요.',
+    art: { kind: 'chibi', fill: '#eef4ff', fill2: '#ffffff', inner: '#ffc9dc', ear: 'floppy', top: 'bow', accent: '#b9c8ff', eyes: 'happy', mouth: 'w' } },
+  skyIslandKing: { boss: true, king: true, name: '구름사탕 하늘섬 대왕', elem: 'cloud', desc: '구름사탕 하늘섬을 다스리는 지역 대왕보스! 2차 각성하면 솜사탕 쓰나미를 몰고 와요.',
+    art: { kind: 'chibi', fill: '#a8d4ff', fill2: '#e6f4ff', inner: '#ffd1e0', ear: 'round', tail: 'puffbig', wings: 'fairy', top: 'royalcrown', accent: '#ffd75e', eyes: 'happy', mouth: 'fang' },
+    hpMul: 1.15, atkMul: 1.05,
+    rage: { name: '하늘섬 솜사탕 대폭풍', mult: 1.24, heal: 0.06, atkUp: 0.12 },
+    rage2: { name: '구름 왕관 각성! 솜사탕 쓰나미', mult: 1.14, atkUp: 0.15, heal: 0.05 } },
+  /* ===== 월드 37: 눈꽃 입구 마을 ===== */
+  snowflakeBunny: { name: '눈꽃 토끼', elem: 'cloud', desc: '귀에 눈꽃을 얹은 토끼! 눈밭을 사뿐사뿐 뛰어요.',
+    art: { kind: 'chibi', fill: '#e6f6ff', fill2: '#ffffff', inner: '#ffd0e4', ear: 'long', top: 'flower', accent: '#bfe6ff', eyes: 'sparkle', mouth: 'w' } },
+  frostPudding: { name: '서리 푸딩', elem: 'strawberry', desc: '표면에 서리가 살짝 낀 푸딩! 차갑지만 달콤해요.',
+    art: { kind: 'slime', fill: '#d6e8ff', fill2: '#ffffff', eyes: 'dot', mouth: 'w', sparkle: true } },
+  iceBellPenguin: { name: '얼음 방울 펭귄', elem: 'star', desc: '목에 얼음 방울을 단 펭귄! 딸랑딸랑 소리를 내며 걸어요.',
+    art: { kind: 'chibi', fill: '#9fc8f0', fill2: '#ffffff', inner: '#ffb54d', beak: true, accent: '#ffb54d', top: 'smallcrown', eyes: 'dot', mouth: 'tiny' } },
+  snowGateKeeper: { boss: true, name: '눈꽃 문지기', elem: 'cloud', desc: '눈꽃 입구 마을의 대문을 지키는 문지기! 눈보라 소용돌이를 일으켜요.',
+    art: { kind: 'chibi', fill: '#cfe6ff', fill2: '#f4faff', inner: '#ffd0e0', ear: 'horn', top: 'crown', accent: '#8fd8ff', eyes: 'dot', mouth: 'w' },
+    rage: { name: '눈보라 소용돌이', mult: 1.06, heal: 0.05 } },
+  /* ===== 월드 38: 얼음 거울 호수 ===== */
+  mirrorIceFish: { name: '거울 얼음 물고기', elem: 'cloud', desc: '비늘이 거울처럼 반짝이는 물고기! 호수 위로 폴짝 뛰어올라요.',
+    art: { kind: 'fish', fill: '#bfe6ff', fill2: '#f0fbff', eyes: 'sparkle', mouth: 'w' } },
+  skateSeal: { name: '스케이트 물개', elem: 'star', desc: '빙판 위를 미끄러지듯 달리는 물개! 배는 눈처럼 하얘요.',
+    art: { kind: 'chibi', fill: '#e6f0ff', fill2: '#ffffff', inner: '#ffd0e0', ear: 'none', tail: 'puff', top: 'icecream', cap: '#bfe6ff', eyes: 'happy', mouth: 'w' } },
+  frostFox: { name: '서리 여우', elem: 'strawberry', desc: '꼬리 끝에 서리꽃이 핀 여우! 얼음 호수 위를 우아하게 걸어요.',
+    art: { kind: 'chibi', fill: '#d9ccff', fill2: '#f4f0ff', inner: '#ffd6e6', ear: 'point', tail: 'fox', eyes: 'dot', mouth: 'w' } },
+  iceMirrorQueen: { boss: true, name: '얼음 거울 여왕', elem: 'star', desc: '얼음 거울 호수의 여왕! 거울에 별빛을 비춰 눈부시게 굴절시켜요.',
+    art: { kind: 'chibi', fill: '#bfe0ff', fill2: '#f0faff', inner: '#ffd0e8', ear: 'long', top: 'royal', accent: '#cfe8ff', eyes: 'sparkle', mouth: 'w' },
+    rage: { name: '거울 얼음 대굴절', mult: 1.12, heal: 0.08 } },
+  /* ===== 월드 39: 눈사탕 회랑 (중간보스) ===== */
+  snowConeSheep: { name: '눈사탕 양', elem: 'strawberry', desc: '눈사탕처럼 뾰족한 솜털 양! 눈밭에서 슈가파우더 같은 눈이 내려요.',
+    art: { kind: 'chibi', fill: '#fff0f6', fill2: '#ffffff', inner: '#ffc9de', ear: 'floppy', top: 'fluff', cap: '#ffffff', eyes: 'happy', mouth: 'w' } },
+  icicleSparrow: { name: '고드름 참새', elem: 'star', desc: '꼬리가 고드름처럼 반짝이는 참새! 지저귈 때마다 차가워요.',
+    art: { kind: 'chibi', fill: '#a8e0ff', fill2: '#e6f8ff', inner: '#ffe08a', ear: 'none', wings: 'bird', beak: true, accent: '#8fd8ff', top: 'bolt', eyes: 'dot', mouth: 'tiny' } },
+  frostMoth: { name: '서리 나방', elem: 'cloud', desc: '날개에 서리 무늬가 새겨진 나방! 눈처럼 하얀 가루를 뿌려요.',
+    art: { kind: 'butterfly', fill: '#bfe6ff', fill2: '#e6f0ff', eyes: 'dot', mouth: 'tiny' } },
+  iceCorridorKnight: { boss: true, name: '얼음 회랑 기사', elem: 'star', desc: '눈사탕 회랑을 지키는 중간보스! 고드름 창을 세차게 내질러요.',
+    art: { kind: 'chibi', fill: '#c2e2ff', fill2: '#f0f8ff', inner: '#ffd0dc', ear: 'none', top: 'helmet', accent: '#8fc8f0', front: 'spear', eyes: 'dot', mouth: 'smile' },
+    hpMul: 1.08, rage: { name: '고드름 창 세례', mult: 1.15, atkUp: 0.1, heal: 0.05 } },
+  /* ===== 월드 40: 오로라 스케이트 광장 ===== */
+  auroraPenguin: { name: '오로라 펭귄', elem: 'cloud', desc: '머리 위에 오로라 빛이 번지는 펭귄! 스케이트를 아주 잘 타요.',
+    art: { kind: 'chibi', fill: '#9fe0d6', fill2: '#ffffff', inner: '#ffb54d', ear: 'none', beak: true, accent: '#ffb54d', top: 'smallcrown', eyes: 'sparkle', mouth: 'tiny' } },
+  skateRibbonCat: { name: '리본 스케이트 고양이', elem: 'strawberry', desc: '리본을 달고 스케이트를 타는 고양이! 빙글빙글 돌기를 좋아해요.',
+    art: { kind: 'chibi', fill: '#ffd9ea', fill2: '#fff2f8', inner: '#ffc0d8', ear: 'cat', tail: 'puff', top: 'bow', accent: '#ff7fb0', eyes: 'happy', mouth: 'w' } },
+  twinkleIceSlime: { name: '반짝 얼음 슬라임', elem: 'star', desc: '얼음 조각처럼 반짝반짝 빛나는 슬라임! 만지면 시원해요.',
+    art: { kind: 'slime', fill: '#bfe6ff', fill2: '#f0fbff', eyes: 'star', mouth: 'w', sparkle: true } },
+  auroraIceDancer: { boss: true, name: '오로라 아이스 댄서', elem: 'strawberry', desc: '오로라 스케이트 광장의 스타! 빙글빙글 춤추며 오로라 빛을 휘둘러요.',
+    art: { kind: 'chibi', fill: '#c9b8ff', fill2: '#f0ecff', inner: '#bfe6ff', ear: 'long', wings: 'fairy', top: 'crown', accent: '#9fe0d6', eyes: 'happy', mouth: 'open' },
+    rage: { name: '오로라 빙글빙글 댄스', mult: 1.14, heal: 0.08 } },
+  /* ===== 월드 41: 얼음 시계탑 성채 ===== */
+  frostClockOwl: { name: '서리 시계 부엉이', elem: 'cloud', desc: '배에 시계가 달린 서리 부엉이! 째깍째깍 눈을 굴려요.',
+    art: { kind: 'chibi', fill: '#bfd8f0', fill2: '#eef6ff', inner: '#ffe08a', ear: 'tuft', wings: 'bird', beak: true, accent: '#8fd8ff', top: 'clock', eyes: 'dot', mouth: 'tiny' } },
+  iceHelmetChick: { name: '얼음 투구 병아리', elem: 'star', desc: '얼음 투구를 쓴 병아리! 아주 씩씩한 초소 병아리예요.',
+    art: { kind: 'chibi', fill: '#fff0b8', fill2: '#fffbe8', inner: '#ffd98a', ear: 'none', beak: true, accent: '#ffb54d', top: 'helmet', eyes: 'dot', mouth: 'tiny' } },
+  snowGolem: { name: '눈 골렘', elem: 'strawberry', desc: '눈덩이를 잔뜩 굴려 만든 골렘! 툭툭 치면 눈이 와르르.',
+    art: { kind: 'chibi', fill: '#e6f4ff', fill2: '#ffffff', inner: '#cfe6ff', ear: 'none', top: 'icecream', cap: '#bfe6ff', eyes: 'dot', mouth: 'pout' } },
+  frostTowerGiant: { boss: true, name: '얼음 시계탑 거인', elem: 'cloud', desc: '얼음 시계탑을 지키는 거대 톱니 거인! 얼음 톱니를 돌려 대회전을 일으켜요.',
+    art: { kind: 'clock', fill: '#a8c8e8', fill2: '#eaf6ff', accent: '#bfe6ff', eyes: 'dot', mouth: 'w' },
+    rage: { name: '얼음 톱니 대회전', mult: 1.16, atkUp: 0.1, heal: 0.05 } },
+  /* ===== 월드 42: 반짝 얼음 궁전 옥좌 (지역 대왕보스) ===== */
+  palaceIceKnight: { name: '궁전 얼음 기사', elem: 'star', desc: '반짝 얼음 궁전을 지키는 기사! 얼음 방패로 빛을 반사해요.',
+    art: { kind: 'chibi', fill: '#cfe4ff', fill2: '#f4faff', inner: '#ffd0dc', ear: 'none', top: 'helmet', accent: '#8fc8f0', front: 'shield', eyes: 'dot', mouth: 'smile' } },
+  snowCrystalDeer: { name: '눈결정 사슴', elem: 'cloud', desc: '뿔이 눈결정처럼 반짝이는 사슴! 궁전 정원을 우아하게 거닐어요.',
+    art: { kind: 'chibi', fill: '#dff0ff', fill2: '#ffffff', inner: '#ffd6e6', ear: 'horn', eyes: 'happy', mouth: 'w' } },
+  winterCrownFairy: { name: '겨울 왕관 요정', elem: 'strawberry', desc: '작은 겨울 왕관을 쓴 요정! 눈꽃 가루로 궁전을 반짝이게 해요.',
+    art: { kind: 'chibi', fill: '#ffd6ea', fill2: '#fff2f8', inner: '#cfe6ff', ear: 'round', wings: 'fairy', top: 'smallcrown', accent: '#bfe6ff', eyes: 'sparkle', mouth: 'w' } },
+  icePalaceQueen: { boss: true, king: true, name: '반짝 얼음 궁전 여왕', elem: 'cloud', desc: '반짝 얼음 궁전을 다스리는 지역 대왕보스! 2차 각성하면 절대영도 블리자드를 몰고 와요.',
+    art: { kind: 'chibi', fill: '#bfe0ff', fill2: '#f0f8ff', inner: '#ffd0e8', ear: 'long', wings: 'fairy', top: 'royalcrown', accent: '#cfe8ff', eyes: 'star', mouth: 'fang' },
+    hpMul: 1.15, atkMul: 1.05,
+    rage: { name: '꽁꽁 얼음 궁전 대폭풍', mult: 1.25, heal: 0.05, atkUp: 0.12 },
+    rage2: { name: '얼음 왕관 각성! 절대영도 블리자드', mult: 1.15, atkUp: 0.15, heal: 0.05 } },
+  /* ===== 월드 43: 별빛 광장 입구 ===== */
+  starlightPigeon: { name: '별빛 비둘기', elem: 'star', desc: '목에 별빛 목걸이를 단 비둘기! 광장 계단을 사뿐히 걸어요.',
+    art: { kind: 'chibi', fill: '#c9d0ff', fill2: '#f0f2ff', inner: '#ffe08a', ear: 'none', wings: 'bird', beak: true, accent: '#ffb54d', top: 'smallcrown', eyes: 'star', mouth: 'tiny' } },
+  lanternMouse: { name: '등불 생쥐', elem: 'cloud', desc: '꼬리에 작은 등불을 단 생쥐! 어두운 골목을 환하게 밝혀요.',
+    art: { kind: 'chibi', fill: '#ffe0b8', fill2: '#fff4e0', inner: '#ffc9d6', ear: 'round', tail: 'puff', top: 'clock', accent: '#ffb54d', eyes: 'dot', mouth: 'w' } },
+  rainbowCandyDog: { name: '무지개 사탕 강아지', elem: 'strawberry', desc: '무지개 사탕 털을 가진 강아지! 신나게 꼬리를 흔들어요.',
+    art: { kind: 'chibi', fill: '#ffd6e8', fill2: '#fff2f8', inner: '#ffc0d8', ear: 'floppy', tail: 'puff', top: 'rainbowfluff', eyes: 'happy', mouth: 'w' } },
+  plazaGateLion: { boss: true, name: '광장 입구 사자', elem: 'star', desc: '별빛 광장 입구를 지키는 사자! 우렁찬 별빛 포효로 모두를 놀라게 해요.',
+    art: { kind: 'chibi', fill: '#ffd75e', fill2: '#fff3c4', inner: '#ffc9d6', ear: 'round', tail: 'puffbig', top: 'crown', accent: '#ffe08a', eyes: 'dot', mouth: 'fang' },
+    rage: { name: '별빛 포효', mult: 1.06, atkUp: 0.08 } },
+  /* ===== 월드 44: 무지개 분수대 ===== */
+  rainbowDropSlime: { name: '무지개 방울 슬라임', elem: 'cloud', desc: '무지개빛 방울을 머금은 슬라임! 톡 터지면 무지개 물방울이 와르르.',
+    art: { kind: 'slime', fill: '#bfe6ff', fill2: '#f0fbff', top: 'royal', accent: '#ffd75e', eyes: 'dot', mouth: 'w', sparkle: true } },
+  fountainJelly: { name: '분수 해파리', elem: 'star', desc: '분수 물줄기를 타고 둥실둥실 떠다니는 해파리! 반짝이는 촉수가 예뻐요.',
+    art: { kind: 'jelly', fill: '#ffc6e6', fill2: '#ffe9f6', eyes: 'dot', mouth: 'w' } },
+  prismCat: { name: '프리즘 고양이', elem: 'strawberry', desc: '털에 프리즘 무지개가 번지는 고양이! 빛을 받으면 반짝반짝.',
+    art: { kind: 'chibi', fill: '#d9c6ff', fill2: '#f2ecff', inner: '#ffd0e0', ear: 'cat', tail: 'puff', eyes: 'sparkle', mouth: 'w' } },
+  rainbowFountainSpirit: { boss: true, name: '무지개 분수 정령', elem: 'cloud', desc: '무지개 분수대에서 태어난 정령! 무지개 물줄기를 폭발시켜요.',
+    art: { kind: 'chibi', fill: '#a8e0ff', fill2: '#eaf8ff', inner: '#ffd1e6', ear: 'long', wings: 'fairy', top: 'crown', accent: '#ff9cc0', eyes: 'star', mouth: 'w' },
+    rage: { name: '무지개 분수 대폭발', mult: 1.12, heal: 0.1 } },
+  /* ===== 월드 45: 별사탕 골목 시장 (중간보스) ===== */
+  marketSquirrel: { name: '시장 다람쥐', elem: 'strawberry', desc: '별사탕이 들은 보따리를 진 다람쥐! 시장 골목을 신나게 뛰어다녀요.',
+    art: { kind: 'chibi', fill: '#f0c48f', fill2: '#ffe9cc', inner: '#ffc9d6', ear: 'round', tail: 'squirrel', top: 'bow', accent: '#ff8fb8', eyes: 'dot', mouth: 'w' } },
+  lanternFox: { name: '등불 여우', elem: 'star', desc: '꼬리 끝에 등불을 매단 여우! 골목마다 환한 빛을 밝혀요.',
+    art: { kind: 'chibi', fill: '#ffcf8a', fill2: '#fff2d6', inner: '#ffe08a', ear: 'point', tail: 'fox', eyes: 'happy', mouth: 'w' } },
+  starCandyCrab: { name: '별사탕 게', elem: 'cloud', desc: '집게에 별사탕을 집어 든 게! 옆으로 사뿐사뿐 걸어요.',
+    art: { kind: 'chibi', fill: '#ffb3c9', fill2: '#ffe6ee', inner: '#ffd0dc', ear: 'none', top: 'strawberry', eyes: 'dot', mouth: 'smile' } },
+  marketCandyBoss: { boss: true, name: '골목 시장 대장', elem: 'star', desc: '별사탕 골목 시장을 주름잡는 중간보스! 별사탕 세일 대소동을 일으켜요.',
+    art: { kind: 'chibi', fill: '#ffb86b', fill2: '#ffe6c2', inner: '#ffc9d6', ear: 'round', top: 'conductor', accent: '#ff7f5c', eyes: 'wink', mouth: 'open' },
+    hpMul: 1.08, rage: { name: '별사탕 세일 대소동', mult: 1.16, atkUp: 0.08, heal: 0.06 } },
+  /* ===== 월드 46: 별빛 회전목마 ===== */
+  carouselUnicorn: { name: '회전목마 유니콘', elem: 'star', desc: '무지개 갈기를 가진 유니콘! 음악에 맞춰 빙글빙글 돌아요.',
+    art: { kind: 'chibi', fill: '#fff0f8', fill2: '#ffffff', inner: '#ffc9de', ear: 'point', tail: 'puffbig', top: 'rainbowfluff', eyes: 'happy', mouth: 'w' } },
+  musicStarSheep: { name: '음악 별 양', elem: 'cloud', desc: '머리에 별 모양 음표를 얹은 양! 딩동댕 노래하며 걸어요.',
+    art: { kind: 'chibi', fill: '#e6e0ff', fill2: '#ffffff', inner: '#ffd1e0', ear: 'floppy', top: 'fluff', cap: '#e6dcff', eyes: 'happy', mouth: 'w' } },
+  ribbonRaccoon: { name: '리본 너구리', elem: 'strawberry', desc: '머리에 예쁜 리본을 단 너구리! 매표소에서 표를 확인해요.',
+    art: { kind: 'chibi', fill: '#c9d0e0', fill2: '#eef1f8', inner: '#ffc9d6', ear: 'round', tail: 'squirrel', top: 'bow', accent: '#ff9cc0', eyes: 'dot', mouth: 'w' } },
+  starlightCarouselQueen: { boss: true, name: '별빛 회전목마 여왕', elem: 'strawberry', desc: '별빛 회전목마의 여왕! 아름답게 춤추며 모두를 어지럽게 해요.',
+    art: { kind: 'chibi', fill: '#ffd0e6', fill2: '#fff2fa', inner: '#ffc0d8', ear: 'long', tail: 'puff', top: 'crown', accent: '#ffd75e', eyes: 'happy', mouth: 'w' },
+    rage: { name: '별빛 회전목마 대행진', mult: 1.15, heal: 0.08 } },
+  /* ===== 월드 47: 무지개 지붕 성당 ===== */
+  choirBird: { name: '성가대 새', elem: 'cloud', desc: '성가대 단원처럼 노래하는 새! 맑은 목소리로 성당을 채워요.',
+    art: { kind: 'chibi', fill: '#dff0ff', fill2: '#ffffff', inner: '#ffe08a', ear: 'none', wings: 'bird', beak: true, accent: '#9fd0ff', eyes: 'happy', mouth: 'tiny' } },
+  stainedGlassBat: { name: '스테인드글라스 박쥐', elem: 'star', desc: '날개가 스테인드글라스처럼 알록달록한 박쥐! 빛을 받으면 더 반짝여요.',
+    art: { kind: 'chibi', fill: '#b9a6ff', fill2: '#e8e0ff', inner: '#ffd0e8', ear: 'cat', wings: 'bat', extra: 'stars', eyes: 'sparkle', mouth: 'fang' } },
+  bellRingerBunny: { name: '종지기 토끼', elem: 'strawberry', desc: '성당 종을 시계처럼 알맞게 울리는 토끼! 귀가 아주 길어요.',
+    art: { kind: 'chibi', fill: '#ffd9e6', fill2: '#fff2f7', inner: '#ffc0d4', ear: 'long', top: 'clock', accent: '#ffb54d', eyes: 'dot', mouth: 'w' } },
+  rainbowCathedralDragon: { boss: true, name: '무지개 성당 용', elem: 'cloud', desc: '무지개 지붕 성당을 지키는 용! 종소리 폭풍을 울려 퍼뜨려요.',
+    art: { kind: 'chibi', fill: '#bfe0ff', fill2: '#f0f8ff', inner: '#ffe08a', ear: 'horn', tail: 'dragon', wings: 'bat', top: 'crown', accent: '#ff9cc0', eyes: 'star', mouth: 'fang' },
+    rage: { name: '성당 종소리 폭풍', mult: 1.17, atkUp: 0.1 } },
+  /* ===== 월드 48: 별빛 무지개 광장 대성문 (지역 대왕보스) ===== */
+  rainbowGuardian: { name: '무지개 수호병', elem: 'star', desc: '대성문을 지키는 무지개 수호병! 별빛 방패로 광장을 지켜요.',
+    art: { kind: 'chibi', fill: '#d9d0ff', fill2: '#f0ecff', inner: '#ffd0dc', ear: 'none', top: 'helmet', accent: '#a89cff', front: 'shield', eyes: 'dot', mouth: 'smile' } },
+  starParadeDragon: { name: '별 퍼레이드 용', elem: 'strawberry', desc: '퍼레이드처럼 반짝이는 아기 용! 별가루를 흩날리며 날아요.',
+    art: { kind: 'chibi', fill: '#ffb3d1', fill2: '#ffe0ec', inner: '#ffe08a', ear: 'horn', tail: 'dragon', wings: 'fairy', top: 'smallcrown', accent: '#ffe08a', eyes: 'star', mouth: 'fang' } },
+  plazaMoonPriest: { name: '광장 달빛 사제', elem: 'cloud', desc: '달빛으로 광장을 축복하는 사제! 반짝이는 지팡이를 들었어요.',
+    art: { kind: 'chibi', fill: '#e6e0ff', fill2: '#f8f5ff', inner: '#ffe08a', ear: 'round', top: 'wizhat', accent: '#b99cff', front: 'wand', eyes: 'happy', mouth: 'w' } },
+  rainbowPlazaKing: { boss: true, king: true, name: '별빛 무지개 광장 대왕', elem: 'star', desc: '별빛 무지개 광장을 다스리는 지역 대왕보스! 2차 각성하면 별빛 폭죽 대폭발을 쏟아요.',
+    art: { kind: 'chibi', fill: '#7a6ad0', fill2: '#c9bcff', inner: '#ffe08a', ear: 'cat', tail: 'fox', wings: 'bat', top: 'royalcrown', accent: '#ffd75e', eyes: 'star', mouth: 'fang' },
+    hpMul: 1.15, atkMul: 1.05,
+    rage: { name: '무지개 별빛 대퍼레이드', mult: 1.25, heal: 0.06, atkUp: 0.12 },
+    rage2: { name: '무지개 왕관 각성! 별빛 폭죽 대폭발', mult: 1.15, atkUp: 0.15, heal: 0.05 } },
+  /* ===== 월드 49: 사탕버섯 숲 입구 ===== */
+  candyMushroom: { name: '사탕 버섯', elem: 'strawberry', desc: '동그란 사탕무늬 버섯! 살짝 건드리면 달콤한 포자가 날려요.',
+    art: { kind: 'chibi', fill: '#fff1e0', fill2: '#ffe6cc', inner: '#ffc9d6', ear: 'none', top: 'mushroom', cap: '#ff8fb8', cap2: '#fff6e8', eyes: 'dot', mouth: 'w' } },
+  magicFirefly: { name: '마법 반딧불이', elem: 'star', desc: '반짝반짝 초록빛 마법 가루를 뿌리는 반딧불이! 숲길을 밝혀 줘요.',
+    art: { kind: 'chibi', fill: '#d9ff8a', fill2: '#f4ffd0', inner: '#ffe08a', ear: 'antenna', accent: '#ffe04d', wings: 'fairy', eyes: 'dot', mouth: 'w' } },
+  mossBunny: { name: '이끼 토끼', elem: 'cloud', desc: '등에 폭신한 이끼가 자란 토끼! 숲속 바위에서 낮잠을 자요.',
+    art: { kind: 'chibi', fill: '#c9f0b8', fill2: '#eaffdd', inner: '#ffc9de', ear: 'long', top: 'flower', accent: '#ffe08a', eyes: 'dot', mouth: 'w' } },
+  mushroomGuardian: { boss: true, name: '사탕버섯 수호자', elem: 'strawberry', desc: '사탕버섯 숲 입구를 지키는 수호자! 달콤한 포자 폭풍을 일으켜요.',
+    art: { kind: 'chibi', fill: '#ffd6e6', fill2: '#fff2f8', inner: '#ffd0dc', ear: 'round', top: 'mushroom', cap: '#ff6f9e', cap2: '#ffffff', eyes: 'dot', mouth: 'fang' },
+    rage: { name: '사탕버섯 포자 폭풍', mult: 1.06, heal: 0.08 } },
+  /* ===== 월드 50: 초코 개울가 ===== */
+  chocoFrog: { name: '초코 개구리', elem: 'cloud', desc: '초코가 잔뜩 묻은 개구리! 개굴개굴 초코 개울을 헤엄쳐요.',
+    art: { kind: 'chibi', fill: '#b88a6a', fill2: '#e6c8a8', inner: '#ffd0d8', ear: 'round', top: 'flower', accent: '#ff9cc0', eyes: 'dot', mouth: 'w' } },
+  cocoaFish: { name: '코코아 물고기', elem: 'star', desc: '따뜻한 코코아 속을 유유히 헤엄치는 물고기! 달콤한 냄새가 솔솔.',
+    art: { kind: 'fish', fill: '#c9a07a', fill2: '#f3dfc6', eyes: 'dot', mouth: 'w' } },
+  marshmallowSnail: { name: '마시멜로 달팽이', elem: 'strawberry', desc: '집이 마시멜로로 된 달팽이! 느긋하게 돌다리를 건너요.',
+    art: { kind: 'chibi', fill: '#fff4ec', fill2: '#ffffff', inner: '#ffd0dc', ear: 'antenna', accent: '#ff9cc0', eyes: 'dot', mouth: 'w' } },
+  chocolateStreamSpirit: { boss: true, name: '초코 개울 정령', elem: 'cloud', desc: '초코 개울에서 태어난 달콤한 정령! 밀크초코 대홍수를 일으켜요.',
+    art: { kind: 'slime', fill: '#b5762e', fill2: '#f0d2a8', top: 'choco', accent: '#8a5a3c', eyes: 'happy', mouth: 'w', sparkle: true },
+    rage: { name: '밀크초코 대홍수', mult: 1.12, heal: 0.1 } },
+  /* ===== 월드 51: 마녀의 사탕 오두막 (중간보스) ===== */
+  witchHatCat: { name: '마녀 모자 고양이', elem: 'star', desc: '뾰족한 마녀 모자를 눌러쓴 고양이! 마법 주문을 외워요.',
+    art: { kind: 'chibi', fill: '#c9b8ff', fill2: '#ece4ff', inner: '#ffd0e0', ear: 'cat', top: 'wizhat', accent: '#7a5ac0', eyes: 'sparkle', mouth: 'w' } },
+  cauldronSlime: { name: '가마솥 슬라임', elem: 'cloud', desc: '가마솥에서 보글보글 끓어 나온 초록 슬라임! 달콤한 냄새가 나요.',
+    art: { kind: 'slime', fill: '#a8e6b8', fill2: '#e0ffe8', eyes: 'dot', mouth: 'w', sparkle: true } },
+  broomRabbit: { name: '빗자루 토끼', elem: 'strawberry', desc: '빗자루를 타고 날아다니는 토끼! 오두막 청소를 도와줘요.',
+    art: { kind: 'chibi', fill: '#ffe6b8', fill2: '#fff6e0', inner: '#ffc9d6', ear: 'long', top: 'bow', accent: '#c98a4d', eyes: 'dot', mouth: 'w' } },
+  sweetWitchUrsula: { boss: true, name: '사탕 마녀 우르술라', elem: 'star', desc: '마녀의 사탕 오두막 주인인 중간보스! 사탕 마법으로 대변신해요.',
+    art: { kind: 'chibi', fill: '#9a7ad8', fill2: '#d9c8ff', inner: '#ffe08a', ear: 'cat', wings: 'bat', top: 'wizhat', accent: '#ff8fb8', front: 'wand', eyes: 'happy', mouth: 'open' },
+    hpMul: 1.08, rage: { name: '사탕 마법 대변신', mult: 1.17, atkUp: 0.1, heal: 0.05 } },
+  /* ===== 월드 52: 반딧불 꽃동산 ===== */
+  glowPetalFairy: { name: '빛꽃잎 요정', elem: 'strawberry', desc: '반짝이는 꽃잎 날개를 가진 요정! 꽃동산을 빛으로 물들여요.',
+    art: { kind: 'chibi', fill: '#ffe0f4', fill2: '#ffffff', inner: '#ffc9de', ear: 'round', wings: 'fairy', top: 'flower', accent: '#ff9cc0', eyes: 'happy', mouth: 'w' } },
+  nectarBee: { name: '꿀방울 꿀벌', elem: 'cloud', desc: '꽃 꿀을 모아 오는 꿀벌! 날갯짓마다 반짝 가루가 떨어져요.',
+    art: { kind: 'chibi', fill: '#ffe58a', fill2: '#fff4c2', inner: '#ffe08a', ear: 'antenna', accent: '#ffb54d', wings: 'bee', extra: 'stripes', eyes: 'dot', mouth: 'w' } },
+  flowerDeer: { name: '꽃사슴', elem: 'star', desc: '뿔에 꽃이 활짝 핀 사슴! 꽃동산 언덕을 우아하게 뛰어요.',
+    art: { kind: 'chibi', fill: '#ffe6c2', fill2: '#fff5e2', inner: '#ffd0dc', ear: 'horn', top: 'flower', accent: '#ffb3c9', eyes: 'dot', mouth: 'w' } },
+  glowflowerQueen: { boss: true, name: '반딧불 꽃 여왕', elem: 'strawberry', desc: '반딧불 꽃동산의 여왕! 반짝이는 꽃가루 세례를 퍼부어요.',
+    art: { kind: 'chibi', fill: '#ffd6ec', fill2: '#fff4fa', inner: '#ffe08a', ear: 'long', wings: 'fairy', top: 'crown', accent: '#ffe08a', eyes: 'happy', mouth: 'w' },
+    rage: { name: '반딧불 꽃가루 세례', mult: 1.15, heal: 0.1 } },
+  /* ===== 월드 53: 달빛 덩굴 미로 ===== */
+  vineSquirrel: { name: '덩굴 다람쥐', elem: 'strawberry', desc: '덩굴을 타고 사뿐사뿐 오르는 다람쥐! 미로 길을 잘 알아요.',
+    art: { kind: 'chibi', fill: '#b8e0a8', fill2: '#e4ffdc', inner: '#ffc9d6', ear: 'round', tail: 'squirrel', top: 'flower', accent: '#ffe08a', eyes: 'dot', mouth: 'w' } },
+  moonGlowOwl: { name: '달빛 부엉이', elem: 'cloud', desc: '달빛을 머금어 은은하게 빛나는 부엉이! 밤 미로를 지켜요.',
+    art: { kind: 'chibi', fill: '#8a94d8', fill2: '#c9d0ff', inner: '#ffe08a', ear: 'tuft', wings: 'bird', beak: true, accent: '#ffe08a', top: 'clock', eyes: 'star', mouth: 'tiny' } },
+  thornHedgehog: { name: '가시 고슴도치', elem: 'star', desc: '등에 가시 덩굴이 자란 고슴도치! 안아 주면 따끔따끔.',
+    art: { kind: 'chibi', fill: '#c9a080', fill2: '#f0d8c0', inner: '#ffd0dc', ear: 'round', top: 'flower', accent: '#c9b8ff', eyes: 'dot', mouth: 'pout' } },
+  mazeVineDragon: { boss: true, name: '덩굴 미로 드래곤', elem: 'cloud', desc: '달빛 덩굴 미로의 중심을 지키는 드래곤! 덩굴로 길을 봉쇄해요.',
+    art: { kind: 'chibi', fill: '#7fc9a0', fill2: '#c9f2dc', inner: '#ffe08a', ear: 'horn', tail: 'dragon', wings: 'bat', top: 'crown', accent: '#ffe08a', eyes: 'star', mouth: 'fang' },
+    rage: { name: '덩굴 미로 대봉쇄', mult: 1.16, atkUp: 0.1 } },
+  /* ===== 월드 54: 달콤 마법숲 세계수 옥좌 (지역 대왕보스) ===== */
+  worldTreeGuardian: { name: '세계수 수호정령', elem: 'cloud', desc: '세계수의 뿌리를 지키는 수호정령! 반짝이는 잎사귀로 마법을 부려요.',
+    art: { kind: 'chibi', fill: '#a8e6c0', fill2: '#dcfff0', inner: '#ffe08a', ear: 'horn', wings: 'fairy', top: 'flower', accent: '#ffe08a', eyes: 'happy', mouth: 'w' } },
+  rainbowMushroomPrince: { name: '무지개 버섯 왕자', elem: 'strawberry', desc: '무지개빛 버섯 왕관을 쓴 왕자! 세계수 정원을 산책해요.',
+    art: { kind: 'chibi', fill: '#fff0f8', fill2: '#ffffff', inner: '#ffc9de', ear: 'round', top: 'mushroom', cap: '#b9a6ff', cap2: '#ffffff', eyes: 'happy', mouth: 'w' } },
+  magicStag: { name: '마법 사슴', elem: 'star', desc: '뿔에서 별빛 마법이 흐르는 사슴! 숲의 샘을 지켜요.',
+    art: { kind: 'chibi', fill: '#d9f0ff', fill2: '#ffffff', inner: '#ffe08a', ear: 'horn', extra: 'stars', eyes: 'sparkle', mouth: 'w' } },
+  magicForestQueen: { boss: true, king: true, name: '달콤 마법숲 대왕', elem: 'strawberry', desc: '달콤 마법숲을 다스리는 지역 대왕보스! 2차 각성하면 달콤 마법 홍수를 몰고 와요.',
+    art: { kind: 'chibi', fill: '#6ac98a', fill2: '#c2f2d0', inner: '#ffe08a', ear: 'horn', tail: 'dragon', wings: 'fairy', top: 'royalcrown', accent: '#ffe08a', eyes: 'star', mouth: 'fang' },
+    hpMul: 1.15, atkMul: 1.05,
+    rage: { name: '세계수 마법 대폭발', mult: 1.25, heal: 0.08, atkUp: 0.12 },
+    rage2: { name: '세계수 각성! 달콤 마법 홍수', mult: 1.15, atkUp: 0.15, heal: 0.06 } },
+  /* ===== 월드 55: 별똥별 계류장 ===== */
+  cometBunny: { name: '혜성 토끼', elem: 'star', desc: '꼬리에 혜성 불꽃을 단 토끼! 우주로 팔짝팔짝 뛰어올라요.',
+    art: { kind: 'chibi', fill: '#cfd0ff', fill2: '#f0f0ff', inner: '#ffc9e6', ear: 'long', top: 'bolt', accent: '#ffe04d', wings: 'fairy', eyes: 'star', mouth: 'w' } },
+  spaceJelly: { name: '우주 젤리', elem: 'cloud', desc: '우주에서 둥실둥실 떠다니는 젤리! 별가루를 반짝반짝 머금었어요.',
+    art: { kind: 'slime', fill: '#b9a6ff', fill2: '#e6dcff', eyes: 'star', mouth: 'w', sparkle: true } },
+  starDockChick: { name: '계류장 병아리', elem: 'strawberry', desc: '우주 헬멧을 쓴 병아리! 관제탑에서 삐약삐약 신호를 보내요.',
+    art: { kind: 'chibi', fill: '#ffe58a', fill2: '#fff4c2', inner: '#ffd98a', ear: 'none', beak: true, accent: '#ffb54d', top: 'helmet', eyes: 'dot', mouth: 'tiny' } },
+  dockGuardian: { boss: true, name: '계류장 수호기사', elem: 'star', desc: '별똥별 계류장을 지키는 수호기사! 별똥별을 발사해 공격해요.',
+    art: { kind: 'chibi', fill: '#a8b8ff', fill2: '#e6ecff', inner: '#ffd0dc', ear: 'none', top: 'helmet', accent: '#6a8af0', front: 'spear', eyes: 'dot', mouth: 'smile' },
+    rage: { name: '별똥별 발사!', mult: 1.08, atkUp: 0.08 } },
+  /* ===== 월드 56: 토성 고리 정원 ===== */
+  ringSheep: { name: '고리 양', elem: 'cloud', desc: '몸에 행성 고리를 두른 양! 궤도를 따라 둥글게 걸어요.',
+    art: { kind: 'chibi', fill: '#fff4e8', fill2: '#ffffff', inner: '#ffd0dc', ear: 'floppy', top: 'fluff', cap: '#ffe0c4', eyes: 'happy', mouth: 'w' } },
+  planetPudding: { name: '행성 푸딩', elem: 'star', desc: '동그란 행성 모양 푸딩! 살랑 흔들리면 별빛이 반짝여요.',
+    art: { kind: 'slime', fill: '#ffd98a', fill2: '#fff3c9', top: 'royal', accent: '#ff8fb8', eyes: 'dot', mouth: 'w', sparkle: true } },
+  saturnCat: { name: '토성 고양이', elem: 'strawberry', desc: '고리를 목도리처럼 두른 고양이! 고리 위를 사뿐사뿐 걸어요.',
+    art: { kind: 'chibi', fill: '#ffd6b8', fill2: '#fff0e2', inner: '#ffc0d8', ear: 'cat', tail: 'fox', eyes: 'dot', mouth: 'w' } },
+  saturnRingQueen: { boss: true, name: '토성 고리 여왕', elem: 'cloud', desc: '토성 고리 정원의 여왕! 거대한 고리를 빙글빙글 돌려 공격해요.',
+    art: { kind: 'chibi', fill: '#ffd0a8', fill2: '#fff0dc', inner: '#ffd0e8', ear: 'long', wings: 'fairy', top: 'crown', accent: '#ffd75e', eyes: 'happy', mouth: 'w' },
+    rage: { name: '행성 고리 대회전', mult: 1.13, heal: 0.08 } },
+  /* ===== 월드 57: 은하 젤리 공장 (중간보스) ===== */
+  jellyRobot: { name: '젤리 로봇', elem: 'star', desc: '젤리를 통통 찍어 내는 로봇! 태엽을 감으면 신나게 움직여요.',
+    art: { kind: 'chibi', fill: '#bfd8ff', fill2: '#eef4ff', inner: '#ffd0e0', ear: 'none', top: 'key', accent: '#ffd75e', eyes: 'dot', mouth: 'smile' } },
+  gummyOcto: { name: '구미 문어', elem: 'strawberry', desc: '쫀득쫀득 구미젤리로 만든 문어! 촉수를 몽글몽글 흔들어요.',
+    art: { kind: 'octo', fill: '#ff9ed1', fill2: '#ffd0e8', eyes: 'happy', mouth: 'w' } },
+  galaxyBear: { name: '은하 곰', elem: 'cloud', desc: '몸에 은하수가 흐르는 곰! 품질검사를 아주 꼼꼼히 해요.',
+    art: { kind: 'chibi', fill: '#8a7ad8', fill2: '#c9c0ff', inner: '#ffd0e0', ear: 'round', extra: 'stars', top: 'smallcrown', accent: '#ffe08a', eyes: 'star', mouth: 'w' } },
+  jellyFactoryGolem: { boss: true, name: '젤리 공장 거인', elem: 'star', desc: '은하 젤리 공장을 움직이는 중간보스 거인! 젤리를 대량 생산해 폭발시켜요.',
+    art: { kind: 'chibi', fill: '#ffb85c', fill2: '#ffe6b8', inner: '#ffd0dc', ear: 'none', top: 'helmet', accent: '#ff8f5c', extra: 'chips', eyes: 'dot', mouth: 'fang' },
+    hpMul: 1.08, rage: { name: '젤리 대량 생산 대폭발', mult: 1.18, atkUp: 0.1, heal: 0.06 } },
+  /* ===== 월드 58: 블랙홀 놀이터 ===== */
+  blackholePup: { name: '블랙홀 강아지', elem: 'star', desc: '몸속에 작은 블랙홀이 콕! 별을 빙글빙글 삼키는 장난꾸러기.',
+    art: { kind: 'chibi', fill: '#4a3a9c', fill2: '#8a7ae0', inner: '#ffd0e8', ear: 'floppy', tail: 'puff', extra: 'stars', eyes: 'star', mouth: 'w' } },
+  cosmicMoth: { name: '우주 나방', elem: 'cloud', desc: '은하수 날개를 펄럭이는 나방! 별가루를 뿌리며 날아요.',
+    art: { kind: 'butterfly', fill: '#b9a6ff', fill2: '#8fd8ff', eyes: 'star', mouth: 'tiny' } },
+  wobbleJelly: { name: '흔들 젤리', elem: 'strawberry', desc: '트램펄린처럼 통통 튀는 젤리! 밟으면 부들부들 흔들려요.',
+    art: { kind: 'slime', fill: '#ff9ec9', fill2: '#ffd6e8', eyes: 'wink', mouth: 'w', sparkle: true } },
+  blackholeDragon: { boss: true, name: '블랙홀 드래곤', elem: 'cloud', desc: '블랙홀 놀이터의 드래곤! 사건의 지평선으로 모든 걸 빨아들여요.',
+    art: { kind: 'chibi', fill: '#3a2a7a', fill2: '#7a5ad0', inner: '#ffe08a', ear: 'horn', tail: 'dragon', wings: 'bat', extra: 'stars', top: 'crown', accent: '#ffe08a', eyes: 'star', mouth: 'fang' },
+    rage: { name: '블랙홀 대흡입', mult: 1.18, atkUp: 0.1, heal: 0.05 } },
+  /* ===== 월드 59: 별빛 은하 성문 ===== */
+  galaxyKnight: { name: '은하 기사', elem: 'star', desc: '별가루로 빛나는 갑옷을 입은 기사! 은하 성문을 굳건히 지켜요.',
+    art: { kind: 'chibi', fill: '#9fb0ff', fill2: '#e6ecff', inner: '#ffd0dc', ear: 'none', top: 'helmet', accent: '#6a7ae0', front: 'shield', extra: 'stars', eyes: 'dot', mouth: 'smile' } },
+  nebulaPriestess: { name: '성운 사제', elem: 'cloud', desc: '성운빛 지팡이를 든 사제! 은하수의 축복을 내려요.',
+    art: { kind: 'chibi', fill: '#d9c0ff', fill2: '#f4ecff', inner: '#ffe08a', ear: 'round', wings: 'fairy', top: 'wizhat', accent: '#b98cff', front: 'wand', eyes: 'sparkle', mouth: 'w' } },
+  meteorWolf: { name: '유성 늑대', elem: 'strawberry', desc: '달리면 꼬리에서 유성이 흩날리는 늑대! 성벽 위를 빠르게 내달려요.',
+    art: { kind: 'chibi', fill: '#ffb37a', fill2: '#ffe0c2', inner: '#ffd0d8', ear: 'point', tail: 'fox', top: 'bolt', accent: '#ffe04d', eyes: 'dot', mouth: 'fang' } },
+  galaxyGateDragon: { boss: true, name: '은하 성문 수호룡', elem: 'cloud', desc: '별빛 은하 성문을 지키는 수호룡! 은하수를 방출해 모두를 밀어내요.',
+    art: { kind: 'chibi', fill: '#6a6fd6', fill2: '#c2c8ff', inner: '#ffe08a', ear: 'horn', tail: 'dragon', wings: 'bat', extra: 'stars', top: 'crown', accent: '#ffe08a', eyes: 'star', mouth: 'fang' },
+    rage: { name: '은하 성문 대방출', mult: 1.20, atkUp: 0.12, heal: 0.05 } },
+  /* ===== 월드 60: 우주 젤리 성 옥좌 (시즌 4 최종) ===== */
+  cosmicGuardian: { name: '우주 수호병', elem: 'star', desc: '우주 젤리 성의 대문을 지키는 수호병! 별빛 창이 환하게 빛나요.',
+    art: { kind: 'chibi', fill: '#c9d0ff', fill2: '#f0f2ff', inner: '#ffd0dc', ear: 'none', top: 'helmet', accent: '#a89cff', front: 'spear', eyes: 'dot', mouth: 'smile' } },
+  jellyStarDragon: { name: '젤리 별용', elem: 'strawberry', desc: '젤리로 만든 별빛 아기 용! 보물고를 지키며 반짝여요.',
+    art: { kind: 'chibi', fill: '#ff9ed1', fill2: '#ffd6ec', inner: '#ffe08a', ear: 'horn', tail: 'dragon', wings: 'fairy', extra: 'stars', top: 'smallcrown', accent: '#ffe08a', eyes: 'star', mouth: 'fang' } },
+  galaxyJellyMage: { name: '은하 젤리 마법사', elem: 'cloud', desc: '은하 젤리로 마법을 부리는 마법사! 별똥별 주문을 외워요.',
+    art: { kind: 'chibi', fill: '#7a68d8', fill2: '#c2b4ff', inner: '#ffe08a', ear: 'point', top: 'wizhat', accent: '#ff8fd0', front: 'wand', extra: 'stars', eyes: 'sparkle', mouth: 'w' } },
+  cosmicJellyEmperor: { boss: true, king: true, name: '우주 젤리 대왕', elem: 'star', desc: '시즌 4 최종 보스! 우주 젤리 성을 다스리는 대왕 — 2차 각성하면 은하 젤리 초신성을 터뜨려요!',
+    art: { kind: 'chibi', fill: '#5a34a8', fill2: '#b48cff', inner: '#ffd1e6', ear: 'cat', tail: 'fox', wings: 'bat', extra: 'stars', top: 'royalcrown', accent: '#ffe08a', eyes: 'star', mouth: 'fang' },
+    hpMul: 1.18, atkMul: 1.06,
+    rage: { name: '우주 젤리 대폭발', mult: 1.30, heal: 0.08, atkUp: 0.15 },
+    rage2: { name: '우주 젤리 대왕 각성! 은하 젤리 초신성', mult: 1.20, atkUp: 0.20, heal: 0.06 } }
+};
+
+/* 시즌 1~3 데이터 뒤에 시즌 4를 이어 붙인다 (기존 월드 번호·도감 순서는 그대로 유지) */
+S4_WORLDS.forEach(w => WORLDS.push(w));
+Object.keys(S4_MONSTERS).forEach(k => { MONSTERS[k] = S4_MONSTERS[k]; MON_IDS.push(k); });
+S4_WORLDS.forEach(w => { w.mobs.forEach(m => MON_ORDER.push(m)); MON_ORDER.push(w.boss); });
+
+/* 시즌 4 업적 31종 (월드 31~60 정복 + 별빛 도감 240종) */
+ACHS.push(
+  { id: 'w31', name: '솜사탕 구름 언덕 정복', desc: '사탕 구름 문지기를 물리쳤어요', gem: 24, ico: '🍬', check: s => !!s.cleared['31-4'] },
+  { id: 'w32', name: '하늘사탕 분수 광장 정복', desc: '사탕 분수 여왕을 물리쳤어요', gem: 24, ico: '⛲', check: s => !!s.cleared['32-4'] },
+  { id: 'w33', name: '무지개 사탕다리 정복', desc: '무지개 다리지기(중간보스)를 물리쳤어요', gem: 28, ico: '🌈', check: s => !!s.cleared['33-4'] },
+  { id: 'w34', name: '솜구름 놀이공원 정복', desc: '놀이공원 사탕 단장을 물리쳤어요', gem: 28, ico: '🎡', check: s => !!s.cleared['34-4'] },
+  { id: 'w35', name: '하늘 기차 구름역 정복', desc: '하늘기차 대장을 물리쳤어요', gem: 32, ico: '🚝', check: s => !!s.cleared['35-4'] },
+  { id: 'w36', name: '구름 사탕 하늘섬 정복', desc: '구름사탕 하늘섬 대왕을 물리치고 첫 지역을 정복했어요!', gem: 40, ico: '🏰', check: s => !!s.cleared['36-4'] },
+  { id: 'w37', name: '눈꽃 입구 마을 정복', desc: '눈꽃 문지기를 물리쳤어요', gem: 28, ico: '❄️', check: s => !!s.cleared['37-4'] },
+  { id: 'w38', name: '얼음 거울 호수 정복', desc: '얼음 거울 여왕을 물리쳤어요', gem: 28, ico: '🧊', check: s => !!s.cleared['38-4'] },
+  { id: 'w39', name: '눈사탕 회랑 정복', desc: '얼음 회랑 기사(중간보스)를 물리쳤어요', gem: 32, ico: '🍧', check: s => !!s.cleared['39-4'] },
+  { id: 'w40', name: '오로라 스케이트 광장 정복', desc: '오로라 아이스 댄서를 물리쳤어요', gem: 32, ico: '⛸️', check: s => !!s.cleared['40-4'] },
+  { id: 'w41', name: '얼음 시계탑 성채 정복', desc: '얼음 시계탑 거인을 물리쳤어요', gem: 36, ico: '🕰️', check: s => !!s.cleared['41-4'] },
+  { id: 'w42', name: '반짝 얼음 궁전 정복', desc: '반짝 얼음 궁전 여왕을 물리치고 두 번째 지역을 정복했어요!', gem: 48, ico: '👑', check: s => !!s.cleared['42-4'] },
+  { id: 'w43', name: '별빛 광장 입구 정복', desc: '광장 입구 사자를 물리쳤어요', gem: 32, ico: '🌟', check: s => !!s.cleared['43-4'] },
+  { id: 'w44', name: '무지개 분수대 정복', desc: '무지개 분수 정령을 물리쳤어요', gem: 32, ico: '⛲', check: s => !!s.cleared['44-4'] },
+  { id: 'w45', name: '별사탕 골목 시장 정복', desc: '골목 시장 대장(중간보스)을 물리쳤어요', gem: 36, ico: '🏮', check: s => !!s.cleared['45-4'] },
+  { id: 'w46', name: '별빛 회전목마 정복', desc: '별빛 회전목마 여왕을 물리쳤어요', gem: 36, ico: '🎠', check: s => !!s.cleared['46-4'] },
+  { id: 'w47', name: '무지개 지붕 성당 정복', desc: '무지개 성당 용을 물리쳤어요', gem: 40, ico: '⛪', check: s => !!s.cleared['47-4'] },
+  { id: 'w48', name: '별빛 무지개 광장 정복', desc: '별빛 무지개 광장 대왕을 물리치고 세 번째 지역을 정복했어요!', gem: 56, ico: '🌈', check: s => !!s.cleared['48-4'] },
+  { id: 'w49', name: '사탕버섯 숲 입구 정복', desc: '사탕버섯 수호자를 물리쳤어요', gem: 36, ico: '🍄', check: s => !!s.cleared['49-4'] },
+  { id: 'w50', name: '초코 개울가 정복', desc: '초코 개울 정령을 물리쳤어요', gem: 36, ico: '🍫', check: s => !!s.cleared['50-4'] },
+  { id: 'w51', name: '마녀의 사탕 오두막 정복', desc: '사탕 마녀 우르술라(중간보스)를 물리쳤어요', gem: 40, ico: '🧙', check: s => !!s.cleared['51-4'] },
+  { id: 'w52', name: '반딧불 꽃동산 정복', desc: '반딧불 꽃 여왕을 물리쳤어요', gem: 40, ico: '🌼', check: s => !!s.cleared['52-4'] },
+  { id: 'w53', name: '달빛 덩굴 미로 정복', desc: '덩굴 미로 드래곤을 물리쳤어요', gem: 44, ico: '🌿', check: s => !!s.cleared['53-4'] },
+  { id: 'w54', name: '달콤 마법숲 정복', desc: '달콤 마법숲 대왕을 물리치고 네 번째 지역을 정복했어요!', gem: 64, ico: '🌳', check: s => !!s.cleared['54-4'] },
+  { id: 'w55', name: '별똥별 계류장 정복', desc: '계류장 수호기사를 물리쳤어요', gem: 40, ico: '🚀', check: s => !!s.cleared['55-4'] },
+  { id: 'w56', name: '토성 고리 정원 정복', desc: '토성 고리 여왕을 물리쳤어요', gem: 40, ico: '🪐', check: s => !!s.cleared['56-4'] },
+  { id: 'w57', name: '은하 젤리 공장 정복', desc: '젤리 공장 거인(중간보스)을 물리쳤어요', gem: 44, ico: '🍮', check: s => !!s.cleared['57-4'] },
+  { id: 'w58', name: '블랙홀 놀이터 정복', desc: '블랙홀 드래곤을 물리쳤어요', gem: 44, ico: '🕳️', check: s => !!s.cleared['58-4'] },
+  { id: 'w59', name: '별빛 은하 성문 정복', desc: '은하 성문 수호룡을 물리쳤어요', gem: 48, ico: '🌌', check: s => !!s.cleared['59-4'] },
+  { id: 'w60', name: '우주 젤리 성 정복', desc: '우주 젤리 대왕을 물리치고 모든 우주를 되찾았어요!', gem: 120, ico: '👑', check: s => !!s.cleared['60-4'] },
+  { id: 'codex240', name: '별빛 도감 대백과', desc: '몬스터 도감 240종을 완성했어요!', gem: 200, ico: '📚', check: s => Object.keys(s.codex).filter(k => MONSTERS[k]).length >= 240 }
+);
+/* 이전 시즌의 도감 업적은 시즌 4가 붙어도 각자의 기준(80종·120종)으로 고정한다 */
+ACHS.forEach(a => {
+  if (a.id === 'codex80') a.check = s => Object.keys(s.codex).filter(k => MONSTERS[k]).length >= 80;
+  if (a.id === 'codex120') a.check = s => Object.keys(s.codex).filter(k => MONSTERS[k]).length >= 120;
+});
+
+/* ---------- 레벨 칭호 2종 추가 (26·36레벨) ---------- */
+TITLES.push([26, '별빛 천공 대장'], [36, '우주 여행 대장']);
+
+/* ---------- 시즌 4 칭호 7종 ---------- */
+[
+  { id: 'skycandy', name: '하늘섬 정복자', icon: '🍬', reward: 80, desc: '구름사탕 하늘섬 대왕을 물리쳤어요', check: s => !!s.cleared['36-4'] },
+  { id: 'icequeen', name: '얼음 궁전 정복자', icon: '❄️', reward: 100, desc: '반짝 얼음 궁전 여왕을 물리쳤어요', check: s => !!s.cleared['42-4'] },
+  { id: 'rainbowking', name: '무지개 광장 정복자', icon: '🌈', reward: 120, desc: '별빛 무지개 광장 대왕을 물리쳤어요', check: s => !!s.cleared['48-4'] },
+  { id: 'forestking', name: '마법숲 정복자', icon: '🍄', reward: 140, desc: '달콤 마법숲 대왕을 물리쳤어요', check: s => !!s.cleared['54-4'] },
+  { id: 'cosmicking', name: '우주 젤리 정복자', icon: '🪐', reward: 200, desc: '우주 젤리 대왕을 물리쳤어요', check: s => !!s.cleared['60-4'] },
+  { id: 'lunamage', name: '달빛 현자', icon: '🌙', reward: 60, desc: '달빛 마도사 직업을 해금했어요', check: s => (s.unlocked || []).includes('luna') },
+  { id: 'codex240', name: '별빛 도감 대백과', icon: '📚', reward: 150, desc: '몬스터 도감 240종을 완성했어요', check: s => Object.keys(s.codex || {}).filter(k => MONSTERS[k]).length >= 240 }
+].forEach(t => { TITLE_LIST.push(t); TITLE_BY_ID[t.id] = t; });
+/* 이전 시즌 칭호도 고정 기준으로 (시즌 4가 붙어도 120종 기준 유지) */
+if (TITLE_BY_ID.codexall) TITLE_BY_ID.codexall.check = s => Object.keys(s.codex || {}).filter(k => MONSTERS[k]).length >= 120;
+
+/* ---------- 시즌 4 보물 제작 레시피 3종 ---------- */
+RECIPES.push(
+  { id: 'supremeBox', name: '신화 장비 상자', icon: '🌠', need: { starDust: 60, fairyTear: 8, rainbowShard: 6 }, desc: '신화(4등급) 장비 1개 확정!!', act: 'equip', grade: 4 },
+  { id: 'starCandy', name: '별빛 젤리 사탕', icon: '🍬', need: { starDust: 25, fairyTear: 3 }, desc: '먹으면 바로 경험치 +300', act: 'exp', val: 300 },
+  { id: 'cosmicGems', name: '우주 보석', icon: '💠', need: { rainbowShard: 5, fairyTear: 8 }, desc: '하트젬 60개로 바꿔요', act: 'gems', val: 60 }
+);
+
+/* ---------- 시즌 4 지역 대왕보스 보상 펫 5종 (알 부화에는 나오지 않고, 대왕 첫 격파 때 동료로!) ---------- */
+PETS.push(
+  { id: 'p_skySheep', name: '솜사탕 구름양', rarity: 3, kind: 'heal', power: 20, w: 0, bossPet: true, region: 1, desc: '구름사탕 하늘섬 대왕이 선물한 폭신폭신 구름양! 매 턴 아픈 친구를 토닥토닥 낫게 해요.',
+    art: { kind: 'chibi', fill: '#ffd9ec', fill2: '#fff2f8', inner: '#ffc0d8', ear: 'floppy', top: 'fluff', cap: '#ffffff', eyes: 'happy', mouth: 'w' } },
+  { id: 'p_snowPenguin', name: '눈꽃 아기펭귄', rarity: 3, kind: 'atk', power: 21, w: 0, bossPet: true, region: 2, desc: '반짝 얼음 궁전 여왕의 눈꽃 아기펭귄! 뒤뚱뒤뚱 다가가 매 턴 꽁꽁 얼음 공격을 날려요.',
+    art: { kind: 'chibi', fill: '#9fc8f0', fill2: '#ffffff', inner: '#ffb54d', ear: 'none', beak: true, accent: '#ffb54d', top: 'smallcrown', eyes: 'sparkle', mouth: 'tiny' } },
+  { id: 'p_rainbowCat', name: '무지개 별고양이', rarity: 3, kind: 'buff', power: 24, w: 0, bossPet: true, region: 3, desc: '별빛 무지개 광장 대왕이 보내 준 별고양이! 2턴마다 무지개 별빛으로 아군 공격력을 크게 올려요.',
+    art: { kind: 'chibi', fill: '#7a6ad0', fill2: '#c9bcff', inner: '#ffc0d8', ear: 'cat', tail: 'puff', extra: 'stars', eyes: 'star', mouth: 'w', cap: '#ffe08a' } },
+  { id: 'p_forestFairy', name: '마법숲 버섯요정', rarity: 3, kind: 'heal', power: 23, w: 0, bossPet: true, region: 4, desc: '달콤 마법숲 대왕의 버섯요정! 반딧불 가루로 매 턴 아픈 친구를 치유해요.',
+    art: { kind: 'chibi', fill: '#fff1e0', fill2: '#ffe6cc', inner: '#ffc9d6', ear: 'none', top: 'mushroom', cap: '#ff8fb8', cap2: '#fff6e8', eyes: 'happy', mouth: 'w' } },
+  { id: 'p_spaceJellyStar', name: '우주 젤리별', rarity: 3, kind: 'atk', power: 27, w: 0, bossPet: true, region: 5, desc: '우주 젤리 성의 별똥별 젤리! 매 턴 은하 젤리 탄을 쏴요!',
+    art: { kind: 'slime', fill: '#b9a6ff', fill2: '#e6dcff', top: 'royal', accent: '#ffe08a', eyes: 'star', mouth: 'w', sparkle: true } }
+);
+PETS.forEach(p => { PET_BY_ID[p.id] = p; });
+
+/* ---------- 시즌 4 신화(4등급) 장비 + 세트 보너스 ---------- */
+GRADES.push({ name: '신화', tag: 'MR', color: '#ff3f97', bg: '#ffe4f0', rate: 0.013 });
+GRADES[0].rate = 0.56; GRADES[1].rate = 0.26; GRADES[2].rate = 0.13; GRADES[3].rate = 0.037;
+EQUIP_NAMES.weapon.push('우주 젤리 성검');
+EQUIP_NAMES.shield.push('은하 젤리 방패');
+EQUIP_NAMES.hat.push('우주 대관');
+EQUIP_NAMES.cape.push('은하수 여행 망토');
+SET_BONUS.push({ part: { atk: 0.15, def: 0.10, hp: 0.10 }, full: { atk: 0.10, def: 0, hp: 0.15 }, text: '공격력 +15% · 방어력 +10% · 체력 +10%', fullText: '체력 +15% · 공격력 +10%' });
+
+/* ---------- 시즌 4 새 직업 9번째: 달빛 마도사 루나 ---------- */
+LOOKS.luna = { name: '루나', desc: '달빛 라벤더 몸통 + 초승달 긴 귀', fill: '#d9d4ff', belly: '#f5f2ff', inner: '#ffd0e6' };
+HEROES.push({
+  id: 'luna', name: '달빛 마도사', look: 'luna', elem: 'star', role: '광역·힐', glyph: '🌙', wcol: '#9a8cff', weapons: 'moon', unlock: { cost: 2400, world: 31 },
+  desc: '달빛 초승달 지팡이를 든 우주 여행 마도사! 초승달 물결과 달빛 축복으로 모두를 반짝이게 해요.',
+  base: { hp: 96, atk: 23, def: 5.5 }, growth: { hp: 16.5, atk: 4.0, def: 1.1 },
+  basic: { name: '달빛 초승달', icon: '🌙', mult: 0.98 },
+  skills: [
+    { key: 's1', name: '초승달 물결', icon: '🌊', cd: 3, desc: '모든 적에게 1.35배 달빛 공격' },
+    { key: 's2', name: '달빛 축복', icon: '🌙', cd: 5, desc: '아군 전체 22% 회복 · 공격력 25% 증가(2턴)' },
+    { key: 'ult', name: '은하수 별똥별', icon: '🌠', desc: '모든 적에게 3.1배 별똥별 공격!' }
+  ]
+});
+HERO_BY_ID.luna = HEROES[HEROES.length - 1];
+CLASS_SHORT.luna = '달빛 마도사';
+START_HINTS.luna = { tag: '달빛 별똥별 마도사', line: '초승달 지팡이로 별똥별을 쏟아 내는 달빛 친구!' };
 
 /* ============================================================
    아트 모듈 v2 — 먼작귀풍 통통 모찌 용사 · 입체 그라데이션 · 동화 배경 · 연출
@@ -2384,6 +2982,7 @@ function heroWeapon(kind, g) {
     case 'shuriken': s = D + starShape(158, 138, 28, 11, M, 5, OUT, -Math.PI / 2 + 0.3) + starShape(158, 138, 16, 7, E, 0, OUT, -Math.PI / 2 + 0.3) + cir(158, 138, 5, '#fffaf0', { sw: 3.5 }) + L('M186 108 l10 -10 M194 132 l12 -4 M180 168 l10 6', E, 4); return `<g transform="translate(22 -4) scale(.92)">${s}</g>`;
     case 'pan': s = D + L('M164 192 L154 152', OUT, 17) + L('M164 192 L154 152', H, 9) + cir(146, 124, 35, M) + cir(146, 124, 24, E, { sw: 0 }) + cir(146, 124, 13, '#fffdf5', { sw: 4 }) + cir(146, 124, 6, '#ffd75e', { sw: 0 }) + L('M128 104 q10 -12 26 -14', '#ffffff', 3.6, { opacity: .7 }); return `<g transform="translate(38 8) scale(.82)">${s}</g>`;
     case 'mic': s = D + L('M164 190 L154 152', OUT, 20) + L('M164 190 L154 152', H, 11) + cir(150, 128, 23, M) + L('M134 118 q16 -8 32 0 M132 130 q18 -8 36 0 M136 142 q14 -6 28 0', E, 3.5) + starShape(150, 128, 9, 4, E, 2.5) + starShape(182, 90, 7, 3, E, 2.5) + starShape(118, 100, 5, 2.2, E, 2.2); return `<g transform="translate(32 4) scale(.88)">${s}</g>`;
+    case 'moon': s = D + L('M164 190 L152 118', OUT, 15) + L('M164 190 L152 118', H, 8) + P('M158 90 A 26 26 0 1 0 158 130 A 20 20 0 1 1 158 90 Z', M, { sw: 5 }) + starShape(180, 72, 9, 4, E, 2.6, OUT) + starShape(124, 68, 6, 2.6, E, 2.2) + starShape(190, 114, 5, 2.2, E, 2.0); return `<g transform="translate(22 0)">${s}</g>`;
     case 'plush': s = D + L('M164 190 L156 138', OUT, 15) + L('M164 190 L156 138', H, 8) + cir(136, 78, 11, M) + cir(176, 78, 11, M) + cir(156, 100, 27, M) + cir(136, 78, 5, '#ffc5d6', { sw: 0 }) + cir(176, 78, 5, '#ffc5d6', { sw: 0 }) + `<ellipse cx="147" cy="96" rx="3.4" ry="4.4" fill="#3a2823"/><ellipse cx="165" cy="96" rx="3.4" ry="4.4" fill="#3a2823"/><circle cx="146" cy="94.6" r="1.3" fill="#fff"/><circle cx="164" cy="94.6" r="1.3" fill="#fff"/>` + L('M150 107 q6 5 12 0', OUT, 3.4) + cir(140, 106, 5, '#ffa6c4', { sw: 0, opacity: .85 }) + cir(172, 106, 5, '#ffa6c4', { sw: 0, opacity: .85 }) + starShape(190, 130, 7, 3, E, 2.4) + starShape(120, 132, 5, 2.2, E, 2.2); return `<g transform="translate(26 2) scale(.9)">${s}</g>`;
   }
   return s;
@@ -2396,9 +2995,9 @@ function heroShield(g) {
   return `<g transform="translate(-4 4)">${s}</g>`;
 }
 function equipCape(g) {
-  const cols = ['#e3d2bf', '#9ad4ff', '#c3a6ff', '#ffd76a'];
+  const cols = ['#e3d2bf', '#9ad4ff', '#c3a6ff', '#ffd76a', '#ffb3e0'];
   const gc = gdef('lin', [[0, tint(cols[g], .35)], [.6, cols[g]], [1, darken(cols[g], .2)]], 0, 0, 0, 1);
-  return `<defs>${gc.def}</defs>` + P('M64 122 C 38 140 22 172 18 208 C 48 214 70 208 86 198 L100 192 L114 198 C 130 208 152 214 182 208 C 178 172 162 140 136 122 Z', gc.fill) + P('M64 122 C 42 140 28 168 24 200 L40 204 C 44 172 54 148 72 130 Z', '#ffffff', { sw: 0, opacity: .35 }) + L('M100 192 L100 150 M70 190 L78 140 M130 190 L122 140', darken(cols[g], .25), 3.5, { opacity: .55 }) + (g >= 2 ? starShape(34, 176, 7, 3, g === 3 ? '#ff9d2e' : '#9257ff', 2.4) + starShape(166, 176, 6, 2.6, g === 3 ? '#ff9d2e' : '#9257ff', 2.2) : '');
+  return `<defs>${gc.def}</defs>` + P('M64 122 C 38 140 22 172 18 208 C 48 214 70 208 86 198 L100 192 L114 198 C 130 208 152 214 182 208 C 178 172 162 140 136 122 Z', gc.fill) + P('M64 122 C 42 140 28 168 24 200 L40 204 C 44 172 54 148 72 130 Z', '#ffffff', { sw: 0, opacity: .35 }) + L('M100 192 L100 150 M70 190 L78 140 M130 190 L122 140', darken(cols[g], .25), 3.5, { opacity: .55 }) + (g >= 2 ? starShape(34, 176, 7, 3, g === 3 ? '#ff9d2e' : g === 4 ? '#ff4fa3' : '#9257ff', 2.4) + starShape(166, 176, 6, 2.6, g === 3 ? '#ff9d2e' : g === 4 ? '#ff4fa3' : '#9257ff', 2.2) : '');
 }
 function equipHat(g) {
   if (g === 0) return `<g transform="translate(-20 2)">${topSvg('bow', { accent: '#ffc9a8' })}</g>`;
@@ -2547,6 +3146,13 @@ function lookBackArt(lid, lk) {
       s += ell(72, 52, 11, 10, '#fff6e8', S) + ell(128, 52, 11, 10, '#fff6e8', S);
       return s;
     }
+    case 'luna': {
+      const ge = gdef('lin', [[0, '#f4f0ff'], [.55, F], [1, darken(F, .16)]], 0, 0, 0, 1);
+      return `<defs>${ge.def}</defs>` + ell(78, 14, 14, 38, ge.fill, { transform: 'rotate(-8 78 14)' }) + ell(122, 14, 14, 38, ge.fill, { transform: 'rotate(8 122 14)' })
+        + ell(78, 17, 6.5, 25, I, { sw: 0, transform: 'rotate(-8 78 17)' }) + ell(122, 17, 6.5, 25, I, { sw: 0, transform: 'rotate(8 122 17)' })
+        + starShape(52, 24, 9, 3.8, '#ffe08a', 2.4, HOUT) + starShape(148, 24, 9, 3.8, '#ffe08a', 2.4, HOUT)
+        + ell(70, 49, 13, 12, ge.fill, S) + ell(130, 49, 13, 12, ge.fill, S);
+    }
   }
   return '';
 }
@@ -2583,6 +3189,7 @@ function heroHeadDecor(hero, eq) {
   if (id === 'idol') s += `<g transform="translate(-20 2)">${topSvg('bow', { accent: '#ffd75e' })}</g>`;
   if (id === 'summoner') s += `<g transform="translate(-20 2)">${topSvg('bow', { accent: '#a8e6cf' })}</g>`;
   if (id === 'momong') s += `<g transform="translate(-20 2)">${topSvg('bow', { accent: '#ff9cc0' })}</g>`;
+  if (id === 'luna') s += starShape(100, 44, 11, 4.8, '#ffe08a', 3, HOUT);
   if (id === 'hachi') s += starShape(100, 56, 9, 3.8, '#ffe08a', 2.8, HOUT);
   if (id === 'pudding') s += `<g transform="translate(-28 16)">${P('M138 26 l12 -18 l10 7 l-14 20 Z', '#ff9d5c', { stroke: HOUT, sw: 4.5 })}${P('M150 8 q4 -10 12 -8 q-2 8 -8 12 Z', '#7fd48f', { stroke: HOUT, sw: 4 })}</g>`;
   if (id === 'mochi') s += topSvg('smallcrown', { accent: '#ffd76a' });
@@ -2600,6 +3207,7 @@ function heroChest(hero) {
     case 'chef': return cir(100, y, 8.5, '#fff', { stroke: HOUT, sw: 3 }) + cir(100, y, 3.8, '#ffb35c', { sw: 0 });
     case 'idol': return starShape(100, y, 9.5, 4.2, '#ffd75e', 2.6, HOUT);
     case 'summoner': return heartAt(100, y, 7.2, '#8fe0c0', 2.6);
+    case 'luna': return `<g transform="translate(100 ${y})"><path d="M2 -10 A 11 11 0 1 0 2 10 A 8 8 0 1 1 2 -10 Z" fill="${w}" stroke="${HOUT}" stroke-width="3"/><circle cx="-3" cy="-3" r="2" fill="#fff"/></g>`;
   }
   return '';
 }
@@ -3485,6 +4093,652 @@ function bgArtS3(worldId) {
 }
 
 /* ============================================================
+   시즌 4 배경 아트 — 월드 31~60 「별빛 너머 우주 대모험」
+   지역 5곳(구름 사탕 하늘섬 · 반짝 얼음 궁전 · 별빛 무지개 광장 · 달콤 마법숲 · 우주 젤리 성) × 월드 6개 = 풍경 30종
+   기존 bgArt(시즌 1)·bgArtS2(시즌 2)·bgArtS3(시즌 3)는 그대로 두고, 시즌 4 월드만 이 파일의 장면을 그린다.
+   ============================================================ */
+GPAL.push({ main: '#ffd6ee', edge: '#ff4fa3', hilt: '#c93b8a', glow: '#fff0f8' }); /* 신화(4등급) 장비 팔레트 */
+
+function s4Rainbow(y, op, w) {
+  const rb = ['#ff9fb8', '#ffc58f', '#fff0a0', '#a8e6b0', '#9fd4ff', '#c9b3ff'];
+  const sw = w || 13;
+  return rb.map((c, i) => `<path d="M60 ${y + i * sw * .55} Q 400 ${y - 250 + i * sw} 740 ${y + i * sw * .55}" fill="none" stroke="${c}" stroke-width="${sw}" opacity="${op == null ? .45 : op}"/>`).join('');
+}
+function s4Island(x, y, sc, top) {
+  return `<g transform="translate(${x} ${y}) scale(${sc})"><path d="M-90 0 Q -64 44 0 60 Q 64 44 90 0 Z" fill="#b98a6a" stroke="${OUT}" stroke-width="4"/><ellipse cx="0" cy="0" rx="92" ry="19" fill="${top || '#93dc9a'}" stroke="${OUT}" stroke-width="4"/></g>`;
+}
+function s4Snow(x, y, r, col) {
+  let s = '';
+  for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3; s += `<line x1="${x}" y1="${y}" x2="${(x + Math.cos(a) * r).toFixed(1)}" y2="${(y + Math.sin(a) * r).toFixed(1)}" stroke="${col || '#ffffff'}" stroke-width="3.4" stroke-linecap="round" opacity=".9"/>`; }
+  return s + cir(x, y, r * .22, col || '#ffffff', { sw: 0 });
+}
+function s4Candy(x, y, r, c1, c2) {
+  return P(`M${x - r} ${y} L${x - r - r * .8} ${y - r * .55} L${x - r - r * .8} ${y + r * .55} Z`, c2 || '#fff0f8', { sw: 3.4 }) + P(`M${x + r} ${y} L${x + r + r * .8} ${y - r * .55} L${x + r + r * .8} ${y + r * .55} Z`, c2 || '#fff0f8', { sw: 3.4 })
+    + cir(x, y, r, c1 || '#ff9cc8', { sw: 4 }) + cir(x - r * .25, y - r * .3, r * .3, '#ffffff', { sw: 0, opacity: .65 });
+}
+function s4Lolli(x, y, h, r, c1, c2) {
+  return L(`M${x} ${y} L${x} ${y - h}`, OUT, 8) + L(`M${x} ${y} L${x} ${y - h}`, '#fff6e8', 4) + cir(x, y - h, r, c1 || '#ffb3d9', { sw: 4 }) + cir(x - r * .3, y - h - r * .3, r * .32, '#ffffff', { sw: 0, opacity: .7 }) + L(`M${x - r * .5} ${y - h} Q ${x} ${y - h - r * .55} ${x + r * .5} ${y - h}`, c2 || '#ffffff', 3.4, { opacity: .8 });
+}
+function s4GlowDot(x, y, r, col) { return `<circle cx="${x}" cy="${y}" r="${r * 2.4}" fill="${col}" opacity=".16"/><circle cx="${x}" cy="${y}" r="${r}" fill="${col}" opacity=".9"/>`; }
+
+function worldSceneS4(wid) {
+  const s = [];
+  switch (wid) {
+    /* ================= 지역 1: 구름 사탕 하늘섬 (31~36) ================= */
+    case 31: { /* 솜사탕 구름 언덕 */
+      s.push(skyFill('#7fcbff', '#c9ecff', '#ffe6f4'));
+      s.push(bgSun(660, 96, 46, '#fff6c9', '#ffe9a0', true));
+      s.push(bgCloud(140, 116, 1.15, '#ffffff', .96) + bgCloud(430, 82, .86, '#f4fbff', .92, 1) + bgCloud(740, 172, .72, '#ffeef8', .9));
+      s.push(bgHills(356, 70, '#ffd9ec', 3101, true) + bgHills(384, 46, '#ffeaf4', 3103));
+      [[110, 380, 76, 26, '#ff9cc8'], [250, 366, 62, 22, '#ffc2de'], [540, 372, 70, 24, '#c9b8ff'], [690, 386, 82, 28, '#ffb3d9']].forEach((t, i) => { s.push(s4Lolli(t[0], t[1] + 18, t[2], t[3], t[4], '#ffffff')); });
+      s.push(`<path d="M0 404 Q 200 380 400 398 T 800 394 L800 500 L0 500 Z" fill="#ffc2dd" stroke="${OUT}" stroke-width="4"/>`);
+      s.push(`<path d="M290 500 Q 360 420 410 400 Q 460 388 520 398 Q 580 414 600 500 Z" fill="#fff0f8" stroke="${OUT}" stroke-width="4" opacity=".82"/>`);
+      s.push(s4Candy(70, 448, 12, '#ff8fbe', '#fff0f8') + s4Candy(730, 456, 14, '#9fd8ff', '#fff0f8') + s4Candy(170, 470, 9, '#c9b8ff', '#fff0f8'));
+      s.push(bgSparkles(3105, 16, ['#ffffff', '#fff3a8', '#ffd1e6'], 90, 340, 9));
+      s.push(bgBokeh(3107, 8, '#ffffff', 140, 380));
+      break; }
+    case 32: { /* 하늘사탕 분수 광장 */
+      s.push(skyFill('#8fd4ff', '#d9f2ff', '#ffe6f2'));
+      s.push(bgCloud(120, 110, 1.0, '#ffffff', .95) + bgCloud(640, 96, .8, '#f4fbff', .9, 1));
+      s.push(bgHills(338, 52, '#c9e4ff', 3201, true) + bgHills(360, 36, '#dcefff', 3203));
+      s.push(`<path d="M0 396 Q 200 372 400 390 T 800 386 L800 500 L0 500 Z" fill="#e6f4ff" stroke="${OUT}" stroke-width="4"/>`);
+      /* 하늘사탕 분수대 */
+      let ft = '<g transform="translate(400 372)">';
+      ft += `<ellipse cx="0" cy="14" rx="112" ry="24" fill="#bfe3ff" stroke="${OUT}" stroke-width="4"/>`;
+      ft += `<ellipse cx="0" cy="8" rx="86" ry="16" fill="#e6f7ff" stroke="${OUT}" stroke-width="3.6"/>`;
+      ft += `<rect x="-18" y="-70" width="36" height="78" rx="10" fill="#ffd6ea" stroke="${OUT}" stroke-width="4"/>`;
+      ft += `<ellipse cx="0" cy="-72" rx="52" ry="14" fill="#ffe6f2" stroke="${OUT}" stroke-width="4"/>`;
+      ['#ff9cc8', '#ffd76a', '#8fd8ff', '#c9b8ff'].forEach((c, i) => { const dx = -42 + i * 28; ft += `<path d="M${dx} -78 Q ${dx * 1.7} -150 ${dx * 2.2} -40" fill="none" stroke="${c}" stroke-width="7" opacity=".8" stroke-linecap="round"/>`; });
+      ft += s4Candy(0, -108, 15, '#ff8fbe', '#fff0f8');
+      ft += s2Bubble(-58, -30, 11, 'rgba(255,255,255,.7)') + s2Bubble(62, -46, 9, 'rgba(255,255,255,.7)') + s2Bubble(30, -128, 7, 'rgba(255,255,255,.75)');
+      ft += '</g>';
+      s.push(ft);
+      s.push(bgFlowers(3205, 20, ['#ffd1e6', '#ffffff', '#fff3a8', '#c9e6ff'], 430, 488, 10));
+      s.push(bgSparkles(3207, 14, ['#ffffff', '#fff3a8', '#ffd1e6'], 100, 330, 8));
+      s.push(bgBokeh(3209, 8, '#ffffff', 150, 390));
+      break; }
+    case 33: { /* 무지개 사탕다리 (중간보스) */
+      s.push(skyFill('#9fd8ff', '#e0f2ff', '#ffe9f4'));
+      s.push(s4Rainbow(300, .55, 13));
+      s.push(bgCloud(110, 250, 1.15, '#ffffff', .95) + bgCloud(700, 240, 1.05, '#ffffff', .95, 1) + bgCloud(400, 128, .82, '#f4fbff', .9));
+      /* 사탕 다리 */
+      let br = '';
+      br += `<path d="M-20 352 Q 400 300 820 352" fill="none" stroke="${OUT}" stroke-width="46" stroke-linecap="round"/>`;
+      br += `<path d="M-20 352 Q 400 300 820 352" fill="none" stroke="#ffd6ea" stroke-width="36" stroke-linecap="round"/>`;
+      const bc = ['#ff9cc8', '#ffd76a', '#9fe0b8', '#8fd8ff', '#c9b8ff'];
+      for (let i = 0; i < 15; i++) { const x = 24 + i * 54, y = 348 - Math.sin((i / 14) * Math.PI) * 46; br += `<rect x="${x - 9}" y="${y - 26}" width="18" height="52" rx="7" fill="${bc[i % 5]}" stroke="${OUT}" stroke-width="3.4"/>`; }
+      br += `<line x1="20" y1="322" x2="780" y2="322" stroke="${OUT}" stroke-width="5" opacity=".5"/>`;
+      [60, 260, 540, 740].forEach((x, i) => { br += `<line x1="${x}" y1="${326 - Math.sin((x / 800) * Math.PI) * 30}" x2="${x}" y2="${262 - Math.sin((x / 800) * Math.PI) * 30}" stroke="${OUT}" stroke-width="5"/><circle cx="${x}" cy="${256 - Math.sin((x / 800) * Math.PI) * 30}" r="10" fill="${bc[(i + 1) % 5]}" stroke="${OUT}" stroke-width="3.4"/>`; });
+      s.push(br);
+      s.push(s4Lolli(70, 420, 110, 28, '#ff9cc8', '#ffffff') + s4Lolli(732, 420, 110, 28, '#9fd8ff', '#ffffff'));
+      s.push(`<path d="M0 452 Q 200 430 400 446 T 800 442 L800 500 L0 500 Z" fill="#d9f0ff" stroke="${OUT}" stroke-width="4"/>`);
+      s.push(bgSparkles(3305, 16, ['#ffffff', '#fff3a8', '#ffd1e6'], 100, 320, 9));
+      s.push(bgPetalFall(3307, 10, ['#ffd1e0', '#fff0a8', '#c9e6ff']));
+      break; }
+    case 34: { /* 솜구름 놀이공원 */
+      s.push(skyFill('#8fd2ff', '#d6efff', '#fff0d0'));
+      s.push(bgCloud(120, 110, 1.0, '#ffffff', .95) + bgCloud(680, 90, .8, '#f4fbff', .9, 1));
+      s.push(bgHills(352, 52, '#d9ecff', 3401, true) + bgHills(372, 36, '#cfe6ff', 3403));
+      /* 관람차 */
+      let fw = '<g transform="translate(560 288)">';
+      fw += `<path d="M-70 128 L0 0 L70 128" fill="none" stroke="${OUT}" stroke-width="12" stroke-linecap="round"/><path d="M-70 128 L0 0 L70 128" fill="none" stroke="#8fd8ff" stroke-width="6"/>`;
+      fw += `<circle cx="0" cy="0" r="100" fill="none" stroke="${OUT}" stroke-width="14"/><circle cx="0" cy="0" r="100" fill="none" stroke="#ffe08a" stroke-width="7"/>`;
+      for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; const x = Math.cos(a) * 100, y = Math.sin(a) * 100; fw += `<line x1="0" y1="0" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}" stroke="${OUT}" stroke-width="4"/>`; fw += `<rect x="${(x - 15).toFixed(1)}" y="${(y - 6).toFixed(1)}" width="30" height="26" rx="9" fill="${['#ff9cc8', '#9fd8ff', '#c9b8ff', '#9fe0b8'][i % 4]}" stroke="${OUT}" stroke-width="3.4"/>`; }
+      fw += cir(0, 0, 16, '#ffd75e', { sw: 4 }) + cir(0, 0, 6, '#fff', { sw: 0 });
+      fw += '</g>';
+      s.push(fw);
+      /* 사탕 무대 천막 */
+      let tent = '<g transform="translate(170 380)">';
+      tent += `<path d="M-92 0 L0 -110 L92 0 Z" fill="#ff9cc8" stroke="${OUT}" stroke-width="4"/>`;
+      for (let i = 0; i < 4; i++) tent += `<path d="M${-70 + i * 46} 0 L0 -110 L${-24 + i * 46} 0 Z" fill="#fff3fa" opacity=".85"/>`;
+      tent += `<rect x="-82" y="0" width="164" height="66" fill="#ffe6f2" stroke="${OUT}" stroke-width="4"/><rect x="-22" y="22" width="44" height="44" rx="12" fill="#c9b8ff" stroke="${OUT}" stroke-width="3.6"/>`;
+      s.push(tent);
+      /* 풍선 */
+      [[330, 150, '#ff9cc8', 1], [390, 120, '#ffe08a', .85], [440, 160, '#9fd8ff', .9], [310, 196, '#c9b8ff', .75]].forEach(b => s.push(`<line x1="${b[0]}" y1="${b[1]}" x2="${b[0] + 4}" y2="${b[1] + 90}" stroke="${OUT}" stroke-width="2.6" opacity=".6"/><ellipse cx="${b[0]}" cy="${b[1]}" rx="${20 * b[3]}" ry="${25 * b[3]}" fill="${b[2]}" stroke="${OUT}" stroke-width="3.6" opacity=".95"/>`));
+      s.push(`<path d="M0 436 Q 200 414 400 430 T 800 426 L800 500 L0 500 Z" fill="#d9f0ff" stroke="${OUT}" stroke-width="4"/>`);
+      s.push(bgSparkles(3405, 16, ['#ffffff', '#fff3a8', '#ffd1e6'], 90, 320, 9));
+      s.push(bgBokeh(3407, 8, '#ffffff', 140, 380));
+      break; }
+    case 35: { /* 하늘 기차 구름역 */
+      s.push(skyFill('#8fd2ff', '#d4efff', '#ffe9d6'));
+      s.push(bgSun(140, 92, 40, '#fff6c9', '#ffe9a0', true));
+      s.push(bgCloud(600, 110, 1.05, '#ffffff', .95) + bgCloud(700, 210, .7, '#f4fbff', .9, 1));
+      s.push(bgHills(330, 54, '#c9e4ff', 3501, true) + bgHills(352, 38, '#dcefff', 3503));
+      /* 역 지붕 + 시계 */
+      let st = '<g transform="translate(230 386)">';
+      st += `<rect x="-150" y="-70" width="300" height="100" rx="10" fill="#fff2e0" stroke="${OUT}" stroke-width="4"/>`;
+      st += `<path d="M-170 -70 L0 -130 L170 -70 Z" fill="#8fd8ff" stroke="${OUT}" stroke-width="4"/>`;
+      st += `<circle cx="0" cy="-96" r="18" fill="#fffaf0" stroke="${OUT}" stroke-width="3.6"/><line x1="0" y1="-96" x2="0" y2="-108" stroke="${OUT}" stroke-width="3"/><line x1="0" y1="-96" x2="9" y2="-92" stroke="${OUT}" stroke-width="3"/>`;
+      [-90, 0, 90].forEach(x => st += `<rect x="${x - 26}" y="-44" width="52" height="48" rx="8" fill="#c9ecff" stroke="${OUT}" stroke-width="3.4"/>`);
+      st += '</g>';
+      s.push(st);
+      /* 구름 기차 */
+      let tr = '<g transform="translate(520 300)">';
+      tr += `<rect x="0" y="0" width="76" height="52" rx="14" fill="#ffb7d5" stroke="${OUT}" stroke-width="4"/><rect x="82" y="6" width="76" height="46" rx="14" fill="#9fd8ff" stroke="${OUT}" stroke-width="4"/><rect x="164" y="6" width="76" height="46" rx="14" fill="#c9b8ff" stroke="${OUT}" stroke-width="4"/>`;
+      tr += `<rect x="-30" y="8" width="38" height="44" rx="12" fill="#ffe08a" stroke="${OUT}" stroke-width="4"/><circle cx="-22" cy="20" r="10" fill="#fffaf0" stroke="${OUT}" stroke-width="3"/><rect x="-36" y="46" width="26" height="12" rx="4" fill="#8a7fb8" stroke="${OUT}" stroke-width="3"/>`;
+      [24, 60, 104, 140, 186, 222].forEach(x => tr += cir(x, 54, 8, '#6a5aa8', { sw: 3 }));
+      tr += '</g>';
+      s.push(tr);
+      s.push(bgCloud(560, 372, 1.15, '#ffffff', .96) + bgCloud(420, 398, .9, '#f4fbff', .9));
+      s.push(`<path d="M0 420 Q 400 388 800 420 L800 500 L0 500 Z" fill="#e0f2ff" stroke="${OUT}" stroke-width="4"/>`);
+      s.push(`<path d="M150 500 Q 380 430 420 412 Q 470 398 520 412 Q 640 440 720 500 Z" fill="#fff6e8" stroke="${OUT}" stroke-width="4" opacity=".7"/>`);
+      s.push(bgSparkles(3505, 14, ['#ffffff', '#fff3a8'], 90, 300, 8));
+      break; }
+    case 36: { /* 하늘섬 대왕의 구름궁전 (지역 대왕보스) */
+      s.push(skyFill('#b9a6ff', '#e0ccff', '#ffe0f0'));
+      s.push(bgSparkles(3601, 26, ['#ffffff', '#fff3a8', '#ffd1e6'], 10, 240, 7));
+      s.push(s4Rainbow(300, .4, 12));
+      s.push(bgCloud(120, 140, 1.0, '#ffffff', .9) + bgCloud(690, 130, .9, '#fff0f8', .88, 1) + bgCloud(400, 250, 1.2, '#fff6fc', .85));
+      /* 구름 위 궁전 */
+      let ca = '<g transform="translate(400 330)">';
+      ca += `<rect x="-170" y="-90" width="340" height="120" rx="18" fill="#fff4fb" stroke="${OUT}" stroke-width="4"/>`;
+      [-150, 150].forEach(x => { ca += `<rect x="${x - 30}" y="-170" width="60" height="200" rx="14" fill="#ffe6f6" stroke="${OUT}" stroke-width="4"/><path d="M${x - 40} -170 L${x} -232 L${x + 40} -170 Z" fill="#ff9cc8" stroke="${OUT}" stroke-width="4"/><line x1="${x}" y1="-232" x2="${x}" y2="-262" stroke="${OUT}" stroke-width="4"/><path d="M${x} -262 L${x + 34} -250 L${x} -238 Z" fill="#ffd75e" stroke="${OUT}" stroke-width="3.4"/>`; });
+      ca += `<rect x="-56" y="-140" width="112" height="170" rx="16" fill="#fff0f8" stroke="${OUT}" stroke-width="4"/><path d="M-66 -140 L0 -206 L66 -140 Z" fill="#c9b8ff" stroke="${OUT}" stroke-width="4"/>`;
+      ca += `<path d="M-34 30 L-34 -30 Q 0 -74 34 -30 L34 30 Z" fill="#a8e0ff" stroke="${OUT}" stroke-width="4"/>`;
+      ca += `<path d="M-40 -176 L-48 -226 L-24 -200 L0 -240 L24 -200 L48 -226 L40 -176 Z" fill="#ffd75e" stroke="${OUT}" stroke-width="4"/><circle cx="0" cy="-214" r="8" fill="#ff8fb8" stroke="${OUT}" stroke-width="3"/>`;
+      ca += '</g>';
+      s.push(ca);
+      s.push(bgCloud(120, 388, 1.3, '#ffffff', .95) + bgCloud(400, 408, 1.5, '#fff6fc', .96) + bgCloud(690, 388, 1.3, '#ffffff', .95, 1));
+      s.push(s4Island(110, 300, .75, '#ffd0ec') + s4Island(700, 290, .7, '#d0e4ff'));
+      /* 초콜릿 문지기? 사탕 장식 */
+      s.push(s4Candy(200, 448, 14, '#ff8fbe', '#fff0f8') + s4Candy(610, 452, 13, '#c9b8ff', '#fff0f8'));
+      s.push(bgSparkles(3603, 18, ['#fff3a8', '#ffffff', '#ffd1e6'], 100, 430, 10));
+      s.push(bgBokeh(3605, 8, '#ffe08a', 120, 380));
+      break; }
+    /* ================= 지역 2: 반짝 얼음 궁전 (37~42) ================= */
+    case 37: { /* 눈꽃 입구 마을 */
+      s.push(skyFill('#9fd8ff', '#d4efff', '#f4fbff'));
+      s.push(bgCloud(140, 112, 1.0, '#ffffff', .96) + bgCloud(650, 90, .8, '#f4fbff', .9, 1));
+      s.push(bgHills(330, 70, '#e6f4ff', 3701, true) + bgHills(360, 48, '#ffffff', 3703));
+      /* 눈 덮인 집 */
+      [[170, 392, 1, '#ffd6e6'], [400, 380, 1.15, '#c9e6ff'], [630, 394, .92, '#d9d0ff']].forEach(h => {
+        s.push(`<g transform="translate(${h[0]} ${h[1]}) scale(${h[2]})"><rect x="-52" y="-46" width="104" height="76" rx="10" fill="${h[3]}" stroke="${OUT}" stroke-width="4"/><path d="M-64 -46 L0 -100 L64 -46 Z" fill="#ffffff" stroke="${OUT}" stroke-width="4"/><path d="M-58 -52 Q 0 -112 58 -52 Q 40 -68 0 -70 Q -40 -68 -58 -52 Z" fill="#e6f4ff" stroke="${OUT}" stroke-width="3.4"/><rect x="-14" y="-10" width="28" height="34" rx="8" fill="#b3d9ff" stroke="${OUT}" stroke-width="3.4"/><rect x="-40" y="-24" width="18" height="18" rx="5" fill="#fff6c9" stroke="${OUT}" stroke-width="3"/><rect x="22" y="-24" width="18" height="18" rx="5" fill="#fff6c9" stroke="${OUT}" stroke-width="3"/></g>`);
+      });
+      /* 눈사람 */
+      s.push(`<g transform="translate(520 430)"><circle cx="0" cy="10" r="30" fill="#ffffff" stroke="${OUT}" stroke-width="4"/><circle cx="0" cy="-28" r="22" fill="#ffffff" stroke="${OUT}" stroke-width="4"/><path d="M0 -18 L18 -14 L0 -10 Z" fill="#ffb54d" stroke="${OUT}" stroke-width="3"/><circle cx="-8" cy="-34" r="3.4" fill="#3a2823"/><circle cx="8" cy="-34" r="3.4" fill="#3a2823"/><path d="M-18 -46 q18 -10 36 0 l0 -8 q-18 -8 -36 0 Z" fill="#ff9cc8" stroke="${OUT}" stroke-width="3.4"/><circle cx="0" cy="8" r="3.4" fill="#3a2823"/></g>`);
+      s.push(`<path d="M0 440 Q 200 418 400 434 T 800 430 L800 500 L0 500 Z" fill="#ffffff" stroke="${OUT}" stroke-width="4"/>`);
+      [80, 230, 360, 470, 600, 730, 150, 660, 300].forEach((x, i) => { const y = 70 + (i * 53) % 260; s.push(s4Snow(x, y, 11 + (i % 3) * 4, '#ffffff')); });
+      s.push(bgSparkles(3705, 12, ['#ffffff', '#c9ecff'], 100, 340, 8));
+      break; }
+    case 38: { /* 얼음 거울 호수 */
+      s.push(skyFill('#7fc8ff', '#c2e8ff', '#e8f8ff'));
+      s.push(s3Moon(650, 96, 34, '#fff8d0'));
+      s.push(bgHills(320, 86, '#bfe0ff', 3801, true) + bgHills(342, 56, '#d9efff', 3803));
+      s.push(bgHills(348, 40, '#a8d4f5', 3805, true, 400, 500));
+      /* 얼음 호수 */
+      s.push(`<ellipse cx="400" cy="440" rx="420" ry="92" fill="#a8e0ff" stroke="${OUT}" stroke-width="4"/>`);
+      s.push(`<ellipse cx="400" cy="444" rx="330" ry="64" fill="#d6f4ff" stroke="${OUT}" stroke-width="3.4" opacity=".9"/>`);
+      s.push(`<path d="M200 430 L280 448 L360 426 L440 452 L520 428 L610 446" fill="none" stroke="#ffffff" stroke-width="4" opacity=".85"/>`);
+      s.push(`<path d="M270 466 L350 472 L420 462 L500 470 L570 462" fill="none" stroke="#8fd0f5" stroke-width="3.4" opacity=".8"/>`);
+      /* 거울 얼음 아치 */
+      s.push(`<path d="M300 388 Q 300 220 400 220 Q 500 220 500 388" fill="none" stroke="${OUT}" stroke-width="30"/><path d="M300 388 Q 300 220 400 220 Q 500 220 500 388" fill="none" stroke="#cfefff" stroke-width="20"/><path d="M314 360 Q 320 250 400 246" fill="none" stroke="#ffffff" stroke-width="5" opacity=".85"/>`);
+      s.push(starShape(400, 210, 20, 9, '#fff3a8', 4) + starShape(352, 268, 9, 4, '#ffffff', 3) + starShape(448, 268, 9, 4, '#ffffff', 3));
+      s.push(bgSparkles(3807, 18, ['#ffffff', '#c9ecff', '#fff3a8'], 150, 400, 9));
+      s.push(bgBokeh(3809, 8, '#ffffff', 130, 380));
+      break; }
+    case 39: { /* 눈사탕 회랑 (중간보스) */
+      s.push(skyFill('#8fd4ff', '#cfeaff', '#e6f6ff'));
+      /* 회랑 벽 + 아치 */
+      s.push(`<rect x="0" y="120" width="800" height="380" fill="#dff2ff"/>`);
+      for (let i = 0; i < 5; i++) {
+        const x = 30 + i * 160;
+        s.push(`<path d="M${x} 430 L${x} 220 Q ${x + 65} 130 ${x + 130} 220 L${x + 130} 430 Z" fill="#bfe3ff" stroke="${OUT}" stroke-width="4"/>`);
+        s.push(`<path d="M${x + 14} 416 L${x + 14} 228 Q ${x + 65} 158 ${x + 116} 228 L${x + 116} 416 Z" fill="#effaff" stroke="${OUT}" stroke-width="3"/>`);
+        s.push(`<rect x="${x - 12}" y="140" width="26" height="290" rx="8" fill="#ffffff" stroke="${OUT}" stroke-width="4"/>`);
+      }
+      /* 천장 고드름 */
+      for (let i = 0; i < 16; i++) { const x = 20 + i * 50, h = 34 + (i * 37) % 50; s.push(`<path d="M${x} 112 L${x + 14} 112 L${x + 7} ${112 + h} Z" fill="#d6f4ff" stroke="${OUT}" stroke-width="3.4"/>`); }
+      s.push(`<rect x="0" y="96" width="800" height="24" fill="#eaf8ff" stroke="${OUT}" stroke-width="4"/>`);
+      /* 눈사탕 진열대 */
+      [[170, 452], [400, 440], [630, 452]].forEach((p, i) => { s.push(`<path d="M${p[0] - 42} 500 L${p[0] - 30} ${p[1] - 40} L${p[0] + 30} ${p[1] - 40} L${p[0] + 42} 500 Z" fill="#ffffff" stroke="${OUT}" stroke-width="4"/><path d="M${p[0] - 34} ${p[1] - 40} Q ${p[0]} ${p[1] - 112} ${p[0] + 34} ${p[1] - 40} Z" fill="${['#ffd6ea', '#bfe6ff', '#d9d0ff'][i]}" stroke="${OUT}" stroke-width="4"/><circle cx="${p[0]}" cy="${p[1] - 46}" r="9" fill="#ff8fbe" stroke="${OUT}" stroke-width="3"/>`); });
+      s.push(`<path d="M0 462 Q 200 448 400 458 T 800 454 L800 500 L0 500 Z" fill="#c9e8ff" stroke="${OUT}" stroke-width="4"/>`);
+      s.push(s4Snow(90, 240, 14, '#ffffff') + s4Snow(720, 220, 12, '#ffffff') + s4Snow(280, 190, 10, '#ffffff') + s4Snow(540, 200, 11, '#ffffff'));
+      s.push(bgSparkles(3905, 14, ['#ffffff', '#c9ecff', '#fff3a8'], 160, 440, 9));
+      break; }
+    case 40: { /* 오로라 스케이트 광장 */
+      s.push(skyFill('#141a4a', '#2a3a8a', '#3a8a9a'));
+      ['#7ff0c9', '#9fd8ff', '#c9b8ff', '#ff9fd0'].forEach((c, i) => s.push(`<path d="M-40 ${170 + i * 22} Q 200 ${50 + i * 26} 420 ${150 + i * 22} T 840 ${110 + i * 20}" fill="none" stroke="${c}" stroke-width="16" opacity=".38" stroke-linecap="round"/>`));
+      s.push(bgSparkles(4001, 28, ['#ffffff', '#fff3a8', '#9fe0d6'], 10, 220, 7));
+      s.push(bgHills(310, 52, '#1f3a6a', 4003, true) + bgHills(330, 34, '#2a4a7a', 4005));
+      /* 스케이트 링크 */
+      s.push(`<ellipse cx="400" cy="430" rx="360" ry="86" fill="#5fb8d8" stroke="${OUT}" stroke-width="4" opacity=".9"/>`);
+      s.push(`<ellipse cx="400" cy="430" rx="280" ry="58" fill="#a8e6f0" stroke="${OUT}" stroke-width="3.4" opacity=".9"/>`);
+      s.push(`<path d="M200 438 Q 320 380 420 420 T 600 430" fill="none" stroke="#ffffff" stroke-width="4" opacity=".8"/>`);
+      /* 얼음 조각상 */
+      [[120, 392], [680, 390]].forEach((p, i) => { s.push(`<path d="M${p[0] - 26} ${p[1]} L${p[0] - 18} ${p[1] - 70} L${p[0]} ${p[1] - 110} L${p[0] + 18} ${p[1] - 70} L${p[0] + 26} ${p[1]} Z" fill="#cfefff" stroke="${OUT}" stroke-width="4"/><path d="M${p[0] - 8} ${p[1] - 70} L${p[0]} ${p[1] - 96}" stroke="#ffffff" stroke-width="4" opacity=".8"/>`); });
+      s.push(s4GlowDot(300, 352, 6, '#9fe0d6') + s4GlowDot(500, 356, 6, '#9fe0d6') + s4GlowDot(400, 344, 5, '#fff3a8'));
+      s.push(bgBokeh(4007, 10, '#9fe0d6', 120, 380));
+      break; }
+    case 41: { /* 얼음 시계탑 성채 */
+      s.push(skyFill('#1f3a6a', '#4a6aa8', '#a8d4f5'));
+      s.push(bgSparkles(4101, 22, ['#ffffff', '#c9ecff'], 10, 200, 6));
+      s.push(bgCloud(130, 150, .9, '#c9e0f5', .7) + bgCloud(680, 130, .8, '#c9e0f5', .65, 1));
+      /* 성채 벽 */
+      s.push(`<path d="M0 430 L0 290 L80 290 L80 256 L120 256 L120 290 L220 290 L220 256 L260 256 L260 290 L540 290 L540 256 L580 256 L580 290 L680 290 L680 256 L720 256 L720 290 L800 290 L800 430 Z" fill="#bfe0f5" stroke="${OUT}" stroke-width="4"/>`);
+      /* 시계탑 */
+      let tw = '<g transform="translate(400 296)">';
+      tw += `<rect x="-74" y="-170" width="148" height="270" rx="14" fill="#cfe8ff" stroke="${OUT}" stroke-width="4"/>`;
+      tw += `<path d="M-88 -170 L0 -250 L88 -170 Z" fill="#8fd0ff" stroke="${OUT}" stroke-width="4"/><line x1="0" y1="-250" x2="0" y2="-286" stroke="${OUT}" stroke-width="5"/><path d="M0 -286 L36 -274 L0 -260 Z" fill="#ff9cc8" stroke="${OUT}" stroke-width="3.4"/>`;
+      tw += `<circle cx="0" cy="-90" r="54" fill="#fffaf0" stroke="${OUT}" stroke-width="5"/><circle cx="0" cy="-90" r="44" fill="none" stroke="#bfe0ff" stroke-width="4" stroke-dasharray="5 8"/>`;
+      tw += L('M0 -90 L0 -126', OUT, 6) + L('M0 -90 L26 -78', OUT, 6) + cir(0, -90, 6, OUT, { sw: 0 });
+      for (let i = 0; i < 16; i++) { const x = -70 + i * 9; if (i % 2) continue; const h = 22 + (i * 13) % 34; tw += `<path d="M${x} -170 L${x + 10} -170 L${x + 5} ${-170 + h}" fill="#e6f6ff" stroke="${OUT}" stroke-width="2.8"/>`; }
+      tw += `<rect x="-26" y="20" width="52" height="76" rx="16" fill="#6a8ac0" stroke="${OUT}" stroke-width="4"/>`;
+      tw += '</g>';
+      s.push(tw);
+      [[108, 430], [692, 430]].forEach((p, i) => s.push(`<circle cx="${p[0]}" cy="${p[1] - 18}" r="26" fill="#8fd0ff" stroke="${OUT}" stroke-width="8" stroke-dasharray="8 6"/><circle cx="${p[0]}" cy="${p[1] - 18}" r="12" fill="#fff8ea" stroke="${OUT}" stroke-width="4"/>`));
+      s.push(`<path d="M0 440 Q 200 420 400 436 T 800 432 L800 500 L0 500 Z" fill="#d9efff" stroke="${OUT}" stroke-width="4"/>`);
+      [70, 210, 600, 740, 320, 480].forEach((x, i) => s.push(s4Snow(x, 60 + (i * 61) % 240, 10 + (i % 3) * 3, '#ffffff')));
+      s.push(bgBokeh(4103, 8, '#c9ecff', 150, 380));
+      break; }
+    case 42: { /* 반짝 얼음 궁전 옥좌 (지역 대왕보스) */
+      s.push(skyFill('#101a52', '#2a3a9a', '#6a9ae0'));
+      s.push(bgSparkles(4201, 30, ['#ffffff', '#c9ecff', '#fff3a8'], 10, 240, 7));
+      ['#7ff0c9', '#9fd8ff', '#c9b8ff'].forEach((c, i) => s.push(`<path d="M-20 ${160 + i * 30} Q 240 ${50 + i * 34} 480 ${150 + i * 30} T 820 ${110 + i * 26}" fill="none" stroke="${c}" stroke-width="14" opacity=".35" stroke-linecap="round"/>`));
+      /* 얼음 기둥 4개 */
+      [60, 210, 590, 740].forEach((x, i) => {
+        s.push(`<rect x="${x - 26}" y="120" width="52" height="320" rx="12" fill="#bfe6ff" stroke="${OUT}" stroke-width="4"/><rect x="${x - 10}" y="140" width="12" height="280" rx="6" fill="#ffffff" opacity=".7"/><path d="M${x - 34} 120 L${x} 70 L${x + 34} 120 Z" fill="#e6f8ff" stroke="${OUT}" stroke-width="4"/>`);
+        for (let k = 0; k < 4; k++) s.push(`<path d="M${x - 26 + k * 16} 120 L${x - 18 + k * 16} 120 L${x - 22 + k * 16} ${104 - (k % 2) * 10}" fill="#e6f8ff" stroke="${OUT}" stroke-width="2.8"/>`);
+      });
+      /* 얼음 샹들리에 */
+      s.push(`<line x1="400" y1="0" x2="400" y2="80" stroke="${OUT}" stroke-width="5"/><ellipse cx="400" cy="96" rx="120" ry="18" fill="#cfefff" stroke="${OUT}" stroke-width="4"/>`);
+      [320, 360, 400, 440, 480].forEach((x, i) => s.push(`<path d="M${x - 10} 108 L${x + 10} 108 L${x} ${136 + (i % 2) * 16} Z" fill="#e6f8ff" stroke="${OUT}" stroke-width="3.4"/>`));
+      /* 얼음 옥좌 */
+      let th = '<g transform="translate(400 420)">';
+      th += `<path d="M-120 0 L-120 -120 Q -80 -170 0 -170 Q 80 -170 120 -120 L120 0 Z" fill="#9fd8ff" stroke="${OUT}" stroke-width="4"/>`;
+      th += `<path d="M-96 -20 L-96 -112 Q -64 -146 0 -146 Q 64 -146 96 -112 L96 -20 Z" fill="#d6f4ff" stroke="${OUT}" stroke-width="3.6"/>`;
+      th += `<path d="M-74 -170 L-56 -220 L-24 -190 L0 -236 L24 -190 L56 -220 L74 -170 Z" fill="#fff0a8" stroke="${OUT}" stroke-width="4"/><circle cx="0" cy="-206" r="7" fill="#ff8fb8" stroke="${OUT}" stroke-width="3"/>`;
+      th += `<rect x="-150" y="-8" width="300" height="22" rx="8" fill="#cfefff" stroke="${OUT}" stroke-width="4"/>`;
+      th += '</g>';
+      s.push(th);
+      s.push(`<path d="M0 438 Q 200 418 400 434 T 800 430 L800 500 L0 500 Z" fill="#8fc8f0" stroke="${OUT}" stroke-width="4"/>`);
+      s.push(`<path d="M290 500 Q 360 446 400 434 Q 440 424 510 434 Q 580 448 610 500 Z" fill="#d6f4ff" stroke="${OUT}" stroke-width="4" opacity=".7"/>`);
+      s.push(bgSparkles(4203, 18, ['#ffffff', '#c9ecff', '#fff3a8'], 50, 420, 9));
+      s.push(bgBokeh(4205, 10, '#bfe6ff', 100, 400));
+      break; }
+    /* ================= 지역 3: 별빛 무지개 광장 (43~48) ================= */
+    case 43: { /* 별빛 광장 입구 */
+      s.push(skyFill('#15123f', '#2a2468', '#4a3aa0'));
+      s.push(bgSparkles(4301, 30, ['#ffffff', '#fff3a8', '#ffd1e6'], 10, 250, 7));
+      s.push(s3Moon(660, 92, 36, '#fff3a8'));
+      /* 광장 입구 아치 */
+      let ar = '<g transform="translate(400 420)">';
+      ar += `<path d="M-170 0 L-170 -190 Q 0 -310 170 -190 L170 0 L130 0 L130 -180 Q 0 -270 -130 -180 L-130 0 Z" fill="#4a3aa8" stroke="${OUT}" stroke-width="4"/>`;
+      ar += `<path d="M-150 0 L-150 -186 Q 0 -290 150 -186 L150 0 L140 0 L140 -180 Q 0 -274 -140 -180 L-140 0 Z" fill="#ffd75e" stroke="${OUT}" stroke-width="3.4" opacity=".85"/>`;
+      ar += starShape(0, -262, 26, 12, '#fff3a8', 4) + starShape(-96, -206, 12, 5.4, '#ff9fd0', 3) + starShape(96, -206, 12, 5.4, '#9fd8ff', 3);
+      ar += '</g>';
+      s.push(ar);
+      /* 계단 */
+      for (let i = 0; i < 5; i++) s.push(`<rect x="${250 - i * 22}" y="${420 + i * 14}" width="${300 + i * 44}" height="16" rx="5" fill="${i % 2 ? '#5a4ab8' : '#4a3aa8'}" stroke="${OUT}" stroke-width="3.4"/>`);
+      /* 가로등 */
+      [110, 690].forEach((x) => { s.push(`<line x1="${x}" y1="430" x2="${x}" y2="290" stroke="${OUT}" stroke-width="8"/><line x1="${x}" y1="430" x2="${x}" y2="290" stroke="#6a5ac0" stroke-width="4"/><path d="M${x - 22} 290 L${x + 22} 290 L${x + 14} 250 L${x - 14} 250 Z" fill="#ffe08a" stroke="${OUT}" stroke-width="4"/><circle cx="${x}" cy="272" r="7" fill="#fff3a8" opacity=".9"/>`); });
+      s.push(`<path d="M0 452 Q 200 434 400 446 T 800 444 L800 500 L0 500 Z" fill="#3a2f88" stroke="${OUT}" stroke-width="4"/>`);
+      s.push(bgSparkles(4303, 16, ['#fff3a8', '#ffffff', '#ff9fd0'], 380, 490, 9));
+      s.push(bgBokeh(4305, 8, '#ffe08a', 130, 380));
+      break; }
+    case 44: { /* 무지개 분수대 */
+      s.push(skyFill('#12163f', '#242a72', '#3a3aa0'));
+      s.push(bgSparkles(4401, 28, ['#ffffff', '#fff3a8', '#9fd8ff'], 10, 230, 7));
+      s.push(bgHills(330, 50, '#1f2568', 4403, true) + bgHills(350, 32, '#2a3080', 4405));
+      let ft = '<g transform="translate(400 384)">';
+      ft += `<ellipse cx="0" cy="24" rx="170" ry="34" fill="#2a2f88" stroke="${OUT}" stroke-width="4"/>`;
+      ft += `<ellipse cx="0" cy="20" rx="130" ry="24" fill="#3a3fa8" stroke="${OUT}" stroke-width="3.6"/>`;
+      ft += `<ellipse cx="0" cy="20" rx="100" ry="17" fill="#5fb4ff" opacity=".7"/>`;
+      ft += `<rect x="-20" y="-64" width="40" height="84" rx="10" fill="#7a6ad0" stroke="${OUT}" stroke-width="4"/>`;
+      ft += `<ellipse cx="0" cy="-64" rx="64" ry="16" fill="#9a8ce0" stroke="${OUT}" stroke-width="4"/>`;
+      ['#ff9fd0', '#ffd76a', '#9fe0d6', '#9fb8ff', '#c9b0ff'].forEach((c, i) => {
+        ft += `<path d="M0 -72 Q ${-110 - i * 20} -170 ${-170 + i * 6} 6" fill="none" stroke="${OUT}" stroke-width="10" opacity=".55"/>`;
+        ft += `<path d="M0 -72 Q ${-110 - i * 20} -170 ${-170 + i * 6} 6" fill="none" stroke="${c}" stroke-width="5" opacity=".95" stroke-linecap="round"/>`;
+        ft += `<path d="M0 -72 Q ${110 + i * 20} -170 ${170 - i * 6} 6" fill="none" stroke="${OUT}" stroke-width="10" opacity=".55"/>`;
+        ft += `<path d="M0 -72 Q ${110 + i * 20} -170 ${170 - i * 6} 6" fill="none" stroke="${c}" stroke-width="5" opacity=".95" stroke-linecap="round"/>`;
+      });
+      ft += s4GlowDot(0, -76, 12, '#fff3a8') + starShape(0, -150, 16, 7, '#fff3a8', 3.4);
+      ft += '</g>';
+      s.push(ft);
+      s.push(`<path d="M0 426 Q 200 406 400 422 T 800 418 L800 500 L0 500 Z" fill="#332a88" stroke="${OUT}" stroke-width="4"/>`);
+      s.push(bgSparkles(4407, 18, ['#fff3a8', '#ffffff', '#ff9fd0', '#9fd8ff'], 400, 490, 9));
+      s.push(bgBokeh(4409, 10, '#ff9fd0', 130, 400));
+      break; }
+    case 45: { /* 별사탕 골목 시장 (중간보스) */
+      s.push(skyFill('#1a0f3f', '#3a1f5e', '#6a3a6a'));
+      s.push(bgSparkles(4501, 22, ['#ffffff', '#fff3a8'], 10, 180, 6));
+      /* 양옆 건물 + 차양 */
+      const stalls = [[0, 250, '#ff8fb8'], [560, 250, '#ffb86b']];
+      stalls.forEach((st, si) => {
+        s.push(`<rect x="${st[0]}" y="110" width="${st[1]}" height="330" fill="#3a2a5a" stroke="${OUT}" stroke-width="4"/>`);
+        for (let r = 0; r < 4; r++) s.push(`<path d="M${st[0] + 24} ${220 + r * 34} L${st[0] + st[1] - 24} ${220 + r * 34}" stroke="#ff9cc8" stroke-width="6" opacity=".55" stroke-dasharray="16 12"/>`);
+        for (let w = 0; w < 3; w++) s.push(`<rect x="${st[0] + 30 + w * 74}" y="${140 + (si % 2) * 20}" width="46" height="40" rx="8" fill="#ffe08a" stroke="${OUT}" stroke-width="3.4" opacity=".95"/>`);
+        for (let k = 0; k < 4; k++) s.push(`<path d="M${st[0] + 10 + k * 62} 322 L${st[0] + 56 + k * 62} 322 L${st[0] + 42 + k * 62} 356 L${st[0] + 24 + k * 62} 356 Z" fill="${k % 2 ? '#fff6e8' : st[2]}" stroke="${OUT}" stroke-width="3.4"/>`);
+      });
+      /* 골목 끝 별사탕 간판 */
+      s.push(`<rect x="308" y="150" width="184" height="70" rx="16" fill="#ffe08a" stroke="${OUT}" stroke-width="4"/>`);
+      s.push(starShape(340, 185, 16, 7, '#ff8fb8', 3.4) + starShape(400, 185, 16, 7, '#9fd8ff', 3.4) + starShape(458, 185, 16, 7, '#ffd75e', 3.4));
+      /* 등불 줄 */
+      for (let i = 0; i < 9; i++) { const x = 40 + i * 90, y = 252 + Math.sin(i * .7) * 16; s.push(`<line x1="${x}" y1="${y - 30}" x2="${x}" y2="${y - 4}" stroke="${OUT}" stroke-width="2.6"/><circle cx="${x}" cy="${y + 12}" r="17" fill="${['#ffb86b', '#ff9cc8', '#ffe08a'][i % 3]}" stroke="${OUT}" stroke-width="3.4"/><circle cx="${x - 4}" cy="${y + 8}" r="5" fill="#ffffff" opacity=".6"/>`); }
+      /* 노점 테이블 */
+      s.push(`<rect x="200" y="408" width="400" height="60" rx="12" fill="#ffb86b" stroke="${OUT}" stroke-width="4"/><rect x="200" y="400" width="400" height="18" rx="6" fill="#fff0c8" stroke="${OUT}" stroke-width="3.6"/>`);
+      [250, 330, 410, 490, 560].forEach((x, i) => s.push(s4Candy(x, 386, 13, ['#ff8fbe', '#9fd8ff', '#ffe08a', '#c9b8ff', '#9fe0b8'][i])));
+      s.push(`<path d="M0 456 Q 200 440 400 452 T 800 448 L800 500 L0 500 Z" fill="#4a3a78" stroke="${OUT}" stroke-width="4"/>`);
+      s.push(bgBokeh(4503, 10, '#ffb86b', 220, 420));
+      s.push(bgSparkles(4505, 14, ['#fff3a8', '#ffffff', '#ff9fd0'], 380, 488, 9));
+      break; }
+    case 46: { /* 별빛 회전목마 */
+      s.push(skyFill('#16123f', '#2f2470', '#6a3a9a'));
+      s.push(bgSparkles(4601, 28, ['#ffffff', '#fff3a8', '#ffd1e6'], 10, 230, 7));
+      /* 회전목마 */
+      let cm = '<g transform="translate(400 420)">';
+      cm += `<ellipse cx="0" cy="0" rx="188" ry="26" fill="#3a2f8a" stroke="${OUT}" stroke-width="4"/><rect x="-176" y="-20" width="352" height="20" rx="8" fill="#ffd75e" stroke="${OUT}" stroke-width="4"/>`;
+      cm += `<rect x="-20" y="-200" width="40" height="190" fill="#fff0a8" stroke="${OUT}" stroke-width="4"/>`;
+      cm += `<path d="M-210 -200 Q 0 -330 210 -200 Z" fill="#ff9cc8" stroke="${OUT}" stroke-width="4"/>`;
+      for (let i = 0; i < 7; i++) cm += `<path d="M${-180 + i * 60} -200 Q ${-150 + i * 60} -286 0 -312 Q ${150 - i * 60} -286 ${180 - i * 60} -200 Z" fill="${i % 2 ? '#fff3fa' : '#ffb3d4'}" stroke="${OUT}" stroke-width="3"/>`;
+      cm += starShape(0, -330, 22, 10, '#ffe08a', 4) + starShape(-110, -300, 10, 4.4, '#9fd8ff', 3) + starShape(110, -300, 10, 4.4, '#ffd75e', 3);
+      [[-120, -150, '#bfe6ff'], [-60, -150, '#ffd6ea'], [0, -150, '#d9d0ff'], [60, -150, '#fff0a8'], [120, -150, '#ffd6ea']].forEach((h, i) => {
+        cm += `<line x1="${h[0]}" y1="-200" x2="${h[0]}" y2="-58" stroke="${OUT}" stroke-width="6"/><line x1="${h[0]}" y1="-200" x2="${h[0]}" y2="-58" stroke="#fff6e8" stroke-width="3"/>`;
+        cm += `<ellipse cx="${h[0]}" cy="-106" rx="22" ry="17" fill="${h[2]}" stroke="${OUT}" stroke-width="3.4"/><circle cx="${h[0] + 14}" cy="-116" r="11" fill="${h[2]}" stroke="${OUT}" stroke-width="3.4"/><circle cx="${h[0] + 17}" cy="-118" r="2.4" fill="#3a2823"/>`;
+      });
+      for (let i = 0; i < 13; i++) cm += s4GlowDot(-180 + i * 30, -196, 5, ['#fff3a8', '#ff9fd0', '#9fd8ff'][i % 3]);
+      cm += '</g>';
+      s.push(cm);
+      s.push(`<path d="M0 442 Q 200 426 400 438 T 800 436 L800 500 L0 500 Z" fill="#3a2f88" stroke="${OUT}" stroke-width="4"/>`);
+      s.push(bgSparkles(4603, 16, ['#fff3a8', '#ffffff', '#ff9fd0'], 390, 488, 9));
+      s.push(bgBokeh(4605, 10, '#ffb3e6', 140, 400));
+      break; }
+    case 47: { /* 무지개 지붕 성당 */
+      s.push(skyFill('#101a4a', '#1f3a8a', '#3a6ab0'));
+      s.push(bgSparkles(4701, 26, ['#ffffff', '#fff3a8'], 10, 200, 7));
+      /* 성당 정면 */
+      s.push(`<path d="M130 470 L130 220 L400 90 L670 220 L670 470 Z" fill="#3a3a8a" stroke="${OUT}" stroke-width="5"/>`);
+      s.push(s4Rainbow(240, .55, 9));
+      /* 스테인드글라스 창 3개 */
+      [[235, 250, '#ff9fd0'], [400, 210, '#ffd75e'], [565, 250, '#9fd8ff']].forEach((w, i) => {
+        const cols = i === 1 ? ['#ff9fd0', '#ffd75e', '#9fe0d6', '#9fb8ff', '#c9b0ff'] : ['#9fb8ff', '#9fe0d6', '#ffd75e', '#ff9fd0'];
+        let gl = `<path d="M${w[0] - 44} 380 L${w[0] - 44} ${w[1] + 40} Q ${w[0]} ${w[1] - 34} ${w[0] + 44} ${w[1] + 40} L${w[0] + 44} 380 Z" fill="#fff6d6" stroke="${OUT}" stroke-width="4"/>`;
+        for (let r = 0; r < 4; r++) gl += `<rect x="${w[0] - 34}" y="${w[1] + 26 + r * 32}" width="68" height="26" rx="4" fill="${cols[r % cols.length]}" opacity=".9" stroke="${OUT}" stroke-width="2.6"/>`;
+        gl += `<line x1="${w[0]}" y1="${w[1] + 20}" x2="${w[0]}" y2="380" stroke="${OUT}" stroke-width="4"/>`;
+        s.push(gl);
+      });
+      /* 문 + 촛불 */
+      s.push(`<path d="M346 470 L346 388 Q 400 340 454 388 L454 470 Z" fill="#5a4ac0" stroke="${OUT}" stroke-width="4"/><line x1="400" y1="346" x2="400" y2="470" stroke="${OUT}" stroke-width="3.4"/>`);
+      [160, 220, 580, 640, 310, 490].forEach((x) => s.push(`<rect x="${x - 5}" y="428" width="10" height="34" rx="4" fill="#fff6e8" stroke="${OUT}" stroke-width="2.8"/><ellipse cx="${x}" cy="420" rx="6" ry="10" fill="#ffd75e" stroke="${OUT}" stroke-width="2.4"/>`));
+      s.push(`<path d="M0 456 Q 200 440 400 452 T 800 448 L800 500 L0 500 Z" fill="#2a3a80" stroke="${OUT}" stroke-width="4"/>`);
+      s.push(bgSparkles(4703, 16, ['#fff3a8', '#ffffff', '#ff9fd0'], 200, 460, 9));
+      s.push(bgBokeh(4705, 8, '#ffe08a', 160, 420));
+      break; }
+    case 48: { /* 별빛 무지개 광장 대성문 (지역 대왕보스) */
+      s.push(skyFill('#0f0a3a', '#2a1a6a', '#5a2a9a'));
+      s.push(bgSparkles(4801, 34, ['#ffffff', '#fff3a8', '#ffd1e6'], 10, 250, 7));
+      /* 불꽃놀이 */
+      [[150, 100, '#ff9fd0'], [640, 90, '#9fd8ff'], [400, 60, '#ffe08a'], [260, 150, '#9fe0d6'], [560, 150, '#c9b0ff']].forEach((f, i) => {
+        for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4 + i * .3; s.push(`<line x1="${f[0]}" y1="${f[1]}" x2="${(f[0] + Math.cos(a) * 34).toFixed(1)}" y2="${(f[1] + Math.sin(a) * 34).toFixed(1)}" stroke="${f[2]}" stroke-width="4" stroke-linecap="round" opacity=".8"/>`); }
+        s.push(s4GlowDot(f[0], f[1], 6, f[2]));
+      });
+      s.push(s4Rainbow(300, .5, 14));
+      /* 대성문 */
+      let gt = '<g transform="translate(400 452)">';
+      gt += `<rect x="-250" y="-200" width="80" height="200" rx="14" fill="#5a3ab0" stroke="${OUT}" stroke-width="5"/><rect x="170" y="-200" width="80" height="200" rx="14" fill="#5a3ab0" stroke="${OUT}" stroke-width="5"/>`;
+      gt += `<rect x="-268" y="-216" width="116" height="26" rx="8" fill="#ffd75e" stroke="${OUT}" stroke-width="4"/><rect x="152" y="-216" width="116" height="26" rx="8" fill="#ffd75e" stroke="${OUT}" stroke-width="4"/>`;
+      gt += `<path d="M-170 -200 Q 0 -330 170 -200 L170 -160 Q 0 -270 -170 -160 Z" fill="#ffd75e" stroke="${OUT}" stroke-width="4"/>`;
+      gt += starShape(0, -292, 30, 13, '#fff3a8', 4.4) + starShape(-100, -244, 13, 5.8, '#ff9fd0', 3.4) + starShape(100, -244, 13, 5.8, '#9fd8ff', 3.4);
+      gt += `<path d="M-170 0 L-170 -160 L-118 0 Z" fill="#8a5ce0" stroke="${OUT}" stroke-width="4"/><path d="M170 0 L170 -160 L118 0 Z" fill="#8a5ce0" stroke="${OUT}" stroke-width="4"/>`;
+      gt += `<rect x="-56" y="-110" width="112" height="110" rx="16" fill="#c9b8ff" stroke="${OUT}" stroke-width="4"/><path d="M0 -86 L14 -62 L40 -58 L22 -40 L26 -14 L0 -28 L-26 -14 L-22 -40 L-40 -58 L-14 -62 Z" fill="#ffe08a" stroke="${OUT}" stroke-width="3.4"/>`;
+      gt += '</g>';
+      s.push(gt);
+      s.push(`<path d="M0 452 Q 200 436 400 448 T 800 446 L800 500 L0 500 Z" fill="#3a2a80" stroke="${OUT}" stroke-width="4"/>`);
+      s.push(`<path d="M300 500 Q 360 466 400 452 Q 440 444 500 452 Q 560 468 600 500 Z" fill="#ffd75e" stroke="${OUT}" stroke-width="4" opacity=".55"/>`);
+      s.push(bgSparkles(4803, 18, ['#fff3a8', '#ffffff', '#ff9fd0', '#9fd8ff'], 400, 492, 10));
+      s.push(bgBokeh(4805, 10, '#ff9fd0', 140, 400));
+      break; }
+    /* ================= 지역 4: 달콤 마법숲 (49~54) ================= */
+    case 49: { /* 사탕버섯 숲 입구 */
+      s.push(skyFill('#0f3a32', '#1e5a4a', '#3a8a6a'));
+      s.push(bgSparkles(4901, 18, ['#d9ff8a', '#fff3a8', '#ffffff'], 20, 220, 7));
+      s.push(bgHills(350, 60, '#16503f', 4903, true) + bgHills(378, 40, '#1f6a52', 4905));
+      /* 사탕버섯 나무들 */
+      [[120, 430, 1.05, '#ff8fb8'], [270, 400, .8, '#ffb3d9'], [530, 404, .85, '#c9b8ff'], [680, 432, 1.1, '#ff9cc8']].forEach((m, i) => {
+        s.push(`<g transform="translate(${m[0]} ${m[1]}) scale(${m[2]})"><rect x="-14" y="-90" width="28" height="94" rx="12" fill="#fff0e0" stroke="${OUT}" stroke-width="4"/><path d="M-70 -86 Q -64 -164 0 -164 Q 64 -164 70 -86 Q 0 -66 -70 -86 Z" fill="${m[3]}" stroke="${OUT}" stroke-width="4"/><ellipse cx="-26" cy="-126" rx="11" ry="9" fill="#ffffff" opacity=".85"/><ellipse cx="18" cy="-144" rx="13" ry="10" fill="#ffffff" opacity=".85"/><ellipse cx="40" cy="-108" rx="9" ry="7" fill="#ffffff" opacity=".85"/></g>`);
+      });
+      s.push(s4GlowDot(200, 300, 6, '#d9ff8a') + s4GlowDot(350, 250, 5, '#fff3a8') + s4GlowDot(460, 310, 6, '#d9ff8a') + s4GlowDot(610, 260, 5, '#fff3a8'));
+      s.push(`<path d="M0 434 Q 200 414 400 430 T 800 426 L800 500 L0 500 Z" fill="#2a7a5a" stroke="${OUT}" stroke-width="4"/>`);
+      s.push(bgGrass(4907, 36, '#3a9a6a', '#4ab07a'));
+      s.push(bgSparkles(4909, 14, ['#d9ff8a', '#fff3a8'], 390, 488, 9));
+      break; }
+    case 50: { /* 초코 개울가 */
+      s.push(skyFill('#3a2418', '#6a4a2a', '#a87a4a'));
+      s.push(bgSparkles(5001, 16, ['#ffe08a', '#fff3d9'], 20, 220, 7));
+      s.push(bgHills(330, 58, '#4a3020', 5003, true) + bgHills(356, 38, '#5a3a26', 5005));
+      /* 코코아 나무 */
+      [[110, 420, '#6a3a22'], [690, 420, '#6a3a22'], [240, 380, '#8a5a3a'], [560, 384, '#8a5a3a']].forEach((t, i) => s.push(`<g transform="translate(${t[0]} ${t[1]})"><rect x="-14" y="-90" width="28" height="94" rx="10" fill="${t[2]}" stroke="${OUT}" stroke-width="4"/><circle cx="0" cy="-118" r="50" fill="#c98a5c" stroke="${OUT}" stroke-width="4"/><circle cx="-26" cy="-132" r="22" fill="#e6b07a" stroke="${OUT}" stroke-width="3.4"/><circle cx="26" cy="-128" r="20" fill="#e6b07a" stroke="${OUT}" stroke-width="3.4"/><circle cx="2" cy="-102" r="16" fill="#8a5a3a" stroke="${OUT}" stroke-width="3"/></g>`));
+      /* 초코 개울 */
+      s.push(`<path d="M-20 400 Q 160 380 300 420 Q 460 460 820 404 L820 500 L-20 500 Z" fill="#7a4a2a" stroke="${OUT}" stroke-width="4"/>`);
+      s.push(`<path d="M20 430 Q 180 410 320 446 Q 470 482 800 434" fill="none" stroke="#c98a5c" stroke-width="12" opacity=".8" stroke-linecap="round"/>`);
+      s.push(`<path d="M60 456 Q 200 438 330 470 Q 480 500 760 460" fill="none" stroke="#e6b07a" stroke-width="5" opacity=".7" stroke-linecap="round"/>`);
+      /* 마시멜로 돌 */
+      [[200, 442, 30], [420, 468, 36], [620, 446, 26]].forEach(d => s.push(`<ellipse cx="${d[0]}" cy="${d[1]}" rx="${d[2]}" ry="${d[2] * .62}" fill="#fff4ec" stroke="${OUT}" stroke-width="4"/><ellipse cx="${d[0] - 6}" cy="${d[1] - 5}" rx="${d[2] * .4}" ry="${d[2] * .2}" fill="#ffffff" opacity=".8"/>`));
+      s.push(bgSparkles(5007, 12, ['#ffe08a', '#fff3d9'], 100, 380, 8));
+      s.push(bgBokeh(5009, 8, '#ffe08a', 140, 380));
+      break; }
+    case 51: { /* 마녀의 사탕 오두막 (중간보스) */
+      s.push(skyFill('#1a1040', '#3a2a6e', '#6a3a8a'));
+      s.push(bgSparkles(5101, 26, ['#ffffff', '#fff3a8', '#ff9fd0'], 10, 220, 7));
+      s3Moon && s.push(s3Moon(650, 96, 38, '#fff3b8'));
+      s.push(bgHills(360, 52, '#2a2a5a', 5103, true) + bgHills(384, 34, '#352f6a', 5105));
+      /* 사탕 오두막 */
+      let hut = '<g transform="translate(390 430)">';
+      hut += `<rect x="-130" y="-140" width="260" height="144" rx="14" fill="#8a5a3a" stroke="${OUT}" stroke-width="4"/>`;
+      hut += `<path d="M-170 -140 L-40 -270 L30 -240 L90 -292 L170 -140 Z" fill="#ff9cc8" stroke="${OUT}" stroke-width="4"/>`;
+      [['#fff3fa', -120, -170], ['#ffe08a', -40, -214], ['#9fd8ff', 40, -224], ['#c9b8ff', 110, -180]].forEach(c => { hut += `<circle cx="${c[1]}" cy="${c[2]}" r="16" fill="${c[0]}" stroke="${OUT}" stroke-width="3.4"/>`; });
+      hut += `<path d="M-50 4 L-50 -70 Q -20 -110 10 -70 L10 4 Z" fill="#ffd75e" stroke="${OUT}" stroke-width="4"/>`;
+      hut += `<circle cx="0" cy="-52" r="20" fill="#fffaf0" stroke="${OUT}" stroke-width="3.6"/><line x1="0" y1="-52" x2="0" y2="-64" stroke="${OUT}" stroke-width="3.4"/><line x1="0" y1="-52" x2="9" y2="-48" stroke="${OUT}" stroke-width="3.4"/>`;
+      hut += `<rect x="-112" y="-96" width="40" height="44" rx="10" fill="#ffe08a" stroke="${OUT}" stroke-width="3.6"/><line x1="-112" y1="-74" x2="-72" y2="-74" stroke="${OUT}" stroke-width="3"/><line x1="-92" y1="-96" x2="-92" y2="-52" stroke="${OUT}" stroke-width="3"/>`;
+      hut += `<rect x="74" y="-220" width="26" height="64" rx="8" fill="#c98a6a" stroke="${OUT}" stroke-width="4"/>`;
+      hut += `<circle cx="86" cy="-252" r="18" fill="#e6dcff" stroke="${OUT}" stroke-width="3.4" opacity=".85"/><circle cx="104" cy="-274" r="12" fill="#e6dcff" stroke="${OUT}" stroke-width="3" opacity=".75"/>`;
+      hut += '</g>';
+      s.push(hut);
+      /* 가마솥 + 사탕 지팡이 울타리 */
+      s.push(`<g transform="translate(640 436)"><ellipse cx="0" cy="0" rx="44" ry="34" fill="#3a3a4a" stroke="${OUT}" stroke-width="4"/><ellipse cx="0" cy="-30" rx="44" ry="12" fill="#5a5a7a" stroke="${OUT}" stroke-width="4"/><circle cx="-16" cy="-52" r="9" fill="#9fe0b8" stroke="${OUT}" stroke-width="3"/><circle cx="10" cy="-64" r="7" fill="#ff9fd0" stroke="${OUT}" stroke-width="3"/><circle cx="24" cy="-46" r="6" fill="#ffe08a" stroke="${OUT}" stroke-width="3"/></g>`);
+      [100, 140, 180, 220].forEach(x => s.push(s4Lolli(x, 440, 66 + (x % 30), 15, x % 2 ? '#ff9cc8' : '#c9b8ff', '#ffffff')));
+      s.push(`<path d="M0 444 Q 200 426 400 440 T 800 436 L800 500 L0 500 Z" fill="#352a68" stroke="${OUT}" stroke-width="4"/>`);
+      s.push(bgSparkles(5107, 16, ['#fff3a8', '#ffffff', '#ff9fd0'], 380, 486, 9));
+      s.push(bgBokeh(5109, 10, '#ff9fd0', 160, 400));
+      break; }
+    case 52: { /* 반딧불 꽃동산 */
+      s.push(skyFill('#0f3a4a', '#1f5a5a', '#3a9a7a'));
+      s.push(bgSparkles(5201, 20, ['#d9ff8a', '#fff3a8'], 20, 220, 7));
+      s.push(bgHills(330, 62, '#1f6a5a', 5203, true) + bgHills(356, 40, '#2a7a64', 5205));
+      /* 큰 꽃들 */
+      [[120, 420, 1.15, '#ff9cc8'], [270, 400, .9, '#fff0a8'], [520, 404, .95, '#c9b8ff'], [680, 424, 1.1, '#ffb3d9']].forEach((f, i) => {
+        s.push(`<g transform="translate(${f[0]} ${f[1]}) scale(${f[2]})"><path d="M0 0 Q 8 -50 0 -96" fill="none" stroke="${OUT}" stroke-width="11"/><path d="M0 0 Q 8 -50 0 -96" fill="none" stroke="#4ab07a" stroke-width="5"/>`);
+        for (let k = 0; k < 6; k++) { const a = k * Math.PI / 3; s.push(`<ellipse cx="${(Math.cos(a) * 28).toFixed(1)}" cy="${(-110 + Math.sin(a) * 28).toFixed(1)}" rx="20" ry="14" fill="${f[3]}" stroke="${OUT}" stroke-width="3.6" transform="rotate(${(a * 180 / Math.PI).toFixed(0)} 0 -110)"/>`); }
+        s.push(`<circle cx="0" cy="-110" r="16" fill="#ffe08a" stroke="${OUT}" stroke-width="3.6"/>`); s.push('</g>');
+      });
+      s.push(`<path d="M0 426 Q 200 408 400 424 T 800 420 L800 500 L0 500 Z" fill="#2a8a6a" stroke="${OUT}" stroke-width="4"/>`);
+      s.push(bgGrass(5207, 34, '#3a9a6a', '#4ab07a'));
+      s.push(bgFlowers(5209, 22, ['#ffd1e6', '#fff0a8', '#c9e6ff', '#ffb3d9'], 438, 490, 10));
+      [[180, 300], [330, 240], [460, 320], [600, 260], [720, 330], [90, 250], [400, 180], [560, 200]].forEach((p, i) => s.push(s4GlowDot(p[0], p[1], 6, i % 2 ? '#d9ff8a' : '#fff3a8')));
+      s.push(bgBokeh(5211, 10, '#d9ff8a', 160, 400));
+      break; }
+    case 53: { /* 달빛 덩굴 미로 */
+      s.push(skyFill('#0a1a3a', '#14305a', '#1f5a6a'));
+      s.push(bgSparkles(5301, 24, ['#ffffff', '#fff3a8', '#c9ecff'], 10, 220, 6));
+      s3Moon && s.push(s3Moon(170, 96, 40, '#fff3b8'));
+      /* 덩굴 아치 미로 */
+      const vine = (x, y, w, h) => `<path d="M${x} ${y + h} L${x} ${y + 40} Q ${x + w / 2} ${y - 30} ${x + w} ${y + 40} L${x + w} ${y + h}" fill="none" stroke="${OUT}" stroke-width="26"/><path d="M${x} ${y + h} L${x} ${y + 40} Q ${x + w / 2} ${y - 30} ${x + w} ${y + 40} L${x + w} ${y + h}" fill="none" stroke="#2f8a6a" stroke-width="16"/>`;
+      s.push(vine(30, 250, 240, 220) + vine(270, 210, 260, 260) + vine(530, 250, 240, 220));
+      [[70, 300], [190, 280], [300, 250], [420, 236], [540, 270], [660, 290]].forEach((p, i) => s.push(`<ellipse cx="${p[0]}" cy="${p[1]}" rx="16" ry="10" fill="${i % 2 ? '#3aa87a' : '#2f8a6a'}" stroke="${OUT}" stroke-width="3.4" transform="rotate(${i % 2 ? -28 : 28} ${p[0]} ${p[1]})"/>`));
+      [[110, 330, '#ff9fd0'], [380, 300, '#9fd8ff'], [640, 330, '#ffe08a']].forEach(p => s.push(`<path d="M${p[0] - 16} ${p[1]} Q ${p[0] - 12} ${p[1] - 22} ${p[0]} ${p[1] - 22} Q ${p[0] + 12} ${p[1] - 22} ${p[0] + 16} ${p[1]} Q ${p[0]} ${p[1] + 8} ${p[0] - 16} ${p[1]} Z" fill="${p[2]}" stroke="${OUT}" stroke-width="3.4"/><rect x="${p[0] - 4}" y="${p[1] + 2}" width="8" height="16" rx="4" fill="#fff6e8" stroke="${OUT}" stroke-width="3"/>`));
+      s.push(`<path d="M0 452 Q 200 434 400 448 T 800 444 L800 500 L0 500 Z" fill="#1a4a4a" stroke="${OUT}" stroke-width="4"/>`);
+      [[200, 470], [420, 464], [600, 472]].forEach(p => s.push(s4GlowDot(p[0], p[1], 7, '#d9ff8a')));
+      s.push(bgSparkles(5303, 18, ['#d9ff8a', '#fff3a8', '#9fd8ff'], 330, 488, 9));
+      s.push(bgBokeh(5305, 10, '#9fe0d6', 140, 400));
+      break; }
+    case 54: { /* 달콤 마법숲 세계수 옥좌 (지역 대왕보스) */
+      s.push(skyFill('#081f2a', '#0f4a3a', '#1f7a5a'));
+      s.push(bgSparkles(5401, 30, ['#d9ff8a', '#fff3a8', '#ffffff'], 10, 230, 7));
+      /* 세계수 줄기 */
+      s.push(`<path d="M300 500 Q 250 300 310 140 L330 40 L470 40 L490 140 Q 550 300 500 500 Z" fill="#5a3a28" stroke="${OUT}" stroke-width="5"/>`);
+      for (let i = 0; i < 7; i++) s.push(`<path d="M${320 + i * 24} 480 Q ${300 + i * 28} 280 ${340 + i * 18} 70" fill="none" stroke="${i % 2 ? '#7a5238' : '#452c1e'}" stroke-width="7" opacity=".8"/>`);
+      /* 세계수 잎 + 왕관 같은 수관 */
+      [[200, 90, 70, '#2a8a5a'], [330, 50, 84, '#3aa86a'], [470, 50, 84, '#3aa86a'], [600, 90, 70, '#2a8a5a'], [400, 20, 80, '#4ab87a']].forEach(c => s.push(`<circle cx="${c[0]}" cy="${c[1]}" r="${c[2]}" fill="${c[3]}" stroke="${OUT}" stroke-width="4"/>`));
+      /* 룬 빛 줄기 */
+      [[360, 200], [440, 240], [395, 320], [455, 380], [370, 420]].forEach((p, i) => s.push(s4GlowDot(p[0], p[1], 7, i % 2 ? '#d9ff8a' : '#ffe08a')));
+      /* 뿌리 옥좌 */
+      let th = '<g transform="translate(400 440)">';
+      th += `<path d="M-130 0 Q -150 -60 -110 -110 Q -70 -150 0 -150 Q 70 -150 110 -110 Q 150 -60 130 0 Z" fill="#6a8a4a" stroke="${OUT}" stroke-width="4"/>`;
+      th += `<path d="M-96 -10 Q -110 -64 -76 -96 Q -50 -122 0 -122 Q 50 -122 76 -96 Q 110 -64 96 -10 Z" fill="#9fd87a" stroke="${OUT}" stroke-width="3.6"/>`;
+      th += `<path d="M-76 -150 L-56 -200 L-24 -170 L0 -214 L24 -170 L56 -200 L76 -150 Z" fill="#ffe08a" stroke="${OUT}" stroke-width="4"/><circle cx="0" cy="-184" r="8" fill="#ff8fb8" stroke="${OUT}" stroke-width="3"/>`;
+      th += `<circle cx="0" cy="-70" r="26" fill="#fff3a8" stroke="${OUT}" stroke-width="3.6"/><path d="M0 -88 L8 -74 L24 -72 L12 -60 L15 -44 L0 -52 L-15 -44 L-12 -60 L-24 -72 L-8 -74 Z" fill="#4ab07a" stroke="${OUT}" stroke-width="2.8"/>`;
+      th += '</g>';
+      s.push(th);
+      /* 덩굴 뿌리 */
+      [[120, 470], [680, 470], [230, 480], [570, 480]].forEach((p, i) => s.push(`<path d="M${p[0]} 500 Q ${p[0] + (i < 2 ? 30 : -30)} 470 ${p[0] + (i < 2 ? 70 : -70)} 446" fill="none" stroke="${OUT}" stroke-width="16"/><path d="M${p[0]} 500 Q ${p[0] + (i < 2 ? 30 : -30)} 470 ${p[0] + (i < 2 ? 70 : -70)} 446" fill="none" stroke="#5a7a3a" stroke-width="9"/>`));
+      s.push(`<path d="M0 470 Q 200 452 400 464 T 800 460 L800 500 L0 500 Z" fill="#1a5a4a" stroke="${OUT}" stroke-width="4"/>`);
+      s.push(bgSparkles(5403, 20, ['#d9ff8a', '#fff3a8', '#ffd1e6'], 380, 492, 10));
+      s.push(bgBokeh(5405, 10, '#d9ff8a', 120, 400));
+      break; }
+    /* ================= 지역 5: 우주 젤리 성 (55~60) ================= */
+    case 55: { /* 별똥별 계류장 */
+      s.push(skyFill('#0a0630', '#1a1058', '#2a2a8a'));
+      s.push(bgSparkles(5501, 34, ['#ffffff', '#fff3a8', '#9fd8ff'], 10, 280, 6));
+      /* 혜성 */
+      [[120, 70, 130], [560, 86, 110], [680, 180, 84], [260, 160, 90]].forEach((m, i) => { const c = ['#fff3a8', '#9fd8ff', '#ff9fd0', '#ffe08a'][i % 4]; s.push(`<line x1="${m[0]}" y1="${m[1]}" x2="${m[0] - m[2]}" y2="${m[1] + m[2] * .55}" stroke="${c}" stroke-width="4" stroke-linecap="round" opacity=".8"/>` + s3Star(m[0], m[1], 9, c)); });
+      /* 멀리 행성 */
+      s.push(cir(680, 120, 44, '#ff9cc8', { sw: 4 }) + `<ellipse cx="680" cy="120" rx="66" ry="14" fill="none" stroke="#ffe08a" stroke-width="5" transform="rotate(-18 680 120)"/>`);
+      /* 발사대 */
+      s.push(`<path d="M0 430 Q 200 410 400 424 T 800 420 L800 500 L0 500 Z" fill="#2a2a78" stroke="${OUT}" stroke-width="4"/>`);
+      let rk = '<g transform="translate(300 400)">';
+      rk += `<rect x="-64" y="0" width="128" height="30" rx="8" fill="#4a4a9a" stroke="${OUT}" stroke-width="4"/>`;
+      rk += `<path d="M-36 0 Q -44 -120 0 -190 Q 44 -120 36 0 Z" fill="#e6f0ff" stroke="${OUT}" stroke-width="4"/>`;
+      rk += `<path d="M-36 -40 Q -74 -20 -74 14 L-36 0 Z" fill="#ff9cc8" stroke="${OUT}" stroke-width="4"/><path d="M36 -40 Q 74 -20 74 14 L36 0 Z" fill="#ff9cc8" stroke="${OUT}" stroke-width="4"/>`;
+      rk += `<circle cx="0" cy="-96" r="20" fill="#9fd8ff" stroke="${OUT}" stroke-width="4"/><circle cx="-6" cy="-102" r="6" fill="#ffffff" opacity=".8"/>`;
+      rk += `<path d="M-16 14 Q -10 40 0 50 Q 10 40 16 14 Z" fill="#ffd75e" stroke="${OUT}" stroke-width="3.6"/><path d="M-8 20 Q -4 36 0 42 Q 4 36 8 20 Z" fill="#ff9cc8"/>`;
+      rk += '</g>';
+      s.push(rk);
+      /* 관제탑 */
+      s.push(`<g transform="translate(600 420)"><rect x="-44" y="-90" width="88" height="94" rx="10" fill="#4a4a9a" stroke="${OUT}" stroke-width="4"/><rect x="-56" y="-124" width="112" height="44" rx="12" fill="#9fd8ff" stroke="${OUT}" stroke-width="4"/><line x1="0" y1="-124" x2="0" y2="-170" stroke="${OUT}" stroke-width="5"/><circle cx="0" cy="-176" r="9" fill="#ff9cc8" stroke="${OUT}" stroke-width="3.6"/><rect x="-14" y="-50" width="28" height="54" rx="8" fill="#ffd75e" stroke="${OUT}" stroke-width="3.6"/></g>`);
+      s.push(bgBokeh(5503, 10, '#9fd8ff', 120, 400));
+      break; }
+    case 56: { /* 토성 고리 정원 */
+      s.push(skyFill('#0c0a34', '#1f1a6a', '#3a2a8a'));
+      s.push(bgSparkles(5601, 34, ['#ffffff', '#fff3a8', '#ffd1e6'], 10, 270, 6));
+      /* 토성 */
+      s.push(`<ellipse cx="560" cy="150" rx="140" ry="38" fill="none" stroke="${OUT}" stroke-width="22" transform="rotate(-16 560 150)" opacity=".9"/>`);
+      s.push(`<ellipse cx="560" cy="150" rx="140" ry="38" fill="none" stroke="#ffe08a" stroke-width="13" transform="rotate(-16 560 150)"/>`);
+      s.push(cir(560, 150, 74, '#ffd0a0', { sw: 5 }) + `<path d="M486 130 Q 560 156 634 130" fill="none" stroke="#e6a868" stroke-width="9" opacity=".8"/><path d="M490 176 Q 560 198 630 176" fill="none" stroke="#e6a868" stroke-width="7" opacity=".7"/>`);
+      s.push(`<ellipse cx="560" cy="150" rx="140" ry="38" fill="none" stroke="#ffe08a" stroke-width="9" stroke-dasharray="70 230" transform="rotate(-16 560 150)"/>`);
+      /* 고리 위 정원 섬 */
+      s.push(s4Island(230, 330, .95, '#a8e68a') + s4Island(400, 300, .68, '#ffd0ec'));
+      [[180, 316], [230, 310], [280, 318], [384, 292], [416, 292]].forEach((p, i) => s.push(flower5(p[0], p[1], 11, ['#ffd1e6', '#fff3a8', '#c9e6ff'][i % 3], '#ffe07a', 2.4)));
+      s.push(`<path d="M0 452 Q 200 432 400 446 T 800 442 L800 500 L0 500 Z" fill="#2a2a78" stroke="${OUT}" stroke-width="4"/>`);
+      s.push(`<path d="M260 500 Q 360 452 430 442 Q 480 434 540 444 Q 600 458 620 500 Z" fill="#ffd0a0" stroke="${OUT}" stroke-width="4" opacity=".55"/>`);
+      s.push(bgSparkles(5603, 16, ['#fff3a8', '#ffffff'], 390, 490, 9));
+      s.push(bgBokeh(5605, 10, '#ffe08a', 130, 400));
+      break; }
+    case 57: { /* 은하 젤리 공장 (중간보스) */
+      s.push(skyFill('#0f0a3a', '#2a1a6a', '#4a2a8a'));
+      /* 공장 벽 + 파이프 */
+      s.push(`<rect x="0" y="80" width="800" height="420" fill="#2f2468"/>`);
+      for (let i = 0; i < 4; i++) s.push(`<rect x="${20 + i * 200}" y="100" width="26" height="300" rx="10" fill="#4a3a9a" stroke="${OUT}" stroke-width="4"/>`);
+      s.push(`<rect x="0" y="180" width="800" height="34" fill="#ff9cc8" stroke="${OUT}" stroke-width="4"/><rect x="0" y="220" width="800" height="22" fill="#9fd8ff" stroke="${OUT}" stroke-width="4"/>`);
+      /* 젤리 통 3개 */
+      [130, 400, 670].forEach((x, i) => {
+        s.push(`<rect x="${x - 70}" y="250" width="140" height="170" rx="22" fill="#c9ecff" stroke="${OUT}" stroke-width="4" opacity=".55"/>`);
+        s.push(`<path d="M${x - 62} 360 Q ${x - 30} 330 ${x} 352 Q ${x + 30} 374 ${x + 62} 344 L${x + 62} 400 Q ${x} 422 ${x - 62} 400 Z" fill="${['#ff9cc8', '#ffd75e', '#9fe0b8'][i]}" stroke="${OUT}" stroke-width="3.6"/>`);
+        s.push(s4GlowDot(x, 300, 6, '#9fd8ff') + s4GlowDot(x - 30, 322, 5, '#ffffff') + s4GlowDot(x + 32, 316, 5, '#ffffff'));
+        s.push(`<rect x="${x - 78}" y="236" width="156" height="22" rx="8" fill="#8a7ad8" stroke="${OUT}" stroke-width="4"/>`);
+      });
+      /* 컨베이어 벨트 */
+      s.push(`<rect x="40" y="424" width="720" height="30" rx="12" fill="#5a4aa8" stroke="${OUT}" stroke-width="4"/>`);
+      [90, 190, 290, 390, 490, 590, 690].forEach((x, i) => s.push(cir(x, 440, 10, '#ffd75e', { sw: 3.4 }) + s4Candy(150 + i * 80, 410, 13, ['#ff8fbe', '#9fd8ff', '#ffe08a', '#c9b8ff', '#9fe0b8'][i % 5])));
+      /* 톱니 */
+      [60, 740].forEach((x) => s.push(`<circle cx="${x}" cy="140" r="36" fill="#ffd75e" stroke="${OUT}" stroke-width="10" stroke-dasharray="10 9"/><circle cx="${x}" cy="140" r="14" fill="#fff8ea" stroke="${OUT}" stroke-width="4"/>`));
+      s.push(bgSparkles(5701, 16, ['#ff9fd0', '#9fd8ff', '#fff3a8'], 240, 480, 9));
+      s.push(bgBokeh(5703, 10, '#ffb3e6', 120, 400));
+      break; }
+    case 58: { /* 블랙홀 놀이터 */
+      s.push(skyFill('#05031a', '#150a3a', '#2a1060'));
+      s.push(bgSparkles(5801, 36, ['#ffffff', '#9fd8ff', '#ff9fd0'], 10, 280, 6));
+      /* 블랙홀 소용돌이 */
+      s.push(`<ellipse cx="400" cy="200" rx="210" ry="66" fill="none" stroke="#ff6fd0" stroke-width="18" opacity=".45" transform="rotate(-12 400 200)"/>`);
+      s.push(`<ellipse cx="400" cy="200" rx="160" ry="46" fill="none" stroke="#ffd75e" stroke-width="12" opacity=".7" transform="rotate(-12 400 200)"/>`);
+      s.push(`<ellipse cx="400" cy="200" rx="106" ry="30" fill="none" stroke="#ffffff" stroke-width="7" opacity=".8" transform="rotate(-12 400 200)"/>`);
+      s.push(cir(400, 200, 58, '#0a0620', { sw: 5 }) + `<circle cx="400" cy="200" r="72" fill="none" stroke="#c9b0ff" stroke-width="6" opacity=".55"/>`);
+      s.push(s4GlowDot(330, 180, 5, '#ffffff') + s4GlowDot(480, 214, 4, '#9fd8ff') + s4GlowDot(420, 160, 4, '#ff9fd0'));
+      /* 우주 놀이터 미끄럼틀 + 그네 */
+      s.push(`<g transform="translate(170 420)"><path d="M-50 0 L-20 -80 L30 -80 L70 0" fill="none" stroke="${OUT}" stroke-width="12" stroke-linecap="round"/><path d="M-50 0 L-20 -80 L30 -80 L70 0" fill="none" stroke="#9fd8ff" stroke-width="6"/><path d="M-20 -80 Q 40 -40 70 0" fill="none" stroke="${OUT}" stroke-width="10"/><path d="M-20 -80 Q 40 -40 70 0" fill="none" stroke="#ff9fd0" stroke-width="5"/></g>`);
+      s.push(`<g transform="translate(640 420)"><line x1="-60" y1="0" x2="-60" y2="-86" stroke="${OUT}" stroke-width="8"/><line x1="60" y1="0" x2="60" y2="-86" stroke="${OUT}" stroke-width="8"/><line x1="-72" y1="-86" x2="72" y2="-86" stroke="${OUT}" stroke-width="10"/><line x1="0" y1="-86" x2="0" y2="-22" stroke="${OUT}" stroke-width="4"/><rect x="-22" y="-24" width="44" height="12" rx="5" fill="#ffe08a" stroke="${OUT}" stroke-width="3.4"/></g>`);
+      s.push(`<path d="M0 448 Q 200 430 400 444 T 800 440 L800 500 L0 500 Z" fill="#1f1460" stroke="${OUT}" stroke-width="4"/>`);
+      s.push(bgBokeh(5803, 12, '#ff6fd0', 120, 420));
+      s.push(bgSparkles(5805, 16, ['#ffffff', '#9fd8ff', '#ff9fd0'], 390, 490, 9));
+      break; }
+    case 59: { /* 별빛 은하 성문 */
+      s.push(skyFill('#080a30', '#171a5a', '#2a2a8a'));
+      s.push(bgSparkles(5901, 34, ['#ffffff', '#fff3a8', '#9fd8ff'], 10, 260, 6));
+      /* 은하수 띠 */
+      s.push(`<path d="M-20 150 Q 240 90 480 150 T 820 130" fill="none" stroke="#9fd8ff" stroke-width="46" opacity=".16" stroke-linecap="round"/>`);
+      s.push(`<path d="M-20 150 Q 240 90 480 150 T 820 130" fill="none" stroke="#c9b0ff" stroke-width="20" opacity=".24" stroke-linecap="round"/>`);
+      /* 성문 기둥 + 아치 */
+      let g2 = '<g transform="translate(400 448)">';
+      g2 += `<rect x="-210" y="-230" width="70" height="230" rx="14" fill="#4a44a8" stroke="${OUT}" stroke-width="5"/><rect x="140" y="-230" width="70" height="230" rx="14" fill="#4a44a8" stroke="${OUT}" stroke-width="5"/>`;
+      g2 += `<path d="M-140 -230 Q 0 -350 140 -230 L140 -180 Q 0 -280 -140 -180 Z" fill="#6a5ad8" stroke="${OUT}" stroke-width="4"/>`;
+      g2 += `<path d="M-140 -180 Q 0 -280 140 -180 Q 0 -240 -140 -180 Z" fill="#9fd8ff" opacity=".6"/>`;
+      g2 += s3Star(0, -300, 26, '#fff3a8') + s3Star(-80, -230, 11, '#9fd8ff') + s3Star(80, -230, 11, '#ff9fd0');
+      g2 += `<rect x="-210" y="-244" width="86" height="22" rx="8" fill="#ffd75e" stroke="${OUT}" stroke-width="4"/><rect x="124" y="-244" width="86" height="22" rx="8" fill="#ffd75e" stroke="${OUT}" stroke-width="4"/>`;
+      g2 += `<path d="M-60 0 L-60 -110 Q 0 -160 60 -110 L60 0 Z" fill="#8fd0ff" stroke="${OUT}" stroke-width="4" opacity=".85"/>`;
+      g2 += '</g>';
+      s.push(g2);
+      s.push(`<path d="M0 448 Q 200 430 400 444 T 800 440 L800 500 L0 500 Z" fill="#2a2a80" stroke="${OUT}" stroke-width="4"/>`);
+      s.push(`<path d="M300 500 Q 360 462 400 448 Q 440 438 500 448 Q 560 464 600 500 Z" fill="#9fd8ff" stroke="${OUT}" stroke-width="4" opacity=".5"/>`);
+      s.push(bgSparkles(5903, 18, ['#fff3a8', '#ffffff', '#9fd8ff'], 390, 490, 10));
+      s.push(bgBokeh(5905, 10, '#9fd8ff', 120, 400));
+      break; }
+    case 60: { /* 우주 젤리 성 옥좌 (시즌 4 최종) */
+      s.push(skyFill('#06031c', '#1a0a4a', '#3a147a'));
+      s.push(bgSparkles(6001, 40, ['#ffffff', '#fff3a8', '#ff9fd0', '#9fd8ff'], 10, 260, 7));
+      /* 은하 창 */
+      s.push(`<path d="M90 60 Q 400 0 710 60 L710 330 Q 400 380 90 330 Z" fill="#1f1468" stroke="${OUT}" stroke-width="6"/>`);
+      s.push(`<path d="M110 80 Q 400 26 690 80 L690 310 Q 400 354 110 310 Z" fill="#2a2a9a" opacity=".9"/>`);
+      s.push(`<path d="M130 230 Q 300 150 430 220 T 680 190" fill="none" stroke="#9fd8ff" stroke-width="20" opacity=".3" stroke-linecap="round"/>`);
+      s.push(s3Star(200, 140, 14, '#fff3a8') + s3Star(330, 110, 10, '#ff9fd0') + s3Star(470, 140, 16, '#9fd8ff') + s3Star(600, 120, 11, '#ffffff') + s3Star(540, 230, 9, '#ffe08a') + s3Star(250, 240, 9, '#ffffff'));
+      /* 젤리 탑 2개 */
+      [110, 690].forEach((x, i) => {
+        s.push(`<rect x="${x - 44}" y="240" width="88" height="240" rx="22" fill="${i ? '#9fd8ff' : '#ff9fd0'}" stroke="${OUT}" stroke-width="4" opacity=".92"/>`);
+        for (let r = 0; r < 4; r++) s.push(`<path d="M${x - 44} ${278 + r * 46} Q ${x} ${298 + r * 46} ${x + 44} ${278 + r * 46}" fill="none" stroke="#ffffff" stroke-width="6" opacity=".55"/>`);
+        s.push(`<ellipse cx="${x}" cy="240" rx="56" ry="14" fill="#fff3c9" stroke="${OUT}" stroke-width="4"/>`);
+      });
+      /* 우주 젤리 옥좌 */
+      let th = '<g transform="translate(400 448)">';
+      th += `<path d="M-130 0 L-130 -120 Q -96 -190 0 -190 Q 96 -190 130 -120 L130 0 Z" fill="#5a2fb8" stroke="${OUT}" stroke-width="5"/>`;
+      th += `<path d="M-104 -14 L-104 -112 Q -76 -164 0 -164 Q 76 -164 104 -112 L104 -14 Z" fill="#8a5ce0" stroke="${OUT}" stroke-width="4"/>`;
+      th += `<path d="M-88 -190 L-64 -250 L-28 -214 L0 -268 L28 -214 L64 -250 L88 -190 Z" fill="#ffe08a" stroke="${OUT}" stroke-width="4.4"/><circle cx="0" cy="-236" r="9" fill="#ff7fb0" stroke="${OUT}" stroke-width="3.4"/><circle cx="-52" cy="-224" r="5" fill="#9fd8ff" stroke="${OUT}" stroke-width="2.8"/><circle cx="52" cy="-224" r="5" fill="#9fd8ff" stroke="${OUT}" stroke-width="2.8"/>`;
+      th += `<path d="M-34 -14 Q -34 -84 0 -104 Q 34 -84 34 -14 Z" fill="#ffb3d9" stroke="${OUT}" stroke-width="4"/><circle cx="0" cy="-70" r="12" fill="#fff3a8" stroke="${OUT}" stroke-width="3"/>`;
+      th += `<rect x="-164" y="-12" width="328" height="24" rx="9" fill="#ffd75e" stroke="${OUT}" stroke-width="4"/>`;
+      th += '</g>';
+      s.push(th);
+      s.push(`<path d="M0 452 Q 200 434 400 448 T 800 444 L800 500 L0 500 Z" fill="#2a1478" stroke="${OUT}" stroke-width="4"/>`);
+      s.push(`<path d="M280 500 Q 350 466 400 450 Q 450 438 520 450 Q 590 466 620 500 Z" fill="#ffd75e" stroke="${OUT}" stroke-width="4" opacity=".5"/>`);
+      [[130, 110, '#ff9fd0'], [640, 100, '#9fd8ff'], [400, 50, '#fff3a8'], [250, 60, '#9fe0d6'], [560, 60, '#c9b0ff']].forEach((f, i) => {
+        for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4 + i * .3; s.push(`<line x1="${f[0]}" y1="${f[1]}" x2="${(f[0] + Math.cos(a) * 26).toFixed(1)}" y2="${(f[1] + Math.sin(a) * 26).toFixed(1)}" stroke="${f[2]}" stroke-width="4" stroke-linecap="round" opacity=".8"/>`); }
+      });
+      s.push(bgSparkles(6003, 24, ['#fff3a8', '#ffffff', '#ff9fd0', '#9fd8ff'], 380, 494, 10));
+      s.push(bgBokeh(6005, 12, '#ff9fd0', 110, 400));
+      break; }
+  }
+  return s.join('');
+}
+function bgArtS4(worldId) {
+  const light = worldId === 31 || worldId === 32 || worldId === 33 || worldId === 34 || worldId === 35 || worldId === 36
+    || worldId === 37 || worldId === 38 || worldId === 39;
+  return svgWrap(worldSceneS4(worldId) + bgVignette(light ? .2 : .38), '0 0 800 500', 'bg-scene', 'xMidYMid slice');
+}
+/* 시즌 1~3 배경 래퍼를 감싸서 시즌 4 월드(31~60)는 이 파일의 장면을 그린다 */
+const __bgArtS3Wrap = bgArt;
+bgArt = function (worldId) {
+  const total = WORLDS.length;
+  const id = ((worldId - 1) % total) + 1;
+  if (id >= 31) return bgArtS4(id);
+  return __bgArtS3Wrap(worldId);
+};
+
+/* ============================================================
    사운드 — Web Audio API 자체 합성 (외부 오디오 파일 0개)
    ============================================================ */
 const SFX = (function () {
@@ -3585,7 +4839,7 @@ function defaultState() {
     flags: { legend: false },
     formation: 'lead', skills: {}, mats: { starDust: 40, fairyTear: 4, rainbowShard: 1 },
     towerBest: 0, lastDaily: '',
-    titles: {}, equippedTitle: '', candies: 0, lastSpin: '', seasonTab: 1, speed: 1, lastChallenge: ''
+    titles: {}, equippedTitle: '', candies: 0, lastSpin: '', seasonTab: 1, regionTab: 1, speed: 1, lastChallenge: ''
   };
 }
 let state = defaultState();
@@ -3636,7 +4890,8 @@ function loadState() {
     state.equippedTitle = (typeof d.equippedTitle === 'string' && state.titles[d.equippedTitle] === 'owned') ? d.equippedTitle : '';
     state.candies = Math.max(0, Math.min(9, d.candies | 0));
     state.lastSpin = typeof d.lastSpin === 'string' ? d.lastSpin : '';
-    state.seasonTab = [1, 2, 3].includes(d.seasonTab) ? d.seasonTab : 1;
+    state.seasonTab = [1, 2, 3, 4].includes(d.seasonTab) ? d.seasonTab : 1;
+    state.regionTab = [1, 2, 3, 4, 5].includes(d.regionTab) ? d.regionTab : 1;
     // v5: 전투 배속(×1/×2)·오늘의 도전 완료일 (예전 세이브에는 없음 → 안전 기본값)
     state.speed = d.speed === 2 ? 2 : 1;
     state.lastChallenge = typeof d.lastChallenge === 'string' ? d.lastChallenge : '';
@@ -3775,7 +5030,7 @@ function fusePartner(it) {
 function fuseItem(uid) {
   const f = findItem(uid); if (!f || f.where !== 'inv') return null;
   const it = f.item;
-  if (it.grade >= 3) { SFX.deny(); toast('전설 장비는 더 합성할 수 없어요!'); return null; }
+  if (it.grade >= 4) { SFX.deny(); toast('신화 장비는 더 합성할 수 없어요!'); return null; }
   const partner = fusePartner(it);
   if (!partner) { SFX.deny(); toast('같은 부위·같은 등급 장비가 하나 더 필요해요!'); return null; }
   state.inv = state.inv.filter(x => x.uid !== it.uid && x.uid !== partner.uid);
@@ -3796,8 +5051,8 @@ function craftRecipe(id) {
   else if (rec.act === 'gems') { state.gems += rec.val; toast(`💎 하트젬 +${rec.val}!`, 'good'); }
   else if (rec.act === 'equip') {
     const it = newEquipItem(SLOTS[Math.floor(Math.random() * SLOTS.length)], rec.grade); state.inv.push(it);
-    if (it.grade === 3) state.flags.legend = true;
-    SFX.gacha(); if (it.grade === 3) setTimeout(() => SFX.legend(), 350);
+    if (it.grade >= 3) state.flags.legend = true;
+    SFX.gacha(); if (it.grade >= 3) setTimeout(() => SFX.legend(), 350);
     saveState(); updateCurrencies(); checkAch();
     openModal(`<div class="pull-title">🎁 ${rec.name} 개봉!</div>
       <div class="pull-single"><div class="pc-art g${it.grade}" style="--gc:${GRADES[it.grade].color};--gb:${GRADES[it.grade].bg}">${itemIcon(it.slot, it.grade)}</div>
@@ -3818,7 +5073,7 @@ function formationFrontIdx() {
 function lookOf(heroId) { return state.looks[heroId] || HERO_BY_ID[heroId].look; }
 function equipGrades() { const o = {}; SLOTS.forEach(s => { o[s] = state.equip[s] ? state.equip[s].grade : null; }); return o; }
 function statLine(st) { const p = []; if (st.atk) p.push('⚔ +' + st.atk); if (st.def) p.push('🛡 +' + st.def); if (st.hp) p.push('❤ +' + st.hp); return p.join(' · '); }
-function worldUnlocked(id) { return id === 1 || (state.cleared[(id - 1) + '-4'] || 0) > 0; }
+function worldUnlocked(id) { const pw = WORLDS[id - 2]; const last = pw ? pw.stages.length : 4; return id === 1 || (state.cleared[(id - 1) + '-' + last] || 0) > 0; }
 
 /* ---------- 토스트 · 모달 ---------- */
 function toast(msg, cls) {
@@ -3934,7 +5189,7 @@ function openIntroModal(nick) {
   openModal(`<div class="pull-title">🌈 말랑 먼작귀 용사단 출동!</div>
     <div class="modal-body" style="text-align:center;line-height:1.6">
       무지개 왕관을 훔쳐 별빛을 감춰 버린 <b>무지개 대마왕 글룸</b>!<br>
-      <b>${esc(nick || state.nick)} 용사단</b>과 함께 시즌 1~3, ${WORLDS.length}개 월드를 지나<br>별빛을 되찾아 줘요! ✨<br><br>
+      <b>${esc(nick || state.nick)} 용사단</b>과 함께 시즌 1~4, ${WORLDS.length}개 월드를 지나<br>별빛을 되찾아 줘요! ✨<br><br>
       <small>⚔️ 공격을 누르면 타이밍 바가 나타나요. 가운데 ★ 구간에서 톡 누르면 <b>크리티컬 ×1.8</b>!<br>
       🍓 딸기 → ☁️ 구름 → ⭐ 별 순서로 서로 강해요!<br>
       🛡️ <b>방어</b>를 고르면 적이 칠 때 <b>가드 반격</b>, 보스는 약점 속성으로 <b>실드 브레이크</b>, 🌈 <b>연계 게이지</b>가 차면 3인 합동 필살기!<br>
@@ -3972,61 +5227,107 @@ function renderMap() {
     <button class="extra-card wheel ${spinFree ? 'ready' : ''}" id="btn-wheel"><span class="ex-i">🎡</span><span>반짝 보물 룰렛<small>${spinFree ? '오늘의 무료 뽑기 1회 준비됨! 눌러서 돌려요!' : `무료 뽑기는 내일! 별코인 ${WHEEL_COST}★로 한 번 더!`}</small></span></button>`;
   $('#btn-daily').onclick = onDaily; $('#btn-tower').onclick = onTower; $('#btn-challenge').onclick = startChallenge; $('#btn-wheel').onclick = () => { SFX.click(); openWheel(); };
 
-  /* v5: 시즌 탭(시즌 1 / 시즌 2 / 시즌 3) + 시즌 배너 */
-  const sNow = [1, 2, 3].includes(state.seasonTab) ? state.seasonTab : 1;
+  /* v6: 시즌 탭(시즌 1~4) + 시즌 배너 + 시즌 4 지역 탭 */
+  const sNow = [1, 2, 3, 4].includes(state.seasonTab) ? state.seasonTab : 1;
   const sMeta = seasonMeta(sNow);
-  const wsSeason = WORLDS.filter(w => seasonOf(w.id) === sNow);
+  const wsAll = WORLDS.filter(w => seasonOf(w.id) === sNow);
+  const rNow = [1, 2, 3, 4, 5].includes(state.regionTab) ? state.regionTab : 1;
+  const wsSeason = sNow === 4 ? wsAll.filter(w => w.region === rNow) : wsAll;
   $$('#season-tabs .tab-btn').forEach(b => b.classList.toggle('on', +b.dataset.season === sNow));
-  const totalStg = wsSeason.reduce((a, w) => a + w.stages.length, 0);
-  const doneStg = wsSeason.reduce((a, w) => a + w.stages.filter((_, i) => (state.cleared[`${w.id}-${i + 1}`] || 0) > 0).length, 0);
-  const firstW = wsSeason[0];
+  const totalStg = wsAll.reduce((a, w) => a + w.stages.length, 0);
+  const doneStg = wsAll.reduce((a, w) => a + w.stages.filter((_, i) => (state.cleared[`${w.id}-${i + 1}`] || 0) > 0).length, 0);
+  const firstW = wsAll[0];
   const sOpen = worldUnlocked(firstW.id);
+  const sbBossId = sNow === 4 ? wsAll[wsAll.length - 1].boss : firstW.boss;
   const sb = $('#season-banner');
+  /* 시즌 4: 지역 탭 5곳 (각 6월드 = 24스테이지) */
+  const rTabs = $('#region-tabs'), rHead = $('#region-head');
+  if (rTabs && rHead) {
+    if (sNow === 4) {
+      rTabs.classList.remove('hidden'); rHead.classList.remove('hidden');
+      rTabs.innerHTML = S4_REGIONS.map(r => {
+        const rws = r.worlds.map(id => WORLDS[id - 1]);
+        const open = worldUnlocked(r.worlds[0]);
+        const rd = rws.reduce((a, w) => a + w.stages.filter((_, i) => (state.cleared[`${w.id}-${i + 1}`] || 0) > 0).length, 0);
+        const rt = rws.reduce((a, w) => a + w.stages.length, 0);
+        return `<button class="rt-btn ${r.id === rNow ? 'on' : ''} ${open ? '' : 'locked'}" data-region="${r.id}" role="tab" aria-label="지역 ${r.id} ${r.name}"><b>${r.ico} ${r.short || r.name}</b><small>${open ? `⭐ ${rd}/${rt}` : '🔒 잠김'}</small></button>`;
+      }).join('');
+      const rg = regionMeta(rNow); const rws = wsSeason;
+      const rOpen = worldUnlocked(rg.worlds[0]);
+      const rDone = rws.reduce((a, w) => a + w.stages.filter((_, i) => (state.cleared[`${w.id}-${i + 1}`] || 0) > 0).length, 0);
+      const rTotal = rws.reduce((a, w) => a + w.stages.length, 0);
+      const midW = WORLDS[rg.worlds[2] - 1], midBoss = MONSTERS[midW.boss], kingBoss = MONSTERS[rg.king];
+      rHead.innerHTML = `<div class="rh-banner ${rOpen ? '' : 'locked'}">
+        <span class="rh-ico">${rg.ico}</span>
+        <div class="rh-txt"><b>지역 ${rg.id} · ${rg.name}</b><small>${rg.sub}</small>
+          <div class="rh-chips"><span class="sb-chip">⭐ ${rDone}/${rTotal}</span><span class="sb-chip">🗺️ 월드 ${rws.length}개</span><span class="sb-chip">👹 중간보스 ${midBoss.name}</span><span class="sb-chip">👑 대왕보스 ${kingBoss.name}</span>${rOpen ? '' : `<span class="sb-chip">🔒 월드 ${rg.worlds[0] - 1} 보스를 물리치면 열려요!</span>`}</div></div>
+        <div class="rh-boss">${mobArt(rg.king, rOpen ? 'happy' : 'normal')}</div>
+      </div>`;
+    } else {
+      rTabs.classList.add('hidden'); rTabs.innerHTML = ''; rHead.classList.add('hidden'); rHead.innerHTML = '';
+    }
+  }
   if (sb) {
     const coinPct = Math.round((sMeta.coinBonus - 1) * 100), expPct = Math.round((sMeta.expBonus - 1) * 100);
-    const bossCnt = wsSeason.reduce((a, w) => a + w.stages.filter(st => st.boss).length, 0);
-    const monCnt = wsSeason.reduce((a, w) => a + w.mobs.length + 1, 0);
+    const bossCnt = wsAll.reduce((a, w) => a + w.stages.filter(st => st.boss).length, 0);
+    const monCnt = wsAll.reduce((a, w) => a + w.mobs.length + 1, 0);
     if (sOpen) {
       const isS1 = sNow === 1, s1Done = !!state.cleared['12-4'];
       sb.className = 'season-banner s' + sNow;
-      sb.innerHTML = `<span class="sb-ico">${sMeta.ico}</span><div class="sb-txt"><b>${sMeta.name}</b><small class="sb-chips"><span class="sb-chip">⭐ ${doneStg}/${totalStg}</span><span class="sb-chip">🗺️ 월드 ${wsSeason.length}개</span><span class="sb-chip">👾 몬스터 ${monCnt}종</span>${coinPct ? `<span class="sb-chip">💰 별코인 +${coinPct}%</span>` : ''}${expPct ? `<span class="sb-chip">🍬 경험치 +${expPct}%</span>` : ''}${bossCnt ? `<span class="sb-chip">👑 보스 ${bossCnt}종</span>` : ''}</small>${isS1 ? `<small>${s1Done ? '🏆 시즌 1 완주! ✨ 탭을 눌러 <b>시즌 2 · 반짝 너머</b>로 출발해요!' : `⭐ 진행 ${doneStg}/${totalStg} · 시즌 1을 완주하면 시즌 2가 열려요!`}</small>` : ''}</div><div class="sb-boss">${mobArt(firstW.boss, 'happy')}</div>`;
+      sb.innerHTML = `<span class="sb-ico">${sMeta.ico}</span><div class="sb-txt"><b>${sMeta.name}</b><small class="sb-chips"><span class="sb-chip">⭐ ${doneStg}/${totalStg}</span><span class="sb-chip">🗺️ 월드 ${wsAll.length}개</span>${sNow === 4 ? '<span class="sb-chip">🧭 지역 5곳</span>' : ''}<span class="sb-chip">👾 몬스터 ${monCnt}종</span>${coinPct ? `<span class="sb-chip">💰 별코인 +${coinPct}%</span>` : ''}${expPct ? `<span class="sb-chip">🍬 경험치 +${expPct}%</span>` : ''}${bossCnt ? `<span class="sb-chip">👑 보스 ${bossCnt}종</span>` : ''}</small>${isS1 ? `<small>${s1Done ? '🏆 시즌 1 완주! ✨ 탭을 눌러 <b>시즌 2 · 반짝 너머</b>로 출발해요!' : `⭐ 진행 ${doneStg}/${totalStg} · 시즌 1을 완주하면 시즌 2가 열려요!`}</small>` : (sNow === 4 ? `<small>아래 지역 탭에서 5개 지역을 골라요 · 매 지역 3번째 월드가 중간보스, 6번째 월드가 대왕보스!</small>` : '')}</div><div class="sb-boss">${mobArt(sbBossId, 'happy')}</div>`;
     } else {
       const prevW = WORLDS.find(w => w.id === firstW.id - 1);
-      const prevName = prevW ? `${prevW.id}-4 👑 ${MONSTERS[prevW.boss].name}` : '';
+      const prevLast = prevW ? prevW.stages.length : 4;
+      const prevName = prevW ? `${prevW.id}-${prevLast} 👑 ${MONSTERS[prevW.boss].name}` : '';
       sb.className = 'season-banner s' + sNow + ' locked';
-      sb.innerHTML = `<span class="sb-ico">${sMeta.ico}</span><div class="sb-txt"><b>${sMeta.name}</b><small>🔒 시즌 ${sNow - 1} 마지막 보스 ${prevName} 보스를 물리치면 열려요! · 새 월드 ${wsSeason.length}개 · 새 몬스터 ${monCnt}종${coinPct ? ` · 별코인 +${coinPct}%` : ''}</small></div><div class="sb-boss lock">${mobArt(firstW.boss, 'normal')}</div>`;
+      sb.innerHTML = `<span class="sb-ico">${sMeta.ico}</span><div class="sb-txt"><b>${sMeta.name}</b><small>🔒 시즌 ${sNow - 1} 마지막 보스 ${prevName} 보스를 물리치면 열려요! · 새 월드 ${wsAll.length}개 · 새 몬스터 ${monCnt}종${coinPct ? ` · 별코인 +${coinPct}%` : ''}</small></div><div class="sb-boss lock">${mobArt(sbBossId, 'normal')}</div>`;
     }
   }
+  const bossTag = stg => stg.tier === 'king' ? '<em class="king">대왕</em>' : stg.tier === 'mid' ? '<em class="mid">중간</em>' : stg.boss ? '<em>보스</em>' : '';
   const ws = wsSeason.map(w => {
     const unlocked = worldUnlocked(w.id);
     const stars = w.stages.map((_, i) => state.cleared[`${w.id}-${i + 1}`] || 0);
     const total = stars.reduce((a, b) => a + b, 0);
-    const allDone = stars[3] > 0;
+    const lastIdx = w.stages.length - 1;
+    const allDone = stars[lastIdx] > 0;
+    const maxStars = w.stages.length * 3;
+    const bossMon = MONSTERS[w.boss];
+    const bossCls = bossMon && bossMon.king ? ' king' : '';
     if (!unlocked) {
       const prev = WORLDS[w.id - 2];
       return `<div class="world-card locked" data-world="${w.id}">
-        <div class="wc-banner wbg-${w.id}"><div class="wc-scene">${bgArt(w.id)}</div><span class="wc-num">W${w.id}</span><div><h3>${w.ico} ${w.name}</h3><small>${w.sub}</small></div><div class="wc-boss lock">${mobArt(w.boss)}</div></div>
+        <div class="wc-banner wbg-${w.id}"><div class="wc-scene">${bgArt(w.id)}</div><span class="wc-num">W${w.id}</span><div><h3>${w.ico} ${w.name}</h3><small>${w.sub}</small></div><div class="wc-boss lock${bossCls}">${mobArt(w.boss)}</div></div>
         <div class="wc-lockmsg">🔒 월드 ${w.id - 1}「${prev.name}」보스를 물리치면 열려요!</div>
-        <div class="wc-stages">${w.stages.map((stg, i) => `<button class="stage-btn locked" data-w="${w.id}" data-s="${i + 1}" disabled><span class="sn">${w.id}-${i + 1}${stg.boss ? '<em>보스</em>' : ''}</span><span class="st off">🔒</span></button>`).join('')}</div>
+        <div class="wc-stages">${w.stages.map((stg, i) => `<button class="stage-btn locked ${stg.tier || ''}" data-w="${w.id}" data-s="${i + 1}" disabled><span class="sn">${w.id}-${i + 1}${bossTag(stg)}</span><span class="st off">🔒</span></button>`).join('')}</div>
       </div>`;
     }
     const stagesHtml = w.stages.map((stg, i) => {
       const s = stars[i]; const key = `${w.id}-${i + 1}`;
       const prevOk = i === 0 || stars[i - 1] > 0;
-      if (!prevOk) return `<button class="stage-btn locked" data-w="${w.id}" data-s="${i + 1}" disabled><span class="sn">${w.id}-${i + 1}${stg.boss ? '<em>보스</em>' : ''}</span><span class="st off">🔒</span></button>`;
-      return `<button class="stage-btn ${stg.boss ? 'boss' : ''} ${s > 0 ? 'cleared' : ''}" data-w="${w.id}" data-s="${i + 1}" aria-label="${w.id}-${i + 1} ${stg.name}"><span class="sn">${w.id}-${i + 1}${stg.boss ? '<em>보스</em>' : ''}</span><span class="st">${'⭐'.repeat(s)}${'·'.repeat(3 - Math.max(0, s))}</span></button>`;
+      const tierCls = stg.tier || '';
+      if (!prevOk) return `<button class="stage-btn locked ${tierCls}" data-w="${w.id}" data-s="${i + 1}" disabled><span class="sn">${w.id}-${i + 1}${bossTag(stg)}</span><span class="st off">🔒</span></button>`;
+      return `<button class="stage-btn ${stg.boss ? 'boss' : ''} ${tierCls} ${s > 0 ? 'cleared' : ''}" data-w="${w.id}" data-s="${i + 1}" aria-label="${w.id}-${i + 1} ${stg.name}"><span class="sn">${w.id}-${i + 1}${bossTag(stg)}</span><span class="st">${'⭐'.repeat(s)}${'·'.repeat(3 - Math.max(0, s))}</span></button>`;
     }).join('');
     return `<div class="world-card" data-world="${w.id}">
-      <div class="wc-banner wbg-${w.id}"><div class="wc-scene">${bgArt(w.id)}</div><span class="wc-num">W${w.id}</span><div><h3>${w.ico} ${w.name}</h3><small>${w.sub} · ${allDone ? '🏆 클리어!' : '⭐ ' + total + '/12'}</small></div><div class="wc-boss">${mobArt(w.boss, allDone ? 'happy' : 'normal')}</div></div>
+      <div class="wc-banner wbg-${w.id}"><div class="wc-scene">${bgArt(w.id)}</div><span class="wc-num">W${w.id}</span><div><h3>${w.ico} ${w.name}</h3><small>${w.sub} · ${allDone ? '🏆 클리어!' : '⭐ ' + total + '/' + maxStars}</small></div><div class="wc-boss${bossCls}">${mobArt(w.boss, allDone ? 'happy' : 'normal')}</div></div>
       <div class="wc-stages">${stagesHtml}</div>
     </div>`;
   }).join('');
   $('#world-list').innerHTML = ws;
 }
 function setSeasonTab(s) {
-  const n = [1, 2, 3].includes(+s) ? +s : 1;
+  const n = [1, 2, 3, 4].includes(+s) ? +s : 1;
   if (state.seasonTab === n) return false;
   state.seasonTab = n; SFX.click(); saveState();
+  renderMap();
+  const sc = $('#map-scroll'); if (sc) sc.scrollTop = 0;
+  return true;
+}
+/* v6: 시즌 4 지역 탭 (구름 사탕 하늘섬 · 반짝 얼음 궁전 · 별빛 무지개 광장 · 달콤 마법숲 · 우주 젤리 성) */
+function setRegionTab(r) {
+  const n = [1, 2, 3, 4, 5].includes(+r) ? +r : 1;
+  if (state.regionTab === n) return false;
+  state.regionTab = n; SFX.click(); saveState();
   renderMap();
   const sc = $('#map-scroll'); if (sc) sc.scrollTop = 0;
   return true;
@@ -4221,7 +5522,7 @@ function openLookModal(id) {
       <b>${LOOKS[lk].name}</b><small>${LOOKS[lk].desc}</small>${lk === cur ? '<span class="look-on">선택 중 ✓</span>' : ''}
     </button>`).join('');
   openModal(`<div class="modal-title">🎭 ${h.glyph} ${h.name} — 캐릭터 고르기</div>
-    <div class="modal-body" style="text-align:center"><small>마음에 드는 먼작귀 친구를 콕 찍어 골라요! 8종 모두 자유롭게 바꿀 수 있고, 외형은 능력치에 영향이 없어요.</small></div>
+    <div class="modal-body" style="text-align:center"><small>마음에 드는 먼작귀 친구를 콕 찍어 골라요! ${Object.keys(LOOKS).length}종 모두 자유롭게 바꿀 수 있고, 외형은 능력치에 영향이 없어요.</small></div>
     <div class="look-grid">${cells}</div>
     <div class="modal-btns"><button class="btn btn-white" onclick="closeModal()">닫기</button></div>`, {});
   $$('#modal-root [data-look]').forEach(b => b.onclick = () => {
@@ -4358,7 +5659,7 @@ function renderGacha() {
       <div class="gacha-banner">
         <div class="gb-top"><div class="gb-art">${itemIcon('weapon', 3)}</div><div><h2>✨ 별빛 장비 뽑기</h2><p>무기 ⚔️ · 방패 🛡️ · 모자 👑 · 망토 🧣</p></div></div>
         <p>착용하면 용사단 모두의 외형이 반짝 바뀌어요! 등급이 높을수록 능력치가 쑥쑥 커지고, 같은 등급 2개면 <b>세트 보너스</b>가 켜져요.</p>
-        <div class="rates">일반 58% · 고급 27% · 희귀 12% · 전설 3%<br><b>10회 뽑기는 희귀 이상 1개 보장!</b> (1회 100★ · 10회 900★)</div>
+        <div class="rates">일반 56% · 고급 26% · 희귀 13% · 전설 3.7% · 신화 1.3%<br><b>10회 뽑기는 희귀 이상 1개 보장!</b> (1회 100★ · 10회 900★)</div>
         <div class="gacha-btns">
           <button class="btn btn-blue btn-lg" id="btn-draw1">1회 뽑기<small>100 ★</small></button>
           <button class="btn btn-gold btn-lg" id="btn-draw10">10회 뽑기<small>900 ★ (10% 할인)</small></button>
@@ -4380,7 +5681,7 @@ function renderGacha() {
       <div class="sec-title">🎒 가방에 있는 장비 <small>${inv.length}개 · 같은 부위·같은 등급 2개를 🔀 합성하면 한 등급 위로 진화!</small></div>
       <div class="inv-list" id="inv-list">${inv.length ? inv.map(it => {
         const st = itemStats(it); const cost = enhanceCost(it); const gain = 20 + 25 * it.grade + it.lv * (12 + 8 * it.grade);
-        const canFuse = it.grade < 3 && !!fusePartner(it);
+        const canFuse = it.grade < 4 && !!fusePartner(it);
         return `<div class="inv-item g${it.grade}"><div class="eslot-ico" style="background:var(--gb)">${itemIcon(it.slot, it.grade)}</div>
           <div class="ii-info"><b>${EQUIP_NAMES[it.slot][it.grade]} +${it.lv} <span class="grade-tag">${GRADES[it.grade].name}</span></b><small>${SLOT_INFO[it.slot].icon} ${SLOT_INFO[it.slot].name} · ${statLine(st)}</small></div>
           <div class="ii-btns"><button class="btn btn-pink btn-xs" data-eq="${it.uid}">장착</button>${it.lv < MAX_ENHANCE ? `<button class="btn btn-gold btn-xs" data-enh="${it.uid}">강화 ${cost}★</button>` : ''}${canFuse ? `<button class="btn btn-purple btn-xs" data-fuse="${it.uid}" title="같은 부위·같은 등급 장비 2개를 합쳐 한 등급 위로!">🔀 합성</button>` : ''}<button class="btn btn-white btn-xs" data-salv="${it.uid}">분해 +${gain}★</button></div></div>`;
@@ -4405,7 +5706,7 @@ function doDraw(n) {
   for (let i = 0; i < n; i++) items.push(newEquipItem(null, rollGrade()));
   if (n === 10 && !items.some(it => it.grade >= 2)) { const last = items[n - 1]; last.grade = 2; }
   items.forEach(it => state.inv.push(it));
-  const hasLegend = items.some(it => it.grade === 3);
+  const hasLegend = items.some(it => it.grade >= 3);
   if (hasLegend) state.flags.legend = true;
   saveState();
   SFX.gacha(); if (hasLegend) setTimeout(() => SFX.legend(), 450);
@@ -4433,10 +5734,11 @@ function doDraw(n) {
    펫
    ============================================================ */
 function rollPet() {
-  const total = PETS.reduce((a, p) => a + p.w, 0);
+  const pool = PETS.filter(p => !p.bossPet);
+  const total = pool.reduce((a, p) => a + p.w, 0);
   let r = Math.random() * total;
-  for (const p of PETS) { r -= p.w; if (r < 0) return p; }
-  return PETS[0];
+  for (const p of pool) { r -= p.w; if (r < 0) return p; }
+  return pool[0];
 }
 function renderPets() {
   updateCurrencies();
@@ -4600,7 +5902,7 @@ function renderStartSelect() {
     </button>`;
   }).join('');
   const own = classOfLook(sel.look);
-  let note = sel.mode === 'new' ? '처음엔 4가지 시작 직업! 나머지는 모험하며 열려요' : (unlocked.length >= 8 ? '8종 직업 모두 고를 수 있어요!' : `이미 해금한 직업 ${unlocked.length}종 중에서 골라요`);
+  let note = sel.mode === 'new' ? '처음엔 4가지 시작 직업! 나머지는 모험하며 열려요' : (unlocked.length >= HEROES.length ? `${HEROES.length}종 직업 모두 고를 수 있어요!` : `이미 해금한 직업 ${unlocked.length}종 중에서 골라요`);
   if (!unlocked.includes(own)) note += ` · ${LOOKS[sel.look].name}의 원래 직업(${CLASS_SHORT[own]})은 아직 잠겨 있어요`;
   const cn = $('#ss-class-note'); if (cn) cn.textContent = note;
   $('#ss-classes').innerHTML = HEROES.map(x => {
@@ -4818,7 +6120,7 @@ function makeMember(heroId, idx, solo) {
 }
 function makeEnemy(mid, st, idx) {
   const m = MONSTERS[mid];
-  const e = { idx, mid, info: m, name: m.name, elem: m.elem, boss: !!m.boss, maxhp: st.hp, hp: st.hp, atk: st.atk, d: st.def, alive: true, rage: 0, atkBuff: 0, broken: 0, weak: null, shield: 0, shieldMax: 0, gold: false };
+  const e = { idx, mid, info: m, name: m.name, elem: m.elem, boss: !!m.boss, king: !!m.king, phase2: false, maxhp: st.hp, hp: st.hp, atk: st.atk, d: st.def, alive: true, rage: 0, atkBuff: 0, broken: 0, weak: null, shield: 0, shieldMax: 0, gold: false };
   if (e.boss) {
     e.weak = Object.keys(ELEMS).find(k => ELEMS[k].beats === e.elem) || null;
     e.shieldMax = Math.round(e.maxhp * 0.30); e.shield = e.shieldMax;
@@ -4872,6 +6174,7 @@ function beginBattle(cfg) {
     // v4.1: 시즌 2·3 스테이지에 들어가면 맵도 그 시즌 탭으로 맞춰 둔다
     const sTab = seasonOf(cfg.world.id);
     if (state.seasonTab !== sTab) { state.seasonTab = sTab; saveState(); }
+    if (sTab === 4) { const rgn = regionOfWorld(cfg.world.id); if (rgn && state.regionTab !== rgn.id) { state.regionTab = rgn.id; saveState(); } }
   } else {
     $('#bt-stage-name').textContent = `🗼 무한 도전 탑 ${cfg.floor}층`;
     $('#bt-stage-sub').textContent = `보스 러시 · 최고 기록 ${state.towerBest}층`;
@@ -4885,9 +6188,11 @@ function beginBattle(cfg) {
   refreshActions();
   const boss = B.enemies.find(e => e.boss);
   if (boss) {
-    banner(`👑 ${boss.name} 등장!!`, 'boss'); SFX.boss();
+    if (boss.king) { banner(`👑 지역 대왕보스 ${boss.name} 등장!!`, 'boss king'); SFX.boss(); }
+    else if (cfg.stage && cfg.stage.tier === 'mid') { banner(`👹 중간보스 ${boss.name} 등장!!`, 'boss'); SFX.boss(); }
+    else { banner(`👑 ${boss.name} 등장!!`, 'boss'); SFX.boss(); }
     const wk = boss.weak ? `${ELEMS[boss.weak].icon} ${ELEMS[boss.weak].name}` : '';
-    blog(`👑 ${boss.name} 등장! ${wk} 약점 공격으로 실드를 깨면 💫기절 + 피해 ×2!`);
+    blog(`👑 ${boss.name} 등장! ${wk} 약점 공격으로 실드를 깨면 💫기절 + 피해 ×2!` + (boss.king ? ' ⚠️ 체력 50% 이하에서 2차 각성해요!' : ''));
   }
   else if (B.goldHere) { banner('✨ 반짝반짝 황금 슬라임 등장!!', 'gold'); SFX.gold(); blog('✨ 황금 슬라임 발견! 잡으면 보너스 별코인이 와르르! 도망치기 전에 잡아요!'); }
   else {
@@ -4975,9 +6280,10 @@ function refreshPartyBars() {
 function refreshBoss() {
   const boss = B.enemies.find(e => e.boss);
   const bar = $('#bossbar');
-  if (!boss) { bar.classList.add('hidden'); return; }
+  if (!boss) { bar.classList.add('hidden'); bar.classList.remove('king'); return; }
   bar.classList.remove('hidden');
-  $('#boss-name').textContent = boss.name + (boss.broken > 0 ? ' 💫' : '');
+  bar.classList.toggle('king', !!boss.king);
+  $('#boss-name').textContent = (boss.king ? (boss.phase2 ? '💥 ' : '👑 ') : '') + boss.name + (boss.phase2 ? ' · 각성' : '') + (boss.broken > 0 ? ' 💫' : '');
   $('#boss-hp-txt').textContent = `${Math.max(0, Math.round(boss.hp))} / ${boss.maxhp}`;
   $('#boss-hp-fill').style.width = Math.max(0, Math.min(100, boss.hp / boss.maxhp * 100)) + '%';
   const srow = $('#shield-row'), sfill = $('#shield-fill'), stxt = $('#shield-txt'), slabel = $('#shield-label');
@@ -5535,6 +6841,7 @@ async function heroUlt(m) {
   else if (id === 'chef') { fxMagicCircle(he, '#ffb35c', 220); await castAnim(m); fxPetals(he, ['#ffd49a', '#fff0a8', '#ffb3c9', '#ffffff'], 16); healAll(0.45 * bo); popBuffIcons(); await sleep(200); await hitAll(m, 1.9 * bo, { fx: 'ring' }); }
   else if (id === 'idol') { fxMagicCircle(he, '#ff8fbb', 230); await castAnim(m); fxMeteors(9, ['#ff9ec0', '#ffe08a', '#c9e6ff', '#ffffff']); fxHearts(randEnemyEl(), '💗'); await hitAll(m, 3.0 * bo, { fx: 'heart' }); }
   else if (id === 'summoner') { fxMagicCircle(he, '#a8e6cf', 220); await castAnim(m); fxBeam(randEnemyEl(), '#a8e6cf'); await hitAll(m, 2.2 * bo, { fx: 'ring' }); fxHealWave(); healAll(0.15 * bo); popBuffIcons(); }
+  else if (id === 'luna') { fxMagicCircle(he, '#b9a6ff', 240); await castAnim(m); fxMeteors(13, ['#b9a6ff', '#ffe08a', '#8fd8ff', '#ffffff']); fxPetals(randEnemyEl() || he, ['#b9a6ff', '#ffd1e6', '#fff3a8'], 12); await hitAll(m, 3.1 * bo, { fx: 'ring' }); }
   refreshBoss();
   if (m.alive) setHeroExpr(m, 'normal');
   await sleep(160);
@@ -5593,6 +6900,8 @@ async function useHeroSkill(m, key) {
     case 'idol:s2': SFX.buff(); fxMagicCircle(he, '#ff8fbb', 190); await castAnim(m); fxPetals(he, ['#ffd1e3', '#fff2a8', '#c9f0ff', '#ffffff'], 14); addBuff('atk', Math.min(0.6, 0.30 * bo), 2); addBuff('crit', Math.min(0.45, 0.25 * bo), 2); popBuffIcons(); break;
     case 'summoner:s1': SFX.magic(); fxMagicCircle(he, '#a8e6cf', 170); await castAnim(m); popAtEl(he, '🧸 구름곰 소환!', 'buff'); fxPetals(randEnemyEl() || he, ['#cfe4ff', '#ffffff', '#a8e6cf'], 12); await hitRandom(m, 0.65 * bo, 3, { fx: 'ring' }); break;
     case 'summoner:s2': SFX.swing(); fxBeam(randEnemyEl(), '#a8e6cf'); await lungeAnim(m); await hitOne(m, 3.2 * bo, { fx: 'slash' }); break;
+    case 'luna:s1': SFX.magic(); fxMagicCircle(randEnemyEl() || he, '#b9a6ff', 190); await castAnim(m); fxMeteors(8, ['#b9a6ff', '#c9e6ff', '#ffe08a']); await hitAll(m, 1.35 * bo, { fx: 'ring' }); break;
+    case 'luna:s2': SFX.heal(); fxMagicCircle(he, '#b9a6ff', 180); await castAnim(m); fxHealWave(); fxPetals(he, ['#b9a6ff', '#ffd1e6', '#fff3a8', '#ffffff'], 12); addBuff('atk', Math.min(0.6, 0.25 * bo), 2); healAll(0.22 * bo); popBuffIcons(); SFX.buff(); break;
   }
   if (key === 's1') m.cd1 = sk.cd;
   if (key === 's2') m.cd2 = sk.cd;
@@ -5605,7 +6914,7 @@ async function useHeroSkill(m, key) {
 function companionChoice(m) {
   const avg = partyHpPct(); const id = m.hero.id;
   const ready = k => (k === 's1' ? m.cd1 <= 0 : k === 's2' ? m.cd2 <= 0 : true);
-  const healSkill = { momong: 's1', hachi: 's2', chef: 's1', mochi: 's2', ninja: 's2' }[id];
+  const healSkill = { momong: 's1', hachi: 's2', chef: 's1', mochi: 's2', ninja: 's2', luna: 's2' }[id];
   if (healSkill && ready(healSkill) && avg < 0.62) return healSkill;
   if (id === 'momong') { if (ready('s2') && B.buffs.atk.t <= 0) return 's2'; if (ready('s1')) return 's1'; }
   else if (id === 'hachi') { if (ready('s1')) return 's1'; if (ready('s2') && avg < 0.8) return 's2'; }
@@ -5615,6 +6924,7 @@ function companionChoice(m) {
   else if (id === 'chef') { if (ready('s2') && B.buffs.atk.t <= 0) return 's2'; if (ready('s1')) return 's1'; }
   else if (id === 'idol') { if (ready('s1')) return 's1'; if (ready('s2') && B.buffs.atk.t <= 0 && B.buffs.crit.t <= 0) return 's2'; }
   else if (id === 'summoner') { if (ready('s2')) return 's2'; if (ready('s1')) return 's1'; }
+  else if (id === 'luna') { if (ready('s2') && (B.buffs.atk.t <= 0 || avg < 0.7)) return 's2'; if (ready('s1')) return 's1'; }
   return 'basic';
 }
 async function companionBasic(m) {
@@ -5736,11 +7046,12 @@ async function enemyTurn() {
       continue;
     }
     if (e.boss) {
+      if (e.king && !e.phase2 && e.hp <= e.maxhp * 0.5) { await bossPhase2(e); if (!live(sid)) return; continue; }
       if (e.rage >= 100) { e.rage = 0; refreshBoss(); await bossRage(e); if (!live(sid)) return; }
       else {
         await enemyAttack(e, 1.0); if (!live(sid)) return;
         if (!aliveMembers().length) break;
-        e.rage = Math.min(100, e.rage + (B.kind === 'tower' ? 30 : 25));
+        e.rage = Math.min(100, e.rage + (B.kind === 'tower' ? 30 : e.king ? 34 : 25));
         refreshBoss();
         if (e.rage >= 100) { blog(`⚠️ ${e.name}의 분노가 가득 찼어요! 다음 공격이 위험해요!!`); banner('⚠️ 분노 폭발 직전!', 'rage'); SFX.boss(); }
       }
@@ -5773,9 +7084,31 @@ async function enemyAttack(e, mult) {
   } else dealToHero(m, raw);
   await sleep(260);
 }
+async function bossPhase2(e) {
+  const sid = B.sid;
+  const rg = e.info.rage2 || { name: '2차 각성', mult: 1.1, atkUp: 0.15 };
+  e.phase2 = true; e.rage = 0; e.atkBuff = Math.min(1.0, (e.atkBuff || 0) + (rg.atkUp || 0.15));
+  banner(`💥 ${e.name} 2차 각성!! ${rg.name}`, 'boss king');
+  flashStage(); shakeStage(); SFX.boss();
+  blog(`💥 ${e.name}이(가) 2차 각성했어요! 이제 분노 게이지가 더 빨리 차요!`);
+  const el = B.el.enemies[e.idx];
+  if (el) { el.classList.add('boss'); popAtEl(el, '각성!! 💥', 'buff'); }
+  await animClass(el, 'lunge-l', 520); if (!live(sid)) return;
+  const alive = aliveMembers();
+  for (const m of alive) {
+    if (!m.alive) continue;
+    const raw = e.atk * (rg.mult || 1.1) * (1 + (e.atkBuff || 0)) * (0.95 + Math.random() * 0.1);
+    dealToHero(m, raw);
+    await sleep(80); if (!live(sid)) return;
+  }
+  if (rg.heal) { const h = Math.round(e.maxhp * rg.heal); e.hp = Math.min(e.maxhp, e.hp + h); updateEnemyHp(e.idx); popAtEl(el, `+${h}`, 'heal'); }
+  e.shield = e.shieldMax; e.broken = 0;
+  shakeStage(); refreshBoss(); refreshPartyBars();
+  await sleep(420);
+}
 async function bossRage(e) {
   const sid = B.sid;
-  const rg = e.info.rage || { name: '분노 폭발', mult: 1.0 };
+  const rg = (e.king && e.phase2 && e.info.rage2) ? e.info.rage2 : (e.info.rage || { name: '분노 폭발', mult: 1.0 });
   banner(`⚠️ ${e.name}의 ${rg.name}!!`, 'rage');
   flashStage(); SFX.boss();
   const el = B.el.enemies[e.idx];
@@ -5862,7 +7195,7 @@ setInterval(battleWatchdog, 500);
 function nextStageTarget() {
   if (B.kind === 'tower') return { tower: B.floor + 1 };
   const w = B.world, s = B.stageIdx;
-  if (s < 4) return { wid: w.id, sidx: s + 1 };
+  if (s < w.stages.length) return { wid: w.id, sidx: s + 1 };
   if (w.id < WORLDS.length) return { wid: w.id + 1, sidx: 1 };
   return null;
 }
@@ -5875,7 +7208,9 @@ async function victory() {
   SFX.victory();
   B.party.forEach(m => { if (m.alive) { setHeroExpr(m, 'win'); animClass(B.el.heroes[m.idx], 'cheer', 520); } });
   fxHealWave(); fxPetals(B.el.heroes[B.leaderIdx] || null, ['#ffe08a', '#ffd1e0', '#c9e6ff', '#ffffff'], 14);
-  fxConfetti(38); SFX.confetti();
+  const isKingWin = B.stage && B.stage.tier === 'king';
+  fxConfetti(isKingWin ? 70 : 38); SFX.confetti();
+  if (isKingWin) { const rgn = B.world ? regionOfWorld(B.world.id) : null; banner(`🏆 ${rgn ? rgn.name : ''} 정복!! 👑 대왕보스 격파!`, 'ult'); SFX.levelup(); await sleep(260); fxConfetti(34); }
   await sleep(700);
   if (B.sid !== sid || !B.active) return;
 
@@ -5931,6 +7266,18 @@ async function victory() {
 
   let unlockedHero = null;
   if (!isTower && B.stage.boss) { const got = checkClassUnlock(B.world.id); if (got.length) unlockedHero = got[0]; }
+  /* v6: 시즌 4 지역 대왕보스 첫 격파 → 그 지역의 수호 펫 동료 획득! */
+  let unlockedPet = null, unlockedPetDup = false;
+  if (!isTower && first && B.stage.tier === 'king') {
+    const rgn = regionOfWorld(B.world.id);
+    if (rgn && PET_BY_ID[rgn.pet]) {
+      const op = state.pets.find(x => x.id === rgn.pet);
+      if (op) { unlockedPetDup = true; if (op.star < 5) op.star++; else state.coins += 200; }
+      else state.pets.push({ id: rgn.pet, star: 1 });
+      if (!state.activePet) state.activePet = rgn.pet;
+      unlockedPet = PET_BY_ID[rgn.pet];
+    }
+  }
   checkAch();
   saveState(); updateCurrencies();
 
@@ -5943,7 +7290,10 @@ async function victory() {
     const sFirst = Math.min(...ids), sLast = Math.max(...ids);
     const nextS = SEASONS[bs + 1];
     if (wId === sLast) {
-      msg = `🏆 시즌 ${bs} 「${SEASONS[bs].sub}」 완주!! 👑 ${bossNm} 격파! ` + (nextS ? `이제 ${nextS.ico} 시즌 ${bs + 1} 「${nextS.sub}」이 열렸어요!` : '모든 별빛과 꿈을 되찾았어요! 🌟');
+      msg = `🏆 시즌 ${bs} 「${SEASONS[bs].sub}」 완주!! 👑 ${bossNm} 격파! ` + (nextS ? `이제 ${nextS.ico} 시즌 ${bs + 1} 「${nextS.sub}」이 열렸어요!` : (bs === 4 ? '모든 별빛과 우주를 되찾았어요! 🌌✨' : '모든 별빛과 꿈을 되찾았어요! 🌟'));
+    } else if (B.stage.tier === 'king') {
+      const rgn = regionOfWorld(wId); const nxt = rgn ? S4_REGIONS.find(r => r.id === rgn.id + 1) : null;
+      msg = `🏆 「${rgn ? rgn.name : wName}」 지역 정복!! 👑 ${bossNm} 격파! ` + (nxt ? `다음 지역 「${nxt.ico} ${nxt.name}」이(가) 열렸어요!` : '');
     } else if (wId === sFirst && bs > 1) {
       msg = `🎉 「${wName}」 클리어! 시즌 ${bs} 순항 중 — 월드 ${wId + 1}「${WORLDS[wId].name}」이 열렸어요!`;
     } else {
@@ -5968,6 +7318,7 @@ async function victory() {
         ${goldBonus ? `<div class="res-row bonus"><span>✨ 황금 슬라임 보너스 ★</span><span class="gain">+${goldBonus}</span></div>` : ''}
         ${newCodex.length ? `<div class="res-row bonus"><span>📖 새 도감</span><span class="gain">${newCodex.slice(0, 3).join(', ')}${newCodex.length > 3 ? ' 외 ' + (newCodex.length - 3) + '종' : ''}</span></div>` : ''}
         ${unlockedHero ? `<div class="res-row bonus"><span>🎉 새 직업 해금!</span><span class="gain">${unlockedHero.glyph} ${unlockedHero.name}</span></div>` : ''}
+        ${unlockedPet ? `<div class="res-row bonus"><span>🐾 지역 수호 펫 동료!</span><span class="gain">${unlockedPet.name} ${'★'.repeat(unlockedPetDup ? Math.min(5, (state.pets.find(x => x.id === unlockedPet.id) || { star: 1 }).star) : 1)}${unlockedPetDup ? ' (별 UP!)' : ''}</span></div>` : ''}
       </div>
       ${ups ? `<div class="res-lvup">🎉 레벨 업! Lv.${beforeLv} → Lv.${state.lv} — 능력치가 쑥쑥 올랐어요!</div>` : ''}
       <div class="res-btns">
@@ -6049,6 +7400,11 @@ async function defeat() {
   $('#season-tabs').addEventListener('click', e => {
     const b = e.target.closest('.tab-btn'); if (!b) return;
     setSeasonTab(+b.dataset.season);
+  });
+  const rTabsEl = $('#region-tabs');
+  if (rTabsEl) rTabsEl.addEventListener('click', e => {
+    const b = e.target.closest('.rt-btn'); if (!b) return;
+    setRegionTab(+b.dataset.region);
   });
   $('#world-list').addEventListener('click', e => {
     const b = e.target.closest('.stage-btn'); if (!b || b.disabled) return;
@@ -6143,7 +7499,9 @@ async function defeat() {
     /* v4.1 시즌 2 */
     setSeasonTab, seasonOf, seasonMeta, SEASONS, S2_WORLDS, S2_MONSTERS,
     /* v5 시즌 3 · 배속 · 오늘의 도전 · 컷인 */
-    challengeInfo, startChallenge, toggleSpeed, ultCutin, S3_WORLDS, S3_MONSTERS, SPEED_TIMING_MUL
+    challengeInfo, startChallenge, toggleSpeed, ultCutin, S3_WORLDS, S3_MONSTERS, SPEED_TIMING_MUL,
+    /* v6 시즌 4 · 지역 탭 · 대왕보스 2차 각성 */
+    setRegionTab, regionOfWorld, regionMeta, S4_REGIONS, S4_WORLDS, S4_MONSTERS, bossPhase2
   };
 })();
 
