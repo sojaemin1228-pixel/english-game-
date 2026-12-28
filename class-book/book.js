@@ -187,8 +187,6 @@
       var el = $id(id);
       if (el && document.activeElement !== el) el.value = b[map[id]] || '';
     });
-    var pub = $id('bkPublic');
-    if (pub) pub.checked = !!b.publicMode;
     // 표지 무드/스타일 selects
     var selT = $id('bkCoverTheme');
     if (selT && !selT.options.length) {
@@ -206,9 +204,9 @@
     if (ps) ps.innerHTML = ['A4', 'A5'].map(function (s) {
       return '<button type="button" class="chip' + (b.pageSize === s ? ' active' : '') + '" data-pagesize="' + s + '">' + s + (s === 'A5' ? ' (작은 책)' : '') + '</button>';
     }).join('');
-    // 작성자 표기
+    // 작성자 표기 — 우리 반 학생·학부모 공유 기준 기본값은 '번호 · 이름 표시'(both)
     var ad = $id('ctlAuthorDisplay');
-    if (ad) ad.innerHTML = [{ id: 'number', name: '번호만 표시' }, { id: 'both', name: '번호 · 이름 표시' }].map(function (o) {
+    if (ad) ad.innerHTML = [{ id: 'both', name: '번호 · 이름 표시' }, { id: 'number', name: '번호만 표시' }].map(function (o) {
       return '<button type="button" class="chip' + (b.authorDisplay === o.id ? ' active' : '') + '" data-authdisp="' + o.id + '">' + o.name + '</button>';
     }).join('');
     // 검수 체크리스트
@@ -651,22 +649,14 @@
     });
     $id('bkCoverTheme').addEventListener('change', function (e) { state.book.coverTheme = e.target.value; renderCover(); CB.save(); });
     $id('bkCoverStyle').addEventListener('change', function (e) { state.book.coverStyle = e.target.value; renderCover(); CB.save(); });
-    $id('bkPublic').addEventListener('change', function (e) {
-      state.book.publicMode = e.target.checked;
-      if (e.target.checked) state.book.authorDisplay = 'number';
-      renderBookForm(); CB.save();
-      CB.toast(e.target.checked ? '학부모 공개용 — 작성자 이름은 가리고 번호만 표기해요' : '학급 감상용 — 번호와 이름을 함께 표기해요');
-    });
     $id('bookForm').addEventListener('click', function (e) {
       var ps = e.target.closest('[data-pagesize]');
       if (ps) { state.book.pageSize = ps.getAttribute('data-pagesize'); renderBookForm(); CB.save(); return; }
       var ad = e.target.closest('[data-authdisp]');
       if (ad) {
-        if (state.book.publicMode && ad.getAttribute('data-authdisp') === 'both') {
-          CB.toast('공개용 문집은 번호만 표시해요. 이름도 같이 보이려면 “학부모 공개용”을 끄세요.');
-          return;
-        }
-        state.book.authorDisplay = ad.getAttribute('data-authdisp'); renderBookForm(); CB.save(); CB.renderBookRelated(); return;
+        state.book.authorDisplay = ad.getAttribute('data-authdisp'); renderBookForm(); CB.save(); CB.renderBookRelated();
+        CB.toast(state.book.authorDisplay === 'number' ? '작성자 이름을 가리고 번호만 표시해요' : '우리 반 학생·학부모 공유 기준 기본값이 번호 · 이름 표시예요');
+        return;
       }
       var ck = e.target.closest('[data-check]');
       if (ck) {

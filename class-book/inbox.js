@@ -839,7 +839,7 @@ function doPost(e) {
     }
     var pn = $('privacyNote');
     if (pn) {
-      var nameHint = '🔒 <b>번호와 이름</b>을 써 주세요. (문집에 실릴 때 선생님이 이름을 가릴 수 있어요.) ';
+      var nameHint = '🔒 <b>번호와 이름</b>을 써 주세요. (우리 반 문집에 번호 · 이름이 함께 실려요.) ';
       if (target.url || target.email) {
         pn.innerHTML = nameHint + '글은 이 기기에 저장되고, <b>📤 선생님께 제출하기</b>를 누르면 ' +
           (target.url ? '선생님 제출함(Google 스프레드시트)' : '선생님 이메일') +

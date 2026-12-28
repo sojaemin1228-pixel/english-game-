@@ -108,13 +108,13 @@
       coverStyle: 'watercolor',
       note: '우리 반 친구들이 한 해 동안 마음에 담아 둔 문장들을 모았습니다.\n한 페이지를 넘길 때마다 친구의 마음이 조용히 반짝입니다.',
       colophon: '이 책은 우리 반 친구들의 시, 글귀, 일기, 수필을 모아 만들었습니다.',
-      publicMode: true,
-      authorDisplay: 'number',
+      // v4.1: 우리 반 학생·학부모 공유 기준 기본값 — 작성자 표기는 '번호 · 이름 표시'(both)
+      authorDisplay: 'both',
       pageSize: 'A4'
     };
   }
   var CHECK_ITEMS = [
-    { id: 'realname', text: '글 속에 친구 이름 · 학교명 · 학급 정보가 없어요' },
+    { id: 'realname', text: '글 내용에 다른 친구 이름 · 학교명 · 학급 정보가 없어요' },
     { id: 'peer', text: '친구 별명·놀림 등으로 특정되거나 갈등이 드러나는 내용이 없어요' },
     { id: 'family', text: '가족의 직업 · 형편 · 건강 같은 사생활이 없어요' },
     { id: 'photo', text: '학생 얼굴 사진은 넣지 않았어요 (내가 그린 그림 · 풍경 사진만)' },
@@ -175,7 +175,7 @@
     return { url: '', saveMode: 'append', email: '', emailOn: false, autoRefresh: true, lastSyncAt: 0, lastSyncNew: 0, lastSyncUpd: 0, lastCount: 0 };
   }
   var state = {
-    v: 3,
+    v: 4,
     works: [],
     book: defaultBook(),
     collect: { from: 1, to: 28 },
@@ -246,7 +246,7 @@
   CB.save = function () {
     try {
       localStorage.setItem(storeKey(), JSON.stringify({
-        v: 3, works: state.works, book: state.book, collect: state.collect, checks: state.checks, share: state.share, submit: state.submit, backupAt: state.backupAt
+        v: 4, works: state.works, book: state.book, collect: state.collect, checks: state.checks, share: state.share, submit: state.submit, backupAt: state.backupAt
       }));
     } catch (e) {
       CB.toast('저장 공간이 부족해요. 사진을 줄이거나 JSON 백업을 받아 두세요.');
@@ -274,6 +274,12 @@
       if (state.submit.saveMode !== 'upsert') state.submit.saveMode = 'append';
       state.backupAt = data.backupAt || 0;
       if (CB.ui.classCode && !state.book.className) state.book.className = CB.ui.classCode;
+      // v4.1: 예전 기본값('번호만 표시')으로 저장돼 있던 교사 브라우저도 한 번만 '번호 · 이름 표시'로 옮겨요.
+      if ((data.v || 0) < 4) {
+        state.book.authorDisplay = 'both';
+        delete state.book.publicMode;
+        CB.save();
+      }
     } catch (e) {
       state.works = CB.ui.student ? [] : SAMPLE_WORKS.map(function (w) { return JSON.parse(JSON.stringify(w)); });
       state.book = defaultBook();
@@ -380,7 +386,7 @@
     var b = state.book;
     var no = String(w.authorNo || '').trim();
     var name = String(w.authorName || '').trim();
-    var numberOnly = mode === 'number' || (mode !== 'both' && (b.publicMode || b.authorDisplay === 'number'));
+    var numberOnly = mode === 'number' || (mode !== 'both' && b.authorDisplay === 'number');
     if (numberOnly) return no ? no + '번' : '작품';
     return [no ? no + '번' : '', name].filter(Boolean).join(' · ') || '작품';
   }

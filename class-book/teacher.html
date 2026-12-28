@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Nanum+Myeongjo:wght@400;700;800&family=Nanum+Pen+Script&family=Gaegu:wght@400;700&family=Gowun+Dodum&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=4">
+<link rel="stylesheet" href="style.css?v=4.1">
 </head>
 <body class="teacher-page teacher-locked" data-role="teacher">
 
@@ -104,7 +104,7 @@
           </div>
           <div class="submit-status" id="submitStatus" aria-live="polite"></div>
 
-          <p class="privacy-note" id="privacyNote">🔒 <b>번호와 이름</b>을 써 주세요. (문집에 실릴 때 선생님이 이름을 가릴 수 있어요.) 글은 이 기기에 저장되고, <b>📤 선생님께 제출하기</b>를 누르면 선생님 제출함(Google 스프레드시트)에 저장돼요. 제출함이 없을 때는 <b>📤 QR로 내보내기</b>로 넘겨 주세요.</p>
+          <p class="privacy-note" id="privacyNote">🔒 <b>번호와 이름</b>을 써 주세요. (우리 반 문집에 번호 · 이름이 함께 실려요.) 글은 이 기기에 저장되고, <b>📤 선생님께 제출하기</b>를 누르면 선생님 제출함(Google 스프레드시트)에 저장돼요. 제출함이 없을 때는 <b>📤 QR로 내보내기</b>로 넘겨 주세요.</p>
         </div>
 
         <div class="preview-col">
@@ -220,10 +220,9 @@
           </div>
 
           <div class="toggles">
-            <label class="toggle-row">
-              <input type="checkbox" id="bkPublic" checked>
-              <span><b>학부모 공개용 문집</b><small>작성자 이름은 가리고 번호만 표기해요. 공개 전 아래 검수 체크리스트를 꼭 확인하세요.</small></span>
-            </label>
+            <div class="toggle-row share-default">
+              <span><b>우리 반 학생 · 학부모 공유용 문집</b><small>우리 반 학생·학부모 공유 기준 기본값이 번호 · 이름 표시예요. 이름을 가리려면 아래 작성자 표기에서 “번호만 표시”를 골라요.</small></span>
+            </div>
             <div class="studio-row">
               <div><span class="ctl-label">페이지 크기</span><div class="chips" id="ctlPageSize"></div></div>
               <div><span class="ctl-label">작성자 표기</span><div class="chips" id="ctlAuthorDisplay"></div></div>
@@ -506,7 +505,7 @@
         <li>제출함이 안 열리면 <b>📤 QR로 내보내기</b> → 선생님이 <b>모으기</b> 탭에서 불러와요.</li>
       </ol>
       <div class="qb-url" id="qbUrl"></div>
-      <div class="qb-note">🔒 번호와 이름을 써 주세요. (문집에 실릴 때 선생님이 이름을 가릴 수 있어요.) 교사용 문집 만들기·전체 삭제 메뉴는 학생 화면에 보이지 않아요.</div>
+      <div class="qb-note">🔒 번호와 이름을 써 주세요. (우리 반 문집에 번호 · 이름이 함께 실려요.) 교사용 문집 만들기·전체 삭제 메뉴는 학생 화면에 보이지 않아요.</div>
     </div>
   </div>
 </div>
@@ -525,13 +524,13 @@
 <!-- PDF 렌더링용 임시 무대 (화면 밖) -->
 <div id="pdfStage" aria-hidden="true"></div>
 
-<script src="art.js?v=4"></script>
-<script src="qr.js?v=4"></script>
-<script src="app.js?v=4"></script>
-<script src="book.js?v=4"></script>
-<script src="share.js?v=4"></script>
-<script src="pdf.js?v=4"></script>
-<script src="inbox.js?v=4"></script>
-<script src="lock.js?v=4"></script>
+<script src="art.js?v=4.1"></script>
+<script src="qr.js?v=4.1"></script>
+<script src="app.js?v=4.1"></script>
+<script src="book.js?v=4.1"></script>
+<script src="share.js?v=4.1"></script>
+<script src="pdf.js?v=4.1"></script>
+<script src="inbox.js?v=4.1"></script>
+<script src="lock.js?v=4.1"></script>
 </body>
 </html>
