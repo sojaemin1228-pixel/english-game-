@@ -1,0 +1,1634 @@
+/* ==========================================================================
+   world.js — 오픈월드 생성 · 실시간 전투 · 파티 · 퀴즈 트리거 · 성장/상점
+   ========================================================================== */
+(function (global) {
+  'use strict';
+  const D = global.M4D, Q = global.M4Q, Snd = global.M4Snd;
+  const TAU = Math.PI * 2;
+  const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+  const rand = Math.random;
+  const pick = a => a[Math.floor(rand() * a.length)];
+  const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+  const BIOME_KEYS = ['village', 'desert', 'frost', 'volcano'];
+  const BIDX = { village: 0, desert: 1, frost: 2, volcano: 3 };
+  function angDiff(a, b) { let d = a - b; while (d > Math.PI) d -= TAU; while (d < -Math.PI) d += TAU; return d; }
+  function mulberry32(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  function hash2(x, y) { let h = (x * 374761393 + y * 668265263) ^ 0x5bd1e995; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0); }
+
+  /* ============================================================ 저장 */
+  const SAVE_KEY = 'm4brawl-save-v1';
+  function defaultSave() {
+    return {
+      v: 1,
+      profiles: [{ name: '지우', cls: 'knight' }, { name: '민준', cls: 'mage' }, { name: '서연', cls: 'archer' }],
+      activeSlot: 0, partyAI: true, sound: true, unitFilter: 'all',
+      level: 1, xp: 0, coins: 150, gems: 8,
+      owned: {
+        hat: ['h0'], hair: ['hr0'], cape: ['c0'], pet: ['p0'], color: ['sc0'],
+        weapon: ['w0'], shield: ['sh0'], boots: ['bt0'], ring: ['r0'], skills: []
+      },
+      equipped: { hat: 'h0', hair: 'hr0', cape: 'c0', pet: 'p0', color: 'sc0', weapon: 'w0', shield: 'sh0', boots: 'bt0', ring: 'r0' },
+      skillSlot: null,
+      stats: { units: {}, answered: 0, correct: 0, bestStreak: 0, monsters: 0, bosses: 0, elites: 0, chests: 0 },
+      dailyClaimed: '', streakClaimed: 0,
+      created: Date.now(), savedAt: 0
+    };
+  }
+  function loadSave() {
+    try {
+      const raw = global.localStorage && localStorage.getItem(SAVE_KEY);
+      if (!raw) return null;
+      const s = JSON.parse(raw);
+      if (!s || s.v !== 1) return null;
+      const d = defaultSave();
+      const merged = Object.assign(d, s);
+      merged.owned = Object.assign(d.owned, s.owned || {});
+      merged.equipped = Object.assign(d.equipped, s.equipped || {});
+      merged.stats = Object.assign(d.stats, s.stats || {});
+      merged.stats.units = (s.stats && s.stats.units) || {};
+      if (!Array.isArray(merged.profiles) || merged.profiles.length !== 3) merged.profiles = d.profiles;
+      return merged;
+    } catch (e) { return null; }
+  }
+
+  /* ============================================================ 상태 */
+  const M4 = {
+    screen: 'start',
+    time: 0,
+    view: { w: 1280, h: 800, scale: 1, dpr: 1 },
+    cam: { x: D.START.x, y: D.START.y, shake: 0 },
+    save: loadSave() || defaultSave(),
+    hadSave: false,
+    world: null,
+    heroes: [], active: 0,
+    enemies: [], projectiles: [], particles: [], texts: [], drops: [], effects: [], telegraphs: [], zones: [], buffs: [],
+    boss: null, nearNpc: null, regionIdx: -1,
+    mp: 100, quizGauge: 0, quizQueue: [], recentQ: [],
+    quizStreak: 0, wipeT: 0, spawnTimer: 0, fadeT: 0,
+    in: { mx: 0, my: 0, attackHeld: false, aim: null, pointer: null },
+    flags: {}
+  };
+  M4.hadSave = !!loadSave();
+
+  function save() {
+    try {
+      M4.save.savedAt = Date.now();
+      localStorage.setItem(SAVE_KEY, JSON.stringify(M4.save));
+    } catch (e) { /* 저장 불가 환경 무시 */ }
+  }
+  M4.persist = save;
+  M4.resetSave = function () {
+    M4.save = defaultSave();
+    try { localStorage.removeItem(SAVE_KEY); } catch (e) { }
+    save();
+    return M4.save;
+  };
+
+  /* ============================================================ 월드 생성 */
+  function biomeIdxAtPoint(px, py) {
+    const T = D.WORLD.tile;
+    const gx = Math.floor(px / T), gy = Math.floor(py / T);
+    const n = ((hash2(gx * 7 + 11, gy * 13 + 5) % 1000) / 1000 - 0.5) * 0.09;
+    let best = 0, bd = 1;
+    for (const k of ['volcano', 'desert', 'frost']) {
+      const b = D.BIOMES[k];
+      const d = Math.hypot((px - b.cx) / b.rx, (py - b.cy) / b.ry) + n;
+      if (d < 1 && d < bd) { bd = d; best = BIDX[k]; }
+    }
+    return best;
+  }
+
+  function buildWorld() {
+    const W = D.WORLD, POI = D.POI;
+    const world = {
+      grid: new Uint8Array(W.cols * W.rows),
+      props: [], circles: [], rects: [], colGrid: new Map(),
+      spawns: { village: [], desert: [], frost: [], volcano: [] },
+      chests: [], altars: [], pads: [], npcs: [], elites: [], bosses: []
+    };
+    for (let ty = 0; ty < W.rows; ty++) for (let tx = 0; tx < W.cols; tx++) {
+      world.grid[ty * W.cols + tx] = biomeIdxAtPoint((tx + 0.5) * W.tile, (ty + 0.5) * W.tile);
+    }
+
+    function indexCol(c) {
+      const CELL = 160;
+      const x0 = c.w !== undefined ? c.x : c.x - c.r, y0 = c.w !== undefined ? c.y : c.y - c.r;
+      const x1 = c.w !== undefined ? c.x + c.w : c.x + c.r, y1 = c.h !== undefined ? c.y + c.h : c.y + c.r;
+      for (let cy = Math.floor((y0 - 60) / CELL); cy <= Math.floor((y1 + 60) / CELL); cy++)
+        for (let cx = Math.floor((x0 - 60) / CELL); cx <= Math.floor((x1 + 60) / CELL); cx++) {
+          const key = cx + ',' + cy;
+          let l = world.colGrid.get(key); if (!l) { l = []; world.colGrid.set(key, l); }
+          l.push(c);
+        }
+    }
+    function addCircleCol(x, y, r) { const c = { x, y, r }; world.circles.push(c); indexCol(c); return c; }
+    function addRectCol(x, y, w, h) { const c = { x, y, w, h }; world.rects.push(c); indexCol(c); return c; }
+
+    POI.walls.forEach(w => addRectCol(w.x, w.y, w.w, w.h));
+
+    /* ---- 특별 지점 회피 구역 ---- */
+    const avoid = [];
+    const A = (x, y, r) => avoid.push({ x, y, r });
+    A(POI.plaza.x, POI.plaza.y, 470);
+    A(POI.spring.x, POI.spring.y, 120);
+    A(POI.dummy.x, POI.dummy.y, 110);
+    A(POI.shopNpc.x + 30, POI.shopNpc.y, 130);
+    A(POI.forgeNpc.x + 30, POI.forgeNpc.y, 130);
+    POI.pads.forEach(p => A(p.x, p.y, 100));
+    POI.chests.forEach(p => A(p.x, p.y, 95));
+    POI.altars.forEach(p => A(p.x, p.y, 105));
+    POI.elites.forEach(p => A(p.x, p.y, 175));
+    POI.bosses.forEach(p => A(p.x, p.y, p.arena + 70));
+    function inAvoid(x, y, pad) {
+      for (let i = 0; i < avoid.length; i++) { const a = avoid[i]; if (Math.hypot(x - a.x, y - a.y) < a.r + (pad || 0)) return true; }
+      return false;
+    }
+
+    /* ---- 수동 배치 소품 (마을 광장) ---- */
+    const addProp = (type, x, y, r, biome, extra) => {
+      const p = Object.assign({ type, x, y, r: r || 0, biome: biome || 'village', seed: (hash2(Math.round(x), Math.round(y)) % 1000) / 1000 }, extra || {});
+      world.props.push(p);
+      if (p.r > 0) addCircleCol(x, y, p.r);
+      return p;
+    };
+    addProp('fountain', POI.fountain.x, POI.fountain.y, 72, 'village');
+    addProp('stall', POI.shopNpc.x + 48, POI.shopNpc.y - 6, 42, 'village');
+    addProp('forge', POI.forgeNpc.x + 48, POI.forgeNpc.y + 2, 42, 'village');
+    addProp('spring', POI.spring.x, POI.spring.y, 46, 'village');
+    addProp('scarecrow', POI.dummy.x, POI.dummy.y + 6, 16, 'village');
+    for (let i = 0; i < 8; i++) {
+      const a = i / 8 * TAU + 0.39;
+      addProp('lamp', POI.plaza.x + Math.cos(a) * 430, POI.plaza.y + Math.sin(a) * 400, 10, 'village');
+    }
+
+    /* ---- 랜덤 소품 ---- */
+    const plan = {
+      village: [['tree', 44], ['bush', 24], ['rock', 12], ['flower', 30]],
+      desert: [['palm', 22], ['cactus', 24], ['sandrock', 24], ['pillar', 16], ['obelisk', 6], ['bones', 12]],
+      frost: [['pine', 42], ['crystal', 24], ['snowrock', 16], ['ice', 10]],
+      volcano: [['obsidian', 26], ['volcanorock', 18], ['lavapool', 10], ['skull', 10]]
+    };
+    const remain = {};
+    for (const k of BIOME_KEYS) { remain[k] = {}; plan[k].forEach(([t, n]) => remain[k][t] = n); }
+    const R = mulberry32(20261229);
+    const rnd = (a, b) => a + R() * (b - a);
+    for (let tries = 0; tries < 9000; tries++) {
+      const x = rnd(120, W.w - 120), y = rnd(120, W.h - 120);
+      const bi = world.grid[Math.floor(y / W.tile) * W.cols + Math.floor(x / W.tile)];
+      const bk = BIOME_KEYS[bi];
+      const opts = plan[bk].filter(([t]) => remain[bk][t] > 0);
+      if (!opts.length) continue;
+      const type = opts[Math.floor(R() * opts.length)][0];
+      const rTable = { tree: 28, bush: 18, rock: 22, flower: 0, palm: 24, cactus: 20, sandrock: 26, pillar: 28, obelisk: 24, bones: 0, pine: 26, crystal: 24, snowrock: 24, ice: 0, obsidian: 26, volcanorock: 24, lavapool: 62, skull: 0, lamp: 10 };
+      const r = rTable[type];
+      if (inAvoid(x, y, r + 30)) continue;
+      const minD = type === 'lavapool' ? 190 : (r === 0 ? 60 : 112);
+      let tooClose = false;
+      for (const p of world.props) {
+        const d = Math.hypot(p.x - x, p.y - y);
+        if (d < minD + (p.r > 40 || r > 40 ? 40 : 0)) { tooClose = true; break; }
+      }
+      if (tooClose) continue;
+      addProp(type, x, y, r, bk, type === 'lavapool' ? { r: Math.round(rnd(54, 74)) } : null);
+      remain[bk][type]--;
+    }
+
+    /* ---- 포탈 패드 · 상자 · 제단 · NPC ---- */
+    world.pads = POI.pads.map(p => ({ id: p.id, x: p.x, y: p.y, to: p.to, label: p.label, icon: p.icon, color: p.color, charge: 0, cd: 0 }));
+    world.chests = POI.chests.map((c, i) => ({ x: c.x, y: c.y, opened: false, cd: 1.5, respawnT: 0, seed: i * 0.37 }));
+    world.altars = POI.altars.map((a, i) => ({ x: a.x, y: a.y, biome: a.biome, cd: 0, t: i * 1.3 }));
+    world.npcs = [
+      { kind: 'shop', x: POI.shopNpc.x, y: POI.shopNpc.y, name: '상인 토토', icon: '🛒', color: '#f59e0b' },
+      { kind: 'forge', x: POI.forgeNpc.x, y: POI.forgeNpc.y, name: '대장장이 불꽃', icon: '🔨', color: '#ef4444' }
+    ];
+
+    /* ---- 몬스터 스폰 지점 ---- */
+    function freeSpot(x, y, r) {
+      if (x < 100 || y < 100 || x > W.w - 100 || y > W.h - 100) return false;
+      if (inAvoid(x, y, r)) return false;
+      for (const p of world.props) {
+        if (p.r > 0 && Math.hypot(p.x - x, p.y - y) < p.r + r + 24) return false;
+      }
+      return true;
+    }
+    world.spawns.village = [
+      { x: 1160, y: 2290 }, { x: 470, y: 2330 }, { x: 1250, y: 1500 }, { x: 300, y: 2440 },
+      { x: 1330, y: 1760 }, { x: 980, y: 2460 }
+    ];
+    for (let i = 0; i < 22; i++) {
+      const a = R() * TAU, rr = rnd(600, 1150);
+      const x = clamp(POI.plaza.x + Math.cos(a) * rr, 120, 1560), y = clamp(POI.plaza.y + Math.sin(a) * rr, 1000, 2980);
+      if (world.grid[Math.floor(y / W.tile) * W.cols + Math.floor(x / W.tile)] === 0 && freeSpot(x, y, 50)) world.spawns.village.push({ x, y });
+    }
+    for (const key of ['desert', 'frost', 'volcano']) {
+      const b = D.BIOMES[key];
+      let got = 0, tries = 0;
+      while (got < 20 && tries < 600) {
+        tries++;
+        const a = R() * TAU, rr = Math.sqrt(R()) * 0.86;
+        const x = b.cx + Math.cos(a) * rr * b.rx, y = b.cy + Math.sin(a) * rr * b.ry;
+        if (world.grid[Math.floor(y / W.tile) * W.cols + Math.floor(x / W.tile)] !== BIDX[key]) continue;
+        if (!freeSpot(x, y, 50)) continue;
+        world.spawns[key].push({ x, y }); got++;
+      }
+    }
+
+    world.elites = POI.elites.map(e => ({ def: e, enemy: null, respawnT: 0 }));
+    world.bosses = POI.bosses.map(b => ({ def: b, enemy: null, respawnT: 0 }));
+    return world;
+  }
+
+  function resolveCircle(world, e) {
+    const CELL = 160;
+    const cx = Math.floor(e.x / CELL), cy = Math.floor(e.y / CELL);
+    for (let gy = cy - 1; gy <= cy + 1; gy++) for (let gx = cx - 1; gx <= cx + 1; gx++) {
+      const list = world.colGrid.get(gx + ',' + gy); if (!list) continue;
+      for (let i = 0; i < list.length; i++) {
+        const c = list[i];
+        if (c.w !== undefined) {
+          const nx = clamp(e.x, c.x, c.x + c.w), ny = clamp(e.y, c.y, c.y + c.h);
+          const dx = e.x - nx, dy = e.y - ny, d2 = dx * dx + dy * dy;
+          if (d2 < e.r * e.r) {
+            if (d2 > 0.0001) { const d = Math.sqrt(d2); const push = e.r - d; e.x += dx / d * push; e.y += dy / d * push; }
+            else {
+              const dl = e.x - c.x, dr = c.x + c.w - e.x, dt = e.y - c.y, db = c.y + c.h - e.y;
+              const m = Math.min(dl, dr, dt, db);
+              if (m === dl) e.x = c.x - e.r; else if (m === dr) e.x = c.x + c.w + e.r; else if (m === dt) e.y = c.y - e.r; else e.y = c.y + c.h + e.r;
+            }
+          }
+        } else {
+          const dx = e.x - c.x, dy = e.y - c.y, rr = e.r + c.r, d2 = dx * dx + dy * dy;
+          if (d2 < rr * rr && d2 > 0.0001) { const d = Math.sqrt(d2); const push = rr - d; e.x += dx / d * push; e.y += dy / d * push; }
+        }
+      }
+    }
+    e.x = clamp(e.x, e.r, D.WORLD.w - e.r); e.y = clamp(e.y, e.r, D.WORLD.h - e.r);
+  }
+
+  /* ============================================================ 파티 · 스탯 */
+  function computeStats(slot) {
+    const prof = M4.save.profiles[slot] || M4.save.profiles[0];
+    const cls = D.CLASSES[prof.cls] || D.CLASSES.knight;
+    const eq = M4.save.equipped;
+    const agg = { atk: 0, hp: 0, def: 0, spd: 0, crit: 0, magnet: 0, dashCd: 0 };
+    for (const cat of D.EQUIP_KEYS) {
+      const it = (D.EQUIPMENT[cat] || []).find(x => x.id === eq[cat]);
+      if (it && it.stats) for (const k in it.stats) agg[k] += it.stats[k];
+    }
+    const lvl = M4.save.level;
+    return {
+      maxHp: Math.round(cls.hp + (lvl - 1) * 20 + agg.hp),
+      atk: Math.round((cls.atk + (lvl - 1) * 2.4 + agg.atk) * 10) / 10,
+      spd: Math.min(420, cls.spd + agg.spd),
+      crit: Math.min(0.85, cls.crit + agg.crit),
+      def: Math.min(0.55, agg.def),
+      magnet: 135 + agg.magnet,
+      dashCd: 2.2 * (1 - Math.min(0.5, agg.dashCd)),
+      range: cls.range, atkCd: cls.atkCd
+    };
+  }
+  function refreshStats(heal) {
+    M4.heroes.forEach(h => {
+      const st = computeStats(h.slot);
+      const oldMax = h.maxHp;
+      h.st = st; h.maxHp = st.maxHp;
+      if (heal) h.hp = h.maxHp;
+      else h.hp = Math.min(h.maxHp, h.hp + Math.max(0, st.maxHp - oldMax));
+    });
+  }
+  M4.computeStats = computeStats;
+
+  function makeHero(i, prof) {
+    const cls = D.CLASSES[prof.cls] || D.CLASSES.knight;
+    return {
+      slot: i, name: prof.name || ['지우', '민준', '서연'][i], cls: cls.id, clsDef: cls,
+      x: D.START.x + (i === 0 ? 0 : i === 1 ? -64 : 64), y: D.START.y + (i === 0 ? 0 : 36), r: 20, face: -Math.PI / 2, moving: false,
+      walkT: 0, stepT: 0, petT: rand() * 6, hp: 100, maxHp: 100, alive: true, downT: 0,
+      atkCd: 0, atkAnim: 0, atkDur: 0.24, atkDir: 0, dashCd: 0, dashT: 0, dashVx: 0, dashVy: 0,
+      iframe: 0, flash: 0, skillCd: [0, 0], st: null, combo: 0
+    };
+  }
+
+  /* ============================================================ 파티클 · 텍스트 · 이펙트 */
+  function addText(x, y, text, color, size, crit) {
+    if (M4.texts.length > 70) M4.texts.shift();
+    M4.texts.push({ x, y, text: String(text), color: color || '#fff', size: size || 20, crit: !!crit, t: 0, dur: crit ? 0.95 : 0.8, vy: crit ? -60 : -46, vx: (rand() - 0.5) * 26 });
+  }
+  function burst(x, y, o) {
+    o = o || {};
+    const n = o.count || 8, cols = o.colors || ['#fff', '#fde047'];
+    for (let i = 0; i < n; i++) {
+      if (M4.particles.length > 420) break;
+      const a = o.ang !== undefined ? o.ang + (rand() - 0.5) * (o.spread || 0.9) : rand() * TAU;
+      const sp = (o.speed || 200) * (0.4 + rand() * 0.8);
+      M4.particles.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 0, max: (o.life || 0.5) * (0.7 + rand() * 0.6), size: (o.size || 5) * (0.6 + rand() * 0.8), color: cols[Math.floor(rand() * cols.length)], grav: o.grav === undefined ? 260 : o.grav, shape: o.shape || (rand() < 0.4 ? 'sq' : 'dot') });
+    }
+  }
+  function addEffect(e) { e.t = 0; M4.effects.push(e); return e; }
+  M4.addText = addText; M4.burst = burst; M4.addEffect = addEffect;
+
+  /* ============================================================ 버프 */
+  function addBuff(name, type, mult, dur, icon, color) {
+    const ex = M4.buffs.find(b => b.type === type && b.name === name);
+    if (ex) { ex.t = Math.max(ex.t, dur); } else M4.buffs.push({ name, type, mult: mult || 1, t: dur, dur, icon: icon || '✨', color: color || '#fde047' });
+    addText(M4.heroes[M4.active].x, M4.heroes[M4.active].y - 96, icon + ' ' + name, color || '#fde047', 22);
+  }
+  function buffMult(type) { let m = 1; for (const b of M4.buffs) if (b.type === type) m *= b.mult; return m; }
+  function buffAdd(type) { let a = 0; for (const b of M4.buffs) if (b.type === type) a += b.mult; return a; }
+  function hasBuff(type) { return M4.buffs.some(b => b.type === type); }
+  function updateBuffs(dt) {
+    for (let i = M4.buffs.length - 1; i >= 0; i--) { M4.buffs[i].t -= dt; if (M4.buffs[i].t <= 0) M4.buffs.splice(i, 1); }
+  }
+  M4.addBuff = addBuff;
+
+  /* ============================================================ 퀴즈 */
+  function gaugeAdd(n) {
+    if (M4.quizGauge >= 100) return;
+    M4.quizGauge = Math.min(100, M4.quizGauge + n);
+    if (M4.quizGauge >= 100) {
+      M4.quizGauge = 0;
+      queueQuiz('super', {});
+      if (global.M4UI) { M4UI.banner('⚡ 슈퍼 퀴즈 찬스!', '#fde047'); }
+      Snd.play('quiz');
+    }
+  }
+  function queueQuiz(trigger, ctx) {
+    if (M4.quizQueue.length >= 2) { if (ctx && ctx.enemy) ctx.enemy.shieldQuizCd = 5; return; }
+    if (ctx && ctx.enemy) ctx.enemy.shieldQuizCd = Math.max(ctx.enemy.shieldQuizCd, 6);
+    M4.quizQueue.push(Object.assign({ trigger }, ctx || {}));
+    Snd.play('quiz');
+  }
+  M4.queueQuiz = queueQuiz;
+
+  function pickQuestion() {
+    const filter = M4.save.unitFilter || 'all';
+    let pool = filter !== 'all' ? Q.UNITS.filter(u => u.id === filter) : Q.UNITS;
+    if (!pool.length) pool = Q.UNITS;
+    const recent = M4.recentQ;
+    let qd = null, unitId = 'u11';
+    for (let attempt = 0; attempt < 24; attempt++) {
+      const u = pool[Math.floor(rand() * pool.length)];
+      unitId = u.id;
+      let q;
+      if (rand() < 0.30 && Q.GENERATORS[unitId]) {
+        q = Q.GENERATORS[unitId](Math.random);
+        q = Object.assign({}, q, { id: 'gen-' + unitId + '-' + Math.floor(rand() * 1e9) });
+      } else {
+        q = u.questions[Math.floor(rand() * u.questions.length)];
+      }
+      if (!recent.includes(q.id)) { qd = q; break; }
+      if (attempt === 23) qd = q;
+    }
+    qd = Object.assign({}, qd, { unit: unitId });
+    recent.push(qd.id); if (recent.length > 12) recent.shift();
+    return qd;
+  }
+  M4.nextQuizQuestion = pickQuestion;
+
+  /* ============================================================ 전투 공통 */
+  function rollDamage(hero, mult) {
+    const st = hero.st;
+    const atk = st.atk * buffMult('atk');
+    let dmg = atk * mult * (0.92 + rand() * 0.16);
+    const crit = rand() < Math.min(0.9, st.crit + buffAdd('crit'));
+    if (crit) dmg *= 1.85;
+    return { dmg: Math.max(1, Math.round(dmg)), crit };
+  }
+
+  function killEnemy(e) {
+    if (e.dead) return;
+    if (e.passive) { e.hp = e.maxHp; return; }
+    e.dead = true; e.hp = 0;
+    const def = e.def;
+    addEffect({ kind: 'pop', x: e.x, y: e.y - e.r * 0.5, r: e.r, color: def.color, dur: e.boss ? 0.6 : 0.35 });
+    burst(e.x, e.y - e.r * 0.6, { count: e.boss ? 90 : e.elite ? 36 : 14, colors: e.boss ? ['#fde047', '#fb923c', '#f43f5e', '#ffffff', '#c084fc'] : [def.color, '#ffffff', '#fde047'], speed: e.boss ? 520 : e.elite ? 360 : 250, life: e.boss ? 1.4 : 0.55, size: e.boss ? 8 : 6, grav: e.boss ? 120 : 300 });
+    Snd.play('ko');
+    const stats = M4.save.stats;
+    stats.monsters++;
+    gaugeAdd(e.boss ? 12 : e.elite ? 9 : 3.5);
+    M4.cam.shake = Math.max(M4.cam.shake, e.boss ? 16 : e.elite ? 9 : 3);
+
+    if (e.boss) {
+      stats.bosses++;
+      if (global.M4UI) M4UI.banner('🏆 ' + e.name + ' 격파!!', '#fde047');
+      Snd.play('levelup');
+      M4.save.coins += def.coin; M4.save.gems += def.gem;
+      addText(e.x, e.y - e.r - 40, '+' + def.coin + '🪙  +' + def.gem + '💎', '#fde047', 28);
+      addXp(def.xp);
+      for (let i = 0; i < 10; i++) spawnDrop('coin', e.x + (rand() - 0.5) * 120, e.y + (rand() - 0.5) * 80, Math.round(def.coin * 0.1));
+      for (let i = 0; i < 3; i++) spawnDrop('heart', e.x + (rand() - 0.5) * 100, e.y + (rand() - 0.5) * 60, 1);
+      const bState = M4.world.bosses.find(b => b.enemy === e); if (bState) { bState.enemy = null; bState.respawnT = 150; }
+      if (M4.boss === e) M4.boss = null;
+      save();
+      return;
+    }
+    if (e.elite) {
+      stats.elites++;
+      M4.save.coins += def.coin; M4.save.gems += def.gem;
+      addText(e.x, e.y - e.r - 36, '+' + def.coin + '🪙  +' + def.gem + '💎', '#fde047', 24);
+      Snd.play('gem');
+      if (global.M4UI) M4UI.banner('⭐ 엘리트 ' + e.name + ' 격파!', '#c084fc');
+      addXp(def.xp);
+      for (let i = 0; i < 4; i++) spawnDrop('coin', e.x + (rand() - 0.5) * 60, e.y + (rand() - 0.5) * 40, 6);
+      spawnDrop('heart', e.x, e.y, 1);
+      const s = M4.world.elites.find(x => x.enemy === e); if (s) { s.enemy = null; s.respawnT = 80; }
+      save();
+      return;
+    }
+    /* 일반 몬스터: 드롭 */
+    const orbs = 1 + (rand() < 0.45 ? 1 : 0);
+    for (let i = 0; i < orbs; i++) spawnDrop('xp', e.x, e.y, Math.max(1, Math.round(def.xp / orbs)));
+    const coins = 1 + Math.floor(rand() * 3);
+    for (let i = 0; i < coins; i++) spawnDrop('coin', e.x, e.y, Math.max(1, Math.round(def.coin / coins * 0.8)));
+    if (rand() < def.gem) spawnDrop('gem', e.x, e.y, 1);
+    if (rand() < 0.07) spawnDrop('heart', e.x, e.y, 1);
+    if (rand() < 0.10) spawnDrop('mana', e.x, e.y, 12);
+  }
+
+  function hitEnemy(e, dmg, crit, opts) {
+    if (!e || e.dead) return 0;
+    if (e.passive) {
+      addText(e.x + (rand() - 0.5) * 24, e.y - 74, String(Math.round(dmg)), crit ? '#fde047' : '#ffffff', crit ? 26 : 20, crit);
+      burst(e.x, e.y - 40, { count: crit ? 9 : 4, colors: ['#fde047', '#ffffff', '#fbbf24'], speed: 190, life: 0.3, size: 4 });
+      Snd.play(crit ? 'crit' : 'hit');
+      gaugeAdd(dmg * 0.03);
+      return 0;
+    }
+    if (e.invulnT > 0) { addText(e.x, e.y - e.r - 30, '무적!', '#93c5fd', 17); return 0; }
+    if (e.shielded) {
+      addText(e.x + (rand() - 0.5) * 20, e.y - e.r - 34, '🛡 방어막!', '#93c5fd', 18);
+      burst(e.x, e.y - e.r * 0.6, { count: 5, colors: ['#93c5fd', '#e0f2fe'], speed: 220, life: 0.3, size: 5 });
+      Snd.play('shield');
+      if (e.shieldQuizCd <= 0) queueQuiz('shield', { enemy: e });
+      return 0;
+    }
+    e.hp -= dmg; e.flash = 0.14; e.aggroed = true;
+    if (!e.boss || !e.target) e.target = M4.heroes[M4.active] || null;
+    addText(e.x + (rand() - 0.5) * 26, e.y - e.r - 18, String(Math.round(dmg)), crit ? '#fde047' : '#ffffff', crit ? 28 : 20, crit);
+    burst(e.x, e.y - e.r * 0.7, { count: crit ? 11 : 5, colors: crit ? ['#fde047', '#fb923c', '#ffffff'] : ['#ffffff', '#fca5a5', e.def.color], speed: crit ? 320 : 200, life: 0.32, size: crit ? 6 : 4 });
+    Snd.play(crit ? 'crit' : 'hit');
+    gaugeAdd(Math.min(16, dmg * 0.035));
+    if (e.boss && e.phaseIdx + 1 < e.def.phases.length && e.hp <= e.maxHp * e.def.phases[e.phaseIdx + 1]) {
+      triggerBossPhase(e);
+      return dmg;
+    }
+    if (e.hp <= 0) killEnemy(e);
+    return dmg;
+  }
+
+  function triggerBossPhase(e) {
+    e.phaseIdx++;
+    e.hp = Math.max(1, Math.ceil(e.maxHp * e.def.phases[e.phaseIdx]));
+    e.shielded = true; e.invulnT = 1.0; e.shieldQuizCd = 0; e.stun = 1.0; e.windupT = 0;
+    e.specialCd = Math.min(e.specialCd, 1.4);
+    queueQuiz('shield', { enemy: e, bossPhase: true });
+    if (global.M4UI) M4UI.banner('🛡️ ' + e.name + ' 방어막 등장! 문제를 맞혀 브레이크!', '#38bdf8');
+    Snd.play('boss');
+    addEffect({ kind: 'ring', x: e.x, y: e.y - e.r * 0.5, r0: 20, r1: e.r * 2.4, color: '#38bdf8', dur: 0.5 });
+    burst(e.x, e.y - e.r * 0.5, { count: 26, colors: ['#38bdf8', '#e0f2fe', '#ffffff'], speed: 360, life: 0.6, size: 6 });
+    M4.cam.shake = Math.max(M4.cam.shake, 10);
+  }
+
+  function breakShield(e, mult) {
+    if (!e || e.dead) return;
+    e.shielded = false; e.shieldQuizCd = 0;
+    e.stun = Math.max(e.stun, 2.2); e.invulnT = 0; e.flash = 0.3;
+    addEffect({ kind: 'ring', x: e.x, y: e.y - e.r * 0.5, r0: e.r * 0.4, r1: e.r * 2.8, color: '#fde047', dur: 0.5 });
+    burst(e.x, e.y - e.r * 0.5, { count: 30, colors: ['#38bdf8', '#fde047', '#ffffff'], speed: 420, life: 0.7, size: 7 });
+    addText(e.x, e.y - e.r - 46, '💥 방어막 브레이크!', '#fde047', 26, true);
+    Snd.play('crit');
+    M4.cam.shake = Math.max(M4.cam.shake, 10);
+    const hero = M4.heroes[M4.active];
+    if (hero) { const r = rollDamage(hero, mult || 2.5); hitEnemy(e, r.dmg, true, {}); }
+  }
+  M4.breakShield = breakShield;
+
+  function aoe(x, y, radius, mult, opts) {
+    opts = opts || {};
+    const hero = M4.heroes[M4.active];
+    let n = 0;
+    for (const e of M4.enemies) {
+      if (e.dead) continue;
+      if (Math.hypot(e.x - x, e.y - y) > radius + e.r) continue;
+      const r = rollDamage(hero, mult);
+      hitEnemy(e, r.dmg, r.crit || !!opts.crit, opts);
+      if (opts.freeze && !e.boss) e.freeze = Math.max(e.freeze, opts.freeze);
+      if (opts.stun) e.stun = Math.max(e.stun, opts.stun * (e.boss ? 0.4 : 1));
+      if (opts.knock && !e.boss && !e.elite && !e.passive) { const a = Math.atan2(e.y - y, e.x - x); e.x += Math.cos(a) * opts.knock; e.y += Math.sin(a) * opts.knock; }
+      n++;
+    }
+    return n;
+  }
+  function explodeAt(x, y, radius, dmgR, color, opts) {
+    opts = opts || {};
+    for (const e of M4.enemies) {
+      if (e.dead) continue;
+      if (Math.hypot(e.x - x, e.y - y) > radius + e.r) continue;
+      hitEnemy(e, dmgR.dmg, dmgR.crit, opts);
+      if (opts.freeze && !e.boss) e.freeze = Math.max(e.freeze, opts.freeze);
+      if (opts.stun) e.stun = Math.max(e.stun, opts.stun * (e.boss ? 0.4 : 1));
+    }
+    addEffect({ kind: 'ring', x, y: y - 10, r0: 16, r1: radius, color: color || '#fb923c', dur: 0.38 });
+    addEffect({ kind: 'boom', x, y: y - 14, r: radius * 0.8, color: color || '#fb923c', dur: 0.35 });
+    burst(x, y - 12, { count: 22, colors: [color || '#fb923c', '#fde047', '#ffffff'], speed: 420, life: 0.55, size: 7, grav: 140 });
+    Snd.play('boom');
+    M4.cam.shake = Math.max(M4.cam.shake, 7);
+  }
+
+  function spawnDrop(type, x, y, value) {
+    const a = rand() * TAU, sp = 70 + rand() * 150;
+    const cols = { coin: '#fbbf24', gem: '#22d3ee', xp: '#4ade80', heart: '#f87171', mana: '#60a5fa' };
+    M4.drops.push({ type, x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, z: 0, vz: 180 + rand() * 170, value: value || 1, t: 0, life: 30, r: type === 'gem' ? 14 : 11, color: cols[type] || '#fff', pulled: false });
+  }
+
+  /* ============================================================ 영웅 행동 */
+  function aimAngleFor(hero, explicit) {
+    if (explicit !== undefined && explicit !== null) return explicit;
+    let best = null, bd = 1e9;
+    const maxR = Math.max((hero.st.range || 100) * 1.5, 380);
+    for (const e of M4.enemies) {
+      if (e.dead) continue;
+      const d = dist(hero, e);
+      if (d < bd && d < maxR + e.r) { bd = d; best = e; }
+    }
+    if (best) return Math.atan2(best.y - hero.y, best.x - hero.x);
+    return hero.face;
+  }
+
+  function doAttack(hero, explicitAngle, mult, isAlly) {
+    if (!hero || !hero.alive || hero.atkCd > 0 || hero.dashT > 0) return false;
+    const cls = hero.clsDef;
+    const ang = aimAngleFor(hero, explicitAngle);
+    hero.face = ang; hero.atkCd = hero.st.atkCd * (isAlly ? 1.25 : 1); hero.atkAnim = 0.24; hero.atkDur = 0.24; hero.atkDir = ang;
+    const dm = mult || 1;
+    if (cls.ranged) {
+      const spd = cls.proj === 'arrow' ? 880 : 650;
+      const r = rollDamage(hero, (cls.proj === 'arrow' ? 0.95 : 1.05) * dm);
+      M4.projectiles.push({
+        from: isAlly ? 'ally' : 'hero', owner: hero, kind: cls.proj, x: hero.x + Math.cos(ang) * 26, y: hero.y - 26 + Math.sin(ang) * 18,
+        vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd, r: cls.proj === 'arrow' ? 9 : 13, dmg: r.dmg, crit: r.crit,
+        life: cls.range / spd + 0.14, color: cls.trim, pierce: 0, hitSet: null
+      });
+      addEffect({ kind: 'muzzle', x: hero.x + Math.cos(ang) * 32, y: hero.y - 26 + Math.sin(ang) * 22, color: cls.trim, dur: 0.16 });
+      Snd.play(cls.proj === 'arrow' ? 'arrow' : 'magic');
+      return true;
+    }
+    addEffect({ kind: 'slash', x: hero.x, y: hero.y - 24, ang, color: cls.trim, range: cls.range, dur: 0.2 });
+    let hitAny = false;
+    for (const e of M4.enemies) {
+      if (e.dead) continue;
+      const dx = e.x - hero.x, dy = e.y - hero.y, d = Math.hypot(dx, dy);
+      if (d > cls.range + e.r) continue;
+      if (Math.abs(angDiff(Math.atan2(dy, dx), ang)) > 1.15) continue;
+      const r = rollDamage(hero, dm);
+      hitEnemy(e, r.dmg, r.crit, {});
+      if (!e.boss && !e.elite && !e.passive) { const a = Math.atan2(dy, dx); e.x += Math.cos(a) * 14; e.y += Math.sin(a) * 14; }
+      hitAny = true;
+    }
+    Snd.play('slash');
+    if (hitAny) M4.cam.shake = Math.max(M4.cam.shake, 2.5);
+    return true;
+  }
+
+  function heroDash(hero) {
+    if (!hero || !hero.alive || hero.dashCd > 0 || hero.dashT > 0) return;
+    let ang = Math.atan2(M4.in.my, M4.in.mx);
+    if (Math.hypot(M4.in.mx, M4.in.my) < 0.12) ang = hero.face;
+    hero.dashT = 0.17; hero.dashVx = Math.cos(ang) * 780; hero.dashVy = Math.sin(ang) * 780;
+    hero.dashCd = hero.st.dashCd; hero.iframe = Math.max(hero.iframe, 0.30); hero.face = ang;
+    Snd.play('dash');
+    burst(hero.x, hero.y - 20, { count: 10, colors: [hero.clsDef.trim, '#ffffff'], speed: 170, life: 0.35, size: 6 });
+  }
+
+  function moveHeroBy(hero, dx, dy, dt, spd) {
+    hero.x += dx * spd * dt; hero.y += dy * spd * dt;
+    resolveCircle(M4.world, hero);
+    hero.moving = true; hero.walkT += dt;
+  }
+
+  function updateActive(dt) {
+    const hero = M4.heroes[M4.active];
+    if (!hero) return;
+    hero.atkCd = Math.max(0, hero.atkCd - dt); hero.atkAnim = Math.max(0, hero.atkAnim - dt);
+    hero.skillCd[0] = Math.max(0, hero.skillCd[0] - dt); hero.skillCd[1] = Math.max(0, hero.skillCd[1] - dt);
+    hero.iframe = Math.max(0, hero.iframe - dt); hero.flash = Math.max(0, hero.flash - dt);
+    hero.dashCd = Math.max(0, hero.dashCd - dt); hero.petT += dt;
+    if (!hero.alive) return;
+    if (hero.dashT > 0) {
+      hero.dashT -= dt;
+      hero.x += hero.dashVx * dt; hero.y += hero.dashVy * dt;
+      resolveCircle(M4.world, hero);
+      hero.moving = true;
+      if (rand() < 0.7) burst(hero.x, hero.y - 20, { count: 1, colors: [hero.clsDef.trim, '#ffffff'], speed: 30, life: 0.28, size: 8 });
+    } else {
+      let mx = M4.in.mx, my = M4.in.my;
+      const len = Math.hypot(mx, my);
+      if (len > 0.06) {
+        const mag = Math.min(1, len);
+        mx = mx / len * mag; my = my / len * mag;
+        const spd = hero.st.spd * buffMult('spd');
+        hero.x += mx * spd * dt; hero.y += my * spd * dt;
+        resolveCircle(M4.world, hero);
+        hero.face = Math.atan2(my, mx);
+        hero.moving = true; hero.walkT += dt;
+        hero.stepT -= dt;
+        if (hero.stepT <= 0) { hero.stepT = 0.28; Snd.play('step'); burst(hero.x, hero.y, { count: 1, colors: ['#e2e8f0'], speed: 20, life: 0.3, size: 5, grav: -20 }); }
+      } else { hero.moving = false; }
+      if (M4.in.attackHeld && hero.atkCd <= 0) doAttack(hero, M4.in.aim, 1, false);
+    }
+  }
+
+  function updateAlly(hero, dt) {
+    hero.atkCd = Math.max(0, hero.atkCd - dt); hero.atkAnim = Math.max(0, hero.atkAnim - dt);
+    hero.iframe = Math.max(0, hero.iframe - dt); hero.flash = Math.max(0, hero.flash - dt);
+    hero.petT += dt;
+    if (!hero.alive) {
+      hero.downT -= dt;
+      if (hero.downT <= 0) reviveHero(hero);
+      return;
+    }
+    if (!M4.save.partyAI) { hero.moving = false; return; }
+    const leader = M4.heroes[M4.active] || hero;
+    if (leader === hero) return;
+    if (!leader.alive) { hero.moving = false; return; }
+    let tgt = null, bd = 440;
+    for (const e of M4.enemies) {
+      if (e.dead || e.passive) continue;
+      const d = dist(hero, e);
+      if (d < bd) { bd = d; tgt = e; }
+    }
+    const cls = hero.clsDef;
+    if (tgt) {
+      const ang = Math.atan2(tgt.y - hero.y, tgt.x - hero.x);
+      hero.face = ang;
+      const want = cls.ranged ? Math.min(cls.range * 0.72, 290) : (58 + tgt.r * 0.5);
+      if (bd > want) moveHeroBy(hero, Math.cos(ang), Math.sin(ang), dt, hero.st.spd * 0.95);
+      else if (cls.ranged && bd < want * 0.45) moveHeroBy(hero, -Math.cos(ang), -Math.sin(ang), dt, hero.st.spd * 0.8);
+      else hero.moving = false;
+      if (hero.atkCd <= 0 && bd <= cls.range + tgt.r + 6) doAttack(hero, ang, 0.72, true);
+    } else {
+      const side = hero.slot === 1 ? -1 : 1;
+      const back = leader.face + Math.PI;
+      const fx = leader.x + Math.cos(back) * 64 + Math.cos(back + Math.PI / 2) * 68 * side;
+      const fy = leader.y + Math.sin(back) * 64 + Math.sin(back + Math.PI / 2) * 68 * side;
+      if (dist(hero, leader) > 720) { hero.x = leader.x + side * 36; hero.y = leader.y + 44; resolveCircle(M4.world, hero); hero.moving = false; }
+      else {
+        const d = Math.hypot(fx - hero.x, fy - hero.y);
+        if (d > 24) {
+          const ang = Math.atan2(fy - hero.y, fx - hero.x);
+          moveHeroBy(hero, Math.cos(ang), Math.sin(ang), dt, hero.st.spd * (d > 170 ? 1.15 : 0.9));
+        } else hero.moving = false;
+      }
+    }
+  }
+
+  function reviveHero(hero) {
+    const leader = M4.heroes[M4.active];
+    hero.alive = true; hero.hp = Math.round(hero.maxHp * 0.45); hero.downT = 0; hero.iframe = 1.0;
+    hero.x = (leader ? leader.x : D.START.x) + (hero.slot - 1) * 40; hero.y = (leader ? leader.y : D.START.y) + 40;
+    resolveCircle(M4.world, hero);
+    addEffect({ kind: 'pillar', x: hero.x, y: hero.y, dur: 0.7, color: '#86efac' });
+    addText(hero.x, hero.y - 90, hero.name + ' 부활!', '#86efac', 22);
+    Snd.play('heal');
+  }
+
+  function hurtHero(hero, dmg, src) {
+    if (!hero || !hero.alive) return;
+    if (hero.iframe > 0 || hasBuff('invincible')) return;
+    const d = Math.max(1, Math.round(dmg * (1 - hero.st.def)));
+    hero.hp -= d; hero.flash = 0.18; hero.iframe = 0.35;
+    addText(hero.x, hero.y - 84, '-' + d, '#f87171', 22);
+    Snd.play('hurt');
+    M4.cam.shake = Math.max(M4.cam.shake, 5);
+    if (hero.hp <= 0) { hero.hp = 0; downHero(hero); }
+  }
+
+  function downHero(hero) {
+    if (!hero.alive) return;
+    hero.alive = false; hero.downT = 8; hero.hp = 0;
+    addText(hero.x, hero.y - 86, '기절!', '#fca5a5', 26);
+    burst(hero.x, hero.y - 30, { count: 16, colors: ['#fca5a5', '#ffffff', '#94a3b8'], speed: 240, life: 0.6, size: 6 });
+    Snd.play('wrong');
+    if (hero.slot === M4.active) {
+      const next = M4.heroes.find(h => h.alive);
+      if (next) {
+        M4.active = next.slot; M4.save.activeSlot = next.slot;
+        if (global.M4UI) { M4UI.banner('🔄 ' + next.name + '(' + next.clsDef.name + ')에게 교대!', '#fde047'); M4UI.updateHud(); }
+      } else partyWipe();
+    }
+  }
+  function partyWipe() {
+    M4.wipeT = 1.5;
+    if (global.M4UI) M4UI.banner('💀 파티가 쓰러졌다… 마을에서 부활!', '#fca5a5');
+  }
+  function reviveParty() {
+    const lost = Math.floor(M4.save.coins * 0.08);
+    M4.save.coins = Math.max(0, M4.save.coins - lost);
+    M4.heroes.forEach((h, i) => {
+      h.x = D.START.x + (i - 1) * 46; h.y = D.START.y + i * 24; h.alive = true; h.hp = Math.round(h.maxHp * 0.6); h.iframe = 1.5; h.downT = 0;
+      addEffect({ kind: 'pillar', x: h.x, y: h.y, dur: 0.8, color: '#86efac' });
+    });
+    M4.active = 0; M4.save.activeSlot = 0;
+    M4.telegraphs.length = 0; M4.projectiles.length = 0;
+    if (M4.boss) { M4.boss.aggroed = false; M4.boss.target = null; M4.boss = null; }
+    M4.cam.x = D.START.x; M4.cam.y = D.START.y;
+    if (lost > 0) addText(D.START.x, D.START.y - 90, '-' + lost + '🪙', '#fca5a5', 22);
+    Snd.play('heal');
+    save();
+    if (global.M4UI) M4UI.updateHud();
+  }
+
+  /* ============================================================ 스킬 */
+  function castSkill(hero, sk) {
+    const ang = aimAngleFor(hero, null);
+    hero.face = ang;
+    const fx = sk.fx;
+    if (fx === 'spin') {
+      addEffect({ kind: 'spin', x: hero.x, y: hero.y - 24, r: sk.radius, color: sk.color, dur: 0.45 });
+      aoe(hero.x, hero.y, sk.radius, sk.mult, { stun: 0.35, knock: 30 });
+      Snd.play('slash'); Snd.play('magic');
+      M4.cam.shake = Math.max(M4.cam.shake, 7);
+    } else if (fx === 'burst') {
+      addEffect({ kind: 'nova', x: hero.x, y: hero.y - 22, r: sk.radius, color: sk.color, dur: 0.5 });
+      aoe(hero.x, hero.y, sk.radius, sk.mult, { knock: 24 });
+      burst(hero.x, hero.y - 30, { count: 30, colors: ['#e9d5ff', '#c084fc', '#fde047', '#ffffff'], speed: 420, life: 0.6, size: 6 });
+      Snd.play('magic'); Snd.play('crit');
+      M4.cam.shake = Math.max(M4.cam.shake, 8);
+    } else if (fx === 'volley') {
+      const n = sk.count || 11;
+      for (let i = 0; i < n; i++) {
+        const a = ang + (i / (n - 1) - 0.5) * 1.0;
+        const r = rollDamage(hero, sk.mult);
+        M4.projectiles.push({ from: 'hero', owner: hero, kind: 'arrow', x: hero.x + Math.cos(a) * 26, y: hero.y - 26 + Math.sin(a) * 16, vx: Math.cos(a) * 820, vy: Math.sin(a) * 820, r: 9, dmg: r.dmg, crit: r.crit, life: 0.62, color: '#bbf7d0', pierce: 1, hitSet: null });
+      }
+      Snd.play('arrow');
+    } else if (fx === 'fireball') {
+      const r = rollDamage(hero, sk.mult);
+      M4.projectiles.push({ from: 'hero', owner: hero, kind: 'fireball', x: hero.x + Math.cos(ang) * 30, y: hero.y - 28 + Math.sin(ang) * 20, vx: Math.cos(ang) * 560, vy: Math.sin(ang) * 560, r: 18, dmg: 0, crit: false, life: 0.95, color: '#fb923c', pierce: 0, hitSet: null, explode: { r: sk.radius, dmgR: r } });
+      Snd.play('magic');
+    } else if (fx === 'nova') {
+      addEffect({ kind: 'nova', x: hero.x, y: hero.y - 22, r: sk.radius, color: sk.color, dur: 0.55 });
+      aoe(hero.x, hero.y, sk.radius, sk.mult, { freeze: 3 });
+      burst(hero.x, hero.y - 26, { count: 26, colors: ['#bae6fd', '#e0f2fe', '#7dd3fc', '#ffffff'], speed: 360, life: 0.7, size: 6, grav: 40 });
+      Snd.play('magic');
+    } else if (fx === 'lightning') {
+      const list = M4.enemies.filter(e => !e.dead && dist(hero, e) < 620).sort((a, b) => dist(hero, a) - dist(hero, b)).slice(0, sk.chain || 6);
+      let px = hero.x, py = hero.y - 40;
+      for (const e of list) {
+        addEffect({ kind: 'lightning', x1: px, y1: py, x2: e.x, y2: e.y - e.r * 0.6, color: sk.color, dur: 0.3 });
+        const r = rollDamage(hero, sk.mult);
+        hitEnemy(e, r.dmg, r.crit, {});
+        e.stun = Math.max(e.stun, e.boss ? 0.15 : 0.35);
+        px = e.x; py = e.y - e.r * 0.6;
+      }
+      if (!list.length) addEffect({ kind: 'lightning', x1: hero.x, y1: hero.y - 40, x2: hero.x + Math.cos(ang) * 220, y2: hero.y - 40 + Math.sin(ang) * 220, color: sk.color, dur: 0.25 });
+      Snd.play('crit');
+      M4.cam.shake = Math.max(M4.cam.shake, 6);
+    } else if (fx === 'heal') {
+      M4.heroes.forEach(h => { if (h.alive) { const add = Math.round(h.maxHp * 0.35); h.hp = Math.min(h.maxHp, h.hp + add); addText(h.x, h.y - 84, '+' + add, '#4ade80', 24); } });
+      M4.zones.push({ x: hero.x, y: hero.y, r: sk.radius, t: 0, dur: 4, per: 0.035, color: '#4ade80' });
+      addEffect({ kind: 'ring', x: hero.x, y: hero.y - 10, r0: 12, r1: sk.radius, color: '#4ade80', dur: 0.5 });
+      burst(hero.x, hero.y - 30, { count: 24, colors: ['#86efac', '#4ade80', '#ffffff'], speed: 200, life: 0.8, size: 6, grav: -90 });
+      Snd.play('heal');
+    } else if (fx === 'tornado') {
+      addEffect({ kind: 'tornado', x: hero.x + Math.cos(ang) * 150, y: hero.y + Math.sin(ang) * 150, r: sk.radius, color: sk.color, dur: 2.4, tick: 0, mult: sk.mult });
+      Snd.play('magic');
+    } else if (fx === 'meteor') {
+      const targets = [];
+      const near = M4.enemies.filter(e => !e.dead && dist(hero, e) < 640).sort((a, b) => dist(hero, a) - dist(hero, b));
+      for (let i = 0; i < near.length && targets.length < 2; i++) targets.push({ x: near[i].x, y: near[i].y });
+      targets.push({ x: hero.x + Math.cos(ang) * 200, y: hero.y + Math.sin(ang) * 200 });
+      for (const t of targets) {
+        M4.telegraphs.push({ x: t.x, y: t.y, r: sk.radius, t: 0, dur: 0.72, dmgR: rollDamage(hero, sk.mult), color: '#f97316', meteor: true, stun: 0.25 });
+      }
+      Snd.play('magic');
+    }
+  }
+
+  M4.useSkill = function (idx) {
+    const hero = M4.heroes[M4.active];
+    if (!hero || !hero.alive) return;
+    if (hero.skillCd[idx] > 0) { if (global.M4UI) M4UI.toast('아직 쿨타임이에요 (' + hero.skillCd[idx].toFixed(1) + '초)'); return; }
+    let sk = null;
+    if (idx === 0) sk = D.SKILLS[hero.clsDef.skill.id];
+    else {
+      const sid = M4.save.skillSlot;
+      if (!sid) { if (global.M4UI) M4UI.toast('🔮 상점 [마법] 탭에서 마법을 사서 E 슬롯에 장착해 보세요!'); Snd.play('ui'); return; }
+      sk = D.SKILLS[sid];
+    }
+    if (!sk) return;
+    if (M4.mp < sk.mana) { if (global.M4UI) M4UI.toast('💧 마나가 부족해요!'); Snd.play('wrong'); return; }
+    M4.mp -= sk.mana;
+    hero.skillCd[idx] = sk.cd;
+    castSkill(hero, sk);
+    addText(hero.x, hero.y - 100, sk.icon + ' ' + sk.name + '!', sk.color, 22);
+  };
+  M4.activeAttack = function (angle) { const h = M4.heroes[M4.active]; if (h && h.alive && h.atkCd <= 0 && h.dashT <= 0) doAttack(h, angle === undefined ? null : angle, 1, false); };
+  M4.heroDash = function () { heroDash(M4.heroes[M4.active]); };
+
+  /* ============================================================ 적 */
+  let uidSeq = 1;
+  function spawnEnemy(kind, x, y, biome, opts) {
+    const def = D.MONSTERS[kind];
+    if (!def) return null;
+    const e = {
+      uid: uidSeq++, kind, def, name: def.name, x, y,
+      homeX: opts && opts.homeX !== undefined ? opts.homeX : x, homeY: opts && opts.homeY !== undefined ? opts.homeY : y,
+      r: def.r, hp: def.hp, maxHp: def.hp, atk: def.atk, spd: def.spd, biome: biome || 'village',
+      elite: !!def.elite, boss: !!def.boss, passive: !!def.passive,
+      shielded: !!def.shield, phaseIdx: 0, shieldQuizCd: 0, invulnT: 0,
+      stun: 0, freeze: 0, flash: 0, atkCd: 0.6 + rand() * 0.7, windupT: 0, windupKind: null, windupTarget: null,
+      target: null, aggroed: false, specialCd: 2.4, animT: rand() * 10, facing: 1, spawnT: 0.45,
+      wanderT: 0, wdx: 0, wdy: 0, dead: false
+    };
+    M4.enemies.push(e);
+    addEffect({ kind: 'spawn', x, y: y - 8, r: def.r, color: def.color, dur: 0.45 });
+    return e;
+  }
+  M4.spawnEnemy = spawnEnemy;
+
+  function moveEnemy(e, dx, dy, dt, spd) {
+    e.x += dx * spd * dt; e.y += dy * spd * dt;
+    resolveCircle(M4.world, e);
+  }
+  function projKindFor(e) {
+    const k = e.kind;
+    if (k === 'wasp') return 'sting';
+    if (k === 'snowman' || k === 'frostsprite' || k === 'frostart' || k === 'icedragon') return 'ice';
+    if (k === 'imp' || k === 'demonking') return 'fire';
+    return 'rock';
+  }
+  function enemyShot(e, tx, ty, spd, dmg) {
+    const ang = Math.atan2(ty - (e.y - 22), tx - e.x);
+    M4.projectiles.push({ from: 'enemy', kind: projKindFor(e), x: e.x, y: e.y - e.r * 0.7, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd, r: e.boss ? 12 : 10, dmg, life: 2.8, color: e.def.color });
+    Snd.play('magic');
+  }
+  function radialShot(e, n, spd, dmg) {
+    for (let i = 0; i < n; i++) {
+      const a = i / n * TAU + rand() * 0.2;
+      M4.projectiles.push({ from: 'enemy', kind: projKindFor(e), x: e.x, y: e.y - e.r * 0.7, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd, r: e.boss ? 12 : 10, dmg, life: 3.0, color: e.def.color });
+    }
+    Snd.play('magic');
+  }
+  function summonMinions(e, kind, n) {
+    for (let i = 0; i < n; i++) {
+      if (M4.enemies.length > 70) break;
+      const a = rand() * TAU, d = e.r + 70;
+      const m = spawnEnemy(kind, e.x + Math.cos(a) * d, e.y + Math.sin(a) * d, e.biome, { homeX: e.x, homeY: e.y });
+      if (m) { m.aggroed = true; m.target = e.target; }
+    }
+  }
+  function addTelegraph(x, y, r, dur, dmg, color, extra) {
+    M4.telegraphs.push(Object.assign({ x, y, r, t: 0, dur, dmg, color, t0: 0 }, extra || {}));
+  }
+  function bossSpecial(e, tgt) {
+    const k = e.kind;
+    if (k === 'goldgolem') {
+      addTelegraph(tgt.x, tgt.y, 150, 0.95, e.atk * 1.15, '#fbbf24');
+      for (let i = 0; i < 3; i++) enemyShot(e, tgt.x + (rand() - 0.5) * 180, tgt.y + (rand() - 0.5) * 180, 300, e.atk * 0.7);
+      if (e.phaseIdx >= 1) summonMinions(e, 'scarab', 2);
+    } else if (k === 'icedragon') {
+      const n = e.phaseIdx >= 1 ? 5 : 4;
+      for (let i = 0; i < n; i++) {
+        const h = M4.heroes[Math.floor(rand() * 3)];
+        const bx = h && h.alive ? h.x : e.x, by = h && h.alive ? h.y : e.y;
+        addTelegraph(clamp(bx + (rand() - 0.5) * 220, 60, D.WORLD.w - 60), clamp(by + (rand() - 0.5) * 220, 60, D.WORLD.h - 60), 115, 1.0, e.atk * 0.9, '#7dd3fc');
+      }
+      radialShot(e, e.phaseIdx >= 1 ? 12 : 8, 300, e.atk * 0.65);
+    } else if (k === 'demonking') {
+      if (e.phaseIdx === 0) {
+        radialShot(e, 10, 320, e.atk * 0.6);
+        addTelegraph(tgt.x, tgt.y, 140, 0.85, e.atk * 1.0, '#f43f5e');
+      } else if (e.phaseIdx === 1) {
+        for (let i = 0; i < 5; i++) addTelegraph(tgt.x + (rand() - 0.5) * 440, tgt.y + (rand() - 0.5) * 440, 120, 1.0, e.atk * 0.9, '#fb923c');
+        summonMinions(e, 'imp', 2);
+      } else {
+        radialShot(e, 14, 350, e.atk * 0.65);
+        for (let i = 0; i < 6; i++) addTelegraph(tgt.x + (rand() - 0.5) * 500, tgt.y + (rand() - 0.5) * 500, 125, 0.95, e.atk * 0.95, '#f43f5e');
+        summonMinions(e, 'imp', 3);
+      }
+      Snd.play('boss');
+    }
+  }
+
+  function resolveEnemyAttack(e, tgt) {
+    if (e.windupKind === 'shoot') {
+      const t = e.windupTarget && e.windupTarget.alive ? e.windupTarget : tgt;
+      if (t) enemyShot(e, t.x + (rand() - 0.5) * 30, t.y + (rand() - 0.5) * 30, e.def.projSpd || 300, e.atk);
+    } else {
+      let t = e.windupTarget; if (!t || !t.alive) t = e.target;
+      const ang = t ? Math.atan2(t.y - e.y, t.x - e.x) : e.facing > 0 ? 0 : Math.PI;
+      addEffect({ kind: 'eslash', x: e.x, y: e.y - e.r * 0.5, ang, range: e.def.range + e.r + 10, color: e.def.color, dur: 0.2 });
+      if (t && t.alive && dist(e, t) < e.def.range + e.r + 36) hurtHero(t, e.atk, e);
+      Snd.play('slash');
+    }
+    e.windupKind = null; e.windupTarget = null;
+  }
+
+  function updateEnemy(e, dt) {
+    if (e.dead) return;
+    e.animT += dt; e.flash = Math.max(0, e.flash - dt); e.atkCd = Math.max(0, e.atkCd - dt);
+    e.shieldQuizCd = Math.max(0, e.shieldQuizCd - dt); e.invulnT = Math.max(0, e.invulnT - dt);
+    if (e.spawnT > 0) { e.spawnT -= dt; return; }
+    if (e.passive) { e.hp = e.maxHp; return; }
+    if (e.stun > 0) { e.stun -= dt; return; }
+    if (e.freeze > 0) { e.freeze -= dt; return; }
+    const def = e.def;
+    let tgt = e.target;
+    if (tgt && !tgt.alive) { tgt = null; e.target = null; }
+    /* 리쉬: 너무 멀어진 대상은 놓치고 자기 자리로 돌아간다 */
+    if (tgt && dist(e, tgt) > (e.boss ? 1250 : e.elite ? 1000 : 900)) {
+      tgt = null; e.target = null; e.aggroed = false; e.windupT = 0;
+      if (e.boss && M4.boss === e) M4.boss = null;
+    }
+    if (!tgt) {
+      let bd = e.boss ? def.aggro * 1.4 : (e.elite ? def.aggro * 1.3 : def.aggro);
+      for (const h of M4.heroes) {
+        if (!h.alive) continue;
+        const d = dist(e, h);
+        if (d < bd) { bd = d; tgt = h; }
+      }
+      if (tgt) {
+        e.target = tgt; e.aggroed = true;
+        if (e.boss && M4.boss !== e) { M4.boss = e; if (global.M4UI) M4UI.banner('⚠️ ' + e.name + ' 전투 시작!', '#fb7185'); Snd.play('boss'); }
+      }
+    }
+    if (!tgt && e.aggroed) {
+      const anyNear = M4.heroes.some(h => h.alive && dist(e, h) < 950);
+      if (anyNear) { tgt = M4.heroes.find(h => h.alive); e.target = tgt || null; }
+      else { e.aggroed = false; if (e.boss && M4.boss === e) M4.boss = null; }
+    }
+    if (!tgt) {
+      if (!e.passive) {
+        const dh = Math.hypot(e.homeX - e.x, e.homeY - e.y);
+        if (dh > (e.boss || e.elite ? 70 : 90)) moveEnemy(e, (e.homeX - e.x) / dh, (e.homeY - e.y) / dh, dt, e.spd * (e.boss || e.elite ? 0.8 : 0.45));
+        else if (!e.boss && !e.elite) {
+          e.wanderT -= dt;
+          if (e.wanderT <= 0) {
+            e.wanderT = 1.6 + rand() * 2.6;
+            if (rand() < 0.5) { e.wdx = 0; e.wdy = 0; } else { const a = rand() * TAU; e.wdx = Math.cos(a); e.wdy = Math.sin(a); }
+          }
+          if (e.wdx || e.wdy) moveEnemy(e, e.wdx, e.wdy, dt, e.spd * 0.32);
+        }
+      }
+      return;
+    }
+    e.aggroed = true; e.facing = tgt.x < e.x ? -1 : 1;
+    const d = dist(e, tgt);
+    if (e.boss) M4.boss = e;
+    if (e.windupT > 0) { e.windupT -= dt; if (e.windupT <= 0) resolveEnemyAttack(e, tgt); return; }
+    const sm = e.shielded ? 0.5 : 1;
+    if (def.ranged) {
+      if (d > def.range * 0.82) moveEnemy(e, (tgt.x - e.x) / d, (tgt.y - e.y) / d, dt, e.spd * sm);
+      else if (d < def.range * 0.34) moveEnemy(e, -(tgt.x - e.x) / d, -(tgt.y - e.y) / d, dt, e.spd * 0.6 * sm);
+      if (e.atkCd <= 0 && d < def.range + 70) { e.windupT = def.windup; e.windupKind = 'shoot'; e.windupTarget = tgt; e.atkCd = def.atkCd * (e.shielded ? 1.5 : 1); }
+    } else {
+      if (d > def.range * 0.7 + e.r) moveEnemy(e, (tgt.x - e.x) / d, (tgt.y - e.y) / d, dt, e.spd * sm);
+      if (e.atkCd <= 0 && d <= def.range + e.r + 10) { e.windupT = def.windup; e.windupKind = 'melee'; e.windupTarget = tgt; e.atkCd = def.atkCd * (e.shielded ? 1.5 : 1); }
+    }
+    if (e.boss) {
+      e.specialCd -= dt;
+      if (e.specialCd <= 0) {
+        e.specialCd = e.phaseIdx >= 2 ? 3.4 : e.phaseIdx === 1 ? 4.6 : 5.4;
+        bossSpecial(e, tgt);
+      }
+    }
+  }
+
+  function separateEnemies() {
+    const list = M4.enemies;
+    for (let i = 0; i < list.length; i++) {
+      const a = list[i]; if (a.dead || a.passive) continue;
+      for (let j = i + 1; j < list.length; j++) {
+        const b = list[j]; if (b.dead || b.passive) continue;
+        const dx = b.x - a.x, dy = b.y - a.y, rr = a.r + b.r;
+        const d2 = dx * dx + dy * dy;
+        if (d2 < rr * rr && d2 > 1) {
+          const d = Math.sqrt(d2), push = (rr - d) * 0.5;
+          const ux = dx / d, uy = dy / d;
+          if (!a.boss) { a.x -= ux * push; a.y -= uy * push; }
+          if (!b.boss) { b.x += ux * push; b.y += uy * push; }
+        }
+      }
+    }
+  }
+
+  /* ============================================================ 스폰 · 월드 오브젝트 */
+  function updateSpawns(dt) {
+    const world = M4.world;
+    world.elites.forEach(s => {
+      if (!s.enemy || s.enemy.dead) {
+        s.respawnT -= dt;
+        if (s.respawnT <= 0) {
+          const near = M4.heroes.some(h => h.alive && Math.hypot(h.x - s.def.x, h.y - s.def.y) < 2200);
+          if (near) {
+            s.enemy = spawnEnemy(s.def.kind, s.def.x, s.def.y, s.def.biome, { homeX: s.def.x, homeY: s.def.y });
+            s.respawnT = 80;
+          }
+        }
+      }
+    });
+    world.bosses.forEach(b => {
+      if (!b.enemy || b.enemy.dead) {
+        b.respawnT -= dt;
+        if (b.respawnT <= 0) {
+          let near = false;
+          for (const h of M4.heroes) { if (h.alive && Math.hypot(h.x - b.def.x, h.y - b.def.y) < 780) { near = true; break; } }
+          if (near) {
+            b.enemy = spawnEnemy(b.def.kind, b.def.x, b.def.y, b.def.biome, { homeX: b.def.x, homeY: b.def.y });
+            if (global.M4UI) M4UI.banner('⚠️ ' + b.enemy.name + ' 등장!', '#fb7185');
+            Snd.play('boss');
+          }
+        }
+      }
+    });
+    M4.spawnTimer -= dt;
+    if (M4.spawnTimer > 0) return;
+    M4.spawnTimer = 1.7;
+    for (const k of BIOME_KEYS) {
+      let live = 0;
+      for (const e of M4.enemies) if (!e.dead && !e.elite && !e.boss && !e.passive && e.biome === k) live++;
+      const cap = D.BIOMES[k].cap;
+      if (live >= cap) continue;
+      const pts = world.spawns[k]; if (!pts.length) continue;
+      for (let n = 0; n < 2 && live + n < cap; n++) {
+        let pt = null;
+        for (let tries = 0; tries < 14; tries++) {
+          const c = pick(pts);
+          let ok = true;
+          let minD = 1e9;
+          for (const h of M4.heroes) { if (!h.alive) continue; const d = Math.hypot(h.x - c.x, h.y - c.y); if (d < minD) minD = d; if (d < 540) { ok = false; break; } }
+          if (!ok || minD > 2200) continue;
+          pt = c; break;
+        }
+        if (!pt) continue;
+        const kind = pick(D.BIOMES[k].enemies);
+        spawnEnemy(kind, pt.x + (rand() - 0.5) * 90, pt.y + (rand() - 0.5) * 90, k, { homeX: pt.x, homeY: pt.y });
+      }
+    }
+    /* 너무 먼 일반 몬스터 정리 */
+    for (let i = M4.enemies.length - 1; i >= 0; i--) {
+      const e = M4.enemies[i];
+      if (e.boss || e.elite || e.passive) continue;
+      if (e.aggroed) continue;
+      let far = true;
+      for (const h of M4.heroes) { if (h.alive && dist(h, e) < 2500) { far = false; break; } }
+      if (far) M4.enemies.splice(i, 1);
+    }
+  }
+
+  function updateWorldObjects(dt) {
+    const world = M4.world;
+    const active = M4.heroes[M4.active];
+    const POI = D.POI;
+    /* 상자 */
+    for (const c of world.chests) {
+      if (c.opened) { c.respawnT -= dt; if (c.respawnT <= 0) { c.opened = false; c.cd = 1.5; addEffect({ kind: 'ring', x: c.x, y: c.y - 10, r0: 8, r1: 60, color: '#fde047', dur: 0.5 }); } }
+      else if (c.cd > 0) c.cd -= dt;
+      else if (active && active.alive && Math.hypot(active.x - c.x, active.y - c.y) < 64) { c.cd = 2.5; queueQuiz('chest', { chest: c }); }
+    }
+    /* 제단 */
+    for (const a of world.altars) {
+      a.t += dt;
+      if (a.cd > 0) a.cd -= dt;
+      else if (active && active.alive && Math.hypot(active.x - a.x, active.y - a.y) < 68) { a.cd = 3; queueQuiz('altar', { altar: a }); }
+    }
+    /* 포탈 패드 */
+    for (const p of world.pads) {
+      p.cd = Math.max(0, p.cd - dt);
+      const on = active && active.alive && Math.hypot(active.x - p.x, active.y - p.y) < 50;
+      if (on && p.cd <= 0) {
+        p.charge += dt;
+        if (rand() < 0.5) burst(p.x + (rand() - 0.5) * 70, p.y - 4 + (rand() - 0.5) * 24, { count: 1, colors: [p.color, '#ffffff'], speed: 60, life: 0.5, size: 5, grav: -60 });
+        if (p.charge >= 1.0) { teleportParty(p); p.charge = 0; }
+      } else if (!on) p.charge = Math.max(0, p.charge - dt * 2.5);
+    }
+    /* 회복 샘 */
+    const springD = active && active.alive ? Math.hypot(active.x - POI.spring.x, active.y - POI.spring.y) : 999;
+    if (springD < 140) {
+      M4.heroes.forEach(h => { if (h.alive && h.hp < h.maxHp) { h.hp = Math.min(h.maxHp, h.hp + h.maxHp * 0.05 * dt); } });
+      if (rand() < dt * 8) burst(POI.spring.x + (rand() - 0.5) * 70, POI.spring.y - 10 + (rand() - 0.5) * 30, { count: 1, colors: ['#7dd3fc', '#e0f2fe'], speed: 60, life: 0.7, size: 5, grav: -80 });
+    }
+    /* NPC 근접 */
+    M4.nearNpc = null;
+    for (const n of world.npcs) {
+      if (active && active.alive && Math.hypot(active.x - n.x, active.y - n.y) < 115) { M4.nearNpc = n; break; }
+    }
+    /* 지역 판정 */
+    if (active && active.alive) {
+      const W = D.WORLD;
+      const gx = clamp(Math.floor(active.x / W.tile), 0, W.cols - 1), gy = clamp(Math.floor(active.y / W.tile), 0, W.rows - 1);
+      const idx = world.grid[gy * W.cols + gx];
+      if (idx !== M4.regionIdx) {
+        const first = M4.regionIdx === -1;
+        M4.regionIdx = idx;
+        M4.regionKey = BIOME_KEYS[idx];
+        if (!first && global.M4UI) M4UI.regionBanner(D.BIOMES[BIOME_KEYS[idx]]);
+      }
+    }
+  }
+
+  function teleportParty(pad) {
+    const world = M4.world;
+    M4.heroes.forEach((h, i) => {
+      if (!h.alive) return;
+      h.x = pad.to.x + (i - 1) * 44; h.y = pad.to.y + i * 26;
+      resolveCircle(world, h);
+      addEffect({ kind: 'ring', x: h.x, y: h.y - 10, r0: 6, r1: 70, color: pad.color, dur: 0.5 });
+      addEffect({ kind: 'pillar', x: h.x, y: h.y, dur: 0.6, color: pad.color });
+    });
+    for (let i = 0; i < 18; i++) burst(pad.to.x + (rand() - 0.5) * 80, pad.to.y - 20 + (rand() - 0.5) * 40, { count: 1, colors: [pad.color, '#ffffff'], speed: 160, life: 0.6, size: 6 });
+    world.pads.forEach(pp => { pp.cd = 3.2; pp.charge = 0; });
+    M4.cam.x = pad.to.x; M4.cam.y = pad.to.y;
+    M4.telegraphs.length = 0;
+    if (M4.boss) { M4.boss.aggroed = false; M4.boss.target = null; M4.boss = null; }
+    Snd.play('teleport');
+    if (global.M4UI) M4UI.banner('✨ ' + pad.label + '로 이동!', pad.color);
+  }
+
+  /* ============================================================ 투사체 · 텔레그래프 · 존 · 드롭 */
+  function updateProjectiles(dt) {
+    const list = M4.projectiles;
+    for (let i = list.length - 1; i >= 0; i--) {
+      const p = list[i];
+      p.life -= dt;
+      p.x += p.vx * dt; p.y += p.vy * dt;
+      let dead = false;
+      if (p.life <= 0 || p.x < 0 || p.y < 0 || p.x > D.WORLD.w || p.y > D.WORLD.h) dead = true;
+      if (!dead) {
+        if (p.from === 'enemy') {
+          for (const h of M4.heroes) {
+            if (!h.alive) continue;
+            if (Math.hypot(p.x - h.x, p.y - (h.y - 22)) < p.r + 20) {
+              hurtHero(h, p.dmg, p);
+              burst(p.x, p.y, { count: 6, colors: [p.color, '#ffffff'], speed: 180, life: 0.3, size: 5 });
+              dead = true; break;
+            }
+          }
+        } else {
+          if (!p.hitSet) p.hitSet = {};
+          for (const e of M4.enemies) {
+            if (e.dead || p.hitSet[e.uid]) continue;
+            if (Math.hypot(p.x - e.x, p.y - (e.y - e.r * 0.55)) < p.r + e.r) {
+              p.hitSet[e.uid] = 1;
+              if (p.explode) { dead = true; break; }
+              hitEnemy(e, p.dmg, p.crit, {});
+              burst(p.x, p.y, { count: 5, colors: [p.color || '#ffffff', '#ffffff'], speed: 200, life: 0.25, size: 4 });
+              if (p.pierce > 0) p.pierce--; else { dead = true; }
+              break;
+            }
+          }
+        }
+      }
+      if (dead) {
+        if (p.explode !== undefined && p.explode) explodeAt(p.x, p.y, p.explode.r, p.explode.dmgR, p.color);
+        list.splice(i, 1);
+      }
+    }
+  }
+
+  function updateTelegraphs(dt) {
+    for (let i = M4.telegraphs.length - 1; i >= 0; i--) {
+      const tg = M4.telegraphs[i];
+      tg.t += dt;
+      if (tg.t >= tg.dur) {
+        if (tg.dmgR) {
+          for (const e of M4.enemies) {
+            if (e.dead) continue;
+            if (Math.hypot(e.x - tg.x, e.y - tg.y) < tg.r + e.r) {
+              hitEnemy(e, tg.dmgR.dmg, tg.dmgR.crit, {});
+              if (tg.stun) e.stun = Math.max(e.stun, tg.stun * (e.boss ? 0.35 : 1));
+            }
+          }
+          addEffect({ kind: 'ring', x: tg.x, y: tg.y - 8, r0: 20, r1: tg.r, color: tg.color || '#fb923c', dur: 0.36 });
+          addEffect({ kind: 'boom', x: tg.x, y: tg.y - 12, r: tg.r * 0.8, color: tg.color || '#fb923c', dur: 0.32 });
+          burst(tg.x, tg.y - 10, { count: 22, colors: [tg.color || '#fb923c', '#fde047', '#ffffff'], speed: 420, life: 0.5, size: 7, grav: 140 });
+          Snd.play('boom');
+          M4.cam.shake = Math.max(M4.cam.shake, 7);
+        } else {
+          for (const h of M4.heroes) {
+            if (!h.alive) continue;
+            if (Math.hypot(h.x - tg.x, h.y - 16 - tg.y) < tg.r + 12) hurtHero(h, tg.dmg, tg);
+          }
+          addEffect({ kind: 'boom', x: tg.x, y: tg.y - 10, r: tg.r, color: tg.color || '#fb7185', dur: 0.34 });
+          burst(tg.x, tg.y - 8, { count: 14, colors: [tg.color || '#fb7185', '#fde047', '#ffffff'], speed: 320, life: 0.45, size: 6, grav: 120 });
+          Snd.play('ko');
+          M4.cam.shake = Math.max(M4.cam.shake, 6);
+        }
+        M4.telegraphs.splice(i, 1);
+      }
+    }
+  }
+
+  function updateZones(dt) {
+    for (let i = M4.zones.length - 1; i >= 0; i--) {
+      const z = M4.zones[i];
+      z.t += dt;
+      for (const h of M4.heroes) {
+        if (!h.alive) continue;
+        if (Math.hypot(h.x - z.x, h.y - z.y) < z.r) h.hp = Math.min(h.maxHp, h.hp + h.maxHp * z.per * dt);
+      }
+      if (rand() < dt * 16) burst(z.x + (rand() - 0.5) * z.r * 1.6, z.y - 10 + (rand() - 0.5) * z.r * 0.7, { count: 1, colors: ['#86efac', '#4ade80'], speed: 40, life: 0.8, size: 5, grav: -70 });
+      if (z.t >= z.dur) M4.zones.splice(i, 1);
+    }
+  }
+
+  function updateDrops(dt) {
+    const hero = M4.heroes[M4.active];
+    const magR = hero && hero.alive ? hero.st.magnet * buffMult('magnet') : 0;
+    for (let i = M4.drops.length - 1; i >= 0; i--) {
+      const d = M4.drops[i];
+      d.t += dt;
+      /* 포물선 튀기 */
+      if (d.z > 0 || d.vz > 0) { d.z += d.vz * dt; d.vz -= 620 * dt; if (d.z < 0) { d.z = 0; d.vz = 0; } }
+      d.x += d.vx * dt; d.y += d.vy * dt;
+      d.vx *= Math.pow(0.02, dt); d.vy *= Math.pow(0.02, dt);
+      let collect = false;
+      if (hero && hero.alive && d.t > 0.25) {
+        const hx = hero.x, hy = hero.y - 18;
+        const dd = Math.hypot(hx - d.x, hy - (d.y - d.z));
+        if (dd < magR || d.pulled) {
+          d.pulled = true;
+          const acc = 1500 + (magR - dd) * 6;
+          d.vx += (hx - d.x) / (dd || 1) * acc * dt;
+          d.vy += (hy - (d.y - d.z)) / (dd || 1) * acc * dt;
+          d.vz = 0; d.z = 0;
+          if (dd < 30) collect = true;
+        }
+      }
+      if (collect) {
+        if (d.type === 'coin') { M4.save.coins += d.value; M4._dirty = true; addText(hero.x + (rand() - 0.5) * 20, hero.y - 76, '+' + d.value + '🪙', '#fde047', 17); Snd.play('coin'); }
+        else if (d.type === 'gem') { M4.save.gems += d.value; M4._dirty = true; addText(hero.x + (rand() - 0.5) * 20, hero.y - 80, '+' + d.value + '💎', '#67e8f9', 20); Snd.play('gem'); }
+        else if (d.type === 'xp') { addXp(d.value); addText(hero.x + (rand() - 0.5) * 20, hero.y - 68, '+' + d.value + 'XP', '#86efac', 15); Snd.play('xp'); }
+        else if (d.type === 'heart') { const add = Math.round(hero.maxHp * 0.14); hero.hp = Math.min(hero.maxHp, hero.hp + add); addText(hero.x, hero.y - 80, '+' + add, '#4ade80', 20); Snd.play('heal'); }
+        else if (d.type === 'mana') { M4.mp = Math.min(100, M4.mp + d.value); addText(hero.x, hero.y - 80, '+' + d.value + '💧', '#60a5fa', 17); Snd.play('xp'); }
+        M4.drops.splice(i, 1); continue;
+      }
+      if (d.t > d.life) M4.drops.splice(i, 1);
+    }
+  }
+
+  function updateEffects(dt) {
+    for (let i = M4.effects.length - 1; i >= 0; i--) {
+      const ef = M4.effects[i];
+      ef.t += dt;
+      if (ef.kind === 'tornado') {
+        ef.tick -= dt;
+        if (ef.tick <= 0) {
+          ef.tick = 0.4;
+          const hero = M4.heroes[M4.active];
+          if (hero) {
+            for (const e of M4.enemies) {
+              if (e.dead) continue;
+              const dx = ef.x - e.x, dy = ef.y - e.y, d = Math.hypot(dx, dy);
+              if (d < ef.r * 1.45 && d > 4) { const pull = e.boss ? 14 : e.elite ? 20 : 42; e.x += dx / d * pull; e.y += dy / d * pull; }
+              if (d < ef.r + e.r) { const r = rollDamage(hero, ef.mult * 0.28); hitEnemy(e, r.dmg, r.crit, {}); }
+            }
+          }
+          burst(ef.x + (rand() - 0.5) * ef.r, ef.y - 30 + (rand() - 0.5) * 30, { count: 3, colors: [ef.color, '#ffffff'], speed: 140, life: 0.4, size: 5 });
+        }
+      }
+      if (ef.t >= ef.dur) M4.effects.splice(i, 1);
+    }
+  }
+
+  function updateParticles(dt) {
+    for (let i = M4.particles.length - 1; i >= 0; i--) {
+      const p = M4.particles[i];
+      p.life += dt;
+      if (p.life >= p.max) { M4.particles.splice(i, 1); continue; }
+      p.vy += p.grav * dt; p.x += p.vx * dt; p.y += p.vy * dt;
+      p.vx *= Math.pow(0.15, dt);
+    }
+    for (let i = M4.texts.length - 1; i >= 0; i--) {
+      const t = M4.texts[i];
+      t.t += dt; t.y += t.vy * dt; t.x += t.vx * dt; t.vy *= Math.pow(0.1, dt);
+      if (t.t >= t.dur) M4.texts.splice(i, 1);
+    }
+  }
+
+  /* ============================================================ 경험치 */
+  function addXp(n) {
+    if (n <= 0) return;
+    M4._dirty = true;
+    M4.save.xp += Math.round(n * buffMult('xp'));
+    let leveled = false;
+    while (M4.save.xp >= D.XP_NEED(M4.save.level)) {
+      M4.save.xp -= D.XP_NEED(M4.save.level); M4.save.level++; leveled = true;
+    }
+    if (leveled) levelUp();
+    if (global.M4UI) M4UI.updateHud();
+  }
+  function levelUp() {
+    refreshStats(true);
+    const h = M4.heroes[M4.active] || M4.heroes[0];
+    addEffect({ kind: 'pillar', x: h.x, y: h.y, dur: 1.2, color: '#fde047' });
+    addEffect({ kind: 'ring', x: h.x, y: h.y - 8, r0: 10, r1: 170, color: '#fde047', dur: 0.7 });
+    burst(h.x, h.y - 30, { count: 40, colors: ['#fde047', '#fef08a', '#ffffff', '#38bdf8', '#c084fc'], speed: 360, life: 1.0, size: 7 });
+    addText(h.x, h.y - 118, 'LEVEL UP!', '#fde047', 36, true);
+    Snd.play('levelup');
+    M4.cam.shake = Math.max(M4.cam.shake, 6);
+    if (global.M4UI) M4UI.banner('🎉 LEVEL UP! Lv.' + M4.save.level + ' — 체력·공격력 상승 & 전체 회복!', '#fde047');
+    M4.heroes.forEach(hh => { if (hh.alive) hh.hp = hh.maxHp; });
+    save();
+  }
+  M4.addXp = addXp;
+
+  /* ============================================================ 퀴즈 결과 처리 */
+  M4.onQuizResult = function (res) {
+    const q = res.q, ctx = res.ctx || {};
+    const unitId = q.unit || 'u11';
+    const stats = M4.save.stats;
+    if (!stats.units[unitId]) stats.units[unitId] = { a: 0, c: 0 };
+    stats.units[unitId].a++; stats.answered++;
+    const hero = M4.heroes[M4.active] || M4.heroes[0];
+    const tr = res.trigger;
+    if (res.correct) {
+      stats.correct++; stats.units[unitId].c++;
+      M4.quizStreak++;
+      if (M4.quizStreak > stats.bestStreak) stats.bestStreak = M4.quizStreak;
+      if (tr === 'super') {
+        /* 슈퍼 퀴즈 보상: 화면 전체 메테오 폭발! */
+        const targets = M4.enemies.filter(e => !e.dead && !e.passive).map(e => ({ e, d: dist(hero, e) })).sort((a, b) => a.d - b.d);
+        for (const e of M4.enemies) { if (!e.dead && !e.passive && e.shielded && dist(hero, e) < 680) { e.shielded = false; e.stun = Math.max(e.stun, 2.2); e.shieldQuizCd = 0; if (e.boss) e.invulnT = 0; } }
+        const pts = [];
+        for (let i = 0; i < 5; i++) {
+          const t = targets[i < targets.length ? i : -1];
+          if (t) pts.push({ x: t.e.x, y: t.e.y });
+          else pts.push({ x: hero.x + (rand() - 0.5) * 560, y: hero.y + (rand() - 0.5) * 440 });
+        }
+        for (let i = 0; i < pts.length; i++) {
+          addEffect({ kind: 'meteorFall', x: pts[i].x, y: pts[i].y, dur: 0.5 + i * 0.07, color: i % 2 ? '#f97316' : '#a855f7' });
+          const r = rollDamage(hero, 4.5);
+          M4.telegraphs.push({ x: pts[i].x, y: pts[i].y, r: 165, t: 0, dur: 0.5 + i * 0.07, dmgR: { dmg: r.dmg, crit: true }, color: i % 2 ? '#f97316' : '#a855f7', meteor: true, stun: 1.5 });
+        }
+        for (let i = 0; i < 18; i++) spawnDrop('coin', hero.x + (rand() - 0.5) * 220, hero.y + (rand() - 0.5) * 160, 5 + Math.floor(rand() * 5));
+        for (let i = 0; i < 2; i++) spawnDrop('gem', hero.x + (rand() - 0.5) * 160, hero.y + (rand() - 0.5) * 120, 1);
+        M4.heroes.forEach(h => { if (h.alive) { const add = Math.round(h.maxHp * 0.25); h.hp = Math.min(h.maxHp, h.hp + add); } });
+        addEffect({ kind: 'pillar', x: hero.x, y: hero.y, dur: 1.0, color: '#fde047' });
+        addXp(55 + Math.min(40, M4.quizStreak * 5));
+        if (global.M4UI) M4UI.banner('💥 정답! 메테오 폭발!!', '#fde047');
+        Snd.play('boom'); Snd.play('levelup');
+      } else if (tr === 'chest') {
+        const c = ctx.chest;
+        if (c) { c.opened = true; c.respawnT = 170; addEffect({ kind: 'pillar', x: c.x, y: c.y, dur: 0.9, color: '#fde047' }); addEffect({ kind: 'ring', x: c.x, y: c.y - 8, r0: 10, r1: 110, color: '#fde047', dur: 0.5 }); }
+        const bx = c ? c.x : hero.x, by = c ? c.y : hero.y;
+        for (let i = 0; i < 9; i++) spawnDrop('coin', bx, by, 5 + Math.floor(rand() * 6));
+        for (let i = 0; i < 1 + Math.floor(rand() * 3); i++) spawnDrop('gem', bx, by, 1);
+        spawnDrop('heart', bx, by, 1); spawnDrop('mana', bx, by, 15);
+        const buffs = [['전설의 힘', 'atk', 1.5, 22, '⚔️', '#fb7185'], ['바람의 가호', 'spd', 1.35, 25, '🌬️', '#38bdf8'], ['자석 폭발', 'magnet', 2.4, 25, '🧲', '#c084fc']];
+        const bf = buffs[Math.floor(rand() * buffs.length)];
+        addBuff(bf[0], bf[1], bf[2], bf[3], bf[4], bf[5]);
+        M4.save.stats.chests++;
+        addXp(24);
+        Snd.play('chest');
+        if (global.M4UI) M4UI.banner('🎁 보물상자 열림! 대량 코인·보석 + ' + bf[4] + ' ' + bf[0] + '!', '#fde047');
+      } else if (tr === 'altar') {
+        const a = ctx.altar; if (a) a.cd = 60;
+        M4.heroes.forEach(h => { if (h.alive) { const add = Math.round(h.maxHp * 0.35); h.hp = Math.min(h.maxHp, h.hp + add); } });
+        const buffs = [['제단의 축복', 'atk', 2.0, 25, '⚔️', '#fde047'], ['무적의 성벽', 'invincible', 1, 10, '🛡️', '#93c5fd'], ['정밀의 눈', 'crit', 0.3, 25, '🎯', '#c084fc']];
+        const bf = buffs[Math.floor(rand() * buffs.length)];
+        addBuff(bf[0], bf[1], bf[2], bf[3], bf[4], bf[5]);
+        if (a) addEffect({ kind: 'pillar', x: a.x, y: a.y, dur: 1.0, color: bf[5] });
+        addXp(36);
+        Snd.play('correct');
+        if (global.M4UI) M4UI.banner('🔮 마법 제단의 시험 통과! ' + bf[4] + ' ' + bf[0] + '!', bf[5]);
+      } else if (tr === 'shield') {
+        breakShield(ctx.enemy, ctx.bossPhase ? 3.0 : 2.5);
+        addXp(30);
+        if (global.M4UI) M4UI.banner('🛡️ 정답! 방어막 브레이크!!', '#fde047');
+        Snd.play('correct');
+      }
+    } else {
+      M4.quizStreak = 0; M4.save.streakClaimed = 0;
+      if (tr === 'chest' && ctx.chest) { ctx.chest.cd = 8; }
+      else if (tr === 'altar' && ctx.altar) { ctx.altar.cd = 30; }
+      else if (tr === 'shield' && ctx.enemy) { ctx.enemy.shieldQuizCd = 7; }
+      addXp(5);
+      if (global.M4UI) M4UI.toast('아쉽다! 다음 찬스에 다시 도전!', 'warn');
+    }
+    save();
+    if (global.M4UI) M4UI.updateHud();
+  };
+
+  /* ============================================================ 상점 동작 */
+  M4.afford = function (price) { price = price || {}; return M4.save.coins >= (price.coins || 0) && M4.save.gems >= (price.gems || 0); };
+  M4.pay = function (price) { if (!M4.afford(price)) return false; M4.save.coins -= (price.coins || 0); M4.save.gems -= (price.gems || 0); return true; };
+
+  M4.findItem = function (cat, id) {
+    const list = D.COSMETICS[cat] || D.EQUIPMENT[cat] || (cat === 'skills' ? D.SHOP_SKILLS.map(s => D.SKILLS[s]) : []);
+    return list.find(x => x.id === id) || null;
+  };
+  M4.buyItem = function (cat, id) {
+    const it = M4.findItem(cat, id); if (!it) return false;
+    const owned = M4.save.owned[cat]; if (!owned) return false;
+    if (owned.includes(id)) { return M4.equipItem(cat, id); }
+    if (!M4.pay(it.price)) { if (global.M4UI) M4UI.toast('🪙 코인이나 💎 보석이 부족해요!', 'warn'); Snd.play('wrong'); return false; }
+    owned.push(id);
+    M4.equipItem(cat, id, true);
+    Snd.play('buy');
+    if (global.M4UI) { M4UI.toast('🛍️ ' + it.icon + ' ' + it.name + ' 구매 & 장착 완료!', 'good'); M4UI.refreshShop(); }
+    save();
+    return true;
+  };
+  M4.equipItem = function (cat, id, silent) {
+    if (!M4.save.owned[cat] || !M4.save.owned[cat].includes(id)) return false;
+    M4.save.equipped[cat] = id;
+    refreshStats(false);
+    if (!silent) { Snd.play('ui'); if (global.M4UI) { M4UI.refreshShop(); } }
+    save(); if (global.M4UI) M4UI.updateHud();
+    return true;
+  };
+  M4.buySkill = function (id) {
+    const sk = D.SKILLS[id]; if (!sk || sk.free) return false;
+    if (M4.save.owned.skills.includes(id)) { return M4.equipSkill(id); }
+    if (!M4.pay(sk.price)) { if (global.M4UI) M4UI.toast('🪙 코인이나 💎 보석이 부족해요!', 'warn'); Snd.play('wrong'); return false; }
+    M4.save.owned.skills.push(id); M4.save.skillSlot = id;
+    Snd.play('buy');
+    if (global.M4UI) { M4UI.toast('🔮 ' + sk.icon + ' ' + sk.name + ' 습득 & E 슬롯 장착!', 'good'); M4UI.refreshShop(); }
+    save(); return true;
+  };
+  M4.equipSkill = function (id) {
+    if (!M4.save.owned.skills.includes(id)) return false;
+    M4.save.skillSlot = id; Snd.play('ui');
+    if (global.M4UI) { M4UI.refreshShop(); M4UI.updateHud(); }
+    save(); return true;
+  };
+
+  function grantBox(boxId) {
+    const gem = boxId === 'gemBox';
+    const roll = rand();
+    if (roll < (gem ? 0.5 : 0.62)) {
+      const amt = gem ? 120 + Math.floor(rand() * 280) : 70 + Math.floor(rand() * 200);
+      M4.save.coins += amt;
+      return { icon: '🪙', title: '코인 잔뜩!', desc: '+' + amt + ' 코인', rarity: gem ? 'epic' : 'rare' };
+    }
+    if (roll < 0.80) {
+      const amt = gem ? 5 + Math.floor(rand() * 12) : 1 + Math.floor(rand() * 4);
+      M4.save.gems += amt;
+      return { icon: '💎', title: '보석 발견!', desc: '+' + amt + ' 보석', rarity: gem ? 'legend' : 'epic' };
+    }
+    /* 꾸미기·장비 아이템 (미보유 우선, 보석 상자는 희귀도 높게) */
+    const cats = D.COS_KEYS.concat(D.EQUIP_KEYS);
+    const pool = [];
+    for (const c of cats) {
+      const list = D.COSMETICS[c] || D.EQUIPMENT[c];
+      for (const it of list) {
+        if (Object.keys(it.price || {}).length === 0) continue;
+        const r = it.rarity;
+        if (gem && (r === 'common' || r === 'rare')) continue;
+        if (!gem && r === 'legend') continue;
+        pool.push({ c, it });
+      }
+    }
+    const unowned = pool.filter(p => !M4.save.owned[p.c].includes(p.it.id));
+    const pickPool = (rand() < 0.75 && unowned.length) ? unowned : pool;
+    const sel = pickPool[Math.floor(rand() * pickPool.length)];
+    if (sel && !M4.save.owned[sel.c].includes(sel.it.id)) {
+      M4.save.owned[sel.c].push(sel.it.id); M4.equipItem(sel.c, sel.it.id, true);
+      return { icon: sel.it.icon, title: sel.it.name, desc: D.RARITY[sel.it.rarity].name + ' · 새 아이템 획득 & 장착!', rarity: sel.it.rarity, item: sel.it.id, cat: sel.c };
+    }
+    const refund = 60 + Math.floor(rand() * 60);
+    M4.save.coins += refund;
+    return { icon: '🪙', title: '중복 아이템 → 환급', desc: '+' + refund + ' 코인', rarity: 'common' };
+  }
+  M4.openBox = function (boxId) {
+    const box = D.BOXES[boxId]; if (!box) return null;
+    if (!M4.pay(box.price)) { if (global.M4UI) M4UI.toast('🪙 코인이나 💎 보석이 부족해요!', 'warn'); Snd.play('wrong'); return null; }
+    const res = grantBox(boxId);
+    Snd.play('chest');
+    save(); if (global.M4UI) M4UI.updateHud();
+    return res;
+  };
+  M4.todayKey = function () { const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); };
+  M4.claimDaily = function () {
+    const key = M4.todayKey();
+    if (M4.save.dailyClaimed === key) return null;
+    M4.save.dailyClaimed = key;
+    const coins = 100, gems = 2;
+    M4.save.coins += coins; M4.save.gems += gems;
+    Snd.play('buy'); save(); if (global.M4UI) M4UI.updateHud();
+    return { coins, gems };
+  };
+  M4.canClaimStreak = function () { return M4.quizStreak - (M4.save.streakClaimed || 0) >= 3; };
+  M4.claimStreak = function () {
+    if (!M4.canClaimStreak()) return null;
+    const bundles = Math.floor((M4.quizStreak - M4.save.streakClaimed) / 3);
+    const gems = bundles * 2, coins = bundles * 60;
+    M4.save.streakClaimed = (M4.save.streakClaimed || 0) + bundles * 3;
+    M4.save.gems += gems; M4.save.coins += coins;
+    Snd.play('buy'); save(); if (global.M4UI) M4UI.updateHud();
+    return { gems, coins, bundles };
+  };
+
+  /* ============================================================ 시작 / 업데이트 */
+  function fillInitial() {
+    for (let i = 0; i < 12; i++) { M4.spawnTimer = 0; updateSpawns(0); }
+  }
+
+  M4.startGame = function (profiles, opts) {
+    opts = opts || {};
+    M4.save.profiles = profiles.map((p, i) => ({ name: (p.name || '').trim().slice(0, 8) || ['지우', '민준', '서연'][i], cls: D.CLASSES[p.cls] ? p.cls : 'knight' }));
+    M4.save.unitFilter = opts.unitFilter || 'all';
+    M4.save.partyAI = opts.partyAI !== false;
+    M4.save.sound = opts.sound !== false;
+    M4.save.activeSlot = 0;
+    M4.world = buildWorld();
+    M4.heroes = M4.save.profiles.map((p, i) => makeHero(i, p));
+    refreshStats(true);
+    M4.active = 0;
+    M4.enemies = []; M4.projectiles = []; M4.particles = []; M4.texts = []; M4.drops = []; M4.effects = []; M4.telegraphs = []; M4.zones = []; M4.buffs = [];
+    M4.boss = null; M4.nearNpc = null; M4.mp = 100; M4.quizGauge = 0; M4.quizQueue = []; M4.recentQ = [];
+    M4.quizStreak = 0; M4.wipeT = 0; M4.spawnTimer = 0.3; M4.regionIdx = -1; M4.regionKey = 'village'; M4.time = 0;
+    M4.world.pads.forEach(p => { p.cd = 0; p.charge = 0; });
+    spawnEnemy('dummy', D.POI.dummy.x, D.POI.dummy.y, 'village', {});
+    fillInitial();
+    M4.cam.x = D.START.x; M4.cam.y = D.START.y; M4.cam.shake = 0;
+    M4.screen = 'play';
+    M4.flags.started = true;
+    save();
+  };
+
+  M4.setActive = function (i) {
+    if (i === M4.active || !M4.heroes[i] || !M4.heroes[i].alive) return;
+    M4.active = i; M4.save.activeSlot = i;
+    const h = M4.heroes[i];
+    addEffect({ kind: 'ring', x: h.x, y: h.y - 8, r0: 8, r1: 70, color: h.clsDef.trim, dur: 0.4 });
+    addText(h.x, h.y - 96, '🔄 ' + h.name + ' 차례!', h.clsDef.trim, 22);
+    Snd.play('ui');
+    if (global.M4UI) M4UI.updateHud();
+    save();
+  };
+
+  M4.exitToTitle = function () { M4.screen = 'start'; save(); };
+
+  M4.updateCamera = function (dt) {
+    const hero = M4.heroes[M4.active] || M4.heroes[0];
+    if (!hero) return;
+    const k = 1 - Math.pow(0.0008, dt);
+    M4.cam.x += (hero.x - M4.cam.x) * k;
+    M4.cam.y += (hero.y - 30 - M4.cam.y) * k;
+    const W = D.WORLD, vw = M4.view.w / M4.view.scale / 2, vh = M4.view.h / M4.view.scale / 2;
+    M4.cam.x = vw * 2 >= W.w ? W.w / 2 : clamp(M4.cam.x, vw, W.w - vw);
+    M4.cam.y = vh * 2 >= W.h ? W.h / 2 : clamp(M4.cam.y, vh, W.h - vh);
+    if (M4.cam.shake > 0) M4.cam.shake = Math.max(0, M4.cam.shake - dt * 36);
+  };
+
+  M4.update = function (dt) {
+    if (!M4.world) return;
+    M4.time += dt;
+    if (M4.wipeT > 0) { M4.wipeT -= dt; if (M4.wipeT <= 0) reviveParty(); }
+    M4.mp = Math.min(100, M4.mp + 8.5 * dt);
+    updateActive(dt);
+    for (const h of M4.heroes) if (h.slot !== M4.active) updateAlly(h, dt);
+    updateSpawns(dt);
+    for (const e of M4.enemies) updateEnemy(e, dt);
+    separateEnemies();
+    updateProjectiles(dt);
+    updateTelegraphs(dt);
+    updateZones(dt);
+    updateDrops(dt);
+    updateEffects(dt);
+    updateParticles(dt);
+    updateBuffs(dt);
+    updateWorldObjects(dt);
+    if (M4.enemies.some(e => e.dead)) M4.enemies = M4.enemies.filter(e => !e.dead);
+    if (M4.boss && M4.boss.dead) M4.boss = null;
+    /* 변경사항 자동 저장 (1.2초 간격) */
+    if (M4._dirty) { M4._saveAcc = (M4._saveAcc || 0) + dt; if (M4._saveAcc >= 1.2) { M4._saveAcc = 0; M4._dirty = false; save(); } }
+  };
+
+  /* ============================================================ 디버그 (테스트용) */
+  M4.debug = {
+    teleport(x, y) { M4.heroes.forEach((h, i) => { if (h.alive) { h.x = x + (i === 0 ? 0 : i === 1 ? -66 : 66); h.y = y + (i === 0 ? 0 : 38); } }); M4.cam.x = x; M4.cam.y = y; },
+    spawn(kind, dx, dy) { const h = M4.heroes[M4.active]; return spawnEnemy(kind || 'slime', h.x + (dx || 120), h.y + (dy || 0), M4.regionKey || 'village', {}); },
+    triggerQuiz(trigger) { M4.quizQueue.push({ trigger: trigger || 'super' }); },
+    setGauge(v) { M4.quizGauge = v; },
+    addCoins(n) { M4.save.coins += n; if (global.M4UI) M4UI.updateHud(); },
+    addGems(n) { M4.save.gems += n; if (global.M4UI) M4UI.updateHud(); },
+    addXp(n) { addXp(n); },
+    equip(cat, id) { if (M4.save.owned[cat] && !M4.save.owned[cat].includes(id)) M4.save.owned[cat].push(id); M4.equipItem(cat, id, true); },
+    giveSkill(id) { if (!M4.save.owned.skills.includes(id)) M4.save.owned.skills.push(id); M4.equipSkill(id); },
+    state() {
+      return {
+        screen: M4.screen, level: M4.save.level, xp: M4.save.xp, coins: M4.save.coins, gems: M4.save.gems,
+        active: M4.active, enemies: M4.enemies.length, boss: M4.boss ? M4.boss.name : null,
+        region: M4.regionKey, gauge: Math.round(M4.quizGauge), mp: Math.round(M4.mp), queue: M4.quizQueue.length,
+        heroes: M4.heroes.map(h => ({ name: h.name, cls: h.cls, hp: Math.round(h.hp), max: h.maxHp, alive: h.alive, x: Math.round(h.x), y: Math.round(h.y) })),
+        drops: M4.drops.length, projectiles: M4.projectiles.length, effects: M4.effects.length
+      };
+    }
+  };
+
+  M4.WORLD_KEYS = BIOME_KEYS;
+  M4.BIDX = BIDX;
+  M4.resolveCircle = resolveCircle;
+  M4.spawnDrop = spawnDrop;
+  M4.addTelegraph = addTelegraph;
+  M4.hurtHero = hurtHero;
+  M4.killEnemy = killEnemy;
+  M4.hitEnemy = hitEnemy;
+  M4.explodeAt = explodeAt;
+  M4.aoe = aoe;
+  global.M4 = M4;
+})(window);

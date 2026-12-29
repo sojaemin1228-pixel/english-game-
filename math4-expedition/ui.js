@@ -1,0 +1,579 @@
+/* ==========================================================================
+   ui.js — 시작 화면 · HUD · 퀴즈 팝업 · 상점 · QR · 토스트
+   ========================================================================== */
+(function (global) {
+  'use strict';
+  const D = global.M4D, Q = global.M4Q, M4 = global.M4, Snd = global.M4Snd, M4R = global.M4R;
+  const $ = s => document.querySelector(s);
+  const $$ = s => Array.from(document.querySelectorAll(s));
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+  let el = {};
+  const startState = { profiles: [], unitFilter: 'all', ai: true, sound: true };
+  let quiz = null;
+  let shopTab = 'cos', shopNpc = null, lastBox = null, lastShopTabShown = null;
+
+  /* ============================================================ 작은 도우미 */
+  function toast(msg, type) {
+    const layer = $('#toastLayer'); if (!layer) return;
+    while (layer.children.length >= 3) layer.removeChild(layer.firstChild);
+    const d = document.createElement('div');
+    d.className = 'toast' + (type ? ' ' + type : '');
+    d.innerHTML = msg;
+    layer.appendChild(d);
+    setTimeout(() => { if (d.parentNode) d.parentNode.removeChild(d); }, 2800);
+  }
+  function banner(text, color) {
+    const b = $('#banner'); if (!b) return;
+    b.textContent = text; b.style.color = color || '#fde047';
+    b.classList.remove('show'); void b.offsetWidth; b.classList.add('show');
+  }
+  function regionBanner(biome) {
+    const r = $('#regionToast'); if (!r || !biome) return;
+    r.textContent = (biome.icon || '') + ' ' + biome.name;
+    r.classList.remove('show'); void r.offsetWidth; r.classList.add('show');
+  }
+
+  /* ============================================================ 시작 화면 */
+  function syncToggles() {
+    const ai = $('#optAI'), sd = $('#optSound');
+    ai.classList.toggle('on', startState.ai); ai.textContent = '🤝 파티 AI 동행 · ' + (startState.ai ? '켜짐' : '꺼짐');
+    sd.classList.toggle('on', startState.sound); sd.textContent = '🔊 효과음 · ' + (startState.sound ? '켜짐' : '음소거');
+  }
+  function renderSlotCards() {
+    const box = $('#slotCards'); if (!box) return;
+    box.innerHTML = '';
+    startState.profiles.forEach((p, i) => {
+      const cls = D.CLASSES[p.cls] || D.CLASSES.knight;
+      const card = document.createElement('div');
+      card.className = 'slot-card'; card.dataset.slot = i; card.style.setProperty('--c', cls.color);
+      card.innerHTML = `<div class="sc-top"><span class="sc-no">${i + 1}</span><span class="sc-role">${i === 0 ? '⭐ 내가 조종! · 1·2·3으로 교체' : '🤝 파티 AI 동행'}</span></div>
+        <div class="sc-ava">${cls.icon}</div>
+        <input class="sc-name" maxlength="8" value="${esc(p.name)}" aria-label="탐험가 ${i + 1} 이름">
+        <div class="sc-classes">${D.CLASS_KEYS.map(k => {
+        const c = D.CLASSES[k];
+        const short = c.name.replace('수호 ', '').replace('별빛 ', '').replace('바람 ', '');
+        return `<button type="button" class="cls-btn ${k === p.cls ? 'on' : ''}" data-cls="${k}" style="--c:${c.color}">${c.icon}<span>${short}</span></button>`;
+      }).join('')}</div>
+        <div class="sc-desc">${esc(cls.desc)}</div>`;
+      card.querySelector('.sc-name').addEventListener('input', e => { startState.profiles[i].name = e.target.value; });
+      card.querySelectorAll('.cls-btn').forEach(b => b.addEventListener('click', () => {
+        startState.profiles[i].cls = b.dataset.cls;
+        Snd.init(); Snd.play('ui');
+        renderSlotCards();
+      }));
+      box.appendChild(card);
+    });
+  }
+  function initStart() {
+    startState.profiles = M4.save.profiles.map(p => ({ name: p.name, cls: p.cls }));
+    startState.unitFilter = M4.save.unitFilter || 'all';
+    startState.ai = M4.save.partyAI !== false;
+    startState.sound = M4.save.sound !== false;
+    const sel = $('#optUnit');
+    sel.innerHTML = '<option value="all">🌈 4학년 전체 랜덤 (12단원)</option>' + Q.UNITS.map(u => `<option value="${u.id}">${u.icon} ${esc(u.name)}</option>`).join('');
+    sel.value = startState.unitFilter;
+    if (!sel.value) { sel.value = 'all'; startState.unitFilter = 'all'; }
+    sel.onchange = () => { startState.unitFilter = sel.value; Snd.play('ui'); };
+    syncToggles();
+    renderSlotCards();
+    $('#optAI').onclick = () => { startState.ai = !startState.ai; syncToggles(); Snd.init(); Snd.play('ui'); };
+    $('#optSound').onclick = () => { startState.sound = !startState.sound; Snd.setMuted(!startState.sound); Snd.init(); syncToggles(); Snd.play('ui'); };
+    $('#btnStart').onclick = startGame;
+    $('#btnReset').onclick = () => {
+      if (global.confirm('저장된 레벨·코인·아이템이 모두 사라져요. 새로 시작할까요?')) {
+        M4.resetSave(); initStart(); toast('🔄 새 모험을 준비했어요!');
+      }
+    };
+    $('#btnQrStart').onclick = openQr;
+  }
+  function startGame() {
+    Snd.init(); Snd.setMuted(!startState.sound);
+    el.startScreen.classList.remove('active');
+    el.hud.classList.remove('hidden');
+    $('#toastLayer').innerHTML = '';
+    el.quizOverlay.classList.add('hidden'); el.shopOverlay.classList.add('hidden'); el.qrOverlay.classList.add('hidden');
+    quiz = null;
+    M4.startGame(startState.profiles, { unitFilter: startState.unitFilter, partyAI: startState.ai, sound: startState.sound });
+    M4R.prepareMinimap();
+    buildChips();
+    updateHud();
+    checkMobile();
+    setTimeout(() => regionBanner(D.BIOMES[M4.regionKey || 'village']), 500);
+    banner(startState.ai ? '⚔️ 모험 시작! 3인 파티 출동!' : '⚔️ 모험 시작! 혼자서도 씩씩하게!', '#fde047');
+    toast('💡 몬스터를 잡아 ⚡퀴즈 게이지를 채우면 <b>4학년 랜덤 퀴즈 찬스!</b>', 'good');
+  }
+
+  /* ============================================================ HUD */
+  function buildChips() {
+    const box = $('#heroChips'); box.innerHTML = '';
+    M4.heroes.forEach(h => {
+      const chip = document.createElement('div');
+      chip.className = 'hero-chip'; chip.dataset.slot = h.slot; chip.style.setProperty('--c', h.clsDef.color);
+      chip.innerHTML = `<div class="hc-ava">${h.clsDef.icon}<span class="hc-lv">${M4.save.level}</span></div><div class="hc-info"><div class="hc-name">${esc(h.name)}</div><div class="hc-hp"><i></i></div></div>`;
+      chip.addEventListener('click', () => { if (M4.screen === 'play' && !isBlocking()) { Snd.init(); M4.setActive(h.slot); } });
+      box.appendChild(chip);
+    });
+  }
+  function updateSkillButtons() {
+    const h = M4.heroes[M4.active]; if (!h) return;
+    const sk0 = D.SKILLS[h.clsDef.skill.id];
+    const sk1 = M4.save.skillSlot ? D.SKILLS[M4.save.skillSlot] : null;
+    const b1 = $('#mSkill1'), b2 = $('#mSkill2');
+    if (b1) { b1.querySelector('.mb-ic').textContent = sk0.icon; b1.querySelector('.mb-tx').textContent = sk0.name.slice(0, 5); }
+    if (b2) { b2.querySelector('.mb-ic').textContent = sk1 ? sk1.icon : '🔮'; b2.querySelector('.mb-tx').textContent = sk1 ? sk1.name.slice(0, 5) : '마법 없음'; b2.classList.toggle('empty', !sk1); }
+  }
+  function updateHud() {
+    if (!M4.save) return;
+    const s = M4.save;
+    $('#lvBadge').textContent = 'Lv.' + s.level;
+    const need = D.XP_NEED(s.level);
+    $('#xpFill').style.width = Math.min(100, (s.xp / need) * 100) + '%';
+    $('#xpText').textContent = s.xp + ' / ' + need + ' XP';
+    $('#coinVal').textContent = s.coins; $('#gemVal').textContent = s.gems;
+    $$('#heroChips .hero-chip').forEach((chip, i) => {
+      const h = M4.heroes[i]; if (!h) return;
+      chip.classList.toggle('active', i === M4.active);
+      chip.classList.toggle('down', !h.alive);
+      const lv = chip.querySelector('.hc-lv'); if (lv) lv.textContent = s.level;
+    });
+    const sb = $('#btnSound'); if (sb) sb.textContent = s.sound ? '🔊' : '🔇';
+    updateSkillButtons();
+    tickHud();
+  }
+  function setCd(btn, cd, max) {
+    if (!btn) return;
+    if (cd > 0.05 && max > 0) { btn.classList.add('cooling'); const c = btn.querySelector('.mb-cd'); if (c) c.textContent = cd < 1 ? cd.toFixed(1) : Math.ceil(cd); }
+    else btn.classList.remove('cooling');
+  }
+  function tickHud() {
+    if (M4.screen !== 'play' || !M4.save) return;
+    const s = M4.save;
+    const chips = $$('#heroChips .hero-chip');
+    for (let i = 0; i < chips.length; i++) {
+      const h = M4.heroes[i]; if (!h) continue;
+      const bar = chips[i].querySelector('.hc-hp i');
+      const r = h.alive ? Math.max(0, h.hp / h.maxHp) : 0;
+      if (bar) bar.style.width = (r * 100) + '%';
+      chips[i].classList.toggle('low', r < 0.3);
+      chips[i].classList.toggle('down', !h.alive);
+      chips[i].classList.toggle('active', i === M4.active);
+    }
+    $('#coinVal').textContent = s.coins; $('#gemVal').textContent = s.gems;
+    $('#lvBadge').textContent = 'Lv.' + s.level;
+    const need = D.XP_NEED(s.level);
+    $('#xpFill').style.width = Math.min(100, (s.xp / need) * 100) + '%';
+    $('#xpText').textContent = s.xp + ' / ' + need + ' XP';
+    const sc = $('#streakChip'); sc.textContent = '🔥 ' + M4.quizStreak + '연승'; sc.classList.toggle('on', M4.quizStreak > 0);
+    $('#mpFill').style.width = Math.max(0, Math.min(100, M4.mp)) + '%';
+    $('#qgFill').style.width = Math.max(0, Math.min(100, M4.quizGauge)) + '%';
+    const qgWrap = $('.mini-bar.qg'); if (qgWrap) qgWrap.classList.toggle('full', M4.quizGauge >= 85);
+    /* 보스 바 */
+    const bb = $('#bossBar');
+    if (M4.boss && !M4.boss.dead) {
+      bb.classList.remove('hidden');
+      $('#bossName').textContent = '👑 ' + M4.boss.name + (M4.boss.shielded ? ' · 방어막!' : '');
+      const total = M4.boss.def.phases ? M4.boss.def.phases.length : 1;
+      $('#bossPhase').textContent = M4.boss.shielded ? '🛡 문제를 맞혀 방어막 브레이크!' : ('페이즈 ' + (M4.boss.phaseIdx + 1) + ' / ' + total);
+      $('#bossFill').style.width = Math.max(0, Math.min(100, M4.boss.hp / M4.boss.maxHp * 100)) + '%';
+      $('#bossShield').classList.toggle('hidden', !M4.boss.shielded);
+    } else bb.classList.add('hidden');
+    /* 버프 */
+    const br = $('#buffRow');
+    if (br) {
+      const bt = M4.buffs.map(b => `<span class="buff" style="--bc:${b.color}">${b.icon} ${Math.ceil(b.t)}초</span>`).join('');
+      if (br._html !== bt) { br._html = bt; br.innerHTML = bt; }
+    }
+    /* NPC 프롬프트 */
+    const pr = $('#prompt');
+    if (pr) {
+      if (M4.nearNpc && !isBlocking()) {
+        pr.classList.remove('hidden');
+        pr.textContent = (M4.nearNpc.kind === 'shop' ? '🛒 수학 상점 열기' : '🔨 마법 대장간 열기') + ' (B)';
+      } else pr.classList.add('hidden');
+    }
+    /* 모바일 쿨타임 */
+    const h = M4.heroes[M4.active];
+    if (h) {
+      setCd($('#mDash'), h.dashCd, h.st.dashCd);
+      setCd($('#mSkill1'), h.skillCd[0], D.SKILLS[h.clsDef.skill.id].cd);
+      const sk1 = M4.save.skillSlot ? D.SKILLS[M4.save.skillSlot] : null;
+      if (sk1) setCd($('#mSkill2'), h.skillCd[1], sk1.cd); else { const b = $('#mSkill2'); if (b) b.classList.remove('cooling'); }
+    }
+  }
+  function checkMobile() {
+    const m = $('#mctl'); if (!m) return;
+    const coarse = global.matchMedia && global.matchMedia('(pointer: coarse)').matches;
+    const show = M4.screen === 'play' && (coarse || global.innerWidth <= 860);
+    m.classList.toggle('hidden', !show);
+    $('#keyHint').style.display = coarse ? 'none' : '';
+  }
+
+  /* ============================================================ 퀴즈 */
+  const TRIGGER_INFO = {
+    super: { label: '⚡ 슈퍼 퀴즈 찬스!', color: '#d97706', sub: '정답이면 메테오 폭발 + 보상 3배!' },
+    chest: { label: '🎁 보물상자 잠금 해제!', color: '#b45309', sub: '정답이면 코인·보석·전설 버프!' },
+    altar: { label: '🔮 마법 제단의 시험!', color: '#7c3aed', sub: '정답이면 전설의 축복!' },
+    shield: { label: '🛡️ 방어막 브레이크 찬스!', color: '#0369a1', sub: '정답이면 방어막을 부순다!' }
+  };
+
+  function setupKeypad(q, box, inp) {
+    const displayLen = String(q.answer).length;
+    box.style.display = 'block';
+    const keys = [1, 2, 3, 'C', 4, 5, 6, 'B', 7, 8, 9, 0];
+    box.innerHTML = `<div class="pad-digits" id="padDigits"></div><div class="pad-keys" role="group" aria-label="숫자 키패드">${keys.map(k => `<button type="button" class="pad-key ${k === 'C' || k === 'B' ? 'pad-fn' : ''}" data-k="${k}">${k === 'B' ? '⌫' : k}</button>`).join('')}</div>`;
+    const sync = () => {
+      const v = inp.value.replace(/[^0-9]/g, '');
+      const n = Math.max(displayLen, v.length);
+      let h = ''; for (let i = 0; i < n; i++) h += `<span class="pad-cell ${i < v.length ? 'on' : ''}">${i < v.length ? v[i] : '·'}</span>`;
+      const pd = $('#padDigits'); if (pd) pd.innerHTML = h;
+    };
+    box.querySelectorAll('.pad-key').forEach(btn => btn.addEventListener('click', () => {
+      if (!quiz || quiz.answered) return;
+      Snd.init();
+      let v = inp.value.replace(/[^0-9]/g, ''); const k = btn.dataset.k;
+      if (k === 'C') v = ''; else if (k === 'B') v = v.slice(0, -1); else if (v.length < 15) v += k;
+      inp.value = v; sync(); Snd.play('ui');
+    }));
+    inp.addEventListener('input', sync);
+    sync();
+    const sb = $('#btnSubmit'); if (sb) sb.innerHTML = q.widget === 'vault' ? '🗝️ 금고 열기!' : '⚔️ 공격!';
+  }
+
+  function openQuiz(item) {
+    const q = item.q;
+    quiz = { item, q, answered: false, correct: false, trig: item.trigger };
+    const info = TRIGGER_INFO[item.trigger] || TRIGGER_INFO.super;
+    $('#qChance').textContent = info.label; $('#qChance').style.color = info.color;
+    $('#qSub').textContent = info.sub;
+    const st = $('#qStreak'); st.textContent = '🔥 ' + (M4.quizStreak + 1) + '연승 도전'; st.style.display = '';
+    const unit = Q.UNIT_MAP[q.unit];
+    $('#qUnit').textContent = (unit ? unit.icon + ' ' + unit.name : '4학년') + (String(q.id).startsWith('gen-') ? ' · 변형 문제' : '');
+    const tier = q.tier || 2;
+    $('#qDiff').textContent = ['', '⭐ 쉬움', '⭐⭐ 보통', '⭐⭐⭐ 도전'][tier] || '⭐⭐ 보통';
+    $('#qText').textContent = q.text;
+    const svgBox = $('#qSvg');
+    if (q.svg) { svgBox.innerHTML = MathSVG.render(q.svg); svgBox.style.display = ''; } else { svgBox.innerHTML = ''; svgBox.style.display = 'none'; }
+    const wBox = $('#qWidget'); wBox.innerHTML = ''; wBox.style.display = 'none';
+    const choices = $('#qChoices'), input = $('#qInput'), hints = $('#qHints'), fb = $('#qFeedback');
+    hints.innerHTML = ''; fb.className = 'q-feedback'; fb.innerHTML = '';
+    if (q.type === 'choice') {
+      input.innerHTML = ''; input.style.display = 'none';
+      choices.style.display = '';
+      choices.innerHTML = q.choices.map((c, i) => `<button type="button" class="choice-btn" data-i="${i}"><span class="cb-no">${'①②③④⑤'[i] || (i + 1)}</span><span class="cb-txt">${esc(c)}</span></button>`).join('');
+      choices.querySelectorAll('.choice-btn').forEach(btn => btn.addEventListener('click', () => submitQuiz(Number(btn.dataset.i), btn)));
+    } else {
+      choices.innerHTML = ''; choices.style.display = 'none';
+      input.style.display = '';
+      input.innerHTML = `<div class="input-row"><input id="ansInput" type="text" inputmode="numeric" autocomplete="off" placeholder="답을 입력하세요 (숫자만)" aria-label="정답 입력"><button type="button" class="btn-primary btn-atk" id="btnSubmit">⚔️ 공격!</button></div>`;
+      const inp = $('#ansInput'), sb = $('#btnSubmit');
+      const go = () => { if (!quiz || quiz.answered) return; const v = inp.value; if (!String(v).trim()) { inp.focus(); toast('답을 입력해 주세요!'); return; } submitQuiz(v, sb); };
+      sb.addEventListener('click', go);
+      inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); go(); } });
+      if (q.widget === 'vault' || q.widget === 'keypad') setupKeypad(q, wBox, inp);
+      setTimeout(() => { if (global.innerWidth > 860) { try { inp.focus(); } catch (e) { } } }, 80);
+    }
+    el.quizOverlay.classList.remove('hidden');
+    const card = $('#quizCard'); if (card) card.scrollTop = 0;
+    Snd.play('quiz');
+    updateHud();
+  }
+
+  function submitQuiz(value, btn) {
+    if (!quiz || quiz.answered) return;
+    const q = quiz.q;
+    let correct;
+    if (q.type === 'choice') correct = Number(value) === q.answer;
+    else {
+      const raw = String(value).trim().replace(/,/g, '').replace(/\s/g, '');
+      const ans = String(q.answer).trim().replace(/,/g, '');
+      const num = Number(raw), an = Number(ans);
+      correct = raw !== '' && (isFinite(num) && isFinite(an) ? Math.abs(num - an) < 1e-9 : raw === ans);
+    }
+    quiz.answered = true; quiz.correct = correct;
+    const item = quiz.item, trig = item.trigger;
+    if (q.type === 'choice') {
+      $$('#qChoices .choice-btn').forEach(b => {
+        b.disabled = true;
+        const i = Number(b.dataset.i);
+        if (i === q.answer) b.classList.add('correct');
+        else if (btn === b) b.classList.add('wrong');
+      });
+    } else {
+      const inp = $('#ansInput'); if (inp) inp.disabled = true;
+      const sb = $('#btnSubmit'); if (sb) sb.disabled = true;
+      $$('#qWidget .pad-key').forEach(b => b.disabled = true);
+    }
+    const fb = $('#qFeedback');
+    const rewardPreview = trig === 'super' ? '☄️ 메테오 폭발 + 코인·보석 샤워!' : trig === 'chest' ? '🎁 대량 코인·보석 + 전설 버프!' : trig === 'altar' ? '🔮 전설의 축복!' : '🛡️ 방어막 브레이크!';
+    const hintTxt = (q.hints && q.hints[0]) ? esc(q.hints[0]) : '';
+    if (correct) {
+      Snd.play('correct');
+      fb.className = 'q-feedback show good';
+      fb.innerHTML = `<div class="fb-head">🎉 정답! <span class="fb-reward">${rewardPreview}</span></div>
+        <div class="fb-explain"><b>해설</b>${esc(q.explain || '')}</div>
+        <div class="fb-actions"><button type="button" class="btn-primary" id="btnQuizNext">전투 복귀 ▶</button></div>`;
+    } else {
+      Snd.play('wrong');
+      fb.className = 'q-feedback show bad';
+      fb.innerHTML = `<div class="fb-head">💨 아쉽다! 빗나갔다!</div>
+        ${hintTxt ? `<div class="fb-explain"><b>힌트</b>${hintTxt}</div>` : ''}
+        <div class="fb-actions"><button type="button" class="btn-primary" id="btnQuizNext">다시 전투로 ▶</button></div>`;
+    }
+    const nb = $('#btnQuizNext'); if (nb) nb.addEventListener('click', closeQuiz);
+    try { fb.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch (e) { }
+    M4.onQuizResult({ correct, trigger: trig, ctx: item, q });
+  }
+
+  function closeQuiz() {
+    if (!quiz) return;
+    quiz = null;
+    el.quizOverlay.classList.add('hidden');
+    Snd.play('ui');
+  }
+  function handleQuizKey(e) {
+    if (!quiz) return false;
+    if (e.key === 'Enter') {
+      if (quiz.answered) { closeQuiz(); }
+      else if (quiz.q.type === 'input') { const sb = $('#btnSubmit'); if (sb) sb.disabled || sb.click(); }
+      else { const b = $('#qChoices .choice-btn.on'); if (b) b.click(); }
+      return true;
+    }
+    if (!quiz.answered && quiz.q.type === 'choice' && /^[1-5]$/.test(e.key)) {
+      const b = document.querySelector(`#qChoices .choice-btn[data-i="${Number(e.key) - 1}"]`);
+      if (b) b.click();
+      return true;
+    }
+    return true; // 퀴즈 중에는 게임 키 입력 차단
+  }
+
+  /* ============================================================ 상점 */
+  function priceHTML(price) {
+    price = price || {};
+    const parts = [];
+    if (price.coins) parts.push('🪙 ' + price.coins);
+    if (price.gems) parts.push('💎 ' + price.gems);
+    return parts.join(' · ') || '무료';
+  }
+  function isFree(price) { price = price || {}; return !price.coins && !price.gems; }
+  function itemCard(cat, it) {
+    const owned = M4.save.owned[cat].includes(it.id);
+    const equipped = M4.save.equipped[cat] === it.id;
+    const rar = D.RARITY[it.rarity] || D.RARITY.common;
+    const ok = M4.afford(it.price);
+    let btn;
+    if (equipped) btn = `<button type="button" class="ic-btn on" disabled>✓ 장착 중</button>`;
+    else if (owned) btn = `<button type="button" class="ic-btn" data-act="buyItem" data-cat="${cat}" data-id="${it.id}">장착하기</button>`;
+    else btn = `<button type="button" class="ic-btn ${ok ? '' : 'poor'}" data-act="buyItem" data-cat="${cat}" data-id="${it.id}">구매하기</button>`;
+    return `<div class="item-card ${equipped ? 'equipped' : ''}" style="--rc:${rar.color}" data-card="${cat}:${it.id}">
+      ${equipped ? '<span class="ic-badge">장착 중</span>' : (owned ? '<span class="ic-badge" style="background:#64748b">보유</span>' : '')}
+      <div class="ic-icon">${it.icon}</div>
+      <div class="ic-name">${esc(it.name)}</div>
+      <div class="ic-rar">${rar.name}</div>
+      ${it.desc ? `<div class="ic-desc">${esc(it.desc)}</div>` : ''}
+      ${!owned && !isFree(it.price) ? `<div class="ic-price ${ok ? '' : 'no'}">${priceHTML(it.price)}</div>` : '<div class="ic-price">&nbsp;</div>'}
+      ${btn}
+    </div>`;
+  }
+  function htmlCos() {
+    return D.COS_KEYS.map(k => {
+      const info = D.COS_INFO[k];
+      return `<div class="shop-sec"><div class="sec-title">${info.icon} ${info.name} <small>캐릭터에 바로 장착돼요</small></div>
+        <div class="shop-grid">${D.COSMETICS[k].map(it => itemCard(k, it)).join('')}</div></div>`;
+    }).join('');
+  }
+  function htmlEquip() {
+    const st = M4.computeStats(M4.active);
+    const strip = `<div class="stat-strip">
+      <span class="stat-pill">⚔️ 공격력<b>${st.atk}</b></span>
+      <span class="stat-pill">❤️ 최대 HP<b>${st.maxHp}</b></span>
+      <span class="stat-pill">👟 이동속도<b>${Math.round(st.spd)}</b></span>
+      <span class="stat-pill">💥 크리티컬<b>${Math.round(st.crit * 100)}%</b></span>
+      <span class="stat-pill">🛡️ 피해 감소<b>${Math.round(st.def * 100)}%</b></span>
+      <span class="stat-pill">🧲 자석 범위<b>${Math.round(st.magnet)}</b></span>
+      <span class="stat-pill">💨 대시 쿨<b>${st.dashCd.toFixed(1)}초</b></span>
+    </div>`;
+    return strip + D.EQUIP_KEYS.map(k => {
+      const info = D.EQUIP_INFO[k];
+      return `<div class="shop-sec"><div class="sec-title">${info.icon} ${info.name} <small>${info.statName}이 실제로 올라가요</small></div>
+        <div class="shop-grid">${D.EQUIPMENT[k].map(it => itemCard(k, it)).join('')}</div></div>`;
+    }).join('');
+  }
+  function htmlMagic() {
+    const hero = M4.heroes[M4.active];
+    const cls = hero ? hero.clsDef : D.CLASSES.knight;
+    const sk0 = D.SKILLS[cls.skill.id];
+    const cur = M4.save.skillSlot ? D.SKILLS[M4.save.skillSlot] : null;
+    const note = `<div class="cls-skill-note">🌀 <b>Q 필살기 (직업 고유 · 무료)</b> — ${cls.icon} ${cls.name}: <b>${sk0.icon} ${sk0.name}</b> · ${esc(sk0.desc)}<br>🔮 <b>E 마법 슬롯</b> — ${cur ? '<b>' + cur.icon + ' ' + cur.name + '</b> 장착 중' : '아직 비어 있어요! 아래에서 구매해 장착해 보세요.'}</div>`;
+    const cards = D.SHOP_SKILLS.map(id => {
+      const sk = D.SKILLS[id]; const rar = D.RARITY[sk.rarity] || D.RARITY.common;
+      const owned = M4.save.owned.skills.includes(id), equipped = M4.save.skillSlot === id;
+      const ok = M4.afford(sk.price);
+      let btn;
+      if (equipped) btn = `<button type="button" class="ic-btn on" disabled>✓ E 슬롯 장착 중</button>`;
+      else if (owned) btn = `<button type="button" class="ic-btn" data-act="equipSkill" data-id="${id}">E 슬롯 장착</button>`;
+      else btn = `<button type="button" class="ic-btn ${ok ? '' : 'poor'}" data-act="buySkill" data-id="${id}">구매 &amp; 장착</button>`;
+      return `<div class="item-card ${equipped ? 'equipped' : ''}" style="--rc:${rar.color}" data-card="skill:${id}">
+        ${equipped ? '<span class="ic-badge">장착 중</span>' : (owned ? '<span class="ic-badge" style="background:#64748b">보유</span>' : '')}
+        <div class="ic-icon">${sk.icon}</div>
+        <div class="ic-name">${esc(sk.name)}</div>
+        <div class="ic-rar">${rar.name} · 💧${sk.mana} · ⏱${sk.cd}초</div>
+        <div class="ic-desc">${esc(sk.desc)}</div>
+        ${!owned ? `<div class="ic-price ${ok ? '' : 'no'}">${priceHTML(sk.price)}</div>` : '<div class="ic-price">&nbsp;</div>'}
+        ${btn}
+      </div>`;
+    }).join('');
+    return note + `<div class="shop-sec"><div class="sec-title">🔮 마법 스킬 <small>구매 후 E 슬롯에 장착하면 전투에서 발동!</small></div><div class="shop-grid">${cards}</div></div>`;
+  }
+  function htmlBox() {
+    const s = M4.save;
+    const dailyDone = s.dailyClaimed === M4.todayKey();
+    const streak = M4.quizStreak, claimed = s.streakClaimed || 0;
+    const canStreak = M4.canClaimStreak();
+    const remain = Math.max(0, 3 - Math.max(0, streak - claimed));
+    const cb = D.BOXES.coinBox, gb = D.BOXES.gemBox;
+    return `<div class="shop-sec"><div class="sec-title">🎁 뽑기 상자 <small>코인·보석·꾸미기 아이템이 랜덤!</small></div>
+      <div class="box-wrap">
+        <div class="box-card"><div class="bc-icon">🎁</div><div class="bc-name">${cb.name}</div><div class="bc-desc">${cb.desc}</div>
+          <button type="button" class="btn-primary" data-act="openBox" data-id="coinBox" ${M4.afford(cb.price) ? '' : 'disabled'}>🪙 150 코인으로 열기</button></div>
+        <div class="box-card"><div class="bc-icon">💎</div><div class="bc-name">${gb.name}</div><div class="bc-desc">${gb.desc}</div>
+          <button type="button" class="btn-primary" data-act="openBox" data-id="gemBox" ${M4.afford(gb.price) ? '' : 'disabled'}>💎 25 보석으로 열기</button></div>
+      </div>
+      ${lastBox ? `<div class="box-result" style="border-color:${(D.RARITY[lastBox.rarity] || D.RARITY.common).color}"><div class="br-icon">${lastBox.icon}</div><div class="br-title">${esc(lastBox.title)}</div><div class="br-desc">${esc(lastBox.desc)}</div></div>` : ''}
+    </div>
+    <div class="shop-sec"><div class="sec-title">📅 일일 · 연승 보너스</div>
+      <div class="box-wrap">
+        <div class="box-card daily"><div class="bc-icon">📅</div><div class="bc-name">오늘의 출석 선물</div><div class="bc-desc">하루 한 번! 🪙 100 코인 + 💎 2 보석</div>
+          <button type="button" class="btn-primary" data-act="claimDaily" ${dailyDone ? 'disabled' : ''}>${dailyDone ? '✓ 오늘 받았어요' : '🎁 오늘 선물 받기'}</button></div>
+        <div class="box-card streak"><div class="bc-icon">🔥</div><div class="bc-name">퀴즈 연승 보너스</div><div class="bc-desc">퀴즈 3연승마다 🪙 60 코인 + 💎 2 보석!<br>현재 <b>${streak}연승</b> ${canStreak ? '· 받을 수 있어요!' : '· 다음 보상까지 ' + remain + '연승'}</div>
+          <button type="button" class="btn-primary" data-act="claimStreak" ${canStreak ? '' : 'disabled'}>${canStreak ? '🔥 연승 보너스 받기' : '연승을 이어가 보세요'}</button></div>
+      </div>
+    </div>`;
+  }
+  function refreshShop(forceScrollTop) {
+    if (el.shopOverlay.classList.contains('hidden')) return;
+    const s = M4.save;
+    $('#shopCoin').textContent = s.coins; $('#shopGem').textContent = s.gems;
+    const hero = M4.heroes[M4.active];
+    const prof = s.profiles[hero ? hero.slot : 0] || s.profiles[0];
+    const cls = D.CLASSES[prof.cls] || D.CLASSES.knight;
+    $('#shopPreviewName').innerHTML = esc(prof.name) + '<br>' + cls.icon + ' ' + cls.name + '<br>Lv.' + s.level;
+    $$('#shopTabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === shopTab));
+    const body = $('#shopBody');
+    if (shopTab === 'cos') body.innerHTML = htmlCos();
+    else if (shopTab === 'equip') body.innerHTML = htmlEquip();
+    else if (shopTab === 'magic') body.innerHTML = htmlMagic();
+    else body.innerHTML = htmlBox();
+    if (forceScrollTop || lastShopTabShown !== shopTab) body.scrollTop = 0;
+    lastShopTabShown = shopTab;
+  }
+  function openShop(tab, npc) {
+    shopNpc = npc || null;
+    shopTab = tab || 'cos';
+    el.shopOverlay.classList.remove('hidden');
+    document.body.classList.add('shop-open');
+    $('#shopNpcTitle').textContent = shopNpc && shopNpc.kind === 'forge' ? '대장장이 불꽃의 마법 대장간' : '수학 상점 · 상인 토토';
+    $('#shopIcon').textContent = shopNpc && shopNpc.kind === 'forge' ? '🔨' : '🛒';
+    lastShopTabShown = null;
+    Snd.init(); Snd.play('ui');
+    refreshShop(true);
+  }
+  function closeShop() { el.shopOverlay.classList.add('hidden'); document.body.classList.remove('shop-open'); Snd.play('ui'); }
+
+  /* ============================================================ QR */
+  function openQr() {
+    const url = global.location.origin + global.location.pathname;
+    $('#qrUrl').textContent = url;
+    try { $('#qrBox').innerHTML = (global.QR ? QR.toSvg(url, { ecl: 'M' }) : ''); } catch (e) { $('#qrBox').textContent = url; }
+    el.qrOverlay.classList.remove('hidden');
+    Snd.play('ui');
+  }
+  function closeQr() { el.qrOverlay.classList.add('hidden'); }
+
+  /* ============================================================ 초기화 */
+  function isBlocking() {
+    return M4.screen !== 'play' || !!quiz ||
+      (el.shopOverlay && !el.shopOverlay.classList.contains('hidden')) ||
+      (el.qrOverlay && !el.qrOverlay.classList.contains('hidden'));
+  }
+
+  function init() {
+    el = {
+      startScreen: $('#startScreen'), hud: $('#hud'), quizOverlay: $('#quizOverlay'), shopOverlay: $('#shopOverlay'), qrOverlay: $('#qrOverlay'),
+      quizCard: $('#quizCard')
+    };
+    initStart();
+
+    $('#btnShop').onclick = () => { if (M4.screen === 'play' && !quiz) openShop('cos'); };
+    $('#btnSound').onclick = () => {
+      M4.save.sound = !M4.save.sound; Snd.setMuted(!M4.save.sound); if (M4.save.sound) { Snd.init(); Snd.play('ui'); }
+      updateHud(); M4.persist(); toast(M4.save.sound ? '🔊 효과음 켜짐' : '🔇 효과음 꺼짐');
+    };
+    $('#btnQr').onclick = openQr;
+    $('#btnMap').onclick = () => { M4.flags.bigMap = !M4.flags.bigMap; el.hud.classList.toggle('bigmap', M4.flags.bigMap); Snd.play('ui'); };
+    $('#shopClose').onclick = closeShop;
+    $('#qrClose').onclick = closeQr;
+    $('#qrCopy').onclick = () => {
+      const url = global.location.origin + global.location.pathname;
+      if (navigator.clipboard) navigator.clipboard.writeText(url).then(() => toast('🔗 링크를 복사했어요!', 'good')).catch(() => { });
+    };
+    $('#shopTabs').addEventListener('click', e => {
+      const b = e.target.closest('button[data-tab]'); if (!b) return;
+      shopTab = b.dataset.tab; lastShopTabShown = null; Snd.play('ui'); refreshShop(true);
+    });
+    $('#shopBody').addEventListener('click', e => {
+      const b = e.target.closest('[data-act]'); if (!b || b.disabled) return;
+      const act = b.dataset.act;
+      Snd.init();
+      if (act === 'buyItem') { M4.buyItem(b.dataset.cat, b.dataset.id); refreshShop(); }
+      else if (act === 'buySkill') { M4.buySkill(b.dataset.id); refreshShop(); }
+      else if (act === 'equipSkill') { M4.equipSkill(b.dataset.id); refreshShop(); }
+      else if (act === 'openBox') { const res = M4.openBox(b.dataset.id); if (res) { lastBox = res; refreshShop(); } }
+      else if (act === 'claimDaily') { const r = M4.claimDaily(); if (r) { toast('📅 출석 선물 +' + r.coins + '🪙 +' + r.gems + '💎', 'good'); refreshShop(); } }
+      else if (act === 'claimStreak') { const r = M4.claimStreak(); if (r) { toast('🔥 연승 보너스 +' + r.coins + '🪙 +' + r.gems + '💎', 'good'); refreshShop(); } }
+    });
+    // 상점 배경(바깥) 클릭으로 닫기 (상점은 전체 화면이라 해당 없음)
+
+    Snd.setMuted(!M4.save.sound);
+    if (M4.hadSave) {
+      const btn = $('#btnStart'); if (btn) btn.innerHTML = '⚔️ 이어서 모험! <span style="font-size:.62em">Lv.' + M4.save.level + '</span>';
+    }
+    checkMobile();
+  }
+
+  /* ============================================================ 애니메이션 틱 */
+  let titleCtx = null, previewCtx = null;
+  function tickAnim(t) {
+    if (M4.screen === 'start') {
+      const cv = $('#titleHeroes');
+      if (cv) {
+        if (!titleCtx) titleCtx = cv.getContext('2d');
+        M4R.drawTitleHeroes(titleCtx, cv.width, cv.height, t);
+      }
+    } else if (el.shopOverlay && !el.shopOverlay.classList.contains('hidden')) {
+      const cv = $('#shopPreview');
+      if (cv) {
+        if (!previewCtx) previewCtx = cv.getContext('2d');
+        M4R.drawShopPreview(previewCtx, cv.width, cv.height, t);
+      }
+    }
+  }
+
+  function closeTopOverlay() {
+    if (quiz) return false;
+    if (!el.qrOverlay.classList.contains('hidden')) { closeQr(); return true; }
+    if (!el.shopOverlay.classList.contains('hidden')) { closeShop(); return true; }
+    return false;
+  }
+
+  global.M4UI = {
+    init, updateHud, tickHud, toast, banner, regionBanner, openQuiz, handleQuizKey, isBlocking, checkMobile,
+    refreshShop, openShop, closeShop, tickAnim, closeTopOverlay, openQr,
+    isQuizOpen: () => !!quiz, getShopTab: () => shopTab,
+    _debug: {
+      openShop, startGame, setStartState: () => startState,
+      closeQuizNow: () => { quiz = null; el.quizOverlay.classList.add('hidden'); },
+      getQuiz: () => quiz ? { type: quiz.q.type, answer: quiz.q.answer, choices: quiz.q.choices || null, id: quiz.q.id, text: quiz.q.text, trigger: quiz.item.trigger, unit: quiz.q.unit, answered: quiz.answered, correct: quiz.correct, enemy: quiz.item.enemy ? { kind: quiz.item.enemy.kind, x: Math.round(quiz.item.enemy.x), y: Math.round(quiz.item.enemy.y) } : null, chest: !!quiz.item.chest, altar: !!quiz.item.altar } : null
+    }
+  };
+})(window);

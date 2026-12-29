@@ -1,0 +1,222 @@
+/* ==========================================================================
+   main.js — 캔버스 크기 · 게임 루프 · 키보드/마우스/터치 입력
+   ========================================================================== */
+(function (global) {
+  'use strict';
+  const M4 = global.M4, M4UI = global.M4UI, M4R = global.M4R, Snd = global.M4Snd;
+  let canvas, ctx;
+  let lastT = 0, uiAcc = 0, mmAcc = 0, animT = 0;
+  const keys = {};
+  let mouseDown = false, touchAtk = false;
+  const mouseWorld = { x: 0, y: 0 };
+  const joy = { active: false, pid: null, x: 0, y: 0, cx: 0, cy: 0 };
+
+  function resize() {
+    const w = global.innerWidth, h = global.innerHeight;
+    const dpr = Math.min(2, global.devicePixelRatio || 1);
+    canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr);
+    canvas.style.width = w + 'px'; canvas.style.height = h + 'px';
+    const targetW = w <= 860 ? 640 : 1280;
+    const scale = Math.max(0.55, Math.min(1.25, w / targetW));
+    M4.view = { w, h, scale, dpr };
+    if (M4UI && M4UI.checkMobile) M4UI.checkMobile();
+  }
+
+  function clientToWorld(cx, cy) {
+    const sc = M4.view.scale;
+    return { x: M4.cam.x + (cx - M4.view.w / 2) / sc, y: M4.cam.y + (cy - M4.view.h / 2) / sc };
+  }
+
+  /* ============================================================ 프레임 루프 */
+  function frame(ts) {
+    global.requestAnimationFrame(frame);
+    const now = ts / 1000;
+    let dt = now - lastT; lastT = now;
+    if (!isFinite(dt) || dt < 0) dt = 0.016;
+    dt = Math.min(dt, 0.05);
+    animT += dt;
+
+    if (M4.screen === 'play') {
+      const blocked = M4UI.isBlocking();
+      if (!blocked) {
+        /* 입력 벡터 */
+        if (joy.active) { M4.in.mx = joy.x; M4.in.my = joy.y; }
+        else {
+          let mx = 0, my = 0;
+          if (keys['a'] || keys['arrowleft']) mx -= 1;
+          if (keys['d'] || keys['arrowright']) mx += 1;
+          if (keys['w'] || keys['arrowup']) my -= 1;
+          if (keys['s'] || keys['arrowdown']) my += 1;
+          M4.in.mx = mx; M4.in.my = my;
+        }
+        M4.in.attackHeld = !!keys[' '] || mouseDown || touchAtk;
+        if (mouseDown) {
+          const ah = M4.heroes[M4.active];
+          if (ah) M4.in.aim = Math.atan2(mouseWorld.y - (ah.y - 20), mouseWorld.x - ah.x);
+        } else M4.in.aim = null;
+
+        M4.update(dt);
+        M4.updateCamera(dt);
+
+        /* 대기 중인 퀴즈 열기 */
+        if (M4.quizQueue.length) {
+          const item = M4.quizQueue.shift();
+          item.q = M4.nextQuizQuestion();
+          M4UI.openQuiz(item);
+        }
+      }
+      M4R.render(ctx);
+      mmAcc += dt;
+      if (mmAcc > 0.08) { mmAcc = 0; const mm = document.getElementById('minimap'); if (mm) M4R.drawMinimap(mm); }
+      uiAcc += dt;
+      if (uiAcc > 0.1) { uiAcc = 0; M4UI.tickHud(); }
+    } else {
+      M4R.render(ctx);
+    }
+    M4UI.tickAnim(animT);
+  }
+
+  /* ============================================================ 입력 */
+  function setupInput() {
+    /* ---------- 키보드 ---------- */
+    global.addEventListener('keydown', e => {
+      const tag = e.target && e.target.tagName;
+      if (M4UI.isQuizOpen()) { if (M4UI.handleQuizKey(e)) e.preventDefault(); return; }
+      if (e.key === 'Escape') { if (M4UI.closeTopOverlay()) { e.preventDefault(); return; } }
+      if (M4.screen !== 'play') return;
+      if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
+      const k = e.key.toLowerCase();
+      if (e.repeat) { keys[k] = true; return; }
+      keys[k] = true;
+      Snd.init();
+      if (k === ' ' || e.code === 'Space') {
+        e.preventDefault();
+        if (!M4UI.isBlocking()) M4.activeAttack(null);
+      } else if (k === 'shift') {
+        if (!M4UI.isBlocking()) M4.heroDash();
+      } else if (k === 'q') {
+        if (!M4UI.isBlocking()) M4.useSkill(0);
+      } else if (k === 'e') {
+        if (!M4UI.isBlocking()) M4.useSkill(1);
+      } else if (k === 'b') {
+        if (M4UI.isBlocking()) M4UI.closeTopOverlay(); else M4UI.openShop('cos', M4.nearNpc);
+      } else if (k === 'm') {
+        M4.flags.bigMap = !M4.flags.bigMap;
+        const hud = document.getElementById('hud'); if (hud) hud.classList.toggle('bigmap', M4.flags.bigMap);
+        Snd.play('ui');
+      } else if (k === '1' || k === '2' || k === '3') {
+        if (!M4UI.isBlocking()) M4.setActive(Number(k) - 1);
+      }
+    });
+    global.addEventListener('keyup', e => {
+      const k = e.key.toLowerCase();
+      keys[k] = false;
+      if (e.code === 'Space') keys[' '] = false;
+    });
+    global.addEventListener('blur', () => { for (const k in keys) keys[k] = false; mouseDown = false; touchAtk = false; });
+
+    /* ---------- 마우스 ---------- */
+    canvas.addEventListener('pointermove', e => {
+      if (e.pointerType === 'touch') return;
+      const w = clientToWorld(e.clientX, e.clientY);
+      mouseWorld.x = w.x; mouseWorld.y = w.y;
+    });
+    canvas.addEventListener('pointerdown', e => {
+      if (e.pointerType === 'touch') return;
+      if (e.button !== 0 && e.pointerType === 'mouse') return;
+      if (M4.screen !== 'play' || M4UI.isBlocking()) return;
+      Snd.init();
+      mouseDown = true;
+      const w = clientToWorld(e.clientX, e.clientY);
+      mouseWorld.x = w.x; mouseWorld.y = w.y;
+      const ah = M4.heroes[M4.active];
+      if (ah) M4.activeAttack(Math.atan2(w.y - (ah.y - 20), w.x - ah.x));
+    });
+    global.addEventListener('pointerup', e => { if (e.pointerType !== 'touch') mouseDown = false; });
+    global.addEventListener('pointercancel', () => { mouseDown = false; });
+    canvas.addEventListener('contextmenu', e => e.preventDefault());
+
+    /* ---------- 모바일 조이스틱 ---------- */
+    const joyZone = document.getElementById('joyZone');
+    const joyBase = document.getElementById('joyBase');
+    const joyKnob = document.getElementById('joyKnob');
+    const RAD = 52;
+    function joyStart(e) {
+      if (M4.screen !== 'play' || M4UI.isBlocking()) return;
+      joy.active = true; joy.pid = e.pointerId;
+      const zr = joyZone.getBoundingClientRect();
+      let lx = e.clientX - zr.left, ly = e.clientY - zr.top;
+      lx = Math.max(66, Math.min(zr.width - 20, lx)); ly = Math.max(66, Math.min(zr.height - 20, ly));
+      joy.cx = zr.left + lx; joy.cy = zr.top + ly;
+      joyBase.style.left = lx + 'px'; joyBase.style.top = ly + 'px'; joyBase.style.bottom = 'auto'; joyBase.style.transform = 'translate(-50%, -50%)';
+      joyKnob.style.transform = 'translate(0,0)';
+      joy.x = 0; joy.y = 0;
+      try { joyZone.setPointerCapture(e.pointerId); } catch (err) { }
+      e.preventDefault();
+      Snd.init();
+    }
+    function joyMove(e) {
+      if (!joy.active || e.pointerId !== joy.pid) return;
+      let dx = e.clientX - joy.cx, dy = e.clientY - joy.cy;
+      const d = Math.hypot(dx, dy);
+      if (d > RAD) { dx = dx / d * RAD; dy = dy / d * RAD; }
+      joy.x = dx / RAD; joy.y = dy / RAD;
+      joyKnob.style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
+      e.preventDefault();
+    }
+    function joyEnd(e) {
+      if (!joy.active || (e.pointerId !== undefined && e.pointerId !== joy.pid)) return;
+      joy.active = false; joy.x = 0; joy.y = 0; joy.pid = null;
+      joyBase.style.left = ''; joyBase.style.top = ''; joyBase.style.bottom = '';
+      joyBase.style.transform = ''; joyKnob.style.transform = '';
+    }
+    joyZone.addEventListener('pointerdown', joyStart);
+    joyZone.addEventListener('pointermove', joyMove);
+    joyZone.addEventListener('pointerup', joyEnd);
+    joyZone.addEventListener('pointercancel', joyEnd);
+    joyZone.addEventListener('lostpointercapture', joyEnd);
+
+    /* ---------- 모바일 버튼 ---------- */
+    function bindBtn(id, onDown, onUp) {
+      const b = document.getElementById(id); if (!b) return;
+      b.addEventListener('pointerdown', e => {
+        e.preventDefault(); e.stopPropagation();
+        if (M4.screen !== 'play' || M4UI.isBlocking()) return;
+        Snd.init();
+        b.classList.add('down');
+        if (onDown) onDown();
+      });
+      const up = e => { b.classList.remove('down'); if (onUp) onUp(); };
+      b.addEventListener('pointerup', up);
+      b.addEventListener('pointercancel', up);
+      b.addEventListener('pointerleave', up);
+      b.addEventListener('contextmenu', e => e.preventDefault());
+    }
+    bindBtn('mAtk', () => { touchAtk = true; M4.activeAttack(null); }, () => { touchAtk = false; });
+    bindBtn('mDash', () => M4.heroDash());
+    bindBtn('mSkill1', () => M4.useSkill(0));
+    bindBtn('mSkill2', () => M4.useSkill(1));
+
+    /* ---------- 화면 밖으로 나가면 입력 해제 + 저장 ---------- */
+    const flushSave = () => { try { if (M4.screen === 'play') M4.persist(); } catch (e) { } };
+    global.addEventListener('pagehide', flushSave);
+    global.addEventListener('beforeunload', flushSave);
+    global.addEventListener('resize', resize);
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) { for (const k in keys) keys[k] = false; mouseDown = false; touchAtk = false; joyEnd({}); }
+      lastT = performance.now() / 1000;
+    });
+  }
+
+  function boot() {
+    canvas = document.getElementById('game');
+    ctx = canvas.getContext('2d');
+    resize();
+    M4UI.init();
+    setupInput();
+    global.requestAnimationFrame(frame);
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
+})(window);

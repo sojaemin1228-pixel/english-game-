@@ -2,108 +2,173 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>4학년 수학 원정대 — RPG 수학 모험</title>
-<meta name="description" content="초등 4학년 1·2학기 12단원을 RPG 전투로 배우는 수학 원정대 — 42개 스테이지, 3일 코스, 3인 파티 레이드">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>4학년 수학 원정대 — 브롤 아레나</title>
+<meta name="description" content="초등 4학년 1·2학기 12단원 랜덤 퀴즈를 풀며 몬스터와 보스를 물리치는 오픈월드 액션 RPG — 3인 파티 탐험, 레벨업, 꾸미기·장비·마법 상점">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=2">
+<link rel="stylesheet" href="style.css?v=10">
 </head>
 <body>
-<div id="bgFx" aria-hidden="true"></div>
-<canvas id="fxCanvas" aria-hidden="true"></canvas>
-<div id="popLayer" aria-hidden="true"></div>
-<div id="toastLayer" aria-live="polite"></div>
+<canvas id="game" aria-label="4학년 수학 원정대 게임 화면"></canvas>
+
+<!-- ============================= HUD ============================= -->
+<div id="hud" class="hidden">
+  <div class="hud-top">
+    <div class="hud-left" id="heroChips"></div>
+    <div class="hud-mid">
+      <div class="lv-row">
+        <span id="lvBadge" class="lv-badge">Lv.1</span>
+        <div class="xpbar"><i id="xpFill"></i><span id="xpText">0 / 50 XP</span></div>
+      </div>
+      <div class="cur-row">
+        <span class="cur coin">🪙 <b id="coinVal">0</b></span>
+        <span class="cur gem">💎 <b id="gemVal">0</b></span>
+        <span class="cur streak" id="streakChip">🔥 0연승</span>
+        <span class="buff-row" id="buffRow"></span>
+      </div>
+    </div>
+    <div class="hud-right">
+      <div class="mm-wrap"><canvas id="minimap" width="256" height="160"></canvas></div>
+      <div class="hud-btns">
+        <button id="btnShop" type="button" title="상점 (B)">🛒</button>
+        <button id="btnSound" type="button" title="소리 켜기/끄기">🔊</button>
+        <button id="btnQr" type="button" title="선생님용 QR">📱</button>
+        <button id="btnMap" type="button" title="지도 크게 (M)">🗺️</button>
+      </div>
+    </div>
+  </div>
+  <div id="bossBar" class="boss-bar hidden">
+    <div class="boss-top"><span id="bossName">보스</span><span id="bossPhase"></span></div>
+    <div class="boss-track"><i id="bossFill"></i><span id="bossShield" class="boss-shield hidden">🛡</span></div>
+  </div>
+  <div class="hud-bottom">
+    <div class="mini-bars">
+      <div class="mini-bar mp"><i id="mpFill"></i><span>💧 마나</span></div>
+      <div class="mini-bar qg"><i id="qgFill"></i><span>⚡ 퀴즈 게이지</span></div>
+    </div>
+    <div id="keyHint" class="key-hint">WASD 이동 · Space 공격 · Shift 대시 · Q 필살기 · E 마법 · B 상점 · M 지도</div>
+    <div id="prompt" class="prompt hidden"></div>
+  </div>
+  <div id="banner" class="banner"></div>
+  <div id="regionToast" class="region-toast"></div>
+</div>
+
+<!-- ============================= 모바일 컨트롤 ============================= -->
+<div id="mctl" class="hidden" aria-hidden="false">
+  <div id="joyZone">
+    <div id="joyBase" class="joy-base"><div id="joyKnob" class="joy-knob"></div></div>
+  </div>
+  <div class="mbtns">
+    <button id="mDash" type="button" class="mb mb-dash"><span class="mb-ic">💨</span><span class="mb-tx">대시</span><i class="mb-cd"></i></button>
+    <button id="mSkill1" type="button" class="mb mb-sk1"><span class="mb-ic">🌀</span><span class="mb-tx">필살기</span><i class="mb-cd"></i></button>
+    <button id="mSkill2" type="button" class="mb mb-sk2"><span class="mb-ic">🔥</span><span class="mb-tx">마법</span><i class="mb-cd"></i></button>
+    <button id="mAtk" type="button" class="mb mb-atk"><span class="mb-ic">⚔️</span><span class="mb-tx">공격</span></button>
+  </div>
+</div>
 
 <!-- ============================= 시작 화면 ============================= -->
-<section class="screen active" id="scr-start">
-  <div class="start-wrap">
-    <div class="title-hero">
-      <span class="chip-hero">초등 4학년 · 12단원 · 42스테이지 RPG</span>
-      <h1 class="logo">수학 원정대</h1>
-      <p class="tagline">수와 도형의 3일 대모험 — 1학기 탐험섬 · 2학기 도전섬 · 최종 마왕의 성</p>
-      <div class="hero-lineup" id="heroLineup" aria-hidden="true"></div>
+<section id="startScreen" class="screen active">
+  <div class="start-bg" aria-hidden="true"><i></i><i></i><i></i></div>
+  <div class="start-card">
+    <div class="title-row">
+      <div class="title-text">
+        <span class="chip-hero">초등 4학년 · 12단원 랜덤 퀴즈 · 오픈월드 액션 RPG</span>
+        <h1 class="logo">4학년 <span>수학 원정대</span></h1>
+        <p class="tagline">브롤처럼 신나게! 로블처럼 넓은 세상을 3명 파티로 탐험하며<br>몬스터를 잡고, 4학년 문제를 풀어 <b>메테오를 터뜨려요!</b></p>
+        <ul class="feat">
+          <li><em>🌿</em> 마을 · <em>🏜️</em> 사막 · <em>❄️</em> 서리 숲 · <em>🌋</em> 용암 성 4개 바이옴</li>
+          <li><em>⚔️</em> 실시간 액션 + <em>🔮</em> 4학년 랜덤 퀴즈 = 필살기 대폭발</li>
+          <li><em>🎩</em> 꾸미기 · 장비 · 마법 상점 &amp; 레벨업 성장</li>
+        </ul>
+      </div>
+      <div class="title-art"><canvas id="titleHeroes" width="520" height="450"></canvas></div>
     </div>
 
-    <div class="start-grid">
-      <div class="panel start-panel">
-        <div class="panel-title"><span class="pt-ic">👥</span> 탐험가를 골라 주세요 <small>최대 3명 · 로그인 없이 바로 시작</small></div>
-        <div class="slot-cards" id="slotCards"></div>
-      </div>
-      <div class="panel start-panel">
-        <div class="panel-title"><span class="pt-ic">🎭</span> 직업을 골라 주세요 <small>직업마다 필살기·패시브가 달라요</small></div>
-        <div class="class-cards" id="classCards"></div>
-      </div>
-    </div>
+    <div class="slot-grid" id="slotCards"></div>
 
+    <div class="start-opts">
+      <label class="opt">🔎 문제 범위 <select id="optUnit"></select></label>
+      <button id="optAI" type="button" class="toggle on">🤝 파티 AI 동행 · 켜짐</button>
+      <button id="optSound" type="button" class="toggle on">🔊 효과음 · 켜짐</button>
+    </div>
     <div class="start-actions">
-      <div class="mode-switch" id="modeSwitch" role="group" aria-label="게임 모드"></div>
-      <button class="btn-primary btn-huge" id="btnStart" type="button">⚔️ 모험 시작!</button>
+      <button id="btnStart" type="button" class="btn-big">⚔️ 모험 시작!</button>
+      <button id="btnReset" type="button" class="btn-ghost">🔄 새로 시작</button>
     </div>
-    <p class="start-foot">🔒 이 기기에만 자동 저장돼요 · 📱 선생님은 월드맵의 QR 버튼으로 학생 화면을 열 수 있어요</p>
+    <p class="start-foot">🔒 진행 상황은 이 기기에만 자동 저장돼요 · 📱 <button id="btnQrStart" type="button" class="link-btn">선생님용 QR</button></p>
   </div>
 </section>
 
-<!-- ============================= 월드맵 ============================= -->
-<section class="screen" id="scr-map">
-  <header class="hud" id="hud"></header>
-  <div class="map-wrap">
-    <nav class="day-tabs" id="dayTabs" aria-label="3일 코스"></nav>
-    <div class="day-banner" id="dayBanner"></div>
-    <div class="map-content" id="mapContent"></div>
+<!-- ============================= 퀴즈 팝업 ============================= -->
+<div id="quizOverlay" class="overlay hidden" role="dialog" aria-modal="true" aria-label="수학 퀴즈">
+  <div class="quiz-card" id="quizCard">
+    <div class="quiz-top">
+      <span class="q-chance" id="qChance">⚡ 슈퍼 퀴즈 찬스!</span>
+      <span class="q-sub" id="qSub"></span>
+      <span class="q-streak" id="qStreak"></span>
+    </div>
+    <div class="quiz-meta">
+      <span class="q-unit" id="qUnit"></span>
+      <span class="q-diff" id="qDiff"></span>
+    </div>
+    <div class="q-text" id="qText"></div>
+    <div class="q-svg" id="qSvg"></div>
+    <div class="q-widget" id="qWidget"></div>
+    <div class="q-choices" id="qChoices"></div>
+    <div class="q-input" id="qInput"></div>
+    <div class="q-hints" id="qHints"></div>
+    <div class="q-feedback" id="qFeedback"></div>
   </div>
-</section>
+</div>
 
-<!-- ============================= RPG 전투 ============================= -->
-<section class="screen" id="scr-battle">
-  <div class="battle-wrap">
-    <div class="battle-top">
-      <button class="icon-btn" id="btnFlee" type="button" title="월드맵으로 돌아가기">✕</button>
-      <div class="bt-title" id="btTitle"></div>
-      <div class="bt-progress" id="btProgress"></div>
-      <button class="icon-btn" id="btnSoundB" type="button" title="소리 켜기/끄기">🔊</button>
+<!-- ============================= 상점 ============================= -->
+<div id="shopOverlay" class="overlay hidden" role="dialog" aria-modal="true" aria-label="상점">
+  <div class="shop-card">
+    <div class="shop-head">
+      <div class="shop-title"><span id="shopIcon">🛒</span> <span id="shopNpcTitle">수학 상점</span></div>
+      <div class="shop-preview-box">
+        <canvas id="shopPreview" width="300" height="270"></canvas>
+        <div class="shop-preview-name" id="shopPreviewName"></div>
+      </div>
+      <div class="shop-wallet"><span>🪙 <b id="shopCoin">0</b></span><span>💎 <b id="shopGem">0</b></span></div>
+      <button id="shopClose" type="button" aria-label="상점 닫기">✕</button>
     </div>
-
-    <div class="field theme-d1" id="field">
-      <div class="field-deco" id="fieldDeco" aria-hidden="true"></div>
-      <div class="hit-flash" id="hitFlash" aria-hidden="true"></div>
-      <div class="enemy-side" id="enemySide"></div>
-      <div class="party-side" id="partySide"></div>
-      <div class="turn-banner" id="turnBanner"></div>
-      <div class="fx-pop" id="fxPop" aria-hidden="true"></div>
+    <div class="shop-tabs" id="shopTabs">
+      <button type="button" data-tab="cos" class="on">🎨 꾸미기</button>
+      <button type="button" data-tab="equip">⚔️ 장비</button>
+      <button type="button" data-tab="magic">🔮 마법</button>
+      <button type="button" data-tab="box">🎁 뽑기·보너스</button>
     </div>
+    <div class="shop-body" id="shopBody"></div>
+  </div>
+</div>
 
-    <div class="battle-bar" id="battleBar">
-      <button class="bbtn bbtn-skill" id="btnSkill" type="button"></button>
-      <button class="bbtn bbtn-potion" id="btnHeal" type="button"></button>
-      <button class="bbtn bbtn-potion" id="btnMana" type="button"></button>
-      <button class="bbtn bbtn-hint" id="btnHint" type="button"></button>
-    </div>
-
-    <div class="qcard" id="qcard">
-      <div class="qhead"><span class="qtag" id="qtag"></span><span class="qdiff" id="qdiff"></span></div>
-      <div class="qtext" id="qtext"></div>
-      <div class="qsvg" id="qsvg"></div>
-      <div class="qwidget" id="qwidget"></div>
-      <div class="qchoices" id="qchoices"></div>
-      <div class="qinput" id="qinput"></div>
-      <div class="qhints" id="qhints"></div>
-      <div class="qfeedback" id="qfeedback"></div>
+<!-- ============================= QR ============================= -->
+<div id="qrOverlay" class="overlay hidden" role="dialog" aria-modal="true" aria-label="선생님용 QR">
+  <div class="qr-card">
+    <div class="qr-title">📱 선생님용 QR 코드</div>
+    <p class="qr-desc">학생 태블릿·폰으로 이 QR을 찍으면 바로 게임이 열려요.</p>
+    <div class="qr-box" id="qrBox"></div>
+    <div class="qr-url" id="qrUrl"></div>
+    <div class="qr-actions">
+      <button id="qrCopy" type="button" class="btn-ghost">🔗 링크 복사</button>
+      <button id="qrClose" type="button" class="btn-primary">닫기</button>
     </div>
   </div>
-</section>
+</div>
 
-<div id="modalRoot"></div>
-<div id="resultRoot"></div>
+<div id="toastLayer" aria-live="polite"></div>
 
-<script src="qr.js"></script>
-<script src="svg.js"></script>
-<script src="questions.js"></script>
-<script src="game-data.js"></script>
-<script src="art.js"></script>
-<script src="app.js"></script>
-<script src="battle.js"></script>
-<script src="modals.js"></script>
+<script src="qr.js?v=10"></script>
+<script src="svg.js?v=10"></script>
+<script src="questions.js?v=10"></script>
+<script src="gamedata.js?v=10"></script>
+<script src="sound.js?v=10"></script>
+<script src="render.js?v=10"></script>
+<script src="world.js?v=10"></script>
+<script src="ui.js?v=10"></script>
+<script src="main.js?v=10"></script>
 </body>
 </html>
