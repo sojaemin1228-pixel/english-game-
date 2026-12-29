@@ -57,6 +57,8 @@ label{font-weight:900;color:#3a4a7a;display:block;margin:10px 0 6px}
 #qcard{margin-top:10px;flex:1;display:flex;flex-direction:column}
 #qmeta{display:flex;justify-content:space-between;align-items:center;font-weight:900}
 #unitTag{background:#2743a6;color:#fff;border-radius:99px;padding:4px 12px;font-size:14px}
+#diffTag{border-radius:99px;padding:4px 12px;font-size:14px;color:#fff;font-weight:900}
+#diffTag.d1{background:#37b24d}#diffTag.d2{background:#f08c00}#diffTag.d3{background:linear-gradient(90deg,#e84e4e,#a05ce8)}
 #combo{color:#e84e7a;font-size:19px}
 #timerWrap{height:12px;background:#e3e9fb;border-radius:99px;overflow:hidden;margin:10px 0}
 #timerFill{height:100%;background:linear-gradient(90deg,#37d67a,#ffe14d,#ff5c5c);width:100%}
@@ -217,7 +219,7 @@ label{font-weight:900;color:#3a4a7a;display:block;margin:10px 0 6px}
 <div id="app">
   <div id="home">
     <h1>⚔️ 수학 퀘스트 RPG</h1>
-    <div class="sub">4학년 수학 12단원 스테이지 모험 · 문제를 맞히면 공격! <span style="opacity:.75">v2 · 강화·꾸미기·피버!</span></div>
+    <div class="sub">4학년 수학 12단원 스테이지 모험 · 문제를 맞히면 공격! <span style="opacity:.75">v3 · 난이도 믹스!</span></div>
     <div class="card">
       <div class="profile">
         <div class="avatarBig" id="avatarBig"><span id="avatarView">🦊</span></div>
@@ -293,7 +295,7 @@ label{font-weight:900;color:#3a4a7a;display:block;margin:10px 0 6px}
   <div id="battle" class="hidden">
     <div id="rankBar3"></div>
     <div class="card" id="battleCard">
-      <div id="battleTop"><span id="unitTag"></span><span id="feverTag">🔥 피버 모드!</span><span id="combo"></span><span id="timerText"></span></div>
+      <div id="battleTop"><span id="unitTag"></span><span id="diffTag"></span><span id="feverTag">🔥 피버 모드!</span><span id="combo"></span><span id="timerText"></span></div>
       <div id="arena">
         <div class="fighter" id="heroBox">
           <div class="fname" id="heroName"></div>
@@ -889,11 +891,157 @@ $('questBtn').onclick=()=>{const p=$('questPanel');p.classList.toggle('hidden');
 $('questPanel').onclick=e=>{const b=e.target.closest('[data-quest]');if(!b||b.disabled)return;
   const q=QUESTS.find(x=>x[0]===b.dataset.quest);P.quest.claimed[q[0]]=true;P.coins+=q[3];saveP();beep(1046,.15);
   $('questBtn').click();$('questBtn').click();renderHome();};
+
+/* ---------- difficulty generators: easy / hard (grade-4 scope) ---------- */
+function barSVG(items,vals){
+  let bars='';vals.forEach((v,i)=>{const x=55+i*88,h=v*6;
+    bars+='<rect x="'+x+'" y="'+(200-h)+'" width="56" height="'+h+'" rx="6" fill="'+['#ff8a5c','#3ec6e0','#a05ce8','#37d67a'][i]+'"/>'+
+    '<text x="'+(x+28)+'" y="'+(192-h)+'" text-anchor="middle" font-size="19" font-weight="bold">'+v+'</text>'+
+    '<text x="'+(x+28)+'" y="228" text-anchor="middle" font-size="19">'+items[i]+'</text>';});
+  return svgWrap(bars+'<line x1="35" y1="200" x2="410" y2="200" stroke="#17203a" stroke-width="3"/>',430,245);
+}
+function lineSVG(vals){
+  const days=['월','화','수','목','금'];const X=i=>60+i*80,Y=v=>205-v*9;let line='',dots='',labs='';
+  vals.forEach((v,i)=>{dots+='<circle cx="'+X(i)+'" cy="'+Y(v)+'" r="7" fill="#e84e7a"/><text x="'+X(i)+'" y="'+(Y(v)-16)+'" text-anchor="middle" font-size="18" font-weight="bold">'+v+'</text>';
+    labs+='<text x="'+X(i)+'" y="232" text-anchor="middle" font-size="19">'+days[i]+'</text>';
+    if(i>0)line+='<line x1="'+X(i-1)+'" y1="'+Y(vals[i-1])+'" x2="'+X(i)+'" y2="'+Y(v)+'" stroke="#2743a6" stroke-width="4"/>';});
+  return svgWrap(line+dots+labs+'<line x1="35" y1="205" x2="405" y2="205" stroke="#17203a" stroke-width="3"/><text x="8" y="30" font-size="15" font-weight="bold">기온(℃)</text>',430,245);
+}
+const EASY={},HARD={};
+EASY['큰 수']=()=>{const a=ri(2,9),b=ri(1,9);const n=a*10000+b*1000;
+  if(Math.random()<.5){const c=choices(fmt(n),[fmt(n+1000),fmt(n-1000),fmt(a*1000+b*100)]);
+    return{q:fmt(a)+'만 '+fmt(b)+'천은 얼마일까요?',visual:'',opts:c.opts,ans:c.ans,hint:'만 단위와 천 단위를 합쳐요.',key:'e-big'+n};}
+  const c=choices(a,[b,a+1,Math.max(1,a-1)]);
+  return{q:fmt(n)+'에서 만의 자리 숫자는?',visual:'',opts:c.opts,ans:c.ans,hint:'오른쪽에서 다섯째 자리가 만의 자리예요.',key:'e-big2'+n};};
+HARD['큰 수']=()=>{const t=ri(0,1);
+  if(t===0){const a=ri(35,85),b=ri(12,30);const ans=(a-b)*100000000;const c=choices(fmt(ans),[fmt(ans+100000000),fmt(ans-100000000),fmt((a+b)*100000000)]);
+    return{q:'어떤 수에서 '+a+'억을 빼야 하는데, 실수로 '+b+'억을 더했더니 '+fmt((a+b)*100000000)+'이 됐어요. 처음 수는 얼마일까요?',visual:'',opts:c.opts,ans:c.ans,hint:'더한 만큼 먼저 빼서 처음 수를 구해요. '+(a+b)+'-'+b+'='+a+'억이에요.',key:'h-big'+a+'-'+b};}
+  const a=ri(3,9),b=ri(2,8),cc=ri(1,9);const n=a*100000000+b*10000000+cc*10000;
+  const c=choices(fmt(n),[fmt(n+10000000),fmt(n-90000),fmt(a*10000000+b*100000000+cc*10000)]);
+  return{q:'억의 자리 숫자가 '+a+', 천만의 자리 숫자가 '+b+', 만의 자리 숫자가 '+cc+'이고 나머지 자리는 모두 0인 수는?',visual:'',opts:c.opts,ans:c.ans,hint:'자릿값을 하나씩 놓아 봐요.',key:'h-big2'+n};};
+EASY['각도']=()=>{const a=pick([30,45,60,90,120,150]);const kind=a<90?'예각':a===90?'직각':'둔각';
+  const rad=a*Math.PI/180;const v=svgWrap('<line x1="70" y1="180" x2="350" y2="180" stroke="#17203a" stroke-width="5"/><line x1="70" y1="180" x2="'+(70+260*Math.cos(rad))+'" y2="'+(180-260*Math.sin(rad))+'" stroke="#e84e7a" stroke-width="5"/><circle cx="70" cy="180" r="7" fill="#17203a"/>',400,205);
+  const c=choices(kind,['예각','직각','둔각','평각'].filter(x=>x!==kind));
+  return{q:'이 각은 어떤 각일까요?',visual:v,opts:c.opts,ans:c.ans,hint:'직각(90°)보다 작으면 예각, 크면 둔각이에요.',key:'e-ang'+a};};
+HARD['각도']=()=>{const t=ri(0,1);
+  if(t===0){const a=ri(35,75),b=ri(30,65);const ans=180-a-b;const c=choices(ans+'°',[(ans+10)+'°',(ans-10)+'°',(90-a)+'°']);
+    return{q:'삼각형의 두 각이 '+a+'°와 '+b+'°예요. 나머지 한 각은 몇 도일까요?',visual:'',opts:c.opts,ans:c.ans,hint:'삼각형 세 각의 합은 180°예요.',key:'h-ang'+a+'-'+b};}
+  const a=ri(40,80);const ans=180-a*2;if(ans<=10)return HARD['각도']();
+  const c=choices(ans+'°',[(ans+10)+'°',(180-a)+'°',(a*2)+'°']);
+  return{q:'이등변삼각형에서 길이가 같은 두 변 사이의 각이 '+ans+'°예요. 밑각 하나는 몇 도일까요?',visual:'',opts:c.opts,ans:c.ans,hint:'남은 각의 합을 2로 나눠요. (180-'+ans+')÷2',key:'h-ang2'+a};};
+EASY['곱셈과 나눗셈']=()=>{if(Math.random()<.5){const a=ri(12,45),b=ri(3,9);const c=choices(fmt(a*b),[fmt(a*b+a),fmt(a*b-a),fmt(a*b+10)]);
+    return{q:a+' × '+b+' = ?',visual:'',opts:c.opts,ans:c.ans,hint:a+'를 '+b+'번 더한 값이에요.',key:'e-mul'+a+'x'+b};}
+  const b=ri(3,9),q=ri(12,45);const c=choices(q,[q+1,q-1,q+10]);
+  return{q:(b*q)+' ÷ '+b+' = ?',visual:'',opts:c.opts,ans:c.ans,hint:b+' × □ = '+(b*q)+' 인 □를 찾아요.',key:'e-div'+b+'x'+q};};
+HARD['곱셈과 나눗셈']=()=>{const t=ri(0,1);
+  if(t===0){const per=ri(24,68),n=ri(6,9),have=ri(30,90);const need=per*n;const ans=need-have;if(ans<=0)return HARD['곱셈과 나눗셈']();
+    const c=choices(ans+'개',[(ans+per)+'개',(need)+'개',Math.max(1,ans-10)+'개']);
+    return{q:'한 상자에 '+per+'개씩 '+n+'상자가 필요해요. 지금 '+have+'개가 있다면 몇 개가 더 필요할까요?',visual:'',opts:c.opts,ans:c.ans,hint:'먼저 '+per+'×'+n+'을 구하고 지금 있는 수를 빼요.',key:'h-mul'+per+'-'+n+'-'+have};}
+  const people=ri(13,28),each=ri(4,8),left=ri(1,people-1);const total=people*each+left;
+  const c=choices(each+'개씩 나누고 '+left+'개 남음',[(each+1)+'개씩 나누고 '+left+'개 남음',each+'개씩 나누고 '+(left+1)+'개 남음',(each-1)+'개씩 나누고 '+left+'개 남음']);
+  return{q:'사탕 '+total+'개를 '+people+'명에게 똑같이 나누면 한 명에게 몇 개씩 주고 몇 개가 남을까요?',visual:'',opts:c.opts,ans:c.ans,hint:total+' ÷ '+people+'의 몫과 나머지를 구해요.',key:'h-div'+total+'-'+people};};
+EASY['삼각형']=()=>{const a=pick([50,60,70]);const c=choices((180-a*2)+'°',[(180-a)+'°',(a*2)+'°','90°']);
+  return{q:'삼각형의 두 각이 모두 '+a+'°예요. 나머지 각은?',visual:'',opts:c.opts,ans:c.ans,hint:'세 각의 합 180°에서 두 각을 빼요.',key:'e-tri'+a};};
+HARD['삼각형']=()=>{const t=ri(0,1);
+  if(t===0){const side=ri(6,14),base=ri(4,12);const per=side*2+base;const c=choices(side+'cm',[(side+2)+'cm',(per-base)+'cm',Math.max(1,side-2)+'cm']);
+    return{q:'이등변삼각형의 둘레가 '+per+'cm이고 밑변이 '+base+'cm예요. 길이가 같은 변 하나는 몇 cm일까요?',visual:'',opts:c.opts,ans:c.ans,hint:'둘레에서 밑변을 빼고 2로 나눠요.',key:'h-tri'+per+'-'+base};}
+  const a=ri(30,70);const ans=180-90-a;const c=choices(ans+'°',[(ans+10)+'°',(90-a+20)+'°','45°']);
+  return{q:'직각삼각형에서 직각이 아닌 한 각이 '+a+'°예요. 다른 한 각은 몇 도일까요?',visual:'',opts:c.opts,ans:c.ans,hint:'180-90-'+a+'를 계산해요.',key:'h-tri2'+a};};
+EASY['막대그래프']=()=>{const items=['🍎사과','🍌바나나','🍇포도','🍓딸기'];const vals=shuffle([5,10,15,20]);
+  const mi=vals.indexOf(20);const c=choices(items[mi],items.filter((_,i)=>i!==mi));
+  return{q:'가장 많이 좋아하는 과일은?',visual:barSVG(items,vals),opts:c.opts,ans:c.ans,hint:'막대가 가장 긴 것을 찾아요.',key:'e-bar'+vals.join(',')};};
+HARD['막대그래프']=()=>{const items=['⚽축구','🏀농구','⚾야구','🏸배드민턴'];const vals=shuffle([ri(6,12),ri(13,19),ri(20,26),ri(27,34)]);
+  const total=vals.reduce((s,x)=>s+x,0);const diff=Math.max(...vals)-Math.min(...vals);
+  if(Math.random()<.5){const c=choices(total+'명',[(total+5)+'명',(total-5)+'명',diff+'명']);
+    return{q:'조사에 참여한 학생은 모두 몇 명일까요?',visual:barSVG(items,vals),opts:c.opts,ans:c.ans,hint:'네 막대의 수를 모두 더해요.',key:'h-bar'+vals.join(',')};}
+  const c=choices(diff+'명',[(diff+3)+'명',Math.max(1,diff-3)+'명',total+'명']);
+  return{q:'가장 많은 종목과 가장 적은 종목의 차이는 몇 명일까요?',visual:barSVG(items,vals),opts:c.opts,ans:c.ans,hint:'가장 큰 수에서 가장 작은 수를 빼요.',key:'h-bar2'+vals.join(',')};};
+EASY['관계와 규칙']=()=>{const s=ri(2,15),d=pick([2,3,5,10]);const seq=[s,s+d,s+d*2];const ans=s+d*3;
+  const c=choices(ans,[ans+d,ans-d,ans+1]);
+  return{q:seq.join(', ')+', □  □에 들어갈 수는?',visual:'',opts:c.opts,ans:c.ans,hint:d+'씩 커지는 규칙이에요.',key:'e-rule'+s+'-'+d};};
+HARD['관계와 규칙']=()=>{const t=ri(0,1);
+  if(t===0){const m=pick([3,4]),p=ri(1,4);const n=ri(6,10);const ans=m*n+p;
+    const seq=[1,2,3].map(i=>m*i+p);const c=choices(ans+'개',[(ans+m)+'개',(m*n)+'개',(ans-p)+'개']);
+    return{q:'△가 1개일 때 ● '+seq[0]+'개, 2개일 때 '+seq[1]+'개, 3개일 때 '+seq[2]+'개예요. △가 '+n+'개이면 ●는 몇 개일까요?',visual:'',opts:c.opts,ans:c.ans,hint:'●는 △의 '+m+'배보다 '+p+' 많아요.',key:'h-rule'+m+'-'+p+'-'+n};}
+  const s=ri(3,9);const seq=[s,s*2+1,(s*2+1)*2+1];const ans=seq[2]*2+1;
+  const c=choices(ans,[seq[2]*2,ans+2,seq[2]+s]);
+  return{q:seq.join(', ')+', □  규칙을 찾아 □를 구하세요.',visual:'',opts:c.opts,ans:c.ans,hint:'앞 수에 2를 곱하고 1을 더해요.',key:'h-rule2'+s};};
+EASY['분수의 덧셈과 뺄셈']=()=>{const d=pick([5,6,8,10]);const a=ri(1,d-2),b=ri(1,d-a-1);const ans=(a+b)+'/'+d;
+  const c=choices(ans,[(a+b+1)+'/'+d,Math.max(1,a+b-1)+'/'+d,(a+b)+'/'+(d+d)]);
+  return{q:a+'/'+d+' + '+b+'/'+d+' = ?',visual:'',opts:c.opts,ans:c.ans,hint:'분모는 그대로, 분자끼리 더해요.',key:'e-frac'+d+'-'+a+'-'+b};};
+HARD['분수의 덧셈과 뺄셈']=()=>{const d=pick([6,7,8,9,12]);const a=ri(2,d-3),b=ri(1,d-a-1);const left=d-a-b;
+  if(Math.random()<.5){const c=choices(left+'/'+d,[(left+1)+'/'+d,Math.max(1,left-1)+'/'+d,(a+b)+'/'+d]);
+    return{q:'피자 한 판 중 형이 '+a+'/'+d+', 동생이 '+b+'/'+d+'를 먹었어요. 남은 피자는 전체의 얼마일까요?',visual:'',opts:c.opts,ans:c.ans,hint:'1에서 먹은 양을 빼요. 1 = '+d+'/'+d,key:'h-frac'+d+'-'+a+'-'+b};}
+  const w=ri(2,4);const ans=w+' '+(left)+'/'+d;const c=choices(ans,[w+' '+(left+1)+'/'+d,(w-1)+' '+left+'/'+d,w+' '+(a+b)+'/'+d]);
+  return{q:(w+1)+' - '+(a+b)+'/'+d+' = ?',visual:'',opts:c.opts,ans:c.ans,hint:(w+1)+'을 '+w+'와 1로 나눠서 계산해요.',key:'h-frac2'+d+'-'+a+'-'+b+'-'+w};};
+EASY['사각형']=()=>{const qs=[['네 각이 모두 직각인 사각형은?','직사각형',['사다리꼴','마름모','평행사변형']],
+  ['네 변의 길이가 모두 같은 사각형은?','마름모',['사다리꼴','직사각형','평행사변형']],
+  ['한 쌍의 대변만 평행한 사각형은?','사다리꼴',['마름모','정사각형','직사각형']]];
+  const [q,a,w]=pick(qs);const c=choices(a,w);
+  return{q:q,visual:'',opts:c.opts,ans:c.ans,hint:'사각형의 성질을 떠올려 봐요.',key:'e-quad'+a};};
+HARD['사각형']=()=>{const t=ri(0,1);
+  if(t===0){const a=ri(9,18),b=ri(5,a-2);const per=(a+b)*2;const c=choices(b+'cm',[(b+2)+'cm',(per/2)+'cm',Math.max(1,b-2)+'cm']);
+    return{q:'직사각형의 둘레가 '+per+'cm이고 가로가 '+a+'cm예요. 세로는 몇 cm일까요?',visual:'',opts:c.opts,ans:c.ans,hint:'둘레를 2로 나누면 가로+세로예요.',key:'h-quad'+per+'-'+a};}
+  const a=ri(6,15);const per=a*4;const c=choices(a+'cm',[(a+2)+'cm',(per/2)+'cm',Math.max(1,a-2)+'cm']);
+  return{q:'정사각형의 둘레가 '+per+'cm예요. 한 변의 길이는 몇 cm일까요?',visual:'',opts:c.opts,ans:c.ans,hint:'둘레를 4로 나눠요.',key:'h-quad2'+per};};
+EASY['소수의 덧셈과 뺄셈']=()=>{const a=ri(11,89),b=ri(11,89);const f=n=>(n/10).toFixed(1);
+  if(Math.random()<.5){const c=choices(f(a+b),[f(a+b+10),f(Math.max(1,a+b-10)),f(a+b+1)]);
+    return{q:f(a)+' + '+f(b)+' = ?',visual:'',opts:c.opts,ans:c.ans,hint:'소수점 자리를 맞춰 더해요.',key:'e-dec'+a+'-'+b};}
+  const big=Math.max(a,b),small=Math.min(a,b);if(big===small)return EASY['소수의 덧셈과 뺄셈']();
+  const c=choices(f(big-small),[f(big-small+10),f(big+small),f(Math.max(1,big-small-1))]);
+  return{q:f(big)+' - '+f(small)+' = ?',visual:'',opts:c.opts,ans:c.ans,hint:'소수점 자리를 맞춰 빼요.',key:'e-dec2'+big+'-'+small};};
+HARD['소수의 덧셈과 뺄셈']=()=>{const f=n=>(n/100).toFixed(2);const a=ri(215,685),b=ri(115,485),have=ri(800,1200);
+  const total=a+b;const left=have-total;if(left<=0)return HARD['소수의 덧셈과 뺄셈']();
+  const c=choices(f(left)+'m',[f(left+100)+'m',f(total)+'m',f(Math.max(1,left-10))+'m']);
+  return{q:'끈 '+f(have)+'m 중 '+f(a)+'m와 '+f(b)+'m를 잘라 썼어요. 남은 끈은 몇 m일까요?',visual:'',opts:c.opts,ans:c.ans,hint:'쓴 길이를 먼저 더하고 전체에서 빼요.',key:'h-dec'+have+'-'+a+'-'+b};};
+EASY['다각형']=()=>{const n=pick([5,6,7,8]);const names={5:'오각형',6:'육각형',7:'칠각형',8:'팔각형'};
+  const c=choices(n+'개',[(n+1)+'개',(n-1)+'개',(n*2)+'개']);
+  return{q:names[n]+'의 변은 몇 개일까요?',visual:'',opts:c.opts,ans:c.ans,hint:'이름의 숫자가 곧 변의 개수예요.',key:'e-poly'+n};};
+HARD['다각형']=()=>{const n=pick([6,7,8,9,10]);const names={6:'육각형',7:'칠각형',8:'팔각형',9:'구각형',10:'십각형'};
+  if(Math.random()<.5){const side=ri(4,12);const per=side*n;const c=choices(side+'cm',[(side+2)+'cm',(per/2)+'cm',Math.max(1,side-1)+'cm']);
+    return{q:'모든 변의 길이가 같은 '+names[n]+'의 둘레가 '+per+'cm예요. 한 변은 몇 cm일까요?',visual:'',opts:c.opts,ans:c.ans,hint:'둘레를 변의 개수 '+n+'으로 나눠요.',key:'h-poly'+n+'-'+side};}
+  const ans=n-3;const c=choices(ans+'개',[(ans+1)+'개',(n-2)+'개',n+'개']);
+  return{q:names[n]+'에서 한 꼭짓점에서 그을 수 있는 대각선은 몇 개일까요?',visual:'',opts:c.opts,ans:c.ans,hint:'자기 자신과 이웃한 두 꼭짓점에는 그을 수 없어요.',key:'h-poly2'+n};};
+EASY['꺾은선그래프']=()=>{const vals=[ri(8,14)];for(let i=1;i<5;i++)vals.push(Math.max(3,vals[i-1]+pick([-3,-2,2,3])));
+  const days=['월','화','수','목','금'];const i=ri(0,4);const c=choices(vals[i]+'℃',[(vals[i]+2)+'℃',(vals[i]-2)+'℃',(vals[i]+5)+'℃']);
+  return{q:days[i]+'요일의 기온은 몇 ℃일까요?',visual:lineSVG(vals),opts:c.opts,ans:c.ans,hint:'점 위의 숫자를 읽어요.',key:'e-line'+vals.join(',')+'-'+i};};
+HARD['꺾은선그래프']=()=>{const vals=[ri(6,12)];for(let i=1;i<5;i++)vals.push(Math.max(2,vals[i-1]+pick([-5,-4,-3,3,4,5])));
+  const diff=Math.max(...vals)-Math.min(...vals);
+  if(Math.random()<.5){const c=choices(diff+'℃',[(diff+2)+'℃',Math.max(1,diff-2)+'℃',(Math.max(...vals))+'℃']);
+    return{q:'가장 더운 날과 가장 추운 날의 기온 차이는 몇 ℃일까요?',visual:lineSVG(vals),opts:c.opts,ans:c.ans,hint:'가장 높은 점과 가장 낮은 점의 차이를 구해요.',key:'h-line'+vals.join(',')};}
+  let bi=1,bd=-99;for(let i=1;i<5;i++){if(vals[i]-vals[i-1]>bd){bd=vals[i]-vals[i-1];bi=i;}}
+  const days=['월','화','수','목','금'];const c=choices(days[bi-1]+'→'+days[bi],shuffle(['월→화','화→수','수→목','목→금'].filter(x=>x!==days[bi-1]+'→'+days[bi])).slice(0,3));
+  return{q:'기온이 가장 많이 오른 때는 언제일까요?',visual:lineSVG(vals),opts:c.opts,ans:c.ans,hint:'위로 가장 가파르게 올라간 구간을 찾아요.',key:'h-line2'+vals.join(',')};};
+EASY['평면도형의 이동']=()=>{const qs=[['도형을 모양·크기 그대로 위치만 옮기는 것은?','밀기',['뒤집기','돌리기','늘리기']],
+  ['거울에 비친 것처럼 옮기는 것은?','뒤집기',['밀기','돌리기','줄이기']],
+  ['한 점을 중심으로 빙글 돌리는 것은?','돌리기',['밀기','뒤집기','늘리기']]];
+  const [q,a,w]=pick(qs);const c=choices(a,w);
+  return{q:q,visual:'',opts:c.opts,ans:c.ans,hint:'이동 방법의 뜻을 떠올려 봐요.',key:'e-move'+a};};
+HARD['평면도형의 이동']=()=>{const qs=[
+  ['도형을 좌우로 뒤집은 뒤 위아래로 뒤집으면, 처음과 비교해 어떻게 된 것과 같을까요?','180° 돌리기',['밀기','좌우 뒤집기','90° 돌리기']],
+  ['도형을 시계 방향으로 90° 돌리기를 두 번 하면 처음과 비교해 어떻게 될까요?','180° 돌리기',['90° 돌리기','밀기','뒤집기']],
+  ['도형을 위아래로 뒤집은 뒤 다시 위아래로 뒤집으면 어떻게 될까요?','처음과 같아짐',['180° 돌리기','좌우 뒤집기','90° 돌리기']]];
+  const [q,a,w]=pick(qs);const c=choices(a,w);
+  return{q:q,visual:'',opts:c.opts,ans:c.ans,hint:'종이에 그려서 직접 따라 해 보면 알 수 있어요.',key:'h-move'+a+q.length};};
+const DIFF_LABEL={1:'⭐ 쉬움',2:'⭐⭐ 보통',3:'⭐⭐⭐ 어려움'};
+function pickDifficulty(){
+  const base=encIdx>=3?[0,.45,.55]:encIdx===0?[.6,.35,.05]:encIdx===1?[.35,.5,.15]:[.2,.5,.3];
+  let w=base.slice();
+  if(diffShift>0){w=[Math.max(0,w[0]-.25),w[1],w[2]+.25];}
+  if(diffShift<0){w=[w[0]+.3,Math.max(0,w[1]-.15),Math.max(0,w[2]-.15)];}
+  const total=w[0]+w[1]+w[2];let r=Math.random()*total;
+  if((r-=w[0])<0)return 1;if((r-=w[1])<0)return 2;return 3;
+}
+function makeDiffQuestion(unit,diff){
+  const gen=diff===1?EASY[unit]:diff===3?HARD[unit]:GEN[unit];
+  const q=gen();q.unit=unit;q.diff=diff;return q;
+}
+
 /* ---------- explore & battle ---------- */
 let stageIdx=0,encIdx=0,heroHp=100,heroMp=50,mon=null,curQ=null,usedKeys=new Set();
-let combo=0,maxComboRun=0,correctRun=0,totalRun=0,answered=false,timer=null,timeLeft=60,powerOn=false,boltUsed=false,runScore=0,boosterOn=false,charmOn=false;
+let combo=0,maxComboRun=0,correctRun=0,totalRun=0,answered=false,timer=null,timeLeft=60,qTime=60,powerOn=false,boltUsed=false,runScore=0,boosterOn=false,charmOn=false,diffShift=0,battleDiffBonus=0;
 function enterStage(i){
-  stageIdx=i;encIdx=0;heroHp=maxHp();heroMp=60;combo=0;boosterOn=false;charmOn=false;maxComboRun=0;correctRun=0;totalRun=0;runScore=0;usedKeys=new Set();
+  stageIdx=i;encIdx=0;heroHp=maxHp();heroMp=60;combo=0;boosterOn=false;charmOn=false;diffShift=0;maxComboRun=0;correctRun=0;totalRun=0;runScore=0;usedKeys=new Set();
   showExplore('모험 시작! 앞으로 가면 몬스터가 나타나요.');
   sendState();
 }
@@ -922,8 +1070,9 @@ $('exploreBack').onclick=()=>{show('home');renderHome();};
 function newQuestion(){
   const s=STAGES[stageIdx];
   const unit=s.unit||pick(UNITS[3]);
+  const diff=pickDifficulty();
   let q,guard=0;
-  do{q=GEN[unit]();q.unit=unit;}while(usedKeys.has(q.key)&&guard++<60);
+  do{q=makeDiffQuestion(unit,diff);}while(usedKeys.has(q.key)&&guard++<60);
   usedKeys.add(q.key);return q;
 }
 function startBattle(){
@@ -931,7 +1080,7 @@ function startBattle(){
   const [nm,em]=isBoss?s.boss:s.mons[encIdx];
   const hp=isBoss?(stageIdx===12?260:200):95+stageIdx*6;
   mon={name:(isBoss?'👑 ':'')+nm,emoji:em,hp:hp,maxHp:hp,boss:isBoss,atk:isBoss?16+stageIdx:10+Math.floor(stageIdx/2)};
-  boltUsed=false;show('battle');
+  boltUsed=false;battleDiffBonus=0;show('battle');
   if(isBoss){$('bossEmoji').textContent=em;$('bossName').textContent=nm;
     $('bossIntro').classList.remove('hidden');sBolt();
     setTimeout(()=>$('bossIntro').classList.add('hidden'),1700);}
@@ -964,19 +1113,22 @@ function renderBattleBars(){
 function nextBattleQ(){
   answered=false;powerOn=false;curQ=newQuestion();
   $('unitTag').textContent='📚 '+curQ.unit;
+  $('diffTag').textContent=DIFF_LABEL[curQ.diff||2];
+  $('diffTag').className='d'+(curQ.diff||2);
   $('qtext').innerHTML=curQ.q;
   $('qvisual').innerHTML=curQ.visual||'';
   $('feedback').textContent='문제를 맞히면 공격해요!';
   $('feedback').style.color='#5a6a94';
   $('choices').innerHTML=curQ.opts.map((o,i)=>'<button class="choice" data-i="'+i+'">'+o+'</button>').join('');
   document.querySelectorAll('.choice').forEach(b=>b.onclick=()=>answerBattle(+b.dataset.i,b));
-  timeLeft=60;clearInterval(timer);
+  qTime=curQ.diff===3?75:curQ.diff===1?45:60;
+  timeLeft=qTime;clearInterval(timer);
   timer=setInterval(()=>{timeLeft-=.1;
-    $('timerFill').style.width=Math.max(0,timeLeft/60*100)+'%';
+    $('timerFill').style.width=Math.max(0,timeLeft/qTime*100)+'%';
     $('timerText').textContent='⏱ '+Math.ceil(Math.max(0,timeLeft))+'초';
     if(timeLeft<=0){clearInterval(timer);answerBattle(-1,null);}
   },100);
-  $('timerFill').style.width='100%';$('timerText').textContent='⏱ 60초';
+  $('timerFill').style.width='100%';$('timerText').textContent='⏱ '+qTime+'초';
   renderBattleBars();
 }
 function floatDmg(boxId,text,color,crit){
@@ -1003,6 +1155,9 @@ function answerBattle(i,btn){
     P.quest.combo=Math.max(P.quest.combo,combo);
     btn.classList.add('right');
     let dmg=atk()+ri(0,8)+Math.min(15,(combo-1)*3);
+    dmg=Math.round(dmg*(curQ.diff===3?1.4:curQ.diff===2?1.15:1));
+    battleDiffBonus+=(curQ.diff||2)-1;
+    diffShift=combo>=3?1:0;
     const fever=combo>=5;
     if(fever)dmg=Math.round(dmg*1.3);
     if(boosterOn)dmg=Math.round(dmg*1.5);
@@ -1014,7 +1169,7 @@ function answerBattle(i,btn){
     else $('feedback').innerHTML='⭕ 정답! ';
     boosterOn=false;
     mon.hp-=dmg;heroMp=Math.min(100,heroMp+12);
-    const pts=100+combo*10+(powerOn?50:0);runScore+=pts;P.score+=pts;
+    const pts=Math.round((100+combo*10+(powerOn?50:0))*(curQ.diff===3?1.6:curQ.diff===2?1.25:1));runScore+=pts;P.score+=pts;
     $('feedback').innerHTML+='⚔️ '+dmg+' 대미지! +'+pts+'점';
     $('feedback').style.color='#1a8f4a';sSlash();if(crit)sCrit();else sGood();
     retrigger($('heroEmoji'),'lungeBig');
@@ -1028,7 +1183,7 @@ function answerBattle(i,btn){
     saveP();renderBattleBars();sendState();
     setTimeout(()=>{if(mon.hp<=0)winBattle();else nextBattleQ();},1500);
   }else{
-    totalRun++;combo=0;
+    totalRun++;combo=0;diffShift=-1;
     if(btn){btn.classList.add('wrong');btn.disabled=true;btn.classList.add('dim');}
     const dmg=Math.max(3,mon.atk+ri(0,5)-def());
     heroHp-=dmg;
@@ -1069,10 +1224,10 @@ document.querySelectorAll('#skills .item').forEach(b=>b.onclick=()=>{
 $('fleeBtn').onclick=()=>{clearInterval(timer);show('home');renderHome();};
 function winBattle(){
   P.kills++;P.quest.kills++;
-  let coinGain=Math.round((mon.boss?70:28)*coinBonus())+ri(0,10);
+  let coinGain=Math.round((mon.boss?70:28)*coinBonus())+ri(0,10)+battleDiffBonus*6;
   if(charmOn){coinGain*=2;charmOn=false;}
   P.coins+=coinGain;
-  const xpGain=mon.boss?70:32;
+  const xpGain=(mon.boss?70:32)+battleDiffBonus*5;
   const beforeLv=levelOf(P.xp);P.xp+=xpGain;const afterLv=levelOf(P.xp);
   heroHp=Math.min(maxHp(),heroHp+18);heroMp=Math.min(100,heroMp+20);
   saveP();confetti();sWin();
@@ -1190,6 +1345,7 @@ setInterval(()=>{if(mode==='multi')sendState();},8000);
     note.style.fontSize='16px';note.style.color='#e84e7a';
     $('joinCode').closest('.card').appendChild(note);}
   renderHome();})();
+window.__mq={GEN:GEN,EASY:EASY,HARD:HARD,makeDiffQuestion:makeDiffQuestion,UNITS:UNITS};
 document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});
 </script>
 </body>
