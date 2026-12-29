@@ -230,6 +230,17 @@
         case 'victory': [523, 659, 784, 1047, 784, 1047, 1319].forEach((f, i) => this.tone(f, 0.22, 'triangle', 0.13, i * 0.12)); break;
         case 'defeat': [392, 330, 262, 196].forEach((f, i) => this.tone(f, 0.3, 'sawtooth', 0.08, i * 0.18)); break;
         case 'boss': this.tone(110, 0.4, 'sawtooth', 0.12, 0, 60); this.noise(0.3, 0.1); break;
+        case 'pad': this.tone(880, 0.045, 'square', 0.05); break;
+        case 'padDel': this.tone(420, 0.06, 'triangle', 0.06); break;
+        case 'card': this.tone(600, 0.05, 'triangle', 0.06); this.tone(760, 0.07, 'triangle', 0.06, 0.045); break;
+        case 'jump': this.tone(420, 0.1, 'sine', 0.11, 0, 820); break;
+        case 'stamp': this.noise(0.08, 0.16); this.tone(180, 0.1, 'square', 0.12, 0, 90); break;
+        case 'clash': this.noise(0.1, 0.14); this.tone(320, 0.1, 'square', 0.1, 0, 130); break;
+        case 'comboUp': [659, 880, 1175].forEach((f, i) => this.tone(f, 0.09, 'triangle', 0.11, i * 0.05)); break;
+        case 'fever': [523, 659, 784, 1047, 1319, 1568].forEach((f, i) => this.tone(f, 0.12, 'square', 0.07, i * 0.045)); break;
+        case 'unlock': this.tone(500, 0.05, 'square', 0.08); this.tone(700, 0.05, 'square', 0.08, 0.07); this.tone(1100, 0.24, 'triangle', 0.13, 0.14); break;
+        case 'ko': [392, 523, 659, 784, 1047].forEach((f, i) => this.tone(f, 0.16, 'triangle', 0.12, i * 0.07)); this.noise(0.2, 0.1); break;
+        case 'bossDown': [196, 262, 330, 392, 523, 659, 784, 1047].forEach((f, i) => this.tone(f, 0.24, 'square', 0.08, i * 0.1)); this.noise(0.5, 0.12); break;
       }
     }
   };

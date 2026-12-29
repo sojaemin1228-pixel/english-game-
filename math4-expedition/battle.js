@@ -32,7 +32,7 @@
     return picked;
   }
   function weakToQuestion(note) {
-    return { id: note.qid, unit: note.unit, tier: note.tier || 2, type: note.type, text: note.text, choices: note.choices, answer: note.answer, answerText: note.answerText, explain: note.explain, hints: note.hints, svg: note.svg || null };
+    return { id: note.qid, unit: note.unit, tier: note.tier || 2, type: note.type, text: note.text, choices: note.choices, answer: note.answer, answerText: note.answerText, explain: note.explain, hints: note.hints, svg: note.svg || null, widget: note.widget || null };
   }
   function buildWeakQuestions(slots, count) {
     const notes = [];
@@ -213,6 +213,74 @@
     const sb = $('#btnSubmit'); if (sb) sb.disabled = true;
   }
 
+  /* --------------------------------------------------- 큰 수 게임 위젯 (숫자 키패드 · 금고) */
+  function setupWidget(q, wid) {
+    const box = $('#qwidget'); if (!box || !wid) return;
+    if ((wid === 'vault' || wid === 'keypad') && q.type === 'input') {
+      const displayLen = String(q.answer).length;
+      box.style.display = 'block';
+      box.innerHTML = `<div class="pad-digits" id="padDigits" aria-hidden="true"></div>
+        <div class="pad-keys" role="group" aria-label="숫자 키패드">
+          ${[1, 2, 3].map(n => `<button class="pad-key" type="button" data-k="${n}">${n}</button>`).join('')}
+          <button class="pad-key pad-fn" type="button" data-k="C">C</button>
+          ${[4, 5, 6].map(n => `<button class="pad-key" type="button" data-k="${n}">${n}</button>`).join('')}
+          <button class="pad-key pad-fn" type="button" data-k="B">⌫</button>
+          ${[7, 8, 9, 0].map(n => `<button class="pad-key" type="button" data-k="${n}">${n}</button>`).join('')}
+        </div>`;
+      const inp = $('#ansInput');
+      const sync = () => {
+        const v = inp.value.replace(/[^0-9]/g, '');
+        const n = Math.max(displayLen, v.length);
+        let h = '';
+        for (let i = 0; i < n; i++) h += `<span class="pad-cell ${i < v.length ? 'on' : ''}">${i < v.length ? esc(v[i]) : '·'}</span>`;
+        const pd = $('#padDigits'); if (pd) pd.innerHTML = h;
+      };
+      box.querySelectorAll('.pad-key').forEach(btn => btn.addEventListener('click', () => {
+        if (!App.battle || App.battle.phase !== 'question') return;
+        Snd.init();
+        const k = btn.dataset.k;
+        let v = inp.value.replace(/[^0-9]/g, '');
+        if (k === 'C') v = '';
+        else if (k === 'B') v = v.slice(0, -1);
+        else if (v.length < 15) v += k;
+        inp.value = v; sync();
+        Snd.play(k === 'B' || k === 'C' ? 'padDel' : 'pad');
+        btn.classList.remove('tap'); void btn.offsetWidth; btn.classList.add('tap');
+        if (wid === 'vault') {
+          const card = $('#qcard');
+          if (card) { card.classList.remove('dialing'); void card.offsetWidth; card.classList.add('dialing'); }
+        }
+      }));
+      inp.addEventListener('input', sync);
+      sync();
+      const sb = $('#btnSubmit');
+      if (sb) sb.innerHTML = wid === 'vault' ? '🗝️ 금고 열기!' : '⚔️ 공격!';
+    }
+  }
+
+  /* 선택형 큰 수 위젯 — 손맛 나는 클릭 연출 + 효과음 */
+  function widgetPickFx(q, btn) {
+    const w = q.widget;
+    if (w === 'bounty') { Snd.play('clash'); btn.classList.add('clash'); }
+    else if (w === 'stones') { Snd.play('jump'); btn.classList.add('jump'); }
+    else if (w === 'bubble') { Snd.play('stamp'); btn.classList.add('stamp'); }
+    else { Snd.play('card'); btn.classList.add('pick'); }
+  }
+
+  /* 콤보 배지 (2 COMBO! · 3 COMBO! · FEVER! ) */
+  function showCombo(n) {
+    const field = $('#field'); if (!field) return;
+    const el = document.createElement('div');
+    el.className = 'combo-badge' + (n >= 5 ? ' fever' : n >= 3 ? ' hot' : '');
+    el.textContent = n >= 5 ? `${n} COMBO! FEVER!` : `${n} COMBO!`;
+    field.appendChild(el);
+    setTimeout(() => el.remove(), 1150);
+  }
+  function hitFlash() {
+    const fl = $('#hitFlash');
+    if (fl) { fl.classList.remove('go'); void fl.offsetWidth; fl.classList.add('go'); }
+  }
+
   App.renderQuestion = function () {
     const b = App.battle; if (!b) return;
     const q = b.questions[b.qi], p = activePlayer();
@@ -223,19 +291,23 @@
     $('#qtext').innerHTML = esc(q.text);
     $('#qsvg').innerHTML = q.svg ? SVG.render(q.svg) : '';
     $('#qsvg').style.display = q.svg ? '' : 'none';
-    $('#qcard').className = 'qcard' + (q.svg ? ' has-svg' : '');
+    const wid = q.widget || null;
+    $('#qcard').className = 'qcard' + (q.svg ? ' has-svg' : '') + (wid ? ' widget-' + wid : '') + (q.type === 'choice' ? ' qtype-choice' : ' qtype-input');
+    const qw = $('#qwidget');
+    if (qw) { qw.innerHTML = ''; qw.style.display = 'none'; qw.className = 'qwidget'; }
     if (q.type === 'choice') {
       $('#qchoices').innerHTML = q.choices.map((c, i) => `<button class="choice-btn" data-i="${i}" type="button"><span class="cb-no">${'①②③④⑤'[i] || (i + 1)}</span><span class="cb-txt">${esc(c)}</span></button>`).join('');
       $('#qchoices').style.display = '';
       $('#qinput').innerHTML = ''; $('#qinput').style.display = 'none';
-      $$('#qchoices .choice-btn').forEach(btn => btn.addEventListener('click', () => { if (App.battle.phase !== 'question') return; submitAnswer(+btn.dataset.i, btn); }));
+      $$('#qchoices .choice-btn').forEach(btn => btn.addEventListener('click', () => { if (App.battle.phase !== 'question') return; widgetPickFx(q, btn); submitAnswer(+btn.dataset.i, btn); }));
     } else {
       $('#qchoices').innerHTML = ''; $('#qchoices').style.display = 'none';
       $('#qinput').innerHTML = `<div class="input-row"><input id="ansInput" type="text" inputmode="decimal" autocomplete="off" placeholder="답을 입력하세요 (숫자만)" aria-label="정답 입력"><button class="btn-primary btn-atk" id="btnSubmit" type="button">⚔️ 공격!</button></div>`;
       $('#qinput').style.display = '';
-      const go = () => { if (App.battle.phase !== 'question') return; const v = $('#ansInput').value; if (String(v).trim() === '') { $('#ansInput').focus(); App.toast('답을 입력해 주세요!'); return; } submitAnswer(v, $('#btnSubmit')); };
+      const go = () => { if (App.battle.phase !== 'question') return; const v = $('#ansInput').value; if (String(v).trim() === '') { $('#ansInput').focus(); App.toast('답을 입력해 주세요!'); return; } Snd.play('click'); submitAnswer(v, $('#btnSubmit')); };
       $('#btnSubmit').addEventListener('click', go);
       $('#ansInput').addEventListener('keydown', e => { if (e.key === 'Enter') go(); });
+      setupWidget(q, wid);
     }
     renderHints();
     $('#qfeedback').innerHTML = ''; $('#qfeedback').className = 'qfeedback';
@@ -286,7 +358,7 @@
     const prev = slot.weak[q.id];
     slot.weak[q.id] = {
       qid: q.id, unit: q.unit, tier: q.tier, type: q.type, text: q.text, choices: q.choices || null,
-      answer: q.answer, answerText: q.answerText, explain: q.explain, hints: q.hints, svg: q.svg || null,
+      answer: q.answer, answerText: q.answerText, explain: q.explain, hints: q.hints, svg: q.svg || null, widget: q.widget || null,
       count: (prev ? prev.count : 0) + 1, ts: Date.now()
     };
   }
@@ -373,22 +445,28 @@
     b.enemy.hp = Math.max(0, b.enemy.hp - dmg);
 
     /* ---- 타격 연출 ---- */
+    if (el && el.classList) el.classList.add('right');
     if (heroUnit) { heroUnit.classList.remove('attacking'); void heroUnit.offsetWidth; heroUnit.classList.add('attacking'); setTimeout(() => heroUnit.classList.remove('attacking'), 520); }
     const ec = centerOf(enemyEl);
     setTimeout(() => {
       if (enemyEl) { enemyEl.classList.remove('hit'); void enemyEl.offsetWidth; enemyEl.classList.add('hit'); setTimeout(() => enemyEl.classList.remove('hit'), 620); }
+      hitFlash();
       const slash = document.createElement('div'); slash.className = 'slash' + (isSkill ? ' skill' : isCrit ? ' crit' : '');
       $('#fxPop').appendChild(slash); setTimeout(() => slash.remove(), 460);
-      App.popText(`-${dmg}`, ec.x + (Math.random() - 0.5) * 40, ec.y - 20, 'dmg' + (isSkill ? ' skill' : isCrit ? ' crit' : ''));
+      App.popText(`-${dmg}`, ec.x + (Math.random() - 0.5) * 40, ec.y - 20, 'dmg' + (isSkill ? ' skill' : isCrit ? ' crit' : '') + (b.combo >= 3 && !isSkill ? ' big' : ''));
       if (isCrit) App.popText('CRITICAL!', ec.x, ec.y - 60, 'critlabel');
       if (isSkill) App.popText(p.stats.cls.skill.name + '!', ec.x, ec.y - 66, 'skilllabel');
-      FX.burst(ec.x, ec.y, { count: isSkill ? 34 : isCrit ? 24 : 14, colors: isSkill ? ['#c084fc', '#fde047', '#38bdf8', '#f0abfc'] : ['#fde047', '#fb923c', '#fb7185', '#ffffff'], speed: isSkill ? 9 : 6.5, size: isSkill ? 8 : 6 });
-      if (dmg >= b.enemy.maxHp * 0.25) { $('#field').classList.remove('shake'); void $('#field').offsetWidth; $('#field').classList.add('shake'); setTimeout(() => $('#field').classList.remove('shake'), 420); }
-      if (b.enemy.hp <= 0) { FX.confetti(80); if (enemyEl) enemyEl.classList.add('defeated'); }
+      FX.burst(ec.x, ec.y, { count: isSkill ? 42 : isCrit ? 30 : 18, colors: isSkill ? ['#c084fc', '#fde047', '#38bdf8', '#f0abfc', '#ffffff'] : ['#fde047', '#fb923c', '#fb7185', '#ffffff'], speed: isSkill ? 9.5 : 7, size: isSkill ? 8 : 6.5 });
+      if (isCrit || isSkill) FX.burst(ec.x, ec.y, { count: 10, colors: ['#fef08a', '#ffffff'], speed: 3.5, size: 5, gravity: 0.05 });
+      if (dmg >= b.enemy.maxHp * 0.25 || isCrit || isSkill) { $('#field').classList.remove('shake'); void $('#field').offsetWidth; $('#field').classList.add('shake'); setTimeout(() => $('#field').classList.remove('shake'), 420); }
+      if (b.enemy.hp <= 0) { FX.confetti(96); if (enemyEl) enemyEl.classList.add('defeated'); App.popText('K.O.!', ec.x, ec.y - 92, 'ko'); Snd.play(b.enemy.boss ? 'bossDown' : 'ko'); }
     }, 170);
     if (isSkill) { Snd.play('skill'); setTimeout(() => Snd.play('hit'), 250); }
     else if (isCrit) { Snd.play('crit'); setTimeout(() => Snd.play('hit'), 150); }
     else { Snd.play('correct'); setTimeout(() => Snd.play('hit'), 150); }
+    if (q.widget === 'vault' || (q.svg && q.svg.kind === 'vault')) { $('#qcard').classList.add('solved'); setTimeout(() => Snd.play('unlock'), 230); }
+    if (!isRetry && b.combo >= 2) { showCombo(b.combo); setTimeout(() => Snd.play(b.combo >= 5 ? 'fever' : 'comboUp', b.combo), 120); }
+    $('#field').classList.toggle('fever', b.combo >= 4);
     if (leveled) levelUpEffect(p, leveled);
 
     /* ---- 피드백 UI ---- */
@@ -425,6 +503,7 @@
     let dmgTaken = 0, blocked = false;
     if (!isRetryWrong) {
       b.combo = 0;
+      $('#field').classList.remove('fever');
       p.answered++; b.answeredCount++; slot.stats.answered++;
       recordWeak(slot, q);
       b.weakOnStage[q.unit] = (b.weakOnStage[q.unit] || 0) + 1;
@@ -446,6 +525,7 @@
         if (enemyEl) { enemyEl.classList.remove('attacking'); void enemyEl.offsetWidth; enemyEl.classList.add('attacking'); setTimeout(() => enemyEl.classList.remove('attacking'), 520); }
         setTimeout(() => {
           const hc = centerOf(heroEl);
+          App.popText('휙!', hc.x + 54, hc.y - 10, 'block');
           if (blocked) { App.popText('🛡 실드 방어!', hc.x, hc.y - 20, 'block'); Snd.play('shield'); FX.burst(hc.x, hc.y, { count: 14, colors: ['#38bdf8', '#bae6fd', '#ffffff'], speed: 5 }); }
           else {
             App.popText(`-${dmgTaken}`, hc.x, hc.y - 20, 'hurt'); Snd.play('hurt');
@@ -465,7 +545,8 @@
     fb.innerHTML = `
       <div class="fb-head"><b>아쉬워요! ${blocked ? '🛡 실드가 공격을 막았어요!' : dmgTaken ? `💥 몬스터의 반격! -${dmgTaken} HP` : ''}</b><span class="fb-answer">정답은 <b>${esc(ansTxt)}</b></span></div>
       <div class="fb-explain"><span class="fb-label">해설</span>${esc(q.explain)}</div>
-      ${isRetryWrong ? '' : '<div class="fb-note">📒 이 문제는 <b>약점 노트</b>에 저장됐어요. 다음에 다시 풀어 봐요!</div>'}
+      ${(q.hints && q.hints[0]) ? `<div class="fb-hint-bubble">힌트: ${esc(q.hints[0])}</div>` : ''}
+      ${isRetryWrong ? '' : '<div class="fb-note">📒 이 문제는 <b>약점 노트</b>에 저장됐어요. 다음에 다시 풀어 봐요!</div>'} 
       <div class="fb-actions">
         ${allDead ? `<button class="btn-primary fb-next" id="btnNextQ" type="button">📜 결과 보기</button>`
       : `${p.alive ? `<button class="btn-ghost fb-retry" id="btnRetry" type="button">🔁 다시 도전</button>` : ''}

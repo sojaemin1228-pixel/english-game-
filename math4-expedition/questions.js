@@ -6,13 +6,13 @@
 (function (global) {
   'use strict';
 
-  function ch(id, tier, text, choices, ans, explain, hints, svg) {
+  function ch(id, tier, text, choices, ans, explain, hints, svg, widget) {
     const a = choices.indexOf(ans);
     if (a < 0) throw new Error('정답이 보기에 없음: ' + id + ' / ' + ans);
-    return { id, tier, type: 'choice', text, choices: choices.slice(), answer: a, answerText: ans, explain, hints, svg: svg || null };
+    return { id, tier, type: 'choice', text, choices: choices.slice(), answer: a, answerText: ans, explain, hints, svg: svg || null, widget: widget || null };
   }
-  function inp(id, tier, text, ans, explain, hints, svg) {
-    return { id, tier, type: 'input', text, answer: String(ans), answerText: String(ans), explain, hints, svg: svg || null };
+  function inp(id, tier, text, ans, explain, hints, svg, widget) {
+    return { id, tier, type: 'input', text, answer: String(ans), answerText: String(ans), explain, hints, svg: svg || null, widget: widget || null };
   }
   function shuffle(a, rnd) {
     const arr = a.slice(); rnd = rnd || Math.random;
@@ -30,54 +30,74 @@
      ===================================================================== */
 
   /* ------------------------------------------------------------ 1. 큰 수 */
-  const gA11 = ch('u11-e1', 1, '삼백이십오만 사천을 숫자로 바르게 쓴 것은?',
-    ['3,254,000', '325,400', '3,250,400', '32,540,000'], '3,254,000',
-    '삼백이십오만은 3,250,000이고, 사천은 4,000이에요. 두 수를 더하면 3,254,000입니다.',
-    ['만 단위 앞의 수와 뒤의 수를 나누어 생각해 보세요.', '325만 = 3,250,000, 4천 = 4,000']);
   const U11 = [
-    gA11,
-    inp('u11-e2', 1, '70,000,000은 \'만\' 단위로 몇만일까요? (숫자만 쓰세요)', 7000,
-      '1만이 7000개이면 7000만이에요. 70,000,000은 7000만입니다.', ['0이 4개 붙을 때마다 \'만\'이 되어요.', '70,000,000에서 0을 4개 떼면 7000']),
-    ch('u11-e3', 1, '1만은 1000이 몇 개인 수일까요?', ['10개', '100개', '1000개', '10000개'], '10개',
-      '1000이 10개이면 10,000, 즉 1만입니다.', ['1000 × 10을 계산해 보세요.', '1000, 2000, …, 10000 → 10개']),
-    inp('u11-e4', 1, '50,000,000부터 10,000,000씩 3번 뛰어 세면 얼마일까요? (숫자만 쓰세요)', 80000000,
-      '50,000,000 → 60,000,000 → 70,000,000 → 80,000,000으로 3번 뛰어 세면 80,000,000입니다.',
-      ['1000만씩 3번 더하면 3000만이 늘어요.', '5000만 + 3000만 = 8000만']),
-    ch('u11-e5', 1, '다음 중 가장 큰 수는?', ['8,900,000', '89,000,000', '890,000,000', '8,900,000,000'], '8,900,000,000',
-      '자릿수가 많을수록 큰 수예요. 8,900,000,000은 89억으로 가장 큰 수입니다.',
-      ['자릿수를 먼저 세어 보세요.', '8,900,000,000은 0이 8개인 89억']),
-    ch('u11-m1', 2, '8조 300억 500만을 숫자로 바르게 쓴 것은?',
+    ch('u11-e1', 1, "해적 지도의 '삼백이십오만 사천'! 숫자로 바른 카드는?",
+      ['3,254,000', '325,400', '3,250,400', '32,540,000'], '3,254,000',
+      '만 블록 325(325만 = 3,250,000)와 일 블록 4000을 합치면 3,254,000이에요!',
+      ['만 블록은 325, 일 블록은 4000이에요.', '325만 = 3,250,000 → 3,254,000'],
+      { kind: 'placeBlocks', number: 3254000 }, 'place'),
+    inp('u11-e2', 1, "슬라임 왕국의 국고 70,000,000골드! '만' 카드로 바꾸면 몇 장일까? (숫자만)", 7000,
+      '70,000,000은 만 블록이 7000이에요. 1만이 7000개이면 7000만!',
+      ['0을 4개 떼면 만 단위가 돼요.', '70,000,000 → 0을 4개 떼면 7000'],
+      { kind: 'placeBlocks', number: 70000000 }, 'keypad'),
+    ch('u11-e3', 1, '1000골드 동전을 모아 1만 골드를 만들려면 몇 개 필요할까?',
+      ['10개', '100개', '1000개', '10000개'], '10개',
+      '1000이 10개이면 10,000, 즉 1만이에요. (1000 × 10 = 10,000)',
+      ['1000에 10을 곱하면 10,000이에요.', '1000 × 10 = 10000 = 1만'],
+      { kind: 'placeBlocks', number: 10000, caption: '1만 = 1000 × ?' }, 'place'),
+    ch('u11-e4', 1, '1000만씩 뛰어 건너! 마지막 돌에 들어갈 수는?',
+      ['8000만', '7000만', '9000만', '8500만'], '8000만',
+      '5000만 → 6000만 → 7000만 → 8000만! 1000만씩 3번 뛰면 8000만이에요.',
+      ['1000만씩 3번 더해요.', '5000만 + 3000만 = 8000만'],
+      { kind: 'stones', stones: ['5000만', '6000만', '7000만', '?'], ops: ['+1000만', '+1000만', '+1000만'] }, 'stones'),
+    ch('u11-e5', 1, '현상금이 더 큰 몬스터는 누구?',
+      ['왼쪽 문어 해적', '오른쪽 외계 몬스터', '둘이 같아'], '오른쪽 외계 몬스터',
+      '오른쪽은 억 블록(8억 9000만)이 있고 왼쪽은 만 블록(8900만)뿐이에요. 억이 더 높은 자리라서 오른쪽이 10배 커요!',
+      ['블록 단위부터 비교해요. 억 > 만!', '8900만 vs 8억 9000만 → 오른쪽이 커요'],
+      { kind: 'bounty', left: { name: '문어 해적', num: 89000000, face: 'octopus', color: '#0ea5e9' }, right: { name: '외계 몬스터', num: 890000000, face: 'alien', color: '#7c3aed' }, gauge: true }, 'bounty'),
+    ch('u11-m1', 2, '마왕성 금고 보물 8조 300억 500만 골드! 숫자로 바른 카드는?',
       ['8,030,005,000,000', '8,300,005,000,000', '8,030,050,000,000', '8,003,005,000,000'], '8,030,005,000,000',
-      '8조는 8,000,000,000,000, 300억은 30,000,000,000, 500만은 5,000,000이에요. 자리를 맞추어 더하면 8,030,005,000,000입니다.',
-      ['조·억·만을 4자리씩 끊어서 자리를 적어 보세요.', '8 / 0300 / 0005 / 0000']),
-    inp('u11-m2', 2, '9,050,000,000에서 숫자 5가 나타내는 값은 얼마일까요? (숫자만 쓰세요)', 50000000,
-      '9,050,000,000에서 5는 천만 자리에 있어요. 따라서 5가 나타내는 값은 5천만, 즉 50,000,000입니다.',
-      ['오른쪽부터 만·십만·백만·천만 순서로 자리를 세어 보세요.', '5 뒤에 0이 7개 붙어요']),
-    ch('u11-m3', 2, '52,000,000,000의 10배인 수는?',
-      ['520,000,000,000', '52,000,000,001', '5,200,000,000', '520,000,000'], '520,000,000,000',
-      '어떤 수의 10배는 그 수의 오른쪽에 0을 하나 붙인 것과 같아요. 52,000,000,000의 오른쪽에 0을 붙이면 520,000,000,000입니다.',
-      ['10배는 0을 하나 붙여요.', '52,000,000,000 → 520,000,000,000']),
-    ch('u11-m4', 2, '다음 중 수의 크기를 바르게 비교한 것은?',
-      ['4억 5000만 > 45,000,000', '3억 < 3,000,000', '7,800,000,000 < 7억 8000만', '2조 < 200억'], '4억 5000만 > 45,000,000',
-      '4억 5000만 = 450,000,000이라서 45,000,000보다 10배 큽니다. 나머지는 3억 > 3,000,000, 78억 > 7억 8000만, 2조 > 200억이라서 틀렸어요.',
-      ['비교하는 두 수를 모두 숫자로 바꾸어 보세요.', '4억 5000만 = 450,000,000']),
-    inp('u11-m5', 2, '100억은 1억이 몇 개인 수일까요?', 100,
-      '100억은 1억이 100개 모인 수예요. 1억이 10개이면 10억, 100개이면 100억입니다.',
-      ['1억이 10개이면 10억이에요.', '100억 = 10,000,000,000 → 1억(100,000,000)이 100개']),
-    ch('u11-h1', 3, '숫자 6이 나타내는 값이 6,000,000인 수는?',
-      ['56,120,000', '165,000,000', '60,006,000', '5,006,000'], '56,120,000',
-      '56,120,000에서 6은 백만 자리에 있어 6,000,000을 나타내요. 165,000,000의 6은 6천만(60,000,000), 60,006,000의 6은 6천만과 6천, 5,006,000의 6은 6천을 나타냅니다.',
-      ['6,000,000은 백만 자리 숫자예요.', '수를 4자리씩 끊어 56 / 120,000으로 보면 6은 56백만의 6 = 6백만']),
-    ch('u11-h2', 3, '0부터 9까지 숫자 카드를 한 번씩만 사용해 만들 수 있는 가장 큰 아홉 자리 수는?',
-      ['987,654,321', '123,456,789', '987,654,312', '999,999,999'], '987,654,321',
-      '가장 큰 자리부터 큰 숫자를 차례로 놓으면 됩니다. 9, 8, 7, 6, 5, 4, 3, 2, 1 순서로 놓은 987,654,321이 가장 큽니다. (숫자 카드는 한 번씩만 사용!)',
-      ['가장 높은 자리에 가장 큰 숫자 9를 놓아요.', '그다음 자리에는 8, 7, 6 … 차례로']),
-    inp('u11-h3', 3, '어떤 수를 100배 하였더니 3,400,000,000이 되었습니다. 어떤 수는 얼마일까요? (숫자만 쓰세요)', 34000000,
-      '100배 한 수는 오른쪽에 0이 두 개 붙은 수예요. 3,400,000,000에서 0을 두 개 떼면 34,000,000입니다. (34,000,000 × 100 = 3,400,000,000)',
-      ['100배는 0을 두 개 붙이는 것과 같아요.', '3,400,000,000에서 0 두 개를 떼어 보세요']),
-    ch('u11-h4', 3, '1조는 1억이 몇 개인 수인지 바르게 말한 것은?', ['10000개', '1000개', '100개', '100000개'], '10000개',
-      '1조 = 1,000,000,000,000(0이 12개), 1억 = 100,000,000(0이 8개)이에요. 0이 4개 차이 나므로 1조는 1억이 10000개인 수입니다.',
-      ['1조와 1억을 숫자로 써서 0의 개수를 비교해 보세요.', '0이 12개와 8개 → 10000배'])
+      '조 8, 억 0300, 만 0500, 일 0000을 차례로 이어 쓰면 8,030,005,000,000이에요.',
+      ['조·억·만을 4자리씩 칸에 맞춰 써요.', '8 / 0300 / 0500 / 0000'],
+      { kind: 'placeBlocks', number: 8030005000000 }, 'place'),
+    ch('u11-m2', 2, '고블린의 말풍선에서 틀린 부분에 도장을 찍어라!',
+      ['사억', '삼백만', '오백', '틀린 곳 없어!'], '삼백만',
+      "블록을 보면 4억 3000만 500이에요. 만 블록이 3000이므로 '삼천만'이라고 읽어야 해요. '삼백만'이 틀렸어요!",
+      ['만 블록의 숫자를 확인해요.', '만 블록 3000 → 삼천만!'],
+      { kind: 'bubble', number: 430000500, chunks: ['사억', '삼백만', '오백'], speaker: 'goblin' }, 'bubble'),
+    ch('u11-m3', 2, '10배 점프 다리! 마지막 돌에 들어갈 수는?',
+      ['520억', '52억', '5200억', '5조 2000억'], '520억',
+      '52억의 10배는 520억이에요. 10배 할 때마다 블록이 한 칸씩 왼쪽으로 올라가요!',
+      ['10배는 0을 하나 붙이는 것과 같아요.', '52억 → 520억'],
+      { kind: 'stones', stones: ['5200만', '5억 2000만', '52억', '?'], ops: ['×10', '×10', '×10'] }, 'stones'),
+    ch('u11-m4', 2, '현상금 대결! 누가 더 쎈 몬스터일까?',
+      ['왼쪽 슬라임 상인', '오른쪽 드래곤 상인', '둘이 같아'], '오른쪽 드래곤 상인',
+      '둘 다 억 블록이 7이에요. 그런데 만 블록은 왼쪽이 0800, 오른쪽이 8000이라서 오른쪽이 7억 8000만으로 더 커요!',
+      ['높은 자리(억)부터 비교해요. 둘 다 7억이에요.', '만 블록 0800 vs 8000을 비교해요'],
+      { kind: 'bounty', left: { name: '슬라임 상인', num: 708000000, face: 'slime', color: '#22c55e' }, right: { name: '드래곤 상인', num: 780000000, face: 'dragon', color: '#ef4444' }, gauge: false }, 'bounty'),
+    inp('u11-m5', 2, '보물 금고를 열어라! 자릿값 카드를 모두 합친 비밀번호는? (숫자만)', 74090000,
+      '1000만×7 = 7000만, 100만×4 = 400만, 1만×9 = 9만! 7000만+400만+9만 = 7409만 = 74,090,000이에요.',
+      ['카드마다 값을 계산해 더해요.', '7000만 + 400만 + 9만 = 7409만'],
+      { kind: 'vault', clues: [{ unit: '만', label: '1000만', count: 7 }, { unit: '만', label: '100만', count: 4 }, { unit: '만', label: '1만', count: 9 }], digits: 8 }, 'vault'),
+    inp('u11-h1', 3, '숨은 자리 숫자 사냥! ? 자리 숫자가 나타내는 값이 5천만이면 ?는? (숫자만)', 5,
+      '? 자리는 만 블록의 천만 자리예요. 천만 자리 숫자가 5이면 5천만(50,000,000)을 나타내요. 그래서 ?는 5!',
+      ['?는 만 블록의 첫 번째 칸(천만 자리)이에요.', '5천만 = 5 × 10,000,000 → ?는 5'],
+      { kind: 'placeBlocks', number: 9050000000, hide: [1, 0] }, 'keypad'),
+    ch('u11-h2', 3, '1부터 9까지 카드를 한 번씩만 써서 가장 큰 수를 만들어라!',
+      ['987,654,321', '987,654,312', '978,654,321', '123,456,789'], '987,654,321',
+      '가장 높은 자리부터 9, 8, 7, 6, 5, 4, 3, 2, 1을 차례로 놓으면 987,654,321이 가장 커요!',
+      ['가장 큰 카드 9를 가장 높은 자리에 놓아요.', '9 → 8 → 7 → … 차례로 오른쪽으로!'],
+      { kind: 'placeBlocks', number: 987654321, mask: true, caption: '숫자 카드 1~9를 한 번씩!' }, 'place'),
+    ch('u11-h3', 3, '100배 마법 상자를 열었더니 34억이 나왔어! 처음 수는?',
+      ['3400만', '34만', '340억', '3400억'], '3400만',
+      '100배 한 수가 34억이므로 0을 두 개 떼면 처음 수예요. 34억 → 34,000,000(3400만)이에요. (3400만 × 100 = 34억)',
+      ['100배는 0을 두 개 붙인 것과 같아요.', '34억에서 0 두 개를 떼면 3400만!'],
+      { kind: 'stones', stones: ['?', '34억'], ops: ['×100'] }, 'stones'),
+    ch('u11-h4', 3, '1조는 1억이 몇 개인 수일까?',
+      ['10000개', '1000개', '100개', '100000개'], '10000개',
+      '1조는 0이 12개, 1억은 0이 8개예요. 0이 4개 차이라서 1조는 1억이 10000개인 수예요!',
+      ['1조와 1억의 0 개수를 비교해요.', '0이 12개와 8개 → 10000배'],
+      { kind: 'placeBlocks', number: 1000000000000, caption: '1억 카드 몇 장?' }, 'place')
   ];
 
   /* ------------------------------------------------------------ 2. 각도 */
@@ -498,27 +518,220 @@
   let genSeq = 0;
   const gid = u => 'gen-' + u + '-' + (++genSeq);
 
+  /* ---- 큰 수 도우미: 한국어 읽기 · 짧은 단위 표기 ---- */
+  const KO_DIG = ['', '일', '이', '삼', '사', '오', '육', '칠', '팔', '구'];
+  function koRead4(n) {
+    n = Number(n); if (!n) return '';
+    const th = Math.floor(n / 1000), hu = Math.floor(n % 1000 / 100), te = Math.floor(n % 100 / 10), on = n % 10;
+    let s = '';
+    if (th) s += (th === 1 ? '' : KO_DIG[th]) + '천';
+    if (hu) s += (hu === 1 ? '' : KO_DIG[hu]) + '백';
+    if (te) s += (te === 1 ? '' : KO_DIG[te]) + '십';
+    if (on) s += KO_DIG[on];
+    return s;
+  }
+  function koBigGroups(num) {
+    let s = String(Math.round(Number(num))).replace(/^0+(?=\d)/, '');
+    while (s.length % 4 !== 0) s = '0' + s;
+    const raw = []; for (let i = 0; i < s.length; i += 4) raw.push(s.slice(i, i + 4));
+    raw[0] = raw[0].replace(/^0+(?=\d)/, '');
+    const n = raw.length, U = ['일', '만', '억', '조'];
+    return raw.map((d, i) => ({ unit: U[Math.min(3, n - 1 - i)], digits: d }));
+  }
+  function koShort(num) {
+    const gs = koBigGroups(num);
+    const parts = gs.filter(g => Number(g.digits) !== 0).map(g => g.unit === '일' ? String(Number(g.digits)) : Number(g.digits) + g.unit);
+    return parts.join(' ') || '0';
+  }
+  function koReadFull(num) {
+    const gs = koBigGroups(num);
+    const parts = gs.filter(g => Number(g.digits) !== 0).map(g => g.unit === '일' ? koRead4(Number(g.digits)) : koRead4(Number(g.digits)) + g.unit);
+    return parts.join(' ') || '영';
+  }
+  const commaStr = s => String(s).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+
   function genBigNum(rnd) {
     rnd = rnd || Math.random;
-    if (rnd() < 0.5) {
-      const len = ri(rnd, 7, 12);
-      const pos = ri(rnd, 0, len - 1);
-      const dgt = ri(rnd, 2, 9);
-      let arr = [];
-      for (let i = 0; i < len; i++) { let d; do { d = ri(rnd, 0, 9); } while (d === dgt); arr.push(d); }
-      arr[0] = arr[0] === 0 ? 1 : arr[0];
-      arr[pos] = dgt;
-      const num = Number(arr.join(''));
-      const val = dgt * Math.pow(10, len - 1 - pos);
-      return inp(gid('u11'), 3, `${fmt(num)}에서 숫자 ${dgt}가 나타내는 값은 얼마일까요? (숫자만 쓰세요)`, val,
-        `${fmt(num)}에서 ${dgt}는 ${posName(len - 1 - pos)} 자리에 있어요. 따라서 ${dgt}가 나타내는 값은 ${fmt(val)}입니다.`,
-        ['오른쪽부터 만·십만·백만·천만… 자리를 세어 보세요.', `${dgt} × ${fmt(Math.pow(10, len - 1 - pos))} = ${fmt(val)}`]);
+    const t = rnd();
+    const make = (q, w) => { q.unit = 'u11'; q.widget = w; return q; };
+
+    /* 1) 화살표가 가리킨 숫자의 자릿값 (입력 + 키패드) */
+    if (t < 0.20) {
+      const len = ri(rnd, 8, 12), pos = ri(rnd, 0, len - 1);
+      const arr = [];
+      for (let i = 0; i < len; i++) arr.push(String(ri(rnd, 0, 9)));
+      arr[0] = String(ri(rnd, 1, 9)); arr[pos] = String(ri(rnd, 1, 9));
+      const numStr = arr.join(''), num = Number(numStr), dgt = Number(arr[pos]);
+      const place = len - 1 - pos, val = dgt * Math.pow(10, place);
+      const gs = koBigGroups(num);
+      const bi = gs.length - 1 - Math.floor(place / 4);
+      const ci = gs[bi].digits.length - 1 - (place % 4);
+      return make(inp(gid('u11'), 3, `우주 지도 속 수! 화살표가 가리킨 숫자 ${dgt}가 나타내는 값은? (숫자만)`, val,
+        `${commaStr(numStr)}에서 ${dgt}는 ${posName(place)} 자리에 있어요. 그래서 ${dgt} × ${fmt(Math.pow(10, place))} = ${fmt(val)}을 나타내요.`,
+        ['화살표가 가리킨 칸의 자리 이름을 세어 봐요.', `${dgt} × ${fmt(Math.pow(10, place))} = ${fmt(val)}`],
+        { kind: 'placeBlocks', number: num, highlight: [bi, ci] }), 'keypad');
     }
-    const base = ri(rnd, 11, 99) * Math.pow(10, ri(rnd, 5, 8));
-    const k = rnd() < 0.5 ? 10 : 100;
-    return inp(gid('u11'), 3, `${fmt(base)}의 ${k}배인 수는 얼마일까요? (숫자만 쓰세요)`, base * k,
-      `${k}배는 오른쪽에 0을 ${k === 10 ? '하나' : '두 개'} 붙인 것과 같아요. ${fmt(base)} → ${fmt(base * k)}입니다.`,
-      [`0을 ${k === 10 ? '1개' : '2개'} 붙여 보세요.`, `${fmt(base * k)}`]);
+
+    /* 2) 색깔 블록 카드를 보고 수 쓰기 (4지선다) */
+    if (t < 0.40) {
+      const gcount = ri(rnd, 2, 4);
+      const units = ['일', '만', '억', '조'].slice(0, gcount);
+      const groups = [];
+      for (let i = gcount - 1; i >= 0; i--) {
+        let dg;
+        if (i === gcount - 1) {
+          const tl = gcount === 4 ? ri(rnd, 1, 2) : ri(rnd, 1, 3);
+          dg = String(ri(rnd, 1, 9));
+          for (let k = 1; k < tl; k++) dg += String(ri(rnd, 0, 9));
+        } else {
+          dg = String(ri(rnd, 0, 9999)).padStart(4, '0');
+          if (Number(dg) === 0) dg = '0' + String(ri(rnd, 1, 999)).padStart(3, '0');
+        }
+        groups.push({ unit: units[i], digits: dg });
+      }
+      const numStr = groups.map(g => g.digits).join('');
+      const num = Number(numStr);
+      const reading = groups.map(g => g.unit === '일' ? commaStr(Number(g.digits)) : (Number(g.digits) ? Number(g.digits) + g.unit : '')).filter(Boolean).join(' ');
+      const correct = commaStr(numStr);
+      const dist = new Set([correct]);
+      let guard = 0;
+      while (dist.size < 4 && guard++ < 80) {
+        const a = numStr.split('');
+        if (a.length > 3 && rnd() < 0.5) {
+          const k = ri(rnd, 0, a.length - 1);
+          a[k] = String((Number(a[k]) + ri(rnd, 1, 9)) % 10);
+          if (a[k] === '0' && k === 0) a[k] = String(ri(rnd, 1, 9));
+        } else {
+          const i = ri(rnd, 0, a.length - 1); let j = ri(rnd, 0, a.length - 1);
+          if (i === j) j = (j + 1) % a.length;
+          if (a[i] === a[j]) a[i] = String((Number(a[i]) + 1 + ri(rnd, 0, 8)) % 10);
+          else { const tmp = a[i]; a[i] = a[j]; a[j] = tmp; }
+          if (a[0] === '0') a[0] = String(ri(rnd, 1, 9));
+        }
+        const cand = commaStr(a.join(''));
+        if (cand !== correct) dist.add(cand);
+      }
+      let extra = 1; while (dist.size < 4) { dist.add(commaStr(numStr + (extra++))); }
+      const choices = shuffle(Array.from(dist), rnd);
+      return make(ch(gid('u11'), 3, `보물 지도 속 수 '${reading}'! 숫자로 바른 카드는?`, choices, correct,
+        `블록을 차례로 이어 쓰면 ${correct}이에요. (${groups.map(g => g.unit + ' ' + g.digits).join(' · ')})`,
+        ['조·억·만·일 블록을 4자리씩 맞춰 써요.', groups.map(g => g.digits).join(' / ')],
+        { kind: 'placeBlocks', number: num }), 'place');
+    }
+
+    /* 3) 현상금 배틀 비교 (3지선다) */
+    if (t < 0.55) {
+      const mons = [['문어 해적', 'octopus', '#0ea5e9'], ['외계 몬스터', 'alien', '#7c3aed'], ['고블린 도적', 'goblin', '#22c55e'], ['드래곤 수호자', 'dragon', '#ef4444'], ['슬라임 상인', 'slime', '#f59e0b']];
+      const pickTwo = shuffle(mons.slice(), rnd).slice(0, 2);
+      const mode = ri(rnd, 0, 2);
+      let nL, nR;
+      if (mode === 0) { nL = ri(rnd, 11, 99) * Math.pow(10, ri(rnd, 5, 7)); nR = nL * (rnd() < 0.5 ? 10 : ri(rnd, 2, 9)); }
+      else if (mode === 1) { const b = ri(rnd, 2, 9); let a = ri(rnd, 1, 9999), c = ri(rnd, 1, 9999); if (a === c) c = (c + 1) % 10000 || 1; nL = b * 1e8 + a * 1e4; nR = b * 1e8 + c * 1e4; }
+      else { do { nL = ri(rnd, 100, 9999) * 1e4; nR = ri(rnd, 100, 9999) * 1e4; } while (nL === nR); }
+      if (rnd() < 0.5) { const tmp = nL; nL = nR; nR = tmp; }
+      const leftName = '왼쪽 ' + pickTwo[0][0], rightName = '오른쪽 ' + pickTwo[1][0];
+      const ansTxt = nL > nR ? leftName : rightName;
+      const gauge = rnd() < 0.4;
+      return make(ch(gid('u11'), 3, '현상금 배틀! 누가 더 큰 현상금을 가졌을까?', shuffle([leftName, rightName, '둘이 같아'], rnd), ansTxt,
+        `${koShort(nL)}와 ${koShort(nR)}을 비교해요. 높은 자리부터 보면 ${ansTxt}의 현상금(${koShort(Math.max(nL, nR))})이 더 커요.`,
+        ['높은 자리(더 큰 블록)부터 비교해요.', `${koShort(nL)} vs ${koShort(nR)}`],
+        { kind: 'bounty', left: { name: pickTwo[0][0], num: nL, face: pickTwo[0][1], color: pickTwo[0][2] }, right: { name: pickTwo[1][0], num: nR, face: pickTwo[1][1], color: pickTwo[1][2] }, gauge }), 'bounty');
+    }
+
+    /* 4) 징검다리 점프 (4지선다) */
+    if (t < 0.72) {
+      const mode = ri(rnd, 0, 2);
+      let s0, op, stones, ans;
+      if (mode === 0) {
+        s0 = pick(rnd, [2500, 3600, 5200, 7400]) * 1e4;
+        op = '×10';
+        stones = [koShort(s0), koShort(s0 * 10), koShort(s0 * 100), '?'];
+        ans = s0 * 1000;
+      } else if (mode === 1) {
+        s0 = pick(rnd, [2, 3, 4, 5, 6]) * 1e7;
+        op = '+1000만';
+        stones = [koShort(s0), koShort(s0 + 1e7), koShort(s0 + 2e7), '?'];
+        ans = s0 + 3e7;
+      } else {
+        s0 = pick(rnd, [210, 340, 450, 630, 780]) * 1e4;
+        op = '×100';
+        stones = [koShort(s0), koShort(s0 * 100), koShort(s0 * 10000), '?'];
+        ans = s0 * 1000000;
+      }
+      const cor = koShort(ans);
+      const opts = [cor];
+      [ans / 10, ans * 10, ans / 100, ans / 1000, s0, s0 * 10].forEach(v => {
+        if (Number.isInteger(v) && v > 0) { const k = koShort(v); if (!opts.includes(k) && opts.length < 4) opts.push(k); }
+      });
+      let mult = 2;
+      while (opts.length < 4 && mult < 30) { const k = koShort(ans * mult); if (!opts.includes(k)) opts.push(k); mult++; }
+      return make(ch(gid('u11'), 3, '징검다리 점프! 마지막 돌에 들어갈 수는?', shuffle(opts, rnd), cor,
+        `${koShort(s0)}에서 ${op}씩 3번 점프하면 ${cor}이에요!`,
+        ['돌 사이의 규칙을 찾아요.', `${op}씩 3번!`],
+        { kind: 'stones', stones, ops: [op, op, op] }), 'stones');
+    }
+
+    /* 5) 보물 금고 비밀번호 (입력 + 금고 키패드) */
+    if (t < 0.86) {
+      const pool = [
+        { unit: '만', label: '1000만', mult: 1e7, place: 7 },
+        { unit: '만', label: '100만', mult: 1e6, place: 6 },
+        { unit: '만', label: '10만', mult: 1e5, place: 5 },
+        { unit: '만', label: '1만', mult: 1e4, place: 4 }
+      ];
+      const chosen = shuffle(pool.slice(), rnd).slice(0, 3).sort((a, b) => b.place - a.place);
+      const clues = chosen.map(c => ({ unit: c.unit, label: c.label, count: ri(rnd, 1, 9) }));
+      let answer = 0; chosen.forEach((c, i) => { answer += c.mult * clues[i].count; });
+      const digits = String(answer).length;
+      return make(inp(gid('u11'), 3, '보물 금고를 열어라! 자릿값 카드를 모두 합친 비밀번호는? (숫자만)', answer,
+        `${clues.map((c, i) => `${c.label}×${c.count}장 = ${koShort(chosen[i].mult * c.count)}`).join(', ')}! 모두 더하면 ${koShort(answer)} = ${fmt(answer)}이에요.`,
+        ['카드마다 값을 계산해 더해요.', `${clues.map(c => c.label + '×' + c.count).join(' + ')}`],
+        { kind: 'vault', clues, digits }), 'vault');
+    }
+
+    /* 6) 거짓말쟁이 말풍선 오독 잡기 (4지선다) */
+    if (t < 0.94) {
+      const v0 = ri(rnd, 1, 99), v1 = ri(rnd, 1, 9999), v2 = ri(rnd, 1, 9999);
+      const num = v0 * 1e8 + v1 * 1e4 + v2;
+      const units = ['억', '만', ''];
+      const vals = [v0, v1, v2];
+      const chunks = [koRead4(v0) + '억', koRead4(v1) + '만', koRead4(v2)];
+      const wi = ri(rnd, 0, 2);
+      let badVal = vals[wi];
+      for (let k = 0; k < 40 && badVal === vals[wi]; k++) {
+        const ds = String(vals[wi]).split('');
+        const pos = ri(rnd, 0, ds.length - 1);
+        let nd = (Number(ds[pos]) + ri(rnd, 1, 9)) % 10;
+        if (pos === 0 && nd === 0) nd = ri(rnd, 1, 9);
+        ds[pos] = String(nd);
+        const cand = Number(ds.join(''));
+        if (cand > 0 && cand !== vals[wi]) badVal = cand;
+      }
+      if (badVal === vals[wi]) badVal = vals[wi] + 1;
+      const badChunk = koRead4(badVal) + units[wi];
+      const wrong = chunks.slice(); wrong[wi] = badChunk;
+      const speaker = pick(rnd, ['goblin', 'slime', 'alien']);
+      const choices = shuffle(wrong.concat(['틀린 곳 없어!']), rnd);
+      return make(ch(gid('u11'), 3, '거짓말쟁이의 말풍선! 틀린 부분에 도장을 찍어라!', choices, badChunk,
+        `블록을 보면 ${koReadFull(num)}이에요. 말풍선의 '${badChunk}'이 틀렸어요! 바르게는 '${chunks[wi]}'이라고 읽어요.`,
+        ['블록의 숫자와 말풍선을 하나씩 맞춰 봐요.', `바른 읽기는 '${koReadFull(num)}'이에요.`],
+        { kind: 'bubble', number: num, chunks: wrong, speaker }), 'bubble');
+    }
+
+    /* 7) 숨은 자리 ? 숫자 사냥 (입력 + 키패드) */
+    const len = ri(rnd, 7, 11), pos = ri(rnd, 0, len - 1);
+    const arr = [];
+    for (let i = 0; i < len; i++) arr.push(String(ri(rnd, 0, 9)));
+    arr[0] = String(ri(rnd, 1, 9)); arr[pos] = String(ri(rnd, 1, 9));
+    const numStr = arr.join(''), num = Number(numStr), dgt = Number(arr[pos]);
+    const place = len - 1 - pos, val = dgt * Math.pow(10, place);
+    const gs = koBigGroups(num);
+    const bi = gs.length - 1 - Math.floor(place / 4);
+    const ci = gs[bi].digits.length - 1 - (place % 4);
+    return make(inp(gid('u11'), 3, `숨은 자리 숫자 사냥! ? 자리 숫자가 나타내는 값이 ${fmt(val)}이면 ?는? (숫자만)`, dgt,
+      `? 자리는 ${posName(place)} 자리예요. ${fmt(val)}은 ${dgt} × ${fmt(Math.pow(10, place))}이므로 ?는 ${dgt}!`,
+      ['?가 몇 번째 칸인지, 무슨 자리인지 확인해요.', `${dgt} × ${fmt(Math.pow(10, place))} = ${fmt(val)}`],
+      { kind: 'placeBlocks', number: num, hide: [bi, ci] }), 'keypad');
   }
   function posName(idx) {
     const names = ['일', '십', '백', '천', '만', '십만', '백만', '천만', '억', '십억', '백억', '천억'];

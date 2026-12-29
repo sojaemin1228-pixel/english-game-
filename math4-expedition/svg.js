@@ -470,8 +470,304 @@
     return wrap('decimal', `0 0 ${W} ${H}`, s, '소수 막대 그림');
   }
 
+  /* ==================================================================
+     큰 수 — 색깔 자릿값 블록 카드 · 현상금 배틀 · 징검다리 · 말풍선 · 금고
+     ================================================================== */
+  const BIG_UNITS = ['일', '만', '억', '조'];
+  const BIG_PAL = {
+    '조': { a: '#c084fc', b: '#7c3aed', dark: '#4c1d95', light: '#f3e8ff' },
+    '억': { a: '#fcd34d', b: '#e08a05', dark: '#92400e', light: '#fef3c7' },
+    '만': { a: '#7dd3fc', b: '#2563eb', dark: '#1e3a8a', light: '#e0f2fe' },
+    '일': { a: '#6ee7b7', b: '#059669', dark: '#065f46', light: '#d1fae5' }
+  };
+  function bigGroups(v) {
+    if (Array.isArray(v)) return v.map(g => ({ unit: String(g.unit), digits: String(g.digits) }));
+    let s = String(Math.round(Number(v)));
+    if (!/^\d+$/.test(s)) s = '0';
+    s = s.replace(/^0+(?=\d)/, '');
+    while (s.length % 4 !== 0) s = '0' + s;
+    const raw = [];
+    for (let i = 0; i < s.length; i += 4) raw.push(s.slice(i, i + 4));
+    raw[0] = raw[0].replace(/^0+(?=\d)/, '');
+    const n = raw.length;
+    return raw.map((d, i) => ({ unit: BIG_UNITS[Math.min(3, n - 1 - i)], digits: d }));
+  }
+
+  /* ---- 색깔 자릿값 블록 카드 (조=보라 · 억=골드 · 만=하늘 · 일=민트) ---- */
+  function placeBlocks(spec) {
+    const groups = bigGroups(spec.groups !== undefined ? spec.groups : spec.number);
+    const n = groups.length;
+    const cardW = 128, gap = 12, pad = 16;
+    const caption = spec.caption || '';
+    const W = n * cardW + (n - 1) * gap + pad * 2;
+    const H = caption ? 204 : 178;
+    const y0 = 24, cardH = 126;
+    let s = '';
+    groups.forEach((g, bi) => {
+      const x = pad + bi * (cardW + gap);
+      const pal = BIG_PAL[g.unit] || BIG_PAL['일'];
+      const gid = uid();
+      s += `<defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${pal.a}"/><stop offset="1" stop-color="${pal.b}"/></linearGradient></defs>`;
+      s += `<rect x="${x}" y="${y0 + 6}" width="${cardW}" height="${cardH}" rx="18" fill="rgba(15,23,42,.20)"/>`;
+      s += `<rect class="bn-card" x="${x}" y="${y0}" width="${cardW}" height="${cardH}" rx="18" fill="url(#${gid})" stroke="rgba(255,255,255,.85)" stroke-width="2.5"/>`;
+      s += `<path d="M ${x + 16} ${y0 + 2} H ${x + cardW - 16} a 16 16 0 0 1 16 16 V ${y0 + 30} Q ${x + cardW / 2} ${y0 + 44} ${x + 16} ${y0 + 30} V ${y0 + 18} a 16 16 0 0 1 16 -16 Z" fill="rgba(255,255,255,.18)"/>`;
+      // 보석 아이콘
+      const gx = x + cardW - 19, gy = y0 + 19;
+      s += `<polygon points="${gx},${gy - 7} ${gx + 7},${gy} ${gx},${gy + 7} ${gx - 7},${gy}" fill="rgba(255,255,255,.92)" stroke="${pal.dark}" stroke-width="1.2"/>`;
+      // 단위 리본
+      s += `<rect x="${x + cardW / 2 - 28}" y="${y0 - 15}" width="56" height="30" rx="15" fill="#ffffff" stroke="${pal.b}" stroke-width="2.6"/>`;
+      s += T(x + cardW / 2, y0 + 7, g.unit, `font-size="19" font-weight="900" fill="${pal.dark}" text-anchor="middle"`);
+      const cols = ['천', '백', '십', ''];
+      const cellW = 24, cellGap = 4;
+      const x0 = x + (cardW - (4 * cellW + 3 * cellGap)) / 2;
+      const len = g.digits.length, startCol = 4 - len;
+      for (let c = 0; c < 4; c++) {
+        const cx = x0 + c * (cellW + cellGap);
+        if (cols[c]) s += T(cx + cellW / 2, y0 + 51, cols[c], `font-size="11.5" font-weight="800" fill="rgba(255,255,255,.95)" text-anchor="middle"`);
+        const has = c >= startCol, di = c - startCol;
+        const isHide = has && (spec.mask || (spec.hide && spec.hide[0] === bi && spec.hide[1] === di));
+        const isHl = has && !isHide && spec.highlight && spec.highlight[0] === bi && spec.highlight[1] === di;
+        const ty = y0 + 58, th = 56;
+        if (!has) {
+          s += `<rect x="${cx}" y="${ty}" width="${cellW}" height="${th}" rx="8" fill="rgba(255,255,255,.10)" stroke="rgba(255,255,255,.45)" stroke-width="1.5" stroke-dasharray="4 3"/>`;
+        } else if (isHide) {
+          s += `<rect x="${cx - 2}" y="${ty - 2}" width="${cellW + 4}" height="${th + 4}" rx="10" fill="#fde047" stroke="#b45309" stroke-width="2.4"/>`;
+          s += `<rect x="${cx}" y="${ty}" width="${cellW}" height="${th}" rx="8" fill="#1e293b"/>`;
+          s += T(cx + cellW / 2, ty + th / 2 + 10, '?', `font-size="30" font-weight="900" fill="#fde047" text-anchor="middle"`);
+        } else {
+          s += `<rect x="${cx}" y="${ty}" width="${cellW}" height="${th}" rx="8" fill="${isHl ? '#fef08a' : '#ffffff'}" stroke="${isHl ? '#e11d48' : 'rgba(15,23,42,.15)'}" stroke-width="${isHl ? 3 : 1.4}"/>`;
+          s += T(cx + cellW / 2, ty + th / 2 + 10, g.digits[di], `font-size="29" font-weight="900" fill="#0f172a" text-anchor="middle"`);
+          if (isHl) s += `<polygon points="${cx + cellW / 2 - 7},${ty - 6} ${cx + cellW / 2 + 7},${ty - 6} ${cx + cellW / 2},${ty - 18}" fill="#e11d48"/>`;
+        }
+      }
+    });
+    if (caption) {
+      const bw = Math.min(W - 24, 44 + caption.length * 13.2);
+      s += `<rect x="${(W - bw) / 2}" y="${H - 42}" width="${bw}" height="30" rx="15" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1.6"/>`;
+      s += T(W / 2, H - 21, caption, `font-size="15.5" font-weight="800" fill="#334155" text-anchor="middle"`);
+    }
+    return wrap('placeblocks', `0 0 ${W} ${H}`, s, '색깔 자릿값 블록 카드');
+  }
+
+  /* ---- 귀여운 몬스터 얼굴 ---- */
+  function faceSvg(type, cx, cy, r, color) {
+    const dark = '#0f172a';
+    let s = '';
+    if (type === 'goblin') {
+      s += `<polygon points="${cx - r + 5},${cy - 5} ${cx - r - 15},${cy - 17} ${cx - r + 3},${cy + 10}" fill="${color}" stroke="${dark}" stroke-width="2.4" stroke-linejoin="round"/>`;
+      s += `<polygon points="${cx + r - 5},${cy - 5} ${cx + r + 15},${cy - 17} ${cx + r - 3},${cy + 10}" fill="${color}" stroke="${dark}" stroke-width="2.4" stroke-linejoin="round"/>`;
+    }
+    if (type === 'dragon') {
+      s += `<polygon points="${cx - r * 0.55},${cy - r * 0.74} ${cx - r * 0.3},${cy - r * 1.24} ${cx - r * 0.12},${cy - r * 0.78}" fill="#fde047" stroke="${dark}" stroke-width="2.2" stroke-linejoin="round"/>`;
+      s += `<polygon points="${cx + r * 0.55},${cy - r * 0.74} ${cx + r * 0.3},${cy - r * 1.24} ${cx + r * 0.12},${cy - r * 0.78}" fill="#fde047" stroke="${dark}" stroke-width="2.2" stroke-linejoin="round"/>`;
+    }
+    if (type === 'alien') {
+      s += `<line x1="${cx - 10}" y1="${cy - r + 6}" x2="${cx - 15}" y2="${cy - r - 11}" stroke="${dark}" stroke-width="2.5"/><circle cx="${cx - 15}" cy="${cy - r - 13}" r="5" fill="#fde047" stroke="${dark}" stroke-width="2"/>`;
+      s += `<line x1="${cx + 10}" y1="${cy - r + 6}" x2="${cx + 15}" y2="${cy - r - 11}" stroke="${dark}" stroke-width="2.5"/><circle cx="${cx + 15}" cy="${cy - r - 13}" r="5" fill="#fde047" stroke="${dark}" stroke-width="2"/>`;
+    }
+    s += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="${color}" stroke="${dark}" stroke-width="2.6"/>`;
+    if (type === 'octopus') {
+      [-0.58, -0.2, 0.2, 0.58].forEach(dx => { s += `<circle cx="${cx + dx * r}" cy="${cy + r - 2}" r="${r * 0.26}" fill="${color}" stroke="${dark}" stroke-width="2.2"/>`; });
+    }
+    const ey = cy - r * 0.12, ex = r * 0.34;
+    if (type === 'alien') {
+      s += `<ellipse cx="${cx - ex}" cy="${ey}" rx="${r * 0.2}" ry="${r * 0.3}" fill="${dark}" transform="rotate(-18 ${cx - ex} ${ey})"/>`;
+      s += `<ellipse cx="${cx + ex}" cy="${ey}" rx="${r * 0.2}" ry="${r * 0.3}" fill="${dark}" transform="rotate(18 ${cx + ex} ${ey})"/>`;
+      s += `<circle cx="${cx - ex - 3}" cy="${ey - 5}" r="2.5" fill="#fff"/><circle cx="${cx + ex - 3}" cy="${ey - 5}" r="2.5" fill="#fff"/>`;
+      s += `<path d="M ${cx - 7} ${cy + r * 0.38} q 7 6 14 0" fill="none" stroke="${dark}" stroke-width="2.2" stroke-linecap="round"/>`;
+    } else if (type === 'goblin') {
+      s += `<ellipse cx="${cx - ex}" cy="${ey}" rx="${r * 0.22}" ry="${r * 0.16}" fill="#fde047" stroke="${dark}" stroke-width="2"/><circle cx="${cx - ex + 2}" cy="${ey}" r="3.5" fill="${dark}"/>`;
+      s += `<ellipse cx="${cx + ex}" cy="${ey}" rx="${r * 0.22}" ry="${r * 0.16}" fill="#fde047" stroke="${dark}" stroke-width="2"/><circle cx="${cx + ex - 2}" cy="${ey}" r="3.5" fill="${dark}"/>`;
+      s += `<path d="M ${cx - 11} ${cy + r * 0.35} l 5 5 l 5 -5 l 5 5 l 5 -5" fill="none" stroke="${dark}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>`;
+    } else if (type === 'dragon') {
+      s += `<circle cx="${cx - ex}" cy="${ey}" r="${r * 0.13}" fill="#fff" stroke="${dark}" stroke-width="2"/><circle cx="${cx - ex}" cy="${ey}" r="${r * 0.055}" fill="${dark}"/>`;
+      s += `<circle cx="${cx + ex}" cy="${ey}" r="${r * 0.13}" fill="#fff" stroke="${dark}" stroke-width="2"/><circle cx="${cx + ex}" cy="${ey}" r="${r * 0.055}" fill="${dark}"/>`;
+      s += `<circle cx="${cx - 5}" cy="${cy + r * 0.3}" r="2.2" fill="${dark}"/><circle cx="${cx + 5}" cy="${cy + r * 0.3}" r="2.2" fill="${dark}"/>`;
+    } else {
+      s += `<circle cx="${cx - ex}" cy="${ey}" r="${r * 0.16}" fill="#fff" stroke="${dark}" stroke-width="2"/><circle cx="${cx - ex + 1}" cy="${ey + 1}" r="${r * 0.075}" fill="${dark}"/>`;
+      s += `<circle cx="${cx + ex}" cy="${ey}" r="${r * 0.16}" fill="#fff" stroke="${dark}" stroke-width="2"/><circle cx="${cx + ex - 1}" cy="${ey + 1}" r="${r * 0.075}" fill="${dark}"/>`;
+      s += `<path d="M ${cx - r * 0.25} ${cy + r * 0.28} q ${r * 0.25} ${r * 0.25} ${r * 0.5} 0" fill="none" stroke="${dark}" stroke-width="2.4" stroke-linecap="round"/>`;
+    }
+    return s;
+  }
+
+  /* ---- 자릿값 미니 블록 칩 (현상금 카드 · 말풍선 상단) ---- */
+  function bigChips(groups, x, y, maxW, h) {
+    const n = groups.length, gap = 7;
+    const cw = Math.min(128, (maxW - gap * (n - 1)) / n);
+    let s = '';
+    groups.forEach((g, i) => {
+      const pal = BIG_PAL[g.unit] || BIG_PAL['일'];
+      const cx = x + i * (cw + gap);
+      s += `<rect x="${f(cx)}" y="${y}" width="${f(cw)}" height="${h}" rx="12" fill="${pal.light}" stroke="${pal.b}" stroke-width="2.4"/>`;
+      s += `<rect x="${f(cx + 6)}" y="${y + 5}" width="27" height="17" rx="8" fill="${pal.b}"/>`;
+      s += T(cx + 19.5, y + 17.5, g.unit, `font-size="11.5" font-weight="900" fill="#ffffff" text-anchor="middle"`);
+      const fs = g.digits.length >= 4 ? (cw < 78 ? 18 : 21) : 25;
+      s += T(cx + cw / 2, y + h - 8, g.digits, `font-size="${fs}" font-weight="900" fill="${pal.dark}" text-anchor="middle"`);
+    });
+    return s;
+  }
+
+  /* ---- 현상금 수배서 대결 (누가 더 큰 수인가?) ---- */
+  function bounty(o) {
+    const W = 600, H = 214;
+    const cards = [o.left, o.right];
+    const maxNum = Math.max(cards[0].num, cards[1].num);
+    let s = '';
+    cards.forEach((c, i) => {
+      const x = i === 0 ? 12 : 316, y = 12, cw = 272, ch = 190;
+      const col = c.color || (i === 0 ? '#0ea5e9' : '#a855f7');
+      const gid = uid();
+      s += `<defs><linearGradient id="${gid}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fffaf0"/><stop offset="1" stop-color="#fde68a"/></linearGradient></defs>`;
+      s += `<rect x="${x}" y="${y + 5}" width="${cw}" height="${ch}" rx="20" fill="rgba(15,23,42,.20)"/>`;
+      s += `<rect class="bounty-card" x="${x}" y="${y}" width="${cw}" height="${ch}" rx="20" fill="url(#${gid})" stroke="${col}" stroke-width="3.5"/>`;
+      s += `<rect x="${x + cw / 2 - 48}" y="${y - 11}" width="96" height="24" rx="10" fill="${col}"/>`;
+      s += T(x + cw / 2, y + 6, i === 0 ? '현상금 A' : '현상금 B', `font-size="13.5" font-weight="900" fill="#ffffff" text-anchor="middle"`);
+      s += faceSvg(c.face || (i === 0 ? 'octopus' : 'alien'), x + 46, y + 54, 30, col);
+      s += T(x + 86, y + 46, c.name || (i === 0 ? '수배자 A' : '수배자 B'), `font-size="19" font-weight="900" fill="#7c2d12" text-anchor="start"`);
+      s += T(x + 86, y + 68, '수배 중!', `font-size="12.5" font-weight="800" fill="#b45309" text-anchor="start"`);
+      s += bigChips(bigGroups(c.num), x + 14, y + 82, cw - 28, 52);
+      if (o.gauge) {
+        const bx = x + 56, bw = cw - 56 - 16, by = y + 150, bh = 14;
+        s += T(x + 16, by + 13, '파워', `font-size="13" font-weight="900" fill="#92400e"`);
+        s += `<rect x="${bx}" y="${by}" width="${bw}" height="${bh}" rx="7" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>`;
+        const fw = Math.max(10, (c.num / maxNum) * (bw - 4));
+        s += `<rect x="${bx + 2}" y="${by + 2}" width="${f(fw)}" height="${bh - 4}" rx="5" fill="${i === 0 ? '#38bdf8' : '#f59e0b'}"/>`;
+      }
+    });
+    const vx = 300, vy = 114;
+    s += `<circle cx="${vx}" cy="${vy}" r="32" fill="#dc2626" stroke="#ffffff" stroke-width="4.5"/>`;
+    s += `<circle cx="${vx}" cy="${vy}" r="25" fill="none" stroke="rgba(255,255,255,.45)" stroke-width="2"/>`;
+    s += T(vx, vy + 9, 'VS', `font-size="25" font-weight="900" fill="#ffffff" text-anchor="middle"`);
+    [[-56, -42], [56, -42], [-56, 42], [56, 42]].forEach(([dx, dy]) => {
+      s += `<polygon points="${vx + dx},${vy + dy - 7} ${vx + dx + 8},${vy + dy + 5} ${vx + dx - 8},${vy + dy + 5}" fill="#fde047" opacity=".9"/>`;
+    });
+    return wrap('bounty', `0 0 ${W} ${H}`, s, '현상금 수배서 대결');
+  }
+
+  /* ---- 만/억 점프 징검다리 ---- */
+  function stones(o) {
+    const st = o.stones || [], ops = o.ops || [];
+    const n = st.length;
+    const W = 600, H = 196;
+    const bg = uid();
+    let s = `<defs><linearGradient id="${bg}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e0f2fe"/><stop offset="1" stop-color="#bae6fd"/></linearGradient></defs>`;
+    s += `<rect x="6" y="8" width="${W - 12}" height="${H - 16}" rx="20" fill="url(#${bg})" stroke="#7dd3fc" stroke-width="2"/>`;
+    [[30, 166], [150, 178], [330, 170], [470, 180], [520, 40], [90, 36]].forEach(([wx, wy]) => {
+      s += `<path d="M ${wx} ${wy} q 11 -7 22 0 t 22 0" fill="none" stroke="rgba(255,255,255,.85)" stroke-width="3" stroke-linecap="round"/>`;
+    });
+    const gapG = n > 1 ? Math.min(74, (W - 44 - n * 92) / (n - 1)) : 0;
+    const sw = n > 1 ? Math.min(134, (W - 44 - (n - 1) * gapG) / n) : 220;
+    const totalW = n * sw + (n - 1) * gapG;
+    const x0 = (W - totalW) / 2;
+    const yFor = i => (i % 2 === 0 ? 122 : 86);
+    st.forEach((txt, i) => {
+      const cx = x0 + i * (sw + gapG) + sw / 2;
+      const cy = yFor(i);
+      const isQ = String(txt).indexOf('?') >= 0;
+      const pal = isQ ? { a: '#fde047', b: '#f59e0b', d: '#92400e' } : { a: '#f8fafc', b: '#94a3b8', d: '#334155' };
+      s += `<ellipse cx="${f(cx)}" cy="${cy + 32}" rx="${f(sw / 2)}" ry="9" fill="rgba(30,64,175,.20)"/>`;
+      s += `<rect x="${f(cx - sw / 2)}" y="${cy - 22}" width="${f(sw)}" height="52" rx="26" fill="${pal.b}"/>`;
+      s += `<rect x="${f(cx - sw / 2)}" y="${cy - 30}" width="${f(sw)}" height="52" rx="26" fill="${pal.a}" stroke="${pal.d}" stroke-width="2.2"/>`;
+      s += `<rect x="${f(cx - sw / 2 + 14)}" y="${cy - 24}" width="${f(sw / 2 - 18)}" height="8" rx="4" fill="rgba(255,255,255,.65)"/>`;
+      const len = String(txt).length;
+      const fs = isQ ? 30 : len <= 4 ? 23 : len <= 7 ? 18 : 15.5;
+      s += T(cx, cy + (isQ ? 10 : 7), txt, `font-size="${fs}" font-weight="900" fill="${isQ ? '#92400e' : '#1e293b'}" text-anchor="middle"`);
+      if (i === 0) s += T(cx, cy - 44, '출발', `font-size="13" font-weight="900" fill="#0369a1" text-anchor="middle"`);
+      if (i < n - 1) {
+        const ax1 = cx + sw / 2 + 5, ax2 = cx + sw / 2 + gapG - 7;
+        const ay1 = cy, ay2 = yFor(i + 1);
+        const mx = (ax1 + ax2) / 2, my = (ay1 + ay2) / 2;
+        s += `<path d="M ${f(ax1)} ${f(ay1)} Q ${f(mx)} ${f(my - 16)} ${f(ax2)} ${f(ay2)}" fill="none" stroke="#f59e0b" stroke-width="5" stroke-linecap="round"/>`;
+        s += `<path d="M ${f(ax2 - 11)} ${f(ay2 - 7)} L ${f(ax2)} ${f(ay2)} L ${f(ax2 - 11)} ${f(ay2 + 7)}" fill="none" stroke="#f59e0b" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`;
+        const opTxt = ops[i] || '';
+        if (opTxt) {
+          const bw = Math.max(52, opTxt.length * 11.5 + 16);
+          s += `<rect x="${f(mx - bw / 2)}" y="${f(my - 14)}" width="${f(bw)}" height="26" rx="13" fill="#ffffff" stroke="#f59e0b" stroke-width="2.2"/>`;
+          s += T(mx, my + 4.5, opTxt, `font-size="15" font-weight="900" fill="#b45309" text-anchor="middle"`);
+        }
+      }
+    });
+    return wrap('stones', `0 0 ${W} ${H}`, s, '만·억 점프 징검다리');
+  }
+
+  /* ---- 거짓말쟁이 말풍선 오독 잡기 ---- */
+  function bubble(o) {
+    const groups = bigGroups(o.number);
+    const W = 600, H = 222;
+    let s = '';
+    const panelW = 470, px = (W - panelW) / 2;
+    s += `<rect x="${px}" y="8" width="${panelW}" height="76" rx="18" fill="#f8fafc" stroke="#94a3b8" stroke-width="2"/>`;
+    s += bigChips(groups, px + 10, 20, panelW - 20, 54);
+    const sp = o.speaker || 'goblin';
+    const col = sp === 'goblin' ? '#4ade80' : sp === 'slime' ? '#60a5fa' : sp === 'dragon' ? '#f87171' : '#c084fc';
+    s += faceSvg(sp, 74, 158, 40, col);
+    const bx = 130, by = 100, bw = 452, bh = 106;
+    s += `<polygon points="${bx + 6},${by + 42} ${bx - 20},${by + 64} ${bx + 10},${by + 76}" fill="#ffffff" stroke="#f59e0b" stroke-width="3" stroke-linejoin="round"/>`;
+    s += T(74, 114, sp === 'goblin' ? '고블린' : sp === 'slime' ? '슬라임' : sp === 'dragon' ? '드래곤' : '수수께끼 상인', `font-size="13" font-weight="900" fill="#475569" text-anchor="middle"`);
+    s += `<rect class="bubble-box" x="${bx}" y="${by}" width="${bw}" height="${bh}" rx="26" fill="#ffffff" stroke="#f59e0b" stroke-width="3"/>`;
+    s += `<rect x="${bx + 2}" y="${by + 42}" width="9" height="34" fill="#ffffff"/>`;
+    const chunks = o.chunks || [o.reading || ''];
+    const txt = chunks.join(' ');
+    const len = txt.length;
+    const fs = len <= 10 ? 30 : len <= 15 ? 26 : len <= 20 ? 23 : len <= 26 ? 20 : 17.5;
+    s += T(bx + bw / 2, by + bh / 2 + fs * 0.34, txt, `font-size="${fs}" font-weight="900" fill="#7c2d12" text-anchor="middle"`);
+    return wrap('bubble', `0 0 ${W} ${H}`, s, '거짓말쟁이 말풍선');
+  }
+
+  /* ---- 보물 금고 비밀번호 퍼즐 ---- */
+  function vault(o) {
+    const clues = o.clues || [];
+    const digits = o.digits || 0;
+    const W = 600, H = 228;
+    let s = '';
+    s += `<rect x="8" y="8" width="584" height="212" rx="22" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>`;
+    const vx = 26, vy = 36, vw = 148, vh = 158;
+    const vg = uid(), dg = uid();
+    s += `<defs><linearGradient id="${vg}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#64748b"/><stop offset="1" stop-color="#334155"/></linearGradient><radialGradient id="${dg}" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fde047"/><stop offset="1" stop-color="#d97706"/></radialGradient></defs>`;
+    s += `<ellipse cx="${vx + 34}" cy="${vy - 5}" rx="17" ry="8" fill="#fde047" stroke="#b45309" stroke-width="2"/>`;
+    s += `<ellipse cx="${vx + 34}" cy="${vy - 11}" rx="17" ry="8" fill="#fcd34d" stroke="#b45309" stroke-width="2"/>`;
+    s += `<ellipse cx="${vx + 68}" cy="${vy - 4}" rx="17" ry="8" fill="#fde047" stroke="#b45309" stroke-width="2"/>`;
+    s += `<rect x="${vx}" y="${vy + 6}" width="${vw}" height="${vh}" rx="16" fill="rgba(15,23,42,.25)"/>`;
+    s += `<rect x="${vx}" y="${vy}" width="${vw}" height="${vh}" rx="16" fill="url(#${vg})" stroke="#1e293b" stroke-width="3"/>`;
+    s += `<rect x="${vx + 10}" y="${vy + 10}" width="${vw - 20}" height="${vh - 20}" rx="10" fill="none" stroke="rgba(255,255,255,.25)" stroke-width="2"/>`;
+    s += `<circle class="vault-light" cx="${vx + 22}" cy="${vy + 22}" r="6" fill="#ef4444" stroke="#7f1d1d" stroke-width="1.5"/>`;
+    const dcx = vx + vw / 2, dcy = vy + vh / 2 + 3;
+    s += `<g class="vault-door" style="transform-box:fill-box;transform-origin:8% 50%">`;
+    s += `<circle cx="${dcx}" cy="${dcy}" r="42" fill="url(#${dg})" stroke="#78350f" stroke-width="3"/>`;
+    for (let k = 0; k < 12; k++) {
+      const a = k * 30 * Math.PI / 180;
+      s += `<line x1="${f(dcx + Math.cos(a) * 33)}" y1="${f(dcy + Math.sin(a) * 33)}" x2="${f(dcx + Math.cos(a) * 40)}" y2="${f(dcy + Math.sin(a) * 40)}" stroke="#78350f" stroke-width="${k % 3 === 0 ? 3 : 1.6}"/>`;
+    }
+    s += `<circle cx="${dcx}" cy="${dcy}" r="12" fill="#fef3c7" stroke="#78350f" stroke-width="2.5"/>`;
+    s += `<line x1="${dcx}" y1="${dcy}" x2="${dcx}" y2="${dcy - 24}" stroke="#78350f" stroke-width="4" stroke-linecap="round"/>`;
+    s += `</g>`;
+    const cxx = 202, cw = 374, ch = 42, cgap = 8;
+    clues.forEach((c, i) => {
+      const pal = BIG_PAL[c.unit] || BIG_PAL['만'];
+      const y = 20 + i * (ch + cgap);
+      s += `<rect x="${cxx}" y="${y + 3}" width="${cw}" height="${ch}" rx="12" fill="rgba(15,23,42,.10)"/>`;
+      s += `<rect class="vault-clue" x="${cxx}" y="${y}" width="${cw}" height="${ch}" rx="12" fill="${pal.light}" stroke="${pal.b}" stroke-width="2.3"/>`;
+      s += `<rect x="${cxx + 8}" y="${y + 7}" width="36" height="28" rx="8" fill="${pal.b}"/>`;
+      s += T(cxx + 26, y + 26, c.unit, `font-size="16" font-weight="900" fill="#ffffff" text-anchor="middle"`);
+      s += T(cxx + 56, y + 28, c.label, `font-size="20" font-weight="900" fill="${pal.dark}" text-anchor="start"`);
+      s += T(cxx + cw - 14, y + 28, `× ${c.count}장`, `font-size="20" font-weight="900" fill="#0f172a" text-anchor="end"`);
+    });
+    const boxY = Math.min(172, 20 + clues.length * (ch + cgap) + 8);
+    s += T(cxx + 4, boxY + 24, '비밀번호', `font-size="15" font-weight="900" fill="#334155" text-anchor="start"`);
+    const startX = cxx + 82, avail = cw - 82, bw2 = 26, bgp = 5;
+    const step = Math.min(bw2 + bgp, digits > 1 ? (avail - bw2) / (digits - 1) : 0);
+    for (let k = 0; k < digits; k++) {
+      const x = startX + k * step;
+      s += `<rect class="vault-code-box" x="${f(x)}" y="${boxY}" width="${bw2}" height="36" rx="7" fill="#fef3c7" stroke="#f59e0b" stroke-width="2" stroke-dasharray="5 3"/>`;
+      s += T(x + bw2 / 2, boxY + 26, '?', `font-size="22" font-weight="900" fill="#b45309" text-anchor="middle"`);
+    }
+    return wrap('vault', `0 0 ${W} ${H}`, s, '보물 금고 비밀번호 퍼즐');
+  }
+
   const R = {
-    protractor, angle: angleType, angleSplit, triangle, quad, polygon, bargraph, linegraph, transform: transformGrid, table, dotPattern, fraction: fractionBar, decimal: decimalStrips
+    protractor, angle: angleType, angleSplit, triangle, quad, polygon, bargraph, linegraph, transform: transformGrid, table, dotPattern, fraction: fractionBar, decimal: decimalStrips,
+    placeBlocks, bounty, stones, bubble, vault
   };
 
   function render(spec) {
@@ -494,6 +790,11 @@
       case 'dotPattern': return dotPattern(spec);
       case 'fraction': return fractionBar(spec);
       case 'decimal': return decimalStrips(spec);
+      case 'placeBlocks': return placeBlocks(spec);
+      case 'bounty': return bounty(spec);
+      case 'stones': return stones(spec);
+      case 'bubble': return bubble(spec);
+      case 'vault': return vault(spec);
       default: return '';
     }
   }
