@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>4학년 수학 원정대 — 브롤 아레나</title>
-<meta name="description" content="초등 4학년 1·2학기 12단원 랜덤 퀴즈를 풀며 몬스터와 보스를 물리치는 오픈월드 액션 RPG — 3인 파티 탐험, 레벨업, 꾸미기·장비·마법 상점">
+<meta name="description" content="초등 4학년 1·2학기 12단원 랜덤 퀴즈를 풀며 몬스터와 보스를 물리치는 오픈월드 액션 RPG — 1·2·3명 파티, 친구끼리 방 만들어 멀티플레이, 레벨업, 꾸미기·장비·마법 상점">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=10">
+<link rel="stylesheet" href="style.css?v=11">
 </head>
 <body>
 <canvas id="game" aria-label="4학년 수학 원정대 게임 화면"></canvas>
@@ -26,16 +26,17 @@
         <span class="cur coin">🪙 <b id="coinVal">0</b></span>
         <span class="cur gem">💎 <b id="gemVal">0</b></span>
         <span class="cur streak" id="streakChip">🔥 0연승</span>
+        <span class="cur net hidden" id="netChip">👥 <b id="netCode">----</b></span>
         <span class="buff-row" id="buffRow"></span>
       </div>
     </div>
     <div class="hud-right">
       <div class="mm-wrap"><canvas id="minimap" width="256" height="160"></canvas></div>
       <div class="hud-btns">
-        <button id="btnShop" type="button" title="상점 (B)">🛒</button>
-        <button id="btnSound" type="button" title="소리 켜기/끄기">🔊</button>
-        <button id="btnQr" type="button" title="선생님용 QR">📱</button>
-        <button id="btnMap" type="button" title="지도 크게 (M)">🗺️</button>
+        <button id="btnShop" type="button" title="상점 (B)" aria-label="상점 열기">🛒</button>
+        <button id="btnSound" type="button" title="소리 켜기/끄기" aria-label="소리 켜기 끄기">🔊</button>
+        <button id="btnQr" type="button" title="선생님용 QR" aria-label="선생님용 QR">📱</button>
+        <button id="btnMap" type="button" title="지도 크게 (M)" aria-label="지도 크게">🗺️</button>
       </div>
     </div>
   </div>
@@ -48,9 +49,10 @@
       <div class="mini-bar mp"><i id="mpFill"></i><span>💧 마나</span></div>
       <div class="mini-bar qg"><i id="qgFill"></i><span>⚡ 퀴즈 게이지</span></div>
     </div>
-    <div id="keyHint" class="key-hint">WASD 이동 · Space 공격 · Shift 대시 · Q 필살기 · E 마법 · B 상점 · M 지도</div>
-    <div id="prompt" class="prompt hidden"></div>
+    <div id="keyHint" class="key-hint">WASD 이동 · Space 공격 · Shift 대시 · Q 필살기 · E 마법 · R 슈퍼퀴즈 · B 상점 · M 지도</div>
+    <button id="prompt" type="button" class="prompt hidden"></button>
   </div>
+  <button id="superBtn" type="button" class="super-btn hidden">⚡ 슈퍼 퀴즈! <span class="sb-sub">눌러서 메테오! · R</span></button>
   <div id="banner" class="banner"></div>
   <div id="regionToast" class="region-toast"></div>
 </div>
@@ -76,30 +78,94 @@
       <div class="title-text">
         <span class="chip-hero">초등 4학년 · 12단원 랜덤 퀴즈 · 오픈월드 액션 RPG</span>
         <h1 class="logo">4학년 <span>수학 원정대</span></h1>
-        <p class="tagline">브롤처럼 신나게! 로블처럼 넓은 세상을 3명 파티로 탐험하며<br>몬스터를 잡고, 4학년 문제를 풀어 <b>메테오를 터뜨려요!</b></p>
+        <p class="tagline">브롤처럼 신나게! 로블처럼 넓은 세상을 <b>1·2·3명 파티</b>로 탐험하며<br>몬스터를 잡고, 4학년 문제를 풀어 <b>메테오를 터뜨려요!</b></p>
         <ul class="feat">
           <li><em>🌿</em> 마을 · <em>🏜️</em> 사막 · <em>❄️</em> 서리 숲 · <em>🌋</em> 용암 성 4개 바이옴</li>
           <li><em>⚔️</em> 실시간 액션 + <em>🔮</em> 4학년 랜덤 퀴즈 = 필살기 대폭발</li>
-          <li><em>🎩</em> 꾸미기 · 장비 · 마법 상점 &amp; 레벨업 성장</li>
+          <li><em>👥</em> <b>친구끼리 방을 만들어</b> 같은 세상에서 함께 모험!</li>
         </ul>
       </div>
       <div class="title-art"><canvas id="titleHeroes" width="520" height="450"></canvas></div>
+    </div>
+
+    <div class="party-pick">
+      <div class="pp-label">👥 몇 명이서 출격할까요?</div>
+      <div class="party-size" id="partySize" role="group" aria-label="플레이 인원 선택">
+        <button type="button" class="ps-btn" data-size="1" aria-pressed="false"><span class="ps-ic">🧍</span><b>1명</b><small>혼자</small></button>
+        <button type="button" class="ps-btn" data-size="2" aria-pressed="false"><span class="ps-ic">👥</span><b>2명</b><small>친구 1명</small></button>
+        <button type="button" class="ps-btn on" data-size="3" aria-pressed="true"><span class="ps-ic">🎉</span><b>3명</b><small>친구 2명</small></button>
+      </div>
+      <div class="pp-hint" id="partySizeHint"></div>
     </div>
 
     <div class="slot-grid" id="slotCards"></div>
 
     <div class="start-opts">
       <label class="opt">🔎 문제 범위 <select id="optUnit"></select></label>
-      <button id="optAI" type="button" class="toggle on">🤝 파티 AI 동행 · 켜짐</button>
+      <button id="optAI" type="button" class="toggle on">🤝 AI 친구 동행 · 켜짐</button>
       <button id="optSound" type="button" class="toggle on">🔊 효과음 · 켜짐</button>
     </div>
     <div class="start-actions">
       <button id="btnStart" type="button" class="btn-big">⚔️ 모험 시작!</button>
       <button id="btnReset" type="button" class="btn-ghost">🔄 새로 시작</button>
     </div>
+    <div class="room-actions">
+      <button id="btnCreateRoom" type="button" class="btn-room create">🏠 방 만들기 <small>4자리 코드·QR로 친구 초대</small></button>
+      <button id="btnJoinRoom" type="button" class="btn-room join">🔑 방 입장 <small>친구가 알려 준 코드 입력</small></button>
+    </div>
     <p class="start-foot">🔒 진행 상황은 이 기기에만 자동 저장돼요 · 📱 <button id="btnQrStart" type="button" class="link-btn">선생님용 QR</button></p>
   </div>
 </section>
+
+<!-- ============================= 방 대기실 ============================= -->
+<div id="lobbyOverlay" class="overlay hidden" role="dialog" aria-modal="true" aria-label="친구 초대 방">
+  <div class="lobby-card">
+    <div class="lobby-head">
+      <div class="lobby-title">🏠 친구 초대 방</div>
+      <div class="lobby-status" id="lobbyStatus">🟡 연결 준비 중…</div>
+    </div>
+    <div class="lobby-main">
+      <div class="lobby-code-box">
+        <div class="lobby-code-label">방 코드 — 친구에게 알려 주세요</div>
+        <div class="lobby-code" id="lobbyCode">----</div>
+        <div class="lobby-link-row">
+          <input id="lobbyLink" type="text" readonly aria-label="초대 링크">
+          <button id="lobbyCopy" type="button" class="btn-ghost">🔗 복사</button>
+        </div>
+      </div>
+      <div class="lobby-qr">
+        <div class="lobby-qr-box" id="lobbyQr"></div>
+        <div class="lobby-qr-cap">📱 QR로 바로 입장</div>
+      </div>
+    </div>
+    <div class="lobby-slots" id="lobbySlots"></div>
+    <label class="lobby-aifill" id="lobbyAiWrap"><input type="checkbox" id="lobbyAiFill" checked> <span>빈 자리는 <b>AI 친구</b>가 채워 대신 싸워요</span></label>
+    <div class="lobby-actions">
+      <button id="lobbyStart" type="button" class="btn-primary btn-start-room">🚀 게임 시작!</button>
+      <button id="lobbyLeave" type="button" class="btn-ghost">나가기</button>
+    </div>
+    <div class="lobby-hint" id="lobbyHint">친구가 입장하면 여기에 바로 표시돼요 · 방장이 시작하면 함께 출발!</div>
+  </div>
+</div>
+
+<!-- ============================= 방 입장 ============================= -->
+<div id="joinOverlay" class="overlay hidden" role="dialog" aria-modal="true" aria-label="방 입장">
+  <div class="join-card">
+    <div class="join-title">🔑 방 입장</div>
+    <p class="join-desc">친구가 알려 준 <b>4자리 방 코드</b>를 입력하면 바로 입장해요!</p>
+    <input id="joinCode" class="join-code-input" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="0000" autocomplete="off" aria-label="4자리 방 코드">
+    <div class="join-me">
+      <div class="join-me-label">🙋 내 캐릭터</div>
+      <input id="joinName" class="sc-name" maxlength="8" aria-label="내 이름">
+      <div class="sc-classes" id="joinClasses"></div>
+    </div>
+    <div class="join-status" id="joinStatus"></div>
+    <div class="join-actions">
+      <button id="joinGo" type="button" class="btn-primary btn-start-room">🚪 입장하기</button>
+      <button id="joinCancel" type="button" class="btn-ghost">취소</button>
+    </div>
+  </div>
+</div>
 
 <!-- ============================= 퀴즈 팝업 ============================= -->
 <div id="quizOverlay" class="overlay hidden" role="dialog" aria-modal="true" aria-label="수학 퀴즈">
@@ -108,6 +174,7 @@
       <span class="q-chance" id="qChance">⚡ 슈퍼 퀴즈 찬스!</span>
       <span class="q-sub" id="qSub"></span>
       <span class="q-streak" id="qStreak"></span>
+      <span id="qLock" class="q-lock hidden">🔒 잠시만요… 준비 중</span>
     </div>
     <div class="quiz-meta">
       <span class="q-unit" id="qUnit"></span>
@@ -161,14 +228,16 @@
 
 <div id="toastLayer" aria-live="polite"></div>
 
-<script src="qr.js?v=10"></script>
-<script src="svg.js?v=10"></script>
-<script src="questions.js?v=10"></script>
-<script src="gamedata.js?v=10"></script>
-<script src="sound.js?v=10"></script>
-<script src="render.js?v=10"></script>
-<script src="world.js?v=10"></script>
-<script src="ui.js?v=10"></script>
-<script src="main.js?v=10"></script>
+<script src="qr.js?v=11"></script>
+<script src="svg.js?v=11"></script>
+<script src="questions.js?v=11"></script>
+<script src="gamedata.js?v=11"></script>
+<script src="sound.js?v=11"></script>
+<script src="render.js?v=11"></script>
+<script src="world.js?v=11"></script>
+<script src="ui.js?v=11"></script>
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="net.js?v=11"></script>
+<script src="main.js?v=11"></script>
 </body>
 </html>

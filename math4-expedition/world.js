@@ -21,7 +21,7 @@
     return {
       v: 1,
       profiles: [{ name: '지우', cls: 'knight' }, { name: '민준', cls: 'mage' }, { name: '서연', cls: 'archer' }],
-      activeSlot: 0, partyAI: true, sound: true, unitFilter: 'all',
+      activeSlot: 0, partySize: 3, partyAI: true, sound: true, unitFilter: 'all',
       level: 1, xp: 0, coins: 150, gems: 8,
       owned: {
         hat: ['h0'], hair: ['hr0'], cape: ['c0'], pet: ['p0'], color: ['sc0'],
@@ -47,6 +47,7 @@
       merged.stats = Object.assign(d.stats, s.stats || {});
       merged.stats.units = (s.stats && s.stats.units) || {};
       if (!Array.isArray(merged.profiles) || merged.profiles.length !== 3) merged.profiles = d.profiles;
+      merged.partySize = [1, 2, 3].includes(Number(s.partySize)) ? Number(s.partySize) : 3;
       return merged;
     } catch (e) { return null; }
   }
@@ -54,6 +55,8 @@
   /* ============================================================ 상태 */
   const M4 = {
     screen: 'start',
+    netRole: null,      /* null | 'host' | 'guest' — 멀티 플레이 역할 */
+    hitstop: 0,         /* 크리티컬 히트스톱(초) */
     time: 0,
     view: { w: 1280, h: 800, scale: 1, dpr: 1 },
     cam: { x: D.START.x, y: D.START.y, shake: 0 },
@@ -63,7 +66,7 @@
     heroes: [], active: 0,
     enemies: [], projectiles: [], particles: [], texts: [], drops: [], effects: [], telegraphs: [], zones: [], buffs: [],
     boss: null, nearNpc: null, regionIdx: -1,
-    mp: 100, quizGauge: 0, quizQueue: [], recentQ: [],
+    mp: 100, quizGauge: 0, superReady: false, quizQueue: [], recentQ: [],
     quizStreak: 0, wipeT: 0, spawnTimer: 0, fadeT: 0,
     in: { mx: 0, my: 0, attackHeld: false, aim: null, pointer: null },
     flags: {}
@@ -266,16 +269,16 @@
   }
 
   /* ============================================================ 파티 · 스탯 */
-  function computeStats(slot) {
-    const prof = M4.save.profiles[slot] || M4.save.profiles[0];
+  function computeStatsFor(prof, eq, lvl) {
+    prof = prof || M4.save.profiles[0];
     const cls = D.CLASSES[prof.cls] || D.CLASSES.knight;
-    const eq = M4.save.equipped;
+    eq = eq || M4.save.equipped || {};
     const agg = { atk: 0, hp: 0, def: 0, spd: 0, crit: 0, magnet: 0, dashCd: 0 };
     for (const cat of D.EQUIP_KEYS) {
       const it = (D.EQUIPMENT[cat] || []).find(x => x.id === eq[cat]);
       if (it && it.stats) for (const k in it.stats) agg[k] += it.stats[k];
     }
-    const lvl = M4.save.level;
+    lvl = Math.max(1, Number(lvl) || 1);
     return {
       maxHp: Math.round(cls.hp + (lvl - 1) * 20 + agg.hp),
       atk: Math.round((cls.atk + (lvl - 1) * 2.4 + agg.atk) * 10) / 10,
@@ -287,8 +290,12 @@
       range: cls.range, atkCd: cls.atkCd
     };
   }
+  function computeStats(slot) {
+    return computeStatsFor(M4.save.profiles[slot] || M4.save.profiles[0], M4.save.equipped, M4.save.level);
+  }
   function refreshStats(heal) {
     M4.heroes.forEach(h => {
+      if (!h || h.noAutoStats) return;
       const st = computeStats(h.slot);
       const oldMax = h.maxHp;
       h.st = st; h.maxHp = st.maxHp;
@@ -297,22 +304,30 @@
     });
   }
   M4.computeStats = computeStats;
+  M4.computeStatsFor = computeStatsFor;
+  M4.refreshStats = refreshStats;
 
   function makeHero(i, prof) {
     const cls = D.CLASSES[prof.cls] || D.CLASSES.knight;
     return {
       slot: i, name: prof.name || ['지우', '민준', '서연'][i], cls: cls.id, clsDef: cls,
-      x: D.START.x + (i === 0 ? 0 : i === 1 ? -64 : 64), y: D.START.y + (i === 0 ? 0 : 36), r: 20, face: -Math.PI / 2, moving: false,
+      x: D.START.x + (i === 0 ? 0 : i === 1 ? -72 : 72), y: D.START.y + (i === 0 ? 0 : 44), r: 20, face: -Math.PI / 2, moving: false,
       walkT: 0, stepT: 0, petT: rand() * 6, hp: 100, maxHp: 100, alive: true, downT: 0,
       atkCd: 0, atkAnim: 0, atkDur: 0.24, atkDir: 0, dashCd: 0, dashT: 0, dashVx: 0, dashVy: 0,
-      iframe: 0, flash: 0, skillCd: [0, 0], st: null, combo: 0
+      iframe: 0, flash: 0, skillCd: [0, 0], st: null, combo: 0, comboT: 0, after: [], gauge: 0,
+      remote: false, takeover: false, eq: null, noAutoStats: false, cid: null, level: 1
     };
   }
+  M4.makeHero = makeHero;
 
   /* ============================================================ 파티클 · 텍스트 · 이펙트 */
+  function netFx(o) {
+    if (global.M4Net && global.M4Net.isHostGame && global.M4Net.isHostGame()) global.M4Net.pushFx(o);
+  }
   function addText(x, y, text, color, size, crit) {
     if (M4.texts.length > 70) M4.texts.shift();
     M4.texts.push({ x, y, text: String(text), color: color || '#fff', size: size || 20, crit: !!crit, t: 0, dur: crit ? 0.95 : 0.8, vy: crit ? -60 : -46, vx: (rand() - 0.5) * 26 });
+    netFx({ e: 't', x: Math.round(x), y: Math.round(y), tx: String(text), c: color || '#fff', z: size || 20, cr: crit ? 1 : 0 });
   }
   function burst(x, y, o) {
     o = o || {};
@@ -323,9 +338,28 @@
       const sp = (o.speed || 200) * (0.4 + rand() * 0.8);
       M4.particles.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, life: 0, max: (o.life || 0.5) * (0.7 + rand() * 0.6), size: (o.size || 5) * (0.6 + rand() * 0.8), color: cols[Math.floor(rand() * cols.length)], grav: o.grav === undefined ? 260 : o.grav, shape: o.shape || (rand() < 0.4 ? 'sq' : 'dot') });
     }
+    netFx({ e: 'b', x: Math.round(x), y: Math.round(y), o: n ? { count: n, colors: o.colors || null, speed: o.speed || null, life: o.life || null, size: o.size || null, grav: o.grav === undefined ? null : o.grav, ang: o.ang === undefined ? null : o.ang, spread: o.spread === undefined ? null : o.spread, shape: o.shape || null } : null });
   }
-  function addEffect(e) { e.t = 0; M4.effects.push(e); return e; }
+  function addEffect(e) {
+    e.t = 0; M4.effects.push(e);
+    if (e.kind !== 'slash' && e.kind !== 'muzzle') netFx({ e: 'f', f: e });
+    else {
+      /* 슬래시/머즐은 발사한 본인 화면에서 이미 즉시 그렸으므로 좌표로 중복 필터 */
+      netFx({ e: 'f', f: e });
+    }
+    return e;
+  }
+  function netBanner(txt, color) {
+    if (global.M4UI) M4UI.banner(txt, color);
+    netFx({ e: 'bn', tx: txt, c: color || null });
+  }
+  function netToast(txt) {
+    if (global.M4UI) M4UI.toast(txt);
+    netFx({ e: 'ts', tx: txt });
+  }
   M4.addText = addText; M4.burst = burst; M4.addEffect = addEffect;
+  M4.netBanner = netBanner; M4.netToast = netToast;
+  M4.netFx = netFx;
 
   /* ============================================================ 버프 */
   function addBuff(name, type, mult, dur, icon, color) {
@@ -342,23 +376,50 @@
   M4.addBuff = addBuff;
 
   /* ============================================================ 퀴즈 */
-  function gaugeAdd(n) {
-    if (M4.quizGauge >= 100) return;
-    M4.quizGauge = Math.min(100, M4.quizGauge + n);
-    if (M4.quizGauge >= 100) {
-      M4.quizGauge = 0;
-      queueQuiz('super', {});
-      if (global.M4UI) { M4UI.banner('⚡ 슈퍼 퀴즈 찬스!', '#fde047'); }
-      Snd.play('quiz');
+  function gaugeAdd(n, slot) {
+    const hero = slot !== undefined && slot !== null ? M4.heroes[slot] : null;
+    const isLocalHero = !hero || !hero.remote;
+    if (isLocalHero) {
+      if (M4.superReady || M4.quizGauge >= 100) return;
+      M4.quizGauge = Math.min(100, M4.quizGauge + n);
+      if (M4.quizGauge >= 100) {
+        /* 갑자기 팝업을 띄우지 않고, 반짝이는 도전 버튼을 활성화만 해 둔다 (R 또는 버튼 클릭) */
+        M4.quizGauge = 100; M4.superReady = true;
+        netBanner('⚡ 슈퍼 퀴즈 준비 완료! R 키·버튼으로 도전!', '#fde047');
+        Snd.play('quiz');
+        if (global.M4UI && M4UI.updateSuperBtn) M4UI.updateSuperBtn();
+      }
+    } else {
+      /* 멀티: 게스트 몫의 게이지는 호스트가 쌓고, 가득 차면 준비 완료만 알린다 */
+      hero.gauge = Math.min(100, (hero.gauge || 0) + n);
     }
   }
+  M4.triggerSuperQuiz = function () {
+    if (!M4.superReady || M4.netRole === 'guest' && false) return false;
+    M4.superReady = false; M4.quizGauge = 0;
+    queueQuiz('super', {});
+    Snd.play('ui');
+    if (global.M4UI && M4UI.updateSuperBtn) M4UI.updateSuperBtn();
+    return true;
+  };
   function queueQuiz(trigger, ctx) {
     if (M4.quizQueue.length >= 2) { if (ctx && ctx.enemy) ctx.enemy.shieldQuizCd = 5; return; }
     if (ctx && ctx.enemy) ctx.enemy.shieldQuizCd = Math.max(ctx.enemy.shieldQuizCd, 6);
     M4.quizQueue.push(Object.assign({ trigger }, ctx || {}));
     Snd.play('quiz');
   }
-  M4.queueQuiz = queueQuiz;
+  function requestShieldQuiz(e, slot) {
+    if (e.shieldQuizCd > 0 || e.shieldQuizPending) return;
+    e.shieldQuizPending = true;
+    e.shieldQuizCd = 6;
+    const hero = slot !== undefined && slot !== null ? M4.heroes[slot] : null;
+    if (hero && hero.remote && hero.cid && global.M4Net) {
+      global.M4Net.sendQuizTo(hero.cid, { tr: 'shield', eu: e.uid });
+    } else {
+      queueQuiz('shield', { enemy: e });
+    }
+  }
+  M4.queueQuiz = queueQuiz; M4.gaugeAdd = gaugeAdd;
 
   function pickQuestion() {
     const filter = M4.save.unitFilter || 'all';
@@ -395,22 +456,32 @@
     return { dmg: Math.max(1, Math.round(dmg)), crit };
   }
 
-  function killEnemy(e) {
+  function killEnemy(e, slot) {
     if (e.dead) return;
     if (e.passive) { e.hp = e.maxHp; return; }
     e.dead = true; e.hp = 0;
     const def = e.def;
     addEffect({ kind: 'pop', x: e.x, y: e.y - e.r * 0.5, r: e.r, color: def.color, dur: e.boss ? 0.6 : 0.35 });
+    addEffect({ kind: 'impact', x: e.x, y: e.y - e.r * 0.6, r: e.r * (e.boss ? 3.2 : 1.7), color: def.color, dur: e.boss ? 0.55 : 0.3, crit: e.boss || e.elite ? 1 : 0 });
     burst(e.x, e.y - e.r * 0.6, { count: e.boss ? 90 : e.elite ? 36 : 14, colors: e.boss ? ['#fde047', '#fb923c', '#f43f5e', '#ffffff', '#c084fc'] : [def.color, '#ffffff', '#fde047'], speed: e.boss ? 520 : e.elite ? 360 : 250, life: e.boss ? 1.4 : 0.55, size: e.boss ? 8 : 6, grav: e.boss ? 120 : 300 });
+    if (e.boss) {
+      /* 보스 처치: 대형 폭발 + 폭죽 샤워 */
+      addEffect({ kind: 'boom', x: e.x, y: e.y - e.r * 0.5, r: e.r * 3.4, color: '#fde047', dur: 0.6 });
+      addEffect({ kind: 'ring', x: e.x, y: e.y - 8, r0: 30, r1: 520, color: '#fde047', dur: 0.8 });
+      addEffect({ kind: 'ring', x: e.x, y: e.y - 8, r0: 20, r1: 360, color: '#fb923c', dur: 0.6 });
+      for (let i = 0; i < 7; i++) addEffect({ kind: 'firework', x: e.x + (rand() - 0.5) * 420, y: e.y - 60 - rand() * 220, color: ['#fde047', '#fb7185', '#38bdf8', '#a3e635', '#c084fc', '#fb923c'][i % 6], dur: 1.1 + i * 0.12, seed: rand() });
+    } else if (e.elite) {
+      addEffect({ kind: 'ring', x: e.x, y: e.y - 8, r0: 16, r1: 240, color: '#c084fc', dur: 0.5 });
+    }
     Snd.play('ko');
     const stats = M4.save.stats;
-    stats.monsters++;
-    gaugeAdd(e.boss ? 12 : e.elite ? 9 : 3.5);
+    if (!M4.netRole || M4.netRole === 'host') { stats.monsters++; }
+    gaugeAdd(e.boss ? 12 : e.elite ? 9 : 3.5, slot);
     M4.cam.shake = Math.max(M4.cam.shake, e.boss ? 16 : e.elite ? 9 : 3);
 
     if (e.boss) {
-      stats.bosses++;
-      if (global.M4UI) M4UI.banner('🏆 ' + e.name + ' 격파!!', '#fde047');
+      if (!M4.netRole || M4.netRole === 'host') stats.bosses++;
+      netBanner('🏆 ' + e.name + ' 격파!!', '#fde047');
       Snd.play('levelup');
       M4.save.coins += def.coin; M4.save.gems += def.gem;
       addText(e.x, e.y - e.r - 40, '+' + def.coin + '🪙  +' + def.gem + '💎', '#fde047', 28);
@@ -423,11 +494,11 @@
       return;
     }
     if (e.elite) {
-      stats.elites++;
+      if (!M4.netRole || M4.netRole === 'host') stats.elites++;
       M4.save.coins += def.coin; M4.save.gems += def.gem;
       addText(e.x, e.y - e.r - 36, '+' + def.coin + '🪙  +' + def.gem + '💎', '#fde047', 24);
       Snd.play('gem');
-      if (global.M4UI) M4UI.banner('⭐ 엘리트 ' + e.name + ' 격파!', '#c084fc');
+      netBanner('⭐ 엘리트 ' + e.name + ' 격파!', '#c084fc');
       addXp(def.xp);
       for (let i = 0; i < 4; i++) spawnDrop('coin', e.x + (rand() - 0.5) * 60, e.y + (rand() - 0.5) * 40, 6);
       spawnDrop('heart', e.x, e.y, 1);
@@ -447,71 +518,86 @@
 
   function hitEnemy(e, dmg, crit, opts) {
     if (!e || e.dead) return 0;
+    if (M4.netRole === 'guest') return 0;   /* 게스트 화면은 호스트 판정만 미러링 */
+    opts = opts || {};
+    const slot = opts.slot !== undefined ? opts.slot : M4.active;
     if (e.passive) {
       addText(e.x + (rand() - 0.5) * 24, e.y - 74, String(Math.round(dmg)), crit ? '#fde047' : '#ffffff', crit ? 26 : 20, crit);
       burst(e.x, e.y - 40, { count: crit ? 9 : 4, colors: ['#fde047', '#ffffff', '#fbbf24'], speed: 190, life: 0.3, size: 4 });
+      addEffect({ kind: 'impact', x: e.x, y: e.y - 44, r: crit ? 52 : 34, color: '#fde047', dur: 0.22, crit: crit ? 1 : 0 });
       Snd.play(crit ? 'crit' : 'hit');
-      gaugeAdd(dmg * 0.03);
+      gaugeAdd(dmg * 0.03, slot);
       return 0;
     }
     if (e.invulnT > 0) { addText(e.x, e.y - e.r - 30, '무적!', '#93c5fd', 17); return 0; }
     if (e.shielded) {
       addText(e.x + (rand() - 0.5) * 20, e.y - e.r - 34, '🛡 방어막!', '#93c5fd', 18);
+      addEffect({ kind: 'impact', x: e.x, y: e.y - e.r * 0.8, r: e.r * 1.3, color: '#93c5fd', dur: 0.26 });
       burst(e.x, e.y - e.r * 0.6, { count: 5, colors: ['#93c5fd', '#e0f2fe'], speed: 220, life: 0.3, size: 5 });
       Snd.play('shield');
-      if (e.shieldQuizCd <= 0) queueQuiz('shield', { enemy: e });
+      if (e.shieldQuizCd <= 0) requestShieldQuiz(e, slot);
       return 0;
     }
     e.hp -= dmg; e.flash = 0.14; e.aggroed = true;
-    if (!e.boss || !e.target) e.target = M4.heroes[M4.active] || null;
-    addText(e.x + (rand() - 0.5) * 26, e.y - e.r - 18, String(Math.round(dmg)), crit ? '#fde047' : '#ffffff', crit ? 28 : 20, crit);
-    burst(e.x, e.y - e.r * 0.7, { count: crit ? 11 : 5, colors: crit ? ['#fde047', '#fb923c', '#ffffff'] : ['#ffffff', '#fca5a5', e.def.color], speed: crit ? 320 : 200, life: 0.32, size: crit ? 6 : 4 });
+    const attacker = M4.heroes[slot];
+    if (!e.boss || !e.target) e.target = (attacker && attacker.alive ? attacker : M4.heroes[M4.active]) || null;
+    addText(e.x + (rand() - 0.5) * 26, e.y - e.r - 18, (crit ? 'CRIT! ' : '') + Math.round(dmg), crit ? '#ffe066' : '#ffffff', crit ? 31 : 21, crit);
+    addEffect({ kind: 'impact', x: e.x, y: e.y - e.r * 0.62, r: e.r * (crit ? 2.3 : 1.45), color: crit ? '#ffe066' : '#ffffff', dur: crit ? 0.3 : 0.22, crit: crit ? 1 : 0 });
+    if (crit) {
+      addEffect({ kind: 'crit', x: e.x, y: e.y - e.r * 0.62, r: e.r * 2.1, dur: 0.34 });
+      M4.hitstop = Math.max(M4.hitstop, 0.045);
+      M4.cam.shake = Math.max(M4.cam.shake, 6);
+    }
+    burst(e.x, e.y - e.r * 0.7, { count: crit ? 16 : 6, colors: crit ? ['#ffe066', '#fde047', '#fb923c', '#ffffff'] : ['#ffffff', '#fde047', '#fca5a5', e.def.color], speed: crit ? 420 : 240, life: crit ? 0.5 : 0.34, size: crit ? 7 : 5, grav: crit ? 90 : 260, shape: crit ? 'star' : null });
     Snd.play(crit ? 'crit' : 'hit');
-    gaugeAdd(Math.min(16, dmg * 0.035));
+    gaugeAdd(Math.min(16, dmg * 0.035), slot);
     if (e.boss && e.phaseIdx + 1 < e.def.phases.length && e.hp <= e.maxHp * e.def.phases[e.phaseIdx + 1]) {
-      triggerBossPhase(e);
+      triggerBossPhase(e, slot);
       return dmg;
     }
-    if (e.hp <= 0) killEnemy(e);
+    if (e.hp <= 0) killEnemy(e, slot);
     return dmg;
   }
 
-  function triggerBossPhase(e) {
+  function triggerBossPhase(e, slot) {
     e.phaseIdx++;
     e.hp = Math.max(1, Math.ceil(e.maxHp * e.def.phases[e.phaseIdx]));
     e.shielded = true; e.invulnT = 1.0; e.shieldQuizCd = 0; e.stun = 1.0; e.windupT = 0;
     e.specialCd = Math.min(e.specialCd, 1.4);
-    queueQuiz('shield', { enemy: e, bossPhase: true });
-    if (global.M4UI) M4UI.banner('🛡️ ' + e.name + ' 방어막 등장! 문제를 맞혀 브레이크!', '#38bdf8');
+    const hero = (slot !== undefined && slot !== null) ? M4.heroes[slot] : null;
+    if (hero && hero.remote && hero.cid && global.M4Net) global.M4Net.sendQuizTo(hero.cid, { tr: 'shield', eu: e.uid, bp: 1 });
+    else queueQuiz('shield', { enemy: e, bossPhase: true });
+    netBanner('🛡️ ' + e.name + ' 방어막 등장! 문제를 맞혀 브레이크!', '#38bdf8');
     Snd.play('boss');
     addEffect({ kind: 'ring', x: e.x, y: e.y - e.r * 0.5, r0: 20, r1: e.r * 2.4, color: '#38bdf8', dur: 0.5 });
     burst(e.x, e.y - e.r * 0.5, { count: 26, colors: ['#38bdf8', '#e0f2fe', '#ffffff'], speed: 360, life: 0.6, size: 6 });
     M4.cam.shake = Math.max(M4.cam.shake, 10);
   }
 
-  function breakShield(e, mult) {
+  function breakShield(e, mult, slot) {
     if (!e || e.dead) return;
-    e.shielded = false; e.shieldQuizCd = 0;
+    e.shielded = false; e.shieldQuizCd = 0; e.shieldQuizPending = false;
     e.stun = Math.max(e.stun, 2.2); e.invulnT = 0; e.flash = 0.3;
     addEffect({ kind: 'ring', x: e.x, y: e.y - e.r * 0.5, r0: e.r * 0.4, r1: e.r * 2.8, color: '#fde047', dur: 0.5 });
-    burst(e.x, e.y - e.r * 0.5, { count: 30, colors: ['#38bdf8', '#fde047', '#ffffff'], speed: 420, life: 0.7, size: 7 });
+    addEffect({ kind: 'shieldBreak', x: e.x, y: e.y - e.r * 0.8, r: e.r * 1.8, dur: 0.55 });
+    burst(e.x, e.y - e.r * 0.5, { count: 34, colors: ['#38bdf8', '#fde047', '#ffffff'], speed: 440, life: 0.75, size: 7, shape: 'star' });
     addText(e.x, e.y - e.r - 46, '💥 방어막 브레이크!', '#fde047', 26, true);
     Snd.play('crit');
     M4.cam.shake = Math.max(M4.cam.shake, 10);
-    const hero = M4.heroes[M4.active];
-    if (hero) { const r = rollDamage(hero, mult || 2.5); hitEnemy(e, r.dmg, true, {}); }
+    const hero = (slot !== undefined && slot !== null ? M4.heroes[slot] : null) || M4.heroes[M4.active];
+    if (hero) { const r = rollDamage(hero, mult || 2.5); hitEnemy(e, r.dmg, true, { slot: hero.slot }); }
   }
   M4.breakShield = breakShield;
 
-  function aoe(x, y, radius, mult, opts) {
+  function aoe(x, y, radius, mult, opts, heroSrc) {
     opts = opts || {};
-    const hero = M4.heroes[M4.active];
+    const hero = heroSrc || M4.heroes[M4.active];
     let n = 0;
     for (const e of M4.enemies) {
       if (e.dead) continue;
       if (Math.hypot(e.x - x, e.y - y) > radius + e.r) continue;
       const r = rollDamage(hero, mult);
-      hitEnemy(e, r.dmg, r.crit || !!opts.crit, opts);
+      hitEnemy(e, r.dmg, r.crit || !!opts.crit, { slot: hero.slot });
       if (opts.freeze && !e.boss) e.freeze = Math.max(e.freeze, opts.freeze);
       if (opts.stun) e.stun = Math.max(e.stun, opts.stun * (e.boss ? 0.4 : 1));
       if (opts.knock && !e.boss && !e.elite && !e.passive) { const a = Math.atan2(e.y - y, e.x - x); e.x += Math.cos(a) * opts.knock; e.y += Math.sin(a) * opts.knock; }
@@ -524,24 +610,55 @@
     for (const e of M4.enemies) {
       if (e.dead) continue;
       if (Math.hypot(e.x - x, e.y - y) > radius + e.r) continue;
-      hitEnemy(e, dmgR.dmg, dmgR.crit, opts);
+      hitEnemy(e, dmgR.dmg, dmgR.crit, { slot: opts.slot });
       if (opts.freeze && !e.boss) e.freeze = Math.max(e.freeze, opts.freeze);
       if (opts.stun) e.stun = Math.max(e.stun, opts.stun * (e.boss ? 0.4 : 1));
     }
-    addEffect({ kind: 'ring', x, y: y - 10, r0: 16, r1: radius, color: color || '#fb923c', dur: 0.38 });
-    addEffect({ kind: 'boom', x, y: y - 14, r: radius * 0.8, color: color || '#fb923c', dur: 0.35 });
-    burst(x, y - 12, { count: 22, colors: [color || '#fb923c', '#fde047', '#ffffff'], speed: 420, life: 0.55, size: 7, grav: 140 });
+    addEffect({ kind: 'ring', x, y: y - 10, r0: 16, r1: radius, color: color || '#fb923c', dur: 0.42 });
+    addEffect({ kind: 'boom', x, y: y - 14, r: radius * 0.9, color: color || '#fb923c', dur: 0.4 });
+    if (opts.style === 'fire') {
+      addEffect({ kind: 'fireRing', x, y: y - 12, r: radius, color: '#fb923c', dur: 0.5 });
+      addEffect({ kind: 'magicCircle', x, y, r: radius * 1.05, color: '#fb923c', dur: 0.42 });
+    } else if (opts.style === 'star') {
+      addEffect({ kind: 'starBurst', x, y: y - 10, r: radius * 1.05, color: color || '#c084fc', dur: 0.46 });
+    }
+    burst(x, y - 12, { count: 28, colors: [color || '#fb923c', '#fde047', '#ffffff'], speed: 460, life: 0.6, size: 7, grav: 140, shape: 'star' });
     Snd.play('boom');
-    M4.cam.shake = Math.max(M4.cam.shake, 7);
+    M4.cam.shake = Math.max(M4.cam.shake, 8);
   }
 
   function spawnDrop(type, x, y, value) {
     const a = rand() * TAU, sp = 70 + rand() * 150;
     const cols = { coin: '#fbbf24', gem: '#22d3ee', xp: '#4ade80', heart: '#f87171', mana: '#60a5fa' };
-    M4.drops.push({ type, x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, z: 0, vz: 180 + rand() * 170, value: value || 1, t: 0, life: 30, r: type === 'gem' ? 14 : 11, color: cols[type] || '#fff', pulled: false });
+    M4.drops.push({ id: dropSeq++, type, x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp, z: 0, vz: 180 + rand() * 170, value: value || 1, t: 0, life: 30, r: type === 'gem' ? 14 : 11, color: cols[type] || '#fff', pulled: false });
   }
 
   /* ============================================================ 영웅 행동 */
+  let dropSeq = 1;
+  function pushAfter(hero) {
+    if (!hero.after) hero.after = [];
+    if (hero.after.length > 7) hero.after.shift();
+    hero.after.push({ x: hero.x, y: hero.y, face: hero.face, cls: hero.cls, t: 0.28, max: 0.28 });
+  }
+  function updateAfter(dt) {
+    for (const h of M4.heroes) {
+      if (!h || !h.after) continue;
+      for (let i = h.after.length - 1; i >= 0; i--) { h.after[i].t -= dt; if (h.after[i].t <= 0) h.after.splice(i, 1); }
+      if (h.dashT > 0 && rand() < 0.85) pushAfter(h);
+    }
+  }
+  function guestAttackVisual(hero, cls, ang, dm) {
+    if (cls.ranged) {
+      const spd = cls.proj === 'arrow' ? 880 : 650;
+      M4.projectiles.push({ from: 'hero', ghost: true, owner: hero, kind: cls.proj, x: hero.x + Math.cos(ang) * 26, y: hero.y - 26 + Math.sin(ang) * 18, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd, r: cls.proj === 'arrow' ? 9 : 13, dmg: 0, crit: false, life: cls.range / spd + 0.14, color: cls.trim, trail: true, pierce: 0, hitSet: null });
+      addEffect({ kind: 'muzzle', x: hero.x + Math.cos(ang) * 32, y: hero.y - 26 + Math.sin(ang) * 22, color: cls.trim, dur: 0.16 });
+      Snd.play(cls.proj === 'arrow' ? 'arrow' : 'magic');
+    } else {
+      addEffect({ kind: 'slash', x: hero.x, y: hero.y - 24, ang, color: cls.trim, range: cls.range, dur: 0.26, combo: 1, seed: rand(), heroSide: 1 });
+      burst(hero.x + Math.cos(ang) * cls.range * 0.6, hero.y - 24 + Math.sin(ang) * cls.range * 0.6, { count: 7, colors: ['#ffffff', '#fde047', cls.trim], speed: 260, life: 0.28, size: 4, ang, spread: 1.6 });
+      Snd.play('slash');
+    }
+  }
   function aimAngleFor(hero, explicit) {
     if (explicit !== undefined && explicit !== null) return explicit;
     let best = null, bd = 1e9;
@@ -559,34 +676,60 @@
     if (!hero || !hero.alive || hero.atkCd > 0 || hero.dashT > 0) return false;
     const cls = hero.clsDef;
     const ang = aimAngleFor(hero, explicitAngle);
-    hero.face = ang; hero.atkCd = hero.st.atkCd * (isAlly ? 1.25 : 1); hero.atkAnim = 0.24; hero.atkDur = 0.24; hero.atkDir = ang;
     const dm = mult || 1;
+    if (M4.netRole === 'guest' && !isAlly) {
+      hero.face = ang; hero.atkCd = hero.st.atkCd; hero.atkAnim = 0.26; hero.atkDur = 0.26; hero.atkDir = ang;
+      guestAttackVisual(hero, cls, ang, dm);
+      if (global.M4Net) M4Net.guestAtk(explicitAngle === undefined || explicitAngle === null ? null : explicitAngle);
+      return true;
+    }
+    /* 콤보 (기사 3타 콤보 → 360° 회오리 검기) */
+    if (!(hero.comboT > 0)) hero.combo = 0;
+    hero.combo = (hero.combo || 0) % 3 + 1;
+    hero.comboT = 1.25;
+    const heavy = cls.weapon === 'sword' && hero.combo === 3;
+    hero.face = ang; hero.atkCd = hero.st.atkCd * (isAlly ? 1.25 : 1); hero.atkAnim = 0.26; hero.atkDur = 0.26; hero.atkDir = ang;
+    const dmgMult = dm * (heavy ? 1.3 : 1);
     if (cls.ranged) {
       const spd = cls.proj === 'arrow' ? 880 : 650;
-      const r = rollDamage(hero, (cls.proj === 'arrow' ? 0.95 : 1.05) * dm);
+      const r = rollDamage(hero, (cls.proj === 'arrow' ? 0.95 : 1.05) * dmgMult);
       M4.projectiles.push({
         from: isAlly ? 'ally' : 'hero', owner: hero, kind: cls.proj, x: hero.x + Math.cos(ang) * 26, y: hero.y - 26 + Math.sin(ang) * 18,
         vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd, r: cls.proj === 'arrow' ? 9 : 13, dmg: r.dmg, crit: r.crit,
-        life: cls.range / spd + 0.14, color: cls.trim, pierce: 0, hitSet: null
+        life: cls.range / spd + 0.14, color: cls.trim, trail: true, pierce: 0, hitSet: null
       });
-      addEffect({ kind: 'muzzle', x: hero.x + Math.cos(ang) * 32, y: hero.y - 26 + Math.sin(ang) * 22, color: cls.trim, dur: 0.16 });
+      addEffect({ kind: 'muzzle', x: hero.x + Math.cos(ang) * 32, y: hero.y - 26 + Math.sin(ang) * 22, color: cls.trim, dur: 0.18, seed: rand() });
+      if (cls.proj === 'orb') addEffect({ kind: 'ring', x: hero.x + Math.cos(ang) * 30, y: hero.y - 26 + Math.sin(ang) * 20, r0: 4, r1: 40, color: cls.trim, dur: 0.25 });
+      burst(hero.x + Math.cos(ang) * 30, hero.y - 26 + Math.sin(ang) * 22, { count: 6, colors: ['#ffffff', cls.trim, '#fde047'], speed: 200, life: 0.3, size: 4, ang, spread: 1.0, shape: 'star' });
       Snd.play(cls.proj === 'arrow' ? 'arrow' : 'magic');
       return true;
     }
-    addEffect({ kind: 'slash', x: hero.x, y: hero.y - 24, ang, color: cls.trim, range: cls.range, dur: 0.2 });
+    const reach = cls.range * (heavy ? 1.4 : 1) + 6;
+    addEffect({ kind: 'slash', x: hero.x, y: hero.y - 24, ang, color: cls.trim, range: reach, dur: heavy ? 0.36 : 0.27, heavy: heavy ? 1 : 0, combo: hero.combo, seed: rand(), heroSide: 1 });
+    if (heavy) {
+      addEffect({ kind: 'comboRing', x: hero.x, y: hero.y - 20, r: reach * 1.45, color: '#fde047', dur: 0.52 });
+      addEffect({ kind: 'crack', x: hero.x, y: hero.y, r: reach * 1.5, dur: 0.72, seed: rand() });
+      addEffect({ kind: 'ring', x: hero.x, y: hero.y, r0: 20, r1: reach * 1.9, color: '#fde047', dur: 0.46 });
+      addEffect({ kind: 'nova', x: hero.x, y: hero.y - 18, r: reach * 1.2, color: '#93c5fd', dur: 0.4 });
+      burst(hero.x, hero.y - 20, { count: 28, colors: ['#fde047', '#ffffff', '#93c5fd', '#fb923c'], speed: 500, life: 0.55, size: 6, shape: 'star' });
+      M4.cam.shake = Math.max(M4.cam.shake, 8);
+      Snd.play('crit');
+    } else {
+      burst(hero.x + Math.cos(ang) * reach * 0.62, hero.y - 24 + Math.sin(ang) * reach * 0.62, { count: 9, colors: ['#ffffff', '#fde047', '#93c5fd', cls.trim], speed: 300, life: 0.32, size: 5, ang, spread: 1.7 });
+    }
     let hitAny = false;
     for (const e of M4.enemies) {
       if (e.dead) continue;
       const dx = e.x - hero.x, dy = e.y - hero.y, d = Math.hypot(dx, dy);
-      if (d > cls.range + e.r) continue;
-      if (Math.abs(angDiff(Math.atan2(dy, dx), ang)) > 1.15) continue;
-      const r = rollDamage(hero, dm);
-      hitEnemy(e, r.dmg, r.crit, {});
-      if (!e.boss && !e.elite && !e.passive) { const a = Math.atan2(dy, dx); e.x += Math.cos(a) * 14; e.y += Math.sin(a) * 14; }
+      if (d > (heavy ? reach * 0.88 + e.r : cls.range + e.r)) continue;
+      if (!heavy && Math.abs(angDiff(Math.atan2(dy, dx), ang)) > 1.15) continue;
+      const r = rollDamage(hero, dmgMult);
+      hitEnemy(e, r.dmg, r.crit, { slot: hero.slot });
+      if (!e.boss && !e.elite && !e.passive) { const a = Math.atan2(dy, dx); const push = heavy ? 34 : 14; e.x += Math.cos(a) * push; e.y += Math.sin(a) * push; }
       hitAny = true;
     }
     Snd.play('slash');
-    if (hitAny) M4.cam.shake = Math.max(M4.cam.shake, 2.5);
+    if (hitAny) M4.cam.shake = Math.max(M4.cam.shake, heavy ? 8 : 2.5);
     return true;
   }
 
@@ -597,7 +740,8 @@
     hero.dashT = 0.17; hero.dashVx = Math.cos(ang) * 780; hero.dashVy = Math.sin(ang) * 780;
     hero.dashCd = hero.st.dashCd; hero.iframe = Math.max(hero.iframe, 0.30); hero.face = ang;
     Snd.play('dash');
-    burst(hero.x, hero.y - 20, { count: 10, colors: [hero.clsDef.trim, '#ffffff'], speed: 170, life: 0.35, size: 6 });
+    addEffect({ kind: 'speedLines', x: hero.x, y: hero.y - 26, ang, color: hero.clsDef.trim, dur: 0.24 });
+    burst(hero.x, hero.y - 20, { count: 12, colors: [hero.clsDef.trim, '#ffffff'], speed: 220, life: 0.35, size: 6, ang: ang + Math.PI, spread: 1.4 });
   }
 
   function moveHeroBy(hero, dx, dy, dt, spd) {
@@ -612,7 +756,7 @@
     hero.atkCd = Math.max(0, hero.atkCd - dt); hero.atkAnim = Math.max(0, hero.atkAnim - dt);
     hero.skillCd[0] = Math.max(0, hero.skillCd[0] - dt); hero.skillCd[1] = Math.max(0, hero.skillCd[1] - dt);
     hero.iframe = Math.max(0, hero.iframe - dt); hero.flash = Math.max(0, hero.flash - dt);
-    hero.dashCd = Math.max(0, hero.dashCd - dt); hero.petT += dt;
+    hero.dashCd = Math.max(0, hero.dashCd - dt); hero.petT += dt; hero.comboT = Math.max(0, (hero.comboT || 0) - dt);
     if (!hero.alive) return;
     if (hero.dashT > 0) {
       hero.dashT -= dt;
@@ -641,13 +785,15 @@
   function updateAlly(hero, dt) {
     hero.atkCd = Math.max(0, hero.atkCd - dt); hero.atkAnim = Math.max(0, hero.atkAnim - dt);
     hero.iframe = Math.max(0, hero.iframe - dt); hero.flash = Math.max(0, hero.flash - dt);
-    hero.petT += dt;
+    hero.skillCd[0] = Math.max(0, hero.skillCd[0] - dt); hero.skillCd[1] = Math.max(0, hero.skillCd[1] - dt);
+    hero.petT += dt; hero.comboT = Math.max(0, (hero.comboT || 0) - dt);
     if (!hero.alive) {
       hero.downT -= dt;
       if (hero.downT <= 0) reviveHero(hero);
       return;
     }
-    if (!M4.save.partyAI) { hero.moving = false; return; }
+    if (hero.remote) { hero.moving = false; return; }      /* 게스트가 직접 조종 중 */
+    if (!M4.save.partyAI && !hero.takeover) { hero.moving = false; return; }
     const leader = M4.heroes[M4.active] || hero;
     if (leader === hero) return;
     if (!leader.alive) { hero.moving = false; return; }
@@ -669,8 +815,8 @@
     } else {
       const side = hero.slot === 1 ? -1 : 1;
       const back = leader.face + Math.PI;
-      const fx = leader.x + Math.cos(back) * 64 + Math.cos(back + Math.PI / 2) * 68 * side;
-      const fy = leader.y + Math.sin(back) * 64 + Math.sin(back + Math.PI / 2) * 68 * side;
+      const fx = leader.x + Math.cos(back) * 86 + Math.cos(back + Math.PI / 2) * 84 * side;
+      const fy = leader.y + Math.sin(back) * 86 + Math.sin(back + Math.PI / 2) * 84 * side;
       if (dist(hero, leader) > 720) { hero.x = leader.x + side * 36; hero.y = leader.y + 44; resolveCircle(M4.world, hero); hero.moving = false; }
       else {
         const d = Math.hypot(fx - hero.x, fy - hero.y);
@@ -698,6 +844,7 @@
     const d = Math.max(1, Math.round(dmg * (1 - hero.st.def)));
     hero.hp -= d; hero.flash = 0.18; hero.iframe = 0.35;
     addText(hero.x, hero.y - 84, '-' + d, '#f87171', 22);
+    addEffect({ kind: 'impact', x: hero.x, y: hero.y - 40, r: 46, color: '#fb7185', dur: 0.2 });
     Snd.play('hurt');
     M4.cam.shake = Math.max(M4.cam.shake, 5);
     if (hero.hp <= 0) { hero.hp = 0; downHero(hero); }
@@ -707,10 +854,11 @@
     if (!hero.alive) return;
     hero.alive = false; hero.downT = 8; hero.hp = 0;
     addText(hero.x, hero.y - 86, '기절!', '#fca5a5', 26);
+    addEffect({ kind: 'ring', x: hero.x, y: hero.y - 8, r0: 10, r1: 110, color: '#fca5a5', dur: 0.45 });
     burst(hero.x, hero.y - 30, { count: 16, colors: ['#fca5a5', '#ffffff', '#94a3b8'], speed: 240, life: 0.6, size: 6 });
     Snd.play('wrong');
     if (hero.slot === M4.active) {
-      const next = M4.heroes.find(h => h.alive);
+      const next = M4.heroes.find(h => h.alive && !h.remote);
       if (next) {
         M4.active = next.slot; M4.save.activeSlot = next.slot;
         if (global.M4UI) { M4UI.banner('🔄 ' + next.name + '(' + next.clsDef.name + ')에게 교대!', '#fde047'); M4UI.updateHud(); }
@@ -719,16 +867,18 @@
   }
   function partyWipe() {
     M4.wipeT = 1.5;
-    if (global.M4UI) M4UI.banner('💀 파티가 쓰러졌다… 마을에서 부활!', '#fca5a5');
+    netBanner('💀 파티가 쓰러졌다… 마을에서 부활!', '#fca5a5');
   }
   function reviveParty() {
     const lost = Math.floor(M4.save.coins * 0.08);
     M4.save.coins = Math.max(0, M4.save.coins - lost);
+    const n = M4.heroes.length;
     M4.heroes.forEach((h, i) => {
-      h.x = D.START.x + (i - 1) * 46; h.y = D.START.y + i * 24; h.alive = true; h.hp = Math.round(h.maxHp * 0.6); h.iframe = 1.5; h.downT = 0;
+      h.x = D.START.x + (i - (n - 1) / 2) * 46; h.y = D.START.y + i * 24; h.alive = true; h.hp = Math.round(h.maxHp * 0.6); h.iframe = 1.5; h.downT = 0;
       addEffect({ kind: 'pillar', x: h.x, y: h.y, dur: 0.8, color: '#86efac' });
     });
-    M4.active = 0; M4.save.activeSlot = 0;
+    const firstLocal = M4.heroes.findIndex(h => !h.remote);
+    M4.active = firstLocal >= 0 ? firstLocal : 0; M4.save.activeSlot = M4.active;
     M4.telegraphs.length = 0; M4.projectiles.length = 0;
     if (M4.boss) { M4.boss.aggroed = false; M4.boss.target = null; M4.boss = null; }
     M4.cam.x = D.START.x; M4.cam.y = D.START.y;
@@ -743,55 +893,75 @@
     const ang = aimAngleFor(hero, null);
     hero.face = ang;
     const fx = sk.fx;
+    const G = M4.netRole === 'guest';
     if (fx === 'spin') {
-      addEffect({ kind: 'spin', x: hero.x, y: hero.y - 24, r: sk.radius, color: sk.color, dur: 0.45 });
-      aoe(hero.x, hero.y, sk.radius, sk.mult, { stun: 0.35, knock: 30 });
-      Snd.play('slash'); Snd.play('magic');
-      M4.cam.shake = Math.max(M4.cam.shake, 7);
+      addEffect({ kind: 'spin', x: hero.x, y: hero.y - 24, r: sk.radius, color: sk.color, dur: 0.5 });
+      addEffect({ kind: 'comboRing', x: hero.x, y: hero.y - 20, r: sk.radius * 1.15, color: '#fde047', dur: 0.55 });
+      addEffect({ kind: 'crack', x: hero.x, y: hero.y, r: sk.radius * 1.2, dur: 0.75, seed: rand() });
+      addEffect({ kind: 'ring', x: hero.x, y: hero.y, r0: 24, r1: sk.radius * 1.5, color: sk.color, dur: 0.45 });
+      burst(hero.x, hero.y - 24, { count: 30, colors: ['#fde047', '#93c5fd', '#ffffff'], speed: 460, life: 0.55, size: 6, shape: 'star' });
+      aoe(hero.x, hero.y, sk.radius, sk.mult, { stun: 0.35, knock: 30 }, hero);
+      Snd.play('slash'); Snd.play('crit');
+      M4.cam.shake = Math.max(M4.cam.shake, 9);
     } else if (fx === 'burst') {
-      addEffect({ kind: 'nova', x: hero.x, y: hero.y - 22, r: sk.radius, color: sk.color, dur: 0.5 });
-      aoe(hero.x, hero.y, sk.radius, sk.mult, { knock: 24 });
-      burst(hero.x, hero.y - 30, { count: 30, colors: ['#e9d5ff', '#c084fc', '#fde047', '#ffffff'], speed: 420, life: 0.6, size: 6 });
+      addEffect({ kind: 'nova', x: hero.x, y: hero.y - 22, r: sk.radius, color: sk.color, dur: 0.55 });
+      addEffect({ kind: 'starBurst', x: hero.x, y: hero.y - 18, r: sk.radius * 0.95, color: sk.color, dur: 0.55 });
+      addEffect({ kind: 'magicCircle', x: hero.x, y: hero.y, r: sk.radius * 1.05, color: '#e9d5ff', dur: 0.6 });
+      for (let i = 0; i < 5; i++) addEffect({ kind: 'meteorFall', x: hero.x + (rand() - 0.5) * sk.radius * 1.3, y: hero.y + (rand() - 0.5) * sk.radius * 0.9, dur: 0.42 + i * 0.05, color: i % 2 ? '#e9d5ff' : '#c084fc', slim: 1 });
+      aoe(hero.x, hero.y, sk.radius, sk.mult, { knock: 24 }, hero);
+      burst(hero.x, hero.y - 30, { count: 40, colors: ['#e9d5ff', '#c084fc', '#fde047', '#ffffff'], speed: 480, life: 0.7, size: 6, shape: 'star' });
       Snd.play('magic'); Snd.play('crit');
-      M4.cam.shake = Math.max(M4.cam.shake, 8);
+      M4.cam.shake = Math.max(M4.cam.shake, 9);
     } else if (fx === 'volley') {
       const n = sk.count || 11;
+      addEffect({ kind: 'arrowFan', x: hero.x, y: hero.y - 30, ang, count: n, range: 420, color: '#86efac', dur: 0.35 });
       for (let i = 0; i < n; i++) {
         const a = ang + (i / (n - 1) - 0.5) * 1.0;
         const r = rollDamage(hero, sk.mult);
-        M4.projectiles.push({ from: 'hero', owner: hero, kind: 'arrow', x: hero.x + Math.cos(a) * 26, y: hero.y - 26 + Math.sin(a) * 16, vx: Math.cos(a) * 820, vy: Math.sin(a) * 820, r: 9, dmg: r.dmg, crit: r.crit, life: 0.62, color: '#bbf7d0', pierce: 1, hitSet: null });
+        M4.projectiles.push({ from: 'hero', ghost: G, owner: hero, kind: 'arrow', x: hero.x + Math.cos(a) * 26, y: hero.y - 26 + Math.sin(a) * 16, vx: Math.cos(a) * 860, vy: Math.sin(a) * 860, r: 9, dmg: r.dmg, crit: r.crit, life: 0.66, color: '#bbf7d0', trail: true, pierce: 1, hitSet: null });
       }
+      burst(hero.x + Math.cos(ang) * 30, hero.y - 28 + Math.sin(ang) * 20, { count: 12, colors: ['#ffffff', '#86efac', '#fde047'], speed: 320, life: 0.35, size: 5, ang, spread: 1.2 });
       Snd.play('arrow');
     } else if (fx === 'fireball') {
       const r = rollDamage(hero, sk.mult);
-      M4.projectiles.push({ from: 'hero', owner: hero, kind: 'fireball', x: hero.x + Math.cos(ang) * 30, y: hero.y - 28 + Math.sin(ang) * 20, vx: Math.cos(ang) * 560, vy: Math.sin(ang) * 560, r: 18, dmg: 0, crit: false, life: 0.95, color: '#fb923c', pierce: 0, hitSet: null, explode: { r: sk.radius, dmgR: r } });
+      M4.projectiles.push({ from: 'hero', ghost: G, owner: hero, kind: 'fireball', x: hero.x + Math.cos(ang) * 30, y: hero.y - 28 + Math.sin(ang) * 20, vx: Math.cos(ang) * 560, vy: Math.sin(ang) * 560, r: 20, dmg: 0, crit: false, life: 0.95, color: '#fb923c', trail: true, pierce: 0, hitSet: null, explode: { r: sk.radius, dmgR: r, style: 'fire' } });
+      addEffect({ kind: 'ring', x: hero.x + Math.cos(ang) * 30, y: hero.y - 28 + Math.sin(ang) * 20, r0: 6, r1: 54, color: '#fb923c', dur: 0.3 });
       Snd.play('magic');
     } else if (fx === 'nova') {
-      addEffect({ kind: 'nova', x: hero.x, y: hero.y - 22, r: sk.radius, color: sk.color, dur: 0.55 });
-      aoe(hero.x, hero.y, sk.radius, sk.mult, { freeze: 3 });
-      burst(hero.x, hero.y - 26, { count: 26, colors: ['#bae6fd', '#e0f2fe', '#7dd3fc', '#ffffff'], speed: 360, life: 0.7, size: 6, grav: 40 });
+      addEffect({ kind: 'nova', x: hero.x, y: hero.y - 22, r: sk.radius, color: sk.color, dur: 0.6 });
+      addEffect({ kind: 'iceShards', x: hero.x, y: hero.y - 20, r: sk.radius, color: '#bae6fd', dur: 0.6 });
+      addEffect({ kind: 'magicCircle', x: hero.x, y: hero.y, r: sk.radius * 0.95, color: '#7dd3fc', dur: 0.6 });
+      aoe(hero.x, hero.y, sk.radius, sk.mult, { freeze: 3 }, hero);
+      burst(hero.x, hero.y - 26, { count: 34, colors: ['#bae6fd', '#e0f2fe', '#7dd3fc', '#ffffff'], speed: 400, life: 0.75, size: 6, grav: 40, shape: 'star' });
       Snd.play('magic');
     } else if (fx === 'lightning') {
       const list = M4.enemies.filter(e => !e.dead && dist(hero, e) < 620).sort((a, b) => dist(hero, a) - dist(hero, b)).slice(0, sk.chain || 6);
       let px = hero.x, py = hero.y - 40;
+      const lightSrc = hero.y - 420;
+      addEffect({ kind: 'lightning', x1: px, y1: lightSrc, x2: px, y2: py, color: sk.color, dur: 0.3, seed: rand(), bolt: 1 });
       for (const e of list) {
-        addEffect({ kind: 'lightning', x1: px, y1: py, x2: e.x, y2: e.y - e.r * 0.6, color: sk.color, dur: 0.3 });
+        addEffect({ kind: 'lightning', x1: px, y1: py, x2: e.x, y2: e.y - e.r * 0.6, color: sk.color, dur: 0.34, seed: rand() });
+        addEffect({ kind: 'impact', x: e.x, y: e.y - e.r * 0.6, r: e.r * 1.8, color: sk.color, dur: 0.28, crit: 1 });
         const r = rollDamage(hero, sk.mult);
-        hitEnemy(e, r.dmg, r.crit, {});
+        hitEnemy(e, r.dmg, r.crit, { slot: hero.slot });
         e.stun = Math.max(e.stun, e.boss ? 0.15 : 0.35);
+        burst(e.x, e.y - e.r * 0.6, { count: 10, colors: ['#fef08a', '#ffffff', '#fde047'], speed: 340, life: 0.35, size: 5, shape: 'star' });
         px = e.x; py = e.y - e.r * 0.6;
       }
-      if (!list.length) addEffect({ kind: 'lightning', x1: hero.x, y1: hero.y - 40, x2: hero.x + Math.cos(ang) * 220, y2: hero.y - 40 + Math.sin(ang) * 220, color: sk.color, dur: 0.25 });
+      if (!list.length) addEffect({ kind: 'lightning', x1: hero.x, y1: hero.y - 40, x2: hero.x + Math.cos(ang) * 220, y2: hero.y - 40 + Math.sin(ang) * 220, color: sk.color, dur: 0.3, seed: rand() });
       Snd.play('crit');
-      M4.cam.shake = Math.max(M4.cam.shake, 6);
+      M4.cam.shake = Math.max(M4.cam.shake, 7);
     } else if (fx === 'heal') {
-      M4.heroes.forEach(h => { if (h.alive) { const add = Math.round(h.maxHp * 0.35); h.hp = Math.min(h.maxHp, h.hp + add); addText(h.x, h.y - 84, '+' + add, '#4ade80', 24); } });
+      M4.heroes.forEach(h => { if (h.alive) { const add = Math.round(h.maxHp * 0.35); h.hp = Math.min(h.maxHp, h.hp + add); if (h === hero || !h.remote) addText(h.x, h.y - 84, '+' + add, '#4ade80', 24); } });
       M4.zones.push({ x: hero.x, y: hero.y, r: sk.radius, t: 0, dur: 4, per: 0.035, color: '#4ade80' });
-      addEffect({ kind: 'ring', x: hero.x, y: hero.y - 10, r0: 12, r1: sk.radius, color: '#4ade80', dur: 0.5 });
-      burst(hero.x, hero.y - 30, { count: 24, colors: ['#86efac', '#4ade80', '#ffffff'], speed: 200, life: 0.8, size: 6, grav: -90 });
+      addEffect({ kind: 'magicCircle', x: hero.x, y: hero.y, r: sk.radius, color: '#4ade80', dur: 0.8 });
+      addEffect({ kind: 'ring', x: hero.x, y: hero.y - 10, r0: 12, r1: sk.radius, color: '#4ade80', dur: 0.55 });
+      addEffect({ kind: 'pillar', x: hero.x, y: hero.y, dur: 0.8, color: '#4ade80' });
+      burst(hero.x, hero.y - 30, { count: 30, colors: ['#86efac', '#4ade80', '#ffffff'], speed: 200, life: 0.9, size: 6, grav: -90, shape: 'star' });
       Snd.play('heal');
     } else if (fx === 'tornado') {
-      addEffect({ kind: 'tornado', x: hero.x + Math.cos(ang) * 150, y: hero.y + Math.sin(ang) * 150, r: sk.radius, color: sk.color, dur: 2.4, tick: 0, mult: sk.mult });
+      addEffect({ kind: 'tornado', x: hero.x + Math.cos(ang) * 150, y: hero.y + Math.sin(ang) * 150, r: sk.radius, color: sk.color, dur: 2.4, tick: 0, mult: sk.mult, slot: hero.slot });
+      addEffect({ kind: 'ring', x: hero.x + Math.cos(ang) * 150, y: hero.y + Math.sin(ang) * 150, r0: 10, r1: sk.radius * 1.3, color: sk.color, dur: 0.45 });
       Snd.play('magic');
     } else if (fx === 'meteor') {
       const targets = [];
@@ -799,7 +969,8 @@
       for (let i = 0; i < near.length && targets.length < 2; i++) targets.push({ x: near[i].x, y: near[i].y });
       targets.push({ x: hero.x + Math.cos(ang) * 200, y: hero.y + Math.sin(ang) * 200 });
       for (const t of targets) {
-        M4.telegraphs.push({ x: t.x, y: t.y, r: sk.radius, t: 0, dur: 0.72, dmgR: rollDamage(hero, sk.mult), color: '#f97316', meteor: true, stun: 0.25 });
+        M4.telegraphs.push({ x: t.x, y: t.y, r: sk.radius, t: 0, dur: 0.72, dmgR: rollDamage(hero, sk.mult), color: '#f97316', meteor: true, stun: 0.25, slot: hero.slot });
+        addEffect({ kind: 'meteorFall', x: t.x, y: t.y, dur: 0.72, color: '#f97316' });
       }
       Snd.play('magic');
     }
@@ -822,6 +993,7 @@
     hero.skillCd[idx] = sk.cd;
     castSkill(hero, sk);
     addText(hero.x, hero.y - 100, sk.icon + ' ' + sk.name + '!', sk.color, 22);
+    if (M4.netRole === 'guest' && global.M4Net) M4Net.guestSkill(idx, sk.id);
   };
   M4.activeAttack = function (angle) { const h = M4.heroes[M4.active]; if (h && h.alive && h.atkCd <= 0 && h.dashT <= 0) doAttack(h, angle === undefined ? null : angle, 1, false); };
   M4.heroDash = function () { heroDash(M4.heroes[M4.active]); };
@@ -890,7 +1062,7 @@
     } else if (k === 'icedragon') {
       const n = e.phaseIdx >= 1 ? 5 : 4;
       for (let i = 0; i < n; i++) {
-        const h = M4.heroes[Math.floor(rand() * 3)];
+        const h = M4.heroes[Math.floor(rand() * Math.max(1, M4.heroes.length))];
         const bx = h && h.alive ? h.x : e.x, by = h && h.alive ? h.y : e.y;
         addTelegraph(clamp(bx + (rand() - 0.5) * 220, 60, D.WORLD.w - 60), clamp(by + (rand() - 0.5) * 220, 60, D.WORLD.h - 60), 115, 1.0, e.atk * 0.9, '#7dd3fc');
       }
@@ -1153,27 +1325,36 @@
       const p = list[i];
       p.life -= dt;
       p.x += p.vx * dt; p.y += p.vy * dt;
+      /* 꼬리(트레일) 파티클 */
+      if (p.trail && !p.ghost && M4.particles.length < 360) {
+        const cols = p.kind === 'fireball' ? ['#fb923c', '#fde047', '#ef4444'] : p.kind === 'arrow' ? ['#bbf7d0', '#86efac', '#ffffff'] : p.kind === 'orb' ? ['#d8b4fe', '#ffffff', '#fde047'] : [p.color || '#fbbf24', '#ffffff'];
+        M4.particles.push({ x: p.x + (rand() - 0.5) * 6, y: p.y + (rand() - 0.5) * 6, vx: -p.vx * 0.06 + (rand() - 0.5) * 30, vy: -p.vy * 0.06 + (rand() - 0.5) * 30, life: 0, max: 0.22 + rand() * 0.18, size: p.kind === 'fireball' ? 9 : 5, color: cols[Math.floor(rand() * cols.length)], grav: p.kind === 'fireball' ? -60 : 10, shape: rand() < 0.5 ? 'star' : 'dot' });
+      }
       let dead = false;
       if (p.life <= 0 || p.x < 0 || p.y < 0 || p.x > D.WORLD.w || p.y > D.WORLD.h) dead = true;
-      if (!dead) {
+      if (!dead && !p.ghost) {
         if (p.from === 'enemy') {
           for (const h of M4.heroes) {
             if (!h.alive) continue;
             if (Math.hypot(p.x - h.x, p.y - (h.y - 22)) < p.r + 20) {
               hurtHero(h, p.dmg, p);
-              burst(p.x, p.y, { count: 6, colors: [p.color, '#ffffff'], speed: 180, life: 0.3, size: 5 });
+              addEffect({ kind: 'impact', x: p.x, y: p.y, r: 38, color: p.color || '#fb7185', dur: 0.2 });
+              burst(p.x, p.y, { count: 8, colors: [p.color || '#fb7185', '#ffffff'], speed: 220, life: 0.32, size: 5 });
               dead = true; break;
             }
           }
         } else {
           if (!p.hitSet) p.hitSet = {};
+          const slot = p.owner ? p.owner.slot : M4.active;
           for (const e of M4.enemies) {
             if (e.dead || p.hitSet[e.uid]) continue;
             if (Math.hypot(p.x - e.x, p.y - (e.y - e.r * 0.55)) < p.r + e.r) {
               p.hitSet[e.uid] = 1;
               if (p.explode) { dead = true; break; }
-              hitEnemy(e, p.dmg, p.crit, {});
-              burst(p.x, p.y, { count: 5, colors: [p.color || '#ffffff', '#ffffff'], speed: 200, life: 0.25, size: 4 });
+              hitEnemy(e, p.dmg, p.crit, { slot });
+              addEffect({ kind: 'impact', x: p.x, y: p.y, r: 40, color: p.color || '#ffffff', dur: 0.22, crit: p.crit ? 1 : 0 });
+              if (p.kind === 'orb') addEffect({ kind: 'starBurst', x: p.x, y: p.y, r: 58, color: '#e9d5ff', dur: 0.3 });
+              burst(p.x, p.y, { count: 9, colors: [p.color || '#ffffff', '#ffffff', '#fde047'], speed: 240, life: 0.3, size: 5, shape: 'star' });
               if (p.pierce > 0) p.pierce--; else { dead = true; }
               break;
             }
@@ -1181,7 +1362,7 @@
         }
       }
       if (dead) {
-        if (p.explode !== undefined && p.explode) explodeAt(p.x, p.y, p.explode.r, p.explode.dmgR, p.color);
+        if (p.explode !== undefined && p.explode) explodeAt(p.x, p.y, p.explode.r, p.explode.dmgR, p.color, { slot: p.owner ? p.owner.slot : M4.active, style: p.explode.style });
         list.splice(i, 1);
       }
     }
@@ -1196,24 +1377,31 @@
           for (const e of M4.enemies) {
             if (e.dead) continue;
             if (Math.hypot(e.x - tg.x, e.y - tg.y) < tg.r + e.r) {
-              hitEnemy(e, tg.dmgR.dmg, tg.dmgR.crit, {});
+              hitEnemy(e, tg.dmgR.dmg, tg.dmgR.crit, { slot: tg.slot });
               if (tg.stun) e.stun = Math.max(e.stun, tg.stun * (e.boss ? 0.35 : 1));
             }
           }
-          addEffect({ kind: 'ring', x: tg.x, y: tg.y - 8, r0: 20, r1: tg.r, color: tg.color || '#fb923c', dur: 0.36 });
-          addEffect({ kind: 'boom', x: tg.x, y: tg.y - 12, r: tg.r * 0.8, color: tg.color || '#fb923c', dur: 0.32 });
-          burst(tg.x, tg.y - 10, { count: 22, colors: [tg.color || '#fb923c', '#fde047', '#ffffff'], speed: 420, life: 0.5, size: 7, grav: 140 });
+          addEffect({ kind: 'ring', x: tg.x, y: tg.y - 8, r0: 20, r1: tg.r, color: tg.color || '#fb923c', dur: 0.4 });
+          addEffect({ kind: 'boom', x: tg.x, y: tg.y - 12, r: tg.r * 0.9, color: tg.color || '#fb923c', dur: 0.36 });
+          if (tg.meteor) {
+            addEffect({ kind: 'fireRing', x: tg.x, y: tg.y - 8, r: tg.r, color: tg.color || '#f97316', dur: 0.55 });
+            addEffect({ kind: 'crack', x: tg.x, y: tg.y, r: tg.r * 1.15, dur: 0.8, seed: rand() });
+            addEffect({ kind: 'ring', x: tg.x, y: tg.y, r0: 24, r1: tg.r * 1.55, color: '#fde047', dur: 0.5 });
+            M4.cam.shake = Math.max(M4.cam.shake, 12);
+          } else M4.cam.shake = Math.max(M4.cam.shake, 8);
+          burst(tg.x, tg.y - 10, { count: 30, colors: [tg.color || '#fb923c', '#fde047', '#ffffff'], speed: 460, life: 0.55, size: 7, grav: 140, shape: 'star' });
           Snd.play('boom');
-          M4.cam.shake = Math.max(M4.cam.shake, 7);
         } else {
           for (const h of M4.heroes) {
             if (!h.alive) continue;
             if (Math.hypot(h.x - tg.x, h.y - 16 - tg.y) < tg.r + 12) hurtHero(h, tg.dmg, tg);
           }
-          addEffect({ kind: 'boom', x: tg.x, y: tg.y - 10, r: tg.r, color: tg.color || '#fb7185', dur: 0.34 });
-          burst(tg.x, tg.y - 8, { count: 14, colors: [tg.color || '#fb7185', '#fde047', '#ffffff'], speed: 320, life: 0.45, size: 6, grav: 120 });
+          addEffect({ kind: 'boom', x: tg.x, y: tg.y - 10, r: tg.r, color: tg.color || '#fb7185', dur: 0.38 });
+          addEffect({ kind: 'fireRing', x: tg.x, y: tg.y - 6, r: tg.r * 0.9, color: tg.color || '#fb7185', dur: 0.45 });
+          addEffect({ kind: 'magicCircle', x: tg.x, y: tg.y, r: tg.r * 0.9, color: tg.color || '#fb7185', dur: 0.4 });
+          burst(tg.x, tg.y - 8, { count: 18, colors: [tg.color || '#fb7185', '#fde047', '#ffffff'], speed: 340, life: 0.5, size: 6, grav: 120 });
           Snd.play('ko');
-          M4.cam.shake = Math.max(M4.cam.shake, 6);
+          M4.cam.shake = Math.max(M4.cam.shake, 7);
         }
         M4.telegraphs.splice(i, 1);
       }
@@ -1274,15 +1462,16 @@
       ef.t += dt;
       if (ef.kind === 'tornado') {
         ef.tick -= dt;
+        if (rand() < dt * 22) burst(ef.x + (rand() - 0.5) * ef.r * 1.3, ef.y - 6 + (rand() - 0.5) * 18, { count: 1, colors: ['#e2e8f0', ef.color || '#a5f3fc', '#94a3b8'], speed: 60, life: 0.5, size: 5, grav: -30 });
         if (ef.tick <= 0) {
           ef.tick = 0.4;
-          const hero = M4.heroes[M4.active];
+          const hero = ef.slot !== undefined && M4.heroes[ef.slot] ? M4.heroes[ef.slot] : M4.heroes[M4.active];
           if (hero) {
             for (const e of M4.enemies) {
               if (e.dead) continue;
               const dx = ef.x - e.x, dy = ef.y - e.y, d = Math.hypot(dx, dy);
               if (d < ef.r * 1.45 && d > 4) { const pull = e.boss ? 14 : e.elite ? 20 : 42; e.x += dx / d * pull; e.y += dy / d * pull; }
-              if (d < ef.r + e.r) { const r = rollDamage(hero, ef.mult * 0.28); hitEnemy(e, r.dmg, r.crit, {}); }
+              if (d < ef.r + e.r) { const r = rollDamage(hero, ef.mult * 0.28); hitEnemy(e, r.dmg, r.crit, { slot: hero.slot }); }
             }
           }
           burst(ef.x + (rand() - 0.5) * ef.r, ef.y - 30 + (rand() - 0.5) * 30, { count: 3, colors: [ef.color, '#ffffff'], speed: 140, life: 0.4, size: 5 });
@@ -1335,43 +1524,50 @@
   M4.addXp = addXp;
 
   /* ============================================================ 퀴즈 결과 처리 */
-  M4.onQuizResult = function (res) {
-    const q = res.q, ctx = res.ctx || {};
-    const unitId = q.unit || 'u11';
+  function applyQuizResult(res, slot, fromGuest) {
+    const q = res.q || {}, ctx = res.ctx || {};
+    const hero = M4.heroes[slot] || M4.heroes[M4.active] || M4.heroes[0];
     const stats = M4.save.stats;
-    if (!stats.units[unitId]) stats.units[unitId] = { a: 0, c: 0 };
-    stats.units[unitId].a++; stats.answered++;
-    const hero = M4.heroes[M4.active] || M4.heroes[0];
     const tr = res.trigger;
+    if (!fromGuest) {
+      const unitId = q.unit || 'u11';
+      if (!stats.units[unitId]) stats.units[unitId] = { a: 0, c: 0 };
+      stats.units[unitId].a++; stats.answered++;
+      if (res.correct) { stats.correct++; stats.units[unitId].c++; M4.quizStreak++; if (M4.quizStreak > stats.bestStreak) stats.bestStreak = M4.quizStreak; }
+      else { M4.quizStreak = 0; M4.save.streakClaimed = 0; }
+    }
+    const chestOf = () => (ctx.chest && typeof ctx.chest === 'object') ? ctx.chest : (ctx.chestIdx !== undefined ? M4.world.chests[ctx.chestIdx] : null);
+    const altarOf = () => (ctx.altar && typeof ctx.altar === 'object') ? ctx.altar : (ctx.altarIdx !== undefined ? M4.world.altars[ctx.altarIdx] : null);
+    const enemyOf = () => ctx.enemy || (ctx.enemyUid !== undefined ? M4.enemies.find(x => x.uid === ctx.enemyUid) : null);
     if (res.correct) {
-      stats.correct++; stats.units[unitId].c++;
-      M4.quizStreak++;
-      if (M4.quizStreak > stats.bestStreak) stats.bestStreak = M4.quizStreak;
       if (tr === 'super') {
         /* 슈퍼 퀴즈 보상: 화면 전체 메테오 폭발! */
         const targets = M4.enemies.filter(e => !e.dead && !e.passive).map(e => ({ e, d: dist(hero, e) })).sort((a, b) => a.d - b.d);
-        for (const e of M4.enemies) { if (!e.dead && !e.passive && e.shielded && dist(hero, e) < 680) { e.shielded = false; e.stun = Math.max(e.stun, 2.2); e.shieldQuizCd = 0; if (e.boss) e.invulnT = 0; } }
+        for (const e of M4.enemies) { if (!e.dead && !e.passive && e.shielded && dist(hero, e) < 680) { e.shielded = false; e.stun = Math.max(e.stun, 2.2); e.shieldQuizCd = 0; e.shieldQuizPending = false; if (e.boss) e.invulnT = 0; } }
         const pts = [];
-        for (let i = 0; i < 5; i++) {
+        for (let i = 0; i < 6; i++) {
           const t = targets[i < targets.length ? i : -1];
           if (t) pts.push({ x: t.e.x, y: t.e.y });
-          else pts.push({ x: hero.x + (rand() - 0.5) * 560, y: hero.y + (rand() - 0.5) * 440 });
+          else pts.push({ x: hero.x + (rand() - 0.5) * 620, y: hero.y + (rand() - 0.5) * 480 });
         }
         for (let i = 0; i < pts.length; i++) {
-          addEffect({ kind: 'meteorFall', x: pts[i].x, y: pts[i].y, dur: 0.5 + i * 0.07, color: i % 2 ? '#f97316' : '#a855f7' });
+          addEffect({ kind: 'meteorFall', x: pts[i].x, y: pts[i].y, dur: 0.5 + i * 0.06, color: i % 2 ? '#f97316' : '#a855f7' });
           const r = rollDamage(hero, 4.5);
-          M4.telegraphs.push({ x: pts[i].x, y: pts[i].y, r: 165, t: 0, dur: 0.5 + i * 0.07, dmgR: { dmg: r.dmg, crit: true }, color: i % 2 ? '#f97316' : '#a855f7', meteor: true, stun: 1.5 });
+          M4.telegraphs.push({ x: pts[i].x, y: pts[i].y, r: 170, t: 0, dur: 0.5 + i * 0.06, dmgR: { dmg: r.dmg, crit: true }, color: i % 2 ? '#f97316' : '#a855f7', meteor: true, stun: 1.5, slot: hero ? hero.slot : slot });
         }
+        addEffect({ kind: 'ring', x: hero.x, y: hero.y, r0: 30, r1: 520, color: '#fde047', dur: 0.85 });
         for (let i = 0; i < 18; i++) spawnDrop('coin', hero.x + (rand() - 0.5) * 220, hero.y + (rand() - 0.5) * 160, 5 + Math.floor(rand() * 5));
         for (let i = 0; i < 2; i++) spawnDrop('gem', hero.x + (rand() - 0.5) * 160, hero.y + (rand() - 0.5) * 120, 1);
         M4.heroes.forEach(h => { if (h.alive) { const add = Math.round(h.maxHp * 0.25); h.hp = Math.min(h.maxHp, h.hp + add); } });
         addEffect({ kind: 'pillar', x: hero.x, y: hero.y, dur: 1.0, color: '#fde047' });
-        addXp(55 + Math.min(40, M4.quizStreak * 5));
-        if (global.M4UI) M4UI.banner('💥 정답! 메테오 폭발!!', '#fde047');
+        addEffect({ kind: 'magicCircle', x: hero.x, y: hero.y, r: 150, color: '#fde047', dur: 0.8 });
+        if (!fromGuest) addXp(55 + Math.min(40, M4.quizStreak * 5));
+        netBanner('💥 정답! 메테오 폭발!!', '#fde047');
         Snd.play('boom'); Snd.play('levelup');
+        M4.cam.shake = Math.max(M4.cam.shake, 12);
       } else if (tr === 'chest') {
-        const c = ctx.chest;
-        if (c) { c.opened = true; c.respawnT = 170; addEffect({ kind: 'pillar', x: c.x, y: c.y, dur: 0.9, color: '#fde047' }); addEffect({ kind: 'ring', x: c.x, y: c.y - 8, r0: 10, r1: 110, color: '#fde047', dur: 0.5 }); }
+        const c = chestOf();
+        if (c) { c.opened = true; c.respawnT = 170; addEffect({ kind: 'pillar', x: c.x, y: c.y, dur: 0.9, color: '#fde047' }); addEffect({ kind: 'ring', x: c.x, y: c.y - 8, r0: 10, r1: 110, color: '#fde047', dur: 0.5 }); addEffect({ kind: 'magicCircle', x: c.x, y: c.y, r: 90, color: '#fde047', dur: 0.7 }); }
         const bx = c ? c.x : hero.x, by = c ? c.y : hero.y;
         for (let i = 0; i < 9; i++) spawnDrop('coin', bx, by, 5 + Math.floor(rand() * 6));
         for (let i = 0; i < 1 + Math.floor(rand() * 3); i++) spawnDrop('gem', bx, by, 1);
@@ -1379,37 +1575,45 @@
         const buffs = [['전설의 힘', 'atk', 1.5, 22, '⚔️', '#fb7185'], ['바람의 가호', 'spd', 1.35, 25, '🌬️', '#38bdf8'], ['자석 폭발', 'magnet', 2.4, 25, '🧲', '#c084fc']];
         const bf = buffs[Math.floor(rand() * buffs.length)];
         addBuff(bf[0], bf[1], bf[2], bf[3], bf[4], bf[5]);
-        M4.save.stats.chests++;
-        addXp(24);
+        netFx({ e: 'buff', b: { name: bf[0], type: bf[1], mult: bf[2], dur: bf[3], icon: bf[4], color: bf[5] } });
+        if (!fromGuest) { M4.save.stats.chests++; addXp(24); }
         Snd.play('chest');
-        if (global.M4UI) M4UI.banner('🎁 보물상자 열림! 대량 코인·보석 + ' + bf[4] + ' ' + bf[0] + '!', '#fde047');
+        netBanner('🎁 보물상자 열림! 대량 코인·보석 + ' + bf[4] + ' ' + bf[0] + '!', '#fde047');
       } else if (tr === 'altar') {
-        const a = ctx.altar; if (a) a.cd = 60;
+        const a = altarOf(); if (a) a.cd = 60;
         M4.heroes.forEach(h => { if (h.alive) { const add = Math.round(h.maxHp * 0.35); h.hp = Math.min(h.maxHp, h.hp + add); } });
         const buffs = [['제단의 축복', 'atk', 2.0, 25, '⚔️', '#fde047'], ['무적의 성벽', 'invincible', 1, 10, '🛡️', '#93c5fd'], ['정밀의 눈', 'crit', 0.3, 25, '🎯', '#c084fc']];
         const bf = buffs[Math.floor(rand() * buffs.length)];
         addBuff(bf[0], bf[1], bf[2], bf[3], bf[4], bf[5]);
-        if (a) addEffect({ kind: 'pillar', x: a.x, y: a.y, dur: 1.0, color: bf[5] });
-        addXp(36);
+        netFx({ e: 'buff', b: { name: bf[0], type: bf[1], mult: bf[2], dur: bf[3], icon: bf[4], color: bf[5] } });
+        if (a) { addEffect({ kind: 'pillar', x: a.x, y: a.y, dur: 1.0, color: bf[5] }); addEffect({ kind: 'magicCircle', x: a.x, y: a.y, r: 110, color: bf[5], dur: 0.8 }); }
+        if (!fromGuest) addXp(36);
         Snd.play('correct');
-        if (global.M4UI) M4UI.banner('🔮 마법 제단의 시험 통과! ' + bf[4] + ' ' + bf[0] + '!', bf[5]);
+        netBanner('🔮 마법 제단의 시험 통과! ' + bf[4] + ' ' + bf[0] + '!', bf[5]);
       } else if (tr === 'shield') {
-        breakShield(ctx.enemy, ctx.bossPhase ? 3.0 : 2.5);
-        addXp(30);
-        if (global.M4UI) M4UI.banner('🛡️ 정답! 방어막 브레이크!!', '#fde047');
+        const e = enemyOf();
+        if (e) { e.shieldQuizPending = false; breakShield(e, ctx.bossPhase ? 3.0 : 2.5, hero ? hero.slot : slot); }
+        if (!fromGuest) addXp(30);
+        netBanner('🛡️ 정답! 방어막 브레이크!!', '#fde047');
         Snd.play('correct');
       }
     } else {
-      M4.quizStreak = 0; M4.save.streakClaimed = 0;
-      if (tr === 'chest' && ctx.chest) { ctx.chest.cd = 8; }
-      else if (tr === 'altar' && ctx.altar) { ctx.altar.cd = 30; }
-      else if (tr === 'shield' && ctx.enemy) { ctx.enemy.shieldQuizCd = 7; }
-      addXp(5);
+      if (tr === 'chest') { const c = chestOf(); if (c) c.cd = 8; }
+      else if (tr === 'altar') { const a = altarOf(); if (a) a.cd = 30; }
+      else if (tr === 'shield') { const e = enemyOf(); if (e) { e.shieldQuizCd = 7; e.shieldQuizPending = false; } }
+      if (!fromGuest) addXp(5);
       if (global.M4UI) M4UI.toast('아쉽다! 다음 찬스에 다시 도전!', 'warn');
     }
     save();
     if (global.M4UI) M4UI.updateHud();
+    return true;
+  }
+  M4.applyQuizResult = applyQuizResult;
+  M4.onQuizResult = function (res) {
+    if (M4.netRole === 'guest') { if (global.M4Net) M4Net.guestQuizResult(res); return; }
+    applyQuizResult(res, M4.active, false);
   };
+  M4.applyGuestQuizResult = function (res, slot) { return applyQuizResult(res, slot, true); };
 
   /* ============================================================ 상점 동작 */
   M4.afford = function (price) { price = price || {}; return M4.save.coins >= (price.coins || 0) && M4.save.gems >= (price.gems || 0); };
@@ -1528,17 +1732,23 @@
 
   M4.startGame = function (profiles, opts) {
     opts = opts || {};
-    M4.save.profiles = profiles.map((p, i) => ({ name: (p.name || '').trim().slice(0, 8) || ['지우', '민준', '서연'][i], cls: D.CLASSES[p.cls] ? p.cls : 'knight' }));
+    const partySize = [1, 2, 3].includes(Number(opts.partySize)) ? Number(opts.partySize) : 3;
+    const src = Array.isArray(profiles) ? profiles.slice(0, 3) : [];
+    while (src.length < 3) src.push({ name: ['지우', '민준', '서연'][src.length], cls: ['knight', 'mage', 'archer'][src.length] });
+    M4.save.profiles = src.map((p, i) => ({ name: (p.name || '').trim().slice(0, 8) || ['지우', '민준', '서연'][i], cls: D.CLASSES[p.cls] ? p.cls : 'knight' }));
+    M4.save.partySize = partySize;
     M4.save.unitFilter = opts.unitFilter || 'all';
-    M4.save.partyAI = opts.partyAI !== false;
+    M4.save.partyAI = opts.partyAI !== false && partySize > 1;
     M4.save.sound = opts.sound !== false;
     M4.save.activeSlot = 0;
+    M4.hitstop = 0;
     M4.world = buildWorld();
-    M4.heroes = M4.save.profiles.map((p, i) => makeHero(i, p));
+    M4.heroes = M4.save.profiles.slice(0, partySize).map((p, i) => makeHero(i, p));
+    M4.heroes.forEach(h => { h.level = M4.save.level; });
     refreshStats(true);
     M4.active = 0;
     M4.enemies = []; M4.projectiles = []; M4.particles = []; M4.texts = []; M4.drops = []; M4.effects = []; M4.telegraphs = []; M4.zones = []; M4.buffs = [];
-    M4.boss = null; M4.nearNpc = null; M4.mp = 100; M4.quizGauge = 0; M4.quizQueue = []; M4.recentQ = [];
+    M4.boss = null; M4.nearNpc = null; M4.mp = 100; M4.quizGauge = 0; M4.superReady = false; M4.quizQueue = []; M4.recentQ = [];
     M4.quizStreak = 0; M4.wipeT = 0; M4.spawnTimer = 0.3; M4.regionIdx = -1; M4.regionKey = 'village'; M4.time = 0;
     M4.world.pads.forEach(p => { p.cd = 0; p.charge = 0; });
     spawnEnemy('dummy', D.POI.dummy.x, D.POI.dummy.y, 'village', {});
@@ -1550,7 +1760,8 @@
   };
 
   M4.setActive = function (i) {
-    if (i === M4.active || !M4.heroes[i] || !M4.heroes[i].alive) return;
+    if (M4.netRole === 'guest') return;
+    if (i === M4.active || !M4.heroes[i] || !M4.heroes[i].alive || M4.heroes[i].remote) return;
     M4.active = i; M4.save.activeSlot = i;
     const h = M4.heroes[i];
     addEffect({ kind: 'ring', x: h.x, y: h.y - 8, r0: 8, r1: 70, color: h.clsDef.trim, dur: 0.4 });
@@ -1574,13 +1785,40 @@
     if (M4.cam.shake > 0) M4.cam.shake = Math.max(0, M4.cam.shake - dt * 36);
   };
 
+  function updateGuest(dt) {
+    M4.time += dt;
+    M4.mp = Math.min(100, M4.mp + 8.5 * dt);
+    const hero = M4.heroes[M4.active];
+    if (hero && !hero.alive) hero.flash = Math.max(0, hero.flash - dt);
+    updateActive(dt);
+    if (global.M4Net) { M4Net.guestUpdate(dt); M4Net.tick(dt); }
+    updateAfter(dt);
+    updateEffects(dt);
+    updateParticles(dt);
+    updateBuffs(dt);
+    /* 로컬 고스트 투사체 이동 */
+    for (let i = M4.projectiles.length - 1; i >= 0; i--) {
+      const p = M4.projectiles[i];
+      p.life -= dt; p.x += p.vx * dt; p.y += p.vy * dt;
+      if (p.trail && M4.particles.length < 340 && rand() < 0.8) {
+        const cols = p.kind === 'fireball' ? ['#fb923c', '#fde047', '#ef4444'] : p.kind === 'arrow' ? ['#bbf7d0', '#86efac', '#ffffff'] : ['#d8b4fe', '#ffffff', '#fde047'];
+        M4.particles.push({ x: p.x + (rand() - 0.5) * 6, y: p.y + (rand() - 0.5) * 6, vx: -p.vx * 0.05, vy: -p.vy * 0.05, life: 0, max: 0.24, size: p.kind === 'fireball' ? 9 : 5, color: cols[Math.floor(rand() * cols.length)], grav: -40, shape: rand() < 0.5 ? 'star' : 'dot' });
+      }
+      if (p.life <= 0 || p.x < 0 || p.y < 0 || p.x > D.WORLD.w || p.y > D.WORLD.h) M4.projectiles.splice(i, 1);
+    }
+    if (M4.wipeT > 0) M4.wipeT -= dt;
+    if (M4._dirty) { M4._saveAcc = (M4._saveAcc || 0) + dt; if (M4._saveAcc >= 1.2) { M4._saveAcc = 0; M4._dirty = false; save(); } }
+  }
+
   M4.update = function (dt) {
     if (!M4.world) return;
+    if (M4.netRole === 'guest') { updateGuest(dt); return; }
     M4.time += dt;
     if (M4.wipeT > 0) { M4.wipeT -= dt; if (M4.wipeT <= 0) reviveParty(); }
     M4.mp = Math.min(100, M4.mp + 8.5 * dt);
     updateActive(dt);
     for (const h of M4.heroes) if (h.slot !== M4.active) updateAlly(h, dt);
+    updateAfter(dt);
     updateSpawns(dt);
     for (const e of M4.enemies) updateEnemy(e, dt);
     separateEnemies();
@@ -1594,13 +1832,14 @@
     updateWorldObjects(dt);
     if (M4.enemies.some(e => e.dead)) M4.enemies = M4.enemies.filter(e => !e.dead);
     if (M4.boss && M4.boss.dead) M4.boss = null;
+    if (global.M4Net) M4Net.tick(dt);
     /* 변경사항 자동 저장 (1.2초 간격) */
     if (M4._dirty) { M4._saveAcc = (M4._saveAcc || 0) + dt; if (M4._saveAcc >= 1.2) { M4._saveAcc = 0; M4._dirty = false; save(); } }
   };
 
   /* ============================================================ 디버그 (테스트용) */
   M4.debug = {
-    teleport(x, y) { M4.heroes.forEach((h, i) => { if (h.alive) { h.x = x + (i === 0 ? 0 : i === 1 ? -66 : 66); h.y = y + (i === 0 ? 0 : 38); } }); M4.cam.x = x; M4.cam.y = y; },
+    teleport(x, y) { const n = M4.heroes.length; M4.heroes.forEach((h, i) => { if (h.alive) { h.x = x + (i - (n - 1) / 2) * 48; h.y = y + (i % 2) * 38; } }); M4.cam.x = x; M4.cam.y = y; },
     spawn(kind, dx, dy) { const h = M4.heroes[M4.active]; return spawnEnemy(kind || 'slime', h.x + (dx || 120), h.y + (dy || 0), M4.regionKey || 'village', {}); },
     triggerQuiz(trigger) { M4.quizQueue.push({ trigger: trigger || 'super' }); },
     setGauge(v) { M4.quizGauge = v; },
@@ -1622,6 +1861,9 @@
 
   M4.WORLD_KEYS = BIOME_KEYS;
   M4.BIDX = BIDX;
+  M4.teleportParty = teleportParty;
+  M4.doAttack = doAttack;
+  M4.castSkill = castSkill;
   M4.resolveCircle = resolveCircle;
   M4.spawnDrop = spawnDrop;
   M4.addTelegraph = addTelegraph;

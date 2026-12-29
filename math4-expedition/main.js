@@ -34,11 +34,13 @@
     let dt = now - lastT; lastT = now;
     if (!isFinite(dt) || dt < 0) dt = 0.016;
     dt = Math.min(dt, 0.05);
+    let stopped = false;
+    if (M4.hitstop > 0) { M4.hitstop = Math.max(0, M4.hitstop - dt); stopped = true; }
     animT += dt;
 
     if (M4.screen === 'play') {
       const blocked = M4UI.isBlocking();
-      if (!blocked) {
+      if (!blocked && !stopped) {
         /* 입력 벡터 */
         if (joy.active) { M4.in.mx = joy.x; M4.in.my = joy.y; }
         else {
@@ -64,6 +66,9 @@
           item.q = M4.nextQuizQuestion();
           M4UI.openQuiz(item);
         }
+      } else if (global.M4Net && M4.screen === 'play' && M4.netRole === 'host') {
+        /* 퀴즈·상점으로 잠시 멈췄을 때도 호스트는 연결 유지·스냅샷을 계속 보내요 */
+        global.M4Net.tick(dt);
       }
       M4R.render(ctx);
       mmAcc += dt;
@@ -99,7 +104,9 @@
       } else if (k === 'e') {
         if (!M4UI.isBlocking()) M4.useSkill(1);
       } else if (k === 'b') {
-        if (M4UI.isBlocking()) M4UI.closeTopOverlay(); else M4UI.openShop('cos', M4.nearNpc);
+        if (M4UI.isBlocking()) M4UI.closeTopOverlay(); else M4UI.openShop(M4.nearNpc && M4.nearNpc.kind === 'forge' ? 'magic' : 'cos', M4.nearNpc);
+      } else if (k === 'r') {
+        if (!M4UI.isBlocking() && M4.superReady) M4.triggerSuperQuiz();
       } else if (k === 'm') {
         M4.flags.bigMap = !M4.flags.bigMap;
         const hud = document.getElementById('hud'); if (hud) hud.classList.toggle('bigmap', M4.flags.bigMap);
