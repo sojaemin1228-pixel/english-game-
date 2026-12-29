@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>4학년 수학 원정대 — RPG 수학 모험</title>
+<meta name="description" content="초등 4학년 1·2학기 12단원을 RPG 전투로 배우는 수학 원정대 — 42개 스테이지, 3일 코스, 3인 파티 레이드">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=1">
+</head>
+<body>
+<div id="bgFx" aria-hidden="true"></div>
+<canvas id="fxCanvas" aria-hidden="true"></canvas>
+<div id="popLayer" aria-hidden="true"></div>
+<div id="toastLayer" aria-live="polite"></div>
+
+<!-- ============================= 시작 화면 ============================= -->
+<section class="screen active" id="scr-start">
+  <div class="start-wrap">
+    <div class="title-hero">
+      <span class="chip-hero">초등 4학년 · 12단원 · 42스테이지 RPG</span>
+      <h1 class="logo">수학 원정대</h1>
+      <p class="tagline">수와 도형의 3일 대모험 — 수요일 1학기 탐험섬 · 목요일 2학기 도전섬 · 월요일 최종 마왕의 성</p>
+      <div class="hero-lineup" id="heroLineup" aria-hidden="true"></div>
+    </div>
+
+    <div class="start-grid">
+      <div class="panel start-panel">
+        <div class="panel-title"><span class="pt-ic">👥</span> 탐험가를 골라 주세요 <small>최대 3명 · 로그인 없이 바로 시작</small></div>
+        <div class="slot-cards" id="slotCards"></div>
+      </div>
+      <div class="panel start-panel">
+        <div class="panel-title"><span class="pt-ic">🎭</span> 직업을 골라 주세요 <small>직업마다 필살기·패시브가 달라요</small></div>
+        <div class="class-cards" id="classCards"></div>
+      </div>
+    </div>
+
+    <div class="start-actions">
+      <div class="mode-switch" id="modeSwitch" role="group" aria-label="게임 모드"></div>
+      <button class="btn-primary btn-huge" id="btnStart" type="button">⚔️ 모험 시작!</button>
+    </div>
+    <p class="start-foot">🔒 이 기기에만 자동 저장돼요 · 📱 선생님은 월드맵의 QR 버튼으로 학생 화면을 열 수 있어요</p>
+  </div>
+</section>
+
+<!-- ============================= 월드맵 ============================= -->
+<section class="screen" id="scr-map">
+  <header class="hud" id="hud"></header>
+  <div class="map-wrap">
+    <nav class="day-tabs" id="dayTabs" aria-label="3일 코스"></nav>
+    <div class="day-banner" id="dayBanner"></div>
+    <div class="map-content" id="mapContent"></div>
+  </div>
+</section>
+
+<!-- ============================= RPG 전투 ============================= -->
+<section class="screen" id="scr-battle">
+  <div class="battle-wrap">
+    <div class="battle-top">
+      <button class="icon-btn" id="btnFlee" type="button" title="월드맵으로 돌아가기">✕</button>
+      <div class="bt-title" id="btTitle"></div>
+      <div class="bt-progress" id="btProgress"></div>
+      <button class="icon-btn" id="btnSoundB" type="button" title="소리 켜기/끄기">🔊</button>
+    </div>
+
+    <div class="field theme-d1" id="field">
+      <div class="field-deco" id="fieldDeco" aria-hidden="true"></div>
+      <div class="enemy-side" id="enemySide"></div>
+      <div class="party-side" id="partySide"></div>
+      <div class="turn-banner" id="turnBanner"></div>
+      <div class="fx-pop" id="fxPop" aria-hidden="true"></div>
+    </div>
+
+    <div class="battle-bar" id="battleBar">
+      <button class="bbtn bbtn-skill" id="btnSkill" type="button"></button>
+      <button class="bbtn bbtn-potion" id="btnHeal" type="button"></button>
+      <button class="bbtn bbtn-potion" id="btnMana" type="button"></button>
+      <button class="bbtn bbtn-hint" id="btnHint" type="button"></button>
+    </div>
+
+    <div class="qcard" id="qcard">
+      <div class="qhead"><span class="qtag" id="qtag"></span><span class="qdiff" id="qdiff"></span></div>
+      <div class="qtext" id="qtext"></div>
+      <div class="qsvg" id="qsvg"></div>
+      <div class="qchoices" id="qchoices"></div>
+      <div class="qinput" id="qinput"></div>
+      <div class="qhints" id="qhints"></div>
+      <div class="qfeedback" id="qfeedback"></div>
+    </div>
+  </div>
+</section>
+
+<div id="modalRoot"></div>
+<div id="resultRoot"></div>
+
+<script src="qr.js"></script>
+<script src="svg.js"></script>
+<script src="questions.js"></script>
+<script src="game-data.js"></script>
+<script src="art.js"></script>
+<script src="app.js"></script>
+<script src="battle.js"></script>
+<script src="modals.js"></script>
+</body>
+</html>
