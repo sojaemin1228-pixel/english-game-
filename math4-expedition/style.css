@@ -336,9 +336,9 @@ body.shop-open #toastLayer { top: 120px; }
   .hud-btns { flex-direction: row; flex-wrap: wrap; gap: 4px; width: 92px; }
   .hud-btns button { width: 44px; height: 44px; font-size: 19px; border-radius: 12px; }
   #minimap { width: 84px; height: 53px; }
-  .hud-bottom { top: auto; bottom: calc(232px + env(safe-area-inset-bottom)); width: min(250px, 66vw); }
+  .hud-bottom { top: auto; bottom: calc(262px + env(safe-area-inset-bottom)); width: min(250px, 66vw); }
   .mini-bars { flex-direction: column; gap: 3px; }
-  .mini-bar { height: 12px; }
+  .mini-bar { flex: none; height: 12px; }
   .mini-bar span { font-size: 8.5px; }
   .key-hint { display: none; }
   .prompt { position: fixed; bottom: 214px; left: 50%; transform: translateX(-50%); font-size: 15px; animation: none; padding: 12px 18px; min-height: 44px; white-space: nowrap; }
@@ -374,7 +374,9 @@ body.shop-open #toastLayer { top: 120px; }
 @media (max-width: 860px) and (max-height: 500px) {
   /* 가로 모드 폰 */
   .hud-mid { flex-basis: auto; }
-  .hud-bottom { top: 40%; bottom: auto; }
+  .hud-bottom { top: auto; bottom: 10px; width: min(210px, 34vw); }
+  .mini-bar { height: 9px; }
+  .mini-bar span { font-size: 7.5px; }
   .boss-bar { top: 52px; }
 }
 @media (min-width: 861px) {

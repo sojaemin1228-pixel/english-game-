@@ -67,10 +67,11 @@
           M4UI.openQuiz(item);
         }
       } else if (global.M4Net && M4.screen === 'play' && M4.netRole === 'host') {
-        /* 퀴즈·상점으로 잠시 멈췄을 때도 호스트는 연결 유지·스냅샷을 계속 보내요 */
+        /* 퀴즈·상점으로 잠시 멈췄을 때도 호스트는 연결 유지·스낵샷을 계속 보내요 */
         global.M4Net.tick(dt);
       }
-      M4R.render(ctx);
+      /* 퀴즈·상점 오버레이가 화면을 덮고 있을 때는 캔버스 렌더링을 쉬어요 (반응 속도·배터리 절약) */
+      if (!blocked) M4R.render(ctx);
       mmAcc += dt;
       if (mmAcc > 0.08) { mmAcc = 0; const mm = document.getElementById('minimap'); if (mm) M4R.drawMinimap(mm); }
       uiAcc += dt;

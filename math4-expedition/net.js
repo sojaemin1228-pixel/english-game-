@@ -113,6 +113,7 @@
     seenSeq: new Set(), seenMid: new Set(),
     fxQueue: [], snapAcc: 0, relaySnapAcc: 0, pAcc: 0, pingAcc: 0, sweepAcc: 0, retryAcc: 0, hostCheckAcc: 0,
     eMirror: new Map(), projMirror: [], gaugeHoldUntil: 0, joinT0: 0, joinWarned: false,
+    snapPerfAt: 0,
     __sndPatched: false, qrCode: '', qrUrl: '', lastSnapRecvCount: 0,
 
     /* ---------------------------------------------------------- helpers */
@@ -784,19 +785,42 @@
         this.pAcc = 0;
         this.sendGuestMsg({ k: 'p', x: Math.round(me.x), y: Math.round(me.y), fc: Math.round(me.face * 100) / 100, mv: me.moving ? 1 : 0, wk: Math.round((me.walkT % 100) * 10) / 10, d: me.dashT > 0 ? 1 : 0 });
       }
-      /* 원격 영웅 보간 */
-      const k = Math.min(1, dt * 14);
+      /* 원격 영웅·몬스터 보간: 스냅샷 목표 + 추정 속도로 짧게 예측(데드레코닝) 후 지수 보간 */
+      const nowP = (typeof performance !== 'undefined' ? performance.now() : Date.now());
+      const sinceSnap = this.snapPerfAt ? Math.min(0.14, Math.max(0, (nowP - this.snapPerfAt) / 1000)) : 0;
+      const k = 1 - Math.exp(-dt * 15);
       for (const h of M4.heroes) {
         if (h === me) { h.atkAnim = Math.max(0, h.atkAnim - dt); h.flash = Math.max(0, h.flash - dt); h.petT += dt; if (h.dashT > 0) h.dashT = Math.max(0, h.dashT - dt); continue; }
-        if (h._tx !== undefined) { h.x += (h._tx - h.x) * k; h.y += (h._ty - h.y) * k; }
+        if (h._tx !== undefined) {
+          const lead = Math.min(sinceSnap, 0.11);
+          const ex = h._tx + (h._evx || 0) * lead, ey = h._ty + (h._evy || 0) * lead;
+          const dx = ex - h.x, dy = ey - h.y, dd = Math.hypot(dx, dy);
+          if (dd > 320) { h.x = ex; h.y = ey; }
+          else { h.x += dx * k; h.y += dy * k; }
+        }
+        if (h._faceT !== undefined) {
+          let df = h._faceT - h.face; while (df > Math.PI) df -= Math.PI * 2; while (df < -Math.PI) df += Math.PI * 2;
+          h.face += df * Math.min(1, dt * 14);
+        }
         if (h._moving) h.walkT += dt;
         h.petT += dt;
         h.atkAnim = Math.max(0, h.atkAnim - dt);
         if (h.flash > 0) h.flash = Math.max(0, h.flash - dt);
       }
       /* 몬스터 보간 */
+      const ke = 1 - Math.exp(-dt * 13);
       for (const e of M4.enemies) {
-        if (e._tx !== undefined) { e.x += (e._tx - e.x) * k; e.y += (e._ty - e.y) * k; }
+        if (e._tx !== undefined) {
+          const lead = Math.min(sinceSnap, 0.11);
+          const ex = e._tx + (e._evx || 0) * lead, ey = e._ty + (e._evy || 0) * lead;
+          const dx = ex - e.x, dy = ey - e.y, dd = Math.hypot(dx, dy);
+          if (dd > 360) { e.x = ex; e.y = ey; }
+          else { e.x += dx * ke; e.y += dy * ke; }
+        }
+        /* 지연 감소 체력바(잔상) */
+        if (e.hpLag === undefined) e.hpLag = e.hp;
+        if (e.hpLag < e.hp) e.hpLag = e.hp;
+        else if (e.hpLag > e.hp) e.hpLag = Math.max(e.hp, e.hpLag - (e.maxHp * 0.16 + 24) * dt - (e.hpLag - e.hp) * Math.min(1, dt * 2.4));
         e.animT += dt;
         if (e.flash > 0) e.flash = Math.max(0, e.flash - dt);
         if (e.spawnT > 0) e.spawnT = Math.max(0, e.spawnT - dt);
@@ -872,6 +896,9 @@
     applySnap(msg) {
       const M4 = global.M4;
       if (!M4.world) return;
+      const nowP = (typeof performance !== 'undefined' ? performance.now() : Date.now());
+      const iv = this.snapPerfAt ? Math.min(0.5, Math.max(0.03, (nowP - this.snapPerfAt) / 1000)) : 0.1;
+      this.snapPerfAt = nowP;
       if (typeof msg.t === 'number') M4.time = msg.t;
       const mySlot = this.mySlot;
       /* 1) 영웅 */
@@ -889,9 +916,16 @@
           continue;
         }
         const first = h._tx === undefined;
-        h._tx = hs.x; h._ty = hs.y;
-        if (first) { h.x = hs.x; h.y = hs.y; }
-        h.face = hs.fc; h._moving = !!hs.mv; h.walkT = hs.wk || h.walkT;
+        const jumpH = !first && Math.hypot(hs.x - h._tx, hs.y - h._ty) > 260;
+        if (!first && iv > 0.01) {
+          let nvx = (hs.x - h._tx) / iv, nvy = (hs.y - h._ty) / iv;
+          const nl = Math.hypot(nvx, nvy); if (nl > 750) { nvx *= 750 / nl; nvy *= 750 / nl; }
+          h._evx = h._evx === undefined ? nvx : h._evx * 0.35 + nvx * 0.65;
+          h._evy = h._evy === undefined ? nvy : h._evy * 0.35 + nvy * 0.65;
+        }
+        h._tx = hs.x; h._ty = hs.y; h._faceT = hs.fc;
+        if (first || jumpH) { h.x = hs.x; h.y = hs.y; h.face = hs.fc; h._evx = 0; h._evy = 0; }
+        h._moving = !!hs.mv; h.walkT = hs.wk || h.walkT;
         h.hp = hs.hp; h.maxHp = hs.mx; h.alive = !!hs.al; h.downT = hs.dn || 0;
         h.name = hs.n; h.level = hs.lv || 1;
         if (h.cls !== hs.c) { h.cls = hs.c; h.clsDef = D.CLASSES[hs.c] || D.CLASSES.knight; }
@@ -909,13 +943,21 @@
           const def = D.MONSTERS[es.k];
           e = {
             uid: es.u, kind: es.k, def: def || { r: 26, color: '#f87171', name: es.k }, name: def ? def.name : es.k,
-            x: es.x, y: es.y, _tx: es.x, _ty: es.y, r: def ? def.r : 26, hp: es.h, maxHp: es.m,
+            x: es.x, y: es.y, _tx: es.x, _ty: es.y, r: def ? def.r : 26, hp: es.h, maxHp: es.m, hpLag: es.h,
             shielded: !!es.s, phaseIdx: es.p || 0, elite: !!(def && def.elite), boss: !!(def && def.boss), passive: !!(def && def.passive),
             flash: es.f ? 0.14 : 0, freeze: es.fr ? 0.3 : 0, stun: es.st ? 0.3 : 0, facing: es.fc || 1,
             spawnT: 0, animT: Math.random() * 10, windupT: 0, invulnT: 0, dead: false
           };
           this.eMirror.set(es.u, e); M4.enemies.push(e);
         } else {
+          const exd = es.x - e._tx, eyd = es.y - e._ty;
+          if (Math.hypot(exd, eyd) > 300) { e.x = es.x; e.y = es.y; e._evx = 0; e._evy = 0; }
+          else if (iv > 0.01) {
+            let nvx = exd / iv, nvy = eyd / iv;
+            const nl = Math.hypot(nvx, nvy); if (nl > 900) { nvx *= 900 / nl; nvy *= 900 / nl; }
+            e._evx = e._evx === undefined ? nvx : e._evx * 0.35 + nvx * 0.65;
+            e._evy = e._evy === undefined ? nvy : e._evy * 0.35 + nvy * 0.65;
+          }
           e._tx = es.x; e._ty = es.y; e.hp = es.h; e.maxHp = es.m;
           e.shielded = !!es.s; e.phaseIdx = es.p || 0;
           if (es.f) e.flash = 0.14;
