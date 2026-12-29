@@ -411,7 +411,7 @@
       const got = App.dayStars(s, d.day), tot = list.length * 3;
       return `<button class="day-tab theme-${d.theme} ${st.day === d.day ? 'on' : ''}" data-day="${d.day}" type="button">
         <span class="dt-ic">${d.icon}</span>
-        <span class="dt-txt"><b>${d.weekday} · ${d.name}</b><small>클리어 ${cleared}/${list.length} · ⭐ ${got}/${tot}</small></span>
+        <span class="dt-txt"><b>${d.name}</b><small>클리어 ${cleared}/${list.length} · ⭐ ${got}/${tot}</small></span>
       </button>`;
     }).join('');
     $$('#dayTabs .day-tab').forEach(b => b.addEventListener('click', () => { st.day = +b.dataset.day; App.save(); Snd.play('click'); App.renderMap(); }));
@@ -423,7 +423,7 @@
       <div class="db-left">
         <span class="db-ic">${d.icon}</span>
         <div>
-          <span class="db-week">${d.weekday} 코스 · ${d.sub}</span>
+          <span class="db-week">${d.day}일차 코스 · ${d.sub}</span>
           <h2>${d.name}</h2>
           <p class="db-desc">${d.desc}</p>
         </div>

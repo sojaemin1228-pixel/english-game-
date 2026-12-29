@@ -294,7 +294,7 @@
       const list = stagesOfDay(d);
       const cl = list.filter(x => slot.stages[x.id] && slot.stages[x.id].cleared).length;
       const stars = App.dayStars(slot, d), tot = list.length * 3;
-      return `<div class="hall-day"><span>${DAYS[d - 1].icon} ${DAYS[d - 1].weekday} · ${DAYS[d - 1].name}</span><b>${cl}/${list.length} 클리어</b><small>⭐ ${stars}/${tot}</small></div>`;
+      return `<div class="hall-day"><span>${DAYS[d - 1].icon} ${DAYS[d - 1].name}</span><b>${cl}/${list.length} 클리어</b><small>⭐ ${stars}/${tot}</small></div>`;
     }).join('');
     const slotSummary = st.slots.map((sl, i) => `<div class="hall-slot ${i === st.activeSlot ? 'on' : ''}"><span class="hs-av">${App.heroArt(sl)}</span><div><b>${esc(sl.name)}</b><small>Lv.${sl.level} · ${CLASSES[sl.cls].name} · 클리어 ${App.clearedCount(sl)} · 배지 ${sl.badges.length} · ⭐ ${App.totalStars(sl)}</small></div></div>`).join('');
     const html = `
@@ -304,7 +304,7 @@
           <div class="hall-medal">${master ? '👹' : '🏅'}</div>
           <div class="hall-title">
             <b>${master ? '수학 원정대 마스터 — 3일 수료!' : `최종 마왕의 성 정복까지 ${checks.length - done}개 남았어요!`}</b>
-            <small>${master ? `${esc(slot.name)}이(가) 수·목·월 3일 동안 12단원 42스테이지를 모두 정복했어요!` : '1·2학기 보스와 드래곤, 최종 마왕을 물리치면 3일 수료 배지가 반짝여요.'}</small>
+            <small>${master ? `${esc(slot.name)}이(가) 3일 동안 12단원 42스테이지를 모두 정복했어요!` : '1·2학기 보스와 드래곤, 최종 마왕을 물리치면 3일 수료 배지가 반짝여요.'}</small>
           </div>
         </div>
         <div class="hall-days">${byDay}</div>
@@ -359,7 +359,7 @@
       const bonus = (dd.xpMul > 1 ? Math.round((dd.xpMul - 1) * 100) : 0);
       const html = `
         <div class="prebattle ${stage.boss ? 'boss' : ''}">
-          <div class="pb-head"><span class="pb-day">${day.icon} ${day.weekday} · ${day.name} · ${esc(stage.tierName)}</span><h3>${esc(stage.name)}</h3></div>
+          <div class="pb-head"><span class="pb-day">${day.icon} ${day.name} · ${esc(stage.tierName)}</span><h3>${esc(stage.name)}</h3></div>
           <div class="pb-body">
             <div class="pb-art ${stage.boss ? 'boss' : ''}">${Art.monster(stage.enemy)}</div>
             <div class="pb-info">
@@ -438,7 +438,7 @@
           <div class="rc-burst">${r.victory ? (r.perfect ? '💎' : '🏆') : '💫'}</div>
           <div class="rc-ribbon">${r.victory ? (r.perfect ? 'PERFECT VICTORY!' : 'VICTORY!') : '아쉬운 패배...'}</div>
           <div class="rc-sub2">오늘의 활동 요약 카드</div>
-          <div class="rc-stage">${day.icon} ${day.weekday} · ${day.name} — <b>${esc(stage.tierName)} · ${esc(stage.name)}</b></div>
+          <div class="rc-stage">${day.icon} ${day.name} — <b>${esc(stage.tierName)} · ${esc(stage.name)}</b></div>
           ${r.victory ? `<div class="rc-stars">${App.starsHtml(r.stars)}</div>` : ''}
           <div class="rc-diff"><span class="btt-diff" style="--dc:${dd.color}">${dd.id === 'all' ? '🎯 전체 모드 (자연 진행)' : `${dd.icon} ${dd.name} 모드${bonus ? ` · 보상 +${bonus}%` : ''}`}</span>${r.relay ? '<span class="btt-diff party">🤝 3인 파티 릴레이</span>' : ''}</div>
           <div class="rc-stats">
