@@ -213,13 +213,76 @@ label{font-weight:900;color:#3a4a7a;display:block;margin:10px 0 6px}
 @keyframes chestOpen{0%{transform:scale(1) rotate(0)}30%{transform:scale(1.15) rotate(-6deg)}55%{transform:scale(1.2) rotate(6deg)}100%{transform:scale(1.35)}}
 #lootOverlay .chest{font-size:110px;animation:chestOpen 1s forwards}
 @media(max-width:640px){.shopItem{flex-wrap:wrap}.shopItem .btns{flex-direction:row}}
+
+/* ===== v5: BLOX 월드 (로블록스 느낌) ===== */
+body{background:linear-gradient(180deg,#35b6ff 0%,#7fd8ff 34%,#b8f1c8 78%,#5ecb6e 100%) fixed}
+body::before{content:'';position:fixed;inset:0;pointer-events:none;opacity:.16;
+  background-image:radial-gradient(circle at 50% 42%,#fff 0 7px,rgba(0,0,0,.35) 8px,transparent 10px);
+  background-size:44px 44px}
+#app{position:relative;z-index:1}
+h1{font-size:clamp(32px,6vw,52px);color:#fff;-webkit-text-stroke:2px #14532d;
+  text-shadow:0 4px 0 #14532d,0 8px 18px rgba(0,0,0,.35);letter-spacing:-1.5px}
+.sub{color:#083b5c;background:rgba(255,255,255,.82);display:table;margin:8px auto 12px;
+  padding:6px 18px;border-radius:99px;box-shadow:0 3px 0 rgba(0,0,0,.18)}
+.card{border-radius:26px;border:4px solid #fff;box-shadow:0 8px 0 rgba(20,83,45,.35),0 18px 34px rgba(0,0,0,.28)}
+.btn{background:linear-gradient(180deg,#5ee06e,#22b83a);box-shadow:0 6px 0 #12802a,inset 0 2px 0 rgba(255,255,255,.55);
+  border-radius:18px;font-size:22px;letter-spacing:.5px}
+.btn2{background:linear-gradient(180deg,#38c8ff,#0e8fe8);box-shadow:0 6px 0 #0a5f9e,inset 0 2px 0 rgba(255,255,255,.55);border-radius:18px}
+.btn3{background:#fff;color:#14532d;border:3px solid #b9e7c2;box-shadow:0 4px 0 #b9e7c2;border-radius:18px}
+#currencyBar{display:flex;gap:10px;justify-content:center;margin:0 0 12px;flex-wrap:wrap}
+.curPill{background:#23272e;color:#fff;border-radius:99px;padding:8px 18px 8px 12px;font-weight:900;font-size:19px;
+  display:flex;align-items:center;gap:8px;box-shadow:0 4px 0 rgba(0,0,0,.4),inset 0 2px 0 rgba(255,255,255,.25)}
+.curPill .ic{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px}
+.curPill.coin .ic{background:radial-gradient(circle at 35% 30%,#ffe98a,#f5b301)}
+.curPill.gem .ic{background:radial-gradient(circle at 35% 30%,#b8f6ff,#00c2ff);border-radius:9px;transform:rotate(45deg)}
+.curPill.gem .ic span{transform:rotate(-45deg)}
+.curPill.lvlPill{background:#fff;color:#14532d}
+.avatarBig{width:118px;height:138px;border-radius:24px;border:4px solid #23272e;
+  background:linear-gradient(180deg,#aee9ff 0 62%,#5ecb6e 62% 100%);
+  background-image:radial-gradient(circle at 50% 40%,rgba(255,255,255,.5) 0 4px,transparent 6px),linear-gradient(180deg,#aee9ff 0 62%,#5ecb6e 62% 100%);
+  background-size:22px 22px,100% 100%;box-shadow:0 6px 0 rgba(0,0,0,.3);overflow:visible}
+.pick{border-radius:14px;border:3px solid #d7e6dc;background:linear-gradient(180deg,#f2fbff,#e2f4e6);box-shadow:0 3px 0 #c4dccb}
+.pick.sel{border-color:#22b83a;background:#dcffd9;box-shadow:0 3px 0 #12802a}
+.mapTitle{color:#14532d;font-size:26px}
+.mapGroup{font-size:19px;color:#0b4d6e;background:#e8f7ff;border-radius:12px;padding:7px 12px}
+.stage{border-radius:20px;border:4px solid rgba(255,255,255,.85);min-height:150px;padding:0 0 12px;overflow:hidden;
+  box-shadow:0 6px 0 rgba(0,0,0,.3);display:flex;flex-direction:column}
+.stage .thumb{height:74px;display:flex;align-items:center;justify-content:center;font-size:52px;position:relative;
+  background-image:radial-gradient(circle at 50% 40%,rgba(255,255,255,.45) 0 5px,transparent 7px);background-size:26px 26px;
+  border-bottom:5px solid rgba(0,0,0,.22)}
+.stage .sn{margin-top:9px;font-size:17px;text-shadow:0 2px 0 rgba(0,0,0,.3)}
+.stage .playPill{margin:8px auto 0;background:#22b83a;color:#fff;font-weight:900;border-radius:99px;
+  padding:6px 22px;font-size:16px;box-shadow:0 4px 0 #12802a,inset 0 2px 0 rgba(255,255,255,.5)}
+.stage.locked .playPill{background:#8a94a6;box-shadow:0 4px 0 #5d6675}
+.stage.cleared{border-color:#ffe14d}
+.stage .stamp{background:#ffe14d;color:#7a5200;z-index:2}
+#scene{height:230px;border:4px solid #fff;box-shadow:inset 0 -34px 0 rgba(0,0,0,.18),0 6px 0 rgba(0,0,0,.25)}
+#scene .blockPlat{position:absolute;bottom:22px;width:15%;height:26px;border-radius:6px;
+  background:linear-gradient(180deg,#7ee787 0 34%,#a9743f 34% 100%);box-shadow:0 5px 0 rgba(0,0,0,.28)}
+#scene .blockPlat::before{content:'';position:absolute;inset:2px 6px auto;height:8px;
+  background-image:radial-gradient(circle,#fff9 0 3px,transparent 4px);background-size:16px 8px}
+#sceneHero{bottom:44px}#scenePet{bottom:40px}#sceneMon{bottom:42px}
+.fighter{background:linear-gradient(180deg,#eaf7ff,#e6ffe9);border:3px solid #cdeeda;border-radius:22px}
+.choice{border-radius:18px;border:3px solid #b9dcff;background:linear-gradient(180deg,#fff,#eaf4ff);box-shadow:0 4px 0 #b9dcff}
+.choice.right{background:#c9f5d8;box-shadow:0 4px 0 #37d67a}
+.choice.wrong{background:#ffd6d6;box-shadow:0 4px 0 #ff5c5c}
+.item{border-radius:16px;background:linear-gradient(180deg,#fff8e6,#ffe9b8);box-shadow:0 3px 0 #ffd27a}
+.shopItem{border-radius:18px;box-shadow:0 3px 0 rgba(0,0,0,.12)}
+#shopPanel{background:linear-gradient(180deg,#fff8e6,#fff);border:3px solid #ffd27a}
+#dressPanel{background:linear-gradient(180deg,#eaf7ff,#f3eaff);border:3px solid #7fd8ff}
+.rankChip{border:2px solid #b9e7c2}
+.bloxAvatar,.bloxMon{display:inline-block;line-height:0;vertical-align:middle}
+.fname{margin-bottom:16px;position:relative;z-index:3}
+.bloxAvatar svg,.bloxMon svg{overflow:visible}
+@media(max-width:640px){.row{flex-wrap:wrap}.row>*{min-width:150px}.avatarBig{width:96px;height:118px}.stage{min-height:138px}.stage .thumb{height:62px;font-size:44px}#scene{height:205px}}
 </style>
 </head>
 <body>
 <div id="app">
   <div id="home">
-    <h1>⚔️ 수학 퀘스트 RPG</h1>
-    <div class="sub">4학년 수학 12단원 스테이지 모험 · 문제를 맞히면 공격! <span style="opacity:.75">v3 · 난이도 믹스!</span></div>
+    <h1>🧱 수학 퀘스트 BLOX</h1>
+    <div class="sub">블록 월드에서 4학년 수학 12단원 모험! 문제를 맞히면 공격! <span style="opacity:.75">v5 · 블록 아바타!</span></div>
+    <div id="currencyBar"></div>
     <div class="card">
       <div class="profile">
         <div class="avatarBig" id="avatarBig"><span id="avatarView">🦊</span></div>
@@ -237,10 +300,10 @@ label{font-weight:900;color:#3a4a7a;display:block;margin:10px 0 6px}
       <div class="pickrow" id="avatarPick"></div>
       <div class="pickrow" id="hatPick"></div>
       <div class="pickrow" id="petPick"></div>
-      <button class="btn3" id="dressBtn" style="margin:6px 0">👗 캐릭터 꾸미기 (망토·안경·날개·오라·펫)</button>
+      <button class="btn3" id="dressBtn" style="margin:6px 0">🧱 내 아바타 꾸미기 (망토·안경·날개·오라·옷·펫)</button>
       <div id="dressPanel" class="hidden"></div>
       <div class="row">
-        <button class="btn2" id="shopBtn">🛒 상점 (장비·포션)</button>
+        <button class="btn2" id="shopBtn">🛍️ 아바타 상점 (장비·포션)</button>
         <button class="btn3" id="questBtn">📜 오늘의 퀘스트</button>
       </div>
       <div id="shopPanel" class="hidden"></div>
@@ -253,14 +316,14 @@ label{font-weight:900;color:#3a4a7a;display:block;margin:10px 0 6px}
           <button class="btn3" id="joinBtn" style="flex:1">참가</button>
         </div>
       </div>
-      <h2 class="mapTitle">🗺️ 스테이지 맵</h2>
+      <h2 class="mapTitle">🎮 월드 선택 — 플레이할 월드를 골라요!</h2>
       <div class="mapGroup">🌸 1학기 대륙</div>
       <div class="stageGrid" id="stages1"></div>
       <div class="mapGroup">🍂 2학기 대륙</div>
       <div class="stageGrid" id="stages2"></div>
       <div class="mapGroup">👑 챔피언 던전</div>
       <div class="stageGrid" id="stages3"></div>
-      <div class="note">스테이지마다 몬스터 3마리와 보스 1마리! 문제를 맞히면 공격, 틀리면 반격을 받아요.<br>
+      <div class="note">월드마다 블록 몬스터 3마리와 보스 1마리! 문제를 맞히면 공격, 틀리면 반격을 받아요.<br>
       레벨·장비·진도는 <b>이 기기에만</b> 저장돼요. 다음에 할 때도 <b>같은 태블릿</b>으로 접속해야 이어집니다.</div>
     </div>
   </div>
@@ -375,7 +438,8 @@ const saveP=()=>{try{localStorage.setItem('mq_profile',JSON.stringify(P));}catch
 const levelOf=xp=>Math.min(7,1+Math.floor(Math.sqrt(xp/120)));
 function renderProfile(){
   const lv=levelOf(P.xp),cur=(lv-1)*(lv-1)*120,next=lv>=7?cur:lv*lv*120;
-  $('avatarView').innerHTML=heroHTML(54);
+  $('avatarView').innerHTML=heroHTML(58);
+  const cb=$('currencyBar');if(cb)cb.innerHTML='<span class="curPill coin"><span class="ic">🪙</span>'+(P.coins||0)+'</span><span class="curPill gem"><span class="ic"><span>💎</span></span>'+(P.gems||0)+'</span><span class="curPill lvlPill">⭐ Lv.'+levelOf(P.xp)+' '+TITLES[levelOf(P.xp)-1]+'</span>';
   $('lvlView').textContent='Lv.'+lv+' '+TITLES[lv-1];
   $('xpFill').style.width=(lv>=7?100:Math.round((P.xp-cur)/(next-cur)*100))+'%';
   $('xpText').textContent=lv>=7?'최고 레벨! 총 '+P.xp+' XP':'XP '+P.xp+' / 다음 레벨까지 '+(next-P.xp);
@@ -701,6 +765,7 @@ if(P.charms===undefined)P.charms=1;
 if(!P.style)P.style={cape:'',glasses:'',wings:'',aura:'',outfit:'',petAcc:''};
 if(!P.styleOwned)P.styleOwned=[];
 if(P.boxOpened===undefined)P.boxOpened=0;
+if(P.gems===undefined)P.gems=Object.keys(P.cleared||{}).length*5;
 const WEAPONS=[['🪵 나무 막대',0,0,0],['✏️ 연필 검',80,6,0],['📐 삼각자 검',200,12,1],['🌟 별빛 지팡이',420,20,2],['👑 왕의 계산기 검',800,30,3]];
 const ARMORS=[['👕 모험가 옷',0,0,0],['🧥 튼튼한 조끼',80,3,0],['🛡️ 숫자 방패 갑옷',200,6,1],['💎 보석 갑옷',420,10,2],['🌈 무지개 갑옷',800,15,3]];
 const ACCS=[['🎀 리본',0,0,0],['🍀 행운 클로버',100,5,1],['🔮 마법 구슬',260,10,2],['👑 황금 왕관',600,18,3]];
@@ -712,17 +777,53 @@ const maxHp=()=>100+levelOf(P.xp)*12+P.gearPlus.armor*6;
 const coinBonus=()=>1+(ACCS[P.gear.acc][2]+P.gearPlus.acc*3+(SET_BONUS[setGrade()]?SET_BONUS[setGrade()].coin:0))/100;
 const enhCost=(slot)=>{const items=slot==='weapon'?WEAPONS:slot==='armor'?ARMORS:ACCS;return 40+P.gearPlus[slot]*50+items[P.gear[slot]][3]*40;};
 const petEvo=()=>P.kills>=30?3:P.kills>=10?2:1;
+const AVA_SKIN={'🦊':'#ffb26b','🐰':'#ffe3ee','🐼':'#ffffff','🦁':'#ffd94d','🐯':'#ffb340','🦄':'#f3d9ff','🐲':'#9be8a8','🤖':'#cfd8e6'};
+const OUTFIT_COLOR={'':'#0e8fe8','🔴':'#e83a3a','🔵':'#1b3fae','🟣':'#7b2ff7','⭐':'#f5b301'};
 function heroHTML(size){
   const st=P.style||{};const wp=WEAPONS[P.gear.weapon][0].split(' ')[0];const plus=P.gearPlus.weapon;
-  return '<span class="heroWrap" style="font-size:'+size+'px">'+
+  const skin=AVA_SKIN[P.avatar]||'#ffd9a0';const torso=OUTFIT_COLOR[st.outfit]||'#0e8fe8';
+  const w=Math.round(size*1.5),h=Math.round(size*1.9);
+  const svg='<svg width="'+w+'" height="'+h+'" viewBox="0 0 120 152" xmlns="http://www.w3.org/2000/svg">'+
+    (st.cape?'<rect x="16" y="58" width="88" height="66" rx="8" fill="#c62828"/>':'')+
+    '<rect x="8" y="62" width="20" height="48" rx="6" fill="'+skin+'" stroke="rgba(0,0,0,.18)" stroke-width="2"/>'+
+    '<rect x="92" y="62" width="20" height="48" rx="6" fill="'+skin+'" stroke="rgba(0,0,0,.18)" stroke-width="2"/>'+
+    '<rect x="34" y="108" width="22" height="40" rx="5" fill="#2e9e4f" stroke="rgba(0,0,0,.18)" stroke-width="2"/>'+
+    '<rect x="64" y="108" width="22" height="40" rx="5" fill="#2e9e4f" stroke="rgba(0,0,0,.18)" stroke-width="2"/>'+
+    '<rect x="28" y="58" width="64" height="54" rx="7" fill="'+torso+'" stroke="rgba(0,0,0,.2)" stroke-width="2"/>'+
+    '<text x="60" y="97" font-size="30" text-anchor="middle">'+(st.outfit==='⭐'?'⭐':P.avatar)+'</text>'+
+    '<rect x="30" y="4" width="60" height="54" rx="9" fill="'+skin+'" stroke="rgba(0,0,0,.2)" stroke-width="2"/>'+
+    '<circle cx="48" cy="30" r="4.5" fill="#23272e"/><circle cx="72" cy="30" r="4.5" fill="#23272e"/>'+
+    '<path d="M48 42 Q60 52 72 42" fill="none" stroke="#23272e" stroke-width="3.5" stroke-linecap="round"/>'+
+    '<circle cx="40" cy="40" r="5" fill="rgba(255,120,150,.55)"/><circle cx="80" cy="40" r="5" fill="rgba(255,120,150,.55)"/>'+
+    (st.glasses?'<text x="60" y="38" font-size="34" text-anchor="middle">'+st.glasses+'</text>':'')+
+    (P.hat?'<text x="60" y="6" font-size="40" text-anchor="middle">'+P.hat+'</text>':'')+
+    '</svg>';
+  return '<span class="heroWrap bloxAvatar" style="font-size:'+size+'px">'+
     (st.aura?'<span class="aura" style="background:'+(AURA_BG[st.aura]||AURA_BG['💛'])+'"></span>':'')+
-    (st.wings?'<span class="layer" style="left:-52%;top:-6%;font-size:.72em">'+st.wings+'</span>':'')+
-    (st.cape?'<span class="layer" style="left:-40%;bottom:-8%;font-size:.62em">'+st.cape+'</span>':'')+
-    '<span class="faceMain">'+P.avatar+'</span>'+
-    (P.hat?'<span class="layer" style="left:50%;top:-46%;transform:translateX(-50%);font-size:.6em">'+P.hat+'</span>':'')+
-    (st.glasses?'<span class="layer" style="left:50%;top:6%;transform:translateX(-50%);font-size:.52em">'+st.glasses+'</span>':'')+
-    (st.outfit?'<span class="outfitDot">'+st.outfit+'</span>':'')+
-    '<span class="weaponFx'+(plus>=5?' plusMax':plus>=2?' plusGlow':'')+'">'+wp+'</span></span>';
+    (st.wings?'<span class="layer" style="left:-46%;top:2%;font-size:.72em">'+st.wings+'</span>':'')+
+    '<span class="faceMain" style="position:relative;z-index:2">'+svg+'</span>'+
+    '<span class="weaponFx'+(plus>=5?' plusMax':plus>=2?' plusGlow':'')+'" style="right:-30%;bottom:8%">'+wp+'</span></span>';
+}
+const MON_COLORS=['#7ee787','#c3a6ff','#ffb26b','#7fd8f7','#ff9db0','#ffe066','#9be8a8','#f3d9ff'];
+function monHTML(emoji,size,boss){
+  let hash=0;for(const ch of emoji)hash+=ch.codePointAt(0);
+  const body=MON_COLORS[hash%MON_COLORS.length];
+  const w=Math.round(size*1.35),h=Math.round(size*1.6);
+  const svg='<svg width="'+w+'" height="'+h+'" viewBox="0 0 120 142" xmlns="http://www.w3.org/2000/svg">'+
+    '<polygon points="26,20 38,2 46,22" fill="#5d4037"/><polygon points="94,20 82,2 74,22" fill="#5d4037"/>'+
+    '<rect x="6" y="66" width="18" height="42" rx="6" fill="'+body+'" stroke="rgba(0,0,0,.2)" stroke-width="2"/>'+
+    '<rect x="96" y="66" width="18" height="42" rx="6" fill="'+body+'" stroke="rgba(0,0,0,.2)" stroke-width="2"/>'+
+    '<rect x="36" y="106" width="20" height="32" rx="5" fill="#455a64" stroke="rgba(0,0,0,.2)" stroke-width="2"/>'+
+    '<rect x="64" y="106" width="20" height="32" rx="5" fill="#455a64" stroke="rgba(0,0,0,.2)" stroke-width="2"/>'+
+    '<rect x="24" y="60" width="72" height="50" rx="8" fill="'+body+'" stroke="rgba(0,0,0,.22)" stroke-width="2"/>'+
+    '<text x="60" y="97" font-size="32" text-anchor="middle">'+emoji+'</text>'+
+    '<rect x="26" y="14" width="68" height="48" rx="9" fill="'+body+'" stroke="rgba(0,0,0,.22)" stroke-width="2"/>'+
+    '<circle cx="47" cy="36" r="6" fill="#fff"/><circle cx="73" cy="36" r="6" fill="#fff"/>'+
+    '<circle cx="47" cy="37" r="3" fill="#c62828"/><circle cx="73" cy="37" r="3" fill="#c62828"/>'+
+    '<path d="M46 52 L54 46 L60 52 L66 46 L74 52" fill="none" stroke="#23272e" stroke-width="3" stroke-linejoin="round"/>'+
+    (boss?'<text x="60" y="12" font-size="34" text-anchor="middle">👑</text>':'')+
+    '</svg>';
+  return '<span class="bloxMon">'+svg+'</span>';
 }
 function petHTML(size){
   const evo=petEvo();const acc=(P.style||{}).petAcc||'';
@@ -757,7 +858,7 @@ function questReset(){if(P.quest.date!==todayStr()){P.quest={date:todayStr(),kil
 const QUESTS=[['kills','몬스터 5마리 물리치기',5,60],['combo','5연속 정답 콤보',5,80],['stages','스테이지 1개 클리어',1,100]];
 function renderHome(){
   questReset();renderProfile();
-  $('statLine').textContent='🪙 '+P.coins+'코인 · ⚔️ 공격력 '+atk()+' · 🛡️ 방어력 '+def()+' · ❤️ HP '+maxHp()+' · ⭐ 총점 '+P.score+(SET_BONUS[setGrade()]?' · ✨ '+SET_BONUS[setGrade()].label+' 효과 중!':'');
+  $('statLine').textContent='🪙 '+P.coins+'코인 · 💎 '+P.gems+'젬 · ⚔️ 공격력 '+atk()+' · 🛡️ 방어력 '+def()+' · ❤️ HP '+maxHp()+' · ⭐ 총점 '+P.score+(SET_BONUS[setGrade()]?' · ✨ '+SET_BONUS[setGrade()].label+' 효과 중!':'');
   const lv=levelOf(P.xp);
   $('petPick').innerHTML=PETS.map(([e,need,nm])=>'<button class="pick'+(P.pet===e?' sel':'')+(lv<need?' locked':'')+'" data-pet="'+e+'" data-need="'+need+'" title="'+nm+'">'+e+(lv<need?'<span class="lk">Lv.'+need+'</span>':'')+'</button>').join('');
   const grids=[$('stages1'),$('stages2'),$('stages3')];
@@ -768,7 +869,8 @@ function renderHome(){
     b.className='stage'+(un?'':' locked')+(P.cleared[i]?' cleared':'');
     b.style.background=s.bg;
     b.innerHTML=(P.cleared[i]?'<span class="stamp">클리어 ✓</span>':un?'':'<span class="lock">🔒</span>')+
-      '<div class="se">'+s.emoji+'</div><div class="sn">'+(i+1)+'. '+s.name+'</div><div class="su">'+(s.unit||'전 단원 종합')+'</div>';
+      '<div class="thumb">'+s.emoji+'</div><div class="sn">'+(i+1)+'. '+s.name+'</div><div class="su">'+(s.unit||'전 단원 종합')+'</div>'+
+      '<span class="playPill">'+(un?'▶ 플레이':'🔒 잠김')+'</span>';
     b.onclick=()=>{if(!un){alert('앞 스테이지를 먼저 클리어하면 열려요!');return;}myNick();enterStage(i);};
     grids[i<6?0:i<12?1:2].appendChild(b);
   });
@@ -780,8 +882,8 @@ $('petPick').onclick=e=>{const b=e.target.closest('[data-pet]');if(!b)return;
 /* dress-up */
 function dressHTML(){
   const lv=levelOf(P.xp);
-  let h='<div style="font-weight:900;font-size:18px">👗 캐릭터 꾸미기 · 보유 🪙 '+P.coins+'코인</div>'+
-    '<div style="text-align:center;font-size:64px;margin:8px 0">'+heroHTML(72)+' '+petHTML(52)+'</div>'+
+  let h='<div style="font-weight:900;font-size:18px">🧱 내 아바타 꾸미기 · 보유 🪙 '+P.coins+'코인 · 💎 '+P.gems+'젬</div>'+
+    '<div style="text-align:center;font-size:64px;margin:26px 0 10px">'+heroHTML(72)+' '+petHTML(52)+'</div>'+
     '<div class="note">펫 진화: 몬스터 10마리 → 2단계(빛남), 30마리 → 3단계(✨·커짐). 지금 '+P.kills+'마리 · '+petEvo()+'단계</div>';
   Object.keys(STYLE_ITEMS).forEach(slot=>{
     const sec=STYLE_ITEMS[slot];
@@ -823,7 +925,8 @@ function shopHTML(){
   const sp=dailySpecial();
   const consum=(key,icon,label,desc,price,count)=>'<div class="shopItem"><div class="si">'+icon+'</div><div class="sd">'+label+'<br><small>'+desc+' · 보유 '+count+'개</small></div><button data-buy="'+key+'">🪙 '+price+'</button></div>';
   const setNow=SET_BONUS[setGrade()];
-  return '<div style="font-weight:900;font-size:18px">🛒 상점 · 보유 🪙 '+P.coins+'코인</div>'+
+  return '<div style="font-weight:900;font-size:18px">🛍️ 아바타 상점 · 보유 🪙 '+P.coins+'코인 · 💎 '+P.gems+'젬</div>'+
+    '<div class="shopItem"><div class="si">💎</div><div class="sd">젬 교환소<br><small>보스·월드 클리어로 모은 젬 5개 → 코인 100개</small></div><button data-buy="gemex">💎5 → 🪙100</button></div>'+
     '<div class="setBox">✨ 세트 효과: 무기·방어구·액세서리를 모두 희귀 이상으로 맞추면 공격력·코인 보너스! '+
     (setNow?'<b>지금 '+setNow.label+' 적용 중 (공격 +'+setNow.atk+' · 코인 +'+setNow.coin+'%)</b>':'지금은 세트 효과 없음')+'</div>'+
     '<div class="specialBox"><div style="font-weight:900">🎁 오늘의 특가 (40% 할인!)</div>'+
@@ -857,6 +960,7 @@ $('shopPanel').onclick=e=>{
     renderHome();$('shopPanel').innerHTML=shopHTML();$('shopPanel').classList.remove('hidden');return;}
   const b=e.target.closest('[data-buy]');if(!b)return;const k=b.dataset.buy;
   const prices={potion:40,mpPotion:35,hint:30,booster:60,charm:60};
+  if(k==='gemex'){if(P.gems<5){alert('젬이 부족해요! 보스를 물리치면 💎를 얻어요.');return;}P.gems-=5;P.coins+=100;saveP();beep(1046,.15);renderHome();$('shopPanel').innerHTML=shopHTML();$('shopPanel').classList.remove('hidden');return;}
   if(k==='box'){
     if(P.coins<120){alert('코인이 부족해요! 🪙 120 필요');return;}
     P.coins-=120;P.boxOpened++;
@@ -1049,12 +1153,13 @@ function showExplore(msg){
   const s=STAGES[stageIdx];show('explore');
   $('stageTitle').textContent=s.emoji+' '+(stageIdx+1)+'. '+s.name+' ('+(s.unit||'전 단원 종합')+')';
   $('scene').style.background=s.bg;
-  $('scene').innerHTML='<div id="sceneGround"></div>'+s.decor.map((d,i)=>'<span class="decor" style="left:'+(6+i*24)+'%;top:'+(8+(i%2)*30)+'%;animation-delay:'+(i*.4)+'s">'+d+'</span>').join('')+
-    '<div id="sceneHero" style="left:'+(9+encIdx*17)+'%">'+heroHTML(58)+'</div>'+
-    '<div id="scenePet" style="left:'+(2+encIdx*17)+'%">'+petHTML(36)+'</div>'+
-    '<div id="sceneMon">'+(encIdx<3?s.mons[encIdx][1]:s.boss[1])+'</div>';
+  $('scene').innerHTML='<div id="sceneGround"></div>'+[0,1,2,3,4,5].map(i=>'<div class="blockPlat" style="left:'+(i*17)+'%;bottom:'+(22+(i%2)*10)+'px"></div>').join('')+
+    s.decor.map((d,i)=>'<span class="decor" style="left:'+(6+i*24)+'%;top:'+(6+(i%2)*26)+'%;animation-delay:'+(i*.4)+'s">'+d+'</span>').join('')+
+    '<div id="sceneHero" style="left:'+(9+encIdx*15)+'%">'+heroHTML(52)+'</div>'+
+    '<div id="scenePet" style="left:'+(2+encIdx*15)+'%">'+petHTML(34)+'</div>'+
+    '<div id="sceneMon">'+monHTML(encIdx<3?s.mons[encIdx][1]:s.boss[1],encIdx<3?46:58,encIdx>=3)+'</div>';
   $('pathNodes').innerHTML=[0,1,2,3].map(i=>'<span class="node '+(i<encIdx?'done':i===encIdx?'now':'')+'">'+(i<3?'👾':'👑')+'</span>').join('<span style="opacity:.4">···</span>');
-  $('exploreMsg').innerHTML=msg+'<br><small>❤️ HP '+heroHp+'/'+maxHp()+' · 🔵 MP '+heroMp+' · 🪙 '+P.coins+'</small>';
+  $('exploreMsg').innerHTML=msg+'<br><small>❤️ HP '+heroHp+'/'+maxHp()+' · 🔵 MP '+heroMp+' · 🪙 '+P.coins+' · 💎 '+P.gems+'</small>';
   $('goBtn').textContent=encIdx<3?'🚶 앞으로 가기 (몬스터 '+(encIdx+1)+'/3)':'👑 보스에게 가기!';
   renderRank();
 }
@@ -1081,13 +1186,12 @@ function startBattle(){
   const hp=isBoss?(stageIdx===12?260:200):95+stageIdx*6;
   mon={name:(isBoss?'👑 ':'')+nm,emoji:em,hp:hp,maxHp:hp,boss:isBoss,atk:isBoss?16+stageIdx:10+Math.floor(stageIdx/2)};
   boltUsed=false;battleDiffBonus=0;show('battle');
-  if(isBoss){$('bossEmoji').textContent=em;$('bossName').textContent=nm;
+  if(isBoss){$('bossEmoji').innerHTML=monHTML(em,86,true);$('bossName').textContent=nm;
     $('bossIntro').classList.remove('hidden');sBolt();
     setTimeout(()=>$('bossIntro').classList.add('hidden'),1700);}
   $('heroName').textContent=myNick()+' Lv.'+levelOf(P.xp);
-  $('heroEmoji').innerHTML=heroHTML(60)+' '+petHTML(38);
-  $('monName').textContent=mon.name;$('monEmoji').textContent=mon.emoji;
-  $('monEmoji').style.fontSize=isBoss?'84px':'64px';
+  $('heroEmoji').innerHTML=heroHTML(56)+' '+petHTML(36);
+  $('monName').textContent=mon.name;$('monEmoji').innerHTML=monHTML(mon.emoji,isBoss?72:58,isBoss);
   nextBattleQ();renderRank();
 }
 function renderBattleBars(){
@@ -1101,7 +1205,7 @@ function renderBattleBars(){
   $('itHint').textContent='×'+P.hints;$('itPotion').textContent='×'+P.potions;
   $('itMp').textContent='×'+P.mpPotions;$('itBoost').textContent='×'+P.boosters;$('itCharm').textContent='×'+P.charms;
   $('battleCard').classList.toggle('fever',combo>=5);
-  $('scoreLine').textContent='⭐ 이번 스테이지 점수 '+runScore+' · 🪙 '+P.coins+'코인';
+  $('scoreLine').textContent='⭐ 이번 월드 점수 '+runScore+' · 🪙 '+P.coins+'코인 · 💎 '+P.gems+'젬';
   const lv=levelOf(P.xp);
   document.querySelectorAll('#skills .item').forEach(b=>{
     const k=b.dataset.skill;
@@ -1227,6 +1331,7 @@ function winBattle(){
   let coinGain=Math.round((mon.boss?70:28)*coinBonus())+ri(0,10)+battleDiffBonus*6;
   if(charmOn){coinGain*=2;charmOn=false;}
   P.coins+=coinGain;
+  const gemGain=mon.boss?2:0;if(gemGain)P.gems+=gemGain;
   const xpGain=(mon.boss?70:32)+battleDiffBonus*5;
   const beforeLv=levelOf(P.xp);P.xp+=xpGain;const afterLv=levelOf(P.xp);
   heroHp=Math.min(maxHp(),heroHp+18);heroMp=Math.min(100,heroMp+20);
@@ -1235,7 +1340,7 @@ function winBattle(){
     $('levelUp').classList.remove('hidden');setTimeout(()=>$('levelUp').classList.add('hidden'),2600);}
   encIdx++;sendState();
   $('lootChest').textContent=mon.boss?'👑':'🎁';
-  $('lootText').innerHTML=mon.name+' 격파!<br>🪙 +'+coinGain+'코인 · ⭐ XP +'+xpGain;
+  $('lootText').innerHTML=mon.name+' 격파!<br>🪙 +'+coinGain+'코인'+(gemGain?' · 💎 +'+gemGain+'젬':'')+' · ⭐ XP +'+xpGain;
   $('lootOverlay').classList.remove('hidden');
   setTimeout(()=>{$('lootOverlay').classList.add('hidden');
     if(encIdx>=4)stageClear(coinGain,xpGain);
@@ -1245,7 +1350,7 @@ function winBattle(){
 function stageClear(lastCoins,lastXp){
   const first=!P.cleared[stageIdx];
   P.cleared[stageIdx]=true;P.quest.stages++;
-  const bonus=Math.round((first?100:40)*coinBonus());P.coins+=bonus;
+  const bonus=Math.round((first?100:40)*coinBonus());P.coins+=bonus;const gemBonus=first?5:2;P.gems+=gemBonus;
   const newBadges=[];
   const give=(cond,name)=>{if(cond&&!P.badges.includes(name)){P.badges.push(name);newBadges.push(name);}};
   give(true,'⚔️ 첫 승리');
@@ -1257,7 +1362,7 @@ function stageClear(lastCoins,lastXp){
   saveP();sendState();
   $('resultTitle').textContent='🏆 '+STAGES[stageIdx].name+' 클리어!';
   $('resultSub').textContent=(STAGES[stageIdx].unit||'전 단원 종합')+' · 정답 '+correctRun+'/'+totalRun+' · 최고 '+maxComboRun+'연속';
-  $('resultDetail').innerHTML='⭐ 스테이지 점수 <b>'+runScore+'점</b><br>🪙 클리어 보너스 <b>+'+bonus+'코인</b> (보유 '+P.coins+')<br>'+
+  $('resultDetail').innerHTML='⭐ 스테이지 점수 <b>'+runScore+'점</b><br>🪙 클리어 보너스 <b>+'+bonus+'코인</b> · 💎 <b>+'+gemBonus+'젬</b> (보유 🪙'+P.coins+' · 💎'+P.gems+')<br>'+
     '지금 레벨 Lv.'+levelOf(P.xp)+' '+TITLES[levelOf(P.xp)-1]+
     (stageIdx<12?'<br>🔓 다음 스테이지 <b>'+STAGES[stageIdx+1].name+'</b> 해금!':'<br>🎉 모든 스테이지 완주! 진정한 수학 챔피언!');
   $('newBadges').innerHTML=newBadges.map(b=>'<span class="badge pop">새 배지 '+b+'</span>').join('');
