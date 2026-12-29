@@ -1,0 +1,947 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>수학 퀘스트 RPG · 4학년</title>
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;height:100%;overscroll-behavior:none}
+body{font-family:'Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',sans-serif;background:linear-gradient(160deg,#1b2a6b 0%,#2743a6 45%,#0e7c86 100%);color:#17203a;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;overflow-x:hidden}
+#app{max-width:1100px;margin:0 auto;padding:12px;min-height:100dvh;display:flex;flex-direction:column}
+.card{background:rgba(255,255,255,.96);border-radius:22px;padding:18px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+h1{margin:0;color:#fff;font-size:clamp(28px,5vw,44px);text-align:center;text-shadow:0 3px 0 rgba(0,0,0,.25);letter-spacing:-1px}
+.sub{color:#dbe7ff;text-align:center;margin:6px 0 14px;font-weight:700}
+button{font-family:inherit;cursor:pointer;border:none;border-radius:16px;font-weight:900;transition:transform .08s}
+button:active{transform:scale(.96)}
+.btn{background:linear-gradient(180deg,#ffb340,#ff8a1e);color:#fff;font-size:20px;padding:16px 22px;box-shadow:0 5px 0 #c25e00;width:100%}
+.btn2{background:linear-gradient(180deg,#3ec6e0,#1a8fb5);color:#fff;font-size:18px;padding:14px 18px;box-shadow:0 5px 0 #0f5f7a;width:100%}
+.btn3{background:#eef2ff;color:#2743a6;font-size:16px;padding:12px 16px;border:2px solid #c6d4ff;width:100%}
+.btn:disabled,.btn2:disabled{opacity:.45;box-shadow:none}
+input[type=text]{width:100%;font-size:22px;font-weight:800;padding:14px;border:3px solid #c6d4ff;border-radius:16px;text-align:center;font-family:inherit}
+label{font-weight:900;color:#3a4a7a;display:block;margin:10px 0 6px}
+.row{display:flex;gap:10px}.row>*{flex:1}
+.profile{display:flex;gap:14px;align-items:center}
+.avatarBig{font-size:54px;width:84px;height:84px;background:linear-gradient(180deg,#fff3d6,#ffe1a8);border-radius:50%;display:flex;align-items:center;justify-content:center;position:relative;flex:none;border:4px solid #ffb340}
+.avatarBig .hat{position:absolute;top:-22px;font-size:34px}
+.xpwrap{flex:1}.xpbar{height:16px;background:#e3e9fb;border-radius:99px;overflow:hidden}
+.xpfill{height:100%;background:linear-gradient(90deg,#37d67a,#a6e22e);border-radius:99px;transition:width .6s}
+.lvl{font-size:20px;font-weight:900;color:#2743a6}
+.badges{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.badge{background:#fff3d6;border:2px solid #ffd27a;border-radius:99px;padding:3px 10px;font-size:13px;font-weight:800}
+.pickrow{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0}
+.pick{font-size:30px;width:56px;height:56px;border-radius:16px;background:#eef2ff;border:3px solid transparent;position:relative}
+.pick.sel{border-color:#ff8a1e;background:#fff3d6}
+.pick.locked{opacity:.35}
+.pick .lk{position:absolute;right:2px;bottom:0;font-size:12px}
+.days{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0}
+.day{border-radius:20px;padding:16px 10px;color:#fff;text-align:center;border:4px solid transparent;position:relative}
+.day.d1{background:linear-gradient(160deg,#ff8a5c,#e84e7a)}
+.day.d2{background:linear-gradient(160deg,#3ec6e0,#2743a6)}
+.day.d3{background:linear-gradient(160deg,#a05ce8,#5b2ea6)}
+.day.sel{border-color:#ffe14d;transform:scale(1.03)}
+.day .t{font-size:22px;font-weight:900}.day .u{font-size:12.5px;font-weight:700;opacity:.95;line-height:1.5;margin-top:6px}
+.day .done{position:absolute;top:8px;right:10px;background:#37d67a;border-radius:99px;padding:2px 9px;font-size:12px;font-weight:900}
+.note{font-size:13px;color:#5a6a94;font-weight:700;text-align:center;margin-top:10px;line-height:1.6}
+.hidden{display:none!important}
+/* race */
+#raceTop{color:#fff;display:flex;justify-content:space-between;align-items:center;font-weight:900;font-size:17px;margin-bottom:8px}
+.lane{position:relative;height:52px;background:rgba(255,255,255,.16);border-radius:14px;margin:6px 0;overflow:hidden}
+.lane .track{position:absolute;left:0;right:44px;top:50%;height:4px;background:repeating-linear-gradient(90deg,#fff 0 14px,transparent 14px 26px);opacity:.6;transform:translateY(-50%)}
+.lane .flag{position:absolute;right:8px;top:50%;transform:translateY(-50%);font-size:26px}
+.racer{position:absolute;top:50%;transform:translate(-50%,-50%);transition:left .7s cubic-bezier(.3,1.4,.5,1);text-align:center;z-index:2}
+.racer .face{font-size:32px;filter:drop-shadow(0 2px 2px rgba(0,0,0,.4))}
+.racer .nm{font-size:11px;font-weight:900;color:#fff;background:rgba(0,0,0,.45);border-radius:99px;padding:1px 7px;white-space:nowrap}
+#qcard{margin-top:10px;flex:1;display:flex;flex-direction:column}
+#qmeta{display:flex;justify-content:space-between;align-items:center;font-weight:900}
+#unitTag{background:#2743a6;color:#fff;border-radius:99px;padding:4px 12px;font-size:14px}
+#combo{color:#e84e7a;font-size:19px}
+#timerWrap{height:12px;background:#e3e9fb;border-radius:99px;overflow:hidden;margin:10px 0}
+#timerFill{height:100%;background:linear-gradient(90deg,#37d67a,#ffe14d,#ff5c5c);width:100%}
+#qtext{font-size:clamp(21px,3.6vw,30px);font-weight:900;text-align:center;line-height:1.45;margin:8px 0}
+#qvisual{display:flex;justify-content:center;margin:4px 0;min-height:10px}
+#qvisual svg{max-width:min(92vw,460px);height:auto}
+.choices{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:auto;padding-top:10px}
+.choice{background:#eef2ff;border:3px solid #c6d4ff;font-size:clamp(19px,3.4vw,26px);padding:18px 8px;color:#17203a;border-radius:18px}
+.choice:active{background:#dbe7ff}
+.choice.right{background:#c9f5d8;border-color:#37d67a}
+.choice.wrong{background:#ffd6d6;border-color:#ff5c5c}
+.choice.dim{opacity:.35}
+.choice svg{vertical-align:middle}
+#items{display:flex;gap:8px;margin-top:10px}
+.item{flex:1;background:#fff8e6;border:2px solid #ffd27a;border-radius:14px;padding:9px 2px;font-size:14px;font-weight:900;color:#8a5a00}
+.item:disabled{opacity:.35}
+#feedback{text-align:center;font-size:20px;font-weight:900;min-height:30px;margin-top:8px}
+#scoreLine{text-align:center;color:#fff;font-weight:900;margin-top:6px}
+/* lobby / podium */
+#roomCode{font-size:52px;font-weight:900;letter-spacing:8px;text-align:center;color:#2743a6}
+#joinQR{display:flex;justify-content:center;margin:12px 0}
+#joinQR img,#joinQR canvas{border:8px solid #fff;border-radius:12px;box-shadow:0 4px 16px rgba(0,0,0,.2)}
+.playerList{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:12px 0}
+.pchip{background:#eef2ff;border-radius:16px;padding:10px 16px;font-weight:900;font-size:18px}
+.podium{display:flex;align-items:flex-end;justify-content:center;gap:12px;margin:20px 0 6px}
+.pod{text-align:center;width:30%}
+.pod .face{font-size:52px}
+.pod .bar{border-radius:14px 14px 0 0;color:#fff;font-weight:900;padding-top:10px;font-size:24px}
+.pod.p1 .bar{height:130px;background:linear-gradient(180deg,#ffd94d,#f0a500)}
+.pod.p2 .bar{height:95px;background:linear-gradient(180deg,#cfd8e6,#93a5c4)}
+.pod.p3 .bar{height:70px;background:linear-gradient(180deg,#f0b27a,#c47b3a)}
+.confetti{position:fixed;top:-20px;width:12px;height:18px;z-index:99;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+@keyframes pop{0%{transform:scale(.6)}60%{transform:scale(1.15)}100%{transform:scale(1)}}
+.pop{animation:pop .45s}
+#levelUp{position:fixed;inset:0;background:rgba(10,16,50,.75);display:flex;align-items:center;justify-content:center;z-index:100}
+#levelUp .inner{background:#fff;border-radius:26px;padding:34px 44px;text-align:center;animation:pop .5s}
+@media(max-width:640px){.days{grid-template-columns:1fr}.day .u{font-size:13px}.choices{gap:8px}.choice{padding:15px 6px}}
+.mapTitle{text-align:center;color:#2743a6;margin:18px 0 4px}
+.mapGroup{font-weight:900;color:#3a4a7a;margin:14px 0 8px;font-size:17px}
+.stageGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.stage{border-radius:18px;padding:14px 8px;color:#fff;text-align:center;position:relative;border:4px solid transparent;min-height:118px}
+.stage .se{font-size:38px}.stage .sn{font-weight:900;font-size:16px;line-height:1.3}
+.stage .su{font-size:12px;font-weight:700;opacity:.95}
+.stage.locked{filter:grayscale(.85);opacity:.55}
+.stage.cleared{border-color:#37d67a}
+.stage .stamp{position:absolute;top:6px;right:8px;background:#37d67a;border-radius:99px;padding:2px 8px;font-size:11px;font-weight:900}
+.stage .lock{position:absolute;top:6px;right:8px;font-size:18px}
+#rankBar,#rankBar2,#rankBar3{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:10px 0}
+.rankChip{background:rgba(255,255,255,.95);border-radius:99px;padding:6px 14px;font-weight:900;font-size:14px;box-shadow:0 3px 10px rgba(0,0,0,.2)}
+.rankChip.me{outline:3px solid #ffe14d}
+#shopPanel,#questPanel{margin-top:12px;background:#fff8e6;border:2px solid #ffd27a;border-radius:16px;padding:12px}
+.shopItem{display:flex;align-items:center;gap:10px;background:#fff;border-radius:14px;padding:10px;margin:8px 0}
+.shopItem .si{font-size:34px}.shopItem .sd{flex:1;font-weight:800}
+.shopItem button{background:linear-gradient(180deg,#ffb340,#ff8a1e);color:#fff;padding:10px 14px;font-size:15px;border-radius:12px}
+.shopItem button:disabled{opacity:.4}
+#stageTitle{font-size:24px;font-weight:900;text-align:center;color:#2743a6}
+#scene{position:relative;height:190px;border-radius:18px;margin:12px 0;overflow:hidden}
+#scene .decor{position:absolute;font-size:34px;opacity:.9}
+#sceneHero{position:absolute;bottom:18px;font-size:64px;transition:left .8s cubic-bezier(.3,1.3,.5,1);filter:drop-shadow(0 4px 4px rgba(0,0,0,.3))}
+#scenePet{position:absolute;bottom:14px;font-size:38px;transition:left .8s}
+#pathNodes{display:flex;justify-content:space-between;margin:8px 6px;font-size:26px}
+#pathNodes .node{opacity:.35}#pathNodes .node.done{opacity:1}#pathNodes .node.now{opacity:1;transform:scale(1.35)}
+#exploreMsg{text-align:center;font-weight:900;font-size:19px;min-height:30px;margin:8px 0;color:#3a4a7a}
+#battleTop{display:flex;justify-content:space-between;align-items:center;font-weight:900}
+#arena{display:flex;align-items:flex-start;gap:6px;margin:10px 0}
+.fighter{flex:1;text-align:center;background:#f4f7ff;border-radius:18px;padding:10px 6px}
+.fname{font-weight:900;font-size:15px;color:#3a4a7a;min-height:22px}
+.femoji{font-size:64px;line-height:1.25;transition:transform .15s}
+#vsMark{font-size:30px;align-self:center}
+.hpbar{height:16px;background:#e3e9fb;border-radius:99px;overflow:hidden;margin-top:6px}
+.hpfill{height:100%;background:linear-gradient(90deg,#37d67a,#7ee787);transition:width .5s}
+.hpfill.mon{background:linear-gradient(90deg,#ff5c5c,#ff8a5c)}
+.mpbar{height:11px;background:#e3e9fb;border-radius:99px;overflow:hidden;margin-top:5px}
+.mpfill{height:100%;background:linear-gradient(90deg,#3ec6e0,#2743a6);transition:width .5s}
+.hptext{font-size:12.5px;font-weight:900;color:#5a6a94;margin-top:2px}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-9px)}75%{transform:translateX(9px)}}
+.shake{animation:shake .35s}
+@keyframes lunge{0%{transform:translateX(0)}40%{transform:translateX(26px) scale(1.15)}100%{transform:translateX(0)}}
+.lunge{animation:lunge .4s}
+@keyframes lungeL{0%{transform:translateX(0)}40%{transform:translateX(-26px) scale(1.15)}100%{transform:translateX(0)}}
+.lungeL{animation:lungeL .4s}
+.dmgFloat{position:absolute;font-size:30px;font-weight:900;color:#e84e4e;text-shadow:0 2px 0 #fff;animation:floatUp 1s forwards;pointer-events:none;z-index:5}
+@keyframes floatUp{to{transform:translateY(-56px);opacity:0}}
+#skills{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+#skills .item{flex:1;min-width:100px}
+@media(max-width:640px){.stageGrid{grid-template-columns:repeat(2,1fr)}.femoji{font-size:50px}}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="home">
+    <h1>⚔️ 수학 퀘스트 RPG</h1>
+    <div class="sub">4학년 수학 12단원 스테이지 모험 · 문제를 맞히면 공격! <span style="opacity:.75">v1</span></div>
+    <div class="card">
+      <div class="profile">
+        <div class="avatarBig"><span class="hat" id="hatView"></span><span id="avatarView">🦊</span></div>
+        <div class="xpwrap">
+          <div class="lvl" id="lvlView">Lv.1 수학 새싹</div>
+          <div class="xpbar"><div class="xpfill" id="xpFill" style="width:0%"></div></div>
+          <div style="font-size:13px;font-weight:800;color:#5a6a94" id="xpText"></div>
+          <div id="statLine" style="font-weight:900;color:#3a4a7a;margin-top:4px"></div>
+          <div class="badges" id="badgeView"></div>
+        </div>
+      </div>
+      <label>닉네임 (실명 말고 별명으로!)</label>
+      <input type="text" id="nick" maxlength="8" placeholder="예: 번개여우">
+      <label>내 캐릭터 · 모자 · 펫 <span style="color:#93a5c4;font-size:13px">(레벨이 오르면 해금! 펫은 콤보 때 도와줘요)</span></label>
+      <div class="pickrow" id="avatarPick"></div>
+      <div class="pickrow" id="hatPick"></div>
+      <div class="pickrow" id="petPick"></div>
+      <div class="row">
+        <button class="btn2" id="shopBtn">🛒 상점 (장비·포션)</button>
+        <button class="btn3" id="questBtn">📜 오늘의 퀘스트</button>
+      </div>
+      <div id="shopPanel" class="hidden"></div>
+      <div id="questPanel" class="hidden"></div>
+      <div id="rankBar" class="hidden"></div>
+      <div class="row" style="margin-top:12px">
+        <button class="btn2" id="hostBtn">👥 방 만들기<br><small style="font-size:13px">친구와 순위 대결 QR</small></button>
+        <div style="display:flex;gap:8px">
+          <input type="text" id="joinCode" maxlength="4" placeholder="방 코드" style="flex:1">
+          <button class="btn3" id="joinBtn" style="flex:1">참가</button>
+        </div>
+      </div>
+      <h2 class="mapTitle">🗺️ 스테이지 맵</h2>
+      <div class="mapGroup">🌸 DAY 1 · 수요일 — 1학기 대륙</div>
+      <div class="stageGrid" id="stages1"></div>
+      <div class="mapGroup">🍂 DAY 2 · 목요일 — 2학기 대륙</div>
+      <div class="stageGrid" id="stages2"></div>
+      <div class="mapGroup">👑 DAY 3 · 월요일 — 챔피언 던전</div>
+      <div class="stageGrid" id="stages3"></div>
+      <div class="note">스테이지마다 몬스터 3마리와 보스 1마리! 문제를 맞히면 공격, 틀리면 반격을 받아요.<br>
+      레벨·장비·진도는 <b>이 기기에만</b> 저장돼요. 내일도 <b>같은 태블릿</b>으로 접속해야 이어집니다.</div>
+    </div>
+  </div>
+
+  <div id="lobby" class="hidden">
+    <h1>👥 대기실</h1>
+    <div class="sub" id="lobbySub">친구가 QR을 찍으면 바로 들어와요</div>
+    <div class="card" style="text-align:center">
+      <div style="font-weight:900;color:#5a6a94">방 코드</div>
+      <div id="roomCode">----</div>
+      <div id="joinQR"></div>
+      <div class="playerList" id="lobbyPlayers"></div>
+      <div id="lobbyMsg" style="font-weight:800;color:#5a6a94;margin-bottom:12px"></div>
+      <button class="btn" id="startBtn">🗺️ 모험 시작! (각자 자기 스테이지로)</button>
+      <button class="btn3" id="lobbyBack" style="margin-top:10px">← 나가기</button>
+      <div class="note">같은 방이면 서로 레벨·스테이지·점수 순위가 실시간으로 보여요.<br>연결이 안 돼도 혼자 모험은 그대로 할 수 있어요!</div>
+    </div>
+  </div>
+
+  <div id="explore" class="hidden">
+    <div id="rankBar2"></div>
+    <div class="card" id="exploreCard">
+      <div id="stageTitle"></div>
+      <div id="scene"></div>
+      <div id="pathNodes"></div>
+      <div id="exploreMsg"></div>
+      <button class="btn" id="goBtn">🚶 앞으로 가기</button>
+      <button class="btn3" id="exploreBack" style="margin-top:10px">🗺️ 맵으로 돌아가기</button>
+    </div>
+  </div>
+
+  <div id="battle" class="hidden">
+    <div id="rankBar3"></div>
+    <div class="card" id="battleCard">
+      <div id="battleTop"><span id="unitTag"></span><span id="combo"></span><span id="timerText"></span></div>
+      <div id="arena">
+        <div class="fighter" id="heroBox">
+          <div class="fname" id="heroName"></div>
+          <div class="femoji" id="heroEmoji">🦊</div>
+          <div class="hpbar"><div class="hpfill" id="heroHp"></div></div>
+          <div class="hptext" id="heroHpText"></div>
+          <div class="mpbar"><div class="mpfill" id="heroMp"></div></div>
+          <div class="hptext" id="heroMpText"></div>
+        </div>
+        <div id="vsMark">⚔️</div>
+        <div class="fighter" id="monBox">
+          <div class="fname" id="monName"></div>
+          <div class="femoji" id="monEmoji">👾</div>
+          <div class="hpbar"><div class="hpfill mon" id="monHp"></div></div>
+          <div class="hptext" id="monHpText"></div>
+        </div>
+      </div>
+      <div id="timerWrap"><div id="timerFill"></div></div>
+      <div id="qtext"></div>
+      <div id="qvisual"></div>
+      <div class="choices" id="choices"></div>
+      <div id="feedback"></div>
+      <div id="skills">
+        <button class="item" data-skill="power">🔥 파워공격<br><small>MP30 · Lv.2</small></button>
+        <button class="item" data-skill="heal">💚 회복<br><small>MP25 · Lv.3</small></button>
+        <button class="item" data-skill="bolt">⚡ 번개<br><small>MP40 · Lv.4</small></button>
+        <button class="item" data-skill="hint">💡 힌트 <span id="itHint"></span></button>
+        <button class="item" data-skill="potion">🧪 포션 <span id="itPotion"></span></button>
+      </div>
+      <button class="btn3" id="fleeBtn" style="margin-top:10px">🏃 도망가기 (맵으로)</button>
+    </div>
+    <div id="scoreLine"></div>
+  </div>
+
+  <div id="result" class="hidden">
+    <h1 id="resultTitle">🏆 스테이지 클리어!</h1>
+    <div class="sub" id="resultSub"></div>
+    <div class="card">
+      <div id="resultDetail" style="text-align:center;font-weight:800;line-height:1.9;font-size:18px"></div>
+      <div class="badges" id="newBadges" style="justify-content:center;margin:10px 0"></div>
+      <button class="btn" id="nextStageBtn">➡️ 다음 스테이지로!</button>
+      <button class="btn3" id="homeBtn" style="margin-top:10px">🗺️ 맵으로 돌아가기</button>
+    </div>
+  </div>
+</div>
+<div id="levelUp" class="hidden"><div class="inner"><div style="font-size:64px">🎉</div><div style="font-size:30px;font-weight:900;color:#2743a6" id="levelUpText"></div><div style="font-weight:800;color:#5a6a94;margin-top:6px">새 캐릭터·모자·펫·스킬이 열렸을지도 몰라요!</div></div></div>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+const fmt=n=>n.toLocaleString('ko-KR');
+function choices(correct,wrongs){const set=[String(correct)];for(const w of shuffle(wrongs)){const s=String(w);if(!set.includes(s)&&set.length<4)set.push(s);}let k=1;while(set.length<4){const s=String(Number(correct)+k*7);if(!set.includes(s))set.push(s);k++;}const sh=shuffle(set);return{opts:sh,ans:sh.indexOf(String(correct))};}
+/* ---------- profile ---------- */
+const AVATARS=[['🦊',1],['🐰',1],['🐼',1],['🦁',2],['🐯',3],['🦄',4],['🐲',5],['🤖',6]];
+const HATS=[['',1],['🧢',1],['🎩',2],['👑',3],['🚀',4],['🌈',5]];
+const TITLES=['수학 새싹','수학 탐험가','계산 달인','도형 마법사','그래프 탐정','수학 챔피언','전설의 수학왕'];
+let P;try{P=JSON.parse(localStorage.getItem('mq_profile'))||null;}catch(e){P=null;}
+if(!P)P={nick:'',xp:0,badges:[],games:0,wins:0,avatar:'🦊',hat:'',dayDone:{},bestCombo:0};
+const saveP=()=>{try{localStorage.setItem('mq_profile',JSON.stringify(P));}catch(e){}};
+const levelOf=xp=>Math.min(7,1+Math.floor(Math.sqrt(xp/120)));
+function renderProfile(){
+  const lv=levelOf(P.xp),cur=(lv-1)*(lv-1)*120,next=lv>=7?cur:lv*lv*120;
+  $('avatarView').textContent=P.avatar;$('hatView').textContent=P.hat;
+  $('lvlView').textContent='Lv.'+lv+' '+TITLES[lv-1];
+  $('xpFill').style.width=(lv>=7?100:Math.round((P.xp-cur)/(next-cur)*100))+'%';
+  $('xpText').textContent=lv>=7?'최고 레벨! 총 '+P.xp+' XP':'XP '+P.xp+' / 다음 레벨까지 '+(next-P.xp);
+  $('badgeView').innerHTML=P.badges.map(b=>'<span class="badge">'+b+'</span>').join('')||'<span class="badge">아직 배지가 없어요. 첫 모험을 해봐요!</span>';
+  if(P.nick&&!$('nick').value)$('nick').value=P.nick;
+  $('avatarPick').innerHTML=AVATARS.map(([e,need])=>'<button class="pick'+(P.avatar===e?' sel':'')+(lv<need?' locked':'')+'" data-av="'+e+'" data-need="'+need+'">'+e+(lv<need?'<span class="lk">Lv.'+need+'</span>':'')+'</button>').join('');
+  $('hatPick').innerHTML=HATS.map(([e,need])=>'<button class="pick'+(P.hat===e?' sel':'')+(lv<need?' locked':'')+'" data-hat="'+e+'" data-need="'+need+'">'+(e||'🚫')+(lv<need?'<span class="lk">Lv.'+need+'</span>':'')+'</button>').join('');
+  
+}
+$('avatarPick').onclick=e=>{const b=e.target.closest('[data-av]');if(!b)return;if(levelOf(P.xp)<+b.dataset.need){alert('Lv.'+b.dataset.need+'이 되면 열려요!');return;}P.avatar=b.dataset.av;saveP();renderHome();beep(700,.08);};
+$('hatPick').onclick=e=>{const b=e.target.closest('[data-hat]');if(!b)return;if(levelOf(P.xp)<+b.dataset.need){alert('Lv.'+b.dataset.need+'이 되면 열려요!');return;}P.hat=b.dataset.hat;saveP();renderHome();beep(700,.08);};
+/* ---------- sound ---------- */
+let AC=null;
+function beep(f,d,type){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type=type||'sine';o.frequency.value=f;g.gain.setValueAtTime(.15,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+d);}catch(e){}}
+const sGood=()=>{beep(660,.12);setTimeout(()=>beep(880,.15),90);};
+const sBad=()=>beep(180,.25,'sawtooth');
+const sWin=()=>{[523,659,784,1046].forEach((f,i)=>setTimeout(()=>beep(f,.22),i*140));};
+/* ---------- question generators ---------- */
+const UNITS={1:['큰 수','각도','곱셈과 나눗셈','삼각형','막대그래프','관계와 규칙'],
+2:['분수의 덧셈과 뺄셈','사각형','소수의 덧셈과 뺄셈','다각형','꺾은선그래프','평면도형의 이동']};
+UNITS[3]=UNITS[1].concat(UNITS[2]);
+function svgWrap(inner,w,h){return '<svg viewBox="0 0 '+w+' '+h+'" width="'+w+'" height="'+h+'" xmlns="http://www.w3.org/2000/svg">'+inner+'</svg>';}
+const GEN={};
+GEN['큰 수']=()=>{const type=ri(0,2);
+  if(type===0){const eok=ri(12,98),man=ri(1000,9999),one=ri(1000,9999);const n=eok*100000000+man*10000+one;
+    const places=[['억의 자리',eok%10],['천만의 자리',Math.floor(eok/10)],['백만의 자리',Math.floor(man/1000)],['십만의 자리',Math.floor(man/100)%10],['만의 자리',man%10],['천의 자리',Math.floor(one/1000)]];
+    const [pn,pv]=pick(places);const c=choices(pv,[pv+1,pv-1,(pv+3)%10,(pv+5)%10].map(x=>((x%10)+10)%10));
+    return{q:fmt(n)+' 에서 <b>'+pn+'</b> 숫자는?',visual:'',...c,hint:'오른쪽부터 일·십·백·천, 만, 십만… 네 자리씩 끊어 세어 봐요.',key:'big'+n+pn};}
+  if(type===1){const a=ri(21,89),b=ri(1000,9999);const n=a*100000000+b*10000+ri(1000,9999);
+    const correct=a+'억 '+fmt(b)+'만 '+fmt(n%10000);
+    const c=choices(correct,[(a+1)+'억 '+fmt(b)+'만 '+fmt(n%10000),a+'억 '+fmt(b+100)+'만 '+fmt(n%10000),a+'억 '+fmt(b)+'만 '+fmt((n%10000)+1000>9999?1234:(n%10000)+1000)]);
+    return{q:fmt(n)+' 을 바르게 읽은 것은?',visual:'',...c,hint:'네 자리씩 끊으면 억·만·일 단위가 보여요.',key:'big'+n};}
+  const base=ri(35,85)*100000000+ri(1000,9999)*10000;const opts=[base+ri(10000,90000),base+ri(100000,900000),base+ri(1000000,9000000),base+ri(10000000,40000000)];
+  const sh=shuffle(opts);return{q:'가장 큰 수는 어느 것일까요?',visual:'',opts:sh.map(fmt),ans:sh.indexOf(Math.max(...opts)),hint:'높은 자리 숫자부터 차례로 비교해요.',key:'bigcmp'+base};};
+GEN['각도']=()=>{if(Math.random()<.45){const a=ri(35,85),b=ri(35,180-a-25);const ans=180-a-b;const c=choices(ans+'°',[(ans+10)+'°',(ans-10)+'°',(ans+20)+'°']);
+    const v=svgWrap('<polygon points="60,150 340,150 190,40" fill="#ffe1a8" stroke="#e8841e" stroke-width="4"/><text x="95" y="140" font-size="24" font-weight="bold">'+a+'°</text><text x="280" y="140" font-size="24" font-weight="bold">'+b+'°</text><text x="178" y="85" font-size="26" font-weight="bold" fill="#e84e7a">?</text>',400,175);
+    return{q:'삼각형의 세 각의 크기의 합은 180°예요. ?의 크기는?',visual:v,...c,hint:'180에서 두 각을 빼요.',key:'ang'+a+'_'+b};}
+  const ang=ri(3,15)*10;const cx=200,cy=170,r=150;const rad=ang*Math.PI/180;
+  let ticks='';for(let d=0;d<=180;d+=10){const t=d*Math.PI/180;const r1=d%30===0?r-22:r-12;
+    ticks+='<line x1="'+(cx+r1*Math.cos(t))+'" y1="'+(cy-r1*Math.sin(t))+'" x2="'+(cx+r*Math.cos(t))+'" y2="'+(cy-r*Math.sin(t))+'" stroke="#93a5c4" stroke-width="2"/>';
+    if(d%30===0)ticks+='<text x="'+(cx+(r-38)*Math.cos(t))+'" y="'+(cy-(r-38)*Math.sin(t)+6)+'" font-size="16" font-weight="bold" text-anchor="middle" fill="#3a4a7a">'+d+'</text>';}
+  const v=svgWrap('<path d="M '+(cx-r)+' '+cy+' A '+r+' '+r+' 0 0 1 '+(cx+r)+' '+cy+' Z" fill="#eef2ff" stroke="#2743a6" stroke-width="3"/>'+ticks+
+    '<line x1="'+cx+'" y1="'+cy+'" x2="'+(cx+r+25)+'" y2="'+cy+'" stroke="#17203a" stroke-width="5"/>'+
+    '<line x1="'+cx+'" y1="'+cy+'" x2="'+(cx+(r+25)*Math.cos(rad))+'" y2="'+(cy-(r+25)*Math.sin(rad))+'" stroke="#e84e7a" stroke-width="5"/>'+
+    '<circle cx="'+cx+'" cy="'+cy+'" r="7" fill="#17203a"/>',430,195);
+  const c=choices(ang+'°',[(ang+10)+'°',(ang-10)+'°',(ang+20)+'°',(180-ang)+'°']);
+  return{q:'각도기로 잰 각의 크기는 몇 도일까요?',visual:v,...c,hint:'0에서 출발해 굵은 눈금(30씩)을 세어 봐요.',key:'prot'+ang};};
+GEN['곱셈과 나눗셈']=()=>{const type=ri(0,2);
+  if(type===0){const a=ri(24,89),b=ri(24,79);const ans=a*b;const c=choices(fmt(ans),[fmt(ans+a),fmt(ans-a),fmt(ans+100),fmt(ans-100)]);
+    return{q:a+' × '+b+' = ?',visual:'',...c,hint:b+'를 '+(Math.floor(b/10)*10)+'과 '+(b%10)+'으로 나누어 곱해 더해요.',key:'mul'+a+'x'+b};}
+  if(type===1){const b=ri(13,38),q=ri(14,42),r=ri(1,b-1);const a=b*q+r;const c=choices(q+' … 나머지 '+r,[(q+1)+' … 나머지 '+r,q+' … 나머지 '+(r+1),(q-1)+' … 나머지 '+r]);
+    return{q:a+' ÷ '+b+' 의 몫과 나머지는?',visual:'',...c,hint:b+'×'+q+' = '+(b*q)+' 임을 이용해요.',key:'div'+a+'/'+b};}
+  const a=ri(120,480),b=ri(6,9),per=ri(35,85);const total=per*b;const c=choices(fmt(total)+'원',[fmt(total+per)+'원',fmt(total-per)+'원',fmt(total+100)+'원']);
+  return{q:'연필 한 자루가 '+per+'원이에요. '+b+'자루를 사면 얼마일까요?',visual:'<div style="font-size:44px">'+'✏️'.repeat(b)+'</div>',...c,hint:per+' × '+b+' 를 계산해요.',key:'mulw'+per+'x'+b};};
+GEN['삼각형']=()=>{const type=ri(0,2);
+  if(type===0){const kind=pick(['정삼각형','이등변삼각형','직각삼각형','둔각삼각형','예각삼각형']);
+    const shapes={'정삼각형':'<polygon points="200,30 90,190 310,190" fill="#c9f5d8" stroke="#1a8f4a" stroke-width="4"/><text x="185" y="215" font-size="19" font-weight="bold">7cm</text><text x="95" y="115" font-size="19" font-weight="bold">7cm</text><text x="275" y="115" font-size="19" font-weight="bold">7cm</text>',
+    '이등변삼각형':'<polygon points="200,25 95,195 305,195" fill="#c9f5d8" stroke="#1a8f4a" stroke-width="4"/><text x="168" y="220" font-size="19" font-weight="bold">6cm</text><text x="100" y="115" font-size="19" font-weight="bold">9cm</text><text x="272" y="115" font-size="19" font-weight="bold">9cm</text>',
+    '직각삼각형':'<polygon points="110,30 110,195 320,195" fill="#c9f5d8" stroke="#1a8f4a" stroke-width="4"/><path d="M110 165 h30 v30" fill="none" stroke="#e84e7a" stroke-width="4"/>',
+    '둔각삼각형':'<polygon points="70,180 200,180 330,60" fill="#c9f5d8" stroke="#1a8f4a" stroke-width="4"/>',
+    '예각삼각형':'<polygon points="200,30 80,190 330,190" fill="#c9f5d8" stroke="#1a8f4a" stroke-width="4"/>'};
+    const all=['정삼각형','이등변삼각형','직각삼각형','둔각삼각형','예각삼각형'].filter(x=>x!==kind);
+    const c=choices(kind,shuffle(all).slice(0,3));
+    return{q:'이 삼각형의 이름은 무엇일까요?',visual:svgWrap(shapes[kind],400,235),...c,hint:'변의 길이와 각의 크기를 살펴봐요. 직각 표시(┐)가 있는지, 90°보다 큰 각이 있는지!',key:'tri'+kind+ri(0,999)};}
+  if(type===1){const a=ri(4,9);const c=choices((a*3)+'cm',[(a*2)+'cm',(a*4)+'cm',(a*3+3)+'cm']);
+    return{q:'한 변이 '+a+'cm인 정삼각형의 세 변의 길이의 합은?',visual:'',...c,hint:'정삼각형은 세 변이 모두 같아요.',key:'triper'+a};}
+  const c=choices('이등변삼각형',['정삼각형','직각삼각형','둔각삼각형']);
+  return{q:'두 변의 길이가 같은 삼각형을 무엇이라고 할까요?',visual:'',...c,hint:'"이등변"은 두 변이 같다는 뜻이에요.',key:'tridef'};};
+GEN['막대그래프']=()=>{const items=shuffle(['🍎사과','🍌바나나','🍇포도','🍓딸기','🍊귤']).slice(0,4);
+  const vals=shuffle([ri(4,9),ri(10,15),ri(16,21),ri(22,28)]);
+  let bars='';vals.forEach((v,i)=>{const x=55+i*88,h=v*6;
+    bars+='<rect x="'+x+'" y="'+(200-h)+'" width="58" height="'+h+'" rx="6" fill="'+['#ff8a5c','#ffd94d','#a05ce8','#e84e7a'][i]+'"/><text x="'+(x+29)+'" y="'+(192-h)+'" font-size="19" font-weight="bold" text-anchor="middle">'+v+'</text><text x="'+(x+29)+'" y="228" font-size="17" font-weight="bold" text-anchor="middle">'+items[i]+'</text>';});
+  const v=svgWrap(bars+'<line x1="35" y1="200" x2="410" y2="200" stroke="#17203a" stroke-width="3"/>',430,245);
+  const type=ri(0,2);
+  if(type===0){const mi=vals.indexOf(Math.max(...vals));const c=choices(items[mi],items.filter((_,i)=>i!==mi));
+    return{q:'가장 많이 팔린 과일은?',visual:v,...c,hint:'막대가 가장 긴 것을 찾아요.',key:'bar'+vals.join('_')+'max'};}
+  if(type===1){const i=ri(0,3);let j=ri(0,3);if(j===i)j=(j+1)%4;const ans=Math.abs(vals[i]-vals[j]);
+    const c=choices(ans+'개',[(ans+2)+'개',(ans+5)+'개',Math.max(1,ans-2)+'개']);
+    return{q:items[i]+'와(과) '+items[j]+'의 개수 차이는?',visual:v,...c,hint:'두 막대 위 숫자를 빼요.',key:'bar'+vals.join('_')+i+j};}
+  const i=ri(0,3);let j=ri(0,3);if(j===i)j=(j+1)%4;const ans=vals[i]+vals[j];
+  const c=choices(ans+'개',[(ans+3)+'개',(ans-3)+'개',(ans+10)+'개']);
+  return{q:items[i]+'와(과) '+items[j]+'를 합하면 몇 개일까요?',visual:v,...c,hint:'두 막대 위 숫자를 더해요.',key:'bar'+vals.join('_')+'s'+i+j};};
+GEN['관계와 규칙']=()=>{const type=ri(0,2);
+  if(type===0){const s=ri(3,20),d=pick([3,4,5,6,7,9,11]);const seq=[0,1,2,3].map(i=>s+d*i);const ans=s+d*4;
+    const c=choices(ans,[ans+d,ans-d,ans+1]);
+    return{q:'수 배열의 규칙을 찾아 □에 알맞은 수는?<br>'+seq.join(', ')+', □',visual:'',...c,hint:'이웃한 수의 차이를 봐요. '+d+'씩 커져요.',key:'pat'+s+'_'+d};}
+  if(type===1){const s=ri(2,6),m=pick([2,3]);const seq=[s,s*m,s*m*m];const ans=s*m*m*m;
+    const c=choices(ans,[ans+m,ans-m,seq[2]+m*3]);
+    return{q:'수 배열의 규칙을 찾아 □에 알맞은 수는?<br>'+seq.join(', ')+', □',visual:'',...c,hint:m+'배씩 커지는 규칙이에요.',key:'patm'+s+'_'+m};}
+  const n=ri(4,9);const ans=n*3+1;const c=choices(ans+'개',[(ans+3)+'개',(ans-2)+'개',(n*4)+'개']);
+  let figs='';for(let r=1;r<=3;r++){figs+='<div style="text-align:center;font-weight:900">△ '+r+'개 → <span style="font-size:24px">'+'●'.repeat(r*3+1)+'</span> '+(r*3+1)+'개</div>';}
+  return{q:'삼각형이 '+n+'개일 때 ●는 몇 개일까요?',visual:'<div>'+figs+'</div>',...c,hint:'●의 수는 삼각형 수의 3배에 1을 더한 수예요.',key:'patf'+n};};
+GEN['분수의 덧셈과 뺄셈']=()=>{const d=pick([5,6,7,8,9,10,12]);
+  const bar=(num,den,color)=>{let cells='';for(let i=0;i<den;i++)cells+='<rect x="'+(10+i*(280/den))+'" y="5" width="'+(280/den-3)+'" height="34" rx="5" fill="'+(i<num?color:'#e3e9fb')+'"/>';return svgWrap(cells,300,46);};
+  if(Math.random()<.5){const a=ri(1,d-2),b=ri(1,d-a-0);const num=a+b;const ans=num+'/'+d;
+    const c=choices(ans,[(num+1)+'/'+d,(num-1)+'/'+d,num+'/'+(d+d),a+'/'+d]);
+    return{q:a+'/'+d+' + '+b+'/'+d+' = ?',visual:bar(a,d,'#ff8a5c')+bar(b,d,'#3ec6e0'),...c,hint:'분모는 그대로, 분자끼리 더해요.',key:'fr'+a+'+'+b+'/'+d};}
+  const a=ri(3,d-1),b=ri(1,a-1);const num=a-b;const ans=num+'/'+d;
+  const c=choices(ans,[(num+1)+'/'+d,(num-1<1?num+2:num-1)+'/'+d,num+'/'+(d*2)]);
+  return{q:a+'/'+d+' − '+b+'/'+d+' = ?',visual:bar(a,d,'#a05ce8'),...c,hint:'분모는 그대로, 분자끼리 빼요.',key:'fr'+a+'-'+b+'/'+d};};
+GEN['사각형']=()=>{const kind=pick(['사다리꼴','평행사변형','마름모','직사각형','정사각형']);
+  const shapes={'사다리꼴':'<polygon points="140,45 270,45 340,185 70,185" fill="#d6ecff" stroke="#1a8fb5" stroke-width="4"/>',
+  '평행사변형':'<polygon points="130,45 320,45 270,185 80,185" fill="#d6ecff" stroke="#1a8fb5" stroke-width="4"/><text x="200" y="38" font-size="18" font-weight="bold">9cm</text><text x="72" y="120" font-size="18" font-weight="bold">6cm</text>',
+  '마름모':'<polygon points="200,25 320,115 200,205 80,115" fill="#d6ecff" stroke="#1a8fb5" stroke-width="4"/><text x="248" y="62" font-size="18" font-weight="bold">7cm</text><text x="248" y="185" font-size="18" font-weight="bold">7cm</text><text x="108" y="62" font-size="18" font-weight="bold">7cm</text><text x="108" y="185" font-size="18" font-weight="bold">7cm</text>',
+  '직사각형':'<polygon points="70,50 340,50 340,185 70,185" fill="#d6ecff" stroke="#1a8fb5" stroke-width="4"/><path d="M70 80 h30 v-30 M310 50 v30 h30 M340 155 h-30 v30 M100 185 v-30 h-30" fill="none" stroke="#e84e7a" stroke-width="3"/><text x="185" y="40" font-size="18" font-weight="bold">10cm</text><text x="345" y="125" font-size="18" font-weight="bold">6cm</text>',
+  '정사각형':'<polygon points="120,35 290,35 290,205 120,205" fill="#d6ecff" stroke="#1a8fb5" stroke-width="4"/><text x="180" y="27" font-size="18" font-weight="bold">8cm</text><text x="298" y="125" font-size="18" font-weight="bold">8cm</text>'};
+  const all=['사다리꼴','평행사변형','마름모','직사각형','정사각형'].filter(x=>x!==kind);
+  const c=choices(kind,shuffle(all).slice(0,3));
+  const hints={'사다리꼴':'한 쌍의 대변만 평행해요.','평행사변형':'두 쌍의 대변이 각각 평행해요.','마름모':'네 변의 길이가 모두 같아요.','직사각형':'네 각이 모두 직각이에요.','정사각형':'네 변이 같고 네 각이 모두 직각이에요.'};
+  return{q:'이 사각형의 가장 알맞은 이름은?',visual:svgWrap(shapes[kind],420,235),...c,hint:hints[kind],key:'quad'+kind+ri(0,999)};};
+GEN['소수의 덧셈과 뺄셈']=()=>{const f2=n=>(n/100).toFixed(2);
+  if(Math.random()<.5){const a=ri(115,685),b=ri(115,685);const ans=a+b;const c=choices(f2(ans),[f2(ans+10),f2(ans-10),f2(ans+100),f2(ans+1)]);
+    return{q:f2(a)+' + '+f2(b)+' = ?',visual:'',...c,hint:'소수점 자리를 맞추고 세로로 더해요.',key:'dec'+a+'+'+b};}
+  const a=ri(320,895),b=ri(115,a-60);const ans=a-b;const c=choices(f2(ans),[f2(ans+10),f2(ans-10),f2(ans+100)]);
+  return{q:f2(a)+' − '+f2(b)+' = ?',visual:'',...c,hint:'소수점 자리를 맞추고 세로로 빼요. 받아내림 조심!',key:'dec'+a+'-'+b};};
+GEN['다각형']=()=>{const n=pick([5,6,7,8]);const names={5:'오각형',6:'육각형',7:'칠각형',8:'팔각형'};
+  let pts='';for(let i=0;i<n;i++){const t=-Math.PI/2+i*2*Math.PI/n;pts+=(200+105*Math.cos(t)).toFixed(0)+','+(118+105*Math.sin(t)).toFixed(0)+' ';}
+  const v=svgWrap('<polygon points="'+pts+'" fill="#e6dcff" stroke="#5b2ea6" stroke-width="4"/>',400,240);
+  const type=ri(0,2);
+  if(type===0){const c=choices(names[n],Object.values(names).filter(x=>x!==names[n]));
+    return{q:'이 도형의 이름은 무엇일까요?',visual:v,...c,hint:'변의 개수를 세어 봐요. '+n+'개예요.',key:'poly'+n+'name'};}
+  if(type===1){const c=choices(n+'개',[(n+1)+'개',(n-1)+'개',(n+2)+'개']);
+    return{q:'이 '+names[n]+'의 꼭짓점은 몇 개일까요?',visual:v,...c,hint:'꼭짓점 수와 변의 수는 같아요.',key:'poly'+n+'v'};}
+  const ans=n-3;const c=choices(ans+'개',[(ans+1)+'개',(ans+2)+'개',Math.max(1,ans-1)+'개']);
+  return{q:names[n]+'의 한 꼭짓점에서 그을 수 있는 대각선은 몇 개일까요?',visual:v,...c,hint:'자기 자신과 이웃한 두 꼭짓점으로는 그을 수 없어요. 변의 수에서 3을 빼요.',key:'poly'+n+'d'};};
+GEN['꺾은선그래프']=()=>{const days=['월','화','수','목','금'];let vals=[ri(6,12)];for(let i=1;i<5;i++)vals.push(Math.max(2,vals[i-1]+pick([-4,-3,-2,2,3,4,5])));
+  const X=i=>60+i*80,Y=v=>205-v*9;let line='',dots='',labs='';
+  vals.forEach((v,i)=>{dots+='<circle cx="'+X(i)+'" cy="'+Y(v)+'" r="7" fill="#e84e7a"/><text x="'+X(i)+'" y="'+(Y(v)-14)+'" font-size="18" font-weight="bold" text-anchor="middle">'+v+'</text><text x="'+X(i)+'" y="232" font-size="18" font-weight="bold" text-anchor="middle">'+days[i]+'요일</text>';
+    if(i>0)line+='<line x1="'+X(i-1)+'" y1="'+Y(vals[i-1])+'" x2="'+X(i)+'" y2="'+Y(v)+'" stroke="#2743a6" stroke-width="4"/>';});
+  const v=svgWrap(line+dots+labs+'<line x1="35" y1="205" x2="405" y2="205" stroke="#17203a" stroke-width="3"/><text x="8" y="30" font-size="15" font-weight="bold">기온(℃)</text>',430,245);
+  const type=ri(0,2);
+  if(type===0){const mi=vals.indexOf(Math.max(...vals));const c=choices(days[mi]+'요일',days.filter((_,i)=>i!==mi).slice(0,3));
+    return{q:'기온이 가장 높았던 요일은?',visual:v,...c,hint:'점이 가장 높이 있는 요일을 찾아요.',key:'line'+vals.join('_')+'max'};}
+  if(type===1){let bi=1,bd=-99;for(let i=1;i<5;i++){if(vals[i]-vals[i-1]>bd){bd=vals[i]-vals[i-1];bi=i;}}
+    const c=choices(days[bi-1]+'→'+days[bi],shuffle(['월→화','화→수','수→목','목→금'].filter(x=>x!==days[bi-1]+'→'+days[bi])).slice(0,3));
+    return{q:'기온이 가장 많이 오른 때는 언제일까요?',visual:v,...c,hint:'선이 가장 가파르게 올라가는 구간을 찾아요.',key:'line'+vals.join('_')+'up'};}
+  const i=ri(0,4);const c=choices(vals[i]+'℃',[(vals[i]+2)+'℃',(vals[i]-2)+'℃',(vals[i]+5)+'℃']);
+  return{q:days[i]+'요일의 기온은 몇 ℃일까요?',visual:v,...c,hint:'점 위에 적힌 숫자를 읽어요.',key:'line'+vals.join('_')+i};};
+GEN['평면도형의 이동']=()=>{const kind=pick(['밀기','좌우 뒤집기','위아래 뒤집기','시계 방향으로 90° 돌리기']);
+  const shape=(tr)=>'<svg viewBox="0 0 110 110" width="96" height="96"><g transform="'+tr+'"><polygon points="25,85 25,25 55,25 55,50 85,50 85,85" fill="#ffd94d" stroke="#c47b00" stroke-width="4"/><circle cx="38" cy="72" r="7" fill="#e84e7a"/></g></svg>';
+  const T={'원래':'','밀기':'translate(14,0)','좌우 뒤집기':'translate(110,0) scale(-1,1)','위아래 뒤집기':'translate(0,110) scale(1,-1)','시계 방향으로 90° 돌리기':'rotate(90 55 55)','180° 돌리기':'rotate(180 55 55)'};
+  const wrongs=['밀기','좌우 뒤집기','위아래 뒤집기','시계 방향으로 90° 돌리기','180° 돌리기'].filter(x=>x!==kind);
+  const optNames=shuffle([kind,...shuffle(wrongs).slice(0,3)]);
+  return{q:'왼쪽 도형을 <b>'+kind+'</b> 한 것은 어느 것일까요?',
+    visual:'<div style="display:flex;align-items:center;gap:14px"><div style="background:#eef2ff;border-radius:14px;padding:6px">'+shape(T['원래'])+'</div><div style="font-size:34px;font-weight:900">➡️</div><div style="font-size:40px">❓</div></div>',
+    opts:optNames.map(n=>shape(T[n])),ans:optNames.indexOf(kind),
+    hint:kind==='밀기'?'모양과 방향이 그대로예요.':kind.includes('뒤집기')?'거울에 비친 것처럼 뒤집혀요. 빨간 점의 위치를 봐요.':'돌리면 도형이 회전해요. 빨간 점이 어디로 갔는지 봐요.',
+    key:'move'+kind+ri(0,999)};};
+function makeQuestions(day,count){
+  const units=UNITS[day];const qs=[];const used=new Set();let guard=0;
+  const order=shuffle(units.concat(units).concat(units));
+  while(qs.length<count&&guard++<400){
+    const unit=order[qs.length%order.length];
+    const q=GEN[unit]();q.unit=unit;
+    if(used.has(q.key))continue;used.add(q.key);qs.push(q);
+  }
+  return qs;
+}
+
+/* ---------- extra question types (pool expansion) ---------- */
+const EXTRA={};
+EXTRA['큰 수']=()=>{const t=ri(0,2);
+  if(t===0){const a=ri(25,89),b=ri(11,24);const ans=(a-b)*100000000;const c=choices(fmt(ans),[fmt(ans+100000000),fmt(ans-100000000),fmt((a-b)*10000000)]);
+    return{q:a+'억 − '+b+'억 = ?',visual:'',...c,hint:'억 단위끼리 빼요.',key:'bigsub'+a+'-'+b};}
+  if(t===1){const n=ri(3,9);const ans=n*10000000;const c=choices(fmt(ans),[fmt(n*1000000),fmt(n*100000000),fmt(n*100000)]);
+    return{q:n+'이 천만의 자리에 있는 수는 어느 것일까요? (다른 자리는 모두 0)',visual:'',...c,hint:'천만의 자리는 오른쪽에서 여덟 번째 자리예요.',key:'bigplace'+n};}
+  const a=ri(1200,4800),b=ri(1200,4800);const ans=(a+b)*10000;const c=choices(fmt(ans),[fmt(ans+10000),fmt(ans-10000),fmt((a+b)*1000)]);
+  return{q:fmt(a)+'만 + '+fmt(b)+'만 = ?',visual:'',...c,hint:'만 단위끼리 더해요.',key:'bigadd'+a+'+'+b};};
+EXTRA['각도']=()=>{const t=ri(0,2);
+  if(t===0){const a=pick([35,50,65,80,95,110,130,150]);const kind=a<90?'예각':a===90?'직각':'둔각';
+    const rad=a*Math.PI/180;const v=svgWrap('<line x1="70" y1="180" x2="350" y2="180" stroke="#17203a" stroke-width="5"/><line x1="70" y1="180" x2="'+(70+260*Math.cos(rad))+'" y2="'+(180-260*Math.sin(rad))+'" stroke="#e84e7a" stroke-width="5"/><circle cx="70" cy="180" r="7" fill="#17203a"/>',400,205);
+    const c=choices(kind,['예각','직각','둔각','평각'].filter(x=>x!==kind));
+    return{q:'이 각은 어떤 각일까요? (직각과 비교해 봐요)',visual:v,...c,hint:'90°보다 작으면 예각, 크면 둔각이에요.',key:'angtype'+a};}
+  if(t===1){const a=ri(35,85),b=ri(25,75);const ans=a+b;const c=choices(ans+'°',[(ans+10)+'°',(ans-10)+'°',(180-ans)+'°']);
+    return{q:a+'°인 각과 '+b+'°인 각을 합하면 몇 도일까요?',visual:'',...c,hint:'두 각을 더해요.',key:'angsum'+a+'+'+b};}
+  const a=ri(95,165),b=ri(25,80);const ans=a-b;const c=choices(ans+'°',[(ans+10)+'°',(ans-10)+'°',(a+b)+'°']);
+  return{q:a+'°인 각에서 '+b+'°인 각을 빼면 몇 도일까요?',visual:'',...c,hint:'큰 각에서 작은 각을 빼요.',key:'angdiff'+a+'-'+b};};
+EXTRA['곱셈과 나눗셈']=()=>{const t=ri(0,2);
+  if(t===0){const per=ri(24,68),n=ri(6,9);const ans=per*n;const c=choices(ans+'개',[(ans+per)+'개',(ans-per)+'개',(ans+10)+'개']);
+    return{q:'한 상자에 구슬이 '+per+'개씩 들어 있어요. '+n+'상자에는 구슬이 모두 몇 개일까요?',visual:'<div style="font-size:40px">'+'📦'.repeat(n)+'</div>',...c,hint:per+' × '+n+' 을 계산해요.',key:'mulbox'+per+'x'+n};}
+  if(t===1){const per=ri(13,29),n=ri(6,9),r=ri(1,per-1);const total=per*n+r;const c=choices(n+'명에게 나누고 '+r+'개 남음',[(n+1)+'명에게 나누고 '+r+'개 남음',n+'명에게 나누고 '+(r+1)+'개 남음',(n-1)+'명에게 나누고 '+r+'개 남음']);
+    return{q:'사탕 '+total+'개를 한 명에게 '+per+'개씩 나누어 주면 몇 명에게 줄 수 있고 몇 개가 남을까요?',visual:'',...c,hint:per+'×'+n+'='+(per*n)+' 임을 이용해요.',key:'divcandy'+total+'/'+per};}
+  const a=ri(140,420),b=ri(4,8);const q=Math.floor(a/b),r=a%b;const c=choices(q+' … 나머지 '+r,[(q+1)+' … 나머지 '+r,q+' … 나머지 '+(r+1),(q-1)+' … 나머지 '+r]);
+  return{q:a+' ÷ '+b+' 의 몫과 나머지는?',visual:'',...c,hint:b+'×'+q+'='+(b*q)+' 예요.',key:'div2'+a+'/'+b};};
+EXTRA['삼각형']=()=>{const t=ri(0,2);
+  if(t===0){const a=ri(5,11),b=ri(4,9);const ans=a*2+b;const c=choices(ans+'cm',[(ans+2)+'cm',(a+b*2)+'cm',(ans-2)+'cm']);
+    return{q:'같은 변이 '+a+'cm, 다른 한 변이 '+b+'cm인 이등변삼각형의 세 변의 길이의 합은?',visual:'',...c,hint:'같은 변이 두 개예요. '+a+'×2+'+b, key:'triiso'+a+'_'+b};}
+  if(t===1){const c=choices('90°',['60°','120°','180°']);
+    return{q:'직각삼각형에서 직각인 각의 크기는?',visual:'',...c,hint:'직각은 90°예요.',key:'triright'};}
+  const a=ri(30,70);const ans=180-90-a;const c=choices(ans+'°',[(ans+10)+'°',(ans-10)+'°',(90-a+20)+'°']);
+  return{q:'직각삼각형의 한 각이 '+a+'°일 때, 나머지 한 각은 몇 도일까요?',visual:'',...c,hint:'세 각의 합 180°에서 90°와 '+a+'°를 빼요.',key:'triright2'+a};};
+EXTRA['막대그래프']=()=>{const items=shuffle(['⚽축구','🏀농구','⚾야구','🏸배드민턴']).slice(0,4);
+  const vals=shuffle([ri(3,8),ri(9,14),ri(15,20),ri(21,26)]);
+  let bars='';vals.forEach((v,i)=>{const x=55+i*88,h=v*6;
+    bars+='<rect x="'+x+'" y="'+(200-h)+'" width="58" height="'+h+'" rx="6" fill="'+['#37d67a','#ff8a5c','#3ec6e0','#ffd94d'][i]+'"/><text x="'+(x+29)+'" y="'+(192-h)+'" font-size="19" font-weight="bold" text-anchor="middle">'+v+'</text><text x="'+(x+29)+'" y="228" font-size="16" font-weight="bold" text-anchor="middle">'+items[i]+'</text>';});
+  const v=svgWrap(bars+'<line x1="35" y1="200" x2="410" y2="200" stroke="#17203a" stroke-width="3"/>',430,245);
+  if(Math.random()<.5){const total=vals.reduce((s,x)=>s+x,0);const c=choices(total+'명',[(total+4)+'명',(total-4)+'명',(total+10)+'명']);
+    return{q:'좋아하는 운동을 조사했어요. 조사한 학생은 모두 몇 명일까요?',visual:v,...c,hint:'네 막대의 숫자를 모두 더해요.',key:'bar2'+vals.join('_')+'total'};}
+  const mi=vals.indexOf(Math.min(...vals));const c=choices(items[mi],items.filter((_,i)=>i!==mi));
+  return{q:'가장 적게 좋아하는 운동은?',visual:v,...c,hint:'막대가 가장 짧은 것을 찾아요.',key:'bar2'+vals.join('_')+'min'};};
+EXTRA['관계와 규칙']=()=>{const t=ri(0,1);
+  if(t===0){const m=pick([2,3,4]),p=ri(1,5),n=ri(5,9);const ans=m*n+p;const c=choices(ans,[ans+m,ans-m,m*n]);
+    return{q:'어떤 수에 '+m+'을(를) 곱하고 '+p+'을(를) 더하는 규칙이 있어요. 어떤 수가 '+n+'이면 결과는?',visual:'',...c,hint:n+'×'+m+'+'+p+' 를 계산해요.',key:'rule'+m+'_'+p+'_'+n};}
+  const s=ri(40,80),d=pick([4,5,6,8]);const seq=[s,s-d,s-2*d,s-3*d];const ans=s-4*d;const c=choices(ans,[ans+d,ans-d,ans+1]);
+  return{q:'수 배열의 규칙을 찾아 □에 알맞은 수는?<br>'+seq.join(', ')+', □',visual:'',...c,hint:d+'씩 작아져요.',key:'patdown'+s+'_'+d};};
+EXTRA['분수의 덧셈과 뺄셈']=()=>{const d=pick([4,5,6,7,8,9]);
+  if(Math.random()<.5){const w=ri(1,3),a=ri(1,d-2),b=ri(1,d-a-1);const ans=w+' '+((a+b))+'/'+d;
+    const c=choices(ans,[w+' '+((a+b+1))+'/'+d,(w+1)+' '+((a+b))+'/'+d,w+' '+Math.max(1,a+b-1)+'/'+d]);
+    return{q:w+' '+a+'/'+d+' + '+b+'/'+d+' = ?',visual:'',...c,hint:'자연수는 그대로, 분수 부분끼리 더해요.',key:'frmix'+w+'_'+a+'+'+b+'/'+d};}
+  const w=ri(2,4),a=ri(2,d-1),b=ri(1,a-1);const ans=w+' '+((a-b))+'/'+d;
+  const c=choices(ans,[w+' '+((a-b+1))+'/'+d,(w-1)+' '+((a-b))+'/'+d,w+' '+((a-b+2))+'/'+d]);
+  return{q:w+' '+a+'/'+d+' − '+b+'/'+d+' = ?',visual:'',...c,hint:'자연수는 그대로, 분수 부분끼리 빼요.',key:'frmix'+w+'_'+a+'-'+b+'/'+d};};
+EXTRA['사각형']=()=>{const t=ri(0,2);
+  if(t===0){const a=ri(6,14),b=ri(4,9);const ans=(a+b)*2;const c=choices(ans+'cm',[(ans+4)+'cm',(a*b)+'cm',(ans-4)+'cm']);
+    return{q:'가로 '+a+'cm, 세로 '+b+'cm인 직사각형의 네 변의 길이의 합은?',visual:'',...c,hint:'(가로+세로)×2 로 구해요.',key:'quadper'+a+'x'+b};}
+  if(t===1){const a=ri(5,12);const ans=a*4;const c=choices(ans+'cm',[(ans+4)+'cm',(a*a)+'cm',(ans-4)+'cm']);
+    return{q:'한 변이 '+a+'cm인 정사각형의 네 변의 길이의 합은?',visual:'',...c,hint:'네 변이 모두 같아요.',key:'sqper'+a};}
+  const c=choices('두 쌍의 대변이 각각 평행하다',['네 각이 모두 직각이다','네 변의 길이가 모두 같다','한 쌍의 대변만 평행하다']);
+  return{q:'평행사변형의 성질로 알맞은 것은?',visual:'',...c,hint:'"평행"이라는 말에 주목해요.',key:'quadprop'};};
+EXTRA['소수의 덧셈과 뺄셈']=()=>{const f2=n=>(n/100).toFixed(2);const t=ri(0,1);
+  if(t===0){const a=ri(125,685),b=ri(125,685);if(a===b)return EXTRA['소수의 덧셈과 뺄셈']();
+    const big=Math.max(a,b);const c=choices(f2(big),[f2(Math.min(a,b)),f2(big+10),f2(big-10)]);
+    return{q:f2(a)+' 와(과) '+f2(b)+' 중 더 큰 수는?',visual:'',...c,hint:'자연수 부분부터, 같으면 소수 첫째 자리부터 비교해요.',key:'deccmp'+a+'_'+b};}
+  const a=ri(215,685),b=ri(115,485);const ans=a+b;const c=choices(f2(ans)+'m',[f2(ans+10)+'m',f2(ans-10)+'m',f2(ans+100)+'m']);
+  return{q:'끈이 '+f2(a)+'m와 '+f2(b)+'m 있어요. 모두 몇 m일까요?',visual:'',...c,hint:'소수점 자리를 맞추어 더해요.',key:'decword'+a+'+'+b};};
+EXTRA['다각형']=()=>{const t=ri(0,1);const n=pick([5,6,7,8]);const names={5:'오각형',6:'육각형',7:'칠각형',8:'팔각형'};
+  if(t===0){const a=ri(3,9);const ans=a*n;const c=choices(ans+'cm',[(ans+n)+'cm',(ans-n)+'cm',(a*(n+1))+'cm']);
+    return{q:'한 변이 '+a+'cm인 정'+names[n]+'의 모든 변의 길이의 합은?',visual:'',...c,hint:a+' × '+n+' 을 계산해요.',key:'polyper'+n+'_'+a};}
+  const c=choices('변의 길이와 각의 크기가 모두 같다',['변의 길이만 같다','각의 크기만 같다','대각선이 없다']);
+  return{q:'정다각형의 성질로 알맞은 것은?',visual:'',...c,hint:'"정"은 모두 같다는 뜻이에요.',key:'polyprop'};};
+EXTRA['꺾은선그래프']=()=>{const days=['월','화','수','목','금'];let vals=[ri(8,14)];for(let i=1;i<5;i++)vals.push(Math.max(3,vals[i-1]+pick([-3,-2,2,3,4])));
+  const X=i=>60+i*80,Y=v=>205-v*9;let line='',dots='';
+  vals.forEach((v,i)=>{dots+='<circle cx="'+X(i)+'" cy="'+Y(v)+'" r="7" fill="#e84e7a"/><text x="'+X(i)+'" y="'+(Y(v)-14)+'" font-size="18" font-weight="bold" text-anchor="middle">'+v+'</text><text x="'+X(i)+'" y="232" font-size="18" font-weight="bold" text-anchor="middle">'+days[i]+'요일</text>';
+    if(i>0)line+='<line x1="'+X(i-1)+'" y1="'+Y(vals[i-1])+'" x2="'+X(i)+'" y2="'+Y(v)+'" stroke="#2743a6" stroke-width="4"/>';});
+  const v=svgWrap(line+dots+'<line x1="35" y1="205" x2="405" y2="205" stroke="#17203a" stroke-width="3"/><text x="8" y="30" font-size="15" font-weight="bold">기온(℃)</text>',430,245);
+  let i=ri(0,4),j=ri(0,4);if(i===j)j=(j+2)%5;const ans=Math.abs(vals[i]-vals[j]);
+  const c=choices(ans+'℃',[(ans+2)+'℃',(ans+4)+'℃',Math.max(1,ans-1)+'℃']);
+  return{q:days[i]+'요일과 '+days[j]+'요일의 기온 차이는 몇 ℃일까요?',visual:v,...c,hint:'두 요일의 숫자를 빼요.',key:'line2'+vals.join('_')+i+j};};
+EXTRA['평면도형의 이동']=()=>{const t=ri(0,1);
+  if(t===0){const c=choices('모양과 크기는 그대로, 위치만 바뀐다',['모양이 거울처럼 뒤집힌다','도형이 회전한다','크기가 커진다']);
+    return{q:'도형을 밀기 했을 때 알맞은 설명은?',visual:'',...c,hint:'밀기는 방향이 바뀌지 않아요.',key:'moveprop'};}
+  const c=choices('시계 방향으로 90° 돌리기',['밀기','좌우 뒤집기','위아래 뒤집기']);
+  return{q:'도형의 위쪽이 오른쪽을 향하게 하려면 어떻게 해야 할까요?',visual:'',...c,hint:'시계 바늘이 도는 방향으로 90° 돌려요.',key:'moverot'};};
+const _origGEN={...GEN};
+Object.keys(GEN).forEach(u=>{GEN[u]=()=>(EXTRA[u]&&Math.random()<.45)?EXTRA[u]():_origGEN[u]();});
+
+/* ---------- extra2: widen thin units ---------- */
+const EXTRA2={};
+EXTRA2['삼각형']=()=>{const t=ri(0,3);
+  if(t===0){const a=ri(4,15);const ans=a*3;const c=choices(ans+'cm',[(ans+3)+'cm',(a*2)+'cm',(ans-3)+'cm']);
+    return{q:'한 변이 '+a+'cm인 정삼각형의 세 변의 길이의 합은?',visual:'',...c,hint:'세 변이 모두 '+a+'cm예요.',key:'tri2eq'+a};}
+  if(t===1){const total=pick([18,21,24,27,30,33,36]);const ans=total/3;const c=choices(ans+'cm',[(ans+1)+'cm',(ans-1)+'cm',(ans+2)+'cm']);
+    return{q:'세 변의 길이의 합이 '+total+'cm인 정삼각형의 한 변은 몇 cm일까요?',visual:'',...c,hint:total+' ÷ 3 을 계산해요.',key:'tri2side'+total};}
+  if(t===2){const a=ri(35,80),b=ri(35,140-a);const ans=180-a-b;const c=choices(ans+'°',[(ans+10)+'°',(ans-10)+'°',(ans+5)+'°']);
+    return{q:'삼각형의 두 각이 '+a+'°와 '+b+'°일 때 나머지 한 각은?',visual:'',...c,hint:'180에서 두 각을 빼요.',key:'tri2ang'+a+'_'+b};}
+  const a=ri(5,12),b=ri(4,10);const ans=a*2+b;const c=choices(ans+'cm',[(a+b*2)+'cm',(ans+2)+'cm',(ans-2)+'cm']);
+  return{q:'이등변삼각형의 같은 변이 '+a+'cm, 밑변이 '+b+'cm일 때 세 변의 길이의 합은?',visual:'',...c,hint:a+'×2+'+b+' 를 계산해요.',key:'tri2iso'+a+'_'+b};};
+EXTRA2['사각형']=()=>{const t=ri(0,3);
+  if(t===0){const a=ri(6,15),b=ri(4,11);const ans=(a+b)*2;const c=choices(ans+'cm',[(ans+4)+'cm',(a*b)+'cm',(ans-2)+'cm']);
+    return{q:'이웃한 두 변이 '+a+'cm와 '+b+'cm인 평행사변형의 네 변의 길이의 합은?',visual:'',...c,hint:'마주 보는 변끼리 길이가 같아요. ('+a+'+'+b+')×2',key:'quad2par'+a+'x'+b};}
+  if(t===1){const a=ri(4,14);const ans=a*4;const c=choices(ans+'cm',[(ans+4)+'cm',(a*a)+'cm',(ans-4)+'cm']);
+    return{q:'한 변이 '+a+'cm인 마름모의 네 변의 길이의 합은?',visual:'',...c,hint:'마름모는 네 변이 모두 같아요.',key:'quad2rho'+a};}
+  if(t===2){const a=ri(7,16),b=ri(4,10);const per=(a+b)*2;const c=choices(b+'cm',[(b+1)+'cm',(b-1)+'cm',a+'cm']);
+    return{q:'네 변의 길이의 합이 '+per+'cm이고 가로가 '+a+'cm인 직사각형의 세로는?',visual:'',...c,hint:per+'÷2−'+a+' 를 계산해요.',key:'quad2rect'+a+'x'+b};}
+  const qs=[['네 변의 길이가 모두 같은 사각형은?','마름모',['사다리꼴','평행사변형','직사각형']],
+    ['한 쌍의 대변만 평행한 사각형은?','사다리꼴',['마름모','정사각형','평행사변형']],
+    ['네 각이 모두 직각이고 네 변이 모두 같은 사각형은?','정사각형',['직사각형','마름모','사다리꼴']],
+    ['두 쌍의 대변이 각각 평행한 사각형은?','평행사변형',['사다리꼴','마름모','정사각형']]];
+  const [q,a,w]=pick(qs);const c=choices(a,w);
+  return{q:q,visual:'',...c,hint:'사각형의 성질을 떠올려 봐요.',key:'quad2def'+a+ri(0,99)};};
+EXTRA2['다각형']=()=>{const n=pick([5,6,7,8,9,10]);const names={5:'오각형',6:'육각형',7:'칠각형',8:'팔각형',9:'구각형',10:'십각형'};const t=ri(0,3);
+  let pts='';for(let i=0;i<n;i++){const tt=-Math.PI/2+i*2*Math.PI/n;pts+=(200+100*Math.cos(tt)).toFixed(0)+','+(115+100*Math.sin(tt)).toFixed(0)+' ';}
+  const v=svgWrap('<polygon points="'+pts+'" fill="#e6dcff" stroke="#5b2ea6" stroke-width="4"/>',400,235);
+  if(t===0){const ans=n-2;const c=choices(ans+'개',[(ans+1)+'개',(ans+2)+'개',Math.max(1,ans-1)+'개']);
+    return{q:names[n]+'의 한 꼭짓점에서 대각선을 모두 그으면 삼각형이 몇 개로 나뉠까요?',visual:v,...c,hint:'변의 수에서 2를 빼요.',key:'poly2tri'+n};}
+  if(t===1){const ans=n*2;const c=choices(ans+'개',[(ans+2)+'개',(ans-2)+'개',n+'개']);
+    return{q:names[n]+'의 변의 수와 꼭짓점 수를 합하면 몇 개일까요?',visual:v,...c,hint:'변도 '+n+'개, 꼭짓점도 '+n+'개예요.',key:'poly2sum'+n};}
+  if(t===2){const a=ri(3,9);const total=a*n;const c=choices(a+'cm',[(a+1)+'cm',(a-1)+'cm',(a+2)+'cm']);
+    return{q:'모든 변의 길이의 합이 '+total+'cm인 정'+names[n]+'의 한 변은?',visual:'',...c,hint:total+' ÷ '+n+' 을 계산해요.',key:'poly2side'+n+'_'+a};}
+  const ans=n-3;const c=choices(ans+'개',[(ans+1)+'개',(ans+2)+'개',Math.max(1,ans-1)+'개']);
+  return{q:names[n]+'의 한 꼭짓점에서 그을 수 있는 대각선은 몇 개일까요?',visual:v,...c,hint:'변의 수에서 3을 빼요.',key:'poly2diag'+n};};
+EXTRA2['평면도형의 이동']=()=>{
+  const shapes=[
+    ['ㄱ자','<polygon points="25,85 25,25 55,25 55,50 85,50 85,85" fill="#ffd94d" stroke="#c47b00" stroke-width="4"/><circle cx="38" cy="72" r="7" fill="#e84e7a"/>'],
+    ['화살표','<polygon points="20,45 60,45 60,25 95,55 60,85 60,65 20,65" fill="#7fd8f7" stroke="#1565c0" stroke-width="4"/><circle cx="35" cy="55" r="6" fill="#e84e7a"/>'],
+    ['깃발','<polygon points="30,15 85,30 30,50" fill="#ff8a5c" stroke="#c25e00" stroke-width="4"/><line x1="30" y1="12" x2="30" y2="95" stroke="#6d4c41" stroke-width="6"/><circle cx="45" cy="32" r="6" fill="#2743a6"/>'],
+    ['계단','<polygon points="20,90 20,65 45,65 45,40 70,40 70,15 95,15 95,90" fill="#b2f2bb" stroke="#2f9e44" stroke-width="4"/><circle cx="32" cy="80" r="6" fill="#e84e7a"/>']
+  ];
+  const [sname,inner]=pick(shapes);
+  const kind=pick(['밀기','좌우 뒤집기','위아래 뒤집기','시계 방향으로 90° 돌리기','반시계 방향으로 90° 돌리기','180° 돌리기']);
+  const T={'밀기':'translate(12,6)','좌우 뒤집기':'translate(110,0) scale(-1,1)','위아래 뒤집기':'translate(0,110) scale(1,-1)',
+    '시계 방향으로 90° 돌리기':'rotate(90 55 55)','반시계 방향으로 90° 돌리기':'rotate(-90 55 55)','180° 돌리기':'rotate(180 55 55)'};
+  const shape=tr=>'<svg viewBox="0 0 110 110" width="96" height="96"><g transform="'+tr+'">'+inner+'</g></svg>';
+  const wrongs=Object.keys(T).filter(x=>x!==kind);
+  const optNames=shuffle([kind,...shuffle(wrongs).slice(0,3)]);
+  return{q:'왼쪽 '+sname+' 도형을 <b>'+kind+'</b> 한 것은 어느 것일까요?',
+    visual:'<div style="display:flex;align-items:center;gap:14px"><div style="background:#eef2ff;border-radius:14px;padding:6px">'+shape('')+'</div><div style="font-size:34px;font-weight:900">➡️</div><div style="font-size:40px">❓</div></div>',
+    opts:optNames.map(n=>shape(T[n])),ans:optNames.indexOf(kind),
+    hint:'점의 위치가 어디로 갔는지 따라가 봐요.',key:'move2'+sname+kind};};
+Object.keys(EXTRA2).forEach(u=>{const prev=GEN[u];GEN[u]=()=>Math.random()<.55?EXTRA2[u]():prev();});
+
+/* ---------- RPG profile extension ---------- */
+const PETS=[['🐣',1,'병아리'],['🐶',2,'강아지'],['🐱',3,'고양이'],['🦉',4,'부엉이'],['🐉',5,'아기용']];
+if(!P.pet){P.pet='🐣';}
+if(P.coins===undefined)P.coins=60;
+if(!P.cleared)P.cleared={};
+if(!P.gear)P.gear={weapon:0,armor:0,acc:0};
+if(!P.owned)P.owned=[];
+if(P.potions===undefined)P.potions=2;
+if(P.hints===undefined)P.hints=3;
+if(P.score===undefined)P.score=0;
+if(P.kills===undefined)P.kills=0;
+if(!P.quest)P.quest={date:'',kills:0,combo:0,stages:0,claimed:{}};
+const WEAPONS=[['🪵 나무 막대',0,0],['✏️ 연필 검',80,6],['📐 삼각자 검',200,12],['🌟 별빛 지팡이',420,20],['👑 왕의 계산기 검',800,30]];
+const ARMORS=[['👕 모험가 옷',0,0],['🧥 튼튼한 조끼',80,3],['🛡️ 숫자 방패 갑옷',200,6],['💎 보석 갑옷',420,10],['🌈 무지개 갑옷',800,15]];
+const ACCS=[['🎀 리본',0,0],['🍀 행운 클로버',100,5],['🔮 마법 구슬',260,10],['👑 황금 왕관',600,18]];
+const atk=()=>26+WEAPONS[P.gear.weapon][2]+levelOf(P.xp)*2;
+const def=()=>ARMORS[P.gear.armor][2];
+const maxHp=()=>100+levelOf(P.xp)*12;
+const coinBonus=()=>1+ACCS[P.gear.acc][2]/100;
+const STAGES=[
+ {name:'숫자 숲',unit:'큰 수',emoji:'🌳',bg:'linear-gradient(180deg,#a8e063,#2e7d32)',decor:['🌲','🍄','🌼','🦋'],mons:[['숫자 슬라임','🟢'],['자릿수 버섯','🍄'],['억만 박쥐','🦇']],boss:['거대 숫자 골렘','🗿']},
+ {name:'각도 동굴',unit:'각도',emoji:'🕳️',bg:'linear-gradient(180deg,#5b4a8a,#241a4d)',decor:['💎','🦇','🕯️','⭐'],mons:[['각도 박쥐','🦇'],['예각 거미','🕷️'],['둔각 두더지','🦡']],boss:['각도 드래곤','🐲']},
+ {name:'계산 공장',unit:'곱셈과 나눗셈',emoji:'🏭',bg:'linear-gradient(180deg,#f6c177,#b3541e)',decor:['⚙️','🔩','💡','🤖'],mons:[['곱셈 로봇','🤖'],['나눗셈 드론','🛸'],['나머지 요정','🧚']],boss:['계산 대왕 로봇','🦾']},
+ {name:'삼각 산맥',unit:'삼각형',emoji:'⛰️',bg:'linear-gradient(180deg,#aee1f9,#3a6ea5)',decor:['🏔️','🌲','☁️','🦅'],mons:[['삼각 염소','🐐'],['이등변 늑대','🐺'],['직각 곰','🐻']],boss:['삼각 산맥의 왕','🦁']},
+ {name:'그래프 마을',unit:'막대그래프',emoji:'🏘️',bg:'linear-gradient(180deg,#ffe29f,#f2994a)',decor:['🏠','🌻','🍎','🎈'],mons:[['막대 개구리','🐸'],['눈금 토끼','🐰'],['조사 고양이','🐱']],boss:['그래프 촌장','🦉']},
+ {name:'규칙의 탑',unit:'관계와 규칙',emoji:'🗼',bg:'linear-gradient(180deg,#c3a6ff,#5b2ea6)',decor:['🔮','⭐','🕯️','📜'],mons:[['규칙 유령','👻'],['배열 해골','💀'],['패턴 마법사','🧙']],boss:['규칙의 대마법사','🧙‍♂️']},
+ {name:'분수 바다',unit:'분수의 덧셈과 뺄셈',emoji:'🌊',bg:'linear-gradient(180deg,#7fd8f7,#1565c0)',decor:['🐠','🐚','⛵','🪸'],mons:[['분수 해파리','🪼'],['분모 상어','🦈'],['분자 문어','🐙']],boss:['분수 바다의 크라켄','🦑']},
+ {name:'사각 성',unit:'사각형',emoji:'🏰',bg:'linear-gradient(180deg,#f9c5d5,#8e44ad)',decor:['🚩','🌹','🛡️','⚔️'],mons:[['사다리꼴 기사','♞'],['마름모 궁수','🏹'],['평행 경비병','💂']],boss:['사각 성의 여왕','👸']},
+ {name:'소수 사막',unit:'소수의 덧셈과 뺄셈',emoji:'🏜️',bg:'linear-gradient(180deg,#ffe3a3,#e07b39)',decor:['🌵','🐪','☀️','🏺'],mons:[['소수 전갈','🦂'],['점 사막여우','🦊'],['자리 낙타','🐪']],boss:['소수 사막의 스핑크스','🦁']},
+ {name:'다각형 신전',unit:'다각형',emoji:'🏛️',bg:'linear-gradient(180deg,#d7ccc8,#6d4c41)',decor:['🗿','🔥','📿','🌿'],mons:[['오각 가고일','🦇'],['육각 골렘','🗿'],['대각선 뱀','🐍']],boss:['다각형 신전의 수호자','🐉']},
+ {name:'변화의 언덕',unit:'꺾은선그래프',emoji:'📈',bg:'linear-gradient(180deg,#b2f2bb,#2f9e44)',decor:['🌈','🌤️','🌷','🦋'],mons:[['기온 다람쥐','🐿️'],['꺾은선 여우','🦊'],['변화의 새','🐦']],boss:['날씨 대왕','⛈️']},
+ {name:'거울 미로',unit:'평면도형의 이동',emoji:'🪞',bg:'linear-gradient(180deg,#e0c3fc,#7b2ff7)',decor:['🪞','✨','🔷','🌀'],mons:[['밀기 도깨비','👺'],['뒤집기 요정','🧚‍♀️'],['돌리기 팽이','🌀']],boss:['거울 미로의 마왕','👹']},
+ {name:'챔피언 던전',unit:null,emoji:'👑',bg:'linear-gradient(180deg,#3a1c71,#d76d77)',decor:['👑','🔥','💎','⚔️'],mons:[['던전 기사','♞'],['어둠의 마법사','🧙'],['황금 골렘','🗿']],boss:['최종 보스 수학 마왕','😈']}
+];
+const stageUnlocked=i=>i===0||i===6||i===12||!!P.cleared[i-1]||!!P.cleared[i];
+function show(id){['home','lobby','explore','battle','result'].forEach(x=>$(x).classList.toggle('hidden',x!==id));window.scrollTo(0,0);}
+function myNick(){const n=$('nick').value.trim()||'수학탐험가';P.nick=n;saveP();return n;}
+function confetti(){const colors=['#ff5c5c','#ffd94d','#37d67a','#3ec6e0','#a05ce8','#ff8a5c'];
+  for(let i=0;i<70;i++){const d=document.createElement('div');d.className='confetti';
+    d.style.left=Math.random()*100+'vw';d.style.background=pick(colors);
+    d.style.animationDuration=(1.8+Math.random()*1.6)+'s';d.style.animationDelay=(Math.random()*.5)+'s';
+    document.body.appendChild(d);setTimeout(()=>d.remove(),4200);}}
+function todayStr(){const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();}
+function questReset(){if(P.quest.date!==todayStr()){P.quest={date:todayStr(),kills:0,combo:0,stages:0,claimed:{}};saveP();}}
+const QUESTS=[['kills','몬스터 5마리 물리치기',5,60],['combo','5연속 정답 콤보',5,80],['stages','스테이지 1개 클리어',1,100]];
+function renderHome(){
+  questReset();renderProfile();
+  $('statLine').textContent='🪙 '+P.coins+'코인 · ⚔️ 공격력 '+atk()+' · 🛡️ 방어력 '+def()+' · ❤️ HP '+maxHp()+' · ⭐ 총점 '+P.score;
+  const lv=levelOf(P.xp);
+  $('petPick').innerHTML=PETS.map(([e,need,nm])=>'<button class="pick'+(P.pet===e?' sel':'')+(lv<need?' locked':'')+'" data-pet="'+e+'" data-need="'+need+'" title="'+nm+'">'+e+(lv<need?'<span class="lk">Lv.'+need+'</span>':'')+'</button>').join('');
+  const grids=[$('stages1'),$('stages2'),$('stages3')];
+  grids.forEach(g=>g.innerHTML='');
+  STAGES.forEach((s,i)=>{
+    const un=stageUnlocked(i);
+    const b=document.createElement('button');
+    b.className='stage'+(un?'':' locked')+(P.cleared[i]?' cleared':'');
+    b.style.background=s.bg;
+    b.innerHTML=(P.cleared[i]?'<span class="stamp">클리어 ✓</span>':un?'':'<span class="lock">🔒</span>')+
+      '<div class="se">'+s.emoji+'</div><div class="sn">'+(i+1)+'. '+s.name+'</div><div class="su">'+(s.unit||'전 단원 종합')+'</div>';
+    b.onclick=()=>{if(!un){alert('앞 스테이지를 먼저 클리어하면 열려요!');return;}myNick();enterStage(i);};
+    grids[i<6?0:i<12?1:2].appendChild(b);
+  });
+  renderRank();
+}
+$('petPick').onclick=e=>{const b=e.target.closest('[data-pet]');if(!b)return;
+  if(levelOf(P.xp)<+b.dataset.need){alert('Lv.'+b.dataset.need+'이 되면 열려요!');return;}
+  P.pet=b.dataset.pet;saveP();renderHome();beep(700,.08);};
+/* shop & quests */
+function shopHTML(){
+  const sec=(title,items,slot)=>'<div style="font-weight:900;margin-top:8px">'+title+'</div>'+items.map((it,i)=>{
+    const owned=i===0||P.owned.includes(slot+i);const equipped=P.gear[slot]===i;
+    return '<div class="shopItem"><div class="si">'+it[0].split(' ')[0]+'</div><div class="sd">'+it[0]+'<br><small>'+(slot==='weapon'?'공격력 +'+it[2]:slot==='armor'?'방어력 +'+it[2]:'코인 +'+it[2]+'%')+'</small></div>'+
+    '<button data-buy="'+slot+':'+i+'" '+(equipped?'disabled':'')+'>'+(equipped?'착용 중':owned?'착용하기':'🪙 '+it[1])+'</button></div>';}).join('');
+  return '<div style="font-weight:900;font-size:18px">🛒 상점 · 보유 🪙 '+P.coins+'코인</div>'+
+    sec('⚔️ 무기',WEAPONS,'weapon')+sec('🛡️ 방어구',ARMORS,'armor')+sec('✨ 액세서리',ACCS,'acc')+
+    '<div class="shopItem"><div class="si">🧪</div><div class="sd">회복 포션 (HP +50)<br><small>보유 '+P.potions+'개</small></div><button data-buy="potion">🪙 40</button></div>'+
+    '<div class="shopItem"><div class="si">💡</div><div class="sd">힌트 구슬<br><small>보유 '+P.hints+'개</small></div><button data-buy="hint">🪙 30</button></div>';
+}
+$('shopBtn').onclick=()=>{const p=$('shopPanel');p.classList.toggle('hidden');$('questPanel').classList.add('hidden');p.innerHTML=shopHTML();};
+$('shopPanel').onclick=e=>{const b=e.target.closest('[data-buy]');if(!b)return;const k=b.dataset.buy;
+  if(k==='potion'||k==='hint'){const price=k==='potion'?40:30;
+    if(P.coins<price){alert('코인이 부족해요! 몬스터를 물리쳐 모아 봐요.');return;}
+    P.coins-=price;if(k==='potion')P.potions++;else P.hints++;}
+  else{const [slot,i]=k.split(':');const items=slot==='weapon'?WEAPONS:slot==='armor'?ARMORS:ACCS;
+    if(!( +i===0||P.owned.includes(slot+i))){if(P.coins<items[i][1]){alert('코인이 부족해요!');return;}
+      P.coins-=items[i][1];P.owned.push(slot+i);}
+    P.gear[slot]=+i;}
+  saveP();beep(950,.12);$('shopPanel').innerHTML=shopHTML();renderHome();$('shopPanel').classList.remove('hidden');};
+$('questBtn').onclick=()=>{const p=$('questPanel');p.classList.toggle('hidden');$('shopPanel').classList.add('hidden');questReset();
+  p.innerHTML='<div style="font-weight:900;font-size:18px">📜 오늘의 퀘스트</div>'+QUESTS.map(([key,label,goal,reward])=>{
+    const cur=Math.min(goal,P.quest[key]);const done=cur>=goal;const claimed=P.quest.claimed[key];
+    return '<div class="shopItem"><div class="sd">'+label+'<br><small>'+cur+' / '+goal+'</small></div>'+
+    '<button data-quest="'+key+'" '+(done&&!claimed?'':'disabled')+'>'+(claimed?'받음 ✓':'🪙 '+reward+' 받기')+'</button></div>';}).join('');};
+$('questPanel').onclick=e=>{const b=e.target.closest('[data-quest]');if(!b||b.disabled)return;
+  const q=QUESTS.find(x=>x[0]===b.dataset.quest);P.quest.claimed[q[0]]=true;P.coins+=q[3];saveP();beep(1046,.15);
+  $('questBtn').click();$('questBtn').click();renderHome();};
+/* ---------- explore & battle ---------- */
+let stageIdx=0,encIdx=0,heroHp=100,heroMp=50,mon=null,curQ=null,usedKeys=new Set();
+let combo=0,maxComboRun=0,correctRun=0,totalRun=0,answered=false,timer=null,timeLeft=60,powerOn=false,boltUsed=false,runScore=0;
+function enterStage(i){
+  stageIdx=i;encIdx=0;heroHp=maxHp();heroMp=60;combo=0;maxComboRun=0;correctRun=0;totalRun=0;runScore=0;usedKeys=new Set();
+  showExplore('모험 시작! 앞으로 가면 몬스터가 나타나요.');
+  sendState();
+}
+function showExplore(msg){
+  const s=STAGES[stageIdx];show('explore');
+  $('stageTitle').textContent=s.emoji+' '+(stageIdx+1)+'. '+s.name+' ('+(s.unit||'전 단원 종합')+')';
+  $('scene').style.background=s.bg;
+  $('scene').innerHTML=s.decor.map((d,i)=>'<span class="decor" style="left:'+(6+i*24)+'%;top:'+(12+(i%2)*34)+'%">'+d+'</span>').join('')+
+    '<div id="sceneHero" style="left:'+(4+encIdx*20)+'%">'+(P.hat||'')+P.avatar+'</div>'+
+    '<div id="scenePet" style="left:'+(1+encIdx*20)+'%">'+P.pet+'</div>'+
+    '<div style="position:absolute;right:14px;bottom:16px;font-size:56px">'+(encIdx<3?s.mons[encIdx][1]:s.boss[1])+'</div>';
+  $('pathNodes').innerHTML=[0,1,2,3].map(i=>'<span class="node '+(i<encIdx?'done':i===encIdx?'now':'')+'">'+(i<3?'👾':'👑')+'</span>').join('<span style="opacity:.4">···</span>');
+  $('exploreMsg').innerHTML=msg+'<br><small>❤️ HP '+heroHp+'/'+maxHp()+' · 🔵 MP '+heroMp+' · 🪙 '+P.coins+'</small>';
+  $('goBtn').textContent=encIdx<3?'🚶 앞으로 가기 (몬스터 '+(encIdx+1)+'/3)':'👑 보스에게 가기!';
+  renderRank();
+}
+$('goBtn').onclick=()=>startBattle();
+$('exploreBack').onclick=()=>{show('home');renderHome();};
+function newQuestion(){
+  const s=STAGES[stageIdx];
+  const unit=s.unit||pick(UNITS[3]);
+  let q,guard=0;
+  do{q=GEN[unit]();q.unit=unit;}while(usedKeys.has(q.key)&&guard++<60);
+  usedKeys.add(q.key);return q;
+}
+function startBattle(){
+  const s=STAGES[stageIdx];const isBoss=encIdx>=3;
+  const [nm,em]=isBoss?s.boss:s.mons[encIdx];
+  const hp=isBoss?(stageIdx===12?260:200):95+stageIdx*6;
+  mon={name:(isBoss?'👑 ':'')+nm,emoji:em,hp:hp,maxHp:hp,boss:isBoss,atk:isBoss?16+stageIdx:10+Math.floor(stageIdx/2)};
+  boltUsed=false;show('battle');
+  $('heroName').textContent=(P.hat||'')+myNick()+' Lv.'+levelOf(P.xp);
+  $('heroEmoji').textContent=P.avatar+P.pet;
+  $('monName').textContent=mon.name;$('monEmoji').textContent=mon.emoji;
+  $('monEmoji').style.fontSize=isBoss?'84px':'64px';
+  nextBattleQ();renderRank();
+}
+function renderBattleBars(){
+  $('heroHp').style.width=Math.max(0,heroHp/maxHp()*100)+'%';
+  $('heroHpText').textContent='HP '+Math.max(0,heroHp)+' / '+maxHp();
+  $('heroMp').style.width=Math.min(100,heroMp)+'%';
+  $('heroMpText').textContent='MP '+heroMp+' / 100';
+  $('monHp').style.width=Math.max(0,mon.hp/mon.maxHp*100)+'%';
+  $('monHpText').textContent='HP '+Math.max(0,mon.hp)+' / '+mon.maxHp;
+  $('combo').textContent=combo>=2?'🔥 '+combo+'연속!':'';
+  $('itHint').textContent='×'+P.hints;$('itPotion').textContent='×'+P.potions;
+  $('scoreLine').textContent='⭐ 이번 스테이지 점수 '+runScore+' · 🪙 '+P.coins+'코인';
+  const lv=levelOf(P.xp);
+  document.querySelectorAll('#skills .item').forEach(b=>{
+    const k=b.dataset.skill;
+    b.disabled=answered||(k==='power'&&(lv<2||heroMp<30))||(k==='heal'&&(lv<3||heroMp<25))||
+      (k==='bolt'&&(lv<4||heroMp<40||boltUsed))||(k==='hint'&&P.hints<=0)||(k==='potion'&&P.potions<=0);
+  });
+}
+function nextBattleQ(){
+  answered=false;powerOn=false;curQ=newQuestion();
+  $('unitTag').textContent='📚 '+curQ.unit;
+  $('qtext').innerHTML=curQ.q;
+  $('qvisual').innerHTML=curQ.visual||'';
+  $('feedback').textContent='문제를 맞히면 공격해요!';
+  $('feedback').style.color='#5a6a94';
+  $('choices').innerHTML=curQ.opts.map((o,i)=>'<button class="choice" data-i="'+i+'">'+o+'</button>').join('');
+  document.querySelectorAll('.choice').forEach(b=>b.onclick=()=>answerBattle(+b.dataset.i,b));
+  timeLeft=60;clearInterval(timer);
+  timer=setInterval(()=>{timeLeft-=.1;
+    $('timerFill').style.width=Math.max(0,timeLeft/60*100)+'%';
+    $('timerText').textContent='⏱ '+Math.ceil(Math.max(0,timeLeft))+'초';
+    if(timeLeft<=0){clearInterval(timer);answerBattle(-1,null);}
+  },100);
+  $('timerFill').style.width='100%';$('timerText').textContent='⏱ 60초';
+  renderBattleBars();
+}
+function floatDmg(boxId,text,color){
+  const box=$(boxId);box.style.position='relative';
+  const d=document.createElement('div');d.className='dmgFloat';d.textContent=text;d.style.color=color||'#e84e4e';
+  d.style.left='40%';d.style.top='18px';box.appendChild(d);setTimeout(()=>d.remove(),1000);
+}
+function answerBattle(i,btn){
+  if(answered)return;
+  if(i===curQ.ans){
+    answered=true;clearInterval(timer);totalRun++;correctRun++;combo++;maxComboRun=Math.max(maxComboRun,combo);
+    P.quest.combo=Math.max(P.quest.combo,combo);
+    btn.classList.add('right');
+    let dmg=atk()+ri(0,8)+Math.min(15,(combo-1)*3);
+    if(powerOn){dmg*=2;$('feedback').innerHTML='🔥 파워공격!! ';}
+    else $('feedback').innerHTML='⭕ 정답! ';
+    mon.hp-=dmg;heroMp=Math.min(100,heroMp+12);
+    const pts=100+combo*10+(powerOn?50:0);runScore+=pts;P.score+=pts;
+    $('feedback').innerHTML+='⚔️ '+dmg+' 대미지! +'+pts+'점';
+    $('feedback').style.color='#1a8f4a';sGood();
+    $('heroEmoji').classList.remove('lunge');void $('heroEmoji').offsetWidth;$('heroEmoji').classList.add('lunge');
+    $('monBox').classList.remove('shake');void $('monBox').offsetWidth;$('monBox').classList.add('shake');
+    floatDmg('monBox','-'+dmg);
+    if(combo>0&&combo%3===0&&mon.hp>0){const petDmg=10+levelOf(P.xp)*2;mon.hp-=petDmg;
+      $('feedback').innerHTML+='<br>'+P.pet+' 펫의 응원 공격! -'+petDmg;
+      floatDmg('monBox','-'+petDmg,'#a05ce8');}
+    saveP();renderBattleBars();sendState();
+    setTimeout(()=>{if(mon.hp<=0)winBattle();else nextBattleQ();},1500);
+  }else{
+    totalRun++;combo=0;
+    if(btn){btn.classList.add('wrong');btn.disabled=true;btn.classList.add('dim');}
+    const dmg=Math.max(3,mon.atk+ri(0,5)-def());
+    heroHp-=dmg;
+    $('feedback').innerHTML=(i<0?'⏰ 시간 초과! ':'❌ 틀렸어요! ')+mon.emoji+' 반격! HP -'+dmg+'<br><small>같은 문제를 다시 풀어 봐요. 힌트도 쓸 수 있어요!</small>';
+    $('feedback').style.color='#e84e4e';sBad();
+    $('monEmoji').classList.remove('lungeL');void $('monEmoji').offsetWidth;$('monEmoji').classList.add('lungeL');
+    $('heroBox').classList.remove('shake');void $('heroBox').offsetWidth;$('heroBox').classList.add('shake');
+    floatDmg('heroBox','-'+dmg);
+    if(i<0){answered=true;clearInterval(timer);}
+    renderBattleBars();
+    if(heroHp<=0){answered=true;clearInterval(timer);
+      setTimeout(()=>{heroHp=Math.ceil(maxHp()/2);combo=0;
+        showExplore('💫 쓰러졌지만 펫이 일으켜 줬어요! HP 절반으로 회복. 다시 도전해 봐요!');},1600);}
+    else if(i<0){setTimeout(()=>nextBattleQ(),1600);}
+  }
+}
+document.querySelectorAll('#skills .item').forEach(b=>b.onclick=()=>{
+  const k=b.dataset.skill;if(answered)return;beep(950,.1);
+  if(k==='power'&&heroMp>=30){heroMp-=30;powerOn=true;$('feedback').textContent='🔥 파워공격 준비! 맞히면 대미지 2배!';}
+  if(k==='heal'&&heroMp>=25){heroMp-=25;heroHp=Math.min(maxHp(),heroHp+45);$('feedback').textContent='💚 HP 45 회복!';floatDmg('heroBox','+45','#1a8f4a');}
+  if(k==='bolt'&&heroMp>=40&&!boltUsed){heroMp-=40;boltUsed=true;mon.hp-=35;
+    $('feedback').textContent='⚡ 번개! 몬스터 HP -35';floatDmg('monBox','-35','#a05ce8');
+    $('monBox').classList.remove('shake');void $('monBox').offsetWidth;$('monBox').classList.add('shake');
+    if(mon.hp<=0){answered=true;clearInterval(timer);renderBattleBars();setTimeout(winBattle,900);return;}}
+  if(k==='hint'&&P.hints>0){P.hints--;saveP();$('feedback').innerHTML='💡 '+curQ.hint;
+    const wrongs=[...document.querySelectorAll('.choice')].filter((c,i)=>i!==curQ.ans&&!c.disabled);
+    if(wrongs.length)pick(wrongs).classList.add('dim');}
+  if(k==='potion'&&P.potions>0){P.potions--;heroHp=Math.min(maxHp(),heroHp+50);saveP();
+    $('feedback').textContent='🧪 포션! HP 50 회복';floatDmg('heroBox','+50','#1a8f4a');}
+  $('feedback').style.color='#3a4a7a';renderBattleBars();
+});
+$('fleeBtn').onclick=()=>{clearInterval(timer);show('home');renderHome();};
+function winBattle(){
+  P.kills++;P.quest.kills++;
+  const coinGain=Math.round((mon.boss?70:28)*coinBonus())+ri(0,10);
+  P.coins+=coinGain;
+  const xpGain=mon.boss?70:32;
+  const beforeLv=levelOf(P.xp);P.xp+=xpGain;const afterLv=levelOf(P.xp);
+  heroHp=Math.min(maxHp(),heroHp+18);heroMp=Math.min(100,heroMp+20);
+  saveP();confetti();sWin();
+  if(afterLv>beforeLv){$('levelUpText').textContent='레벨 업! Lv.'+afterLv+' '+TITLES[afterLv-1];
+    $('levelUp').classList.remove('hidden');setTimeout(()=>$('levelUp').classList.add('hidden'),2600);}
+  encIdx++;sendState();
+  if(encIdx>=4)stageClear(coinGain,xpGain);
+  else showExplore('🎉 '+mon.name+' 격파! 🪙 +'+coinGain+'코인 · XP +'+xpGain+'<br>HP·MP가 조금 회복됐어요. 계속 가 볼까요?');
+}
+function stageClear(lastCoins,lastXp){
+  const first=!P.cleared[stageIdx];
+  P.cleared[stageIdx]=true;P.quest.stages++;
+  const bonus=Math.round((first?100:40)*coinBonus());P.coins+=bonus;
+  const newBadges=[];
+  const give=(cond,name)=>{if(cond&&!P.badges.includes(name)){P.badges.push(name);newBadges.push(name);}};
+  give(true,'⚔️ 첫 승리');
+  give([0,1,2,3,4,5].every(i=>P.cleared[i]),'📘 1학기 대륙 정복');
+  give([6,7,8,9,10,11].every(i=>P.cleared[i]),'📗 2학기 대륙 정복');
+  give(stageIdx===12,'👑 수학 챔피언');
+  give(maxComboRun>=5,'🔥 5연속 정답');
+  give(P.kills>=20,'🏹 몬스터 사냥꾼');
+  saveP();sendState();
+  $('resultTitle').textContent='🏆 '+STAGES[stageIdx].name+' 클리어!';
+  $('resultSub').textContent=(STAGES[stageIdx].unit||'전 단원 종합')+' · 정답 '+correctRun+'/'+totalRun+' · 최고 '+maxComboRun+'연속';
+  $('resultDetail').innerHTML='⭐ 스테이지 점수 <b>'+runScore+'점</b><br>🪙 클리어 보너스 <b>+'+bonus+'코인</b> (보유 '+P.coins+')<br>'+
+    '지금 레벨 Lv.'+levelOf(P.xp)+' '+TITLES[levelOf(P.xp)-1]+
+    (stageIdx<12?'<br>🔓 다음 스테이지 <b>'+STAGES[stageIdx+1].name+'</b> 해금!':'<br>🎉 모든 스테이지 완주! 진정한 수학 챔피언!');
+  $('newBadges').innerHTML=newBadges.map(b=>'<span class="badge pop">새 배지 '+b+'</span>').join('');
+  $('nextStageBtn').classList.toggle('hidden',stageIdx>=12);
+  show('result');confetti();
+}
+$('nextStageBtn').onclick=()=>enterStage(Math.min(12,stageIdx+1));
+$('homeBtn').onclick=()=>{show('home');renderHome();};
+/* ---------- multiplayer presence ranking ---------- */
+let mode='solo',peer=null,conns=[],isHost=false,roomCode='',myId='me',peers={};
+function myState(){return{id:myId,nick:P.nick||'수학탐험가',avatar:P.avatar,hat:P.hat,level:levelOf(P.xp),
+  stage:stageIdx+1,score:P.score,cleared:Object.keys(P.cleared).length};}
+function renderRank(){
+  const list=[myState(),...Object.values(peers)].sort((a,b)=>b.score-a.score);
+  const html=mode==='multi'?list.map((r,i)=>'<span class="rankChip'+(r.id===myId?' me':'')+'">'+(i+1)+'위 '+(r.hat||'')+r.avatar+' '+r.nick+' · Lv.'+r.level+' · 스테이지 '+r.stage+' · ⭐'+r.score+'</span>').join(''):'';
+  ['rankBar','rankBar2','rankBar3'].forEach(id=>{const el=$(id);el.innerHTML=html;el.classList.toggle('hidden',mode!=='multi');});
+}
+function broadcast(msg){conns.forEach(c=>{try{c.send(msg);}catch(e){}});}
+function sendState(){
+  if(mode!=='multi')return;
+  if(isHost){peers[myId]=myState();broadcast({t:'roster',list:Object.values(peers)});}
+  else broadcast({t:'state',state:myState()});
+  renderRank();
+}
+function cleanupPeer(){try{if(peer)peer.destroy();}catch(e){}peer=null;conns=[];peers={};mode='solo';}
+function lobbyRender(){
+  const list=[myState(),...Object.values(peers).filter(p=>p.id!==myId)];
+  $('lobbyPlayers').innerHTML=list.map(r=>'<span class="pchip">'+(r.hat||'')+r.avatar+' '+r.nick+' Lv.'+r.level+'</span>').join('');
+  $('startBtn').classList.toggle('hidden',!isHost);
+}
+$('hostBtn').onclick=()=>{
+  cleanupPeer();mode='multi';isHost=true;myId='host';myNick();
+  roomCode=String(ri(1000,9999));
+  $('roomCode').textContent=roomCode;show('lobby');
+  peers={host:myState()};lobbyRender();$('lobbyMsg').textContent='방을 여는 중…';
+  const joinUrl=location.origin+location.pathname+'?room='+roomCode;
+  $('joinQR').innerHTML='';try{new QRCode($('joinQR'),{text:joinUrl,width:230,height:230});}catch(e){$('joinQR').textContent=joinUrl;}
+  if(typeof Peer==='undefined'){$('lobbyMsg').innerHTML='⚠️ 연결 도구를 불러오지 못했어요. 인터넷 연결을 확인하거나 혼자 모험해 주세요.';return;}
+  peer=new Peer('jem-mathquest-'+roomCode);
+  peer.on('open',()=>{$('lobbyMsg').textContent='친구가 QR을 찍으면 바로 들어와요 (최대 3명)';});
+  peer.on('error',e=>{$('lobbyMsg').innerHTML='⚠️ 방 열기 실패 ('+e.type+'). 다시 시도하거나 혼자 모험해 주세요.';});
+  peer.on('connection',conn=>{
+    conn.on('data',msg=>{
+      if(msg.t==='hello'){
+        if(Object.keys(peers).length>=3){conn.send({t:'full'});return;}
+        conns.push(conn);peers[msg.state.id]=msg.state;
+        lobbyRender();broadcast({t:'roster',list:Object.values(peers)});beep(880,.12);
+      }
+      if(msg.t==='state'){peers[msg.state.id]=msg.state;
+        broadcast({t:'roster',list:Object.values(peers)});renderRank();lobbyRender();}
+    });
+    conn.on('close',()=>{conns=conns.filter(c=>c!==conn);});
+  });
+};
+$('startBtn').onclick=()=>{broadcast({t:'go'});show('home');renderHome();};
+function joinRoom(code){
+  cleanupPeer();mode='multi';isHost=false;myNick();
+  myId='g'+Math.random().toString(36).slice(2,8);
+  $('roomCode').textContent=code;show('lobby');$('joinQR').innerHTML='';
+  $('lobbyPlayers').innerHTML='';$('lobbyMsg').textContent='방에 연결하는 중…';
+  $('startBtn').classList.add('hidden');
+  if(typeof Peer==='undefined'){$('lobbyMsg').innerHTML='⚠️ 연결 도구를 불러오지 못했어요. 혼자 모험은 그대로 할 수 있어요!';return;}
+  peer=new Peer();
+  peer.on('open',()=>{
+    const conn=peer.connect('jem-mathquest-'+code,{reliable:true});
+    conns=[conn];
+    conn.on('open',()=>conn.send({t:'hello',state:myState()}));
+    conn.on('data',msg=>{
+      if(msg.t==='roster'){peers={};msg.list.forEach(p=>{if(p.id!==myId)peers[p.id]=p;});lobbyRender();renderRank();}
+      if(msg.t==='full'){$('lobbyMsg').textContent='방이 가득 찼어요 (3명). 혼자 모험해도 돼요!';}
+      if(msg.t==='go'){show('home');renderHome();}
+    });
+    conn.on('error',()=>{$('lobbyMsg').textContent='⚠️ 연결 실패. 코드를 확인하거나 혼자 모험해 주세요.';});
+  });
+  peer.on('error',e=>{$('lobbyMsg').innerHTML='⚠️ 연결 실패 ('+e.type+'). 학교 와이파이에서는 막힐 수 있어요. 혼자 모험은 그대로 할 수 있어요!';});
+}
+$('joinBtn').onclick=()=>{const c=$('joinCode').value.trim();
+  if(!/^\d{4}$/.test(c)){alert('방 코드 4자리 숫자를 입력해 주세요.');return;}joinRoom(c);};
+$('lobbyBack').onclick=()=>{cleanupPeer();show('home');renderHome();};
+setInterval(()=>{if(mode==='multi')sendState();},8000);
+(function(){const m=location.search.match(/[?&]room=(\d{4})/);
+  if(m){$('joinCode').value=m[1];
+    const note=document.createElement('div');note.className='note';
+    note.innerHTML='🎉 방 코드 <b>'+m[1]+'</b> 로 초대받았어요! 닉네임을 정하고 <b>참가</b>를 눌러 주세요.';
+    note.style.fontSize='16px';note.style.color='#e84e7a';
+    $('joinCode').closest('.card').appendChild(note);}
+  renderHome();})();
+document.addEventListener('dblclick',e=>e.preventDefault(),{passive:false});
+</script>
+</body>
+</html>
