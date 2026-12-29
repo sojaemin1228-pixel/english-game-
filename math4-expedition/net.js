@@ -567,7 +567,7 @@
     },
     sendQuizTo(cid, q) {
       let cl = null; this.clients.forEach(c => { if (c.cid === cid) cl = c; });
-      if (!cl) return;
+      if (!cl) return false;
       try {
         this._qlog = this._qlog || [];
         const e = global.M4.enemies.find(x => x.uid === q.eu);
@@ -575,6 +575,7 @@
         if (this._qlog.length > 20) this._qlog.shift();
       } catch (err) { }
       this.sendTo(cid, Object.assign({ k: 'quiz' }, q));
+      return true;
     },
 
     /* ============================================================

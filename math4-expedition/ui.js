@@ -330,20 +330,23 @@
       input.innerHTML = ''; input.style.display = 'none';
       choices.style.display = '';
       choices.innerHTML = q.choices.map((c, i) => `<button type="button" class="choice-btn" data-i="${i}"><span class="cb-no">${'①②③④⑤'[i] || (i + 1)}</span><span class="cb-txt">${esc(c)}</span></button>`).join('');
-      choices.querySelectorAll('.choice-btn').forEach(btn => btn.addEventListener('click', () => {
+      choices.querySelectorAll('.choice-btn').forEach(btn => btn.addEventListener('click', ev => {
         if (!quiz || quiz.locked || quiz.answered) return;
-        if (!quiz.pointerOk) return;   /* 퀴즈가 열리기 전부터 누르고 있던 터치/키는 무시 */
+        /* 퀴즈가 열리기 전부터 누르고 있던 터치/마우스는 무시. 단 키보드로 누른 클릭(e.detail===0)은 그대로 통과 */
+        if (!quiz.pointerOk && ev && ev.detail !== 0) return;
         quiz.pointerOk = false;
         submitQuiz(Number(btn.dataset.i), btn);
       }));
     } else {
       choices.innerHTML = ''; choices.style.display = 'none';
       input.style.display = '';
-      input.innerHTML = `<div class="input-row"><input id="ansInput" type="text" inputmode="numeric" autocomplete="off" placeholder="답을 입력하세요 (숫자만)" aria-label="정답 입력"><button type="button" class="btn-primary btn-atk" id="btnSubmit">⚔️ 공격!</button></div>`;
+      input.innerHTML = `<div class="input-row"><input id="ansInput" type="text" inputmode="numeric" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="답을 입력하세요" aria-label="정답 입력 (숫자만)"><button type="button" class="btn-primary btn-atk" id="btnSubmit">⚔️ 공격!</button></div>`;
       const inp = $('#ansInput'), sb = $('#btnSubmit');
       const go = () => { if (!quiz || quiz.answered || quiz.locked) return; const v = inp.value; if (!String(v).trim()) { inp.focus(); toast('답을 입력해 주세요!'); return; } submitQuiz(v, sb); };
       sb.addEventListener('click', go);
       inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); go(); } });
+      /* 숫자만 남기기 (붙여넣은 쉼표·문자 정리) — 키패드 위젯의 자릿수 표시와도 자동 동기화 */
+      inp.addEventListener('input', () => { const clean = inp.value.replace(/[^0-9]/g, '').slice(0, 15); if (clean !== inp.value) inp.value = clean; });
       if (q.widget === 'vault' || q.widget === 'keypad') setupKeypad(q, wBox, inp);
       setTimeout(() => { if (global.innerWidth > 860 && quiz && !quiz.locked) { try { inp.focus(); } catch (e) { } } }, 80);
     }
@@ -444,6 +447,12 @@
     if (e.key === 'Enter') {
       if (quiz.answered) { closeQuiz(); }
       else if (quiz.q.type === 'input') { const sb = $('#btnSubmit'); if (sb && !sb.disabled) sb.click(); }
+      else if (quiz.q.type === 'choice') {
+        /* 키보드로 보기 버튼에 포커스한 채 Enter → 그 보기 선택 */
+        const ae = document.activeElement;
+        const ab = ae && ae.closest ? ae.closest('#qChoices .choice-btn') : null;
+        if (ab && !ab.disabled) { quiz.pointerOk = false; submitQuiz(Number(ab.dataset.i), ab); }
+      }
       return true;
     }
     if (e.key === ' ' || e.code === 'Space') return true;   /* Space 연타로 보기 선택 방지 */

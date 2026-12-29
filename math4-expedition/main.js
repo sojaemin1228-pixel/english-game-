@@ -86,7 +86,13 @@
     /* ---------- 키보드 ---------- */
     global.addEventListener('keydown', e => {
       const tag = e.target && e.target.tagName;
-      if (M4UI.isQuizOpen()) { if (M4UI.handleQuizKey(e)) e.preventDefault(); return; }
+      if (M4UI.isQuizOpen()) {
+        /* 답 입력칸에 포커스가 있으면 타이핑(숫자·백스페이스·붙여넣기)을 가로채지 않아요.
+           (전역 preventDefault가 입력칸 글자 입력까지 막던 버그 수정) */
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || (e.target && e.target.isContentEditable)) return;
+        if (M4UI.handleQuizKey(e)) e.preventDefault();
+        return;
+      }
       if (e.key === 'Escape') { if (M4UI.closeTopOverlay()) { e.preventDefault(); return; } }
       if (M4.screen !== 'play') return;
       if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;

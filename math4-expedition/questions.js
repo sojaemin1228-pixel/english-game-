@@ -777,13 +777,28 @@
     return inp(gid('u13'), 3, `${a} ÷ ${b}의 몫은 얼마일까요? (남는 수는 빼고 몫만 쓰세요)`, q, `${b} × ${q} = ${b * q}이고 나머지는 ${r}이므로 몫은 ${q}입니다.`, ['몫이 될 수 있는 가장 큰 수를 찾아요.', `${b} × ${q} = ${b * q}`]);
   }
 
+  /* 보기 4개를 항상 보장: 정답 + 후보(중복 제거) + 부족하면 정답±5,±10…으로 채움 */
+  function degreeChoices(rnd, correct, cands) {
+    const set = new Set();
+    const addNum = v => { v = Math.round(v); if (v > 0 && v < 180 && set.size < 4) set.add(v); };
+    addNum(correct);
+    for (const v of cands) { if (set.size >= 4) break; addNum(v); }
+    for (let k = 1; set.size < 4 && k < 36; k++) { addNum(correct + k * 5); addNum(correct - k * 5); }
+    return shuffle(Array.from(set), rnd).slice(0, 4).map(d => d + '°');
+  }
+  /* 받침 유무에 맞는 조사 (사과는 / 수박은, 사과가 / 수박이) */
+  function josa(word, withBatchim, withoutBatchim) {
+    const w = String(word); const c = w.charCodeAt(w.length - 1);
+    if (c < 0xAC00 || c > 0xD7A3) return withoutBatchim;
+    return ((c - 0xAC00) % 28) ? withBatchim : withoutBatchim;
+  }
+
   function genTriangle(rnd) {
     rnd = rnd || Math.random;
     if (rnd() < 0.5) {
       const apex = pick(rnd, [20, 30, 40, 50, 60, 80, 100, 120, 140]);
       const baseA = (180 - apex) / 2;
-      const opts = shuffle(Array.from(new Set([baseA, apex, 180 - apex, baseA + 20].map(String))).map(Number), rnd).slice(0, 4).map(d => d + '°');
-      if (opts.length < 4) { opts.push('100°'); opts.splice(0, opts.length - 4); }
+      const opts = degreeChoices(rnd, baseA, [apex, 180 - apex, baseA + 20, baseA + 10]);
       return ch(gid('u14'), 3, `꼭지각이 ${apex}°인 이등변삼각형에서 밑각의 크기는?`, opts, baseA + '°',
         `삼각형의 세 각의 합은 180°이고 두 밑각의 크기가 같아요. (180° - ${apex}°) ÷ 2 = ${baseA}°입니다.`,
         ['두 밑각의 크기는 같아요.', `(180 - ${apex}) ÷ 2 = ${baseA}`], { kind: 'triangle', angles: [apex, baseA, baseA], labels: { A: apex + '°' } });
@@ -791,7 +806,7 @@
     const a = ri(rnd, 30, 80), b = ri(rnd, 30, 80);
     const c = 180 - a - b;
     if (c <= 10) return genTriangle(rnd);
-    const opts = shuffle(Array.from(new Set([c, a, b, 180 - c].map(String))).map(Number), rnd).slice(0, 4).map(d => d + '°');
+    const opts = degreeChoices(rnd, c, [a, b, 180 - c, c + 10, c - 10]);
     return ch(gid('u14'), 3, `삼각형의 두 각이 ${a}°, ${b}°일 때 나머지 한 각의 크기는?`, opts, c + '°',
       `삼각형의 세 각의 합은 180°이므로 180° - ${a}° - ${b}° = ${c}°입니다.`,
       ['세 각의 합은 180°예요.', `180 - ${a} - ${b} = ${c}`], { kind: 'triangle', angles: [c, a, b], labels: { B: a + '°', C: b + '°' } });
@@ -805,12 +820,13 @@
     const g = { cats, vals, unit: '개', max: 10, step: 1, color: '#38bdf8', color2: '#2563eb' };
     const maxI = vals.indexOf(Math.max(...vals));
     const kind = ri(rnd, 0, 2);
-    if (kind === 0) return ch(gid('u15'), 3, '가장 많은 과일은?', shuffle([cats[maxI], ...shuffle(cats.filter((_, i) => i !== maxI), rnd).slice(0, 3)], rnd), cats[maxI], `막대가 가장 긴 ${cats[maxI]}이(가) ${vals[maxI]}개로 가장 많아요.`, ['가장 긴 막대를 찾으세요.', `${vals[maxI]}개를 나타낸 과일`], barSvg(g));
+    if (kind === 0) return ch(gid('u15'), 3, '가장 많은 과일은?', shuffle([cats[maxI], ...shuffle(cats.filter((_, i) => i !== maxI), rnd).slice(0, 3)], rnd), cats[maxI], `막대가 가장 긴 ${cats[maxI]}${josa(cats[maxI], '이', '가')} ${vals[maxI]}개로 가장 많아요.`, ['가장 긴 막대를 찾으세요.', `${vals[maxI]}개를 나타낸 과일`], barSvg(g));
     if (kind === 1) return ch(gid('u15'), 3, '다섯 과일의 수를 모두 더하면 몇 개일까요?', shuffle(Array.from(new Set([bsum(g), bsum(g) + 2, bsum(g) - 2, bsum(g) + 4])).map(String)).slice(0, 4).map(s => s + '개'), bsum(g) + '개', `${vals.join(' + ')} = ${bsum(g)}개입니다.`, ['다섯 막대의 값을 모두 더해요.', vals.join(' + ')], barSvg(g));
-    const i = ri(rnd, 0, 4); let j = ri(rnd, 0, 4); if (j === i) j = (j + 1) % 5;
-    const diff = Math.abs(vals[i] - vals[j]);
+    let i = ri(rnd, 0, 4); let j = ri(rnd, 0, 4); if (j === i) j = (j + 1) % 5;
+    if (vals[i] < vals[j]) { const t = i; i = j; j = t; }   /* '더 많을까요?' 질문이 항상 맞도록 많은 과일을 왼쪽에 */
+    const diff = vals[i] - vals[j];
     const o = shuffle(Array.from(new Set([diff, diff + 1, diff + 2, diff + 3])).map(String)).slice(0, 4).map(s => s + '개');
-    return ch(gid('u15'), 3, `${cats[i]}은(는) ${cats[j]}보다 몇 개 더 많을까요?`, o, diff + '개', `${cats[i]}은 ${vals[i]}개, ${cats[j]}은 ${vals[j]}개이므로 ${Math.max(vals[i], vals[j])} - ${Math.min(vals[i], vals[j])} = ${diff}개입니다.`, ['두 막대의 값을 각각 읽어요.', `${Math.max(vals[i], vals[j])} - ${Math.min(vals[i], vals[j])} = ${diff}`], barSvg(g));
+    return ch(gid('u15'), 3, `${cats[i]}${josa(cats[i], '은', '는')} ${cats[j]}보다 몇 개 더 많을까요?`, o, diff + '개', `${cats[i]}${josa(cats[i], '은', '는')} ${vals[i]}개, ${cats[j]}${josa(cats[j], '은', '는')} ${vals[j]}개이므로 ${vals[i]} - ${vals[j]} = ${diff}개입니다.`, ['두 막대의 값을 각각 읽어요.', `${vals[i]} - ${vals[j]} = ${diff}`], barSvg(g));
   }
 
   function genRelation(rnd) {
@@ -883,7 +899,7 @@
     if (rnd() < 0.5) {
       const a = ri(rnd, 11, 89), b = ri(rnd, 11, 89), s = a + b;
       const ans = fmt1(s);
-      const opts = shuffle(Array.from(new Set([ans, Math.floor(s / 10) + '.' + (s % 10) + '1', fmt1(Math.max(2, s - 2)), fmt1(s + 10)])), rnd).slice(0, 4);
+      const opts = shuffle(Array.from(new Set([ans, fmt1(s - 1), fmt1(Math.max(2, s - 2)), fmt1(s + 10)])), rnd).slice(0, 4);
       while (opts.length < 4) opts.push(fmt1(s + opts.length));
       return ch(gid('u23'), 3, `${fmt1(a)} + ${fmt1(b)} = ?`, opts, ans, `${fmt1(a)} + ${fmt1(b)} = ${ans}입니다. 0.1이 ${a}개 + ${b}개 = ${s}개!`, ['0.1이 몇 개인지 세어 보세요.', `${a} + ${b} = ${s}개 → ${ans}`]);
     }

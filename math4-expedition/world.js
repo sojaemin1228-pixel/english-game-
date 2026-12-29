@@ -395,7 +395,9 @@
     }
   }
   M4.triggerSuperQuiz = function () {
-    if (!M4.superReady || M4.netRole === 'guest' && false) return false;
+    if (!M4.superReady) return false;
+    /* 문제가 밀려 있을 때는 게이지를 소모하지 않고 잠시 기다려요 (도전 기회 유실 방지) */
+    if (M4.quizQueue.length >= 2) { if (global.M4UI) M4UI.toast('문제가 밀려 있어요 — 잠시 후 다시 도전!'); return false; }
     M4.superReady = false; M4.quizGauge = 0;
     queueQuiz('super', {});
     Snd.play('ui');
@@ -403,20 +405,25 @@
     return true;
   };
   function queueQuiz(trigger, ctx) {
-    if (M4.quizQueue.length >= 2) { if (ctx && ctx.enemy) ctx.enemy.shieldQuizCd = 5; return; }
+    if (M4.quizQueue.length >= 2) { if (ctx && ctx.enemy) ctx.enemy.shieldQuizCd = 5; return false; }
     if (ctx && ctx.enemy) ctx.enemy.shieldQuizCd = Math.max(ctx.enemy.shieldQuizCd, 6);
     M4.quizQueue.push(Object.assign({ trigger }, ctx || {}));
     Snd.play('quiz');
+    return true;
   }
   function requestShieldQuiz(e, slot) {
     if (e.shieldQuizCd > 0 || e.shieldQuizPending) return;
     e.shieldQuizPending = true;
     e.shieldQuizCd = 6;
     const hero = slot !== undefined && slot !== null ? M4.heroes[slot] : null;
+    let sent = false;
     if (hero && hero.remote && hero.cid && global.M4Net) {
-      global.M4Net.sendQuizTo(hero.cid, { tr: 'shield', eu: e.uid });
-    } else {
-      queueQuiz('shield', { enemy: e });
+      /* 친구 화면에 퀴즈가 뜨도록 전송. 그 친구가 방에 없으면(연결 끊김) 방장 화면에서 직접 풀어요 */
+      sent = !!global.M4Net.sendQuizTo(hero.cid, { tr: 'shield', eu: e.uid });
+    }
+    if (!sent && !queueQuiz('shield', { enemy: e })) {
+      /* 줄이 밀려 이번 요청을 못 넣었으면 대기 표시를 풀어 둠 (안 풀면 방어막 몬스터가 영구 무적) */
+      e.shieldQuizPending = false; e.shieldQuizCd = 1.0;
     }
   }
   M4.queueQuiz = queueQuiz; M4.gaugeAdd = gaugeAdd;
@@ -565,8 +572,8 @@
     e.shielded = true; e.invulnT = 1.0; e.shieldQuizCd = 0; e.stun = 1.0; e.windupT = 0;
     e.specialCd = Math.min(e.specialCd, 1.4);
     const hero = (slot !== undefined && slot !== null) ? M4.heroes[slot] : null;
-    if (hero && hero.remote && hero.cid && global.M4Net) global.M4Net.sendQuizTo(hero.cid, { tr: 'shield', eu: e.uid, bp: 1 });
-    else queueQuiz('shield', { enemy: e, bossPhase: true });
+    const sent = (hero && hero.remote && hero.cid && global.M4Net) ? !!global.M4Net.sendQuizTo(hero.cid, { tr: 'shield', eu: e.uid, bp: 1 }) : false;
+    if (!sent) queueQuiz('shield', { enemy: e, bossPhase: true });
     netBanner('🛡️ ' + e.name + ' 방어막 등장! 문제를 맞혀 브레이크!', '#38bdf8');
     Snd.play('boss');
     addEffect({ kind: 'ring', x: e.x, y: e.y - e.r * 0.5, r0: 20, r1: e.r * 2.4, color: '#38bdf8', dur: 0.5 });
@@ -1257,13 +1264,13 @@
     for (const c of world.chests) {
       if (c.opened) { c.respawnT -= dt; if (c.respawnT <= 0) { c.opened = false; c.cd = 1.5; addEffect({ kind: 'ring', x: c.x, y: c.y - 10, r0: 8, r1: 60, color: '#fde047', dur: 0.5 }); } }
       else if (c.cd > 0) c.cd -= dt;
-      else if (active && active.alive && Math.hypot(active.x - c.x, active.y - c.y) < 64) { c.cd = 2.5; queueQuiz('chest', { chest: c }); }
+      else if (active && active.alive && Math.hypot(active.x - c.x, active.y - c.y) < 64) { c.cd = 2.5; if (!queueQuiz('chest', { chest: c })) c.cd = 0.6; }
     }
     /* 제단 */
     for (const a of world.altars) {
       a.t += dt;
       if (a.cd > 0) a.cd -= dt;
-      else if (active && active.alive && Math.hypot(active.x - a.x, active.y - a.y) < 68) { a.cd = 3; queueQuiz('altar', { altar: a }); }
+      else if (active && active.alive && Math.hypot(active.x - a.x, active.y - a.y) < 68) { a.cd = 3; if (!queueQuiz('altar', { altar: a })) a.cd = 0.8; }
     }
     /* 포탈 패드 */
     for (const p of world.pads) {
