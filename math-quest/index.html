@@ -476,7 +476,7 @@ function svgWrap(inner,w,h){return '<svg viewBox="0 0 '+w+' '+h+'" width="'+w+'"
 const GEN={};
 GEN['큰 수']=()=>{const type=ri(0,2);
   if(type===0){const eok=ri(12,98),man=ri(1000,9999),one=ri(1000,9999);const n=eok*100000000+man*10000+one;
-    const places=[['억의 자리',eok%10],['천만의 자리',Math.floor(eok/10)],['백만의 자리',Math.floor(man/1000)],['십만의 자리',Math.floor(man/100)%10],['만의 자리',man%10],['천의 자리',Math.floor(one/1000)]];
+    const places=[['억의 자리',eok%10],['천만의 자리',Math.floor(man/1000)],['백만의 자리',Math.floor(man/100)%10],['십만의 자리',Math.floor(man/10)%10],['만의 자리',man%10],['천의 자리',Math.floor(one/1000)]];
     const [pn,pv]=pick(places);const c=choices(pv,[pv+1,pv-1,(pv+3)%10,(pv+5)%10].map(x=>((x%10)+10)%10));
     return{q:fmt(n)+' 에서 <b>'+pn+'</b> 숫자는?',visual:'',...c,hint:'오른쪽부터 일·십·백·천, 만, 십만… 네 자리씩 끊어 세어 봐요.',key:'big'+n+pn};}
   if(type===1){const a=ri(21,89),b=ri(1000,9999);const n=a*100000000+b*10000+ri(1000,9999);
@@ -1026,8 +1026,13 @@ EASY['큰 수']=()=>{const a=ri(2,9),b=ri(1,9);const n=a*10000+b*1000;
   const c=choices(a,shuffle([0,1,2,3,4,5,6,7,8,9].filter(x=>x!==a)).slice(0,3));
   return{q:fmt(n)+'에서 만의 자리 숫자는?',visual:'',opts:c.opts,ans:c.ans,hint:'오른쪽에서 다섯째 자리가 만의 자리예요.',key:'e-big2'+n};};
 HARD['큰 수']=()=>{const t=ri(0,1);
-  if(t===0){const a=ri(35,85),b=ri(12,30);const ans=(a-b)*100000000;const c=choices(fmt(ans),[fmt(ans+100000000),fmt(ans-100000000),fmt((a+b)*100000000)]);
-    return{q:'어떤 수에서 '+a+'억을 빼야 하는데, 실수로 '+b+'억을 더했더니 '+fmt((a+b)*100000000)+'이 됐어요. 처음 수는 얼마일까요?',visual:'',opts:c.opts,ans:c.ans,hint:'더한 만큼 먼저 빼서 처음 수를 구해요. '+(a+b)+'-'+b+'='+a+'억이에요.',key:'h-big'+a+'-'+b};}
+  if(t===0){
+    if(Math.random()<.5){const s=ri(95,170);let a=ri(35,85),b=ri(12,40);if(a===b)b+=7;const r=s-b;
+      const c=choices(fmt(s)+'억',[fmt(r+a)+'억',fmt(r-b)+'억',fmt(s+10)+'억']);
+      return{q:'어떤 수에서 '+a+'억을 빼야 하는데, 실수로 '+b+'억을 뺐더니 '+fmt(r)+'억이 됐어요. 처음 수는 얼마일까요?',visual:'',opts:c.opts,ans:c.ans,hint:'잘못 뺀 '+b+'억을 다시 더해요. '+fmt(r)+'+'+b+'='+fmt(s)+'억이에요.',key:'h-bigsub'+s+'-'+a+'-'+b};}
+    const s=ri(45,120);let a=ri(15,60);const b=ri(12,40);if(a>=s)a=s-10;const r=s+b;
+    const c=choices(fmt(s)+'억',[fmt(r+a)+'억',fmt(s-b)+'억',fmt(r+10)+'억']);
+    return{q:'어떤 수에서 '+a+'억을 빼야 하는데, 실수로 '+b+'억을 더했더니 '+fmt(r)+'억이 됐어요. 처음 수는 얼마일까요?',visual:'',opts:c.opts,ans:c.ans,hint:'잘못 더한 '+b+'억을 다시 빼요. '+fmt(r)+'-'+b+'='+fmt(s)+'억이에요.',key:'h-bigadd'+s+'-'+a+'-'+b};}
   const a=ri(3,9),b=ri(2,8),cc=ri(1,9);const n=a*100000000+b*10000000+cc*10000;
   const c=choices(fmt(n),[fmt(n+10000000),fmt(n-90000),fmt(a===b?n+10000:a*10000000+b*100000000+cc*10000)]);
   return{q:'억의 자리 숫자가 '+a+', 천만의 자리 숫자가 '+b+', 만의 자리 숫자가 '+cc+'이고 나머지 자리는 모두 0인 수는?',visual:'',opts:c.opts,ans:c.ans,hint:'자릿값을 하나씩 놓아 봐요.',key:'h-big2'+n};};
