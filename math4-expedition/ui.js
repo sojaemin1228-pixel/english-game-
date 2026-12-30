@@ -296,6 +296,7 @@
     $('#xpFill').style.width = Math.min(100, (s.xp / need) * 100) + '%';
     $('#xpText').textContent = s.xp + ' / ' + need + ' XP';
     $('#coinVal').textContent = s.coins; $('#gemVal').textContent = s.gems;
+    const sv = document.getElementById('shardVal'); if (sv) sv.textContent = Number(s.shards) || 0;
     $$('#heroChips .hero-chip').forEach((chip, i) => {
       const h = M4.heroes[i]; if (!h) return;
       chip.classList.toggle('active', i === M4.active);
@@ -326,6 +327,7 @@
       chips[i].classList.toggle('active', i === M4.active);
     }
     $('#coinVal').textContent = s.coins; $('#gemVal').textContent = s.gems;
+    const sv = document.getElementById('shardVal'); if (sv) sv.textContent = Number(s.shards) || 0;
     $('#lvBadge').textContent = 'Lv.' + s.level;
     const need = D.XP_NEED(s.level);
     $('#xpFill').style.width = Math.min(100, (s.xp / need) * 100) + '%';
@@ -582,9 +584,12 @@
     const parts = [];
     if (price.coins) parts.push('🪙 ' + price.coins);
     if (price.gems) parts.push('💎 ' + price.gems);
+    if (price.shards) parts.push('⭐ ' + price.shards);
     return parts.join(' · ') || '무료';
   }
-  function isFree(price) { price = price || {}; return !price.coins && !price.gems; }
+  function isFree(price) { price = price || {}; return !price.coins && !price.gems && !price.shards; }
+  /* 희귀도별 카드 테두리 반짝이 */
+  function rarityClass(r) { return 'rar-' + (r || 'common'); }
   function itemCard(cat, it) {
     const owned = M4.save.owned[cat].includes(it.id);
     const equipped = M4.save.equipped[cat] === it.id;
@@ -605,11 +610,91 @@
     </div>`;
   }
   function htmlCos() {
-    return D.COS_KEYS.map(k => {
+    const head = `<div class="shop-hero-note">✨ <b>미리보기 캐릭터</b>가 지금 입은 모습 그대로예요. 아이템을 누르면 바로 입어 보여요!</div>`;
+    return head + D.COS_KEYS.map(k => {
       const info = D.COS_INFO[k];
-      return `<div class="shop-sec"><div class="sec-title">${info.icon} ${info.name} <small>캐릭터에 바로 장착돼요</small></div>
-        <div class="shop-grid">${D.COSMETICS[k].map(it => itemCard(k, it)).join('')}</div></div>`;
+      const all = D.COSMETICS[k];
+      const have = all.filter(it => M4.save.owned[k].includes(it.id)).length;
+      return `<div class="shop-sec ${rarityClass('')}"><div class="sec-title">${info.icon} ${info.name} <small>보유 ${have}/${all.length} · 누르면 바로 장착</small></div>
+        <div class="shop-grid">${all.map(it => itemCard(k, it)).join('')}</div></div>`;
     }).join('');
+  }
+  /* ---------------------------------------------------------------- 🔨 강화 */
+  function pct(v) { return Math.round(v * 100) + '%'; }
+  function htmlForge() {
+    const s = M4.save;
+    const rows = D.EQUIP_KEYS.map(cat => {
+      const info = D.EQUIP_INFO[cat];
+      const lv = Number((s.enh || {})[cat]) || 0;
+      const maxed = lv >= D.ENHANCE.max;
+      const cost = M4.enhanceCost(cat);
+      const chance = M4.enhanceChance(cat);
+      const pity = Number((s.enhPity || {})[cat]) || 0;
+      const ok = M4.afford(cost);
+      const per = D.ENHANCE.per[cat] || {};
+      const bonusTxt = Object.keys(per).map(key => ({ atk: '공격력 +', hp: '최대HP +', def: '피해감소 +', spd: '속도 +', crit: '크리 +', magnet: '자석 +' }[key] || key) + (key === 'crit' || key === 'def' ? (per[key] * 100).toFixed(1) + '%' : per[key])).join(' · ');
+      const stars = '★'.repeat(Math.min(5, Math.ceil(lv / 2)));
+      const cur = D.EQUIPMENT[cat].find(i => i.id === s.equipped[cat]) || {};
+      return `<div class="forge-row" data-forge="${cat}">
+        <div class="fr-icon">${info.icon}</div>
+        <div class="fr-main">
+          <div class="fr-name">${esc(cur.icon || '')} ${esc(cur.name || info.name)} <b class="fr-lv">+${lv}</b> <span class="fr-stars">${stars || '☆'}</span></div>
+          <div class="fr-sub">한 단계당 ${bonusTxt}${pity ? ' · 실패 보너스 +' + pct(pity * D.ENHANCE.pityStep) : ''}</div>
+          <div class="fr-bar"><i style="width:${Math.min(100, (lv / D.ENHANCE.max) * 100)}%"></i></div>
+        </div>
+        <button type="button" class="ic-btn ${maxed ? 'on' : (ok ? '' : 'poor')}" data-act="enhance" data-cat="${cat}" ${maxed ? 'disabled' : ''}>
+          ${maxed ? '✓ 최고 강화' : '강화 도전<br><small>성공 ' + pct(chance) + ' · ' + priceHTML(cost) + '</small>'}
+        </button>
+      </div>`;
+    }).join('');
+    const skills = (s.owned.skills || []).map(id => {
+      const sk = D.SKILLS[id]; if (!sk) return '';
+      const lv = M4.skillLvOf(id);
+      const maxed = lv >= D.SKILL_LV.max;
+      const cost = M4.skillUpCost(id);
+      const stt = M4.skillStats(id);
+      const ok = M4.afford(cost);
+      return `<div class="forja-sk" style="--sk:${stt.color}">
+        <div class="fs-icon">${sk.icon}</div>
+        <div class="fs-main"><div class="fs-name">${esc(sk.name)} <b>Lv.${lv}</b></div>
+          <div class="fs-sub">배율 ×${(stt.mult || 0).toFixed(2)}${stt.radius ? ' · 범위 ' + stt.radius : ''} · 공격색 ${lv > 1 ? '강화됨 ✨' : '기본'}</div></div>
+        <button type="button" class="ic-btn ${maxed ? 'on' : (ok ? '' : 'poor')}" data-act="skillUp" data-id="${id}" ${maxed ? 'disabled' : ''}>
+          ${maxed ? '✓ MAX' : '레벨업<br><small>' + priceHTML(cost) + '</small>'}
+        </button>
+      </div>`;
+    }).join('') || '<div class="shop-empty">🔮 아직 가진 마법이 없어요 — [마법] 탭에서 먼저 배워 보세요!</div>';
+    return `<div class="shop-hero-note">🔨 <b>장비 강화</b>는 실패해도 장비가 부서지지 않아요! 실패할 때마다 성공 확률이 <b>+12%</b>씩 쌓여요.</div>
+      <div class="shop-sec"><div class="sec-title">⚔️ 장비 강화 <small>+${D.ENHANCE.max}까지 · 골드와 ⭐별조각 사용</small></div>${rows}</div>
+      <div class="shop-sec"><div class="sec-title">🔮 마법 레벨업 <small>레벨마다 위력·범위가 커지고 색이 화려해져요</small></div>${skills}</div>`;
+  }
+  /* ---------------------------------------------------------------- 🧬 성장 */
+  function htmlStat() {
+    const s = M4.save;
+    const pts = Number(s.statPts) || 0;
+    const al = s.alloc || { atk: 0, hp: 0, spd: 0, luck: 0 };
+    const st = M4.computeStats(M4.active);
+    const used = D.STATS.keys.reduce((a, k) => a + (Number(al[k]) || 0), 0);
+    const cards = D.STATS.keys.map(k => {
+      const info = D.STATS.info[k];
+      const v = Number(al[k]) || 0;
+      return `<div class="stat-card" data-stat="${k}">
+        <div class="sc-ic">${info.icon}</div>
+        <div class="sc-main"><div class="sc-name">${info.name} <b>${v}</b></div><div class="sc-sub">${esc(info.desc)}</div></div>
+        <button type="button" class="stat-plus" data-act="alloc" data-id="${k}" ${pts > 0 ? '' : 'disabled'} aria-label="${info.name} 올리기">+</button>
+      </div>`;
+    }).join('');
+    return `<div class="shop-hero-note">🧬 레벨업할 때마다 <b>스탠 포인트 +${D.STATS.perLevel}</b>을 받아요. 남은 포인트: <b class="stat-pts">${pts}</b></div>
+      <div class="shop-sec"><div class="sec-title">🧬 스탠 포인트 투자 <small>${used}개 사용 중 · 최대 ${D.STATS.maxEach}개/스탠</small></div>
+        <div class="stat-cards">${cards}</div>
+        <div class="stat-strip">
+          <span class="stat-pill">⚔️ 공격력<b>${st.atk}</b></span>
+          <span class="stat-pill">❤️ 최대 HP<b>${st.maxHp}</b></span>
+          <span class="stat-pill">👟 이동속도<b>${Math.round(st.spd)}</b></span>
+          <span class="stat-pill">💥 크리<b>${Math.round(st.crit * 100)}%</b></span>
+          <span class="stat-pill">🍀 코인 보너스<b>+${Math.round(((st.coinMul || 1) - 1) * 100)}%</b></span>
+        </div>
+        ${used ? `<button type="button" class="btn-ghost" data-act="resetAlloc">♻️ 포인트 모두 돌려받기 (🪙 ${used * 12})</button>` : ''}
+      </div>`;
   }
   function htmlEquip() {
     const st = M4.computeStats(M4.active);
@@ -660,9 +745,12 @@
     const streak = M4.quizStreak, claimed = s.streakClaimed || 0;
     const canStreak = M4.canClaimStreak();
     const remain = Math.max(0, 3 - Math.max(0, streak - claimed));
-    const cb = D.BOXES.coinBox, gb = D.BOXES.gemBox;
-    return `<div class="shop-sec"><div class="sec-title">🎁 뽑기 상자 <small>코인·보석·꾸미기 아이템이 랜덤!</small></div>
+    const cb = D.BOXES.coinBox, gb = D.BOXES.gemBox, sb = D.BOXES.starBox;
+    const pity = 10 - (Number(s.boxPity) || 0);
+    return `<div class="shop-sec"><div class="sec-title">🎁 뽑기 <small>카드를 뒤집어 새 아이템을 뽑아요!</small></div>
       <div class="box-wrap">
+        <div class="box-card star"><div class="bc-icon">🌟</div><div class="bc-name">${sb.name}</div><div class="bc-desc">${sb.desc}<br><b>전설 확정까지 ${pity}회</b> 남았어요</div>
+          <button type="button" class="btn-primary" data-act="openBox" data-id="starBox" ${M4.afford(sb.price) ? '' : 'disabled'}>${priceHTML(sb.price)}로 뽑기</button></div>
         <div class="box-card"><div class="bc-icon">🎁</div><div class="bc-name">${cb.name}</div><div class="bc-desc">${cb.desc}</div>
           <button type="button" class="btn-primary" data-act="openBox" data-id="coinBox" ${M4.afford(cb.price) ? '' : 'disabled'}>🪙 150 코인으로 열기</button></div>
         <div class="box-card"><div class="bc-icon">💎</div><div class="bc-name">${gb.name}</div><div class="bc-desc">${gb.desc}</div>
@@ -683,6 +771,7 @@
     if (el.shopOverlay.classList.contains('hidden')) return;
     const s = M4.save;
     $('#shopCoin').textContent = s.coins; $('#shopGem').textContent = s.gems;
+    if ($('#shopShard')) $('#shopShard').textContent = Number(s.shards) || 0;
     const hero = M4.heroes[M4.active];
     const prof = s.profiles[hero ? hero.slot : 0] || s.profiles[0];
     const cls = D.CLASSES[prof.cls] || D.CLASSES.knight;
@@ -691,6 +780,8 @@
     const body = $('#shopBody');
     if (shopTab === 'cos') body.innerHTML = htmlCos();
     else if (shopTab === 'equip') body.innerHTML = htmlEquip();
+    else if (shopTab === 'forge') body.innerHTML = htmlForge();
+    else if (shopTab === 'stat') body.innerHTML = htmlStat();
     else if (shopTab === 'magic') body.innerHTML = htmlMagic();
     else body.innerHTML = htmlBox();
     if (forceScrollTop || lastShopTabShown !== shopTab) body.scrollTop = 0;
@@ -747,6 +838,7 @@
     $('#btnQr').onclick = openQr;
     $('#btnMap').onclick = () => { M4.flags.bigMap = !M4.flags.bigMap; el.hud.classList.toggle('bigmap', M4.flags.bigMap); Snd.play('ui'); };
     $('#shopClose').onclick = closeShop;
+    const gok = $('#gachaOk'); if (gok) gok.onclick = () => { Snd.play('ui'); closeGacha(); };
     $('#qrClose').onclick = closeQr;
     $('#qrCopy').onclick = () => {
       const url = global.location.origin + global.location.pathname;
@@ -763,7 +855,16 @@
       if (act === 'buyItem') { M4.buyItem(b.dataset.cat, b.dataset.id); refreshShop(); }
       else if (act === 'buySkill') { M4.buySkill(b.dataset.id); refreshShop(); }
       else if (act === 'equipSkill') { M4.equipSkill(b.dataset.id); refreshShop(); }
-      else if (act === 'openBox') { const res = M4.openBox(b.dataset.id); if (res) { lastBox = res; refreshShop(); } }
+      else if (act === 'openBox') { const res = M4.openBox(b.dataset.id); if (res) { lastBox = res; showGacha(res); refreshShop(); } }
+      else if (act === 'enhance') {
+        const r = M4.enhance(b.dataset.cat);
+        if (r && r.ok) { toast('🔨 강화 성공! <b>+' + r.level + '</b> (' + b.dataset.cat + ') — 능력치가 올라갔어요!', 'good'); }
+        else if (r) { toast('아쉽! 강화 실패 — 장비는 그대로이고 성공 확률이 <b>+' + Math.round((r.next - r.chance) * 100) + '%</b> 쌓였어요', 'warn'); }
+        refreshShop();
+      }
+      else if (act === 'skillUp') { const r = M4.skillUp(b.dataset.id); if (r && r.ok) toast('🔮 마법 레벨업! <b>Lv.' + r.level + '</b> — 위력·범위가 커졌어요!', 'good'); refreshShop(); }
+      else if (act === 'alloc') { if (M4.allocStat(b.dataset.id)) toast('🧬 스탠 포인트 투자 완료!', 'good'); refreshShop(); }
+      else if (act === 'resetAlloc') { const n = M4.resetAlloc(); if (n) toast('♻️ 포인트 ' + n + '개를 돌려받았어요', 'good'); refreshShop(); }
       else if (act === 'claimDaily') { const r = M4.claimDaily(); if (r) { toast('📅 출석 선물 +' + r.coins + '🪙 +' + r.gems + '💎', 'good'); refreshShop(); } }
       else if (act === 'claimStreak') { const r = M4.claimStreak(); if (r) { toast('🔥 연승 보너스 +' + r.coins + '🪙 +' + r.gems + '💎', 'good'); refreshShop(); } }
     });
@@ -795,7 +896,29 @@
     }
   }
 
+  /* ---------------------------------------------------------------- 뽑기 연출 */
+  let gachaTimer = null;
+  function showGacha(res) {
+    const stage = $('#gachaStage'); if (!stage) return;
+    const rar = D.RARITY[res.rarity] || D.RARITY.common;
+    $('#gachaIcon').textContent = res.icon;
+    $('#gachaName').textContent = res.title;
+    $('#gachaDesc').textContent = res.desc;
+    const tag = $('#gachaTag');
+    tag.textContent = res.isNew === false ? '중복 → 환급' : rar.name + '!'; 
+    tag.className = 'gacha-tag rar-' + (res.rarity || 'common');
+    stage.className = 'gacha-stage rar-' + (res.rarity || 'common');
+    stage.classList.remove('flip', 'hidden');
+    /* 카드 뒤집기 → 빛기둥 */
+    if (gachaTimer) clearTimeout(gachaTimer);
+    setTimeout(() => stage.classList.add('flip'), 60);
+    Snd.play('chest');
+    if (res.rarity === 'epic' || res.rarity === 'legend') setTimeout(() => Snd.play('levelup'), 260);
+  }
+  function closeGacha() { const stage = $('#gachaStage'); if (stage) { stage.classList.add('hidden'); stage.classList.remove('flip'); } }
+
   function closeTopOverlay() {
+    if (!($('#gachaStage') || {}).classList || !$('#gachaStage').classList.contains('hidden')) { closeGacha(); return true; }
     if (quiz) return false;
     if (!el.qrOverlay.classList.contains('hidden')) { closeQr(); return true; }
     if (!el.shopOverlay.classList.contains('hidden')) { closeShop(); return true; }
@@ -807,7 +930,7 @@
     refreshShop, openShop, closeShop, tickAnim, closeTopOverlay, openQr,
     buildChips, startGame, startGuestPlay, isTouchUI,
     updateSuperBtn: () => { const b = $('#superBtn'); if (b) b.classList.toggle('hidden', !(M4.superReady && M4.screen === 'play' && !isBlocking())); },
-    isQuizOpen: () => !!quiz, getShopTab: () => shopTab,
+    isQuizOpen: () => !!quiz, getShopTab: () => shopTab, showGacha, closeGacha,
     subjectAcc: () => { const a = subjectAcc(); return { math: a.math.a ? Math.round(a.math.c / a.math.a * 100) : null, social: a.social.a ? Math.round(a.social.c / a.social.a * 100) : null, science: a.science.a ? Math.round(a.science.c / a.science.a * 100) : null, counts: a }; },
     setSubjectForTest: (s) => { setSubject(s); },
     _debug: {

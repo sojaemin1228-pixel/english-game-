@@ -98,7 +98,7 @@
   const DROP_COLORS = { coin: '#fbbf24', gem: '#22d3ee', xp: '#4ade80', heart: '#f87171', mana: '#60a5fa' };
   const SND_WHITELIST = { boss: 1, levelup: 1, ko: 1, boom: 1, chest: 1, crit: 1, heal: 1, teleport: 1, gem: 1, quiz: 1, wrong: 1, correct: 1, shield: 1 };
   const CLASS_KEYS = ['knight', 'mage', 'archer'];
-  const EQ_CATS = ['hat', 'hair', 'cape', 'pet', 'color', 'weapon', 'shield', 'boots', 'ring'];
+  const EQ_CATS = ['hat', 'hair', 'eyes', 'cape', 'wings', 'aura', 'pet', 'trail', 'title', 'color', 'weapon', 'shield', 'boots', 'ring'];
 
   const Net = {
     active: false, role: 'none', room: '', cid: '', mySlot: 0,
@@ -537,7 +537,7 @@
     buildSnap() {
       const M4 = global.M4;
       const heroes = M4.heroes.map(h => ({
-        i: h.slot, n: h.name, c: h.cls, eq: h.eq || M4.save.equipped,
+        i: h.slot, n: h.name, c: h.cls, eq: h.eq || M4.save.equipped, en: h.enh || M4.save.enh,
         x: Math.round(h.x), y: Math.round(h.y), fc: Math.round(h.face * 100) / 100,
         hp: Math.round(Math.max(0, h.hp)), mx: h.maxHp, al: h.alive ? 1 : 0, dn: h.alive ? 0 : Math.ceil(h.downT || 0),
         mv: h.moving ? 1 : 0, wk: Math.round((h.walkT % 100) * 10) / 10,
@@ -930,6 +930,10 @@
         h.name = hs.n; h.level = hs.lv || 1;
         if (h.cls !== hs.c) { h.cls = hs.c; h.clsDef = D.CLASSES[hs.c] || D.CLASSES.knight; }
         h.eq = this.sanitizeEq(hs.eq);
+        if (hs.en && typeof hs.en === 'object') {
+          h.enh = {};
+          for (const k of ['weapon', 'shield', 'boots', 'ring']) h.enh[k] = Math.max(0, Math.min(10, Number(hs.en[k]) || 0));
+        }
         h.atkAnim = hs.a || 0; h.atkDur = 0.26; h.atkDir = hs.ad || 0;
         h.dashT = hs.dt ? 0.12 : 0;
         if (hs.fl) h.flash = 0.16;

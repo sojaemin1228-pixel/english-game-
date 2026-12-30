@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>4학년 원정대 — 수학·사회·과학·국어 브롤 아레나</title>
-<meta name="description" content="초등 4학년 수학 12단원 · 사회 6단원 · 과학 8단원+안전 · 국어 17단원 랜덤 퀴즈를 풀며 몬스터와 보스를 물리치는 오픈월드 액션 RPG — 8개 바이옴, 1·2·3명 파티, 친구끼리 방 만들어 멀티플레이, 레벨업, 꾸미기·장비·마법 상점">
+<meta name="description" content="초등 4학년 수학·사회·과학·국어 44단원 랜덤 퀴즈 오픈월드 액션 RPG — 8개 바이옴, 1·2·3명 파티, 친구끼리 멀티플레이, 꾸미기 10슬롯·장비 강화 +10·마법 레벨업·스탠 포인트 성장·뽑기 천장">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
@@ -25,6 +25,7 @@
       <div class="cur-row">
         <span class="cur coin">🪙 <b id="coinVal">0</b></span>
         <span class="cur gem">💎 <b id="gemVal">0</b></span>
+        <span class="cur shard" id="shardChip" title="별조각 — 정답·보스 처치로 모아 강화·뽑기에 사용">⭐ <b id="shardVal">0</b></span>
         <span class="cur streak" id="streakChip">🔥 0연승</span>
         <span class="cur subjstat" id="subjChip" title="과목별 정답률">📊 🔢- 🌍- 🔬-</span>
         <span class="cur net hidden" id="netChip">👥 <b id="netCode">----</b></span>
@@ -215,16 +216,29 @@
         <canvas id="shopPreview" width="300" height="270"></canvas>
         <div class="shop-preview-name" id="shopPreviewName"></div>
       </div>
-      <div class="shop-wallet"><span>🪙 <b id="shopCoin">0</b></span><span>💎 <b id="shopGem">0</b></span></div>
+      <div class="shop-wallet"><span>🪙 <b id="shopCoin">0</b></span><span>💎 <b id="shopGem">0</b></span><span>⭐ <b id="shopShard">0</b></span></div>
       <button id="shopClose" type="button" aria-label="상점 닫기">✕</button>
     </div>
     <div class="shop-tabs" id="shopTabs">
       <button type="button" data-tab="cos" class="on">🎨 꾸미기</button>
       <button type="button" data-tab="equip">⚔️ 장비</button>
+      <button type="button" data-tab="forge">🔨 강화</button>
+      <button type="button" data-tab="stat">🧬 성장</button>
       <button type="button" data-tab="magic">🔮 마법</button>
-      <button type="button" data-tab="box">🎁 뽑기·보너스</button>
+      <button type="button" data-tab="box">🎁 뽑기</button>
     </div>
     <div class="shop-body" id="shopBody"></div>
+    <div id="gachaStage" class="gacha-stage hidden" aria-live="polite">
+      <div class="gacha-rays"></div>
+      <div class="gacha-card" id="gachaCard">
+        <div class="gc-inner">
+          <div class="gc-back">🎁</div>
+          <div class="gc-front"><div class="gc-icon" id="gachaIcon">🎁</div><div class="gc-name" id="gachaName"></div><div class="gc-desc" id="gachaDesc"></div></div>
+        </div>
+      </div>
+      <div class="gacha-tag" id="gachaTag">NEW!</div>
+      <button type="button" class="gacha-ok" id="gachaOk">확인</button>
+    </div>
   </div>
 </div>
 

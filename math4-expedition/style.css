@@ -229,7 +229,7 @@ input, select { font-family: inherit; }
 
 /* ============================================================ 상점 */
 #shopOverlay { z-index: 55; align-items: stretch; padding: 0; }
-.shop-card { width: 100%; height: 100%; display: flex; flex-direction: column; background: linear-gradient(180deg, #1e293b, #0f172a); animation: shopUp .22s ease-out; }
+.shop-card { position: relative; width: 100%; height: 100%; display: flex; flex-direction: column; background: linear-gradient(180deg, #1e293b, #0f172a); animation: shopUp .22s ease-out; }
 @keyframes shopUp { from { transform: translateY(26px); opacity: 0; } to { transform: none; opacity: 1; } }
 .shop-head { display: flex; align-items: center; gap: 12px; padding: 10px 16px; background: linear-gradient(90deg, #312e81, #1e1b4b); border-bottom: 2px solid rgba(129, 140, 248, .45); flex-wrap: wrap; }
 .shop-title { font-family: Jua, sans-serif; font-size: clamp(20px, 2.4vw, 28px); color: #fef08a; white-space: nowrap; }
@@ -240,7 +240,7 @@ input, select { font-family: inherit; }
 .shop-wallet span:first-child b { color: var(--gold); } .shop-wallet span:last-child b { color: #67e8f9; }
 #shopClose { width: 42px; height: 42px; border-radius: 12px; border: 2px solid rgba(148, 163, 184, .5); background: rgba(2, 6, 23, .6); color: #fff; font-size: 20px; }
 .shop-tabs { display: flex; gap: 6px; padding: 8px 14px; background: rgba(2, 6, 23, .5); border-bottom: 1px solid var(--line); overflow-x: auto; }
-.shop-tabs button { font-family: Jua, sans-serif; font-size: 16px; color: #cbd5e1; background: rgba(30, 41, 59, .8); border: 2px solid rgba(148, 163, 184, .3); border-radius: 12px 12px 0 0; padding: 8px 16px; white-space: nowrap; }
+.shop-tabs button { font-family: Jua, sans-serif; font-size: 16px; min-height: 44px; touch-action: manipulation; color: #cbd5e1; background: rgba(30, 41, 59, .8); border: 2px solid rgba(148, 163, 184, .3); border-radius: 12px 12px 0 0; padding: 8px 16px; white-space: nowrap; }
 .shop-tabs button.on { background: linear-gradient(180deg, #fef08a, #fbbf24); color: #1c1917; border-color: #fde047; }
 .shop-body { flex: 1; overflow-y: auto; padding: 14px 16px 30px; }
 .shop-sec { margin-bottom: 18px; }
@@ -260,12 +260,88 @@ input, select { font-family: inherit; }
 .item-card .ic-desc b { color: #86efac; }
 .item-card .ic-price { font-family: Jua, sans-serif; font-size: 14px; color: var(--gold); margin-top: 2px; }
 .item-card .ic-price .no { color: #fca5a5; }
-.item-card .ic-btn { margin-top: 4px; width: 100%; font-family: Jua, sans-serif; font-size: 14px; padding: 6px 4px; border-radius: 9px; border: 0; background: linear-gradient(180deg, #93c5fd, #3b82f6); color: #fff; box-shadow: 0 3px 0 #1d4ed8; }
+.item-card .ic-btn { margin-top: 4px; width: 100%; min-height: 44px; font-family: Jua, sans-serif; font-size: 14px; padding: 6px 4px; border-radius: 9px; border: 0; touch-action: manipulation; background: linear-gradient(180deg, #93c5fd, #3b82f6); color: #fff; box-shadow: 0 3px 0 #1d4ed8; }
 .item-card .ic-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #1d4ed8; }
 .item-card .ic-btn.on { background: linear-gradient(180deg, #fef08a, #fbbf24); color: #1c1917; box-shadow: 0 3px 0 #b45309; }
 .item-card .ic-btn.poor { background: #475569; box-shadow: 0 3px 0 #1e293b; color: #cbd5e1; }
 .item-card .ic-badge { position: absolute; top: -8px; right: -6px; background: #22c55e; color: #fff; font-size: 10px; font-weight: 900; border-radius: 999px; padding: 2px 7px; border: 2px solid #0f172a; }
 .item-card.equipped .ic-badge { background: #f59e0b; }
+
+/* ===================== 상점 2.0 — 강화 · 성장 · 뽑기 연출 ===================== */
+.cur.shard b { color: #fbbf24; }
+.cur.shard { background: rgba(120, 53, 15, .35); }
+.shop-hero-note { font-size: 12.5px; line-height: 1.5; color: #dbeafe; background: rgba(30, 64, 175, .28); border: 1px solid rgba(147, 197, 253, .35); border-radius: 12px; padding: 8px 12px; margin-bottom: 12px; }
+.shop-hero-note b { color: #fef08a; }
+.shop-empty { color: var(--sub); font-size: 13px; padding: 10px 4px; }
+
+/* 희귀도 글로우 */
+.item-card.rar-legend { box-shadow: 0 0 14px rgba(253, 224, 71, .35), inset 0 0 22px rgba(253, 224, 71, .12); }
+.item-card.rar-epic { box-shadow: 0 0 10px rgba(167, 139, 250, .3); }
+.item-card.rar-legend .ic-icon { animation: legendPulse 1.8s ease-in-out infinite; }
+@keyframes legendPulse { 0%, 100% { transform: scale(1); filter: drop-shadow(0 3px 6px rgba(253, 224, 71, .55)); } 50% { transform: scale(1.12); filter: drop-shadow(0 3px 12px rgba(253, 224, 71, .85)); } }
+
+/* 🔨 강화 */
+.forge-row { display: flex; align-items: center; gap: 10px; background: rgba(30, 41, 59, .92); border: 2px solid rgba(148, 163, 184, .3); border-radius: 14px; padding: 10px 12px; margin-bottom: 8px; }
+.forge-row .fr-icon { font-size: 28px; width: 38px; text-align: center; }
+.forge-row .fr-main { flex: 1; min-width: 0; }
+.forge-row .fr-name { font-family: Jua, sans-serif; font-size: 15.5px; color: #fff; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.forge-row .fr-lv { color: #fde047; font-size: 16px; }
+.forge-row .fr-stars { color: #fbbf24; font-size: 12px; letter-spacing: 1px; }
+.forge-row .fr-sub { font-size: 11.5px; color: var(--sub); margin-top: 2px; line-height: 1.35; }
+.forge-row .fr-bar { height: 7px; border-radius: 6px; background: rgba(2, 6, 23, .7); margin-top: 6px; overflow: hidden; }
+.forge-row .fr-bar i { display: block; height: 100%; border-radius: 6px; background: linear-gradient(90deg, #38bdf8, #a78bfa, #fde047); transition: width .3s; }
+.forge-row .ic-btn { min-width: 118px; min-height: 46px; font-family: Jua, sans-serif; font-size: 14px; line-height: 1.15; padding: 6px 8px; border-radius: 11px; border: 0; background: linear-gradient(180deg, #fca5a5, #ef4444); color: #fff; box-shadow: 0 3px 0 #b91c1c; }
+.forge-row .ic-btn small { font-size: 10.5px; opacity: .92; }
+.forge-row .ic-btn.on { background: linear-gradient(180deg, #fef08a, #fbbf24); color: #1c1917; box-shadow: 0 3px 0 #b45309; }
+.forge-row .ic-btn.poor { background: #475569; box-shadow: 0 3px 0 #1e293b; }
+.forja-sk { display: flex; align-items: center; gap: 10px; background: linear-gradient(90deg, rgba(30, 41, 59, .95), rgba(30, 41, 59, .7)); border: 2px solid var(--sk, #a78bfa); border-radius: 14px; padding: 9px 12px; margin-bottom: 8px; }
+.forja-sk .fs-icon { font-size: 24px; width: 34px; text-align: center; }
+.forja-sk .fs-main { flex: 1; min-width: 0; }
+.forja-sk .fs-name { font-family: Jua, sans-serif; font-size: 15px; color: #fff; }
+.forja-sk .fs-name b { color: var(--sk, #a78bfa); }
+.forja-sk .fs-sub { font-size: 11.5px; color: var(--sub); }
+.forja-sk .ic-btn { min-width: 104px; min-height: 46px; border: 0; border-radius: 11px; font-family: Jua, sans-serif; font-size: 13.5px; line-height: 1.15; color: #fff; background: linear-gradient(180deg, #c4b5fd, #8b5cf6); box-shadow: 0 3px 0 #6d28d9; }
+.forja-sk .ic-btn small { font-size: 10.5px; }
+.forja-sk .ic-btn.on { background: linear-gradient(180deg, #fef08a, #fbbf24); color: #1c1917; }
+.forja-sk .ic-btn.poor { background: #475569; box-shadow: 0 3px 0 #1e293b; }
+
+/* 🧬 성장 */
+.stat-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 8px; margin-bottom: 10px; }
+.stat-card { display: flex; align-items: center; gap: 10px; background: rgba(30, 41, 59, .92); border: 2px solid rgba(148, 163, 184, .3); border-radius: 14px; padding: 8px 10px; }
+.stat-card .sc-ic { font-size: 24px; width: 32px; text-align: center; }
+.stat-card .sc-main { flex: 1; min-width: 0; }
+.stat-card .sc-name { font-family: Jua, sans-serif; font-size: 15px; color: #fff; }
+.stat-card .sc-name b { color: #fde047; margin-left: 4px; }
+.stat-card .sc-sub { font-size: 11px; color: var(--sub); }
+.stat-plus { width: 48px; height: 48px; border-radius: 12px; border: 0; font-size: 24px; font-weight: 900; color: #052e16; background: linear-gradient(180deg, #86efac, #22c55e); box-shadow: 0 3px 0 #15803d; }
+.stat-plus:active { transform: translateY(2px); box-shadow: 0 1px 0 #15803d; }
+.stat-plus:disabled { background: #475569; color: #94a3b8; box-shadow: 0 3px 0 #1e293b; }
+.stat-pts { color: #fde047; font-size: 18px; }
+.shop-body .btn-ghost { min-height: 44px; }
+
+/* 🎁 뽑기 연출 */
+.gacha-stage { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; background: radial-gradient(circle at 50% 42%, rgba(15, 23, 42, .82), rgba(2, 6, 23, .96)); z-index: 40; }
+.gacha-stage.hidden { display: none; }
+.gacha-rays { position: absolute; width: 760px; height: 760px; -webkit-mask-image: radial-gradient(circle at 50% 50%, rgba(0,0,0,.95) 12%, rgba(0,0,0,0) 62%); mask-image: radial-gradient(circle at 50% 50%, rgba(0,0,0,.95) 12%, rgba(0,0,0,0) 62%); background: conic-gradient(from 0deg, rgba(253, 224, 71, .0) 0deg, rgba(253, 224, 71, .22) 14deg, rgba(253, 224, 71, 0) 28deg, rgba(196, 181, 253, .22) 42deg, rgba(196, 181, 253, 0) 56deg); border-radius: 50%; animation: gachaSpin 7s linear infinite; opacity: .8; }
+@keyframes gachaSpin { to { transform: rotate(360deg); } }
+.gacha-stage.rar-legend .gacha-rays { background: conic-gradient(from 0deg, rgba(253, 224, 71, 0) 0deg, rgba(253, 224, 71, .5) 12deg, rgba(253, 224, 71, 0) 26deg, rgba(251, 146, 60, .45) 40deg, rgba(251, 146, 60, 0) 54deg); }
+.gacha-card { position: relative; width: 232px; height: 300px; perspective: 1200px; }
+.gc-inner { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; transition: transform .75s cubic-bezier(.32, 1.45, .55, 1); }
+.gacha-stage.flip .gc-inner { transform: rotateY(180deg); }
+.gc-back, .gc-front { position: absolute; inset: 0; border-radius: 22px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; backface-visibility: hidden; border: 4px solid #fbbf24; background: linear-gradient(160deg, #1e293b, #0f172a); box-shadow: 0 16px 40px rgba(0, 0, 0, .55); }
+.gc-back { font-size: 78px; color: #fde047; text-shadow: 0 0 24px rgba(253, 224, 71, .7); }
+.gc-front { transform: rotateY(180deg); padding: 14px; text-align: center; }
+.gc-front .gc-icon { font-size: 78px; filter: drop-shadow(0 6px 12px rgba(0, 0, 0, .5)); animation: legendPulse 1.6s ease-in-out infinite; }
+.gc-front .gc-name { font-family: Jua, sans-serif; font-size: 21px; color: #fff; }
+.gc-front .gc-desc { font-size: 12.5px; color: #cbd5e1; line-height: 1.4; }
+.gacha-stage.rar-epic .gc-back, .gacha-stage.rar-epic .gc-front { border-color: #a78bfa; }
+.gacha-stage.rar-legend .gc-back, .gacha-stage.rar-legend .gc-front { border-color: #fde047; box-shadow: 0 0 46px rgba(253, 224, 71, .55), 0 16px 40px rgba(0, 0, 0, .55); }
+.gacha-stage.rar-rare .gc-back, .gacha-stage.rar-rare .gc-front { border-color: #60a5fa; }
+.gacha-tag { font-family: Jua, sans-serif; font-size: 20px; color: #1c1917; background: linear-gradient(180deg, #fef08a, #fbbf24); border-radius: 999px; padding: 4px 18px; box-shadow: 0 4px 0 #b45309; opacity: 0; transform: translateY(8px); transition: opacity .3s .5s, transform .3s .5s; }
+.gacha-stage.flip .gacha-tag { opacity: 1; transform: translateY(0); }
+.gacha-tag.rar-epic { background: linear-gradient(180deg, #ddd6fe, #a78bfa); box-shadow: 0 4px 0 #6d28d9; }
+.gacha-tag.rar-legend { background: linear-gradient(180deg, #fef9c3, #f59e0b); box-shadow: 0 4px 0 #b45309; }
+.gacha-ok { min-height: 48px; min-width: 160px; font-family: Jua, sans-serif; font-size: 17px; border: 0; border-radius: 14px; color: #052e16; background: linear-gradient(180deg, #bbf7d0, #22c55e); box-shadow: 0 4px 0 #15803d; }
 
 .box-wrap { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
 .box-card { background: linear-gradient(180deg, rgba(49, 46, 129, .75), rgba(30, 41, 59, .95)); border: 2px solid rgba(129, 140, 248, .55); border-radius: 18px; padding: 14px; text-align: center; }
@@ -353,7 +429,7 @@ body.shop-open #toastLayer { top: 120px; }
   .key-hint { display: none; }
   .prompt { position: fixed; bottom: 214px; left: 50%; transform: translateX(-50%); font-size: 15px; animation: none; padding: 12px 18px; min-height: 44px; white-space: nowrap; }
   .shop-tabs button { min-height: 44px; }
-  .item-card .ic-btn { min-height: 40px; }
+  .item-card .ic-btn { min-height: 44px; }
   #shopClose { width: 46px; height: 46px; }
   .boss-bar { top: 88px; width: 74vw; padding: 4px 9px 7px; }
   .boss-top { font-size: 14px; }
@@ -548,3 +624,32 @@ body.shop-open #toastLayer { top: 120px; }
 @media (max-width: 860px) {
   .shop-head #shopClose, #shopClose { width: 46px; height: 46px; font-size: 20px; }
 }
+
+/* ===== 상점 2.0 모바일/태블릿 ==== */
+@media (max-width: 860px) {
+  .shop-tabs { padding: 6px 8px; gap: 5px; }
+  .shop-tabs button { font-size: 13.5px; padding: 6px 10px; min-height: 44px; border-radius: 10px 10px 0 0; }
+  .shop-hero-note { font-size: 11.5px; padding: 7px 10px; }
+  .forge-row { gap: 7px; padding: 8px 9px; }
+  .forge-row .fr-icon { font-size: 22px; width: 26px; }
+  .forge-row .fr-name { font-size: 13.5px; }
+  .forge-row .ic-btn { min-width: 92px; min-height: 46px; font-size: 12.5px; }
+  .forja-sk .ic-btn { min-width: 84px; min-height: 46px; font-size: 12.5px; }
+  .stat-card { padding: 7px 8px; }
+  .stat-plus { width: 46px; height: 46px; }
+  .gacha-card { width: 200px; height: 262px; }
+  .gc-front .gc-icon { font-size: 62px; }
+  .gc-front .gc-name { font-size: 18px; }
+  .shop-body { padding: 10px 10px 26px; }
+}
+@media (max-width: 420px) {
+  .shop-tabs { gap: 4px; padding: 5px 6px; }
+  .shop-tabs button { font-size: 11.5px; padding: 4px 6px; }
+  .forge-row .fr-sub { font-size: 10.5px; }
+  .stat-cards { grid-template-columns: 1fr; }
+}
+
+/* 상점 모든 버튼 터치 영역 44px+ */
+.shop-body .btn-primary, .shop-body .btn-ghost { min-height: 44px; }
+.box-card .btn-primary { min-height: 46px; }
+.shop-head #shopClose { min-width: 44px; min-height: 44px; }

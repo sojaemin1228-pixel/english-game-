@@ -22,13 +22,19 @@
       v: 1,
       profiles: [{ name: '지우', cls: 'knight' }, { name: '민준', cls: 'mage' }, { name: '서연', cls: 'archer' }],
       activeSlot: 0, partySize: 3, partyAI: true, sound: true, unitFilter: 'all',
-      level: 1, xp: 0, coins: 150, gems: 8,
+      level: 1, xp: 0, coins: 150, gems: 8, shards: 0,
       owned: {
-        hat: ['h0'], hair: ['hr0'], cape: ['c0'], pet: ['p0'], color: ['sc0'],
+        hat: ['h0'], hair: ['hr0'], eyes: ['ey0'], cape: ['c0'], wings: ['wg0'], aura: ['au0'], pet: ['p0'], trail: ['tr0'], title: ['ti0'], color: ['sc0'],
         weapon: ['w0'], shield: ['sh0'], boots: ['bt0'], ring: ['r0'], skills: []
       },
-      equipped: { hat: 'h0', hair: 'hr0', cape: 'c0', pet: 'p0', color: 'sc0', weapon: 'w0', shield: 'sh0', boots: 'bt0', ring: 'r0' },
+      equipped: { hat: 'h0', hair: 'hr0', eyes: 'ey0', cape: 'c0', wings: 'wg0', aura: 'au0', pet: 'p0', trail: 'tr0', title: 'ti0', color: 'sc0', weapon: 'w0', shield: 'sh0', boots: 'bt0', ring: 'r0' },
       skillSlot: null,
+      /* ---- 강화·성장 (새 필드는 항상 기본값으로 마이그레이션) ---- */
+      enh: { weapon: 0, shield: 0, boots: 0, ring: 0 },
+      enhPity: { weapon: 0, shield: 0, boots: 0, ring: 0 },
+      skillLv: {},
+      statPts: 0, alloc: { atk: 0, hp: 0, spd: 0, luck: 0 },
+      boxCount: 0, boxPity: 0, boxTotal: 0,
       stats: { units: {}, answered: 0, correct: 0, bestStreak: 0, monsters: 0, bosses: 0, elites: 0, chests: 0 },
       dailyClaimed: '', streakClaimed: 0,
       created: Date.now(), savedAt: 0
@@ -46,6 +52,22 @@
       merged.equipped = Object.assign(d.equipped, s.equipped || {});
       merged.stats = Object.assign(d.stats, s.stats || {});
       merged.stats.units = (s.stats && s.stats.units) || {};
+      /* 새 시스템 필드 마이그레이션 (예전 세이브 호환) */
+      merged.owned = Object.assign({}, d.owned, merged.owned || {});
+      for (const c of Object.keys(d.owned)) if (!Array.isArray(merged.owned[c])) merged.owned[c] = d.owned[c].slice();
+      merged.equipped = Object.assign({}, d.equipped, merged.equipped || {});
+      for (const c of Object.keys(d.equipped)) {
+        const id = merged.equipped[c];
+        if (!merged.owned[c] || !merged.owned[c].includes(id)) merged.owned[c] = (merged.owned[c] || []).concat([id]);
+      }
+      merged.enh = Object.assign({}, d.enh, s.enh || {});
+      merged.enhPity = Object.assign({}, d.enhPity, s.enhPity || {});
+      merged.skillLv = Object.assign({}, s.skillLv || {});
+      merged.alloc = Object.assign({}, d.alloc, s.alloc || {});
+      merged.statPts = Math.max(0, Number(s.statPts) || 0);
+      merged.shards = Math.max(0, Number(s.shards) || 0);
+      merged.boxPity = Math.max(0, Number(s.boxPity) || 0);
+      merged.boxTotal = Math.max(0, Number(s.boxTotal) || 0);
       if (!Array.isArray(merged.profiles) || merged.profiles.length !== 3) merged.profiles = d.profiles;
       merged.partySize = [1, 2, 3].includes(Number(s.partySize)) ? Number(s.partySize) : 3;
       return merged;
@@ -313,16 +335,33 @@
       const it = (D.EQUIPMENT[cat] || []).find(x => x.id === eq[cat]);
       if (it && it.stats) for (const k in it.stats) agg[k] += it.stats[k];
     }
+    /* 강화(+N) 보너스 — 착용 중인 장비에만 적용 */
+    const enh = M4.save.enh || {};
+    const enhBonus = { atk: 0, hp: 0, def: 0, spd: 0, crit: 0, magnet: 0 };
+    for (const cat of D.EQUIP_KEYS) {
+      const lv = Math.max(0, Math.min(10, Number(enh[cat]) || 0));
+      if (!lv) continue;
+      const per = (D.ENHANCE && D.ENHANCE.per && D.ENHANCE.per[cat]) || {};
+      for (const k in per) enhBonus[k] += per[k] * lv;
+    }
+    /* 스탠 포인트 투자 보너스 */
+    const al = M4.save.alloc || {};
+    const S = D.STATS || {};
+    const alAtk = (Number(al.atk) || 0) * (S.atk || 1.5);
+    const alHp = (Number(al.hp) || 0) * (S.hp || 12);
+    const alSpd = (Number(al.spd) || 0) * (S.spd || 5);
+    const alCrit = (Number(al.luck) || 0) * (S.crit || 0.006);
     lvl = Math.max(1, Number(lvl) || 1);
     return {
-      maxHp: Math.round(cls.hp + (lvl - 1) * 20 + agg.hp),
-      atk: Math.round((cls.atk + (lvl - 1) * 2.4 + agg.atk) * 10) / 10,
-      spd: Math.min(420, cls.spd + agg.spd),
-      crit: Math.min(0.85, cls.crit + agg.crit),
-      def: Math.min(0.55, agg.def),
-      magnet: 135 + agg.magnet,
+      maxHp: Math.round(cls.hp + (lvl - 1) * 20 + agg.hp + enhBonus.hp + alHp),
+      atk: Math.round((cls.atk + (lvl - 1) * 2.4 + agg.atk + enhBonus.atk + alAtk) * 10) / 10,
+      spd: Math.min(460, cls.spd + agg.spd + enhBonus.spd + alSpd),
+      crit: Math.min(0.9, cls.crit + agg.crit + enhBonus.crit + alCrit),
+      def: Math.min(0.6, agg.def + enhBonus.def),
+      magnet: 135 + agg.magnet + enhBonus.magnet,
       dashCd: 2.2 * (1 - Math.min(0.5, agg.dashCd)),
-      range: cls.range, atkCd: cls.atkCd
+      range: cls.range, atkCd: cls.atkCd,
+      coinMul: 1 + (Number(al.luck) || 0) * (S.coin || 0.02)
     };
   }
   function computeStats(slot) {
@@ -331,6 +370,7 @@
   function refreshStats(heal) {
     M4.heroes.forEach(h => {
       if (!h || h.noAutoStats) return;
+      h.enh = Object.assign({}, M4.save.enh || {});
       const st = computeStats(h.slot);
       const oldMax = h.maxHp;
       h.st = st; h.maxHp = st.maxHp;
@@ -563,10 +603,12 @@
       return;
     }
     /* 일반 몬스터: 드롭 */
+    const coinMul = (M4.heroes[M4.active] && M4.heroes[M4.active].st && M4.heroes[M4.active].st.coinMul) || 1;
     const orbs = 1 + (rand() < 0.45 ? 1 : 0);
     for (let i = 0; i < orbs; i++) spawnDrop('xp', e.x, e.y, Math.max(1, Math.round(def.xp / orbs)));
     const coins = 1 + Math.floor(rand() * 3);
-    for (let i = 0; i < coins; i++) spawnDrop('coin', e.x, e.y, Math.max(1, Math.round(def.coin / coins * 0.8)));
+    for (let i = 0; i < coins; i++) spawnDrop('coin', e.x, e.y, Math.max(1, Math.round(def.coin / coins * 0.8 * coinMul)));
+    if (e.boss || e.elite) { try { M4.save.shards = (Number(M4.save.shards) || 0) + (e.boss ? 6 : 3); } catch (err) { } }
     if (rand() < def.gem) spawnDrop('gem', e.x, e.y, 1);
     if (rand() < 0.07) spawnDrop('heart', e.x, e.y, 1);
     if (rand() < 0.10) spawnDrop('mana', e.x, e.y, 12);
@@ -1014,10 +1056,14 @@
 
   /* ============================================================ 스킬 */
   function castSkill(hero, sk) {
+    /* 마법 레벨업 반영: 배율·범위가 커지고 색이 화려해짐 */
+    if (sk && sk.id && M4.skillStats) sk = Object.assign({}, sk, M4.skillStats(sk.id));
     const ang = aimAngleFor(hero, null);
     hero.face = ang;
     const fx = sk.fx;
     const G = M4.netRole === 'guest';
+    const lvGlow = (sk && sk.lv > 1) ? sk.lv : 1;
+    if (lvGlow > 1) addEffect({ kind: 'ring', x: hero.x, y: hero.y - 20, r0: 12, r1: (sk.radius || 120) * 0.9, color: sk.color, dur: 0.45 });
     if (fx === 'spin') {
       addEffect({ kind: 'spin', x: hero.x, y: hero.y - 24, r: sk.radius, color: sk.color, dur: 0.5 });
       addEffect({ kind: 'comboRing', x: hero.x, y: hero.y - 20, r: sk.radius * 1.15, color: '#fde047', dur: 0.55 });
@@ -1850,6 +1896,7 @@
     if (global.M4UI) M4UI.updateHud();
   }
   function levelUp() {
+    try { M4.save.statPts = (Number(M4.save.statPts) || 0) + ((D.STATS && D.STATS.perLevel) || 3); } catch (e) { }
     refreshStats(true);
     const h = M4.heroes[M4.active] || M4.heroes[0];
     addEffect({ kind: 'pillar', x: h.x, y: h.y, dur: 1.2, color: '#fde047' });
@@ -1858,7 +1905,10 @@
     addText(h.x, h.y - 118, 'LEVEL UP!', '#fde047', 36, true);
     Snd.play('levelup');
     M4.cam.shake = Math.max(M4.cam.shake, 6);
-    if (global.M4UI) M4UI.banner('🎉 LEVEL UP! Lv.' + M4.save.level + ' — 체력·공격력 상승 & 전체 회복!', '#fde047');
+    if (global.M4UI) {
+      M4UI.banner('🎉 LEVEL UP! Lv.' + M4.save.level + ' — 스탠 포인트 +' + ((D.STATS && D.STATS.perLevel) || 3) + '! (상점 → 성장)', '#fde047');
+      M4UI.toast('⭐ 레벨업! 스탠 포인트 <b>+' + ((D.STATS && D.STATS.perLevel) || 3) + '</b> — 상점 › 🧬 성장에서 투자하세요', 'good');
+    }
     M4.heroes.forEach(hh => { if (hh.alive) hh.hp = hh.maxHp; });
     save();
   }
@@ -1874,7 +1924,11 @@
       const unitId = q.unit || 'u11';
       if (!stats.units[unitId]) stats.units[unitId] = { a: 0, c: 0 };
       stats.units[unitId].a++; stats.answered++;
-      if (res.correct) { stats.correct++; stats.units[unitId].c++; M4.quizStreak++; if (M4.quizStreak > stats.bestStreak) stats.bestStreak = M4.quizStreak; }
+      if (res.correct) {
+        stats.correct++; stats.units[unitId].c++; M4.quizStreak++; if (M4.quizStreak > stats.bestStreak) stats.bestStreak = M4.quizStreak;
+        /* 정답 → 별조각 (강화·뽑기 재화) */
+        M4.save.shards = (Number(M4.save.shards) || 0) + (res.trigger === 'super' ? 3 : 2);
+      }
       else { M4.quizStreak = 0; M4.save.streakClaimed = 0; }
     }
     const chestOf = () => (ctx.chest && typeof ctx.chest === 'object') ? ctx.chest : (ctx.chestIdx !== undefined ? M4.world.chests[ctx.chestIdx] : null);
@@ -1957,8 +2011,13 @@
   M4.applyGuestQuizResult = function (res, slot) { return applyQuizResult(res, slot, true); };
 
   /* ============================================================ 상점 동작 */
-  M4.afford = function (price) { price = price || {}; return M4.save.coins >= (price.coins || 0) && M4.save.gems >= (price.gems || 0); };
-  M4.pay = function (price) { if (!M4.afford(price)) return false; M4.save.coins -= (price.coins || 0); M4.save.gems -= (price.gems || 0); return true; };
+  M4.afford = function (price) { price = price || {}; return (Number(M4.save.coins) || 0) >= (price.coins || 0) && (Number(M4.save.gems) || 0) >= (price.gems || 0) && (Number(M4.save.shards) || 0) >= (price.shards || 0); };
+  M4.pay = function (price) {
+    if (!M4.afford(price)) return false;
+    M4.save.coins -= (price.coins || 0); M4.save.gems -= (price.gems || 0);
+    M4.save.shards = Math.max(0, (Number(M4.save.shards) || 0) - (price.shards || 0));
+    return true;
+  };
 
   M4.findItem = function (cat, id) {
     const list = D.COSMETICS[cat] || D.EQUIPMENT[cat] || (cat === 'skills' ? D.SHOP_SKILLS.map(s => D.SKILLS[s]) : []);
@@ -2000,15 +2059,117 @@
     save(); return true;
   };
 
+  /* ============================================================ 강화 · 성장시스템 */
+  M4.enhanceCost = function (cat) {
+    const lv = Math.max(0, Math.min(10, Number((M4.save.enh || {})[cat]) || 0));
+    return D.ENHANCE.cost(lv);
+  };
+  /* 다음 단계 성공 확률 = 기본 + 쌓인 보너스 (실패해도 파괴 없음) */
+  M4.enhanceChance = function (cat) {
+    const lv = Math.max(0, Math.min(10, Number((M4.save.enh || {})[cat]) || 0));
+    if (lv >= D.ENHANCE.max) return 0;
+    const pity = Math.max(0, Number((M4.save.enhPity || {})[cat]) || 0);
+    return Math.min(1, D.ENHANCE.baseChance(lv) + pity * D.ENHANCE.pityStep);
+  };
+  M4.enhance = function (cat) {
+    if (!D.EQUIP_KEYS.includes(cat)) return null;
+    const lv = Math.max(0, Math.min(10, Number((M4.save.enh || {})[cat]) || 0));
+    if (lv >= D.ENHANCE.max) { if (global.M4UI) M4UI.toast('✨ 이미 최고 강화(+' + D.ENHANCE.max + ')예요!', 'good'); return null; }
+    const cost = D.ENHANCE.cost(lv);
+    if ((Number(M4.save.coins) || 0) < cost.coins || (Number(M4.save.shards) || 0) < cost.shards) {
+      if (global.M4UI) M4UI.toast('🪙 코인(필요 ' + cost.coins + ')이나 ⭐ 별조각(필요 ' + cost.shards + ')이 부족해요!', 'warn');
+      Snd.play('wrong'); return null;
+    }
+    M4.save.coins -= cost.coins; M4.save.shards -= cost.shards;
+    const chance = M4.enhanceChance(cat);
+    const ok = rand() < chance;
+    M4.save.enhPity = M4.save.enhPity || { weapon: 0, shield: 0, boots: 0, ring: 0 };
+    if (ok) {
+      M4.save.enh[cat] = lv + 1;
+      M4.save.enhPity[cat] = 0;
+      Snd.play('levelup');
+      refreshStats(true); save();
+      if (global.M4UI) { M4UI.updateHud(); M4UI.refreshShop(); }
+      return { ok: true, level: lv + 1, chance: chance };
+    }
+    M4.save.enhPity[cat] = (Number(M4.save.enhPity[cat]) || 0) + 1;
+    Snd.play('wrong');
+    save();
+    if (global.M4UI) { M4UI.updateHud(); M4UI.refreshShop(); }
+    return { ok: false, level: lv, chance: chance, next: M4.enhanceChance(cat) };
+  };
+
+  M4.skillLvOf = function (id) { return Math.max(1, Math.min(D.SKILL_LV.max, Number((M4.save.skillLv || {})[id]) || 1)); };
+  M4.skillUpCost = function (id) { return D.SKILL_LV.cost(M4.skillLvOf(id) - 1); };
+  M4.skillUp = function (id) {
+    const sk = D.SKILLS[id]; if (!sk) return null;
+    if (!M4.save.owned.skills.includes(id)) { if (global.M4UI) M4UI.toast('먼저 이 마법을 구매해 주세요!', 'warn'); return null; }
+    const lv = M4.skillLvOf(id);
+    if (lv >= D.SKILL_LV.max) { if (global.M4UI) M4UI.toast('✨ 이미 최고 레벨(5)이에요!', 'good'); return null; }
+    const cost = D.SKILL_LV.cost(lv - 1);
+    if ((Number(M4.save.coins) || 0) < cost.coins || (Number(M4.save.shards) || 0) < cost.shards) {
+      if (global.M4UI) M4UI.toast('🪙 코인(필요 ' + cost.coins + ')이나 ⭐ 별조각(필요 ' + cost.shards + ')이 부족해요!', 'warn');
+      Snd.play('wrong'); return null;
+    }
+    M4.save.coins -= cost.coins; M4.save.shards -= cost.shards;
+    M4.save.skillLv = M4.save.skillLv || {};
+    M4.save.skillLv[id] = lv + 1;
+    Snd.play('levelup'); save();
+    if (global.M4UI) { M4UI.updateHud(); M4UI.refreshShop(); }
+    return { ok: true, level: lv + 1 };
+  };
+  /* 마법 레벨 보정 (배율·범위·색) */
+  M4.skillStats = function (id) {
+    const sk = D.SKILLS[id]; if (!sk) return null;
+    const lv = M4.skillLvOf(id);
+    const mult = (sk.mult || 0) * (1 + (lv - 1) * D.SKILL_LV.multPer);
+    const radius = sk.radius ? Math.round(sk.radius * (1 + (lv - 1) * D.SKILL_LV.radiusPer)) : sk.radius;
+    const color = lv > 1 ? D.SKILL_LV.colors[Math.min(D.SKILL_LV.colors.length - 1, lv - 1)] : sk.color;
+    return Object.assign({}, sk, { mult, radius, color, lv });
+  };
+
+  M4.allocStat = function (key) {
+    if (!D.STATS.keys.includes(key)) return false;
+    if ((Number(M4.save.statPts) || 0) <= 0) { if (global.M4UI) M4UI.toast('남은 스탠 포인트가 없어요 — 레벨업으로 모아 보세요!', 'warn'); return false; }
+    M4.save.alloc = M4.save.alloc || { atk: 0, hp: 0, spd: 0, luck: 0 };
+    if ((Number(M4.save.alloc[key]) || 0) >= D.STATS.maxEach) { if (global.M4UI) M4UI.toast('이 스탠은 최대치예요!', 'warn'); return false; }
+    M4.save.alloc[key] = (Number(M4.save.alloc[key]) || 0) + 1;
+    M4.save.statPts = (Number(M4.save.statPts) || 0) - 1;
+    refreshStats(true); Snd.play('buy'); save();
+    if (global.M4UI) { M4UI.updateHud(); M4UI.refreshShop(); }
+    return true;
+  };
+  M4.resetAlloc = function () {
+    const al = M4.save.alloc || {};
+    const used = D.STATS.keys.reduce((a, k) => a + (Number(al[k]) || 0), 0);
+    if (!used) return 0;
+    const cost = used * 12;
+    if ((Number(M4.save.coins) || 0) < cost) { if (global.M4UI) M4UI.toast('🪙 포인트 반환에는 ' + cost + ' 코인이 필요해요', 'warn'); return 0; }
+    M4.save.coins -= cost;
+    M4.save.statPts = (Number(M4.save.statPts) || 0) + used;
+    M4.save.alloc = { atk: 0, hp: 0, spd: 0, luck: 0 };
+    refreshStats(true); save();
+    if (global.M4UI) { M4UI.updateHud(); M4UI.refreshShop(); }
+    return used;
+  };
+
   function grantBox(boxId) {
     const gem = boxId === 'gemBox';
+    const star = boxId === 'starBox';
+    /* 뽑기 천장(10회): 10번째 카드에는 전설/영웅 보장 */
+    M4.save.boxTotal = (Number(M4.save.boxTotal) || 0) + 1;
+    if (star) {
+      M4.save.boxPity = (Number(M4.save.boxPity) || 0) + 1;
+      if (M4.save.boxPity >= 10) M4.save.boxPity = 0;
+    }
+    const pityNow = star && (Number(M4.save.boxPity) || 0) === 0;
     const roll = rand();
-    if (roll < (gem ? 0.5 : 0.62)) {
+    if (!pityNow && roll < (gem ? 0.5 : 0.62)) {
       const amt = gem ? 120 + Math.floor(rand() * 280) : 70 + Math.floor(rand() * 200);
       M4.save.coins += amt;
       return { icon: '🪙', title: '코인 잔뜩!', desc: '+' + amt + ' 코인', rarity: gem ? 'epic' : 'rare' };
     }
-    if (roll < 0.80) {
+    if (roll < 0.80 && !pityNow) {
       const amt = gem ? 5 + Math.floor(rand() * 12) : 1 + Math.floor(rand() * 4);
       M4.save.gems += amt;
       return { icon: '💎', title: '보석 발견!', desc: '+' + amt + ' 보석', rarity: gem ? 'legend' : 'epic' };
@@ -2022,7 +2183,9 @@
         if (Object.keys(it.price || {}).length === 0) continue;
         const r = it.rarity;
         if (gem && (r === 'common' || r === 'rare')) continue;
-        if (!gem && r === 'legend') continue;
+        if (!gem && !star && r === 'legend') continue;
+        if (star && pityNow && (r === 'common' || r === 'rare')) continue;
+        if (star && !pityNow && r === 'legend') continue;
         pool.push({ c, it });
       }
     }
@@ -2031,11 +2194,16 @@
     const sel = pickPool[Math.floor(rand() * pickPool.length)];
     if (sel && !M4.save.owned[sel.c].includes(sel.it.id)) {
       M4.save.owned[sel.c].push(sel.it.id); M4.equipItem(sel.c, sel.it.id, true);
-      return { icon: sel.it.icon, title: sel.it.name, desc: D.RARITY[sel.it.rarity].name + ' · 새 아이템 획득 & 장착!', rarity: sel.it.rarity, item: sel.it.id, cat: sel.c };
+      const rar = D.RARITY[sel.it.rarity] || D.RARITY.common;
+      return { icon: sel.it.icon, title: sel.it.name, desc: rar.name + ' · 새 아이템 획득 & 장착!', rarity: sel.it.rarity, item: sel.it.id, cat: sel.c, isNew: true };
     }
+    /* 중복 → 별조각 + 코인 환급 (뽑기 연출에서 '중복!'으로 보여 줌) */
+    const dup = sel ? sel.it : null;
+    const refundShards = dup ? ({ common: 3, rare: 6, epic: 12, legend: 25 }[dup.rarity] || 4) : 4;
     const refund = 60 + Math.floor(rand() * 60);
     M4.save.coins += refund;
-    return { icon: '🪙', title: '중복 아이템 → 환급', desc: '+' + refund + ' 코인', rarity: 'common' };
+    M4.save.shards = (Number(M4.save.shards) || 0) + refundShards;
+    return { icon: '⭐', title: '중복! 별조각으로 변환', desc: '+' + refundShards + ' 별조각 · +' + refund + ' 코인', rarity: dup ? dup.rarity : 'common', isNew: false, shards: refundShards };
   }
   M4.openBox = function (boxId) {
     const box = D.BOXES[boxId]; if (!box) return null;
