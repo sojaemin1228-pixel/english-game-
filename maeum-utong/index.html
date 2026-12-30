@@ -1,0 +1,3460 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>우리 반 마음 우체통: 선생님과 함께하는 고민 상담소</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Gamja+Flower&family=Gowun+Dodum&family=Nanum+Pen+Script&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-cream: #FFFBF2;
+      --bg-warm: #F9F2E4;
+      --card-bg: #FFFFFF;
+      --card-soft: #FFFEFA;
+      --text-main: #3A322B;
+      --text-sub: #6E6257;
+      --text-muted: #96897C;
+      --border: #EAE0CF;
+      --border-strong: #DACBB4;
+
+      --sage: #4F7E68;
+      --sage-dark: #3D6553;
+      --sage-soft: #EAF4EE;
+      --sage-border: #C6DFD1;
+
+      --amber: #D98A36;
+      --amber-dark: #B96F20;
+      --amber-soft: #FDF2E4;
+      --amber-border: #F2D2AD;
+
+      --rose: #C86D73;
+      --rose-soft: #FCEEF0;
+      --rose-border: #EFCBD0;
+
+      --sky: #4A86B5;
+      --sky-soft: #EBF4FB;
+      --sky-border: #C3DCF0;
+
+      --lavender: #7B6FA8;
+      --lavender-soft: #F1EEF9;
+      --lavender-border: #D5CDE9;
+
+      --urgent: #C0392B;
+      --urgent-soft: #FDECEA;
+      --urgent-border: #F5C2BC;
+
+      --shadow-sm: 0 2px 8px rgba(74, 58, 42, 0.06);
+      --shadow-md: 0 8px 24px rgba(74, 58, 42, 0.08);
+      --shadow-lg: 0 14px 36px rgba(74, 58, 42, 0.14);
+
+      --radius-sm: 10px;
+      --radius-md: 16px;
+      --radius-lg: 22px;
+      --radius-full: 999px;
+      --font-sans: 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', 'Pretendard', system-ui, -apple-system, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: var(--font-sans);
+      background:
+        radial-gradient(circle at 12% 8%, rgba(253, 242, 228, 0.85) 0%, transparent 40%),
+        radial-gradient(circle at 88% 12%, rgba(234, 244, 238, 0.9) 0%, transparent 38%),
+        radial-gradient(circle at 50% 95%, rgba(241, 238, 249, 0.65) 0%, transparent 45%),
+        var(--bg-cream);
+      color: var(--text-main);
+      line-height: 1.6;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    button, input, textarea, select { font-family: inherit; color: inherit; }
+    button {
+      cursor: pointer; border: none; background: none;
+      transition: transform 0.14s ease, background-color 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease, opacity 0.18s ease;
+    }
+    button:active { transform: scale(0.97); }
+    .hidden { display: none !important; }
+
+    .app-shell { max-width: 1080px; margin: 0 auto; padding: 16px 16px 68px; }
+
+    /* Header */
+    .app-header {
+      background: rgba(255, 254, 250, 0.94);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 14px 20px;
+      box-shadow: var(--shadow-sm);
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; flex-wrap: wrap;
+      margin-bottom: 18px;
+      position: sticky; top: 10px; z-index: 40;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .brand-icon {
+      width: 46px; height: 46px; flex-shrink: 0; border-radius: 14px;
+      background: linear-gradient(145deg, #FDF2E4, #F7E1C4);
+      border: 1px solid var(--amber-border);
+      display: flex; align-items: center; justify-content: center;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.8);
+    }
+    .brand-text h1 { font-size: 1.14rem; font-weight: 800; letter-spacing: -0.02em; line-height: 1.25; }
+    .brand-text p { font-size: 0.78rem; color: var(--text-sub); margin-top: 2px; }
+    .header-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    .mode-switch {
+      display: inline-flex; background: var(--bg-warm); border: 1px solid var(--border);
+      border-radius: var(--radius-full); padding: 4px; gap: 2px;
+    }
+    .mode-btn {
+      padding: 7px 14px; border-radius: var(--radius-full);
+      font-size: 0.85rem; font-weight: 700; color: var(--text-sub);
+      display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
+    }
+    .mode-btn.active { background: var(--sage); color: #fff; box-shadow: 0 2px 6px rgba(79,126,104,0.3); }
+    .mode-btn.teacher-active { background: var(--amber); color: #fff; box-shadow: 0 2px 6px rgba(217,138,54,0.3); }
+
+    .icon-btn {
+      width: 38px; height: 38px; border-radius: var(--radius-full);
+      border: 1px solid var(--border); background: var(--card-bg);
+      display: inline-flex; align-items: center; justify-content: center; color: var(--text-sub);
+    }
+    .icon-btn:hover { background: var(--bg-warm); color: var(--text-main); }
+    .icon-btn.muted { color: var(--text-muted); opacity: 0.75; }
+
+    /* Privacy & Safety Banners */
+    .privacy-banner {
+      background: var(--sage-soft); border: 1.5px solid var(--sage-border); color: var(--sage-dark);
+      border-radius: var(--radius-md); padding: 13px 16px;
+      display: flex; align-items: flex-start; gap: 10px;
+      font-size: 0.9rem; margin-bottom: 12px;
+    }
+    .safety-banner {
+      background: var(--rose-soft); border: 1px solid var(--rose-border); color: #7D3B40;
+      border-radius: var(--radius-md); padding: 11px 16px;
+      display: flex; align-items: flex-start; gap: 10px;
+      font-size: 0.86rem; margin-bottom: 18px;
+    }
+
+    /* Tabs */
+    .sub-tabs { display: flex; gap: 8px; margin-bottom: 18px; flex-wrap: wrap; }
+    .tab-btn {
+      padding: 11px 17px; border-radius: var(--radius-md);
+      background: var(--card-bg); border: 1px solid var(--border); color: var(--text-sub);
+      font-size: 0.91rem; font-weight: 700;
+      display: inline-flex; align-items: center; gap: 7px; box-shadow: var(--shadow-sm);
+    }
+    .tab-btn:hover { border-color: var(--border-strong); background: var(--card-soft); }
+    .teacher-tabs .tab-btn.active { background: var(--amber); border-color: var(--amber); color: #fff; box-shadow: 0 4px 14px rgba(217,138,54,0.26); }
+
+    .badge-count {
+      display: inline-flex; align-items: center; justify-content: center;
+      min-width: 22px; height: 22px; padding: 0 6px;
+      border-radius: var(--radius-full); font-size: 0.74rem; font-weight: 800;
+      background: #E04B4B; color: #fff;
+    }
+    .tab-btn.active .badge-count { background: #fff; color: var(--amber-dark); }
+
+    /* Cards & Layout */
+    .card {
+      background: var(--card-bg); border: 1px solid var(--border);
+      border-radius: var(--radius-lg); padding: 22px; box-shadow: var(--shadow-sm);
+    }
+    .card-soft {
+      background: var(--card-soft); border: 1px solid var(--border);
+      border-radius: var(--radius-md); padding: 16px;
+    }
+    .section-title { font-size: 1.14rem; font-weight: 800; display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+    .section-desc { font-size: 0.89rem; color: var(--text-sub); margin-bottom: 18px; }
+
+    /* Form Controls */
+    .form-grid { display: grid; gap: 18px; }
+    .identity-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    @media (max-width: 580px) { .identity-grid { grid-template-columns: 1fr; } }
+    .field-label {
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 0.91rem; font-weight: 800; margin-bottom: 8px; gap: 8px; flex-wrap: wrap;
+    }
+    .field-hint { font-size: 0.79rem; font-weight: 500; color: var(--text-muted); }
+    .input-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .text-input, .textarea, .select-input {
+      width: 100%; border: 1.5px solid var(--border); border-radius: var(--radius-md);
+      padding: 11px 14px; font-size: 0.95rem; background: #FFFEFC; color: var(--text-main);
+      transition: border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+    .text-input:focus, .textarea:focus, .select-input:focus {
+      outline: none; border-color: var(--sage); box-shadow: 0 0 0 3px rgba(79,126,104,0.14); background: #fff;
+    }
+    .textarea { resize: vertical; min-height: 86px; line-height: 1.55; }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 10px 16px; border-radius: var(--radius-md);
+      font-size: 0.9rem; font-weight: 700; white-space: nowrap;
+    }
+    .btn-sm { padding: 7px 12px; font-size: 0.82rem; border-radius: 11px; }
+    .btn-lg { padding: 14px 24px; font-size: 1rem; border-radius: 16px; }
+    .btn-primary { background: var(--sage); color: #fff; box-shadow: 0 4px 12px rgba(79,126,104,0.26); }
+    .btn-primary:hover { background: var(--sage-dark); }
+    .btn-amber { background: var(--amber); color: #fff; box-shadow: 0 4px 12px rgba(217,138,54,0.24); }
+    .btn-amber:hover { background: var(--amber-dark); }
+    .btn-soft { background: var(--bg-warm); border: 1px solid var(--border); color: var(--text-main); }
+    .btn-soft:hover { background: #F1E6D2; }
+    .btn-outline-sage { background: var(--sage-soft); border: 1px solid var(--sage-border); color: var(--sage-dark); }
+    .btn-outline-sage:hover { background: #D9ECDF; }
+    .btn-outline-sky { background: var(--sky-soft); border: 1px solid var(--sky-border); color: #2D628E; }
+    .btn-outline-sky:hover { background: #DCECF8; }
+    .btn-outline-rose { background: var(--rose-soft); border: 1px solid var(--rose-border); color: #9A4148; }
+    .btn-outline-rose:hover { background: #F8DDE1; }
+    .btn-outline-lavender { background: var(--lavender-soft); border: 1px solid var(--lavender-border); color: #564A82; }
+    .btn-outline-lavender:hover { background: #E4DFEE; }
+
+    /* Chips */
+    .chip-group { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chip {
+      padding: 8px 13px; border-radius: var(--radius-full);
+      border: 1.5px solid var(--border); background: var(--card-bg); color: var(--text-sub);
+      font-size: 0.86rem; font-weight: 700; display: inline-flex; align-items: center; gap: 5px;
+    }
+    .chip:hover { border-color: var(--border-strong); background: var(--bg-warm); }
+    .chip.selected { background: var(--sage-soft); border-color: var(--sage); color: var(--sage-dark); }
+    .chip.emotion.selected { background: var(--amber-soft); border-color: var(--amber); color: var(--amber-dark); }
+
+    /* 3-Step Mind Card */
+    .step-card { border-radius: var(--radius-md); padding: 16px; border: 1.5px solid var(--border); background: var(--card-soft); }
+    .step-card.step-1 { background: linear-gradient(180deg, #F4F9FD 0%, #FFFFFF 100%); border-color: var(--sky-border); }
+    .step-card.step-2 { background: linear-gradient(180deg, #FEF6EB 0%, #FFFFFF 100%); border-color: var(--amber-border); }
+    .step-card.step-3 { background: linear-gradient(180deg, #EFF7F2 0%, #FFFFFF 100%); border-color: var(--sage-border); }
+    .step-badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      font-size: 0.77rem; font-weight: 800; padding: 4px 10px;
+      border-radius: var(--radius-full); margin-bottom: 8px;
+    }
+    .step-1 .step-badge { background: var(--sky-soft); color: #2E648F; }
+    .step-2 .step-badge { background: var(--amber-soft); color: #A86219; }
+    .step-3 .step-badge { background: var(--sage-soft); color: #35604B; }
+
+    .inline-warning {
+      background: #FFF3D8; border: 1px solid #F0C975; color: #7D5300;
+      border-radius: var(--radius-sm); padding: 10px 14px; font-size: 0.85rem;
+      display: flex; align-items: flex-start; gap: 8px;
+    }
+    .inline-urgent {
+      background: var(--urgent-soft); border: 1.5px solid var(--urgent-border); color: #8A251B;
+      border-radius: var(--radius-md); padding: 12px 14px; font-size: 0.86rem;
+      display: flex; align-items: flex-start; gap: 8px;
+    }
+
+    /* Postcard Styles (6 Mood Themes · Handcrafted Stationery + Handwritten Fonts) */
+    .postcard {
+      position: relative; border-radius: 22px; padding: 18px 16px;
+      border: 1.5px solid var(--pc-border, #EED2B0);
+      background: var(--pc-bg, #FFFBF2);
+      color: #3B322A;
+      box-shadow: 0 10px 28px rgba(74, 58, 42, 0.11);
+      overflow: hidden;
+      text-align: left;
+      word-break: keep-all;
+      overflow-wrap: break-word;
+      font-family: 'Gaegu', 'Gowun Dodum', 'Apple SD Gothic Neo', 'Malgun Gothic', cursive, sans-serif;
+    }
+    .pc-tape {
+      position: absolute; top: 8px; left: 50%; transform: translateX(-50%) rotate(-1.5deg);
+      width: 78px; height: 18px; border-radius: 3px;
+      background: rgba(255, 255, 255, 0.68);
+      border: 1px solid rgba(180, 160, 140, 0.28);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.05);
+      z-index: 3; pointer-events: none;
+    }
+    .postcard-inner {
+      border: 1.5px dashed var(--pc-accent, #C97442);
+      border-radius: 15px; padding: 20px 18px 16px;
+      background: rgba(255, 255, 255, 0.78);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 4px 14px rgba(74, 58, 42, 0.05);
+      position: relative;
+      text-align: left;
+    }
+    .postcard.theme-comfort { --pc-bg: linear-gradient(135deg, #FFF6EC 0%, #FDE8D6 100%); --pc-accent: #C97442; --pc-border: #EFC9AC; --pc-soft: #FDF3EA; --pc-stamp: #C86D73; }
+    .postcard.theme-calm { --pc-bg: linear-gradient(135deg, #F0FAF8 0%, #E1F0F5 100%); --pc-accent: #2E7E84; --pc-border: #B6DCE0; --pc-soft: #ECF7F8; --pc-stamp: #3B8296; }
+    .postcard.theme-cool { --pc-bg: linear-gradient(135deg, #F3F0FA 0%, #E7F2ED 100%); --pc-accent: #5C6B9E; --pc-border: #C8CBE2; --pc-soft: #F1F2FA; --pc-stamp: #6470A3; }
+    .postcard.theme-digital { --pc-bg: linear-gradient(135deg, #ECF1FB 0%, #E0E8F7 100%); --pc-accent: #3F5A98; --pc-border: #B9C8E6; --pc-soft: #EDF2FC; --pc-stamp: #4764A8; }
+    .postcard.theme-sunny { --pc-bg: linear-gradient(135deg, #FFFCEB 0%, #FDEFE2 100%); --pc-accent: #C98A22; --pc-border: #EFE0AE; --pc-soft: #FEF8E4; --pc-stamp: #D17B37; }
+    .postcard.theme-safety { --pc-bg: linear-gradient(135deg, #EFF7F7 0%, #FFFBF2 100%); --pc-accent: #1E5B63; --pc-border: #9BC4C9; --pc-soft: #EAF4F5; --pc-stamp: #B83A32; }
+
+    /* Unified Pretty Korean Handwritten Fonts */
+    .postcard.font-gaegu { font-family: 'Gaegu', 'Gowun Dodum', 'Apple SD Gothic Neo', 'Malgun Gothic', cursive, sans-serif; font-size: 1.08rem; }
+    .postcard.font-pen { font-family: 'Nanum Pen Script', 'Gaegu', 'Apple SD Gothic Neo', 'Malgun Gothic', cursive, sans-serif; font-size: 1.24rem; }
+    .postcard.font-dodum { font-family: 'Gowun Dodum', 'Gaegu', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; font-size: 0.96rem; }
+    .postcard.font-gamja { font-family: 'Gamja Flower', 'Gaegu', 'Apple SD Gothic Neo', 'Malgun Gothic', cursive, sans-serif; font-size: 1.12rem; }
+    /* Backwards compatibility aliases for older saved postcards */
+    .postcard.font-batang, .postcard.font-serif, .postcard.font-gothic, .postcard.font-hand, .postcard.font-trust {
+      font-family: 'Gaegu', 'Gowun Dodum', 'Apple SD Gothic Neo', 'Malgun Gothic', cursive, sans-serif; font-size: 1.08rem;
+    }
+
+    /* Background Texture / Pattern Overlays */
+    .postcard.pat-dots {
+      background-image:
+        radial-gradient(rgba(201, 116, 66, 0.22) 1.5px, transparent 1.5px),
+        radial-gradient(circle at 86% 18%, rgba(255, 224, 198, 0.65), transparent 45%),
+        var(--pc-bg);
+      background-size: 18px 18px, 100% 100%, 100% 100%;
+    }
+    .postcard.pat-cloud {
+      background-image:
+        radial-gradient(circle at 18% 22%, rgba(255,255,255,0.82) 0, rgba(255,255,255,0.82) 34px, transparent 36px),
+        radial-gradient(circle at 26% 19%, rgba(255,255,255,0.75) 0, rgba(255,255,255,0.75) 26px, transparent 28px),
+        radial-gradient(circle at 84% 80%, rgba(255,255,255,0.78) 0, rgba(255,255,255,0.78) 42px, transparent 44px),
+        radial-gradient(circle at 75% 84%, rgba(255,255,255,0.65) 0, rgba(255,255,255,0.65) 30px, transparent 32px),
+        var(--pc-bg);
+    }
+    .postcard.pat-wave {
+      background-image:
+        repeating-radial-gradient(circle at 0 100%, transparent 0, transparent 20px, rgba(92, 107, 158, 0.085) 21px, rgba(92, 107, 158, 0.085) 23px),
+        var(--pc-bg);
+    }
+    .postcard.pat-stars {
+      background-image:
+        radial-gradient(rgba(63, 90, 152, 0.30) 1.5px, transparent 1.6px),
+        radial-gradient(rgba(96, 122, 188, 0.24) 1px, transparent 1.2px),
+        radial-gradient(circle at 82% 16%, rgba(255, 255, 255, 0.72), transparent 36%),
+        var(--pc-bg);
+      background-size: 46px 46px, 28px 28px, 100% 100%, 100% 100%;
+      background-position: 0 0, 14px 18px, 0 0, 0 0;
+    }
+    .postcard.pat-sunbeam {
+      background-image:
+        repeating-conic-gradient(from -15deg at 88% 12%, rgba(255, 224, 130, 0.28) 0deg 9deg, transparent 9deg 18deg),
+        var(--pc-bg);
+    }
+    .postcard.pat-double {
+      background-image:
+        linear-gradient(45deg, rgba(30, 91, 99, 0.05) 25%, transparent 25%, transparent 75%, rgba(30, 91, 99, 0.05) 75%),
+        var(--pc-bg);
+      background-size: 20px 20px, 100% 100%;
+      box-shadow: inset 0 0 0 5px rgba(255,255,255,0.82), 0 10px 26px rgba(30, 91, 99, 0.14);
+    }
+    .postcard.pat-double .postcard-inner { border-style: solid; border-width: 1.8px; }
+
+    .design-auto-badge {
+      display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap;
+      padding: 6px 12px; border-radius: var(--radius-full);
+      background: linear-gradient(135deg, #F6F3FC, #FFF6EC);
+      border: 1px solid var(--lavender-border);
+      font-size: 0.78rem; font-weight: 800; color: #4A3E70;
+      word-break: keep-all; overflow-wrap: break-word; line-height: 1.35;
+    }
+    .design-controls-row {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 8px;
+      margin-top: 8px;
+    }
+    .design-select-wrap label { display: block; font-size: 0.74rem; font-weight: 700; color: var(--text-muted); margin-bottom: 3px; }
+    .design-select-wrap select, .design-select-wrap input {
+      width: 100%; padding: 6px 9px; border-radius: 10px;
+      border: 1px solid var(--border); background: #fff; font-size: 0.8rem; font-weight: 700; color: var(--text-main);
+    }
+    .pc-motif { position: absolute; right: 10px; bottom: 6px; opacity: 0.12; pointer-events: none; z-index: 0; }
+    .pc-content-layer { position: relative; z-index: 1; text-align: left; }
+    .pc-safety-badge {
+      display: inline-flex; align-items: center; gap: 6px; margin-bottom: 10px;
+      padding: 5px 12px; border-radius: 999px;
+      background: #1E5B63; color: #FFFFFF; font-size: 0.8rem; font-weight: 700;
+      font-family: 'Gowun Dodum', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+      word-break: keep-all;
+    }
+
+    .pc-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
+    .pc-to-wrap { min-width: 0; flex: 1; }
+    .pc-to {
+      font-size: 1.12em; font-weight: 700; color: var(--text-main); line-height: 1.32;
+      display: inline-block;
+      border-bottom: 2px solid var(--pc-accent); padding-bottom: 4px;
+      word-break: keep-all; overflow-wrap: break-word;
+    }
+    .pc-submeta {
+      font-size: 0.76em; color: var(--text-muted); margin-top: 5px;
+      font-family: 'Gowun Dodum', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+      word-break: keep-all;
+    }
+    .pc-stamp-wrap { display: flex; align-items: center; gap: 7px; flex-shrink: 0; }
+    .pc-postmark {
+      width: 54px; height: 54px; border-radius: 50%;
+      border: 1.5px solid var(--pc-accent); opacity: 0.74;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      font-size: 0.6rem; font-weight: 700; line-height: 1.15;
+      color: var(--pc-accent); transform: rotate(-10deg); text-align: center;
+      font-family: 'Gowun Dodum', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+    }
+    .pc-stamp {
+      width: 54px; height: 64px; border-radius: 6px;
+      background: #fff; border: 1.8px dashed var(--pc-border);
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      gap: 2px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+      font-size: 0.6rem; font-weight: 700; color: var(--pc-stamp); text-align: center;
+      font-family: 'Gowun Dodum', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+      line-height: 1.15; padding: 3px;
+    }
+    .pc-section {
+      margin: 0 0 12px; padding: 0;
+      text-align: left; white-space: normal;
+      font-size: 1.04em; line-height: 1.55;
+      word-break: keep-all; overflow-wrap: break-word;
+    }
+    .pc-box {
+      border-radius: 12px; padding: 11px 14px; margin: 0 0 9px;
+      background: var(--pc-soft); border-left: 3.5px solid var(--pc-accent);
+      text-align: left; white-space: normal;
+      font-size: 0.98em; line-height: 1.5;
+      word-break: keep-all; overflow-wrap: break-word;
+    }
+    .pc-box-label {
+      display: block; margin: 0 0 5px; padding: 0;
+      font-size: 0.78em; font-weight: 700; color: var(--pc-accent);
+      font-family: 'Gowun Dodum', 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+      letter-spacing: -0.01em;
+    }
+    .pc-line {
+      margin: 0; padding: 0; text-align: left;
+      word-break: keep-all; overflow-wrap: break-word;
+    }
+    .pc-line + .pc-line { margin-top: 5px; }
+    .pc-step-row {
+      display: flex; align-items: flex-start; gap: 8px;
+      margin: 0; padding: 0; text-align: left;
+    }
+    .pc-step-row + .pc-step-row, .pc-line + .pc-step-row, .pc-step-row + .pc-line { margin-top: 6px; }
+    .pc-step-num {
+      flex-shrink: 0;
+      width: 1.38em; height: 1.38em;
+      border-radius: 999px;
+      display: inline-flex; align-items: center; justify-content: center;
+      margin-top: 0.1em;
+      font-family: inherit;
+      font-size: 0.86em;
+      font-weight: 700;
+      line-height: 1;
+      color: var(--pc-accent);
+      background: rgba(255, 255, 255, 0.92);
+      border: 1.6px solid var(--pc-accent);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+    }
+    .pc-step-text {
+      flex: 1; min-width: 0;
+      word-break: keep-all; overflow-wrap: break-word;
+    }
+    .pc-footer {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 10px; flex-wrap: wrap;
+      margin-top: 14px; padding-top: 10px;
+      border-top: 1px dashed var(--pc-border);
+    }
+    .pc-cheer-stamp {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 4px 12px; border-radius: var(--radius-full);
+      border: 1.6px solid var(--pc-stamp); color: var(--pc-stamp);
+      font-size: 0.88em; font-weight: 700; transform: rotate(-1.5deg);
+      background: rgba(255,255,255,0.88);
+      word-break: keep-all;
+    }
+    .pc-from {
+      font-size: 0.96em; font-weight: 700; color: var(--text-sub);
+      word-break: keep-all;
+    }
+
+    .theme-swatch-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .theme-swatch {
+      padding: 7px 12px; border-radius: var(--radius-full); font-size: 0.8rem; font-weight: 700;
+      border: 2px solid var(--border); background: #fff; color: var(--text-sub);
+      display: inline-flex; align-items: center; gap: 6px;
+    }
+    .theme-swatch .dot { width: 13px; height: 13px; border-radius: 50%; display: inline-block; }
+    .theme-swatch.active { border-color: var(--text-main); color: var(--text-main); box-shadow: 0 2px 6px rgba(0,0,0,0.08); }
+
+    /* Confirmation Card */
+    .confirm-letter-card {
+      background: linear-gradient(145deg, #FFFDF7, #F2F7F4);
+      border: 2px solid var(--sage-border);
+      border-radius: 22px; padding: 34px 22px; text-align: center;
+    }
+
+    /* Teacher Letter Cards */
+    .filter-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .card.pending { border-style: dashed; border-color: var(--amber); background: linear-gradient(180deg, #FFFAF2 0%, #FFFFFF 100%); }
+    .card.urgent { border: 2px solid var(--urgent); background: linear-gradient(180deg, #FFF5F4 0%, #FFFFFF 100%); }
+    .card.handed { border-color: var(--sage-border); background: linear-gradient(180deg, #F6FBF8 0%, #FFFFFF 100%); }
+
+    .worry-author { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .avatar-stamp {
+      width: 40px; height: 40px; border-radius: 12px; display: flex; align-items: center; justify-content: center;
+      font-size: 1.05rem; font-weight: 800; background: var(--sage-soft); color: var(--sage-dark);
+      border: 1px solid var(--sage-border); flex-shrink: 0;
+    }
+    .author-name { font-size: 1rem; font-weight: 800; }
+    .author-meta { font-size: 0.78rem; color: var(--text-muted); }
+
+    .tag-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 3px 10px; border-radius: var(--radius-full); font-size: 0.74rem; font-weight: 700; white-space: nowrap;
+    }
+    .pill-cat-친구관계 { background: #FCEEF0; color: #9D444B; }
+    .pill-cat-가족 { background: #FDF2E4; color: #A66018; }
+    .pill-cat-학교생활 { background: #EBF4FB; color: #2D628E; }
+    .pill-cat-디지털온라인 { background: #F1EEF9; color: #564886; }
+    .pill-cat-마음감정 { background: #EAF4EE; color: #34624B; }
+    .pill-cat-기타 { background: #F2EFEA; color: #61574E; }
+    .pill-emotion { background: var(--bg-warm); border: 1px solid var(--border); color: var(--text-sub); }
+    .pill-status-pending { background: var(--amber-soft); color: var(--amber-dark); }
+    .pill-status-ready { background: var(--sky-soft); color: #2D628E; }
+    .pill-status-handed { background: var(--sage-soft); color: var(--sage-dark); }
+    .pill-urgent { background: var(--urgent); color: #fff; font-weight: 800; }
+
+    .triad-box { display: grid; gap: 8px; }
+    .triad-item { border-radius: 12px; padding: 10px 12px; font-size: 0.91rem; line-height: 1.5; white-space: pre-wrap; word-break: break-word; }
+    .triad-item.event { background: #F4F9FD; border-left: 3px solid var(--sky); }
+    .triad-item.wish { background: #EFF7F2; border-left: 3px solid var(--sage); }
+    .triad-label { display: block; font-size: 0.72rem; font-weight: 800; margin-bottom: 3px; color: var(--text-sub); }
+
+    .insight-memo {
+      background: linear-gradient(135deg, #F6F3FC 0%, #EFF6FA 100%);
+      border: 1px solid var(--lavender-border);
+      border-radius: 14px; padding: 12px 14px; margin-bottom: 12px;
+      display: grid; gap: 6px; font-size: 0.83rem; color: #3E355C;
+    }
+    .insight-memo-head {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 8px; flex-wrap: wrap; font-weight: 800; font-size: 0.84rem;
+    }
+    .intensity-pill { padding: 2px 9px; border-radius: 999px; font-size: 0.72rem; font-weight: 800; }
+    .intensity-low { background: #EAF4EE; color: #2D6249; }
+    .intensity-mid { background: #EBF4FB; color: #2D628E; }
+    .intensity-high { background: #FDF2E4; color: #A66018; }
+    .intensity-urgent { background: #C0392B; color: #fff; }
+
+    .handed-toggle {
+      display: inline-flex; align-items: center; gap: 7px;
+      padding: 6px 12px; border-radius: 11px;
+      background: var(--sage-soft); border: 1px solid var(--sage-border);
+      color: var(--sage-dark); font-size: 0.82rem; font-weight: 700; cursor: pointer;
+    }
+    .handed-toggle input { width: 16px; height: 16px; accent-color: var(--sage); cursor: pointer; }
+
+    .moderation-actions { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
+
+    /* Dashboard */
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 18px; }
+    .kpi-card { background: var(--card-bg); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 16px; box-shadow: var(--shadow-sm); }
+    .kpi-label { font-size: 0.8rem; color: var(--text-sub); font-weight: 700; margin-bottom: 6px; }
+    .kpi-value { font-size: 1.75rem; font-weight: 800; line-height: 1.1; }
+    .kpi-sub { font-size: 0.76rem; color: var(--text-muted); margin-top: 4px; }
+    .charts-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; margin-bottom: 16px; }
+    .chart-card { background: var(--card-bg); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 18px; box-shadow: var(--shadow-sm); }
+    .chart-card h3 { font-size: 1rem; font-weight: 800; margin-bottom: 12px; }
+
+    /* Settings & QR */
+    .settings-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+    .qr-box {
+      display: flex; flex-direction: column; align-items: center; gap: 10px;
+      padding: 16px; background: #fff; border: 1.5px solid var(--border); border-radius: var(--radius-md);
+    }
+    .qr-box svg { width: 184px; height: 184px; max-width: 100%; border-radius: 8px; }
+
+    /* Empty State */
+    .empty-state {
+      text-align: center; padding: 40px 20px; background: var(--card-soft);
+      border: 1.5px dashed var(--border-strong); border-radius: var(--radius-lg); color: var(--text-sub);
+    }
+    .empty-state .emoji { font-size: 2.5rem; margin-bottom: 10px; display: block; }
+
+    /* Modals */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(45, 36, 28, 0.5);
+      backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center;
+      padding: 16px; z-index: 100;
+    }
+    .modal {
+      background: var(--card-bg); border: 1px solid var(--border); border-radius: 24px;
+      width: 100%; max-width: 720px; max-height: 92vh; overflow-y: auto;
+      padding: 24px; box-shadow: var(--shadow-lg); position: relative; animation: modalIn 0.2s ease;
+    }
+    .modal-sm { max-width: 420px; }
+    .modal-xl { max-width: 960px; }
+    @keyframes modalIn { from { opacity: 0; transform: translateY(10px) scale(0.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
+    .modal-header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+    .modal-title { font-size: 1.14rem; font-weight: 800; }
+
+    .review-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; align-items: start; }
+    @media (max-width: 820px) { .review-layout { grid-template-columns: 1fr; } }
+
+    /* PIN Pad */
+    .pin-display { display: flex; justify-content: center; gap: 12px; margin: 16px 0; }
+    .pin-dot { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--border-strong); background: transparent; }
+    .pin-dot.filled { background: var(--amber); border-color: var(--amber); }
+    .pin-pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; max-width: 260px; margin: 0 auto 14px; }
+    .pin-key { height: 52px; border-radius: 14px; background: var(--bg-warm); border: 1px solid var(--border); font-size: 1.2rem; font-weight: 800; }
+    .pin-key:hover { background: #F1E5D0; }
+
+    /* Floating Envelope */
+    .envelope-overlay {
+      position: fixed; inset: 0; pointer-events: none;
+      display: flex; align-items: center; justify-content: center; z-index: 160;
+    }
+    .flying-envelope {
+      background: var(--card-bg); border: 2px solid var(--amber-border); border-radius: 20px;
+      padding: 18px 26px; box-shadow: var(--shadow-lg); display: flex; align-items: center; gap: 12px;
+      font-weight: 800; animation: flyUp 1.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes flyUp {
+      0% { opacity: 0; transform: translateY(36px) scale(0.82) rotate(-3deg); }
+      22% { opacity: 1; transform: translateY(0) scale(1.04) rotate(2deg); }
+      68% { opacity: 1; transform: translateY(-24px) scale(1) rotate(-1deg); }
+      100% { opacity: 0; transform: translateY(-120px) scale(0.7) rotate(6deg); }
+    }
+
+    /* Toast */
+    .toast-stack {
+      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+      display: flex; flex-direction: column; gap: 8px; z-index: 180;
+      width: min(92vw, 460px); pointer-events: none;
+    }
+    .toast {
+      background: #3A322B; color: #FFFBF2; padding: 12px 18px; border-radius: var(--radius-md);
+      font-size: 0.9rem; font-weight: 700; box-shadow: var(--shadow-md); text-align: center;
+      animation: toastIn 0.22s ease;
+    }
+    .toast.success { background: var(--sage-dark); }
+    .toast.warn { background: #A56312; }
+    .toast.error { background: #9C3A41; }
+    @keyframes toastIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+    .student-only-note { font-size: 0.8rem; color: var(--text-muted); text-align: center; margin-top: 22px; }
+    .mono-preview {
+      width: 100%; min-height: 170px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.81rem; line-height: 1.5; background: #FAF7F2; border: 1px solid var(--border);
+      border-radius: var(--radius-md); padding: 12px; white-space: pre-wrap;
+    }
+    .notice-box {
+      background: var(--sky-soft); border: 1px solid var(--sky-border);
+      border-radius: var(--radius-md); padding: 12px 14px; font-size: 0.85rem; color: #2B5C84;
+    }
+    .divider { height: 1px; background: var(--border); margin: 14px 0; }
+
+    /* Batch Print Grid */
+    .print-batch-grid { display: grid; gap: 14px; }
+    .print-batch-grid.per-2 { grid-template-columns: 1fr; }
+    .print-batch-grid.per-4 { grid-template-columns: 1fr 1fr; }
+    .print-cut-cell {
+      border: 1.5px dashed #B8ADA0; border-radius: 16px; padding: 8px;
+      background: #fff; page-break-inside: avoid; break-inside: avoid;
+    }
+
+    @page { size: A4; margin: 10mm; }
+    @media print {
+      html, body { background: #fff !important; }
+      body * { visibility: hidden !important; }
+      #print-postcard-area, #print-postcard-area * { visibility: visible !important; }
+      #print-postcard-area {
+        position: absolute !important; left: 0 !important; top: 0 !important; right: 0 !important;
+        display: block !important; background: #fff !important; padding: 0 !important;
+      }
+      #print-postcard-area .single-print-wrap {
+        min-height: 250mm; display: flex; align-items: center; justify-content: center; padding: 8mm;
+      }
+      #print-postcard-area .postcard,
+      #print-postcard-area .postcard * {
+        -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important;
+      }
+      #print-postcard-area .postcard {
+        width: 100% !important; max-width: 190mm !important; box-shadow: none !important;
+      }
+      #print-postcard-area .print-batch-grid.per-2 {
+        display: grid !important; grid-template-columns: 1fr !important; gap: 8mm !important;
+      }
+      #print-postcard-area .print-batch-grid.per-4 {
+        display: grid !important; grid-template-columns: 1fr 1fr !important; gap: 5mm !important;
+      }
+      #print-postcard-area .print-batch-grid.per-4 .postcard { padding: 8px !important; font-size: 0.78rem !important; }
+      #print-postcard-area .print-batch-grid.per-4 .postcard-inner { padding: 9px 10px !important; }
+      #print-postcard-area .print-batch-grid.per-4 .pc-section,
+      #print-postcard-area .print-batch-grid.per-4 .pc-box { font-size: 0.72rem !important; line-height: 1.4 !important; padding: 6px 8px !important; margin-bottom: 5px !important; }
+      #print-postcard-area .print-batch-grid.per-4 .pc-postmark { display: none !important; }
+      #print-postcard-area .print-batch-grid.per-4 .pc-stamp { width: 38px !important; height: 44px !important; font-size: 0.5rem !important; }
+      #print-postcard-area .print-cut-cell {
+        border: 1.2px dashed #9C9184 !important; padding: 4px !important;
+        break-inside: avoid !important; page-break-inside: avoid !important;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .app-header { padding: 12px 14px; position: static; }
+      .card { padding: 16px; }
+      .postcard { padding: 12px 10px; }
+      .postcard-inner { padding: 16px 13px 13px; }
+      .pc-postmark { display: none; }
+      .pc-stamp { width: 48px; height: 58px; }
+      .pc-footer { gap: 8px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="30" height="30" viewBox="0 0 36 36" fill="none">
+            <rect x="6" y="10" width="24" height="16" rx="4" fill="#D98A36" stroke="#8F5519" stroke-width="2"/>
+            <path d="M7.5 12L18 20L28.5 12" stroke="#FFFBF2" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M18 11.2C18 11.2 14.5 7.5 14.5 5.4C14.5 4 15.6 3 16.9 3C17.6 3 18 3.4 18 3.9C18 3.4 18.4 3 19.1 3C20.4 3 21.5 4 21.5 5.4C21.5 7.5 18 11.2 18 11.2Z" fill="#C86D73"/>
+            <rect x="16" y="26" width="4" height="6" rx="1" fill="#8F5519"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>우리 반 마음 우체통: 고민 상담소</h1>
+          <p id="header-subtitle">오직 선생님과 나만 보는 비밀 편지 · 따뜻한 엽서 답장</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <div class="mode-switch" role="group" aria-label="모드 전환">
+          <button type="button" id="btn-mode-student" class="mode-btn active" onclick="requestModeSwitch('student')">
+            <span>📮</span><span>학생 모드</span>
+          </button>
+          <button type="button" id="btn-mode-teacher" class="mode-btn" onclick="requestModeSwitch('teacher')">
+            <span>🔐</span><span>교사 모드</span>
+          </button>
+        </div>
+        <button type="button" id="btn-sound-toggle" class="icon-btn" title="효과음 켜기/끄기" aria-label="효과음 켜기/끄기" onclick="toggleSound()">
+          <span id="sound-icon">🔔</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- ===================== STUDENT VIEW (1:1 PRIVATE WITH TEACHER) ===================== -->
+    <main id="view-student">
+      <div class="privacy-banner" role="note">
+        <span aria-hidden="true" style="font-size:1.2rem;line-height:1.2;">🔒</span>
+        <div>
+          <strong>비밀 보장 약속:</strong> 이 편지는 다른 친구에게는 보이지 않으며, <strong>오직 선생님만 읽고 비밀을 지켜줘요.</strong> 선생님이 따뜻하게 읽은 뒤 나에게 직접 엽서를 전해 줄 거예요.
+        </div>
+      </div>
+
+      <div class="safety-banner" role="note">
+        <span aria-hidden="true" style="font-size:1.1rem;line-height:1.2;">🛡️</span>
+        <div>
+          <strong>안전 약속:</strong> 긴급하거나 위험한 고민(학교폭력·건강·안전 등)은 우체통에만 쓰지 말고 <strong>선생님께 꼭 직접 말씀드려요.</strong>
+        </div>
+      </div>
+
+      <section class="card">
+        <!-- Simple Private Confirmation Screen -->
+        <div id="submit-confirmation-panel" class="hidden"></div>
+
+        <!-- Write Form -->
+        <div id="worry-form-wrap">
+          <h2 class="section-title">✉️ 선생님께 마음 편지 보내기</h2>
+          <p class="section-desc">
+            선생님이 엽서를 정확히 전해 줄 수 있도록 <strong>이름(실명)</strong>을 적어 주세요. 전화번호는 적지 않아요.
+          </p>
+
+          <form id="worry-form" class="form-grid" onsubmit="handleWorrySubmit(event)">
+            <!-- Real Name Only -->
+            <div>
+              <div class="field-label" style="margin-bottom:6px;">
+                <label for="worry-name">이름 (실명) <span style="color:#C0392B;">*</span></label>
+                <span class="field-hint">엽서를 전해 받을 내 이름</span>
+              </div>
+              <input type="text" id="worry-name" class="text-input" maxlength="20" placeholder="예: 김민수" required />
+            </div>
+
+            <!-- Category -->
+            <div>
+              <div class="field-label">
+                <span>어떤 종류의 고민인가요?</span>
+                <span class="field-hint">하나를 골라 주세요</span>
+              </div>
+              <div id="worry-category-chips" class="chip-group" role="radiogroup" aria-label="고민 카테고리"></div>
+            </div>
+
+            <!-- Step 1: Event -->
+            <div class="step-card step-1">
+              <span class="step-badge">1단계 · 사건</span>
+              <div class="field-label" style="margin-bottom:6px;">
+                <label for="worry-event">무슨 일이 있었나요?</label>
+                <span class="field-hint" id="event-char-count">0 / 400</span>
+              </div>
+              <textarea id="worry-event" class="textarea" maxlength="400" placeholder="언제, 어떤 일이 있었는지 선생님께 편안하게 적어 보세요." oninput="updateCharCount('worry-event','event-char-count',400); checkWorrySafety()" required></textarea>
+            </div>
+
+            <!-- Step 2: Emotion -->
+            <div class="step-card step-2">
+              <span class="step-badge">2단계 · 감정</span>
+              <div class="field-label" style="margin-bottom:8px;">
+                <span>어떤 기분이 들었나요?</span>
+                <span class="field-hint">해당하는 감정을 모두 골라도 좋아요</span>
+              </div>
+              <div id="worry-emotion-chips" class="chip-group" role="group" aria-label="감정 태그"></div>
+            </div>
+
+            <!-- Step 3: Wish / Need -->
+            <div class="step-card step-3">
+              <span class="step-badge">3단계 · 욕구·바람</span>
+              <div class="field-label" style="margin-bottom:6px;">
+                <label for="worry-wish">어떻게 되면 좋을까요?</label>
+                <span class="field-hint" id="wish-char-count">0 / 250</span>
+              </div>
+              <textarea id="worry-wish" class="textarea" style="min-height:76px;" maxlength="250" placeholder="예: 다시 예전처럼 웃으면서 놀고 싶어요. / 선생님께서 이야기를 들어 주셨으면 해요." oninput="updateCharCount('worry-wish','wish-char-count',250); checkWorrySafety()" required></textarea>
+            </div>
+
+            <div id="worry-safety-warning" class="inline-warning hidden" role="alert"></div>
+
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-top:4px;">
+              <span style="font-size:0.85rem;color:var(--sage-dark);font-weight:700;">
+                🔒 이 편지는 오직 선생님만 읽고 엽서로 답장해 드려요.
+              </span>
+              <button type="submit" class="btn btn-primary btn-lg">
+                <span>📮</span><span>선생님께 편지 보내기</span>
+              </button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <p class="student-only-note">
+        혼자 고민하지 않아도 괜찮아요. 언제든 마음 우체통을 통해 선생님과 마음을 나누어요.
+      </p>
+    </main>
+
+    <!-- ===================== TEACHER VIEW ===================== -->
+    <main id="view-teacher" class="hidden">
+      <nav class="sub-tabs teacher-tabs" aria-label="교사 메뉴">
+        <button type="button" id="tab-teacher-inbox" class="tab-btn active" onclick="setTeacherTab('inbox')">
+          <span>📥</span><span>검토 · 엽서 출력함</span>
+          <span id="teacher-pending-badge" class="badge-count hidden">0</span>
+        </button>
+        <button type="button" id="tab-teacher-dashboard" class="tab-btn" onclick="setTeacherTab('dashboard')">
+          <span>📊</span><span>교실 대시보드</span>
+        </button>
+        <button type="button" id="tab-teacher-settings" class="tab-btn" onclick="setTeacherTab('settings')">
+          <span>⚙️</span><span>데이터 · 설정 · QR</span>
+        </button>
+      </nav>
+
+      <!-- Teacher Tab 1: Review -> Finalize -> Print -> Handed -->
+      <section id="teacher-panel-inbox">
+        <div class="card" style="margin-bottom:16px;padding:16px 20px;">
+          <div class="filter-bar" style="gap:10px;">
+            <div>
+              <h2 class="section-title" style="margin-bottom:2px;">📥 편지 검토 · 엽서 확정 · 출력함</h2>
+              <p style="font-size:0.86rem;color:var(--text-sub);">
+                도착한 고민마다 <strong>감정별 맞춤 엽서 초안</strong>과 <strong>교사용 심층 분석 메모</strong>가 준비됩니다. 검토 후 확정·인쇄하여 학생에게 직접 전해 주세요.
+              </p>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+              <div class="chip-group" id="inbox-filter-chips"></div>
+              <button type="button" class="btn btn-outline-sky btn-sm" onclick="openBatchPrintModal()">🖨️ 확정된 엽서 모아 인쇄 (A4)</button>
+            </div>
+          </div>
+        </div>
+        <div id="teacher-inbox-content" style="display:grid;gap:14px;"></div>
+      </section>
+
+      <!-- Teacher Tab 2: Dashboard -->
+      <section id="teacher-panel-dashboard" class="hidden">
+        <div id="dashboard-kpis" class="kpi-grid"></div>
+        <div class="charts-grid">
+          <div class="chart-card">
+            <h3>📂 카테고리별 고민 분포</h3>
+            <div id="chart-categories"></div>
+          </div>
+          <div class="chart-card">
+            <h3>💛 감정 태그 분포</h3>
+            <div id="chart-emotions"></div>
+          </div>
+        </div>
+        <div class="chart-card">
+          <h3>✅ 검토 대기 · 출력 준비 · 전달 완료 현황</h3>
+          <div id="chart-status"></div>
+        </div>
+      </section>
+
+      <!-- Teacher Tab 3: Settings, Export, Optional Gemini API & QR -->
+      <section id="teacher-panel-settings" class="hidden">
+        <div class="settings-grid">
+          <div class="card">
+            <h2 class="section-title">📤 데이터 내보내기 &amp; 학급 분석 지원</h2>
+            <p class="section-desc">수집된 상담 데이터를 백업하거나, <strong>실명을 자동으로 가린 요약본</strong>을 복사해 Gemini에 분석을 요청하세요.</p>
+            <div style="display:grid;gap:10px;">
+              <button type="button" class="btn btn-primary" onclick="exportCSV()">
+                <span>📑</span><span>학생별 CSV 다운로드 (엑셀 · 구글 시트 호환)</span>
+              </button>
+              <button type="button" class="btn btn-outline-lavender" onclick="openGeminiPromptModal()">
+                <span>✨</span><span>Gemini 학급 분석 요청 복사 (실명 자동 가림)</span>
+              </button>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button type="button" class="btn btn-soft" style="flex:1;" onclick="exportJSON()">💾 JSON 백업 저장</button>
+                <label class="btn btn-soft" style="flex:1;cursor:pointer;">
+                  📂 JSON 불러오기
+                  <input type="file" id="json-import-input" accept=".json,application/json" style="display:none;" onchange="importJSON(event)" />
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h2 class="section-title">🛡️ 보안 및 데이터 관리</h2>
+            <p class="section-desc">교사 모드 PIN 변경 및 예시 데이터·초기화를 관리합니다.</p>
+            <div style="display:grid;gap:12px;">
+              <div class="card-soft">
+                <div style="font-weight:800;font-size:0.9rem;margin-bottom:8px;">교사 모드 PIN 변경</div>
+                <div class="input-row">
+                  <input type="password" id="new-pin-input" class="text-input" style="flex:1;min-width:130px;" inputmode="numeric" maxlength="6" placeholder="새 PIN (숫자 4~6자리)" />
+                  <button type="button" class="btn btn-amber btn-sm" onclick="changeTeacherPin()">변경하기</button>
+                </div>
+                <div style="font-size:0.76rem;color:var(--text-muted);margin-top:6px;">기본 PIN은 <strong>1234</strong>입니다.</div>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button type="button" class="btn btn-outline-sky btn-sm" style="flex:1;" onclick="loadSampleDataPrompt()">📚 예시 데이터 넣기</button>
+                <button type="button" class="btn btn-outline-rose btn-sm" style="flex:1;" onclick="resetAllDataPrompt()">🗑️ 전체 데이터 초기화</button>
+              </div>
+              <div class="notice-box">
+                모든 편지는 오직 이 브라우저(<code>localStorage</code>)에만 저장됩니다. 수업 후에는 CSV 다운로드 또는 JSON 백업으로 보관하고, 공용 기기에서는 초기화해 주세요.
+              </div>
+            </div>
+          </div>
+
+          <!-- Optional Teacher-Only Gemini API Connection -->
+          <div class="card" style="grid-column: 1 / -1; border-color: var(--lavender-border); background: linear-gradient(180deg, #FAF8FE 0%, #FFFFFF 100%);">
+            <h2 class="section-title">✨ 고급 AI 연결 (교사 전용 · 선택 사항)</h2>
+            <p class="section-desc" style="margin-bottom:10px;">
+              내장 한국어 상담 분석기는 API 키 없이도 26가지 초등 상황·조사 보정·감정별 맞춤 디자인으로 동작합니다. 더 풍부한 맞춤 문구가 필요할 때만 교사 개인 Gemini API 키를 연결하세요. (외부 호출 시 학생 실명은 자동으로 제외됩니다.)
+            </p>
+            <div class="inline-warning" style="margin-bottom:12px;">
+              <span aria-hidden="true">🔒</span>
+              <div><strong>보안 주의:</strong> 학생과 함께 쓰는 기기에서는 API 키를 저장하거나 교사 모드를 열어두지 마세요. 키는 현재 브라우저에만 저장되며 학생 화면에는 절대 노출되지 않습니다.</div>
+            </div>
+            <div class="input-row" style="align-items:center;">
+              <input type="password" id="gemini-api-key-input" class="text-input" style="flex:2;min-width:220px;" placeholder="AIza... (비워두면 내장 분석기 + 복사 모드 사용)" />
+              <select id="gemini-model-select" class="select-input" style="flex:1;min-width:170px;">
+                <option value="gemini-2.0-flash">gemini-2.0-flash (빠름)</option>
+                <option value="gemini-2.5-flash">gemini-2.5-flash (추천)</option>
+                <option value="gemini-1.5-flash">gemini-1.5-flash</option>
+              </select>
+              <button type="button" class="btn btn-outline-lavender" onclick="saveGeminiKey()">저장</button>
+              <button type="button" class="btn btn-soft" onclick="clearGeminiKey()">지우기</button>
+            </div>
+            <div id="gemini-key-status" style="font-size:0.8rem;color:var(--text-sub);margin-top:8px;"></div>
+          </div>
+
+          <!-- Student QR Code -->
+          <div class="card" style="grid-column: 1 / -1;">
+            <h2 class="section-title">📱 학생 접속 QR 코드 &amp; 링크</h2>
+            <p class="section-desc">아래 주소에 자동으로 <code>?mode=student</code>가 붙어 학생 전용 편지 화면으로 바로 열립니다.</p>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px;align-items:center;">
+              <div class="qr-box">
+                <div id="qr-svg-container" aria-label="학생 접속 QR 코드"></div>
+                <div style="font-size:0.78rem;color:var(--text-sub);text-align:center;" id="qr-caption">스마트폰·태블릿 카메라로 스캔하세요</div>
+              </div>
+              <div style="display:grid;gap:12px;">
+                <div>
+                  <label class="field-label" for="qr-url-input">학생 접속 URL (직접 수정 가능)</label>
+                  <div class="input-row">
+                    <input type="text" id="qr-url-input" class="text-input" style="flex:1;" oninput="renderQR()" />
+                    <button type="button" class="btn btn-primary" onclick="copyStudentURL()">🔗 URL 복사</button>
+                  </div>
+                </div>
+                <div class="notice-box">
+                  <strong>GitHub Pages 배포 팁:</strong> 이 <code>index.html</code>을 저장소에 올리고 Pages를 켜면, 배포 주소 뒤에 <code>?mode=student</code>를 붙여 바로 학생용 QR로 쓸 수 있습니다.
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Hidden Print Area -->
+  <div id="print-postcard-area" class="hidden"></div>
+
+  <!-- ===================== MODALS ===================== -->
+  <!-- PIN Modal -->
+  <div id="modal-pin" class="modal-backdrop hidden" onclick="closeModalOnBackdrop(event,'modal-pin')">
+    <div class="modal modal-sm" role="dialog" aria-modal="true" aria-labelledby="pin-modal-title">
+      <div class="modal-header">
+        <h3 id="pin-modal-title" class="modal-title">🔐 교사 모드 PIN 입력</h3>
+        <button type="button" class="icon-btn" onclick="closeModal('modal-pin')" aria-label="닫기">✕</button>
+      </div>
+      <p style="font-size:0.88rem;color:var(--text-sub);text-align:center;">교사 확인용 PIN 번호를 입력하세요. (기본값: <strong>1234</strong>)</p>
+      <div id="pin-dots" class="pin-display"></div>
+      <div id="pin-error" style="text-align:center;color:#9C3A41;font-size:0.84rem;font-weight:700;min-height:20px;margin-bottom:8px;"></div>
+      <div class="pin-pad">
+        <button type="button" class="pin-key" onclick="pressPinDigit('1')">1</button>
+        <button type="button" class="pin-key" onclick="pressPinDigit('2')">2</button>
+        <button type="button" class="pin-key" onclick="pressPinDigit('3')">3</button>
+        <button type="button" class="pin-key" onclick="pressPinDigit('4')">4</button>
+        <button type="button" class="pin-key" onclick="pressPinDigit('5')">5</button>
+        <button type="button" class="pin-key" onclick="pressPinDigit('6')">6</button>
+        <button type="button" class="pin-key" onclick="pressPinDigit('7')">7</button>
+        <button type="button" class="pin-key" onclick="pressPinDigit('8')">8</button>
+        <button type="button" class="pin-key" onclick="pressPinDigit('9')">9</button>
+        <button type="button" class="pin-key" onclick="clearPin()">C</button>
+        <button type="button" class="pin-key" onclick="pressPinDigit('0')">0</button>
+        <button type="button" class="pin-key" onclick="backspacePin()">⌫</button>
+      </div>
+      <input type="password" id="pin-keyboard-input" class="text-input" style="text-align:center;letter-spacing:0.25em;font-weight:800;" inputmode="numeric" maxlength="6" placeholder="키보드 입력 후 Enter" onkeydown="if(event.key==='Enter') submitPinInput()" />
+      <div style="display:flex;gap:8px;margin-top:12px;">
+        <button type="button" class="btn btn-soft" style="flex:1;" onclick="closeModal('modal-pin')">취소</button>
+        <button type="button" class="btn btn-amber" style="flex:1;" onclick="submitPinInput()">열기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Teacher Postcard Review & Finalize Modal -->
+  <div id="modal-postcard-review" class="modal-backdrop hidden" onclick="closeModalOnBackdrop(event,'modal-postcard-review')">
+    <div class="modal modal-xl" role="dialog" aria-modal="true" aria-labelledby="pc-review-title">
+      <div class="modal-header">
+        <h3 id="pc-review-title" class="modal-title">📮 맞춤 응답 엽서 검토 · 편집 · 확정</h3>
+        <button type="button" class="icon-btn" onclick="closeModal('modal-postcard-review')" aria-label="닫기">✕</button>
+      </div>
+      <div id="pc-review-body"></div>
+    </div>
+  </div>
+
+  <!-- A4 Batch Print Modal -->
+  <div id="modal-batch-print" class="modal-backdrop hidden" onclick="closeModalOnBackdrop(event,'modal-batch-print')">
+    <div class="modal modal-xl" role="dialog" aria-modal="true" aria-labelledby="batch-print-title">
+      <div class="modal-header">
+        <h3 id="batch-print-title" class="modal-title">🖨️ 확정된 엽서 모아 인쇄 (A4 · 점선 재단선)</h3>
+        <button type="button" class="icon-btn" onclick="closeModal('modal-batch-print')" aria-label="닫기">✕</button>
+      </div>
+      <div id="batch-print-body"></div>
+    </div>
+  </div>
+
+  <!-- Gemini Analysis Prompt Modal -->
+  <div id="modal-gemini" class="modal-backdrop hidden" onclick="closeModalOnBackdrop(event,'modal-gemini')">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="gemini-modal-title">
+      <div class="modal-header">
+        <h3 id="gemini-modal-title" class="modal-title">✨ Gemini 학급 분석 요청 (실명 자동 가림)</h3>
+        <button type="button" class="icon-btn" onclick="closeModal('modal-gemini')" aria-label="닫기">✕</button>
+      </div>
+      <p style="font-size:0.86rem;color:var(--text-sub);margin-bottom:10px;">
+        외부 AI에 붙여넣어도 안전하도록 학생 <strong>실명은 자동으로 <code>학생1, 학생2…</code>로 가려져</strong> 있습니다.
+      </p>
+      <textarea id="gemini-prompt-text" class="mono-preview" readonly></textarea>
+      <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px;flex-wrap:wrap;">
+        <button type="button" class="btn btn-soft" onclick="closeModal('modal-gemini')">닫기</button>
+        <button type="button" class="btn btn-primary" onclick="copyGeminiPrompt()">📋 클립보드에 복사하기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirm Modal -->
+  <div id="modal-confirm" class="modal-backdrop hidden" onclick="closeModalOnBackdrop(event,'modal-confirm')">
+    <div class="modal modal-sm" role="dialog" aria-modal="true" aria-labelledby="confirm-modal-title">
+      <div class="modal-header">
+        <h3 id="confirm-modal-title" class="modal-title">확인</h3>
+        <button type="button" class="icon-btn" onclick="closeModal('modal-confirm')" aria-label="닫기">✕</button>
+      </div>
+      <p id="confirm-modal-message" style="font-size:0.94rem;color:var(--text-sub);margin-bottom:18px;line-height:1.55;"></p>
+      <div style="display:flex;gap:8px;justify-content:flex-end;">
+        <button type="button" class="btn btn-soft" onclick="closeModal('modal-confirm')">취소</button>
+        <button type="button" id="confirm-modal-ok" class="btn btn-amber">확인</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="envelope-overlay" class="envelope-overlay hidden" aria-hidden="true"></div>
+  <div id="toast-stack" class="toast-stack" aria-live="polite"></div>
+
+  <script>
+    /* =====================================================================
+       Constants & Pedagogical Definitions
+       ===================================================================== */
+    const STORAGE_KEY = 'mind_mailbox_private_v3';
+
+    const CATEGORIES = [
+      { id: '친구 관계', label: '친구 관계', icon: '🤝', color: '#C86D73', css: '친구관계' },
+      { id: '가족', label: '가족', icon: '🏡', color: '#D98A36', css: '가족' },
+      { id: '학교 생활', label: '학교 생활', icon: '🎒', color: '#4A86B5', css: '학교생활' },
+      { id: '디지털/온라인', label: '디지털/온라인', icon: '💻', color: '#7B6FA8', css: '디지털온라인' },
+      { id: '마음·감정', label: '마음·감정', icon: '💛', color: '#4F7E68', css: '마음감정' },
+      { id: '기타', label: '기타', icon: '📝', color: '#8A7E72', css: '기타' }
+    ];
+
+    const EMOTIONS = [
+      { id: '속상해요', emoji: '😢', short: '속상했', mid: '속상하고', color: '#5A8DB8' },
+      { id: '화나요', emoji: '😠', short: '화가 났', mid: '화가 나고', color: '#C86D73' },
+      { id: '걱정돼요', emoji: '😟', short: '걱정됐', mid: '걱정되고', color: '#D98A36' },
+      { id: '외로워요', emoji: '🥲', short: '외로웠', mid: '외롭고', color: '#7B6FA8' },
+      { id: '억울해요', emoji: '😣', short: '억울했', mid: '억울하고', color: '#B86A50' },
+      { id: '혼란스러워요', emoji: '😵‍💫', short: '혼란스러웠', mid: '혼란스럽고', color: '#4F7E68' }
+    ];
+
+    const POSTCARD_THEMES = [
+      { id: 'comfort', label: '따뜻한 위로', fontMood: 'gaegu', bgPattern: 'dots', dot: '#C97442', bg: '#FFF6EC', bg2: '#FDE8D6', border: '#EFC9AC', accent: '#C97442', soft: '#FDF3EA', stamp: '#C86D73', stampLabel: '따뜻한 온기', icon: '☕', motif: '<svg width="88" height="88" viewBox="0 0 96 96" fill="none"><path d="M48 80C48 80 16 58 16 36C16 24 25 16 36 16C42 16 46 19 48 23C50 19 54 16 60 16C71 16 80 24 80 36C80 58 48 80 48 80Z" fill="#C97442"/></svg>' },
+      { id: 'calm', label: '차분한 안심', fontMood: 'gaegu', bgPattern: 'cloud', dot: '#2E7E84', bg: '#F0FAF8', bg2: '#E1F0F5', border: '#B6DCE0', accent: '#2E7E84', soft: '#ECF7F8', stamp: '#3B8296', stampLabel: '잔잔한 구름', icon: '☁️', motif: '<svg width="88" height="88" viewBox="0 0 96 96" fill="none"><path d="M24 64H72C79 64 84 58 84 52C84 46 79 41 73 41C71 30 62 22 50 22C39 22 30 29 27 40C20 41 14 46 14 53C14 59 19 64 24 64Z" fill="#2E7E84"/></svg>' },
+      { id: 'cool', label: '마음 식히기', fontMood: 'gaegu', bgPattern: 'wave', dot: '#5C6B9E', bg: '#F3F0FA', bg2: '#E7F2ED', border: '#C8CBE2', accent: '#5C6B9E', soft: '#F1F2FA', stamp: '#6470A3', stampLabel: '시원한 바람', icon: '🌊', motif: '<svg width="88" height="88" viewBox="0 0 96 96" fill="none"><path d="M10 42C22 30 34 30 48 42C62 54 74 54 86 42" stroke="#5C6B9E" stroke-width="8" stroke-linecap="round"/><path d="M10 64C22 52 34 52 48 64C62 76 74 76 86 64" stroke="#5C6B9E" stroke-width="8" stroke-linecap="round"/></svg>' },
+      { id: 'digital', label: '디지털·별빛', fontMood: 'gaegu', bgPattern: 'stars', dot: '#3F5A98', bg: '#ECF1FB', bg2: '#E0E8F7', border: '#B9C8E6', accent: '#3F5A98', soft: '#EDF2FC', stamp: '#4764A8', stampLabel: '별빛 예절', icon: '✈️', motif: '<svg width="88" height="88" viewBox="0 0 96 96" fill="none"><path d="M16 48L82 18L60 80L46 56L16 48Z" fill="#3F5A98"/></svg>' },
+      { id: 'sunny', label: '햇살 응원', fontMood: 'gaegu', bgPattern: 'sunbeam', dot: '#C98A22', bg: '#FFFCEB', bg2: '#FDEFE2', border: '#EFE0AE', accent: '#C98A22', soft: '#FEF8E4', stamp: '#D17B37', stampLabel: '새싹 응원', icon: '🌱', motif: '<svg width="88" height="88" viewBox="0 0 96 96" fill="none"><circle cx="48" cy="48" r="22" fill="#C98A22"/><path d="M48 10V20M48 76V86M10 48H20M76 48H86M22 22L29 29M67 67L74 74M74 22L67 29M29 67L22 74" stroke="#C98A22" stroke-width="6" stroke-linecap="round"/></svg>' },
+      { id: 'safety', label: '보호·안전', fontMood: 'dodum', bgPattern: 'double', dot: '#1E5B63', bg: '#EFF7F7', bg2: '#FFFBF2', border: '#9BC4C9', accent: '#1E5B63', soft: '#EAF4F5', stamp: '#B83A32', stampLabel: '안전 등대', icon: '🛡️', motif: '<svg width="88" height="88" viewBox="0 0 96 96" fill="none"><path d="M48 12L78 24V46C78 65 65 80 48 86C31 80 18 65 18 46V24L48 12Z" fill="#1E5B63"/></svg>' }
+    ];
+
+    const FONT_MOODS = [
+      { id: 'gaegu', label: '개구 손글씨', stack: '"Gaegu","Gowun Dodum","Apple SD Gothic Neo","Malgun Gothic",cursive,sans-serif', scale: 1.12 },
+      { id: 'pen', label: '나눔 펜글씨', stack: '"Nanum Pen Script","Gaegu","Apple SD Gothic Neo","Malgun Gothic",cursive,sans-serif', scale: 1.24 },
+      { id: 'dodum', label: '고운 돋움', stack: '"Gowun Dodum","Gaegu","Apple SD Gothic Neo","Malgun Gothic",sans-serif', scale: 0.96 },
+      { id: 'gamja', label: '감자꽃체', stack: '"Gamja Flower","Gaegu","Apple SD Gothic Neo","Malgun Gothic",cursive,sans-serif', scale: 1.14 }
+    ];
+
+    const BG_PATTERNS = [
+      { id: 'dots', label: '노을 도트' },
+      { id: 'cloud', label: '구름 하늘' },
+      { id: 'wave', label: '물결 라인' },
+      { id: 'stars', label: '별빛 점묘' },
+      { id: 'sunbeam', label: '햇살 레이' },
+      { id: 'double', label: '이중 안심 테두리' }
+    ];
+
+    function getFontMoodMeta(id) { return FONT_MOODS.find(f => f.id === id) || FONT_MOODS[0]; }
+    function getBgPatternMeta(id) { return BG_PATTERNS.find(p => p.id === id) || BG_PATTERNS[0]; }
+    function sanitizeHexColor(val) {
+      const s = String(val || '').trim();
+      return /^#[0-9a-fA-F]{6}$/.test(s) ? s.toUpperCase() : '';
+    }
+    function resolvePostcardDesign(pc) {
+      const theme = getThemeMeta(pc && pc.theme);
+      const rawFont = pc && pc.fontMood;
+      const fontMood = FONT_MOODS.some(f => f.id === rawFont) ? getFontMoodMeta(rawFont) : getFontMoodMeta(theme.fontMood);
+      const bgPattern = getBgPatternMeta((pc && pc.bgPattern) || theme.bgPattern);
+      const accentColor = sanitizeHexColor(pc && pc.accentColor) || theme.accent;
+      const stampLabel = stripCommas(String((pc && pc.stampLabel) || theme.stampLabel || '응원').trim());
+      return { theme, fontMood, bgPattern, accentColor, stampLabel };
+    }
+    function getDesignBadgeText(pc) {
+      const d = resolvePostcardDesign(pc);
+      return `${d.theme.label} · ${d.fontMood.label} · ${d.bgPattern.label}`;
+    }
+
+    function normalizeCircledNumbers(str) {
+      const map = {
+        '\u2460': '1. ', '\u2461': '2. ', '\u2462': '3. ',
+        '\u2463': '4. ', '\u2464': '5. ', '\u2465': '6. ',
+        '\u2466': '7. ', '\u2467': '8. ', '\u2468': '9. '
+      };
+      return String(str || '').replace(/[\u2460-\u2468]\s*/g, ch => map[ch.trim()] || ch);
+    }
+
+    function stripCommas(str) {
+      return normalizeCircledNumbers(str)
+        .replace(/[,，、]+/g, ' ')
+        .replace(/[ \t]{2,}/g, ' ')
+        .replace(/ +\n/g, '\n')
+        .replace(/\n +/g, '\n')
+        .replace(/ \./g, '.')
+        .trim();
+    }
+
+    function formatPostcardLinesHTML(text) {
+      const cleaned = stripCommas(text);
+      if (!cleaned) return '';
+      return cleaned.split('\n').map(l => l.trim()).filter(Boolean).map(l => {
+        const m = l.match(/^([1-9])[.)]\s*(.+)$/);
+        if (m) {
+          return `<div class="pc-step-row"><span class="pc-step-num" aria-hidden="true">${esc(m[1])}</span><span class="pc-step-text">${esc(m[2])}</span></div>`;
+        }
+        return `<p class="pc-line">${esc(l)}</p>`;
+      }).join('');
+    }
+
+    function waitForFontsReady() {
+      if (document.fonts && document.fonts.ready) {
+        return Promise.race([document.fonts.ready, new Promise(res => setTimeout(res, 1200))]);
+      }
+      return Promise.resolve();
+    }
+
+    const SAFETY_KEYWORDS = [
+      '왕따', '따돌림', '학교폭력', '폭력', '때렸', '때려', '맞았', '맞아',
+      '괴롭힘', '괴롭혀', '괴롭히', '협박', '죽고 싶', '죽고싶', '사라지고 싶',
+      '사라지고싶', '자해', '무서워', '신고', '비밀로 해', '비밀로해',
+      '위협', '돈 뺏', '돈을 뺏', '살고 싶지', '살기 싫'
+    ];
+
+    const PROFANITY_LIST = ['병신', '씨발', '시발', '존나', '개새끼', '미친놈', '닥쳐', '꺼져'];
+    const PHONE_REGEX = /01[016789][-\s.]?\d{3,4}[-\s.]?\d{4}/;
+
+    /* =====================================================================
+       Smart Local Korean Counseling Analyzer (26 Scenarios + Josa + Mood Art)
+       ===================================================================== */
+    function hasBatchim(word) {
+      const str = String(word || '').trim();
+      if (!str) return false;
+      const last = str.charCodeAt(str.length - 1);
+      if (last < 0xAC00 || last > 0xD7A3) return false;
+      return ((last - 0xAC00) % 28) !== 0;
+    }
+
+    function isRieulBatchim(word) {
+      const str = String(word || '').trim();
+      if (!str) return false;
+      const last = str.charCodeAt(str.length - 1);
+      if (last < 0xAC00 || last > 0xD7A3) return false;
+      return ((last - 0xAC00) % 28) === 8;
+    }
+
+    function withJosa(word, pair) {
+      const w = String(word || '').trim();
+      if (!w) return '';
+      const last = w.charCodeAt(w.length - 1);
+      const isHangul = last >= 0xAC00 && last <= 0xD7A3;
+      const b = hasBatchim(w);
+      if (pair === '은/는') return w + (isHangul ? (b ? '은' : '는') : '는');
+      if (pair === '이/가') return w + (isHangul ? (b ? '이' : '가') : '가');
+      if (pair === '을/를') return w + (isHangul ? (b ? '을' : '를') : '를');
+      if (pair === '과/와') return w + (isHangul ? (b ? '과' : '와') : '와');
+      if (pair === '으로/로') return w + (isHangul ? ((!b || isRieulBatchim(w)) ? '로' : '으로') : '로');
+      return w;
+    }
+
+    function pickVariant(pool, seedStr) {
+      if (!Array.isArray(pool) || !pool.length) return '';
+      const sum = Array.from(String(seedStr || '별')).reduce((a, ch, i) => a + ch.charCodeAt(0) * (i + 1), 0);
+      return pool[sum % pool.length];
+    }
+
+    function detectRiskKeywords(text) {
+      const normalized = String(text || '');
+      const hits = SAFETY_KEYWORDS.filter(k => normalized.includes(k));
+      return { isUrgent: hits.length > 0, hits: [...new Set(hits)] };
+    }
+
+    function extractShortPhrase(eventText) {
+      let clean = String(eventText || '').replace(/\s+/g, ' ').trim().replace(/[.!?]+$/, '');
+      if (clean.length > 26) {
+        const cut = clean.slice(0, 26);
+        const lastSpace = cut.lastIndexOf(' ');
+        clean = (lastSpace > 12 ? cut.slice(0, lastSpace) : cut).trim() + '…';
+      }
+      return clean;
+    }
+
+    function extractFocusKeyword(text) {
+      const candidates = ['단톡방', '단짝', '급식', '필통', '모둠 발표', '모둠', '단원 평가', '시험', '발표', '숙제', '게임', '댓글', '악플', '가짜뉴스', '스마트폰', '휴대폰', '동생', '엄마', '아빠', '부모님', '선생님', '약속', '장난', '거절', '실수', '비교', '소문', '오해', '진로', '꿈', '준비물', '지각'];
+      return candidates.find(k => String(text || '').includes(k)) || '';
+    }
+
+    const RELATIONSHIP_RULES = [
+      { label: '단짝·친구', keys: ['단짝', '친구', '짝꿍', '베프'] },
+      { label: '모둠·학급 친구', keys: ['모둠', '같은 반', '반 애들', '무리'] },
+      { label: '온라인 친구', keys: ['단톡방', '카톡', '톡', '게임', '댓글', 'SNS', 'sns', '온라인'] },
+      { label: '동생·형제', keys: ['동생', '형', '누나', '언니', '오빠'] },
+      { label: '부모님·가족', keys: ['엄마', '아빠', '부모', '할머니', '할아버지', '가족'] },
+      { label: '선생님', keys: ['선생님'] }
+    ];
+
+    const SCENARIO_RULES = [
+      {
+        id: '오해다툼', label: '오해로 다툼', cat: '친구 관계', theme: 'cool', moralKeyword: '비판단적 공감·화해',
+        keys: ['오해', '다툼', '싸웠', '싸움', '말다툼', '화해'],
+        empathyPool: [
+          '서로의 마음이 엇갈려서 오해가 생겼구나. 가까운 사이일수록 더 속상하고 답답할 수 있어.',
+          '다투고 나면 말하지 못한 마음들이 자꾸 맴돌아서 무겁지. 오늘 이야기를 꺼내 준 것만으로도 큰 용기야.',
+          '진심을 알아줬으면 했는데 뜻대로 전해지지 않아 마음이 많이 아팠겠구나.'
+        ],
+        reframePool: [
+          '말이 세게 오갔어도 서로 싫어져서라기보다 당황해서 진심을 잘 못 전한 걸 수도 있어.',
+          '오해는 작은 매듭 같아서 살살 풀어보면 생각보다 쉽게 풀리는 경우가 많아.',
+          '다툼은 끝이 아니라 서로를 더 잘 이해하는 출발점이 될 수도 있어.'
+        ],
+        actionsPool: [
+          '1. 마음이 진정된 뒤 "나는 그때 이렇게 느껴서 서운했어"라고 나 전달법으로 말해 보자.\n2. 친구의 이야기도 끝까지 들어 보자.',
+          '1. 짧은 쪽지로 "우리 잠깐 얘기해 볼래?" 하고 대화의 문을 먼저 열어 보자.\n2. 사과할 부분이 있다면 작은 것부터 먼저 전해 보자.',
+          '1. 화가 식을 시간을 10분만 갖고 깊게 숨을 쉬자.\n2. 서로 바라는 점을 한 가지씩 나누어 보자.'
+        ],
+        stampPool: ['화해의 용기!', '마음 잇는 친구!', '먼저 건네는 말!'],
+        teacherQuestion: '다툰 순간 서로 진짜 바랐던 마음은 무엇이었을까요?'
+      },
+      {
+        id: '약속어김', label: '약속 어김', cat: '친구 관계', theme: 'comfort', moralKeyword: '신뢰·약속 존중',
+        keys: ['약속', '지각', '취소', '안 지켰', '바람맞', '기다렸'],
+        empathyPool: [
+          '기대하고 기다렸던 약속이 어긋나면 정말 허탈하고 서운하지. 네 마음이 충분히 이해돼.',
+          '소중하게 생각한 약속일수록 마음이 더 크게 다칠 수 있어. 기다린 시간이 아깝고 속상했겠구나.',
+          '열심히 기다렸는데 허무해졌을 마음이 전해져. 실망하는 건 당연한 일이야.'
+        ],
+        reframePool: [
+          '일부러 나를 무시해서가 아니라 친구에게 갑작스러운 사정이 생겼거나 표현이 서툴렀을 수도 있어.',
+          '다음에는 어떻게 약속을 지키면 좋을지 기준을 다시 정하면 더 믿음직한 사이가 돼.',
+          '한 번의 실망으로 친구의 좋은 면 전부가 사라지는 건 아니야.'
+        ],
+        actionsPool: [
+          '1. "다음에 늦거나 못 올 것 같으면 미리 알려 줬으면 좋겠어"라고 부탁해 보자.\n2. 오늘은 내가 좋아하는 활동으로 기분을 달래 주자.',
+          '1. 친구에게 무슨 사정이 있었는지 한 번만 차분히 물어보자.\n2. 앞으로 지킬 수 있는 작은 약속 1가지부터 다시 시작해 보자.',
+          '1. 약속 전날 짧은 확인 인사를 주고받는 습관을 제안해 보자.\n2. 내 기분을 솔직하고 부드럽게 표현해 보자.'
+        ],
+        stampPool: ['소중한 신뢰!', '마음 지키미!', '믿음의 약속!'],
+        teacherQuestion: '앞으로 친구와 약속을 할 때 서로 어떤 규칙을 미리 정하면 좋을까요?'
+      },
+      {
+        id: '장난심함', label: '장난이 심함', cat: '친구 관계', theme: 'cool', moralKeyword: '경계 존중·표현',
+        keys: ['장난', '선 넘', '짖궂', '놀림', '놀렸', '별명', '자꾸 건'],
+        empathyPool: [
+          '친구가 장난이라고 해도 듣는 사람이 불편하면 더 이상 장난이 아니야. 참느라 많이 힘들었겠다.',
+          '웃어넘기려 해도 마음이 자꾸 쓰이고 불쾌했겠구나. 싫은 걸 싫다고 느끼는 건 아주 당연해.',
+          '마음을 불편하게 하는 말과 행동은 혼자 꾹 삼키지 않아도 돼.'
+        ],
+        reframePool: [
+          '내가 예민해서가 아니라 내 마음의 경계를 소중히 지키려는 건강한 신호가 켜진 거야.',
+          '상대방은 내가 얼마나 불편한지 아직 몰랐을 수도 있으니 분명한 말로 알려 주는 게 도움이 돼.',
+          '내 기분과 몸의 편안함은 어떤 장난보다 먼저 존중받아야 해.'
+        ],
+        actionsPool: [
+          '1. 차분하고 분명하게 "그 장난은 기분 나빠서 그만해 줬으면 좋겠어"라고 말해 보자.\n2. 그래도 멈추지 않으면 바로 선생님께 알려 도움을 받자.',
+          '1. 불편했던 말이나 행동 1가지를 정확하게 짚어 이야기해 보자.\n2. 내 편이 되어 주는 친구나 어른과 상황을 나누어 보자.',
+          '1. 불편한 순간에는 자리를 잠깐 피하고 선생님 근처로 이동해도 좋아.\n2. 내 마음이 편해지는 친구들과 먼저 시간을 보내자.'
+        ],
+        stampPool: ['내 경계는 소중해!', '분명한 목소리!', '나를 지키는 용기!'],
+        teacherQuestion: '상대방이 장난이라고 할 때 분명하게 멈춰 달라고 말하는 연습을 해 볼까요?'
+      },
+      {
+        id: '무리소외', label: '무리 소외', cat: '친구 관계', theme: 'comfort', moralKeyword: '포용·배려',
+        keys: ['소외', '끼워', '빼고', '혼자 먹', '둘이서만', '자기들끼리', '따로'],
+        empathyPool: [
+          '나만 동떨어진 느낌이 들면 교실 한가운데서도 갑자기 쓸쓸해지지. 마음이 많이 허전했겠구나.',
+          '같이 어울리고 싶은데 다가가지 못해 혼자 있는 시간이 길어지면 정말 외롭고 속상해.',
+          '친구들 사이에 끼고 싶었을 텐데 그 아쉬운 마음이 온전히 느껴져.'
+        ],
+        reframePool: [
+          '친구들이 나를 일부러 밀어낸 게 아니라 그냥 눈앞에 보이는 친구와 먼저 움직이다 놓쳤을 수도 있어.',
+          '나는 지금의 한 무리가 아니더라도 충분히 따뜻하게 어울릴 수 있는 좋은 친구야.',
+          '모두가 친해지는 속도는 조금씩 달라. 천천히 나만의 인연을 만나도 괜찮아.'
+        ],
+        actionsPool: [
+          '1. 쉬는 시간에 눈이 마주친 친구에게 "안녕 오늘 뭐 하고 놀아?" 하고 가볍게 말을 건네 보자.\n2. 모둠·체육시간에 자연스럽게 함께 어울릴 기회를 활용해 보자.',
+          '1. 힘들 때는 선생님께 "함께 놀 친구를 찾고 싶어요"라고 편하게 이야기해 보자.\n2. 내가 좋아하는 책이나 놀이로 공통 관심사가 있는 친구를 찾아보자.',
+          '1. 급식이나 쉬는 시간 전에 짝꿍에게 먼저 말을 걸어 보자.\n2. 오늘 나에게 따뜻했던 작은 순간 1가지를 기억해 두자.'
+        ],
+        stampPool: ['함께하는 마음!', '혼자가 아니야!', '따뜻한 동행!'],
+        teacherQuestion: '교실에서 혼자 있거나 어울리기 어려워할 때 어떤 도움이 있으면 가장 편할까요?'
+      },
+      {
+        id: '거절어려움', label: '거절의 어려움', cat: '친구 관계', theme: 'sunny', moralKeyword: '자기주장·존중',
+        keys: ['거절', '싫다고', '눈치', '억지로', '말하기 어렵', '부탁'],
+        empathyPool: [
+          '친구가 실망할까 봐 내 마음을 숨기고 참고 있었구나. 배려심이 깊어서 더 고민됐을 거야.',
+          '하고 싶지 않은 일인데도 거절하기가 쉽지 않지. 착한 마음 때문에 많이 애썼구나.',
+          '상대방의 기분을 먼저 챙기느라 내 마음이 지쳤겠구나.'
+        ],
+        reframePool: [
+          '거절하는 건 나쁜 친구가 되는 게 아니라 내 마음과 체력도 소중히 돌보는 건강한 행동이야.',
+          '부드럽게 거절해도 진짜 좋은 친구라면 내 상황을 이해해 줄 거야.',
+          '솔직하게 말할수록 오히려 오래가는 편안한 우정이 돼.'
+        ],
+        actionsPool: [
+          '1. "고마운데 오늘은 좀 어려워. 다음에 같이 하자!"처럼 대안을 섞어 말해 보자.\n2. 짧은 거절 문장을 두 번만 연습해 보자.',
+          '1. 내가 할 수 있는 만큼만 "여기까지는 도와줄게"라고 범위를 정해 보자.\n2. 거절한 뒤에도 평소처럼 따뜻하게 인사해 보자.',
+          '1. 바로 답하기 어려울 땐 "조금 생각해 보고 알려 줄게"라고 시간을 벌어 보자.\n2. 거절한 뒤 스스로를 칭찬해 주자.'
+        ],
+        stampPool: ['건강한 용기!', '나를 아끼는 힘!', '멋진 표현!'],
+        teacherQuestion: '친구의 마음이 다치지 않게 "안 돼"라고 부드럽게 말하는 나만의 문장을 만들어 볼까요?'
+      },
+      {
+        id: '단짝갈등', label: '단짝 갈등·서운함', cat: '친구 관계', theme: 'comfort', moralKeyword: '우정·감정 나누기',
+        keys: ['단짝', '제일 친한', '다른 친구랑', '변했', '삐짐', '삐졌', '급식'],
+        empathyPool: [
+          '가장 소중하게 생각하는 친구라서 작은 변화에도 마음이 더 크게 흔들렸겠구나.',
+          '단짝이 다른 친구랑 먼저 가거나 멀어진 것처럼 보이면 괜히 서운하고 불안한 마음이 들 수 있어.',
+          '자주 함께하던 친구가 낯설게 느껴져서 많이 섭섭했겠구나.'
+        ],
+        reframePool: [
+          '단짝이 다른 친구와 어울린다고 해서 나와의 우정이 사라지는 건 아니야. 우정은 나눌수록 커지기도 해.',
+          '혹시 친구가 변한 게 아니라 잠깐 다른 친구와 얘기하느라 놓친 걸 수도 있어.',
+          '내 서운한 마음을 따뜻하게 전하면 서로 더 가까워질 수 있어.'
+        ],
+        actionsPool: [
+          '1. "너랑 같이 있을 때 제일 재밌어. 내일 급식 같이 먹을래?" 하고 먼저 마음을 전해 보자.\n2. 다른 친구와도 가볍게 인사하며 친구 폭을 넓혀 보자.',
+          '1. 서운했던 순간을 "그때 혼자라 조금 쓸쓸했어"라고 부드럽게 이야기해 보자.\n2. 둘이 함께 좋아하는 놀이를 하나 제안해 보자.',
+          '1. 함께 즐겁게 보냈던 추억을 떠올리며 고마운 말 한마디를 전해 보자.\n2. 새로운 놀이 시간을 함께 계획해 보자.'
+        ],
+        stampPool: ['따뜻한 우정!', '먼저 손 내밀기!', '소중한 단짝!'],
+        teacherQuestion: '좋은 우정에서 서로 지켜 주면 좋을 마음 약속은 무엇일까요?'
+      },
+      {
+        id: '단톡방말실수', label: '단톡방 말실수', cat: '디지털/온라인', theme: 'digital', moralKeyword: '디지털 시민성·사과',
+        keys: ['잘못 보냈', '말실수', '실수로 보냈', '오타'],
+        empathyPool: [
+          '톡은 한 번 보내면 금방 퍼져서 실수하고 나면 심장이 철렁하고 많이 걱정되지.',
+          '누구나 급하게 쓰다 보면 말실수를 할 수 있어. 지금 걱정하고 있다는 것 자체가 성실한 마음이야.',
+          '손이 빨라서 벌어진 실수 때문에 하루 종일 마음이 무거웠겠구나.'
+        ],
+        reframePool: [
+          '한 번의 실수보다 그 뒤에 솔직하게 마음을 바로잡으려는 태도가 훨씬 중요해.',
+          '직접 얼굴을 보고 진심을 전하면 친구들도 오해를 풀고 이해해 줄 가능성이 높아.',
+          '실수를 통해 배웠으니 다음에는 더 멋진 소통을 할 수 있어.'
+        ],
+        actionsPool: [
+          '1. 변명보다 "아까 말은 내 실수였어. 기분 나빴다면 미안해"라고 짧고 솔직하게 전해 보자.\n2. 다음엔 보내기 전 3초만 다시 읽어 보자.',
+          '1. 내일 학교에서 직접 눈을 맞추고 사과해 보자.\n2. 상황이 커졌다면 선생님께 솔직하게 말씀드리고 도움을 받자.',
+          '1. 화면을 닫고 깊은 숨을 쉬며 마음을 가라앉히자.\n2. 정중한 사과 뒤에는 기다려 주는 여유를 가져 보자.'
+        ],
+        stampPool: ['솔직한 용기!', '멋진 디지털 시민!', '바른 소통!'],
+        teacherQuestion: '온라인에서 말실수를 했을 때 가장 빠르게 오해를 줄이는 방법은 무엇일까요?'
+      },
+      {
+        id: '단톡방소외', label: '단톡방 소외·읽씹', cat: '디지털/온라인', theme: 'digital', moralKeyword: '디지털 소통·존중',
+        keys: ['읽씹', '답장을 안', '아무도 답', '나갔', '초대', '단톡방', '카톡'],
+        empathyPool: [
+          '온라인에서는 표정과 목소리가 안 보여서 답장이 없을 때 더 불안하고 오해가 커지기 쉬워.',
+          '기다리는 동안 "내가 뭘 잘못했나?" 하고 몇 번이나 화면을 들여다보느라 마음이 많이 쓰였겠다.',
+          '글자만으로 대화하다 보면 작은 공백도 크게 느껴져서 속상할 수 있어.'
+        ],
+        reframePool: [
+          '답장이 늦거나 없는 건 나를 싫어해서가 아니라 학원·숙제·알림 꺼둠 때문에 못 봤을 수도 있어.',
+          '글자 몇 줄의 반응이 교실에서 나의 진짜 가치를 결정하지는 않아.',
+          '직접 만나서 눈을 보고 이야기하면 훨씬 따뜻한 답이 돌아올 때가 많아.'
+        ],
+        actionsPool: [
+          '1. 알림 확인을 잠시 멈추고 휴대폰을 내려놓은 뒤 물 한 잔을 마셔 보자.\n2. 내일 학교에서 직접 "어제 올린 말 봤어?" 하고 편하게 물어보자.',
+          '1. 단톡방에서 할 말은 짧고 분명한 질문으로 적어 보자.\n2. 온라인보다 실제 얼굴을 보고 나누는 대화를 더 소중히 여기자.',
+          '1. 답장이 늦을 땐 다른 좋아하는 활동으로 시선을 옮겨 보자.\n2. 마음을 편하게 해 주는 친구와 먼저 이야기를 나누자.'
+        ],
+        stampPool: ['편안한 연결!', '별빛 예절!', '따뜻한 디지털 친구!'],
+        teacherQuestion: '얼굴이 보이지 않는 단톡방에서 우리가 서로 지켜야 할 예절은 무엇일까요?'
+      },
+      {
+        id: '게임갈등', label: '게임 갈등', cat: '디지털/온라인', theme: 'digital', moralKeyword: '공정함·자기 조절',
+        keys: ['게임', '졌', '이겼', '반칙', '아이템', '티밍', '승부'],
+        empathyPool: [
+          '재미있게 하려고 시작한 게임인데 마음이 상하고 억울해져서 속상했겠구나.',
+          '승부가 걸린 놀이에서는 누구나 순간적으로 감정이 뜨거워질 수 있어.',
+          '공정하게 즐기고 싶었던 마음이 전해져. 그래서 더 화나고 아쉬웠을 거야.'
+        ],
+        reframePool: [
+          '게임의 점수보다 지금 내 마음의 평화와 친구와의 즐거운 시간이 훨씬 소중해.',
+          '규칙을 다시 정리하면 다음 판은 훨씬 공정하고 즐겁게 할 수 있어.',
+          '이기는 것만큼 감정을 조절하는 것도 진짜 멋진 실력이야.'
+        ],
+        actionsPool: [
+          '1. 감정이 올라올 때는 화면을 잠시 끄고 10초 동안 깊게 숨을 고르자.\n2. "재미있게 하려면 어떤 규칙을 지킬까?" 하고 미리 약속해 보자.',
+          '1. 오늘은 게임 시간을 조금 줄이고 몸을 움직이는 놀이를 해 보자.\n2. 억울했던 점을 차분한 말로 친구에게 전해 보자.',
+          '1. 승부보다 협동하는 게임을 함께 골라 보자.\n2. 먼저 "수고했어!"라고 인사하는 멋진 태도를 연습해 보자.'
+        ],
+        stampPool: ['멋진 페어플레이!', '감정 조절 대장!', '공정한 놀이!'],
+        teacherQuestion: '게임에서 지거나 규칙이 어긋날 때 기분을 조절하는 나만의 방법은 무엇일까요?'
+      },
+      {
+        id: '악플가짜뉴스', label: '악플·가짜뉴스·소문', cat: '디지털/온라인', theme: 'digital', moralKeyword: '미디어 리터러시·보호',
+        keys: ['악플', '댓글', '가짜뉴스', '루머', '소문', '캡처', '차단', '유튜브', 'SNS', 'sns'],
+        empathyPool: [
+          '온라인의 차가운 말이나 확인되지 않은 소문 때문에 마음이 많이 흔들리고 속상했겠구나.',
+          '거짓이거나 상처 주는 글은 오래 마음에 남아서 정말 지치기 쉬워.',
+          '불공정하고 날카로운 말을 보고 혼자 고민하느라 애썼구나.'
+        ],
+        reframePool: [
+          '화면 속의 나쁜 말은 사실이 아니라 그 사람의 거친 표현일 뿐 내 가치를 깎아내릴 수 없어.',
+          '확인되지 않은 소문은 퍼뜨리지 않고 멈추는 것이 가장 지혜로운 힘이야.',
+          '나를 지키는 선택(차단·신고·도움 요청)은 언제나 옳은 행동이야.'
+        ],
+        actionsPool: [
+          '1. 똑같이 나쁜 말로 답하지 말고 화면을 닫거나 차단 기능을 써 보자.\n2. 계속 신경 쓰이면 부모님·선생님께 화면과 함께 꼭 상의하자.',
+          '1. "정말일까? 누가 만든 말일까?" 한 번 더 확인하는 습관을 들이자.\n2. 마음이 편해지는 좋은 콘텐츠와 현실 놀이로 쉬어 주자.',
+          '1. 상처 주는 글은 다시 읽지 말고 삭제·신고 기능으로 멀리하자.\n2. 믿을 수 있는 어른에게 상황을 솔직히 전하자.'
+        ],
+        stampPool: ['지혜로운 방패!', '나를 지키는 힘!', '바른 눈썰미!'],
+        teacherQuestion: '온라인에서 상처 주는 말이나 가짜 소문을 보았을 때 어떤 순서로 행동하면 좋을까요?'
+      },
+      {
+        id: '발표긴장', label: '발표·무대 긴장', cat: '학교 생활', theme: 'calm', moralKeyword: '자신감·도전',
+        keys: ['발표', '앞에 나가', '떨려', '긴장', '목소리', '틀릴까'],
+        empathyPool: [
+          '많은 친구들 앞에 서는 건 어른도 떨리는 일이에요. 잘하고 싶어서 더 두근거렸겠구나.',
+          '긴장된다는 건 그만큼 오늘 발표를 진지하게 준비하고 있다는 멋진 신호야.',
+          '목소리가 떨릴까 봐 미리 걱정되는 마음 정말 충분히 이해돼.'
+        ],
+        reframePool: [
+          '조금 떨리거나 말이 빨라져도 괜찮아. 친구들은 완벽함보다 내 이야기를 궁금해해.',
+          '실수 한 번은 연습의 일부일 뿐 끝까지 해낸 경험이 큰 힘이 돼.',
+          '심장이 두근거리는 건 내가 도전하고 있다는 증거야.'
+        ],
+        actionsPool: [
+          '1. 발표 전 코로 4초 들이마시고 입으로 4초 내쉬는 호흡을 세 번 해 보자.\n2. 첫 문장 한 줄만 작은 카드에 적어 마음을 편하게 하자.',
+          '1. 전체를 다 외우지 말고 핵심 단어 2~3개만 기억해 보자.\n2. 평소 나를 응원해 주는 친구나 선생님을 보며 말해 보자.',
+          '1. 집에서 가족이나 인형 앞에서 한 번만 소리 내어 읽어 보자.\n2. 끝나면 "잘 해냈어!" 하고 스스로에게 박수를 보내 주자.'
+        ],
+        stampPool: ['당당한 한 걸음!', '용기 뿜뿜!', '멋진 도전!'],
+        teacherQuestion: '교실 발표 때 덜 떨릴 수 있도록 선생님과 어떤 약속을 하면 편할까요?'
+      },
+      {
+        id: '시험성적', label: '시험·성적 걱정', cat: '학교 생활', theme: 'calm', moralKeyword: '성장 마인드셋·노력',
+        keys: ['시험', '평가', '점수', '성적', '망칠까', '못 볼까', '공부'],
+        empathyPool: [
+          '열심히 하고 싶은 마음이 크기 때문에 결과 걱정이 앞서고 마음이 무거웠겠구나.',
+          '시험이 다가오면 괜히 배도 살살 아프고 잠도 설칠 수 있어. 혼자 많이 애썼다.',
+          '기대만큼 안 나올까 봐 두근거리고 부담스러운 마음이 그대로 느껴져.'
+        ],
+        reframePool: [
+          '시험 점수는 오늘 내가 뭘 더 연습하면 좋은지 알려 주는 지도일 뿐 내 전부를 정하지 않아.',
+          '완벽한 점수보다 오늘 조금이라도 알게 된 하나가 더 소중한 성장이야.',
+          '천천히 준비하는 과정 자체가 이미 멋지게 자라고 있다는 증거야.'
+        ],
+        actionsPool: [
+          '1. 오늘은 딱 15분만 가장 쉬운 문제부터 풀며 부담을 줄여 보자.\n2. 자기 전 "아직 배우는 중이야"라고 말해 주고 푹 자자.',
+          '1. 틀린 문제가 있어도 자책하지 말고 별표 하나만 쳐 두자.\n2. 공부 사이에 5분 스트레칭으로 머리를 식혀 주자.',
+          '1. 모르는 부분은 선생님께 한 문제만 먼저 물어보자.\n2. 노력한 나를 위해 작은 휴식을 선물해 주자.'
+        ],
+        stampPool: ['천천히 잘하고 있어!', '성장의 별!', '노력하는 나!'],
+        teacherQuestion: '평가 준비를 할 때 가장 걱정되는 부분 하나를 골라 같이 계획을 세워 볼까요?'
+      },
+      {
+        id: '숙제미룸', label: '숙제·미룸 스트레스', cat: '학교 생활', theme: 'sunny', moralKeyword: '책임감·자기 관리',
+        keys: ['숙제', '미뤘', '미루', '안 했', '과제', '준비물', '깜빡'],
+        empathyPool: [
+          '할 일이 쌓이면 시작하기가 더 무겁고 마음 한구석이 계속 찜찜하지.',
+          '미루고 싶어서가 아니라 어디서부터 손대야 할지 막막해서 어려웠을 거야.',
+          '챙길 게 많아서 깜빡했을 뿐인데 스스로 답답하고 속상했겠구나.'
+        ],
+        reframePool: [
+          '한 번에 다 끝내려 하지 않아도 돼. 딱 5분만 시작해 보는 게 제일 큰 반절이야.',
+          '오늘 깜빡한 일이 있어도 다음부터 챙기는 나만의 방법을 찾으면 충분해.',
+          '작은 습관 하나가 쌓이면 훨씬 가벼운 하루가 돼.'
+        ],
+        actionsPool: [
+          '1. 타이머를 10분만 맞추고 제일 쉬운 문제 1개부터 시작해 보자.\n2. 알림장과 준비물을 책가방 옆에 두는 습관을 정해 보자.',
+          '1. 큰 숙제를 3조각으로 나누어 첫 조각만 끝내면 스스로 칭찬해 주자.\n2. 막히는 부분은 선생님이나 가족에게 먼저 물어보자.',
+          '1. 자기 전 3분만 내일 가방을 미리 확인해 보자.\n2. 하나 끝낼 때마다 체크 표시를 하며 성취감을 느껴 보자.'
+        ],
+        stampPool: ['작은 시작 성공!', '꾸준한 한 걸음!', '스스로 해내기!'],
+        teacherQuestion: '해야 할 일을 미루지 않고 가볍게 시작하게 돕는 나만의 스위치는 무엇일까요?'
+      },
+      {
+        id: '모둠갈등', label: '모둠 활동 갈등', cat: '학교 생활', theme: 'cool', moralKeyword: '협력·공정함',
+        keys: ['모둠', '역할', '내 의견', '안 들어', '혼자 다', '조별'],
+        empathyPool: [
+          '열심히 생각하고 준비한 의견인데 그냥 지나가 버리면 정말 억울하고 힘이 빠지지.',
+          '여럿이 함께할 때 역할이 고르지 않거나 내 목소리가 작아지면 답답할 수 있어.',
+          '모두 잘되길 바라며 노력했는데 속상한 마음이 컸겠구나.'
+        ],
+        reframePool: [
+          '모둠 친구들이 내 의견을 무시한 게 아니라 급하게 정리하다 놓쳤을 수도 있어.',
+          '서로 다른 생각을 모아야 더 멋진 결과가 나온다는 걸 함께 기억하면 좋아.',
+          '공정한 역할 나누기를 다시 시도하면 협력이 훨씬 즐거워져.'
+        ],
+        actionsPool: [
+          '1. "잠깐만요 제 생각도 1분만 들어 주실 수 있어요?" 하고 부드럽게 손을 들어 보자.\n2. 역할을 종이에 적어 공평하게 나누자.',
+          '1. 의견이 부딪힐 때는 가위바위보나 투표로 공정하게 정해 보자.\n2. 어려우면 선생님께 모둠 역할 조정을 요청해 보자.',
+          '1. 내 의견을 짧은 메모로 적어 친구들에게 보여 주자.\n2. 잘 따라준 친구에게도 고마움을 먼저 전해 보자.'
+        ],
+        stampPool: ['멋진 협력가!', '소중한 목소리!', '함께 만드는 힘!'],
+        teacherQuestion: '다음 모둠 활동에서 공정한 역할 나누기를 어떻게 도울 수 있을까요?'
+      },
+      {
+        id: '비교당함', label: '비교당함', cat: '가족', theme: 'sunny', moralKeyword: '자존중감·고유함',
+        keys: ['비교', '누구는', '왜 너만', '똑바로', '다른 애'],
+        empathyPool: [
+          '다른 사람과 비교당하면 내가 열심히 해 온 것들이 작아 보이고 마음이 많이 시무룩해지지.',
+          '있는 그대로의 나를 알아줬으면 좋겠는데 비교하는 말을 들으면 속상하고 억울할 수 있어.',
+          '내 노력도 소중한데 자꾸 남과 견주어지면 힘이 빠지는 건 당연해.'
+        ],
+        reframePool: [
+          '꽃마다 피는 시기와 색깔이 다르듯 나만의 속도와 강점은 분명히 따로 있어.',
+          '누군가보다 잘하는 것보다 어제의 나보다 한 걸음 자란 게 더 멋져.',
+          '나만의 빛깔은 누구도 대신할 수 없는 특별한 보물이야.'
+        ],
+        actionsPool: [
+          '1. 오늘 내가 스스로 잘해 낸 작은 일 2가지를 공책에 적어 보자.\n2. "비교하면 조금 속상해요. 저도 노력하고 있어요"라고 차분히 말씀드려 보자.',
+          '1. 비교하는 생각이 들 때 "나는 나의 속도로 가고 있어"라고 속으로 말해 보자.\n2. 내가 좋아하는 취미나 장점을 하나 더 키워 보자.',
+          '1. 오늘 나를 가장 칭찬해 주고 싶은 점 1가지를 떠올려 보자.\n2. 따뜻한 말을 해 주는 친구나 어른과 이야기를 나누자.'
+        ],
+        stampPool: ['나는 나답게 빛나!', '특별한 나!', '고유한 빛깔!'],
+        teacherQuestion: '남과 비교하지 않아도 스스로 뿌듯했던 나만의 강점은 무엇인가요?'
+      },
+      {
+        id: '동생형제', label: '동생·형제 갈등', cat: '가족', theme: 'cool', moralKeyword: '배려·공정한 대화',
+        keys: ['동생', '형', '누나', '언니', '오빠', '물건', '만지', '양보', '참으라'],
+        empathyPool: [
+          '내 소중한 공간과 물건을 지키고 싶은데 나한테만 양보하라고 하면 정말 억울하고 화가 나지.',
+          '가족이라서 더 자주 부딪히고 내 마음을 알아주길 바랐을 텐데 많이 답답했겠구나.',
+          '나도 존중받고 싶은데 매번 참는 역할만 맡는 것 같아 속상했겠다.'
+        ],
+        reframePool: [
+          '부모님이 나를 덜 사랑해서가 아니라 급하게 상황을 정리하려다 내 마음을 다 못 보신 걸 수도 있어.',
+          '양보만 하는 것보다 서로 지킬 수 있는 물건·공간 규칙을 정하면 모두가 편해져.',
+          '내 물건을 지키고 싶다는 마음은 이기적인 게 아니라 자연스러운 경계야.'
+        ],
+        actionsPool: [
+          '1. "저도 동생을 아끼지만 이 물건은 꼭 지켜 주고 싶어요"라고 차분히 말씀드려 보자.\n2. 소중한 물건을 두는 나만의 상자나 높은 선반을 함께 정해 보자.',
+          '1. 화가 날 때는 방에서 10초 숨을 고른 뒤 말로 부탁해 보자.\n2. 형제·동생과 함께 할 수 있는 즐거운 놀이 1가지를 정해 보자.',
+          '1. 빌려줄 수 있는 물건과 아닌 물건을 스티커로 표시해 보자.\n2. 내 기분을 쪽지로 가족에게 전해 보자.'
+        ],
+        stampPool: ['소중한 나의 공간!', '차분한 대화!', '공정한 규칙!'],
+        teacherQuestion: '집에서 내 물건도 지키고 가족과도 덜 다투는 좋은 규칙은 무엇일까요?'
+      },
+      {
+        id: '부모님서운', label: '부모님 잔소리·서운함', cat: '가족', theme: 'comfort', moralKeyword: '효·솔직한 소통',
+        keys: ['엄마', '아빠', '부모님', '혼났', '잔소리', '용돈', '이해해'],
+        empathyPool: [
+          '가장 가까운 부모님께 내 마음을 몰라준다고 느끼면 유독 더 크게 서운하고 속상해.',
+          '나도 나름대로 애쓰고 있는데 혼나거나 잔소리를 들으면 지치고 억울할 수 있어.',
+          '따뜻한 인정을 받고 싶었을 텐데 아쉬운 마음이 컸겠구나.'
+        ],
+        reframePool: [
+          '부모님의 말투가 조금 세게 들렸어도 나를 걱정하고 잘되길 바라는 마음에서 나온 걸 수도 있어.',
+          '감정이 가라앉았을 때 솔직하고 예의 바르게 내 생각을 전하면 의외로 잘 통하기도 해.',
+          '서로 표현 방식이 달라도 사랑하는 마음은 변하지 않아.'
+        ],
+        actionsPool: [
+          '1. 화가 가라앉은 저녁에 "저도 이런 점이 힘들었어요" 하고 1~2문장으로 말씀드려 보자.\n2. 작은 쪽지로 내 마음을 전해 보는 것도 좋은 방법이야.',
+          '1. 부모님과 내가 서로 지킬 약속 1가지를 함께 정해 보자.\n2. 내 기분을 알아차린 뒤 먼저 물 한 잔 마시고 숨을 고르자.',
+          '1. 내가 먼저 노력하고 있는 작은 일을 말씀드려 보자.\n2. 고마웠던 일 1가지를 떠올리며 대화의 문을 열어 보자.'
+        ],
+        stampPool: ['따뜻한 가족 소통!', '마음을 전하는 힘!', '서로 이해하기!'],
+        teacherQuestion: '부모님께 내 속상한 마음을 예의 바르게 전할 수 있는 문장을 함께 만들어 볼까요?'
+      },
+      {
+        id: '선생님긴장', label: '선생님 앞 긴장·서운함', cat: '학교 생활', theme: 'calm', moralKeyword: '존중·소통',
+        keys: ['선생님', '혼나', '오해하셨', '말 걸기'],
+        empathyPool: [
+          '선생님 앞에서 긴장되거나 내 억울한 마음을 다 말하지 못하면 하루 종일 마음이 무겁지.',
+          '어른에게 내 생각을 설명하기가 쉽지는 않아. 그래도 용기 내어 써 주어서 고마워.',
+          '마음을 오해받은 것 같아 많이 답답하고 속상했겠구나.'
+        ],
+        reframePool: [
+          '선생님은 너를 혼내려는 것보다 상황을 더 정확히 알고 돕고 싶어 하시는 거야.',
+          '말로 하기 어려울 때는 지금처럼 글이나 쪽지로 전해도 충분히 괜찮아.',
+          '솔직하게 이야기하면 생각보다 따뜻하게 들어 주실 거야.'
+        ],
+        actionsPool: [
+          '1. 쉬는 시간에 "선생님 잠깐 말씀드리고 싶은 게 있어요" 하고 조용히 다가가 보자.\n2. 하려던 이야기를 짧은 메모로 적어 가서 읽어도 좋아.',
+          '1. 오해된 부분 1가지만 차분히 설명해 보자.\n2. 마음을 전한 뒤에는 깊은 숨을 쉬고 안심해 보자.',
+          '1. 지금처럼 마음 우체통으로 이야기를 이어가도 괜찮아.\n2. 편안한 시간을 골라 대화해 보자.'
+        ],
+        stampPool: ['언제든 말해 줘!', '고마운 용기!', '든든한 응원!'],
+        teacherQuestion: '학생이 편하게 이야기할 수 있도록 먼저 건넬 따뜻한 첫마디를 준비해 보세요.'
+      },
+      {
+        id: '실수자책', label: '실수 자책', cat: '마음·감정', theme: 'sunny', moralKeyword: '자기 자비·회복탄력성',
+        keys: ['실수', '바보 같', '내 탓', '항상 망', '못난', '자책'],
+        empathyPool: [
+          '실수하고 나면 마음속에서 나 자신을 자꾸 꾸짖게 되지. 스스로를 다독이기 쉽지 않았겠다.',
+          '누구나 크고 작은 실수를 하면서 자라는데 그 순간엔 나만 못한 것 같아 속상할 수 있어.',
+          '잘하고 싶었던 만큼 스스로에게 많이 아쉬웠겠구나.'
+        ],
+        reframePool: [
+          '실수 한 번이 나의 전부가 아니야. 실수를 통해 배우고 다시 일어나는 사람이 더 멋져.',
+          '가장 친한 친구가 같은 실수를 했다면 뭐라고 말해 줄지 그 따뜻한 말을 나에게도 해 주자.',
+          '실수는 실패가 아니라 다음 성공을 돕는 발판이야.'
+        ],
+        actionsPool: [
+          '1. "괜찮아 다음엔 더 잘할 수 있어"라고 내 어깨를 토닥이며 말해 보자.\n2. 실수에서 배운 점 딱 1가지만 적고 나머지는 훌훌 털어 보자.',
+          '1. 오늘 내가 잘한 작은 일 1가지를 꼭 찾아 칭찬해 주자.\n2. 마음이 계속 무거우면 선생님이나 가족과 나누어 보자.',
+          '1. 실수한 일을 "연습 한 번!"이라고 이름을 바꿔 불러 보자.\n2. 따뜻한 물 한 잔 마시고 기분 전환을 해 보자.'
+        ],
+        stampPool: ['실수해도 괜찮아!', '다시 일어나는 힘!', '토닥토닥 응원!'],
+        teacherQuestion: '실수한 친구에게 해 줄 따뜻한 응원을 자기 자신에게도 해 볼 수 있을까요?'
+      },
+      {
+        id: '외로움적응', label: '외로움·새 환경 적응', cat: '마음·감정', theme: 'comfort', moralKeyword: '소속감·연결',
+        keys: ['외롭', '외로워', '혼자', '전학', '새 학기', '친한 친구가'],
+        empathyPool: [
+          '주변에 사람이 많아도 마음을 터놓을 사람이 없으면 정말 외롭고 작아지는 기분이 들지.',
+          '새로운 환경이나 어색한 교실에서 지내는 건 생각보다 많은 에너지가 드는 일이야.',
+          '혼자라고 느끼는 그 쓸쓸한 시간 동안 참 많이 버티고 있었구나.'
+        ],
+        reframePool: [
+          '지금 조금 낯선 건 내가 부족해서가 아니라 서로 친해질 시간이 아직 필요하기 때문이야.',
+          '작은 인사와 미소 하나가 뜻밖의 좋은 인연을 열어 주기도 해.',
+          '언제나 마음 우체통과 선생님이 네 곁에서 응원하고 있어.'
+        ],
+        actionsPool: [
+          '1. 오늘 하루 딱 한 명에게 먼저 "안녕!" 하고 가볍게 인사해 보자.\n2. 내가 좋아하는 책 노래 놀이에서 마음이 맞는 친구를 천천히 찾아보자.',
+          '1. 쉬는 시간에 좋아하는 그림 그리기나 독서로 편안한 시간을 보내자.\n2. 외로울 때는 선생님께 언제든 들러 줘.',
+          '1. 모둠 활동이나 체육 시간에 작은 도움 하나를 먼저 건네 보자.\n2. 오늘 나에게 고마웠던 작은 순간을 떠올려 보자.'
+        ],
+        stampPool: ['혼자가 아니야!', '따뜻한 연결!', '함께 걷는 길!'],
+        teacherQuestion: '학생이 교실에 소속감을 느낄 수 있는 작은 역할이나 짝 활동을 연결해 볼까요?'
+      },
+      {
+        id: '화조절', label: '마음 폭발·화 조절', cat: '마음·감정', theme: 'cool', moralKeyword: '자기 조절·감정 인식',
+        keys: ['화가', '짜증', '폭발', '소리 질', '던졌', '참기 힘들'],
+        empathyPool: [
+          '마음에 차곡차곡 쌓인 게 많았을 텐데 화가 한꺼번에 올라오면 정말 멈추기 힘들지.',
+          '화가 난 건 나쁜 게 아니야. 내 안의 중요한 마음이 다쳤다고 알려 주는 신호야.',
+          '참고 참다가 터져 버린 뒤에는 미안함과 답답함이 함께 남아서 더 힘들었겠다.'
+        ],
+        reframePool: [
+          '화는 잠시 뜨거워졌다가도 숨을 고르면 가라앉는 파도 같은 감정이야.',
+          '감정은 그대로 느껴도 괜찮지만 표현하는 방법만 조금 더 안전하게 고르면 돼.',
+          '내 화를 알아차렸다는 것 자체가 이미 조절을 시작한 멋진 신호야.'
+        ],
+        actionsPool: [
+          '1. 화가 치밀면 그 자리에서 5초 멈추고 코로 깊게 숨을 세 번 쉬어 보자.\n2. "나 지금 화가 나서 잠깐 쉴게"라고 신호를 보내 보자.',
+          '1. 찬물 한 잔을 마시거나 손을 가볍게 털며 몸의 열기를 식혀 주자.\n2. 가라앉은 뒤 진짜 속상했던 이유를 한 문장으로 적어 보자.',
+          '1. 속마음 일기나 그림으로 화를 안전하게 밖으로 꺼내 보자.\n2. 화가 풀린 뒤 사과가 필요한 말이 있다면 짧게 전해 보자.'
+        ],
+        stampPool: ['감정 파도타기!', '멋진 자기 조절!', '시원한 숨고르기!'],
+        teacherQuestion: '화가 올라올 때 가장 먼저 알아차릴 수 있는 내 몸의 신호는 무엇인가요?'
+      },
+      {
+        id: '잠불안몸반응', label: '불안·잠·몸 반응', cat: '마음·감정', theme: 'calm', moralKeyword: '마음 돌보기·휴식',
+        keys: ['잠이 안', '배가 아파', '두근', '불안', '무서운 꿈', '밤에'],
+        empathyPool: [
+          '마음이 계속 긴장하면 밤에 잠이 안 오거나 배가 살살 아프듯 몸이 먼저 신호를 보내기도 해.',
+          '걱정이 꼬리를 물고 이어져서 몸도 마음도 푹 쉬지 못했겠구나. 정말 애썼어.',
+          '혼자 이불 속에서 뒤척이며 보냈을 시간이 얼마나 길었을지 느껴져.'
+        ],
+        reframePool: [
+          '머릿속에 떠오른 최악의 걱정은 대부분 실제로 일어나지 않아. 지금은 몸을 쉬게 해 줄 때야.',
+          '불안함도 천천히 호흡하고 어른과 나누면 조금씩 가벼워질 수 있어.',
+          '충분히 쉬는 것도 오늘 내가 할 수 있는 가장 중요한 일이야.'
+        ],
+        actionsPool: [
+          '1. 잠들기 전 걱정되는 일을 종이에 적고 덮어 두며 "내일 생각하자"고 인사해 보자.\n2. 따뜻한 물 한 모금과 함께 길게 숨을 내쉬어 보자.',
+          '1. 몸이 계속 불편하면 부모님이나 보건선생님께 꼭 말씀드려 보자.\n2. 자기 전에는 화면 대신 편안한 음악이나 책으로 쉬어 주자.',
+          '1. 배나 어깨에 힘을 빼고 천천히 숫자를 열까지 세어 보자.\n2. 무서운 생각이 들 땐 신뢰하는 어른을 떠올려 보자.'
+        ],
+        stampPool: ['포근한 쉼표!', '마음이 편해질 거야!', '편안한 밤!'],
+        teacherQuestion: '최근 밤에 잠을 설치거나 몸이 불편한 날이 자주 있는지 가볍게 안부를 확인해 보세요.'
+      },
+      {
+        id: '진로꿈고민', label: '진로·꿈 고민', cat: '학교 생활', theme: 'sunny', moralKeyword: '자기 이해·희망',
+        keys: ['꿈', '장래희망', '진로', '뭘 잘하는지', '커서'],
+        empathyPool: [
+          '앞으로 내가 무엇을 좋아하고 잘할지 고민하는 건 정말 멋진 성장이야.',
+          '아직 확실한 꿈이 없어도 괜찮아. 지금은 여러 가지를 경험하며 찾아가는 시기거든.',
+          '스스로의 미래를 진지하게 생각해 보는 마음이 참 기특하고 빛나.'
+        ],
+        reframePool: [
+          '꿈은 꼭 하나여야 하거나 지금 당장 정해야 하는 게 아니야.',
+          '오늘 재미있게 한 작은 경험들이 모여 나만의 멋진 길이 돼.'
+        ],
+        actionsPool: [
+          '1. 요즘 시간 가는 줄 모르고 재미있게 하는 일 2가지를 적어 보자.\n2. 관심 있는 분야의 책이나 영상을 하나만 골라 살펴보자.',
+          '1. 주변 어른들께 "어릴 때 꿈이 뭐였어요?" 하고 물어보자.\n2. 작은 도전 하나를 이번 주 목표로 정해 보자.',
+          '1. 잘하는 것보다 먼저 "좋아하는 것" 목록을 만들어 보자.\n2. 다양한 동아리나 체험 활동에 참여해 보자.'
+        ],
+        stampPool: ['빛나는 가능성!', '꿈꾸는 새싹!', '멋진 미래!'],
+        teacherQuestion: '학생이 요즘 가장 즐거워하는 활동과 강점을 연결해 격려해 주세요.'
+      },
+      {
+        id: '질투부러움', label: '질투·부러움', cat: '마음·감정', theme: 'cool', moralKeyword: '감정 수용·자존중감',
+        keys: ['부러', '질투', '왜 쟤만', '부럽'],
+        empathyPool: [
+          '친구가 잘되거나 칭찬받을 때 나도 모르게 부럽고 속상한 마음이 들 수 있어.',
+          '솔직하게 그 감정을 인정하고 적어 준 것 자체가 아주 성숙한 마음이야.',
+          '부러움은 나도 잘하고 싶다는 열정이 숨어 있는 자연스러운 감정이야.'
+        ],
+        reframePool: [
+          '남이 빛난다고 해서 나의 빛이 줄어들지는 않아. 모두 각자의 무대가 있어.',
+          '부러워하는 마음은 내가 무엇을 원하고 있는지 알려 주는 힌트가 돼.'
+        ],
+        actionsPool: [
+          '1. 부러웠던 친구의 좋은 점 1가지를 나만의 연습 목표로 바꿔 보자.\n2. 오늘 내가 잘한 일도 꼭 하나 찾아 스스로 칭찬해 주자.',
+          '1. 친구에게 "정말 멋지다!" 하고 작은 인사를 건네 보자.\n2. 내가 가진 고마운 장점 2가지를 떠올려 보자.',
+          '1. 마음을 편하게 하고 나만의 속도에 집중해 보자.\n2. 좋아하는 활동으로 기분을 밝게 바꿔 보자.'
+        ],
+        stampPool: ['나만의 빛깔!', '솔직한 마음!', '함께 빛나기!'],
+        teacherQuestion: '부러웠던 마음을 나를 키우는 긍정적인 목표로 어떻게 바꿔 볼 수 있을까요?'
+      },
+      {
+        id: '비밀고민', label: '말하기 어려운 비밀', cat: '기타', theme: 'comfort', moralKeyword: '신뢰·안전한 나눔',
+        keys: ['비밀', '아무한테도', '말 못', '창피', '부끄러'],
+        empathyPool: [
+          '아무한테도 말 못 하고 혼자 간직하고 있었을 마음이 얼마나 무거웠을지 느껴져.',
+          '부끄럽거나 조심스러운데도 이렇게 용기 내어 적어 주어서 정말 고마워.',
+          '마음속 이야기를 꺼내는 건 쉽지 않지만 나눌수록 짐은 훨씬 가벼워져.'
+        ],
+        reframePool: [
+          '나에게만 일어나는 이상한 일은 거의 없어. 이야기해도 괜찮아.',
+          '내 비밀과 마음을 안전하게 지켜 줄 믿을 만한 어른이 곁에 있어.'
+        ],
+        actionsPool: [
+          '1. 마음이 편할 때 믿을 수 있는 어른 한 명에게 조금씩 나누어 보자.\n2. 말로 어렵다면 지금처럼 글로 적어 전달해도 좋아.',
+          '1. 급하거나 위험한 비밀이라면 꼭 선생님께 먼저 알려 도움을 받자.\n2. 오늘은 스스로를 따뜻하게 안아 주며 쉬어 보자.',
+          '1. 내 편이 되어 주는 사람과 짧은 대화부터 시작해 보자.\n2. 무거운 마음을 조금씩 내려놓아도 괜찮아.'
+        ],
+        stampPool: ['안전하게 지켜줄게!', '용기 있는 고백!', '따뜻한 비밀함!'],
+        teacherQuestion: '학생이 안심하고 이야기할 수 있도록 비밀 보장 원칙과 안전 예외를 부드럽게 안내해 주세요.'
+      },
+      {
+        id: '습관생활', label: '생활 습관·컨디션', cat: '기타', theme: 'sunny', moralKeyword: '자기 돌보기·절제',
+        keys: ['늦잠', '폰을 너무', '유튜브를 너무', '습관', '귀찮', '피곤'],
+        empathyPool: [
+          '바꾸고 싶은 마음은 있는데 몸이 잘 안 따라줘서 스스로 답답하고 속상했겠구나.',
+          '작은 습관이라도 혼자 고치기는 어른에게도 쉽지 않은 일이야.',
+          '피곤하거나 귀찮아지는 날은 누구에게나 찾아와.'
+        ],
+        reframePool: [
+          '완벽하게 바꾸려 하기보다 어제보다 딱 5분만 더 잘해도 큰 성공이야.',
+          '실패한 날이 있어도 다음 날 다시 시작하면 습관은 조금씩 자리 잡아.'
+        ],
+        actionsPool: [
+          '1. 오늘 딱 하나만 "10분 일찍 눕기"처럼 아주 쉬운 목표를 정해 보자.\n2. 휴대폰이나 게임기는 눈에 안 보이는 곳에 잠시 두어 보자.',
+          '1. 물 한 잔 마시기 기지개 켜기처럼 작은 상쾌함을 만들어 보자.\n2. 성공한 날마다 달력에 동그라미를 하나씩 그려 보자.',
+          '1. 가족과 함께 지킬 작은 약속을 정해 응원받자.\n2. 오늘 하루도 수고한 나에게 따뜻한 응원을 건네자.'
+        ],
+        stampPool: ['작은 습관 승리!', '오늘도 한 걸음!', '건강한 나!'],
+        teacherQuestion: '학생이 부담 없이 바로 해볼 수 있는 가장 작은 생활 습관 1가지를 함께 정해 보세요.'
+      }
+    ];
+
+    function analyzeWorry(worry) {
+      const fullText = `${worry.event || ''} ${worry.wish || ''}`;
+      const risk = detectRiskKeywords(fullText);
+
+      const relHit = RELATIONSHIP_RULES.find(r => r.keys.some(k => fullText.includes(k)));
+      const relationship = relHit ? relHit.label : (worry.category === '가족' ? '가족' : (worry.category === '친구 관계' ? '친구' : '나 자신·일상'));
+
+      const scored = SCENARIO_RULES.map(rule => {
+        const kwHits = rule.keys.filter(k => fullText.includes(k)).length;
+        const catBonus = rule.cat === worry.category ? 1.5 : 0;
+        return { rule, kwHits, score: kwHits * 2 + catBonus };
+      }).sort((a, b) => b.score - a.score);
+
+      const primary = scored[0].rule;
+      const secondary = scored.slice(1).filter(x => x.kwHits > 0).slice(0, 2).map(x => x.rule);
+      const tags = [primary.label, ...secondary.map(r => r.label)];
+
+      const strongWords = ['너무', '계속', '맨날', '항상', '눈물', '밤에', '잠이 안', '배가 아파', '폭발', '최악', '진짜 화', '못 참'];
+      const hasStrong = strongWords.some(sw => fullText.includes(sw));
+      const emoCount = (worry.emotions || []).length;
+      let intensity = '낮음';
+      if (risk.isUrgent) intensity = '주의';
+      else if (emoCount >= 3 || (emoCount >= 2 && hasStrong) || hasStrong) intensity = '높음';
+      else if (emoCount === 2) intensity = '보통';
+
+      let moodTheme = primary.theme;
+      if (risk.isUrgent) moodTheme = 'safety';
+      else if (primary.cat === '디지털/온라인') moodTheme = 'digital';
+      else if ((worry.emotions || []).includes('화나요') || (worry.emotions || []).includes('억울해요')) moodTheme = 'cool';
+      else if ((worry.emotions || []).includes('걱정돼요') || (worry.emotions || []).includes('혼란스러워요')) moodTheme = 'calm';
+      else if ((worry.emotions || []).includes('외로워요') || (worry.emotions || []).includes('속상해요')) moodTheme = 'comfort';
+
+      return {
+        isUrgent: risk.isUrgent,
+        safetyHits: risk.hits,
+        primary,
+        tags,
+        relationship,
+        intensity,
+        moodTheme,
+        moralKeyword: risk.isUrgent ? '안전·신고·도움 요청' : primary.moralKeyword,
+        teacherQuestion: risk.isUrgent
+          ? '안전하고 조용한 공간에서 언제, 어디서, 어떤 일이 있었는지 편안하게 들려줄 수 있나요?'
+          : primary.teacherQuestion,
+        focusKeyword: extractFocusKeyword(fullText)
+      };
+    }
+
+    function formatFriendlyCall(name) {
+      const clean = String(name || '').trim().replace(/\s+/g, '');
+      if (!clean) return '친구에게';
+      const isHangul = /^[가-힣]+$/.test(clean);
+      const shortName = (isHangul && clean.length === 3) ? clean.slice(1) : clean;
+      return hasBatchim(shortName) ? `${shortName}이에게` : `${shortName}에게`;
+    }
+
+    function pickWarmTopicWord(worry, analysis) {
+      const full = `${worry.event || ''} ${worry.wish || ''}`;
+      if (analysis.focusKeyword) return stripCommas(analysis.focusKeyword);
+      if (/공부|수학|국어|영어|수업|숙제|문제집|받아쓰기|흥미/.test(full)) return '공부';
+      if (/시험|성적|점수/.test(full)) return '시험';
+      if (/발표|무대|앞에서/.test(full)) return '발표';
+      if (/단톡|카톡|톡방|채팅/.test(full)) return '단톡방';
+      if (/게임|롤|로블록스|마인크래프트/.test(full)) return '게임';
+      if (/스마트폰|폰|유튜브|영상|인터넷/.test(full)) return '스마트폰';
+      if (/동생|형|오빠|누나|언니|엄마|아빠|부모|가족/.test(full)) return '가족';
+      if (/단짝/.test(full)) return '단짝';
+      if (/친구|짝|무리|급식|쉬는 시간/.test(full)) return '친구';
+      if (worry.category === '친구 관계') return '친구';
+      if (worry.category === '가족') return '가족';
+      if (worry.category === '학교 생활') return '학교생활';
+      if (worry.category === '디지털/온라인') return '디지털';
+      return '';
+    }
+
+    function buildWarmSalutation(worry, analysis, emoList) {
+      const call = formatFriendlyCall(worry.studentName);
+      if (analysis && analysis.isUrgent) {
+        return `용기 내어 마음을 전해 준 ${call}`;
+      }
+      const topic = pickWarmTopicWord(worry, analysis || {});
+      const mainEmo = (emoList && emoList[0]) || '속상해요';
+      const emoDescMap = {
+        '속상해요': '속상한',
+        '걱정돼요': '마음이 무거운',
+        '화나요': '화가 많이 난',
+        '억울해요': '억울하고 답답한',
+        '외로워요': '외롭고 서운한',
+        '서운해요': '서운한',
+        '혼란스러워요': '마음이 복잡한',
+        '힘들어요': '힘들어하는',
+        '부끄러워요': '쑥스럽고 걱정되는',
+        '짜증나요': '많이 답답한',
+        '무서워요': '조금 두려운'
+      };
+      const emoDesc = emoDescMap[mainEmo] || '힘들어하는';
+      if (topic === '발표') return `발표 때문에 떨리고 걱정되는 ${call}`;
+      if (topic === '공부') return `공부 걱정으로 ${emoDesc} ${call}`;
+      if (topic === '시험') return `시험 생각으로 ${emoDesc} ${call}`;
+      if (topic === '단톡방') return `단톡방 고민으로 ${emoDesc} ${call}`;
+      if (topic === '게임') return `게임 일로 ${emoDesc} ${call}`;
+      if (topic === '스마트폰') return `스마트폰 고민으로 ${emoDesc} ${call}`;
+      if (topic === '가족') return `가족 생각으로 ${emoDesc} ${call}`;
+      if (topic === '단짝') return `단짝 생각으로 ${emoDesc} ${call}`;
+      if (topic === '친구' || topic === '동생') return `${topic} 일로 ${emoDesc} ${call}`;
+      if (topic === '학교생활') return `학교생활로 ${emoDesc} ${call}`;
+      if (topic) return `${withJosa(topic, '으로/로')} ${emoDesc} ${call}`;
+      return `마음이 많이 ${emoDesc} ${call}`;
+    }
+
+    function generateAutoPostcard(worry) {
+      const analysis = analyzeWorry(worry);
+      const emoList = (worry.emotions && worry.emotions.length) ? worry.emotions : ['속상해요'];
+      const emoPhrase = emoList.length === 1
+        ? getEmoMeta(emoList[0]).short
+        : emoList.slice(0, -1).map(e => getEmoMeta(e).mid || (getEmoMeta(e).short + '고')).join(' ') + ' ' + getEmoMeta(emoList[emoList.length - 1]).short;
+      const EMO_END_MAP = {
+        '속상해요': '속상한', '걱정돼요': '걱정되는', '화나요': '화나는', '억울해요': '억울한',
+        '외로워요': '외로운', '서운해요': '서운한', '혼란스러워요': '혼란스러운',
+        '힘들어요': '힘든', '부끄러워요': '부끄러운', '짜증나요': '짜증나는', '무서워요': '무서운'
+      };
+      const emoFeelPhrase = emoList.length === 1
+        ? (EMO_END_MAP[emoList[0]] || (getEmoMeta(emoList[0]).short + '던'))
+        : emoList.slice(0, -1).map(e => getEmoMeta(e).mid || (getEmoMeta(e).short + '고')).join(' ') + ' ' + (EMO_END_MAP[emoList[emoList.length - 1]] || (getEmoMeta(emoList[emoList.length - 1]).short + '던'));
+      const shortEv = stripCommas(extractShortPhrase(worry.event));
+      const wishClean = stripCommas(String(worry.wish || '').trim().replace(/[.!?]+$/, ''));
+      const seed = `${worry.id || ''}${worry.studentName || ''}${shortEv}`;
+
+      if (analysis.isUrgent) {
+        return {
+          greeting: buildWarmSalutation(worry, analysis, emoList),
+          theme: 'safety',
+          fontMood: 'dodum',
+          bgPattern: 'double',
+          stampLabel: '안전 등대',
+          accentColor: '#1E5B63',
+          isSafetyMode: true,
+          empathy: stripCommas(`${worry.studentName} 어린이 혼자서 이렇게 무겁고 힘든 일을 버티고 있었구나. 용기 내서 선생님께 전해 주어 정말 고마워. 이건 절대 네 잘못이 아니야. 혼자 참지 않아도 돼.`),
+          summary: stripCommas(`적어 준 이야기를 읽고 선생님이 꼭 도와줘야겠다고 느꼈어. 지금 가장 중요한 건 네 몸과 마음이 안전해지는 거야.`),
+          reframe: stripCommas('힘든 일을 믿을 수 있는 어른에게 말하는 건 이르는 게 아니라 소중한 나를 지키는 가장 용기 있는 행동이야.'),
+          actions: stripCommas('1. 오늘 꼭 담임선생님이나 부모님께 직접 이야기해 줘.\n2. 말하기 어렵다면 학교폭력신고센터 117 또는 청소년전화 1388에 언제든 연락할 수 있어.'),
+          stamp: '너의 안전이 가장 소중해',
+          sender: '담임선생님',
+          source: 'safety-auto',
+          generatedAt: Date.now()
+        };
+      }
+
+      const r = analysis.primary;
+      const topicWord = pickWarmTopicWord(worry, analysis);
+      const openingLead = topicWord
+        ? `그랬구나. ${withJosa(topicWord, '과/와')} 관련한 고민 때문에 많이 ${emoPhrase}겠구나.`
+        : `그랬구나. 마음속에 담아 둔 고민 때문에 많이 ${emoPhrase}겠구나.`;
+      const greeting = buildWarmSalutation(worry, analysis, emoList);
+
+      const naturalWish = wishClean
+        ? (wishClean.endsWith('요')
+            ? `${wishClean.slice(0, -1).replace(/싶어$/, '싶은').replace(/좋겠어$/, '좋겠는')} 마음이 따뜻하게 느껴져.`
+            : `${wishClean} 하고 바라는 마음이 잘 전해졌어.`)
+        : '마음이 하루빨리 편안해지기를 바라는 마음이 전해졌어.';
+
+      const relPlain = analysis.relationship.includes('친구') || analysis.relationship.includes('단짝')
+        ? '친구와의 관계에서'
+        : (analysis.relationship.includes('가족') || analysis.relationship.includes('부모') || analysis.relationship.includes('형제')
+          ? '가족과의 일로'
+          : (analysis.relationship.includes('온라인') ? '온라인 공간에서 있었던 일로' : '학교와 일상 속에서'));
+
+      const summary = stripCommas(`${relPlain} ${emoFeelPhrase} 마음을 느꼈구나. ${naturalWish}`);
+      const autoTheme = getThemeMeta(analysis.moodTheme || r.theme || 'comfort');
+      const empathy = stripCommas(`${openingLead}
+${pickVariant(r.empathyPool, seed)}`);
+      const reframe = stripCommas(pickVariant(r.reframePool, seed + 'r'));
+      const actions = stripCommas(pickVariant(r.actionsPool, seed + 'a'));
+      const stamp = stripCommas(pickVariant(r.stampPool, seed + 's'));
+
+      return {
+        greeting,
+        theme: autoTheme.id,
+        fontMood: autoTheme.fontMood,
+        bgPattern: autoTheme.bgPattern,
+        stampLabel: autoTheme.stampLabel,
+        accentColor: autoTheme.accent,
+        isSafetyMode: false,
+        empathy,
+        summary,
+        reframe,
+        actions,
+        stamp,
+        sender: '담임선생님',
+        source: 'local-auto',
+        generatedAt: Date.now()
+      };
+    }
+
+    /* =====================================================================
+       State & Persistence
+       ===================================================================== */
+    function createSampleData() {
+      const now = Date.now();
+      const samples = [
+        {
+          id: 'w-101',
+          studentName: '김민수',
+          category: '친구 관계',
+          event: '급식 시간에 항상 같이 먹던 단짝이 오늘은 다른 친구랑 먼저 가버려서 혼자 먹었어요.',
+          emotions: ['속상해요', '외로워요'],
+          wish: '예전처럼 먼저 같이 먹자고 웃으며 불러줬으면 좋겠어요.',
+          status: 'ready', // ready for print
+          createdAt: now - 1000 * 60 * 180
+        },
+        {
+          id: 'w-102',
+          studentName: '박서연',
+          category: '학교 생활',
+          event: '모둠 발표 준비를 열심히 했는데, 내 의견은 하나도 안 들어가고 지나가 버렸어요.',
+          emotions: ['억울해요', '속상해요'],
+          wish: '모둠 친구들이 내 생각도 한 번쯤 끝까지 들어줬으면 좋겠어요.',
+          status: 'handed', // already printed & handed to student
+          createdAt: now - 1000 * 60 * 240
+        },
+        {
+          id: 'w-103',
+          studentName: '이준호',
+          category: '디지털/온라인',
+          event: '반 단톡방에 질문을 올렸는데 아무도 답장을 안 하고 읽씹해서 내가 실수한 건지 걱정돼요.',
+          emotions: ['걱정돼요', '혼란스러워요'],
+          wish: '친구들이랑 오해 없이 편하게 이야기하고 싶어요.',
+          status: 'pending',
+          createdAt: now - 1000 * 60 * 50
+        },
+        {
+          id: 'w-104',
+          studentName: '최지우',
+          category: '가족',
+          event: '동생이 내 필통과 물건을 자꾸 만지는데 엄마는 나한테만 참으라고 하셔서 화가 났어요.',
+          emotions: ['화나요', '억울해요'],
+          wish: '내 소중한 물건도 지켜주고 내 마음도 알아줬으면 좋겠어요.',
+          status: 'pending',
+          createdAt: now - 1000 * 60 * 30
+        },
+        {
+          id: 'w-105',
+          studentName: '정하은',
+          category: '친구 관계',
+          event: '쉬는 시간마다 한 친구가 내 필통을 숨기고 계속 놀리면서 선생님께는 비밀로 하라고 해서 무서워요.',
+          emotions: ['걱정돼요', '속상해요'],
+          wish: '더 이상 괴롭힘 없이 편하게 학교에 다니고 싶어요.',
+          status: 'pending',
+          createdAt: now - 1000 * 60 * 15
+        }
+      ];
+
+      return samples.map(s => {
+        const risk = detectRiskKeywords(`${s.event} ${s.wish}`);
+        const pc = generateAutoPostcard(s);
+        if (s.status === 'ready' || s.status === 'handed') {
+          pc.finalizedAt = s.createdAt + 1000 * 60 * 20;
+          pc.source = 'teacher-reviewed';
+        }
+        return {
+          ...s,
+          safetyFlag: risk.isUrgent,
+          safetyHits: risk.hits,
+          analysis: analyzeWorry(s),
+          postcard: pc
+        };
+      });
+    }
+
+    function defaultState() {
+      return {
+        settings: {
+          pin: '1234',
+          soundEnabled: true,
+          geminiApiKey: '',
+          geminiModel: 'gemini-2.0-flash'
+        },
+        worries: createSampleData()
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaultState();
+        const parsed = JSON.parse(raw);
+        if (!parsed || !Array.isArray(parsed.worries)) return defaultState();
+        return {
+          settings: {
+            pin: (parsed.settings && typeof parsed.settings.pin === 'string' && parsed.settings.pin.length >= 4) ? parsed.settings.pin : '1234',
+            soundEnabled: parsed.settings && typeof parsed.settings.soundEnabled === 'boolean' ? parsed.settings.soundEnabled : true,
+            geminiApiKey: (parsed.settings && typeof parsed.settings.geminiApiKey === 'string') ? parsed.settings.geminiApiKey : '',
+            geminiModel: (parsed.settings && typeof parsed.settings.geminiModel === 'string') ? parsed.settings.geminiModel : 'gemini-2.0-flash'
+          },
+          worries: parsed.worries
+        };
+      } catch (e) {
+        return defaultState();
+      }
+    }
+
+    let appState = loadState();
+    function saveState() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appState)); } catch (e) {} }
+
+    let uiState = {
+      mode: 'student',
+      teacherUnlocked: false,
+      teacherTab: 'inbox',
+      inboxFilter: 'pending', // 'pending' | 'ready' | 'handed' | 'all'
+      selectedCategory: '친구 관계',
+      selectedEmotions: ['속상해요'],
+      pinBuffer: '',
+      pendingConfirmAction: null,
+      reviewWorryId: null,
+      reviewDraft: null,
+      activePostcardWorryId: null
+    };
+
+    /* =====================================================================
+       Helpers
+       ===================================================================== */
+    function esc(str) {
+      return String(str == null ? '' : str)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+    function getCatMeta(id) { return CATEGORIES.find(c => c.id === id) || CATEGORIES[CATEGORIES.length - 1]; }
+    function getEmoMeta(id) { return EMOTIONS.find(e => e.id === id) || { id, emoji: '💭', short: '힘들었', mid: '힘들고', color: '#8A7E72' }; }
+    function getThemeMeta(id) { return POSTCARD_THEMES.find(t => t.id === id) || POSTCARD_THEMES[0]; }
+    function formatDate(ts) {
+      const d = new Date(ts || Date.now());
+      return `${d.getMonth() + 1}월 ${d.getDate()}일 ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+    }
+    function formatShortDate(ts) {
+      const d = new Date(ts || Date.now());
+      return `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')}`;
+    }
+    function getInitial(name) {
+      const s = String(name || '학').trim();
+      return s ? s[0] : '학';
+    }
+    function detectInputWarnings(text) {
+      const w = [];
+      if (PHONE_REGEX.test(text)) w.push('전화번호처럼 보이는 숫자가 있어요. 전화번호는 적지 않아요.');
+      if (PROFANITY_LIST.some(p => text.includes(p))) w.push('마음을 아프게 할 수 있는 표현이 있어요. 조금 더 따뜻한 말로 바꿔볼까요?');
+      return w;
+    }
+    function updateCharCount(inputId, counterId, max) {
+      const el = document.getElementById(inputId);
+      const cnt = document.getElementById(counterId);
+      if (el && cnt) cnt.textContent = `${el.value.length} / ${max}`;
+    }
+    function checkWorrySafety() {
+      const text = (document.getElementById('worry-event').value || '') + ' ' + (document.getElementById('worry-wish').value || '');
+      const box = document.getElementById('worry-safety-warning');
+      const warns = detectInputWarnings(text);
+      if (warns.length) {
+        box.innerHTML = `<span aria-hidden="true">⚠️</span><div>${warns.map(x => `<div>${esc(x)}</div>`).join('')}</div>`;
+        box.classList.remove('hidden');
+      } else {
+        box.classList.add('hidden');
+      }
+    }
+
+    let audioCtx = null;
+    function playChime(type) {
+      if (!appState.settings.soundEnabled) return;
+      try {
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          audioCtx = new AC();
+        }
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const now = audioCtx.currentTime;
+        const notes = type === 'send' ? [523.25, 659.25, 783.99] : [587.33, 880];
+        notes.forEach((freq, idx) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now + idx * 0.09);
+          gain.gain.setValueAtTime(0.001, now + idx * 0.09);
+          gain.gain.exponentialRampToValueAtTime(0.08, now + idx * 0.09 + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.09 + 0.38);
+          osc.connect(gain); gain.connect(audioCtx.destination);
+          osc.start(now + idx * 0.09); osc.stop(now + idx * 0.09 + 0.42);
+        });
+      } catch (e) {}
+    }
+    function toggleSound() {
+      appState.settings.soundEnabled = !appState.settings.soundEnabled;
+      saveState();
+      renderSoundButton();
+      showToast(appState.settings.soundEnabled ? '효과음이 켜졌어요.' : '효과음이 꺼졌어요.');
+    }
+    function renderSoundButton() {
+      const btn = document.getElementById('btn-sound-toggle');
+      const icon = document.getElementById('sound-icon');
+      if (!btn || !icon) return;
+      icon.textContent = appState.settings.soundEnabled ? '🔔' : '🔕';
+      btn.classList.toggle('muted', !appState.settings.soundEnabled);
+    }
+    function playEnvelopeAnimation(label) {
+      const overlay = document.getElementById('envelope-overlay');
+      if (!overlay) return;
+      overlay.innerHTML = `<div class="flying-envelope"><span style="font-size:1.5rem;">💌</span><span>${esc(label)}</span></div>`;
+      overlay.classList.remove('hidden');
+      setTimeout(() => { overlay.classList.add('hidden'); overlay.innerHTML = ''; }, 1400);
+    }
+    function showToast(msg, variant) {
+      const stack = document.getElementById('toast-stack');
+      if (!stack) return;
+      const el = document.createElement('div');
+      el.className = 'toast' + (variant ? ` ${variant}` : '');
+      el.textContent = msg;
+      stack.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0'; el.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => el.remove(), 260);
+      }, 2800);
+    }
+    function openModal(id) { const el = document.getElementById(id); if (el) el.classList.remove('hidden'); }
+    function closeModal(id) { const el = document.getElementById(id); if (el) el.classList.add('hidden'); }
+    function closeModalOnBackdrop(e, id) { if (e.target && e.target.id === id) closeModal(id); }
+    function openConfirmModal(title, message, onConfirm, okLabel) {
+      document.getElementById('confirm-modal-title').textContent = title;
+      document.getElementById('confirm-modal-message').textContent = message;
+      const okBtn = document.getElementById('confirm-modal-ok');
+      okBtn.textContent = okLabel || '확인';
+      uiState.pendingConfirmAction = onConfirm;
+      okBtn.onclick = () => {
+        const fn = uiState.pendingConfirmAction;
+        uiState.pendingConfirmAction = null;
+        closeModal('modal-confirm');
+        if (typeof fn === 'function') fn();
+      };
+      openModal('modal-confirm');
+    }
+    function copyTextSafe(text) {
+      return new Promise((resolve) => {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => resolve(true)).catch(() => resolve(fallbackCopy(text)));
+        } else {
+          resolve(fallbackCopy(text));
+        }
+      });
+    }
+    function fallbackCopy(text) {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.select();
+        const ok = document.execCommand('copy');
+        ta.remove(); return ok;
+      } catch (e) { return false; }
+    }
+
+    /* =====================================================================
+       Postcard HTML, Print (Single & A4 Batch), and Canvas PNG Export
+       ===================================================================== */
+    function renderPostcardHTML(worry, pcData) {
+      const pc = pcData || worry.postcard || generateAutoPostcard(worry);
+      const design = resolvePostcardDesign(pc);
+      const t = design.theme;
+      const dateStr = formatShortDate(pc.finalizedAt || pc.generatedAt || worry.createdAt);
+      const subMeta = worry.category || '';
+      const customStyle = `--pc-accent:${design.accentColor};`;
+      return `<div class="postcard theme-${esc(t.id)} font-${esc(design.fontMood.id)} pat-${esc(design.bgPattern.id)}" style="${esc(customStyle)}">`
+        + `<div class="pc-tape" aria-hidden="true"></div>`
+        + `<div class="postcard-inner">`
+        + `<div class="pc-motif" aria-hidden="true">${t.motif || ''}</div>`
+        + `<div class="pc-content-layer">`
+        + (pc.isSafetyMode ? `<div class="pc-safety-badge">🛡️ 보호·연결 안내 · 학교폭력 117 · 청소년전화 1388</div>` : '')
+        + `<div class="pc-header">`
+        + `<div class="pc-to-wrap"><div class="pc-to">${esc(stripCommas(pc.greeting || buildWarmSalutation(worry, analyzeWorry(worry), worry.emotions || ['속상해요'])))}</div><div class="pc-submeta">${esc(subMeta)}</div></div>`
+        + `<div class="pc-stamp-wrap" aria-hidden="true">`
+        + `<div class="pc-postmark"><span>마음</span><span>우체통</span><span style="font-size:0.54rem;">${dateStr}</span></div>`
+        + `<div class="pc-stamp"><span style="font-size:1.35rem;line-height:1;">${t.icon}</span><span>${esc(design.stampLabel)}</span></div>`
+        + `</div></div>`
+        + `<div class="pc-section">${formatPostcardLinesHTML(pc.empathy)}</div>`
+        + `<div class="pc-box"><span class="pc-box-label">마음 정리 · 사건-감정-바람</span>${formatPostcardLinesHTML(pc.summary)}</div>`
+        + `<div class="pc-box"><span class="pc-box-label">${pc.isSafetyMode ? '꼭 기억해 주세요' : '생각 바꾸기 · ABC 응원'}</span>${formatPostcardLinesHTML(pc.reframe)}</div>`
+        + `<div class="pc-box" style="margin-bottom:0;"><span class="pc-box-label">${pc.isSafetyMode ? '도움 받을 수 있는 곳' : '작은 실천 제안'}</span>${formatPostcardLinesHTML(pc.actions)}</div>`
+        + `<div class="pc-footer"><span class="pc-cheer-stamp">${t.icon} ${esc(stripCommas(pc.stamp || '언제나 응원해!'))}</span><span class="pc-from">보내는 사람: ${esc(stripCommas(pc.sender || '담임선생님'))}</span></div>`
+        + `</div></div></div>`;
+    }
+
+    async function printActivePostcard() {
+      const w = appState.worries.find(item => item.id === uiState.activePostcardWorryId);
+      if (!w) return;
+      await waitForFontsReady();
+      const area = document.getElementById('print-postcard-area');
+      area.innerHTML = `<div class="single-print-wrap">${renderPostcardHTML(w, w.postcard)}</div>`;
+      area.classList.remove('hidden');
+      setTimeout(() => { window.print(); area.classList.add('hidden'); }, 120);
+    }
+
+    function openBatchPrintModal() {
+      const finalized = appState.worries.filter(w => w.status === 'ready' || w.status === 'handed');
+      const body = document.getElementById('batch-print-body');
+      if (!finalized.length) {
+        body.innerHTML = `<div class="empty-state"><span class="emoji">🖨️</span><div style="font-weight:800;">아직 출력 준비(확정)된 엽서가 없어요.</div><div style="font-size:0.86rem;margin-top:4px;">검토 대기함에서 엽서를 검토한 뒤 [검토 완료 · 출력 준비]를 눌러 주세요.</div></div>`;
+        openModal('modal-batch-print');
+        return;
+      }
+      body.innerHTML = `
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px;">
+          <div class="chip-group">
+            <label style="display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:0.88rem;padding:7px 12px;background:var(--bg-warm);border-radius:999px;cursor:pointer;">
+              <input type="radio" name="batch-per-page" value="2" checked /> A4 한 장에 2장 (큰 엽서)
+            </label>
+            <label style="display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:0.88rem;padding:7px 12px;background:var(--bg-warm);border-radius:999px;cursor:pointer;">
+              <input type="radio" name="batch-per-page" value="4" /> A4 한 장에 4장 (미니 엽서)
+            </label>
+          </div>
+          <div style="display:flex;gap:6px;">
+            <button type="button" class="btn btn-soft btn-sm" onclick="toggleAllBatchChecks(true)">전체 선택</button>
+            <button type="button" class="btn btn-soft btn-sm" onclick="toggleAllBatchChecks(false)">선택 해제</button>
+          </div>
+        </div>
+        <div style="display:grid;gap:8px;max-height:46vh;overflow-y:auto;margin-bottom:16px;">
+          ${finalized.map(w => {
+            const t = getThemeMeta(w.postcard.theme);
+            return `
+              <label class="card-soft" style="display:flex;align-items:center;gap:10px;padding:10px 14px;cursor:pointer;">
+                <input type="checkbox" class="batch-print-check" value="${esc(w.id)}" ${w.status === 'ready' ? 'checked' : ''} style="width:18px;height:18px;" />
+                <span style="font-size:1.25rem;">${t.icon}</span>
+                <div style="flex:1;min-width:0;">
+                  <div style="font-weight:800;font-size:0.9rem;">${esc(w.studentName)}</div>
+                  <div style="font-size:0.78rem;color:var(--text-sub);">${esc(t.label)} · ${esc(w.category)} · ${w.status === 'handed' ? '전달 완료' : '출력 대기'}</div>
+                </div>
+              </label>
+            `;
+          }).join('')}
+        </div>
+        <div style="display:flex;justify-content:flex-end;gap:8px;">
+          <button type="button" class="btn btn-soft" onclick="closeModal('modal-batch-print')">닫기</button>
+          <button type="button" class="btn btn-primary" onclick="executeBatchPrint()">🖨️ 선택한 엽서 인쇄하기</button>
+        </div>
+      `;
+      openModal('modal-batch-print');
+    }
+
+    function toggleAllBatchChecks(checked) {
+      document.querySelectorAll('.batch-print-check').forEach(el => { el.checked = checked; });
+    }
+
+    async function executeBatchPrint() {
+      const ids = Array.from(document.querySelectorAll('.batch-print-check:checked')).map(el => el.value);
+      if (!ids.length) { showToast('인쇄할 엽서를 1장 이상 선택해 주세요.', 'warn'); return; }
+      await waitForFontsReady();
+      const perPage = document.querySelector('input[name="batch-per-page"]:checked')?.value === '4' ? '4' : '2';
+      const items = ids.map(id => appState.worries.find(w => w.id === id)).filter(Boolean);
+      const area = document.getElementById('print-postcard-area');
+      area.innerHTML = `<div class="print-batch-grid per-${perPage}">${items.map(w => `<div class="print-cut-cell">${renderPostcardHTML(w, w.postcard)}</div>`).join('')}</div>`;
+      area.classList.remove('hidden');
+      closeModal('modal-batch-print');
+      setTimeout(() => { window.print(); area.classList.add('hidden'); }, 150);
+    }
+
+    function wrapCanvasLines(ctx, text, maxWidth) {
+      const paragraphs = String(text || '').split('\n');
+      const lines = [];
+      paragraphs.forEach(p => {
+        if (!p.trim()) { lines.push(''); return; }
+        let line = '';
+        for (const ch of p) {
+          const test = line + ch;
+          if (ctx.measureText(test).width > maxWidth && line) { lines.push(line); line = ch; }
+          else line = test;
+        }
+        if (line) lines.push(line);
+      });
+      return lines;
+    }
+
+    function roundRectPath(ctx, x, y, w, h, r) {
+      ctx.beginPath(); ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+    }
+
+    async function downloadPostcardPNG(worryId) {
+      await waitForFontsReady();
+      const w = appState.worries.find(item => item.id === worryId);
+      if (!w || !w.postcard) return;
+      const pc = w.postcard;
+      const design = resolvePostcardDesign(pc);
+      const t = design.theme;
+      const fontStack = design.fontMood.stack;
+      const accent = design.accentColor;
+
+      const W = 1200, pad = 42, innerPad = 36, textMaxW = W - (pad + innerPad) * 2 - 44;
+      const empSize = Math.round(24 * (design.fontMood.scale || 1.08));
+      const tmp = document.createElement('canvas').getContext('2d');
+      tmp.font = `600 ${empSize}px ${fontStack}`;
+      const empLines = wrapCanvasLines(tmp, stripCommas(pc.empathy), W - (pad + innerPad) * 2 - 8);
+      tmp.font = `500 21px ${fontStack}`;
+      const sumLines = wrapCanvasLines(tmp, stripCommas(pc.summary), textMaxW);
+      const refLines = wrapCanvasLines(tmp, stripCommas(pc.reframe), textMaxW);
+      const actLines = wrapCanvasLines(tmp, stripCommas(pc.actions), textMaxW);
+
+      const boxH = lines => 38 + Math.max(1, lines.length) * 31 + 16;
+      const H = Math.max(780, pad * 2 + innerPad * 2 + (pc.isSafetyMode ? 150 : 120) + empLines.length * 36 + 24 + boxH(sumLines) + 16 + boxH(refLines) + 16 + boxH(actLines) + 88);
+
+      const canvas = document.createElement('canvas');
+      canvas.width = W; canvas.height = H;
+      const ctx = canvas.getContext('2d');
+
+      const grad = ctx.createLinearGradient(0, 0, W, H);
+      grad.addColorStop(0, t.bg); grad.addColorStop(1, t.bg2 || t.bg);
+      ctx.fillStyle = grad; roundRectPath(ctx, 0, 0, W, H, 32); ctx.fill();
+
+      ctx.save();
+      roundRectPath(ctx, 0, 0, W, H, 32); ctx.clip();
+      const pat = design.bgPattern.id;
+      if (pat === 'dots') {
+        ctx.fillStyle = accent; ctx.globalAlpha = 0.16;
+        for (let gx = 16; gx < W; gx += 26) { for (let gy = 16; gy < H; gy += 26) { ctx.beginPath(); ctx.arc(gx, gy, 2.2, 0, Math.PI * 2); ctx.fill(); } }
+      } else if (pat === 'cloud') {
+        ctx.fillStyle = '#FFFFFF'; ctx.globalAlpha = 0.58;
+        [[180, 120, 68], [250, 105, 52], [980, H - 120, 82], [890, H - 90, 56]].forEach(([cx, cy, cr]) => {
+          ctx.beginPath(); ctx.arc(cx, cy, cr, 0, Math.PI * 2); ctx.fill();
+        });
+      } else if (pat === 'wave') {
+        ctx.strokeStyle = accent; ctx.globalAlpha = 0.13; ctx.lineWidth = 3;
+        for (let r = 80; r < 1500; r += 36) { ctx.beginPath(); ctx.arc(0, H, r, 0, Math.PI * 2); ctx.stroke(); }
+      } else if (pat === 'stars') {
+        ctx.fillStyle = accent;
+        for (let i = 0; i < 65; i++) {
+          const sxp = (i * 197 + 41) % W, syp = (i * 131 + 29) % H;
+          ctx.globalAlpha = i % 3 === 0 ? 0.28 : 0.16;
+          ctx.beginPath(); ctx.arc(sxp, syp, i % 4 === 0 ? 3.2 : 1.8, 0, Math.PI * 2); ctx.fill();
+        }
+      } else if (pat === 'sunbeam') {
+        ctx.fillStyle = '#FFE082'; ctx.globalAlpha = 0.24;
+        for (let a = 0; a < 10; a++) {
+          const ang = (a / 10) * Math.PI * 2;
+          ctx.beginPath(); ctx.moveTo(W - 140, 90);
+          ctx.arc(W - 140, 90, W, ang, ang + 0.18); ctx.closePath(); ctx.fill();
+        }
+      } else if (pat === 'double') {
+        ctx.strokeStyle = accent; ctx.globalAlpha = 0.12; ctx.lineWidth = 2;
+        for (let lx = -H; lx < W + H; lx += 28) { ctx.beginPath(); ctx.moveTo(lx, 0); ctx.lineTo(lx + H, H); ctx.stroke(); }
+      }
+      ctx.restore();
+
+      ctx.strokeStyle = t.border; ctx.lineWidth = 6; roundRectPath(ctx, 3, 3, W - 6, H - 6, 30); ctx.stroke();
+
+      ctx.fillStyle = 'rgba(255,255,255,0.82)'; roundRectPath(ctx, pad, pad, W - pad * 2, H - pad * 2, 24); ctx.fill();
+      if (pat === 'double') { ctx.setLineDash([]); ctx.lineWidth = 4; }
+      else { ctx.setLineDash([12, 9]); ctx.lineWidth = 3; }
+      ctx.strokeStyle = accent;
+      roundRectPath(ctx, pad, pad, W - pad * 2, H - pad * 2, 24); ctx.stroke(); ctx.setLineDash([]);
+
+      const left = pad + innerPad, contentW = W - (pad + innerPad) * 2;
+      let y = pad + innerPad + 36;
+
+      if (pc.isSafetyMode) {
+        ctx.fillStyle = '#1E5B63'; roundRectPath(ctx, left, y - 24, 420, 32, 16); ctx.fill();
+        ctx.fillStyle = '#FFFFFF'; ctx.font = `800 16px ${fontStack}`;
+        ctx.fillText('🛡️ 보호·연결 안내 · 학교폭력 117 · 청소년전화 1388', left + 16, y - 3);
+        y += 30;
+      }
+
+      const toLabel = stripCommas(pc.greeting || buildWarmSalutation(w, analyzeWorry(w), w.emotions || ['속상해요']));
+      ctx.fillStyle = '#3A322B'; ctx.font = `700 30px ${fontStack}`;
+      const toMaxW = contentW - 190;
+      const toLines = wrapCanvasLines(ctx, toLabel, toMaxW).slice(0, 2);
+      let toEndW = 0;
+      toLines.forEach((ln, idx) => {
+        ctx.fillText(ln, left, y + idx * 36);
+        toEndW = Math.max(toEndW, ctx.measureText(ln).width);
+      });
+      const toBaseY = y + (toLines.length - 1) * 36;
+      ctx.strokeStyle = accent; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(left, toBaseY + 10); ctx.lineTo(left + Math.min(toEndW, toMaxW), toBaseY + 10); ctx.stroke();
+
+      ctx.fillStyle = '#8A7E72'; ctx.font = `600 18px ${fontStack}`;
+      ctx.fillText(w.category || '', left, toBaseY + 36);
+      if (toLines.length > 1) y += 30;
+
+      const sx = W - pad - innerPad - 84, sy = pad + innerPad - 4;
+      ctx.fillStyle = '#FFFFFF'; roundRectPath(ctx, sx, sy, 84, 96, 10); ctx.fill();
+      ctx.setLineDash([5, 4]); ctx.strokeStyle = t.border; ctx.lineWidth = 3; ctx.stroke(); ctx.setLineDash([]);
+      ctx.font = '40px sans-serif'; ctx.textAlign = 'center'; ctx.fillText(t.icon, sx + 42, sy + 52);
+      ctx.fillStyle = t.stamp; ctx.font = `800 14px ${fontStack}`;
+      ctx.fillText(design.stampLabel, sx + 42, sy + 78);
+
+      const px = sx - 58, py = sy + 48;
+      ctx.save(); ctx.translate(px, py); ctx.rotate(-0.2);
+      ctx.strokeStyle = accent; ctx.globalAlpha = 0.72; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.arc(0, 0, 42, 0, Math.PI * 2); ctx.stroke();
+      ctx.fillStyle = accent; ctx.font = `800 14px ${fontStack}`;
+      ctx.fillText('마음 우체통', 0, -4);
+      ctx.font = `600 12px ${fontStack}`;
+      ctx.fillText(formatShortDate(pc.finalizedAt || pc.generatedAt || w.createdAt), 0, 14);
+      ctx.restore(); ctx.textAlign = 'left';
+
+      y += 90;
+      ctx.fillStyle = '#3A322B'; ctx.font = `600 ${empSize}px ${fontStack}`;
+      empLines.forEach(line => { ctx.fillText(line, left, y); y += 36; });
+      y += 18;
+
+      const drawBox = (label, lines) => {
+        const bh = boxH(lines);
+        ctx.fillStyle = t.soft; roundRectPath(ctx, left, y, contentW, bh, 16); ctx.fill();
+        ctx.fillStyle = accent; roundRectPath(ctx, left, y, 7, bh, 4); ctx.fill();
+        ctx.font = `800 17px ${fontStack}`;
+        ctx.fillText(label, left + 22, y + 27);
+        ctx.fillStyle = '#3A322B'; ctx.font = `500 21px ${fontStack}`;
+        let ly = y + 59;
+        lines.forEach(ln => {
+          const sm = String(ln || '').match(/^([1-9])[.)]\s*(.+)$/);
+          if (sm) {
+            const cx = left + 33, cy = ly - 7;
+            ctx.fillStyle = '#FFFFFF';
+            ctx.beginPath(); ctx.arc(cx, cy, 12, 0, Math.PI * 2); ctx.fill();
+            ctx.strokeStyle = accent; ctx.lineWidth = 2; ctx.stroke();
+            ctx.fillStyle = accent; ctx.font = `700 16px ${fontStack}`;
+            ctx.textAlign = 'center'; ctx.fillText(sm[1], cx, ly - 1); ctx.textAlign = 'left';
+            ctx.fillStyle = '#3A322B'; ctx.font = `500 21px ${fontStack}`;
+            ctx.fillText(sm[2], left + 54, ly);
+          } else {
+            ctx.fillText(ln, left + 22, ly);
+          }
+          ly += 31;
+        });
+        y += bh + 16;
+      };
+      drawBox('마음 정리 · 사건-감정-바람', sumLines);
+      drawBox(pc.isSafetyMode ? '꼭 기억해 주세요' : '생각 바꾸기 · ABC 응원', refLines);
+      drawBox(pc.isSafetyMode ? '도움 받을 수 있는 곳' : '작은 실천 제안', actLines);
+
+      const fy = H - pad - innerPad - 10;
+      ctx.strokeStyle = t.border; ctx.setLineDash([7, 6]); ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(left, fy - 42); ctx.lineTo(W - left, fy - 42); ctx.stroke(); ctx.setLineDash([]);
+
+      ctx.font = '800 19px "Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif';
+      const st = `${t.icon} ${pc.stamp || '언제나 응원해!'}`;
+      const sw = ctx.measureText(st).width + 32;
+      ctx.save(); ctx.translate(left, fy - 18); ctx.rotate(-0.03);
+      ctx.fillStyle = 'rgba(255,255,255,0.9)'; roundRectPath(ctx, 0, -18, sw, 40, 20); ctx.fill();
+      ctx.strokeStyle = t.stamp; ctx.lineWidth = 2.5; ctx.stroke();
+      ctx.fillStyle = t.stamp; ctx.fillText(st, 16, 9); ctx.restore();
+
+      ctx.fillStyle = '#6E6257'; ctx.textAlign = 'right';
+      ctx.font = '800 22px "Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif';
+      ctx.fillText(`보내는 사람: ${pc.sender || '담임선생님'}`, W - left, fy - 4);
+
+      const a = document.createElement('a');
+      a.href = canvas.toDataURL('image/png');
+      a.download = `마음엽서_${w.studentName}.png`;
+      document.body.appendChild(a); a.click(); a.remove();
+      showToast(`${w.studentName} 어린이의 엽서 이미지(PNG)를 저장했어요!`, 'success');
+    }
+
+    /* =====================================================================
+       Mode & PIN Handling
+       ===================================================================== */
+    function requestModeSwitch(targetMode) {
+      if (targetMode === 'student') { uiState.mode = 'student'; renderAll(); return; }
+      if (uiState.teacherUnlocked) { uiState.mode = 'teacher'; renderAll(); return; }
+      uiState.pinBuffer = '';
+      const kb = document.getElementById('pin-keyboard-input');
+      if (kb) kb.value = '';
+      document.getElementById('pin-error').textContent = '';
+      renderPinDots();
+      openModal('modal-pin');
+      setTimeout(() => { if (kb) kb.focus(); }, 100);
+    }
+    function renderPinDots() {
+      const len = Math.max(4, appState.settings.pin.length);
+      document.getElementById('pin-dots').innerHTML = Array.from({ length: len }, (_, i) =>
+        `<span class="pin-dot ${i < uiState.pinBuffer.length ? 'filled' : ''}"></span>`
+      ).join('');
+    }
+    function pressPinDigit(d) {
+      if (uiState.pinBuffer.length >= Math.max(4, appState.settings.pin.length)) return;
+      uiState.pinBuffer += d;
+      document.getElementById('pin-keyboard-input').value = uiState.pinBuffer;
+      renderPinDots();
+      if (uiState.pinBuffer.length === appState.settings.pin.length) setTimeout(() => verifyPin(uiState.pinBuffer), 100);
+    }
+    function clearPin() { uiState.pinBuffer = ''; document.getElementById('pin-keyboard-input').value = ''; document.getElementById('pin-error').textContent = ''; renderPinDots(); }
+    function backspacePin() { uiState.pinBuffer = uiState.pinBuffer.slice(0, -1); document.getElementById('pin-keyboard-input').value = uiState.pinBuffer; renderPinDots(); }
+    function submitPinInput() { verifyPin((document.getElementById('pin-keyboard-input').value || '').trim() || uiState.pinBuffer); }
+    function verifyPin(val) {
+      if (val === appState.settings.pin) {
+        uiState.teacherUnlocked = true; uiState.mode = 'teacher';
+        closeModal('modal-pin'); playChime('approve');
+        showToast('교사 모드가 열렸어요.', 'success'); renderAll();
+      } else {
+        document.getElementById('pin-error').textContent = 'PIN 번호가 맞지 않아요. 다시 확인해 주세요.';
+        uiState.pinBuffer = ''; document.getElementById('pin-keyboard-input').value = ''; renderPinDots();
+      }
+    }
+    function setTeacherTab(tab) { uiState.teacherTab = tab; renderTeacherView(); }
+
+    /* =====================================================================
+       Student Write & Submit (Private to Teacher)
+       ===================================================================== */
+    function renderWorryFormChips() {
+      document.getElementById('worry-category-chips').innerHTML = CATEGORIES.map(c => `
+        <button type="button" class="chip ${uiState.selectedCategory === c.id ? 'selected' : ''}" onclick="selectWorryCategory('${c.id}')">
+          <span>${c.icon}</span><span>${esc(c.label)}</span>
+        </button>
+      `).join('');
+      document.getElementById('worry-emotion-chips').innerHTML = EMOTIONS.map(e => `
+        <button type="button" class="chip emotion ${uiState.selectedEmotions.includes(e.id) ? 'selected' : ''}" onclick="toggleWorryEmotion('${e.id}')">
+          <span>${e.emoji}</span><span>${esc(e.id)}</span>
+        </button>
+      `).join('');
+    }
+    function selectWorryCategory(catId) { uiState.selectedCategory = catId; renderWorryFormChips(); }
+    function toggleWorryEmotion(emoId) {
+      const idx = uiState.selectedEmotions.indexOf(emoId);
+      if (idx >= 0) {
+        if (uiState.selectedEmotions.length === 1) { showToast('감정 태그를 최소 1개 골라 주세요.', 'warn'); return; }
+        uiState.selectedEmotions.splice(idx, 1);
+      } else {
+        uiState.selectedEmotions.push(emoId);
+      }
+      renderWorryFormChips();
+    }
+
+    function handleWorrySubmit(e) {
+      e.preventDefault();
+      const studentName = (document.getElementById('worry-name').value || '').trim();
+      const ev = (document.getElementById('worry-event').value || '').trim();
+      const wish = (document.getElementById('worry-wish').value || '').trim();
+
+      if (!studentName || !ev || !wish) { showToast('이름과 고민 내용을 모두 적어 주세요.', 'warn'); return; }
+      if (PHONE_REGEX.test(ev) || PHONE_REGEX.test(wish)) {
+        showToast('전화번호는 안전을 위해 적을 수 없어요. 지운 뒤 다시 보내주세요.', 'error');
+        return;
+      }
+
+      const risk = detectRiskKeywords(`${ev} ${wish}`);
+      const newWorry = {
+        id: 'w-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
+        studentName,
+        category: uiState.selectedCategory,
+        event: ev,
+        emotions: [...uiState.selectedEmotions],
+        wish,
+        status: 'pending',
+        safetyFlag: risk.isUrgent,
+        safetyHits: risk.hits,
+        createdAt: Date.now(),
+        analysis: null,
+        postcard: null
+      };
+      newWorry.analysis = analyzeWorry(newWorry);
+      newWorry.postcard = generateAutoPostcard(newWorry);
+
+      appState.worries.unshift(newWorry);
+      saveState();
+
+      document.getElementById('worry-name').value = '';
+      document.getElementById('worry-event').value = '';
+      document.getElementById('worry-wish').value = '';
+      updateCharCount('worry-event', 'event-char-count', 400);
+      updateCharCount('worry-wish', 'wish-char-count', 250);
+      document.getElementById('worry-safety-warning').classList.add('hidden');
+
+      playChime('send');
+      playEnvelopeAnimation('선생님께 마음 편지가 잘 도착했어요!');
+
+      const panel = document.getElementById('submit-confirmation-panel');
+      document.getElementById('worry-form-wrap').classList.add('hidden');
+      panel.classList.remove('hidden');
+      panel.innerHTML = `
+        <div class="confirm-letter-card">
+          <div style="font-size:2.8rem;margin-bottom:8px;">💌</div>
+          <h2 style="font-size:1.25rem;font-weight:800;margin-bottom:8px;">마음 편지가 선생님께 잘 도착했어요.</h2>
+          <p style="font-size:0.96rem;color:var(--text-sub);line-height:1.65;">
+            선생님이 <strong>${esc(studentName)}</strong>의 편지를 혼자서 조용히 읽고,<br/>
+            <strong>따뜻한 엽서로 직접 전해드릴게요.</strong>
+          </p>
+          <div style="margin-top:20px;">
+            <button type="button" class="btn btn-primary" onclick="resetWriteScreen()">✉️ 다른 편지 쓰기</button>
+          </div>
+          ${risk.isUrgent ? `
+            <div class="inline-urgent" style="text-align:left;margin-top:20px;">
+              <span style="font-size:1.2rem;">🛡️</span>
+              <div>
+                <strong>혹시 지금 많이 힘들거나 위험한가요?</strong><br/>
+                혼자 버티지 않아도 돼요. 이 이야기는 꼭 <strong>선생님이나 믿을 수 있는 어른께 직접 말씀드려 주세요.</strong><br/>
+                도움 전화: <strong>학교폭력신고 117</strong> · <strong>청소년전화 1388</strong>
+              </div>
+            </div>
+          ` : ''}
+        </div>
+      `;
+      renderAll();
+    }
+
+    function resetWriteScreen() {
+      document.getElementById('submit-confirmation-panel').classList.add('hidden');
+      document.getElementById('worry-form-wrap').classList.remove('hidden');
+    }
+
+    /* =====================================================================
+       Teacher Inbox: Review -> Finalize (Ready for Print) -> Handed Out
+       ===================================================================== */
+    function renderTeacherInbox() {
+      const pendingCount = appState.worries.filter(w => w.status === 'pending').length;
+      const readyCount = appState.worries.filter(w => w.status === 'ready').length;
+      const handedCount = appState.worries.filter(w => w.status === 'handed').length;
+      const badge = document.getElementById('teacher-pending-badge');
+      badge.textContent = pendingCount;
+      badge.classList.toggle('hidden', pendingCount === 0);
+
+      const filters = [
+        { id: 'pending', label: `검토 대기 (${pendingCount})` },
+        { id: 'ready', label: `출력 준비 (${readyCount})` },
+        { id: 'handed', label: `전달 완료 (${handedCount})` },
+        { id: 'all', label: `전체 (${appState.worries.length})` }
+      ];
+      document.getElementById('inbox-filter-chips').innerHTML = filters.map(f =>
+        `<button type="button" class="chip ${uiState.inboxFilter === f.id ? 'selected' : ''}" onclick="setInboxFilter('${f.id}')">${esc(f.label)}</button>`
+      ).join('');
+
+      const list = appState.worries
+        .filter(w => uiState.inboxFilter === 'all' ? true : w.status === uiState.inboxFilter)
+        .sort((a, b) => (b.safetyFlag ? 1 : 0) - (a.safetyFlag ? 1 : 0) || b.createdAt - a.createdAt);
+
+      const container = document.getElementById('teacher-inbox-content');
+      if (!list.length) {
+        container.innerHTML = `<div class="empty-state"><span class="emoji">🎉</span><div style="font-weight:800;">해당 상태의 편지가 없어요.</div></div>`;
+        return;
+      }
+      container.innerHTML = list.map(w => renderTeacherWorryCard(w)).join('');
+    }
+
+    function renderTeacherWorryCard(w) {
+      const cat = getCatMeta(w.category);
+      const an = w.analysis || analyzeWorry(w);
+      const icls = an.intensity === '주의' ? 'intensity-urgent' : (an.intensity === '높음' ? 'intensity-high' : (an.intensity === '보통' ? 'intensity-mid' : 'intensity-low'));
+      const statusPill = w.status === 'pending'
+        ? '<span class="pill pill-status-pending">검토 대기</span>'
+        : (w.status === 'ready' ? '<span class="pill pill-status-ready">🖨️ 출력 대기</span>' : '<span class="pill pill-status-handed">✓ 전달 완료</span>');
+
+      return `
+        <article class="card ${w.safetyFlag ? 'urgent' : (w.status === 'pending' ? 'pending' : (w.status === 'handed' ? 'handed' : ''))}" style="padding:18px;">
+          ${w.safetyFlag ? `
+            <div class="inline-urgent" style="margin-bottom:12px;">
+              <span style="font-size:1.15rem;">🚨</span>
+              <div>
+                <strong>주의 · 선생님 확인 필요</strong> (감지 키워드: ${(w.safetyHits || []).map(h => `<strong>${esc(h)}</strong>`).join(', ')})<br/>
+                자동 응답 엽서가 <strong>보호·안전 모드(117·1388 안내)</strong>로 준비되었습니다. 가능한 빨리 직접 상담해 주세요.
+              </div>
+            </div>
+          ` : ''}
+
+          <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
+            <div class="worry-author">
+              <div class="avatar-stamp">${esc(getInitial(w.studentName))}</div>
+              <div>
+                <div class="author-name">${esc(w.studentName)}</div>
+                <div class="author-meta">${formatDate(w.createdAt)}</div>
+              </div>
+            </div>
+            <div class="tag-row">
+              ${w.safetyFlag ? '<span class="pill pill-urgent">⚠ 주의</span>' : ''}
+              <span class="pill pill-cat-${cat.css}">${cat.icon} ${esc(cat.label)}</span>
+              ${statusPill}
+            </div>
+          </div>
+
+          <div class="tag-row" style="margin-bottom:10px;">
+            ${(w.emotions || []).map(em => `<span class="pill pill-emotion">${getEmoMeta(em).emoji} ${esc(em)}</span>`).join('')}
+          </div>
+
+          <div class="triad-box" style="margin-bottom:12px;">
+            <div class="triad-item event"><span class="triad-label">사건</span>${esc(w.event)}</div>
+            <div class="triad-item wish"><span class="triad-label">욕구·바람</span>${esc(w.wish)}</div>
+          </div>
+
+          <div class="insight-memo">
+            <div class="insight-memo-head">
+              <span>🧠 교사용 심층 분석 메모</span>
+              <span class="intensity-pill ${icls}">감정 강도: ${esc(an.intensity)}</span>
+            </div>
+            <div><strong>감지 상황:</strong> ${(an.tags || []).map(tag => `<span class="pill pill-emotion" style="margin-right:4px;">${esc(tag)}</span>`).join('')} · 대상: <strong>${esc(an.relationship || '친구')}</strong></div>
+            <div><strong>도덕 수업 연결:</strong> ${esc(an.moralKeyword || '비판단적 공감')}</div>
+            <div><strong>1:1 대화 추천 질문:</strong> “${esc(an.teacherQuestion || '')}”</div>
+          </div>
+
+          <div class="moderation-actions">
+            <button type="button" class="btn btn-amber btn-sm" onclick="openPostcardReviewModal('${w.id}')">
+              📬 ${w.status === 'pending' ? '엽서 검토 · 확정하기' : '엽서 보기 · 수정'}
+            </button>
+            ${w.status === 'pending'
+              ? `<button type="button" class="btn btn-primary btn-sm" onclick="markWorryStatus('${w.id}','ready')">✓ 검토 완료 · 출력 준비</button>`
+              : `<button type="button" class="btn btn-outline-sky btn-sm" onclick="uiState.activePostcardWorryId='${w.id}'; printActivePostcard()">🖨️ 엽서 인쇄</button>
+                 <button type="button" class="btn btn-soft btn-sm" onclick="downloadPostcardPNG('${w.id}')">🖼️ PNG 저장</button>
+                 <label class="handed-toggle">
+                   <input type="checkbox" ${w.status === 'handed' ? 'checked' : ''} onchange="toggleHanded('${w.id}', this.checked)" />
+                   <span>전달 완료</span>
+                 </label>`
+            }
+            <button type="button" class="btn btn-outline-rose btn-sm" onclick="deleteWorryPrompt('${w.id}')">삭제</button>
+          </div>
+        </article>
+      `;
+    }
+
+    function setInboxFilter(f) { uiState.inboxFilter = f; renderTeacherInbox(); }
+    function markWorryStatus(worryId, status) {
+      const w = appState.worries.find(item => item.id === worryId);
+      if (!w) return;
+      if (!w.postcard) w.postcard = generateAutoPostcard(w);
+      if (status === 'ready' || status === 'handed') w.postcard.finalizedAt = Date.now();
+      w.status = status;
+      saveState();
+      playChime('approve');
+      showToast(status === 'ready' ? '검토 완료! 출력 준비함에 담겼어요.' : '상태를 변경했어요.', 'success');
+      renderAll();
+    }
+    function toggleHanded(worryId, checked) {
+      const w = appState.worries.find(item => item.id === worryId);
+      if (!w) return;
+      w.status = checked ? 'handed' : 'ready';
+      saveState();
+      showToast(checked ? `${w.studentName} 어린이에게 전달 완료로 표시했어요.` : '출력 대기 상태로 되돌렸어요.', 'success');
+      renderAll();
+    }
+    function deleteWorryPrompt(worryId) {
+      openConfirmModal('편지 삭제', '이 편지와 엽서 데이터를 삭제할까요? 삭제 후에는 되돌릴 수 없어요.', () => {
+        appState.worries = appState.worries.filter(w => w.id !== worryId);
+        saveState(); showToast('삭제되었어요.'); renderAll();
+      }, '삭제');
+    }
+
+    /* =====================================================================
+       Teacher Postcard Review & Edit Modal
+       ===================================================================== */
+    function openPostcardReviewModal(worryId) {
+      const w = appState.worries.find(item => item.id === worryId);
+      if (!w) return;
+      if (!w.postcard) w.postcard = generateAutoPostcard(w);
+      uiState.reviewWorryId = worryId;
+      uiState.reviewDraft = JSON.parse(JSON.stringify(w.postcard));
+      document.getElementById('pc-review-title').textContent = `📮 엽서 검토 · 편집 · 확정 (${w.studentName})`;
+      renderPostcardReviewBody(w);
+      openModal('modal-postcard-review');
+    }
+
+    function renderPostcardReviewBody(w) {
+      const d = uiState.reviewDraft;
+      document.getElementById('pc-review-body').innerHTML = `
+        <div class="notice-box" style="margin-bottom:14px;">
+          기본 초안은 외부 API 키 없이 내장 분석기가 작성했습니다. 더 깊은 AI 문구가 필요하면 아래 <strong>[Gemini 프롬프트 복사]</strong>(실명 자동 제외) 또는 선택형 <strong>Gemini API 연결</strong>을 사용해 주세요.
+        </div>
+
+        ${w.safetyFlag ? `
+          <div class="inline-urgent" style="margin-bottom:14px;">
+            <span style="font-size:1.15rem;">🚨</span>
+            <div><strong>주의 편지입니다!</strong> 엽서 출력과 함께 학생을 조용한 공간에서 직접 만나 안전을 확인해 주세요.</div>
+          </div>
+        ` : ''}
+
+        <div class="review-layout">
+          <div style="display:grid;gap:12px;">
+            <div style="font-weight:800;font-size:0.9rem;">미리보기</div>
+            <div id="review-live-preview">${renderPostcardHTML(w, d)}</div>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+              <span id="review-design-badge" class="design-auto-badge">🎨 자동 적용된 디자인: ${esc(getDesignBadgeText(d))}</span>
+            </div>
+            <div>
+              <div style="font-size:0.8rem;font-weight:700;color:var(--text-sub);margin-bottom:6px;">엽서 분위기 테마 (자동 추천 · 직접 변경 가능)</div>
+              <div class="theme-swatch-row">
+                ${POSTCARD_THEMES.map(t => `
+                  <button type="button" class="theme-swatch ${getThemeMeta(d.theme).id === t.id ? 'active' : ''}" onclick="setReviewTheme('${t.id}')">
+                    <span class="dot" style="background:${t.dot};"></span><span>${t.label}</span>
+                  </button>
+                `).join('')}
+              </div>
+              <div class="design-controls-row">
+                <div class="design-select-wrap">
+                  <label for="rev-font-mood">글자체 분위기</label>
+                  <select id="rev-font-mood" onchange="setReviewDesignField('fontMood', this.value)">
+                    ${FONT_MOODS.map(f => `<option value="${f.id}" ${resolvePostcardDesign(d).fontMood.id === f.id ? 'selected' : ''}>${f.label}</option>`).join('')}
+                  </select>
+                </div>
+                <div class="design-select-wrap">
+                  <label for="rev-bg-pattern">배경 질감·패턴</label>
+                  <select id="rev-bg-pattern" onchange="setReviewDesignField('bgPattern', this.value)">
+                    ${BG_PATTERNS.map(p => `<option value="${p.id}" ${resolvePostcardDesign(d).bgPattern.id === p.id ? 'selected' : ''}>${p.label}</option>`).join('')}
+                  </select>
+                </div>
+                <div class="design-select-wrap">
+                  <label for="rev-stamp-label">우표 문구</label>
+                  <input type="text" id="rev-stamp-label" maxlength="10" value="${esc(resolvePostcardDesign(d).stampLabel)}" oninput="setReviewDesignField('stampLabel', this.value)" />
+                </div>
+              </div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-soft btn-sm" onclick="regenerateReviewDraft()">🔄 내장 분석 다시 생성</button>
+              ${appState.settings.geminiApiKey ? `<button type="button" id="btn-gemini-rewrite" class="btn btn-amber btn-sm" onclick="rewriteWithGeminiAPI()">✨ Gemini로 엽서 다시 쓰기</button>` : ''}
+              <button type="button" class="btn btn-outline-lavender btn-sm" onclick="copyGeminiPostcardPrompt()">📋 Gemini 프롬프트 복사</button>
+              <button type="button" class="btn btn-soft btn-sm" onclick="saveReviewDraftAndDownloadPNG()">🖼️ PNG 저장</button>
+              <button type="button" class="btn btn-soft btn-sm" onclick="printReviewDraft()">🖨️ 엽서 인쇄</button>
+            </div>
+          </div>
+
+          <div style="display:grid;gap:10px;">
+            <div>
+              <label class="field-label" style="margin-bottom:4px;">받는 사람 인사말</label>
+              <input type="text" id="rev-greeting" class="text-input" style="padding:8px 12px;" value="${esc(d.greeting || buildWarmSalutation(w, analyzeWorry(w), w.emotions || ['속상해요']))}" oninput="syncReviewField('greeting', this.value)" />
+            </div>
+            <div>
+              <label class="field-label" style="margin-bottom:4px;">공감 인사</label>
+              <textarea id="rev-empathy" class="textarea" style="min-height:80px;" oninput="syncReviewField('empathy', this.value)">${esc(d.empathy)}</textarea>
+            </div>
+            <div>
+              <label class="field-label" style="margin-bottom:4px;">마음 정리 (사건-감정-바람)</label>
+              <textarea id="rev-summary" class="textarea" style="min-height:66px;" oninput="syncReviewField('summary', this.value)">${esc(d.summary)}</textarea>
+            </div>
+            <div>
+              <label class="field-label" style="margin-bottom:4px;">생각 바꾸기 · ABC 응원</label>
+              <textarea id="rev-reframe" class="textarea" style="min-height:64px;" oninput="syncReviewField('reframe', this.value)">${esc(d.reframe)}</textarea>
+            </div>
+            <div>
+              <label class="field-label" style="margin-bottom:4px;">작은 실천 제안 / 도움 안내</label>
+              <textarea id="rev-actions" class="textarea" style="min-height:70px;" oninput="syncReviewField('actions', this.value)">${esc(d.actions)}</textarea>
+            </div>
+            <div class="input-row">
+              <div style="flex:1;min-width:140px;">
+                <label class="field-label" style="margin-bottom:4px;">응원 도장 문구</label>
+                <input type="text" id="rev-stamp" class="text-input" style="padding:8px 12px;" value="${esc(d.stamp || '')}" oninput="syncReviewField('stamp', this.value)" />
+              </div>
+              <div style="flex:1;min-width:140px;">
+                <label class="field-label" style="margin-bottom:4px;">보내는 사람</label>
+                <input type="text" id="rev-sender" class="text-input" style="padding:8px 12px;" value="${esc(d.sender || '')}" oninput="syncReviewField('sender', this.value)" />
+              </div>
+            </div>
+            <div class="card-soft" style="padding:12px;">
+              <div style="font-size:0.8rem;font-weight:800;color:#52467C;margin-bottom:6px;">✨ Gemini 응답 붙여넣기 (선택)</div>
+              <textarea id="gemini-paste-box" class="textarea" style="min-height:58px;font-size:0.84rem;" placeholder="Gemini 응답을 붙여넣고 반영 버튼을 누르면 공감 인사 칸에 들어갑니다."></textarea>
+              <div style="display:flex;justify-content:flex-end;margin-top:6px;">
+                <button type="button" class="btn btn-outline-lavender btn-sm" onclick="applyGeminiPaste()">초안에 반영하기</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="divider"></div>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-soft" onclick="closeModal('modal-postcard-review')">닫기</button>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="btn btn-outline-sky" onclick="finalizeReviewPostcard(false)">🖨️ 확정 · 출력 준비</button>
+            <button type="button" class="btn btn-primary" onclick="finalizeReviewPostcard(true)">✓ 확정 후 바로 인쇄하기</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function syncReviewField(field, val) {
+      if (!uiState.reviewDraft) return;
+      uiState.reviewDraft[field] = val;
+      const w = appState.worries.find(item => item.id === uiState.reviewWorryId);
+      if (w) document.getElementById('review-live-preview').innerHTML = renderPostcardHTML(w, uiState.reviewDraft);
+    }
+    function setReviewTheme(themeId) {
+      if (!uiState.reviewDraft) return;
+      const t = getThemeMeta(themeId);
+      uiState.reviewDraft.theme = t.id;
+      uiState.reviewDraft.fontMood = t.fontMood;
+      uiState.reviewDraft.bgPattern = t.bgPattern;
+      uiState.reviewDraft.stampLabel = t.stampLabel;
+      uiState.reviewDraft.accentColor = t.accent;
+      const w = appState.worries.find(item => item.id === uiState.reviewWorryId);
+      if (w) renderPostcardReviewBody(w);
+    }
+    function setReviewDesignField(field, val) {
+      if (!uiState.reviewDraft) return;
+      uiState.reviewDraft[field] = val;
+      const w = appState.worries.find(item => item.id === uiState.reviewWorryId);
+      if (w) {
+        const preview = document.getElementById('review-live-preview');
+        if (preview) preview.innerHTML = renderPostcardHTML(w, uiState.reviewDraft);
+        const badge = document.getElementById('review-design-badge');
+        if (badge) badge.textContent = `🎨 자동 적용된 디자인: ${getDesignBadgeText(uiState.reviewDraft)}`;
+      }
+    }
+    function regenerateReviewDraft() {
+      const w = appState.worries.find(item => item.id === uiState.reviewWorryId);
+      if (!w) return;
+      uiState.reviewDraft = generateAutoPostcard(w);
+      renderPostcardReviewBody(w);
+      showToast('초안을 다시 생성했어요.');
+    }
+    async function copyGeminiPostcardPrompt() {
+      const w = appState.worries.find(item => item.id === uiState.reviewWorryId);
+      if (!w) return;
+      const prompt = [
+        '당신은 초등학교 4학년 학생을 따뜻하게 돕는 도덕과 담임선생님입니다.',
+        '아래 고민(개인정보·실명 제외)을 읽고 학생에게 건넬 따뜻한 「마음 엽서」 문구를 작성해 주세요.',
+        '',
+        `- 카테고리: ${w.category}`,
+        `- 감정 태그: ${(w.emotions || []).join(', ')}`,
+        `- 사건: ${w.event}`,
+        `- 욕구·바람: ${w.wish}`,
+        '',
+        '[작성 조건]',
+        '1. 초등 4학년이 읽기 편한 다정하고 자연스러운 말투로 3~5문장.',
+        '2. 먼저 "그랬구나, ~했겠다"처럼 감정을 충분히 인정해 주세요.',
+        '3. ABC 생각 바꾸기 응원 한 줄과 오늘 해볼 수 있는 작은 행동 1~2가지를 포함해 주세요.',
+        '4. 쉼표(,)를 절대 쓰지 말고 짧은 문장과 마침표로 담임선생님이 직접 적은 것처럼 따뜻하고 자연스럽게 써 주세요.',
+        '5. 위험·안전 문제가 느껴지면 어른 연결과 117/1388 안내를 부드럽게 넣어 주세요.'
+      ].join('\n');
+      const ok = await copyTextSafe(prompt);
+      showToast(ok ? '실명을 제외한 Gemini 엽서 요청을 복사했어요!' : '복사에 실패했어요.', ok ? 'success' : 'warn');
+    }
+    function applyGeminiPaste() {
+      const val = (document.getElementById('gemini-paste-box')?.value || '').trim();
+      if (!val || !uiState.reviewDraft) { showToast('붙여넣은 문구가 없어요.', 'warn'); return; }
+      uiState.reviewDraft.empathy = stripCommas(val);
+      uiState.reviewDraft.source = 'teacher-gemini';
+      const w = appState.worries.find(item => item.id === uiState.reviewWorryId);
+      if (w) renderPostcardReviewBody(w);
+      showToast('Gemini 문구를 공감 인사 칸에 반영했어요!', 'success');
+    }
+    function saveReviewDraftAndDownloadPNG() {
+      const w = appState.worries.find(item => item.id === uiState.reviewWorryId);
+      if (!w || !uiState.reviewDraft) return;
+      w.postcard = JSON.parse(JSON.stringify(uiState.reviewDraft));
+      saveState(); downloadPostcardPNG(w.id);
+    }
+    function printReviewDraft() {
+      const w = appState.worries.find(item => item.id === uiState.reviewWorryId);
+      if (!w || !uiState.reviewDraft) return;
+      w.postcard = JSON.parse(JSON.stringify(uiState.reviewDraft));
+      saveState(); uiState.activePostcardWorryId = w.id; printActivePostcard();
+    }
+    function finalizeReviewPostcard(printNow) {
+      const w = appState.worries.find(item => item.id === uiState.reviewWorryId);
+      if (!w || !uiState.reviewDraft) return;
+      w.postcard = { ...JSON.parse(JSON.stringify(uiState.reviewDraft)), finalizedAt: Date.now() };
+      if (w.status === 'pending') w.status = 'ready';
+      saveState();
+      closeModal('modal-postcard-review');
+      playChime('approve');
+      showToast(`${w.studentName} 어린이의 엽서를 확정했어요!`, 'success');
+      renderAll();
+      if (printNow) {
+        uiState.activePostcardWorryId = w.id;
+        setTimeout(() => printActivePostcard(), 120);
+      }
+    }
+
+    /* =====================================================================
+       Optional Teacher-Only Gemini API
+       ===================================================================== */
+    function saveGeminiKey() {
+      const key = (document.getElementById('gemini-api-key-input').value || '').trim();
+      const model = document.getElementById('gemini-model-select').value || 'gemini-2.0-flash';
+      appState.settings.geminiApiKey = key;
+      appState.settings.geminiModel = model;
+      saveState(); renderTeacherSettings();
+      showToast(key ? '교사 전용 Gemini API 키를 브라우저에 저장했어요.' : 'API 키를 비웠어요.', 'success');
+    }
+    function clearGeminiKey() {
+      appState.settings.geminiApiKey = '';
+      saveState(); renderTeacherSettings();
+      showToast('저장된 API 키를 삭제했어요.');
+    }
+    async function rewriteWithGeminiAPI() {
+      if (uiState.mode !== 'teacher' || !uiState.teacherUnlocked) return;
+      const apiKey = (appState.settings.geminiApiKey || '').trim();
+      if (!apiKey) { showToast('설정 탭에서 Gemini API 키를 먼저 저장해 주세요.', 'warn'); return; }
+      const w = appState.worries.find(item => item.id === uiState.reviewWorryId);
+      if (!w) return;
+      const btn = document.getElementById('btn-gemini-rewrite');
+      const oldText = btn ? btn.textContent : '';
+      if (btn) { btn.disabled = true; btn.textContent = '작성 중…'; }
+      try {
+        const model = appState.settings.geminiModel || 'gemini-2.0-flash';
+        // Privacy: Never include student's real name in external API call!
+        const prompt = [
+          '당신은 초등학교 4학년 학생을 따뜻하게 돕는 도덕과 상담 선생님입니다.',
+          '아래 익명 고민을 읽고 비판단적 공감 대화와 ABC 생각 바꾸기를 담은 맞춤 마음 엽서를 JSON으로만 응답해 주세요. 쉼표(,)를 절대 쓰지 말고 짧은 문장과 마침표로 담임선생님이 직접 적은 것처럼 따뜻하고 자연스럽게 써 주세요.',
+          `카테고리: ${w.category}`,
+          `감정: ${(w.emotions || []).join(', ')}`,
+          `사건: ${w.event}`,
+          `바람: ${w.wish}`,
+          w.safetyFlag ? '주의: 위험/안전 신호가 감지되었으므로 보호·연결 어조와 117/1388 안내를 반드시 포함하세요.' : '',
+          '응답 JSON 형식: {"empathy":"2~3문장 공감","summary":"사건-감정-바람 1문장 정리","reframe":"ABC 생각 바꾸기 1~2문장","actions":"1. ...\\n2. ...","stamp":"짧은 응원 도장","theme":"comfort|calm|cool|digital|sunny|safety","fontMood":"gaegu|pen|dodum|gamja","bgPattern":"dots|cloud|wave|stars|sunbeam|double","stampLabel":"2~6자 우표 문구","accentColor":"#RRGGBB"}'
+        ].filter(Boolean).join('\n');
+
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { temperature: 0.7 } })
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        const rawText = data?.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('') || '';
+        const m = rawText.match(/\{[\s\S]*\}/);
+        if (!m) throw new Error('JSON parse failed');
+        const parsed = JSON.parse(m[0]);
+        if (parsed.empathy) uiState.reviewDraft.empathy = stripCommas(parsed.empathy);
+        if (parsed.summary) uiState.reviewDraft.summary = stripCommas(parsed.summary);
+        if (parsed.reframe) uiState.reviewDraft.reframe = stripCommas(parsed.reframe);
+        if (parsed.actions) uiState.reviewDraft.actions = stripCommas(parsed.actions);
+        if (parsed.stamp) uiState.reviewDraft.stamp = stripCommas(parsed.stamp);
+        if (parsed.theme && POSTCARD_THEMES.some(t => t.id === parsed.theme)) {
+          const gt = getThemeMeta(parsed.theme);
+          uiState.reviewDraft.theme = gt.id;
+          uiState.reviewDraft.fontMood = gt.fontMood;
+          uiState.reviewDraft.bgPattern = gt.bgPattern;
+          uiState.reviewDraft.stampLabel = gt.stampLabel;
+          uiState.reviewDraft.accentColor = gt.accent;
+        }
+        if (parsed.fontMood && FONT_MOODS.some(f => f.id === parsed.fontMood)) uiState.reviewDraft.fontMood = parsed.fontMood;
+        if (parsed.bgPattern && BG_PATTERNS.some(p => p.id === parsed.bgPattern)) uiState.reviewDraft.bgPattern = parsed.bgPattern;
+        if (parsed.stampLabel) uiState.reviewDraft.stampLabel = String(parsed.stampLabel).trim().slice(0, 10);
+        const validHex = sanitizeHexColor(parsed.accentColor);
+        if (validHex) uiState.reviewDraft.accentColor = validHex;
+        uiState.reviewDraft.source = 'teacher-gemini';
+        renderPostcardReviewBody(w);
+        showToast('Gemini가 내용과 어울리는 문구·색상·글자체·배경 디자인을 함께 추천했어요!', 'success');
+      } catch (err) {
+        showToast('Gemini 연결에 실패했어요. 인터넷·API 키를 확인하거나 프롬프트 복사 버튼을 이용해 주세요.', 'error');
+      } finally {
+        if (btn) { btn.disabled = false; btn.textContent = oldText; }
+      }
+    }
+
+    /* =====================================================================
+       Teacher Dashboard (Inline SVG Charts)
+       ===================================================================== */
+    function renderTeacherDashboard() {
+      const worries = appState.worries;
+      const total = worries.length;
+      const pending = worries.filter(w => w.status === 'pending').length;
+      const ready = worries.filter(w => w.status === 'ready').length;
+      const handed = worries.filter(w => w.status === 'handed').length;
+      const urgent = worries.filter(w => w.safetyFlag).length;
+
+      document.getElementById('dashboard-kpis').innerHTML = `
+        <div class="kpi-card"><div class="kpi-label">전체 마음 편지</div><div class="kpi-value">${total}</div><div class="kpi-sub">실명 비밀 상담</div></div>
+        <div class="kpi-card"><div class="kpi-label">검토 대기</div><div class="kpi-value" style="color:var(--amber-dark);">${pending}</div><div class="kpi-sub">${urgent ? `주의 표시 ${urgent}건` : '모두 일반 편지'}</div></div>
+        <div class="kpi-card"><div class="kpi-label">출력 준비</div><div class="kpi-value" style="color:var(--sky);">${ready}</div><div class="kpi-sub">인쇄·전달 대기 중</div></div>
+        <div class="kpi-card"><div class="kpi-label">전달 완료</div><div class="kpi-value" style="color:var(--sage-dark);">${handed}</div><div class="kpi-sub">${total ? Math.round((handed / total) * 100) : 0}% 전달 완료</div></div>
+      `;
+
+      const catCounts = CATEGORIES.map(c => ({ label: c.label, color: c.color, count: worries.filter(w => w.category === c.id).length }));
+      document.getElementById('chart-categories').innerHTML = buildHorizontalSvgChart(catCounts, total || 1);
+
+      const emoCounts = EMOTIONS.map(em => ({ label: `${em.emoji} ${em.id}`, color: em.color, count: worries.filter(w => (w.emotions || []).includes(em.id)).length }));
+      document.getElementById('chart-emotions').innerHTML = buildHorizontalSvgChart(emoCounts, emoCounts.reduce((a, b) => a + b.count, 0) || 1);
+
+      const sData = [
+        { label: '전달 완료', count: handed, color: '#4F7E68' },
+        { label: '출력 준비', count: ready, color: '#4A86B5' },
+        { label: '검토 대기', count: pending, color: '#D98A36' }
+      ];
+      const barW = 600, denom = total || 1;
+      let cx = 0;
+      const segs = sData.map(item => {
+        const w = (item.count / denom) * barW;
+        const rect = w > 0 ? `<rect x="${cx}" y="6" width="${w}" height="28" fill="${item.color}" />` : '';
+        cx += w; return rect;
+      }).join('');
+      document.getElementById('chart-status').innerHTML = `
+        <svg viewBox="0 0 ${barW} 40" width="100%" height="44" role="img" aria-label="엽서 처리 현황 차트">
+          <rect x="0" y="6" width="${barW}" height="28" rx="14" fill="#F2ECE1" />
+          <clipPath id="statusClip"><rect x="0" y="6" width="${barW}" height="28" rx="14" /></clipPath>
+          <g clip-path="url(#statusClip)">${segs}</g>
+        </svg>
+        <div style="display:flex;flex-wrap:wrap;gap:14px;margin-top:10px;font-size:0.86rem;">
+          ${sData.map(item => `
+            <span style="display:inline-flex;align-items:center;gap:6px;">
+              <span style="width:12px;height:12px;border-radius:4px;background:${item.color};display:inline-block;"></span>
+              <strong>${item.label}</strong> ${item.count}건 (${total ? Math.round((item.count / total) * 100) : 0}%)
+            </span>
+          `).join('')}
+        </div>
+      `;
+    }
+    function buildHorizontalSvgChart(items, denom) {
+      const rowH = 34, h = items.length * rowH + 8, labelW = 104, maxBarW = 220, svgW = 400;
+      return `<svg viewBox="0 0 ${svgW} ${h}" width="100%" style="max-height:240px;" role="img">${items.map((item, i) => {
+        const y = i * rowH + 6, pct = Math.round((item.count / denom) * 100), bw = item.count > 0 ? Math.max(8, (item.count / denom) * maxBarW) : 0;
+        return `<text x="0" y="${y + 17}" fill="#3A322B" font-size="13" font-weight="700">${esc(item.label)}</text>
+          <rect x="${labelW}" y="${y + 4}" width="${maxBarW}" height="18" rx="9" fill="#F4EFE6" />
+          ${bw > 0 ? `<rect x="${labelW}" y="${y + 4}" width="${bw}" height="18" rx="9" fill="${item.color}" />` : ''}
+          <text x="${labelW + maxBarW + 10}" y="${y + 17}" fill="#6E6257" font-size="12" font-weight="700">${item.count} (${pct}%)</text>`;
+      }).join('')}</svg>`;
+    }
+
+    /* =====================================================================
+       Settings, Export (with Auto Name-Masking for Gemini), QR
+       ===================================================================== */
+    function renderTeacherSettings() {
+      const gk = document.getElementById('gemini-api-key-input');
+      const gm = document.getElementById('gemini-model-select');
+      const gs = document.getElementById('gemini-key-status');
+      if (gk) gk.value = appState.settings.geminiApiKey || '';
+      if (gm) gm.value = appState.settings.geminiModel || 'gemini-2.0-flash';
+      if (gs) gs.textContent = appState.settings.geminiApiKey
+        ? `연결됨 (${appState.settings.geminiModel || 'gemini-2.0-flash'}) · 엽서 검토 창에 [Gemini로 엽서 다시 쓰기] 버튼이 표시됩니다.`
+        : '현재 키가 저장되어 있지 않습니다. 내장 분석기와 프롬프트 복사 모드로 동작합니다.';
+      const urlInput = document.getElementById('qr-url-input');
+      if (urlInput && !urlInput.dataset.initialized) {
+        urlInput.value = buildDefaultStudentUrl();
+        urlInput.dataset.initialized = 'true';
+      }
+      renderQR();
+    }
+    function buildDefaultStudentUrl() {
+      try {
+        const loc = window.location.href;
+        if (loc.startsWith('http://') || loc.startsWith('https://')) {
+          const u = new URL(loc); u.searchParams.set('mode', 'student'); return u.toString();
+        }
+      } catch (e) {}
+      return 'https://YOUR-USERNAME.github.io/mind-mailbox/?mode=student';
+    }
+    function changeTeacherPin() {
+      const val = (document.getElementById('new-pin-input').value || '').trim();
+      if (!/^\d{4,6}$/.test(val)) { showToast('PIN 번호는 숫자 4~6자리로 입력해 주세요.', 'warn'); return; }
+      appState.settings.pin = val; saveState();
+      document.getElementById('new-pin-input').value = '';
+      showToast('교사 모드 PIN이 변경되었어요.', 'success');
+    }
+    function exportCSV() {
+      const headers = ['작성일시', '이름(실명)', '카테고리', '사건', '감정태그', '욕구·바람', '안전주의', '처리상태', '엽서공감문구'];
+      const csvCell = v => `"${String(v == null ? '' : v).replace(/"/g, '""')}"`;
+      const rows = appState.worries.map(w => [
+        formatDate(w.createdAt), w.studentName, w.category, w.event,
+        (w.emotions || []).join(', '), w.wish, w.safetyFlag ? '주의' : '일반',
+        w.status === 'handed' ? '전달완료' : (w.status === 'ready' ? '출력준비' : '검토대기'),
+        w.postcard ? w.postcard.empathy : ''
+      ].map(csvCell).join(','));
+      triggerDownload('\uFEFF' + [headers.map(csvCell).join(','), ...rows].join('\r\n'), '우리반_마음우체통_상담목록.csv', 'text/csv;charset=utf-8;');
+      showToast('학생별 CSV 파일을 다운로드했어요.', 'success');
+    }
+    function exportJSON() {
+      triggerDownload(JSON.stringify(appState, null, 2), '우리반_마음우체통_백업.json', 'application/json;charset=utf-8;');
+      showToast('JSON 백업 파일을 저장했어요.', 'success');
+    }
+    function importJSON(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result));
+          if (!parsed || !Array.isArray(parsed.worries)) throw new Error('invalid');
+          appState = {
+            settings: {
+              pin: (parsed.settings && /^\d{4,6}$/.test(parsed.settings.pin)) ? parsed.settings.pin : appState.settings.pin,
+              soundEnabled: parsed.settings && typeof parsed.settings.soundEnabled === 'boolean' ? parsed.settings.soundEnabled : appState.settings.soundEnabled,
+              geminiApiKey: (parsed.settings && typeof parsed.settings.geminiApiKey === 'string') ? parsed.settings.geminiApiKey : '',
+              geminiModel: (parsed.settings && typeof parsed.settings.geminiModel === 'string') ? parsed.settings.geminiModel : 'gemini-2.0-flash'
+            },
+            worries: parsed.worries
+          };
+          saveState(); renderAll(); showToast('백업 데이터를 불러왔어요.', 'success');
+        } catch (err) {
+          showToast('올바른 JSON 백업 파일이 아니에요.', 'error');
+        }
+        e.target.value = '';
+      };
+      reader.readAsText(file, 'utf-8');
+    }
+    function triggerDownload(content, filename, mime) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = filename; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    // Automatically masks real names before external AI paste!
+    function buildMaskedGeminiSummary() {
+      const worries = appState.worries;
+      const catMap = {}, emoMap = {};
+      worries.forEach(w => {
+        catMap[w.category] = (catMap[w.category] || 0) + 1;
+        (w.emotions || []).forEach(em => { emoMap[em] = (emoMap[em] || 0) + 1; });
+      });
+      const maskText = (txt, name) => {
+        if (!txt) return '';
+        let out = String(txt);
+        if (name && name.trim().length >= 2) out = out.split(name.trim()).join('[이름 가림]');
+        return out;
+      };
+      const lines = worries.map((w, i) =>
+        `학생${i + 1}. [${w.category}${w.safetyFlag ? '/주의' : ''}] 감정(${(w.emotions || []).join(', ')}) | 사건: ${maskText(w.event, w.studentName)} | 바람: ${maskText(w.wish, w.studentName)}`
+      ).join('\n');
+
+      return [
+        '당신은 초등학교 도덕과 및 생활지도를 돕는 교사용 보조 AI입니다.',
+        '아래는 학생 실명을 모두 가린(학생1, 학생2…) 우리 반 「마음 우체통」 요약 데이터입니다.',
+        '',
+        `[기본 통계] 총 ${worries.length}건 (안전 주의: ${worries.filter(w => w.safetyFlag).length}건)`,
+        `- 카테고리 분포: ${Object.entries(catMap).map(([k, v]) => `${k} ${v}건`).join(', ') || '없음'}`,
+        `- 감정 태그 분포: ${Object.entries(emoMap).map(([k, v]) => `${k} ${v}건`).join(', ') || '없음'}`,
+        '',
+        '[실명 가림 고민 목록 (사건 → 감정 → 욕구/바람)]',
+        lines || '(등록된 편지 없음)',
+        '',
+        '[요청 사항]',
+        '1. 우리 반 학생들이 자주 느끼는 고민 주제와 감정 경향을 3~4줄로 요약해 주세요.',
+        '2. 학급 전체 지도 또는 다음 도덕 수업에서 활용할 수 있는 따뜻한 활동/발문 3가지를 제안해 주세요.',
+        '3. 안전 주의 편지가 있을 때 교사가 유의할 상담 포인트를 덧붙여 주세요.'
+      ].join('\n');
+    }
+
+    function openGeminiPromptModal() {
+      document.getElementById('gemini-prompt-text').value = buildMaskedGeminiSummary();
+      openModal('modal-gemini');
+    }
+    async function copyGeminiPrompt() {
+      const ok = await copyTextSafe(document.getElementById('gemini-prompt-text').value);
+      showToast(ok ? '실명을 가린 Gemini 분석 요청을 복사했어요!' : '복사에 실패했어요.', ok ? 'success' : 'warn');
+    }
+    async function copyStudentURL() {
+      const ok = await copyTextSafe((document.getElementById('qr-url-input').value || '').trim());
+      showToast(ok ? '학생 접속 URL을 복사했어요!' : '복사에 실패했어요.', ok ? 'success' : 'warn');
+    }
+    function loadSampleDataPrompt() {
+      openConfirmModal('예시 데이터 넣기', '시연용 초등 고민 편지 5건(검토 대기·출력 준비·전달 완료·안전 주의)을 다시 불러올까요?', () => {
+        appState.worries = createSampleData(); saveState(); renderAll();
+        showToast('예시 데이터 5건을 불러왔어요.', 'success');
+      }, '불러오기');
+    }
+    function resetAllDataPrompt() {
+      openConfirmModal('전체 데이터 초기화', '실제 수업을 위해 모든 편지와 엽서 데이터를 비울까요?', () => {
+        appState.worries = []; saveState(); renderAll();
+        showToast('모든 데이터를 비웠어요.');
+      }, '모두 비우기');
+    }
+
+    /* =====================================================================
+       Pure-JS Inline SVG QR Generator (Byte mode, ECC Level L, V1-V6)
+       ===================================================================== */
+    const QR_CAP_L = [0, 17, 32, 53, 78, 106, 134];
+    const QR_EC_CODEWORDS_L = [0, 7, 10, 15, 20, 26, 18];
+    const QR_NUM_BLOCKS_L = [0, 1, 1, 1, 1, 1, 2];
+    const QR_TOTAL_CODEWORDS = [0, 26, 44, 70, 100, 134, 172];
+    const QR_ALIGN = [[], [], [6, 18], [6, 22], [6, 26], [6, 30], [6, 34]];
+    const GF_EXP = new Uint8Array(512), GF_LOG = new Uint8Array(256);
+    (() => { let x = 1; for (let i = 0; i < 255; i++) { GF_EXP[i] = x; GF_LOG[x] = i; x <<= 1; if (x & 0x100) x ^= 0x11d; } for (let i = 255; i < 512; i++) GF_EXP[i] = GF_EXP[i - 255]; })();
+    function gfMul(a, b) { return (a === 0 || b === 0) ? 0 : GF_EXP[GF_LOG[a] + GF_LOG[b]]; }
+    function rsGenerator(deg) { let p = [1]; for (let i = 0; i < deg; i++) { const n = new Array(p.length + 1).fill(0); for (let j = 0; j < p.length; j++) { n[j] ^= p[j]; n[j + 1] ^= gfMul(p[j], GF_EXP[i]); } p = n; } return p; }
+    function rsCompute(data, ec) { const g = rsGenerator(ec); const r = new Uint8Array(data.length + ec); r.set(data, 0); for (let i = 0; i < data.length; i++) { const c = r[i]; if (c !== 0) for (let j = 0; j < g.length; j++) r[i + j] ^= gfMul(g[j], c); } return Array.from(r.slice(data.length)); }
+    function utf8Bytes(str) { const out = []; for (let i = 0; i < str.length; i++) { const c = str.charCodeAt(i); if (c < 0x80) out.push(c); else if (c < 0x800) out.push(0xc0 | (c >> 6), 0x80 | (c & 0x3f)); else out.push(0xe0 | (c >> 12), 0x80 | ((c >> 6) & 0x3f), 0x80 | (c & 0x3f)); } return out; }
+    function makeQRMatrix(text) {
+      const bytes = utf8Bytes(text);
+      let ver = 0; for (let v = 1; v <= 6; v++) if (bytes.length <= QR_CAP_L[v]) { ver = v; break; }
+      if (!ver) return null;
+      const dataTotal = QR_TOTAL_CODEWORDS[ver] - QR_EC_CODEWORDS_L[ver] * QR_NUM_BLOCKS_L[ver];
+      const bits = [], push = (v, l) => { for (let i = l - 1; i >= 0; i--) bits.push((v >> i) & 1); };
+      push(0b0100, 4); push(bytes.length, 8); bytes.forEach(b => push(b, 8));
+      const maxBits = dataTotal * 8;
+      for (let i = 0; i < 4 && bits.length < maxBits; i++) bits.push(0);
+      while (bits.length % 8 !== 0) bits.push(0);
+      const cw = []; for (let i = 0; i < bits.length; i += 8) { let b = 0; for (let k = 0; k < 8; k++) b = (b << 1) | bits[i + k]; cw.push(b); }
+      const pads = [0xec, 0x11]; let pi = 0; while (cw.length < dataTotal) cw.push(pads[pi++ % 2]);
+      const nb = QR_NUM_BLOCKS_L[ver], ecl = QR_EC_CODEWORDS_L[ver], bs = Math.floor(dataTotal / nb);
+      const db = [], eb = []; for (let b = 0; b < nb; b++) { const s = cw.slice(b * bs, (b + 1) * bs); db.push(s); eb.push(rsCompute(s, ecl)); }
+      const fb = []; for (let i = 0; i < bs; i++) for (let b = 0; b < nb; b++) fb.push(db[b][i]); for (let i = 0; i < ecl; i++) for (let b = 0; b < nb; b++) fb.push(eb[b][i]);
+      const size = 17 + 4 * ver;
+      const mod = Array.from({ length: size }, () => new Array(size).fill(null));
+      const fn = Array.from({ length: size }, () => new Array(size).fill(false));
+      const set = (r, c, v, isF) => { if (r < 0 || c < 0 || r >= size || c >= size) return; mod[r][c] = v ? 1 : 0; if (isF) fn[r][c] = true; };
+      const drawF = (r0, c0) => { for (let r = -1; r <= 7; r++) for (let c = -1; c <= 7; c++) { const inb = r >= 0 && r <= 6 && c >= 0 && c <= 6; set(r0 + r, c0 + c, inb && (r === 0 || r === 6 || c === 0 || c === 6 || (r >= 2 && r <= 4 && c >= 2 && c <= 4)), true); } };
+      drawF(0, 0); drawF(0, size - 7); drawF(size - 7, 0);
+      for (let i = 8; i < size - 8; i++) { set(6, i, i % 2 === 0, true); set(i, 6, i % 2 === 0, true); }
+      const ac = QR_ALIGN[ver];
+      if (ac.length) { const last = ac[ac.length - 1]; for (const r of ac) for (const c of ac) { if ((r === 6 && c === 6) || (r === 6 && c === last) || (r === last && c === 6)) continue; for (let dr = -2; dr <= 2; dr++) for (let dc = -2; dc <= 2; dc++) set(r + dr, c + dc, Math.max(Math.abs(dr), Math.abs(dc)) !== 1, true); } }
+      set(4 * ver + 9, 8, true, true);
+      for (let i = 0; i < 9; i++) if (i !== 6) { fn[8][i] = true; fn[i][8] = true; }
+      for (let i = 0; i < 8; i++) { fn[8][size - 1 - i] = true; fn[size - 1 - i][8] = true; }
+      const stream = []; fb.forEach(b => { for (let i = 7; i >= 0; i--) stream.push((b >> i) & 1); });
+      let si = 0, up = true;
+      for (let col = size - 1; col >= 1; col -= 2) {
+        if (col === 6) col--;
+        for (let ri = 0; ri < size; ri++) {
+          const r = up ? size - 1 - ri : ri;
+          for (let dx = 0; dx < 2; dx++) { const c = col - dx; if (!fn[r][c]) { const bit = si < stream.length ? stream[si++] : 0; mod[r][c] = bit ^ ((r + c) % 2 === 0 ? 1 : 0); } }
+        }
+        up = !up;
+      }
+      const fmt = 0x77c4, gf = i => (fmt >> i) & 1, hp = [0, 1, 2, 3, 4, 5, 7, 8];
+      for (let i = 0; i < 8; i++) mod[8][hp[i]] = gf(14 - i);
+      for (let i = 0; i < 7; i++) mod[i === 6 ? 7 : (7 - i)][8] = gf(i);
+      mod[8][7] = gf(8);
+      for (let i = 0; i < 7; i++) mod[size - 1 - i][8] = gf(14 - i);
+      for (let i = 0; i < 8; i++) mod[8][size - 8 + i] = gf(7 - i);
+      return mod;
+    }
+    function renderQR() {
+      const container = document.getElementById('qr-svg-container');
+      const caption = document.getElementById('qr-caption');
+      const input = document.getElementById('qr-url-input');
+      if (!container || !input) return;
+      const url = (input.value || '').trim();
+      const mat = makeQRMatrix(url);
+      if (!mat) {
+        container.innerHTML = `<div style="width:184px;height:184px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:0.82rem;color:#9C3A41;background:#FCEEF0;border-radius:12px;padding:12px;">주소가 너무 길어요. (134자 이하 권장)</div>`;
+        return;
+      }
+      const size = mat.length, quiet = 3, total = size + quiet * 2;
+      let paths = '';
+      for (let r = 0; r < size; r++) for (let c = 0; c < size; c++) if (mat[r][c]) paths += `M${c + quiet},${r + quiet}h1v1h-1z`;
+      container.innerHTML = `<svg viewBox="0 0 ${total} ${total}" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges"><rect width="${total}" height="${total}" fill="#FFFFFF"/><path d="${paths}" fill="#2F2923"/></svg>`;
+      if (caption) caption.textContent = url.includes('YOUR-USERNAME') ? '배포 후 GitHub Pages 주소를 입력하면 실제 QR이 생성돼요.' : '스캔하면 학생 전용 편지 화면으로 열려요.';
+    }
+
+    /* =====================================================================
+       Master Render
+       ===================================================================== */
+    function renderTeacherView() {
+      ['inbox', 'dashboard', 'settings'].forEach(t => {
+        document.getElementById(`tab-teacher-${t}`).classList.toggle('active', uiState.teacherTab === t);
+        document.getElementById(`teacher-panel-${t}`).classList.toggle('hidden', uiState.teacherTab !== t);
+      });
+      renderTeacherInbox();
+      if (uiState.teacherTab === 'dashboard') renderTeacherDashboard();
+      if (uiState.teacherTab === 'settings') renderTeacherSettings();
+    }
+    function renderAll() {
+      const isTeacher = uiState.mode === 'teacher';
+      document.getElementById('view-student').classList.toggle('hidden', isTeacher);
+      document.getElementById('view-teacher').classList.toggle('hidden', !isTeacher);
+      document.getElementById('btn-mode-student').classList.toggle('active', !isTeacher);
+      document.getElementById('btn-mode-teacher').classList.toggle('teacher-active', isTeacher);
+      document.getElementById('header-subtitle').textContent = isTeacher
+        ? '교사 검토 모드 · 실명 편지 확인, 엽서 확정·출력·전달 관리'
+        : '오직 선생님과 나만 보는 비밀 편지 · 따뜻한 엽서 답장';
+      renderSoundButton();
+      renderWorryFormChips();
+      if (isTeacher) renderTeacherView();
+    }
+
+    (function init() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        if (params.get('mode') === 'student') uiState.mode = 'student';
+      } catch (e) {}
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
