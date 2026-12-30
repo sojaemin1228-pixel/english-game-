@@ -543,7 +543,8 @@
         mv: h.moving ? 1 : 0, wk: Math.round((h.walkT % 100) * 10) / 10,
         a: Math.round((h.atkAnim || 0) * 100) / 100, ad: Math.round((h.atkDir || 0) * 100) / 100,
         dt: h.dashT > 0 ? 1 : 0, fl: h.flash > 0.02 ? 1 : 0, lv: h.level || M4.save.level,
-        g: Math.round(h.remote ? (h.gauge || 0) : (h.slot === M4.active ? M4.quizGauge : (h.gauge || 0)))
+        g: Math.round(h.remote ? (h.gauge || 0) : (h.slot === M4.active ? M4.quizGauge : (h.gauge || 0))),
+        pl: h.remote ? (Number(h.petLv) || 1) : ((M4.petLvOf && M4.petLvOf((h.eq || M4.save.equipped || {}).pet)) || 1)
       }));
       const enemies = [];
       for (const e of M4.enemies) {
@@ -930,6 +931,7 @@
         h.name = hs.n; h.level = hs.lv || 1;
         if (h.cls !== hs.c) { h.cls = hs.c; h.clsDef = D.CLASSES[hs.c] || D.CLASSES.knight; }
         h.eq = this.sanitizeEq(hs.eq);
+        if (hs.pl !== undefined) h.petLv = Math.max(1, Math.min(10, Number(hs.pl) || 1));
         if (hs.en && typeof hs.en === 'object') {
           h.enh = {};
           for (const k of ['weapon', 'shield', 'boots', 'ring']) h.enh[k] = Math.max(0, Math.min(10, Number(hs.en[k]) || 0));

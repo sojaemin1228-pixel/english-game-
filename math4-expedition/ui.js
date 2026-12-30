@@ -11,7 +11,7 @@
   let el = {};
   const startState = { profiles: [], partySize: 3, subject: 'all', unitFilter: 'all', ai: true, sound: true };
   let quiz = null;
-  let shopTab = 'cos', shopNpc = null, lastBox = null, lastShopTabShown = null;
+  let shopTab = 'cos', shopNpc = null, lastBox = null, lastPetEgg = null, lastShopTabShown = null;
 
   /* ============================================================ 작은 도우미 */
   function toast(msg, type) {
@@ -594,24 +594,46 @@
     const owned = M4.save.owned[cat].includes(it.id);
     const equipped = M4.save.equipped[cat] === it.id;
     const rar = D.RARITY[it.rarity] || D.RARITY.common;
-    const ok = M4.afford(it.price);
+    const price = (M4.priceOf ? M4.priceOf(cat, it.id) : it.price) || it.price || {};
+    const deal = (!owned && M4.dealOf) ? M4.dealOf(cat, it.id) : null;
+    const ok = M4.afford(price);
     let btn;
     if (equipped) btn = `<button type="button" class="ic-btn on" disabled>✓ 장착 중</button>`;
     else if (owned) btn = `<button type="button" class="ic-btn" data-act="buyItem" data-cat="${cat}" data-id="${it.id}">장착하기</button>`;
     else btn = `<button type="button" class="ic-btn ${ok ? '' : 'poor'}" data-act="buyItem" data-cat="${cat}" data-id="${it.id}">구매하기</button>`;
+    const petLv = (cat === 'pet' && owned && it.id !== 'p0' && M4.petLvOf) ? M4.petLvOf(it.id) : 0;
+    const petStage = petLv ? M4.petStage(petLv) : 0;
     return `<div class="item-card ${equipped ? 'equipped' : ''}" style="--rc:${rar.color}" data-card="${cat}:${it.id}">
-      ${equipped ? '<span class="ic-badge">장착 중</span>' : (owned ? '<span class="ic-badge" style="background:#64748b">보유</span>' : '')}
+      ${equipped ? '<span class="ic-badge">장착 중</span>' : (owned ? '<span class="ic-badge" style="background:#64748b">보유</span>' : (deal ? '<span class="ic-badge" style="background:#f59e0b">오늘 -' + deal.off + '%</span>' : ''))}
       <div class="ic-icon">${it.icon}</div>
       <div class="ic-name">${esc(it.name)}</div>
-      <div class="ic-rar">${rar.name}</div>
+      <div class="ic-rar">${rar.name}${petLv ? ' · Lv.' + petLv + (petStage === 2 ? ' ✨각성' : petStage === 1 ? ' 🌈진화' : '') : ''}</div>
       ${it.desc ? `<div class="ic-desc">${esc(it.desc)}</div>` : ''}
-      ${!owned && !isFree(it.price) ? `<div class="ic-price ${ok ? '' : 'no'}">${priceHTML(it.price)}</div>` : '<div class="ic-price">&nbsp;</div>'}
+      ${!owned && !isFree(price) ? `<div class="ic-price ${ok ? '' : 'no'}">${deal ? `<s style="opacity:.55">${priceHTML(it.price)}</s> ` : ''}${priceHTML(price)}</div>` : '<div class="ic-price">&nbsp;</div>'}
       ${btn}
     </div>`;
   }
+  function htmlDeals() {
+    const deals = M4.dailyDeals ? M4.dailyDeals() : [];
+    if (!deals.length) return '';
+    const cards = deals.map(d => {
+      const it = M4.findItem(d.cat, d.id); if (!it) return '';
+      const rar = D.RARITY[it.rarity] || D.RARITY.common;
+      const owned = M4.save.owned[d.cat].includes(d.id);
+      const price = M4.priceOf(d.cat, d.id);
+      const ok = M4.afford(price);
+      const catName = (D.COS_INFO[d.cat] || D.EQUIP_INFO[d.cat] || {}).name || d.cat;
+      return `<div class="deal-card" style="--rc:${rar.color}">
+        <div class="dc-icon">${it.icon}</div>
+        <div class="dc-main"><div class="dc-name">${esc(it.name)}</div><div class="dc-sub">${catName} · ${rar.name} · <b style="color:#fde047">오늘 -${d.off}%</b> ${owned ? '· 보유' : `<s style="opacity:.55">${priceHTML(it.price)}</s> ${priceHTML(price)}`}</div></div>
+        ${owned ? '<span class="dc-owned">✓</span>' : `<button type="button" class="ic-btn ${ok ? '' : 'poor'}" data-act="buyItem" data-cat="${d.cat}" data-id="${d.id}">구매</button>`}
+      </div>`;
+    }).join('');
+    return `<div class="shop-sec deals-sec"><div class="sec-title">🔥 오늘의 특가 진열대 <small>매일 바뀌는 영웅·전설 4종 · 15% 할인!</small></div><div class="deal-strip">${cards}</div></div>`;
+  }
   function htmlCos() {
-    const head = `<div class="shop-hero-note">✨ <b>미리보기 캐릭터</b>가 지금 입은 모습 그대로예요. 아이템을 누르면 바로 입어 보여요!</div>`;
-    return head + D.COS_KEYS.map(k => {
+    const head = `<div class="shop-hero-note">✨ <b>미리보기 캐릭터</b>가 지금 입은 모습 그대로예요. 아이템을 누르면 바로 입어 보여요! 🐾 펫 성장은 <b>펫 탭</b>에서!</div>`;
+    return htmlDeals() + head + D.COS_KEYS.map(k => {
       const info = D.COS_INFO[k];
       const all = D.COSMETICS[k];
       const have = all.filter(it => M4.save.owned[k].includes(it.id)).length;
@@ -663,7 +685,7 @@
         </button>
       </div>`;
     }).join('') || '<div class="shop-empty">🔮 아직 가진 마법이 없어요 — [마법] 탭에서 먼저 배워 보세요!</div>';
-    return `<div class="shop-hero-note">🔨 <b>장비 강화</b>는 실패해도 장비가 부서지지 않아요! 실패할 때마다 성공 확률이 <b>+12%</b>씩 쌓여요.</div>
+    return `<div class="shop-hero-note">🔨 <b>장비 강화</b>는 실패해도 장비가 부서지지 않아요! 실패할 때마다 성공 확률이 <b>+${Math.round(D.ENHANCE.pityStep * 100)}%</b>씩 쌓여요.</div>
       <div class="shop-sec"><div class="sec-title">⚔️ 장비 강화 <small>+${D.ENHANCE.max}까지 · 골드와 ⭐별조각 사용</small></div>${rows}</div>
       <div class="shop-sec"><div class="sec-title">🔮 마법 레벨업 <small>레벨마다 위력·범위가 커지고 색이 화려해져요</small></div>${skills}</div>`;
   }
@@ -739,6 +761,60 @@
     }).join('');
     return note + `<div class="shop-sec"><div class="sec-title">🔮 마법 스킬 <small>구매 후 E 슬롯에 장착하면 전투에서 발동!</small></div><div class="shop-grid">${cards}</div></div>`;
   }
+  function rateLine(id) {
+    const r = D.BOX_RATES[id]; if (!r) return '';
+    const nm = { coin: '코인', gem: '보석', rare: '희귀', epic: '영웅', legend: '전설' };
+    return Object.keys(r).map(k => nm[k] + ' ' + r[k] + '%').join(' · ');
+  }
+  function htmlPet() {
+    const s = M4.save;
+    const eqId = s.equipped.pet || 'p5';
+    const eqDef = M4.petDef(eqId) || {};
+    const eqLv = M4.petLvOf(eqId) || 0;
+    const info = M4.petAbilityInfo(eqId);
+    const egg = D.PET_EGG;
+    const pity = D.GACHA.petLegendPity - (Number(s.petEggPity) || 0);
+    const nextEpic = D.GACHA.petEpicEvery - ((Number(s.petEggTotal) || 0) % D.GACHA.petEpicEvery);
+    const pets = (D.COSMETICS.pet || []).filter(it => it.id !== 'p0');
+    const ownedCount = pets.filter(it => s.owned.pet.includes(it.id)).length;
+    const cards = pets.map(it => {
+      const owned = s.owned.pet.includes(it.id);
+      const equipped = eqId === it.id;
+      const lv = owned ? M4.petLvOf(it.id) : 0;
+      const rar = D.RARITY[it.rarity] || D.RARITY.common;
+      const price = M4.priceOf('pet', it.id);
+      const ok = M4.afford(price);
+      const inf = owned ? M4.petAbilityInfo(it.id) : null;
+      const stage = owned ? M4.petStage(lv) : 0;
+      const cost = owned ? M4.feedPetCost(it.id) : null;
+      const canFeed = owned && lv < D.PET_LV.max && cost && M4.afford(cost);
+      let btn;
+      if (equipped) btn = `<button type="button" class="ic-btn on" disabled>✓ 함께하는 중</button>`;
+      else if (owned) btn = `<button type="button" class="ic-btn" data-act="equipPet" data-id="${it.id}">🐾 함께하기</button>`;
+      else if (isFree(it.price)) btn = `<button type="button" class="ic-btn" data-act="buyItem" data-cat="pet" data-id="${it.id}">무료로 받기</button>`;
+      else btn = `<button type="button" class="ic-btn ${ok ? '' : 'poor'}" data-act="buyItem" data-cat="pet" data-id="${it.id}">입양하기</button>`;
+      const feedBtn = (owned && lv < D.PET_LV.max) ? `<button type="button" class="ic-btn feed ${canFeed ? '' : 'poor'}" data-act="feedPet" data-id="${it.id}">🍖 먹이 주기<br><small>Lv.${lv}→${lv + 1} · ${priceHTML(cost)}</small></button>` : (owned ? `<button type="button" class="ic-btn on" disabled>✓ MAX Lv.${D.PET_LV.max}</button>` : '');
+      return `<div class="item-card pet-card ${equipped ? 'equipped' : ''}" style="--rc:${rar.color}" data-card="pet:${it.id}">
+        ${equipped ? '<span class="ic-badge">함께하는 중</span>' : (owned ? '<span class="ic-badge" style="background:#64748b">보유</span>' : '')}
+        <div class="ic-icon">${it.icon}</div>
+        <div class="ic-name">${esc(it.name)}</div>
+        <div class="ic-rar">${rar.name}${owned ? ' · Lv.' + lv + (stage === 2 ? ' ✨각성' : stage === 1 ? ' 🌈진화' : '') : ''}</div>
+        <div class="ic-desc">${esc(it.abilityName || '')} — ${esc(owned && inf ? inf.text : (it.desc || ''))}</div>
+        ${!owned ? `<div class="ic-price ${ok ? '' : 'no'}">${isFree(it.price) ? '무료' : priceHTML(price)}</div>` : '<div class="ic-price">&nbsp;</div>'}
+        ${btn}${feedBtn}
+      </div>`;
+    }).join('');
+    return `<div class="shop-hero-note">🐾 <b>${eqDef.icon || ''} ${esc(eqDef.name || '없음')}</b>${eqLv ? ' Lv.' + eqLv : ''}${info ? ' · ' + esc(info.text) : ''} — 펫은 영웅을 졸졸 따라다니며 싸움을 도와요! <b>Lv.5·Lv.10에서 진화!</b></div>
+      <div class="shop-sec"><div class="sec-title">🥚 펫 알 뽑기 <small>${rateLine('petEgg')} · 전설 확정까지 ${pity}회 · 영웅+ 확정까지 ${nextEpic}회</small></div>
+        <div class="box-wrap">
+          <div class="box-card star"><div class="bc-icon">🥚</div><div class="bc-name">${egg.name}</div><div class="bc-desc">희귀·영웅·전설 펫이 나와요! 5회마다 영웅+ · 10회째 전설 확정! (중복 펫은 별조각 대환급)</div>
+            <button type="button" class="btn-primary" data-act="openPetEgg" ${M4.afford(egg.price) ? '' : 'disabled'}>${priceHTML(egg.price)}로 알 뽑기</button></div>
+          <div class="box-card daily"><div class="bc-icon">🐾</div><div class="bc-name">보유 펫</div><div class="bc-desc">${ownedCount} / ${pets.length}마리 — 아래에서 펫을 고르고 🍖 먹이를 주면 성장해요!</div></div>
+        </div>
+        ${lastPetEgg ? `<div class="box-result" style="border-color:${(D.RARITY[lastPetEgg.rarity] || D.RARITY.common).color}"><div class="br-icon">${lastPetEgg.icon}</div><div class="br-title">${esc(lastPetEgg.title)}</div><div class="br-desc">${esc(lastPetEgg.desc)}</div></div>` : ''}
+      </div>
+      <div class="shop-sec"><div class="sec-title">🐾 펫 도감 <small>희귀할수록 강하고, 레벨이 오르면 능력이 커져요</small></div><div class="shop-grid pet-grid">${cards}</div></div>`;
+  }
   function htmlBox() {
     const s = M4.save;
     const dailyDone = s.dailyClaimed === M4.todayKey();
@@ -746,14 +822,18 @@
     const canStreak = M4.canClaimStreak();
     const remain = Math.max(0, 3 - Math.max(0, streak - claimed));
     const cb = D.BOXES.coinBox, gb = D.BOXES.gemBox, sb = D.BOXES.starBox;
-    const pity = 10 - (Number(s.boxPity) || 0);
+    const pity = D.GACHA.starLegendPity - (Number(s.boxPity) || 0);
+    const rareNext = D.GACHA.starRareEvery - ((Number(s.starCount) || 0) % D.GACHA.starRareEvery);
+    const freeReady = M4.canFreePull ? M4.canFreePull() : false;
     return `<div class="shop-sec"><div class="sec-title">🎁 뽑기 <small>카드를 뒤집어 새 아이템을 뽑아요!</small></div>
       <div class="box-wrap">
-        <div class="box-card star"><div class="bc-icon">🌟</div><div class="bc-name">${sb.name}</div><div class="bc-desc">${sb.desc}<br><b>전설 확정까지 ${pity}회</b> 남았어요</div>
+        <div class="box-card star"><div class="bc-icon">🌟</div><div class="bc-name">${sb.name}</div><div class="bc-desc">${sb.desc}<br><b>전설 확정까지 ${pity}회</b> · <b>희귀+ 확정까지 ${rareNext}회</b><br><span style="opacity:.8">${rateLine('starBox')}</span></div>
           <button type="button" class="btn-primary" data-act="openBox" data-id="starBox" ${M4.afford(sb.price) ? '' : 'disabled'}>${priceHTML(sb.price)}로 뽑기</button></div>
-        <div class="box-card"><div class="bc-icon">🎁</div><div class="bc-name">${cb.name}</div><div class="bc-desc">${cb.desc}</div>
+        <div class="box-card daily"><div class="bc-icon">🎟️</div><div class="bc-name">오늘의 무료 뽑기</div><div class="bc-desc">하루 한 번! 🌟 별빛 뽑기 1회를 <b>공짜로</b>! (천장 카운터에도 쌓여요)</div>
+          <button type="button" class="btn-primary" data-act="claimFreePull" ${freeReady ? '' : 'disabled'}>${freeReady ? '🎟️ 무료로 뽑기!' : '✓ 오늘은 이미 뽑았어요'}</button></div>
+        <div class="box-card"><div class="bc-icon">🎁</div><div class="bc-name">${cb.name}</div><div class="bc-desc">${cb.desc}<br><span style="opacity:.8">${rateLine('coinBox')}</span></div>
           <button type="button" class="btn-primary" data-act="openBox" data-id="coinBox" ${M4.afford(cb.price) ? '' : 'disabled'}>🪙 150 코인으로 열기</button></div>
-        <div class="box-card"><div class="bc-icon">💎</div><div class="bc-name">${gb.name}</div><div class="bc-desc">${gb.desc}</div>
+        <div class="box-card"><div class="bc-icon">💎</div><div class="bc-name">${gb.name}</div><div class="bc-desc">${gb.desc}<br><span style="opacity:.8">${rateLine('gemBox')}</span></div>
           <button type="button" class="btn-primary" data-act="openBox" data-id="gemBox" ${M4.afford(gb.price) ? '' : 'disabled'}>💎 25 보석으로 열기</button></div>
       </div>
       ${lastBox ? `<div class="box-result" style="border-color:${(D.RARITY[lastBox.rarity] || D.RARITY.common).color}"><div class="br-icon">${lastBox.icon}</div><div class="br-title">${esc(lastBox.title)}</div><div class="br-desc">${esc(lastBox.desc)}</div></div>` : ''}
@@ -783,6 +863,7 @@
     else if (shopTab === 'forge') body.innerHTML = htmlForge();
     else if (shopTab === 'stat') body.innerHTML = htmlStat();
     else if (shopTab === 'magic') body.innerHTML = htmlMagic();
+    else if (shopTab === 'pet') body.innerHTML = htmlPet();
     else body.innerHTML = htmlBox();
     if (forceScrollTop || lastShopTabShown !== shopTab) body.scrollTop = 0;
     lastShopTabShown = shopTab;
@@ -856,6 +937,10 @@
       else if (act === 'buySkill') { M4.buySkill(b.dataset.id); refreshShop(); }
       else if (act === 'equipSkill') { M4.equipSkill(b.dataset.id); refreshShop(); }
       else if (act === 'openBox') { const res = M4.openBox(b.dataset.id); if (res) { lastBox = res; showGacha(res); refreshShop(); } }
+      else if (act === 'claimFreePull') { const res = M4.claimFreePull(); if (res) { lastBox = res; showGacha(res); refreshShop(); } }
+      else if (act === 'openPetEgg') { const res = M4.openPetEgg(); if (res) { lastPetEgg = res; showGacha(res); refreshShop(); } }
+      else if (act === 'feedPet') { M4.feedPet(b.dataset.id); refreshShop(); }
+      else if (act === 'equipPet') { if (M4.equipPet(b.dataset.id)) { const pd = M4.petDef(b.dataset.id); toast('🐾 ' + (pd ? pd.icon + ' ' + pd.name : '펫') + '와 함께 출발!', 'good'); } refreshShop(); }
       else if (act === 'enhance') {
         const r = M4.enhance(b.dataset.cat);
         if (r && r.ok) { toast('🔨 강화 성공! <b>+' + r.level + '</b> (' + b.dataset.cat + ') — 능력치가 올라갔어요!', 'good'); }

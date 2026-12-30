@@ -116,7 +116,11 @@
       { id: 'h3', name: '마법사 모자', icon: '🎩', price: { coins: 140 }, rarity: 'rare', art: 'wizhat' },
       { id: 'h4', name: '사냥꾼의 깃모자', icon: '🪶', price: { coins: 140 }, rarity: 'rare', art: 'feather' },
       { id: 'h5', name: '용 뿔 투구', icon: '😈', price: { coins: 300 }, rarity: 'epic', art: 'hornhelm' },
-      { id: 'h6', name: '왕관', icon: '👑', price: { coins: 520 }, rarity: 'legend', art: 'crown' }
+      { id: 'h6', name: '왕관', icon: '👑', price: { coins: 520 }, rarity: 'legend', art: 'crown' },
+      { id: 'h7', name: '별빛 티아라', icon: '💎', price: { coins: 380 }, rarity: 'epic', art: 'tiara' },
+      { id: 'h8', name: '무지개 삿갓', icon: '🌈', price: { coins: 420, gems: 3 }, rarity: 'epic', art: 'rainhat' },
+      { id: 'h9', name: '용왕의 뿔 왕관', icon: '🐉', price: { coins: 600, gems: 8 }, rarity: 'legend', art: 'dragoncrown' },
+      { id: 'h10', name: '은하 마법 모자', icon: '🌌', price: { gems: 14 }, rarity: 'legend', art: 'galaxyhat' }
     ],
     eyes: [
       { id: 'ey0', name: '기본 눈빛', icon: '🙂', price: {}, rarity: 'common', art: 'none' },
@@ -124,7 +128,10 @@
       { id: 'ey2', name: '별눈', icon: '🌟', price: { coins: 160 }, rarity: 'rare', art: 'star' },
       { id: 'ey3', name: '고양이 눈', icon: '😺', price: { coins: 220 }, rarity: 'epic', art: 'cat' },
       { id: 'ey4', name: '불꽃 눈', icon: '🔥', price: { coins: 300, gems: 4 }, rarity: 'epic', art: 'flame' },
-      { id: 'ey5', name: '무지개 눈', icon: '🌈', price: { gems: 12 }, rarity: 'legend', art: 'rainbow' }
+      { id: 'ey5', name: '무지개 눈', icon: '🌈', price: { gems: 12 }, rarity: 'legend', art: 'rainbow' },
+      { id: 'ey6', name: '하트 눈', icon: '💖', price: { coins: 280 }, rarity: 'epic', art: 'heart' },
+      { id: 'ey7', name: '용의 눈', icon: '🐲', price: { coins: 360, gems: 4 }, rarity: 'epic', art: 'dragon' },
+      { id: 'ey8', name: '은하 눈', icon: '🌌', price: { gems: 15 }, rarity: 'legend', art: 'galaxy' }
     ],
     hair: [
       { id: 'hr0', name: '기본 머리', icon: '🧑', price: {}, rarity: 'common', art: 'basic' },
@@ -132,7 +139,10 @@
       { id: 'hr2', name: '롱 헤어', icon: '💇', price: { coins: 70 }, rarity: 'common', art: 'long' },
       { id: 'hr3', name: '트윈테일', icon: '👧', price: { coins: 90 }, rarity: 'rare', art: 'twin' },
       { id: 'hr4', name: '삐죽 머리', icon: '🦔', price: { coins: 80 }, rarity: 'common', art: 'buzz' },
-      { id: 'hr5', name: '별빛 머리', icon: '✨', price: { coins: 220 }, rarity: 'epic', art: 'star' }
+      { id: 'hr5', name: '별빛 머리', icon: '✨', price: { coins: 220 }, rarity: 'epic', art: 'star' },
+      { id: 'hr6', name: '무지개 트윈테일', icon: '🦄', price: { coins: 260 }, rarity: 'epic', art: 'rainbowtwin' },
+      { id: 'hr7', name: '불꽃 갈기', icon: '🔥', price: { coins: 340, gems: 3 }, rarity: 'epic', art: 'flamehair' },
+      { id: 'hr8', name: '은하수 롱헤어', icon: '🌠', price: { gems: 12 }, rarity: 'legend', art: 'galaxyhair' }
     ],
     cape: [
       { id: 'c0', name: '없음', icon: '➖', price: {}, rarity: 'common', art: 'none' },
@@ -140,26 +150,41 @@
       { id: 'c2', name: '바람의 망토', icon: '🌬️', price: { coins: 120 }, rarity: 'rare', art: 'wind', color: '#38bdf8' },
       { id: 'c3', name: '별빛 오라', icon: '✨', price: { coins: 230 }, rarity: 'epic', art: 'staraura', color: '#c084fc' },
       { id: 'c4', name: '불꽃 오라', icon: '🔥', price: { coins: 230 }, rarity: 'epic', art: 'fireaura', color: '#fb923c' },
-      { id: 'c5', name: '용의 날개 망토', icon: '🦇', price: { coins: 500 }, rarity: 'legend', art: 'dragonwing', color: '#7c3aed' }
+      { id: 'c5', name: '용의 날개 망토', icon: '🦇', price: { coins: 500 }, rarity: 'legend', art: 'dragonwing', color: '#7c3aed' },
+      { id: 'c6', name: '무지개 망토', icon: '🌈', price: { coins: 380 }, rarity: 'epic', art: 'rainbowcape', color: '#f472b6' },
+      { id: 'c7', name: '천둥 망토', icon: '⚡', price: { coins: 420 }, rarity: 'epic', art: 'thundercape', color: '#fde047' },
+      { id: 'c8', name: '은하수 망토', icon: '🌌', price: { coins: 620, gems: 8 }, rarity: 'legend', art: 'galaxycape', color: '#818cf8' },
+      { id: 'c9', name: '피닉스 불꽃 망토', icon: '🔥', price: { gems: 14 }, rarity: 'legend', art: 'phoenixcape', color: '#fb923c' }
     ],
     wings: [
       { id: 'wg0', name: '없음', icon: '➖', price: {}, rarity: 'common', art: 'none' },
       { id: 'wg1', name: '나비 날개', icon: '🦋', price: { coins: 180 }, rarity: 'rare', art: 'butterfly', color: '#f9a8d4' },
       { id: 'wg2', name: '천사 날개', icon: '🕊️', price: { coins: 280, gems: 3 }, rarity: 'epic', art: 'angel', color: '#e0f2fe' },
-      { id: 'wg3', name: '별빛 날개', icon: '🌌', price: { gems: 10 }, rarity: 'legend', art: 'starwing', color: '#c4b5fd' }
+      { id: 'wg3', name: '별빛 날개', icon: '🌌', price: { gems: 10 }, rarity: 'legend', art: 'starwing', color: '#c4b5fd' },
+      { id: 'wg4', name: '불꽃 날개', icon: '🔥', price: { coins: 420 }, rarity: 'epic', art: 'firewing', color: '#fb923c' },
+      { id: 'wg5', name: '얼음 결정 날개', icon: '❄️', price: { coins: 420 }, rarity: 'epic', art: 'icewing', color: '#7dd3fc' },
+      { id: 'wg6', name: '무지개 날개', icon: '🌈', price: { coins: 640, gems: 8 }, rarity: 'legend', art: 'rainbowwing', color: '#f9a8d4' },
+      { id: 'wg7', name: '황금 용 날개', icon: '🐉', price: { gems: 15 }, rarity: 'legend', art: 'goldwing', color: '#fbbf24' }
     ],
     aura: [
       { id: 'au0', name: '없음', icon: '➖', price: {}, rarity: 'common', art: 'none' },
       { id: 'au1', name: '초록 생기', icon: '🍀', price: { coins: 150 }, rarity: 'rare', art: 'leaf', color: '#4ade80' },
       { id: 'au2', name: '불꽃 오라', icon: '🔥', price: { coins: 260, gems: 3 }, rarity: 'epic', art: 'flame', color: '#fb923c' },
-      { id: 'au3', name: '무지개 오라', icon: '🌈', price: { gems: 14 }, rarity: 'legend', art: 'rainbow', color: '#f9a8d4' }
+      { id: 'au3', name: '무지개 오라', icon: '🌈', price: { gems: 14 }, rarity: 'legend', art: 'rainbow', color: '#f9a8d4' },
+      { id: 'au4', name: '별빛 오라', icon: '🌟', price: { coins: 320 }, rarity: 'epic', art: 'star', color: '#c084fc' },
+      { id: 'au5', name: '바다 오라', icon: '🌊', price: { coins: 320 }, rarity: 'epic', art: 'ocean', color: '#38bdf8' },
+      { id: 'au6', name: '용암 오라', icon: '🌋', price: { coins: 420, gems: 4 }, rarity: 'epic', art: 'lava', color: '#fb7185' },
+      { id: 'au7', name: '황금 신성 오라', icon: '👑', price: { gems: 16 }, rarity: 'legend', art: 'gold', color: '#fde047' }
     ],
     trail: [
       { id: 'tr0', name: '없음', icon: '➖', price: {}, rarity: 'common', art: 'none' },
       { id: 'tr1', name: '반짝 별가루', icon: '✨', price: { coins: 120 }, rarity: 'rare', art: 'spark', color: '#fde047' },
       { id: 'tr2', name: '꽃잎 발자국', icon: '🌸', price: { coins: 180 }, rarity: 'rare', art: 'petal', color: '#f9a8d4' },
       { id: 'tr3', name: '무지개 잔상', icon: '🌈', price: { coins: 260, gems: 2 }, rarity: 'epic', art: 'rainbow', color: '#a5f3fc' },
-      { id: 'tr4', name: '별똥별', icon: '🌠', price: { gems: 9 }, rarity: 'legend', art: 'comet', color: '#fde68a' }
+      { id: 'tr4', name: '별똥별', icon: '🌠', price: { gems: 9 }, rarity: 'legend', art: 'comet', color: '#fde68a' },
+      { id: 'tr5', name: '별빛 깃털', icon: '🪶', price: { coins: 300 }, rarity: 'epic', art: 'starfeather', color: '#e9d5ff' },
+      { id: 'tr6', name: '얼음꽃 발자국', icon: '❄️', price: { coins: 260 }, rarity: 'rare', art: 'iceflower', color: '#bae6fd' },
+      { id: 'tr7', name: '무지개 별똥별', icon: '🌈', price: { gems: 12 }, rarity: 'legend', art: 'rainbowcomet', color: '#fde68a' }
     ],
     title: [
       { id: 'ti0', name: '칭호 없음', icon: '➖', price: {}, rarity: 'common', art: 'none', label: '' },
@@ -167,14 +192,26 @@
       { id: 'ti2', name: '퀴즈 달인', icon: '🧠', price: { coins: 220 }, rarity: 'rare', art: 'badge', label: '🧠 퀴즈 달인' },
       { id: 'ti3', name: '몬스터 사냥꾼', icon: '🏹', price: { coins: 300 }, rarity: 'rare', art: 'badge', label: '🏹 사냥꾼' },
       { id: 'ti4', name: '별빛 영웅', icon: '🌟', price: { coins: 420, gems: 4 }, rarity: 'epic', art: 'badge', label: '🌟 별빛 영웅' },
-      { id: 'ti5', name: '전설의 대장', icon: '👑', price: { gems: 15 }, rarity: 'legend', art: 'badge', label: '👑 전설의 대장' }
+      { id: 'ti5', name: '전설의 대장', icon: '👑', price: { gems: 15 }, rarity: 'legend', art: 'badge', label: '👑 전설의 대장' },
+      { id: 'ti6', name: '별빛 대장장이', icon: '🔨', price: { coins: 480, gems: 4 }, rarity: 'epic', art: 'badge', label: '🔨 대장장이' },
+      { id: 'ti7', name: '별을 잇는 모험가', icon: '✨', price: { coins: 420 }, rarity: 'epic', art: 'badge', label: '✨ 모험가' },
+      { id: 'ti8', name: '전설의 별빛 수호자', icon: '🌠', price: { coins: 700, gems: 9 }, rarity: 'legend', art: 'badge', label: '🌠 수호자' },
+      { id: 'ti9', name: '시간의 지배자', icon: '⏳', price: { gems: 16 }, rarity: 'legend', art: 'badge', label: '⏳ 지배자' }
     ],
     pet: [
       { id: 'p0', name: '없음', icon: '➖', price: {}, rarity: 'common', art: 'none' },
-      { id: 'p1', name: '아기 고양이', icon: '🐱', price: { coins: 90 }, rarity: 'common', art: 'cat' },
-      { id: 'p2', name: '숲의 요정', icon: '🧚', price: { coins: 150 }, rarity: 'rare', art: 'fairy' },
-      { id: 'p3', name: '아기 용', icon: '🐥', price: { coins: 220 }, rarity: 'epic', art: 'dragon' },
-      { id: 'p4', name: '별빛 유니콘', icon: '🦄', price: { coins: 260 }, rarity: 'epic', art: 'unicorn' }
+      { id: 'p5', name: '슬라임 뽀삐', icon: '🟢', price: {}, rarity: 'common', art: 'slime', ability: 'magnet', abilityName: '코인 자석', color: '#4ade80', desc: '무료 기본 펫! 가까운 코인을 끌어당겨요' },
+      { id: 'p1', name: '아기 고양이', icon: '🐱', price: { coins: 140 }, rarity: 'common', art: 'cat', ability: 'coin', abilityName: '행운 냥이', color: '#fb923c', desc: '코인과 퀴즈 보상을 조금 더 줘요' },
+      { id: 'p2', name: '숲의 요정', icon: '🧚', price: { coins: 260 }, rarity: 'rare', art: 'fairy', ability: 'heal', abilityName: '회복의 가루', color: '#f9a8d4', desc: '가끔 파티의 체력을 회복시켜 줘요' },
+      { id: 'p6', name: '구름 강아지 몽이', icon: '☁️', price: { coins: 280 }, rarity: 'rare', art: 'cloudpup', ability: 'speed', abilityName: '바람 발바닥', color: '#bae6fd', desc: '이동속도가 빨라져요' },
+      { id: 'p7', name: '불꽃 여우 루비', icon: '🦊', price: { coins: 320 }, rarity: 'rare', art: 'fox', ability: 'attack', abilityName: '불꽃 발사', color: '#fb923c', desc: '가까운 적에게 불꽃을 쏘아 공격해요' },
+      { id: 'p3', name: '아기 용', icon: '🐥', price: { coins: 480 }, rarity: 'epic', art: 'dragon', ability: 'attack', abilityName: '화염 브레스', color: '#ef4444', desc: '적에게 화염구를 날려 공격해요' },
+      { id: 'p8', name: '별빛 부엉이 아롱', icon: '🦉', price: { coins: 520, gems: 3 }, rarity: 'epic', art: 'owl', ability: 'quiz', abilityName: '현명한 눈', color: '#a78bfa', desc: '퀴즈를 맞히면 코인과 경험치를 더 줘요' },
+      { id: 'p9', name: '보물 고양이 금이', icon: '🐈', price: { coins: 560, gems: 3 }, rarity: 'epic', art: 'treasurecat', ability: 'magnet', abilityName: '보물 자석', color: '#fbbf24', desc: '코인을 아주 멀리서도 끌어당겨요' },
+      { id: 'p10', name: '천둥 호랑이 번개', icon: '🐯', price: { coins: 620, gems: 4 }, rarity: 'epic', art: 'tiger', ability: 'attack', abilityName: '천둥 번개', color: '#fde047', desc: '적에게 번개 구슬을 빠르게 쏘아요' },
+      { id: 'p4', name: '별빛 유니콘', icon: '🦄', price: { coins: 700, gems: 5 }, rarity: 'epic', art: 'unicorn', ability: 'speed', abilityName: '별빛 질주', color: '#c4b5fd', desc: '별빛처럼 빠르게 달려요' },
+      { id: 'p11', name: '아기 별룡 루미', icon: '🌟', price: { coins: 900, gems: 10 }, rarity: 'legend', art: 'stardragon', ability: 'attack', abilityName: '별빛 숨결', color: '#fde047', desc: '강한 별빛 구슬을 쏘아 공격해요' },
+      { id: 'p12', name: '전설 피닉스 솔라', icon: '🔥', price: { gems: 18 }, rarity: 'legend', art: 'phoenix', ability: 'heal', abilityName: '불사조의 눈물', color: '#fb923c', desc: '파티의 체력을 크게 회복시켜요' }
     ],
     color: [
       { id: 'sc0', name: '기본(직업색)', icon: '🎨', price: {}, rarity: 'common', art: 'default', hex: null },
@@ -182,7 +219,10 @@
       { id: 'sc2', name: '하늘', icon: '🩵', price: { coins: 30 }, rarity: 'common', art: 'tint', hex: '#38bdf8' },
       { id: 'sc3', name: '민트', icon: '🍀', price: { coins: 30 }, rarity: 'common', art: 'tint', hex: '#2dd4bf' },
       { id: 'sc4', name: '골드', icon: '🌟', price: { coins: 120 }, rarity: 'rare', art: 'tint', hex: '#f59e0b' },
-      { id: 'sc5', name: '그림자', icon: '🌑', price: { coins: 150 }, rarity: 'epic', art: 'tint', hex: '#475569' }
+      { id: 'sc5', name: '그림자', icon: '🌑', price: { coins: 150 }, rarity: 'epic', art: 'tint', hex: '#475569' },
+      { id: 'sc6', name: '별빛 실버', icon: '🤍', price: { coins: 220 }, rarity: 'epic', art: 'tint', hex: '#e2e8f0' },
+      { id: 'sc7', name: '무지개', icon: '🌈', price: { coins: 500, gems: 8 }, rarity: 'legend', art: 'rainbow', hex: '#f472b6' },
+      { id: 'sc8', name: '심연의 별', icon: '🌌', price: { gems: 14 }, rarity: 'legend', art: 'tint', hex: '#4338ca' }
     ]
   };
 
@@ -390,9 +430,50 @@
 
   /* ------------------------------------------------------------- 뽑기 */
   const BOXES = {
-    coinBox: { id: 'coinBox', name: '행운의 코인 상자', icon: '🎁', price: { coins: 150 }, desc: '코인·보석·꾸미기 아이템이 랜덤으로!' },
-    gemBox:  { id: 'gemBox',  name: '전설의 보석 상자', icon: '💎', price: { gems: 25 }, desc: '영웅·전설 등급 보상 확률 UP!' },
-    starBox: { id: 'starBox', name: '별빛 뽑기', icon: '🌟', price: { coins: 120, shards: 6 }, desc: '천장 10회 — 10번 안에 전설 확정! (중복은 별조각으로 환급)' }
+    coinBox: { id: 'coinBox', name: '행운의 코인 상자', icon: '🎁', price: { coins: 150 }, desc: '코인·보석·꾸미기 아이템이 랜덤! 희귀+ 확률 UP' },
+    gemBox:  { id: 'gemBox',  name: '전설의 보석 상자', icon: '💎', price: { gems: 25 }, desc: '영웅·전설 등급 보상 확률 대폭 UP!' },
+    starBox: { id: 'starBox', name: '별빛 뽑기', icon: '🌟', price: { coins: 120, shards: 6 }, desc: '10회 천장 — 10번 안에 전설 확정! 5회마다 희귀+ 확정! (중복은 별조각 환급)' }
+  };
+
+  /* ------------------------------------------------------------- 뽑기 확률표 (%) */
+  /* 각 상자 합계 = 100. rare/epic/legend 는 꾸미기·장비 아이템 등급 확률 */
+  const BOX_RATES = {
+    coinBox: { coin: 42, gem: 14, rare: 26, epic: 14, legend: 4 },
+    gemBox:  { coin: 20, gem: 12, rare: 18, epic: 32, legend: 18 },
+    starBox: { coin: 24, gem: 10, rare: 26, epic: 26, legend: 14 },
+    petEgg:  { rare: 55, epic: 32, legend: 13 }
+  };
+  /* 별빛 뽑기·펫 알 보장 규칙 */
+  const GACHA = {
+    starLegendPity: 10,    /* 별빛 뽑기 10회째 전설 확정 */
+    starRareEvery: 5,      /* 별빛 뽑기 5회마다 희귀+ 확정 */
+    petEpicEvery: 5,       /* 펫 알 5회마다 영웅+ 확정 */
+    petLegendPity: 10,     /* 펫 알 10회째 전설 확정 */
+    dupShards: { common: 6, rare: 14, epic: 28, legend: 65 },
+    dupCoins: { common: 90, rare: 130, epic: 180, legend: 260 },
+    petDupShards: { common: 8, rare: 16, epic: 36, legend: 85 },
+    petDupCoins: { common: 60, rare: 100, epic: 150, legend: 240 }
+  };
+  /* ------------------------------------------------------------- 펫 성장 */
+  const PET_LV = {
+    max: 10,
+    evoLevels: [5, 10],   /* Lv.5·Lv.10 진화 */
+    feedCost: lv => ({ coins: 40 + lv * 30, shards: 1 + Math.floor(lv / 3) }),
+    /* 능력치: 레벨에 따라 선형 성장 */
+    magnetPer: 26,        /* 자석형: 레벨당 자석 반경 +26 */
+    spdPctPer: 0.025,     /* 속도형: 레벨당 이동속도 +2.5% */
+    atkCdBase: 2.4, atkCdPer: 0.09, atkCdMin: 0.9,
+    atkMultBase: 0.45, atkMultPer: 0.10,
+    healCdBase: 11, healCdPer: 0.5, healCdMin: 5,
+    healPctBase: 0.035, healPctPer: 0.012,
+    quizCoinBase: 12, quizCoinPer: 6,
+    coinPctPer: 0.04
+  };
+  const PET_EGG = {
+    id: 'petEgg', name: '펫 알 뽑기', icon: '🥚',
+    price: { coins: 200, shards: 5 },
+    rates: BOX_RATES.petEgg,
+    pool: ['p2', 'p6', 'p7', 'p3', 'p8', 'p9', 'p10', 'p4', 'p11', 'p12']
   };
 
   /* ------------------------------------------------------------- 장비 강화 (+1 ~ +10) */
@@ -402,8 +483,8 @@
     // 다음 단계 도전 비용 (골드 + 강화석=별조각)
     cost: lv => ({ coins: 60 + lv * 55, shards: 2 + Math.floor(lv / 2) }),
     // 기본 성공 확률 (0 → +1 은 100%)
-    baseChance: lv => lv < 5 ? 1 : lv === 5 ? 0.9 : lv === 6 ? 0.78 : lv === 7 ? 0.64 : lv === 8 ? 0.5 : 0.38,
-    pityStep: 0.12,
+    baseChance: lv => lv < 5 ? 1 : lv === 5 ? 0.95 : lv === 6 ? 0.88 : lv === 7 ? 0.78 : lv === 8 ? 0.66 : 0.55,
+    pityStep: 0.18,
     // 장비 종류별 한 단계당 능력치 상승
     per: {
       weapon: { atk: 1.6 },
@@ -416,9 +497,9 @@
   /* ------------------------------------------------------------- 마법 레벨업 (1 ~ 5) */
   const SKILL_LV = {
     max: 5,
-    cost: lv => ({ coins: 120 + lv * 110, shards: 6 + lv * 4 }),
-    multPer: 0.14,   // 레벨당 공격 배율 +14%
-    radiusPer: 0.07, // 레벨당 범위 +7%
+    cost: lv => ({ coins: 90 + lv * 70, shards: 4 + lv * 3 }),
+    multPer: 0.2,    // 레벨당 공격 배율 +20%
+    radiusPer: 0.1,  // 레벨당 범위 +10%
     colors: ['#fb923c', '#fde047', '#67e8f9', '#c084fc', '#f472b6']
   };
 
@@ -442,7 +523,7 @@
   global.M4D = {
     RARITY, CLASSES, CLASS_KEYS, SKILLS, SHOP_SKILLS,
     COS_KEYS, COS_INFO, COSMETICS, EQUIP_KEYS, EQUIP_INFO, EQUIPMENT,
-    BIOMES, MONSTERS, WORLD, START, POI, BOXES, XP_NEED,
+    BIOMES, MONSTERS, WORLD, START, POI, BOXES, BOX_RATES, GACHA, PET_LV, PET_EGG, XP_NEED,
     ENHANCE, SKILL_LV, STATS
   };
 })(typeof window !== 'undefined' ? window : globalThis);
