@@ -457,7 +457,7 @@ body:not(.battle-on) #rankBar3{display:none!important}
 <div id="app">
   <div id="home">
     <h1>🧱 퀘스트 BLOX</h1>
-    <div class="sub">블록 월드에서 4학년 수학·사회·과학·국어 모험! 문제를 맞히면 공격! <span style="opacity:.75">v17 · 움직이면서 공격 꾹! 사냥하면서 탐험해요! 총 45스테이지</span></div>
+    <div class="sub">블록 월드에서 4학년 수학·사회·과학·국어 모험! 문제를 맞히면 공격! <span style="opacity:.75">v18 · 왼쪽 아무 데나 눌러서 이동! 사냥하면서 탐험해요! 총 45스테이지</span></div>
     <div id="currencyBar"></div>
     <div class="card">
       <div class="profile">
@@ -2844,8 +2844,8 @@ function __arenaStop(){if(AR)AR.running=false;AR=null;cancelAnimationFrame(arena
 window.__arenaStop=__arenaStop;
 function placeSprite(el,x,y,face){
   el.style.transform='translate('+x+'px,'+y+'px) translate(-50%,-88%)';
-  const bob=el.querySelector('.bob');
-  if(bob)bob.style.transform=face<0?'scaleX(-1)':'';
+  const bob=el._bob||(el._bob=el.querySelector('.bob'));
+  if(bob&&el._face!==face){el._face=face;bob.style.transform=face<0?'scaleX(-1)':'';}
 }
 function arenaFloat(x,y,text,cls,color){
   const d=document.createElement('div');d.className='arenaFloat '+(cls||'');d.textContent=text;
@@ -2922,7 +2922,7 @@ function arenaMonHit(m,dmg,big,cause,fromX,fromY){
 }
 function arenaLoop(now){
   if(!AR||!AR.running)return;
-  let dt=Math.min(.034,(now-AR.last)/1000);AR.last=now;
+  let dt=Math.min(.05,(now-AR.last)/1000);AR.last=now;
   const vw=innerWidth,vh=innerHeight;
   if(AR.hitStop>0){AR.hitStop-=dt;dt*=.15;}
   if(!AR.paused&&!AR.over){
@@ -2937,10 +2937,13 @@ function arenaLoop(now){
     AR.dashCd=Math.max(0,AR.dashCd-dt);AR.atkCd=Math.max(0,AR.atkCd-dt);
     if(atkHeldNow())arenaAttack(); /* 공격 꾹 누르기: 이동 중에도 쿨타임 끝나면 바로 연속 공격 */
     AR.invuln=Math.max(0,AR.invuln-dt);
-    let speed=340;
-    if(AR.dashT>0){AR.dashT-=dt;speed=840;ix=AR.moveX;iy=AR.moveY;
+    let speed=435;
+    if(AR.dashT>0){AR.dashT-=dt;speed=980;ix=AR.moveX;iy=AR.moveY;
       if(Math.random()<.6)arenaFloat(AR.hx+ri(-16,16),AR.hy-80,'💨','','rgba(255,255,255,.9)');}
-    AR.hx+=(ix*speed+AR.knockX)*dt;AR.hy+=(iy*speed+AR.knockY)*dt;
+    const vacc=1-Math.exp(-dt*16);
+    AR.vx=((AR.vx||0)+(ix*speed-(AR.vx||0))*vacc);
+    AR.vy=((AR.vy||0)+(iy*speed-(AR.vy||0))*vacc);
+    AR.hx+=(AR.vx+AR.knockX)*dt;AR.hy+=(AR.vy+AR.knockY)*dt;
     const decay=Math.exp(-dt*7);AR.knockX*=decay;AR.knockY*=decay;
     AR.hx=Math.max(64,Math.min(WORLD_W-64,AR.hx));
     AR.hy=Math.max(110,Math.min(WORLD_H-44,AR.hy));
@@ -3093,20 +3096,23 @@ function arenaLoop(now){
   const clampCam=(v,world,view)=>{const lo=Math.min(0,world-view),hi=Math.max(0,world-view);return Math.max(lo,Math.min(hi,v));};
   const tx=clampCam(AR.hx-focusX,WORLD_W,vw);
   const ty=clampCam(AR.hy-focusY,WORLD_H,vh);
-  const cf=1-Math.exp(-dt*6);
+  const cf=1-Math.exp(-dt*11);
   AR.camX+=(tx-AR.camX)*cf;AR.camY+=(ty-AR.camY)*cf;
   $('world').style.transform='translate('+(-AR.camX)+'px,'+(-AR.camY)+'px)';
   /* 미니맵 */
   const mm=$('minimap');
-  if(mm&&mm.offsetParent!==null){
+  AR.mmT=(AR.mmT||0)-dt;
+  if(mm&&AR.mmT<=0){AR.mmT=.15;
     let dots='<span class="dot" style="left:'+(AR.hx/WORLD_W*100).toFixed(1)+'%;top:'+(AR.hy/WORLD_H*100).toFixed(1)+'%;background:#38c8ff"></span>';
     AR.chests.forEach(c=>{if(!c.opened)dots+='<span class="dot chest" style="left:'+(c.x/WORLD_W*100).toFixed(1)+'%;top:'+(c.y/WORLD_H*100).toFixed(1)+'%;background:#ffd94d"></span>';});
     AR.mons.forEach(m=>{if(!m.dead)dots+='<span class="dot'+(m.boss?' boss':'')+'" style="left:'+(m.x/WORLD_W*100).toFixed(1)+'%;top:'+(m.y/WORLD_H*100).toFixed(1)+'%;background:'+(m.boss?'#ffd94d':'#ff5c5c')+'"></span>';});
     if(mm._dots!==dots){mm.innerHTML=dots;mm._dots=dots;}
   }
-  $('dashBtn').classList.toggle('cd',AR.dashCd>0);
-  $('atkBtn').classList.toggle('cd',AR.atkCd>0);
-  $('petBtn').classList.toggle('cd',petSkillUsed);
+  const cdKey=(AR.dashCd>0?'d':'')+(AR.atkCd>0?'a':'')+(petSkillUsed?'p':'');
+  if(AR._cdKey!==cdKey){AR._cdKey=cdKey;
+    $('dashBtn').classList.toggle('cd',AR.dashCd>0);
+    $('atkBtn').classList.toggle('cd',AR.atkCd>0);
+    $('petBtn').classList.toggle('cd',petSkillUsed);}
   if(AR&&AR.running)arenaRaf=requestAnimationFrame(arenaLoop);
 }
 /* 전투 입력: 통합 멀티터치 (포인터 캡처 없이 손가락마다 따로 추적)
@@ -3114,16 +3120,17 @@ function arenaLoop(now){
      두 번째 손가락의 pointerdown이 다른 버튼에 닿지 않아, 움직이면서 공격이 안 됐다.
    - 그래서 캡처를 쓰지 않고 window에서 pointerId별로 역할을 나눠 추적한다.
    - 공격은 꾹 누르는 동안 AR 루프가 쿨타임마다 자동 공격한다(atkHeldNow). */
-const IN={pointers:new Map(),atkKey:false};
+const IN={pointers:new Map(),atkKey:false,joyOrigin:null};
 function atkHeldNow(){
   if(IN.atkKey)return true;
   for(const role of IN.pointers.values())if(role==='atk')return true;
   return false;
 }
 function resetBattleInput(){
-  IN.pointers.clear();IN.atkKey=false;
+  IN.pointers.clear();IN.atkKey=false;IN.joyOrigin=null;
   if(AR){AR.keys={};AR.joyX=0;AR.joyY=0;}
   const k=$('joyKnob');if(k)k.style.transform='translate(-50%,-50%)';
+  const j=$('joy');if(j){j.style.left='';j.style.top='';j.style.bottom='';}
   ['joy','atkBtn','dashBtn','petBtn'].forEach(id=>{const el=$(id);if(el)el.classList.remove('held');});
 }
 (function(){
@@ -3131,15 +3138,21 @@ function resetBattleInput(){
   const setKnob=(dx,dy)=>{knob.style.transform='translate(calc(-50% + '+dx+'px),calc(-50% + '+dy+'px))';};
   const joyMove=e=>{
     if(!AR)return;
-    const r=joy.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
-    let dx=e.clientX-cx,dy=e.clientY-cy;
-    const len=Math.hypot(dx,dy),max=Math.max(34,r.width/2-12);
-    if(len>max){dx=dx/len*max;dy=dy/len*max;}
-    setKnob(dx,dy);
-    let jx=dx/max,jy=dy/max;const jl=Math.hypot(jx,jy);
-    if(jl<.08){jx=0;jy=0;}
-    else{const mag=Math.min(1,Math.pow(jl,.85));jx=jx/jl*mag;jy=jy/jl*mag;}
-    AR.joyX=jx;AR.joyY=jy;
+    /* 플로팅 조이스틱: 손가락 닿은 곳이 중심. 작은 기울기에도 시원하게 움직인다 */
+    const o=IN.joyOrigin||{x:e.clientX,y:e.clientY};
+    const dx=e.clientX-o.x,dy=e.clientY-o.y;
+    const len=Math.hypot(dx,dy),max=52;
+    const ux=len?dx/len:0,uy=len?dy/len:0;
+    setKnob(ux*Math.min(len,max),uy*Math.min(len,max));
+    const jl=Math.min(1,len/max);
+    if(jl<.06){AR.joyX=0;AR.joyY=0;return;}
+    const mag=Math.min(1,.52+(jl-.06)*.85);
+    AR.joyX=ux*mag;AR.joyY=uy*mag;
+  };
+  const joyHome=()=>{
+    IN.joyOrigin=null;setKnob(0,0);
+    joy.style.left='';joy.style.top='';joy.style.bottom='';
+    if(AR){AR.joyX=0;AR.joyY=0;}
   };
   const centerDist=(id,e)=>{
     const r=$(id).getBoundingClientRect();
@@ -3161,6 +3174,8 @@ function resetBattleInput(){
     }
     const j=centerDist('joy',e);
     if(j.d<=j.rad+34)return 'joy';
+    /* 로블록스처럼 왼쪽 절반 아무 데나 누르면 그 자리에 조이스틱이 생긴다 */
+    if(e.clientX<innerWidth*.55&&e.clientY>96)return 'joy';
     return null;
   };
   const syncHeld=()=>{
@@ -3192,7 +3207,14 @@ function resetBattleInput(){
     }
     IN.pointers.set(e.pointerId,role);
     syncHeld();
-    if(role==='joy')joyMove(e);
+    if(role==='joy'){
+      IN.joyOrigin={x:e.clientX,y:e.clientY};
+      const r=joy.getBoundingClientRect();
+      joy.style.left=(e.clientX-r.width/2)+'px';
+      joy.style.top=(e.clientY-r.height/2)+'px';
+      joy.style.bottom='auto';
+      joyMove(e);
+    }
     else if(role==='atk')arenaAttack();
     else if(role==='dash')arenaDash();
     else if(role==='pet')petSkill();
@@ -3204,9 +3226,7 @@ function resetBattleInput(){
     const role=IN.pointers.get(e.pointerId);
     if(!role)return;
     IN.pointers.delete(e.pointerId);
-    if(role==='joy'&&![...IN.pointers.values()].includes('joy')){
-      setKnob(0,0);if(AR){AR.joyX=0;AR.joyY=0;}
-    }
+    if(role==='joy'&&![...IN.pointers.values()].includes('joy'))joyHome();
     syncHeld();
   };
   window.addEventListener('pointerup',endPointer);
