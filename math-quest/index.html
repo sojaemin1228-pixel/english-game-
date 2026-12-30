@@ -329,7 +329,7 @@ h1{font-size:clamp(32px,6vw,52px);color:#fff;-webkit-text-stroke:2px #14532d;
 #spriteHero{z-index:14}
 #spriteHero.invuln .bob{opacity:.4}
 #spriteHero.running .bob{animation:runBob .3s ease-in-out infinite}
-@keyframes runBob{0%,100%{margin-top:0}50%{margin-top:-10px}}
+@keyframes runBob{0%,100%{translate:0 0}50%{translate:0 -10px}}
 #spritePet{z-index:13}
 #fxLayer{position:absolute;inset:0;pointer-events:none;z-index:16}
 .proj{position:absolute;left:0;top:0;font-size:32px;pointer-events:none;will-change:transform}
@@ -458,7 +458,7 @@ body:not(.battle-on) #rankBar3{display:none!important}
 <div id="app">
   <div id="home">
     <h1>🧱 퀘스트 BLOX</h1>
-    <div class="sub">블록 월드에서 4학년 수학·사회·과학·국어 모험! 문제를 맞히면 공격! <span style="opacity:.75">v19 · 시원하게 달려요! 사냥하면서 탐험해요! 총 45스테이지</span></div>
+    <div class="sub">블록 월드에서 4학년 수학·사회·과학·국어 모험! 문제를 맞히면 공격! <span style="opacity:.75">v20 · 피클처럼 부드럽게 움직여요! 사냥하면서 탐험해요! 총 45스테이지</span></div>
     <div id="currencyBar"></div>
     <div class="card">
       <div class="profile">
@@ -2470,7 +2470,7 @@ function startBattle(){
     hx:START_X,hy:START_Y,px:START_X-70,py:START_Y+40,face:1,moveX:1,moveY:0,joyX:0,joyY:0,keys:{},
     shots:[],eshots:[],drops:[],mons:mons,chests:chests,heroEl:heroEl,petEl:petEl,
     gauge:0,huntKills:0,bossDead:false,chestsOpened:0,quiz:null,bossQuizCd:0,bossZoneSeen:false,
-    dashT:0,dashCd:0,atkCd:0,invuln:0,knockX:0,knockY:0,petShootT:3,camX:0,camY:0,toastCd:0,hitStop:0};
+    dashT:0,dashCd:0,atkCd:0,invuln:0,knockX:0,knockY:0,petShootT:3,camX:0,camY:0,camVx:0,camVy:0,toastCd:0,hitStop:0};
   const clampCam=(v,w,view)=>Math.max(Math.min(0,w-view),Math.min(Math.max(0,w-view),v));
   AR.camX=clampCam(AR.hx-innerWidth*.5,WORLD_W,innerWidth);
   AR.camY=clampCam(AR.hy-innerHeight*.54,WORLD_H,innerHeight);
@@ -2934,16 +2934,22 @@ function arenaLoop(now){
     let ix=AR.joyX,iy=AR.joyY;
     if(AR.keys.left)ix-=1;if(AR.keys.right)ix+=1;if(AR.keys.up)iy-=1;if(AR.keys.down)iy+=1;
     const il=Math.hypot(ix,iy);if(il>1){ix/=il;iy/=il;}
-    if(il>.12){AR.moveX=ix;AR.moveY=iy;if(Math.abs(ix)>.15)AR.face=ix>0?1:-1;}
+    if(il>.06){AR.moveX=ix;AR.moveY=iy;if(Math.abs(ix)>.15)AR.face=ix>0?1:-1;}
     AR.dashCd=Math.max(0,AR.dashCd-dt);AR.atkCd=Math.max(0,AR.atkCd-dt);
     if(atkHeldNow())arenaAttack(); /* 공격 꾹 누르기: 이동 중에도 쿨타임 끝나면 바로 연속 공격 */
     AR.invuln=Math.max(0,AR.invuln-dt);
-    let speed=575;
-    if(AR.dashT>0){AR.dashT-=dt;speed=1180;ix=AR.moveX;iy=AR.moveY;
+    /* 피클(4학년 원정대) 실측: 기본 속도 238~276, 가속 15·정지 19 */
+    let speed=265;
+    if(AR.dashT>0){AR.dashT-=dt;
+      const dk=Math.exp(-dt*3.4);AR.dashVx*=dk;AR.dashVy*=dk;
+      AR.vx=AR.dashVx;AR.vy=AR.dashVy;
+      if(AR.dashT<=0){AR.vx*=.4;AR.vy*=.4;}
       if(Math.random()<.6)arenaFloat(AR.hx+ri(-16,16),AR.hy-80,'💨','','rgba(255,255,255,.9)');}
-    const vacc=1-Math.exp(-dt*((ix||iy)?30:26)); /* 즉각 반응: 가속·정지 모두 빠르게 */
-    AR.vx=((AR.vx||0)+(ix*speed-(AR.vx||0))*vacc);
-    AR.vy=((AR.vy||0)+(iy*speed-(AR.vy||0))*vacc);
+    else{
+      const vacc=1-Math.exp(-dt*((ix||iy)?15:19));
+      AR.vx=((AR.vx||0)+(ix*speed-(AR.vx||0))*vacc);
+      AR.vy=((AR.vy||0)+(iy*speed-(AR.vy||0))*vacc);
+    }
     AR.hx+=(AR.vx+AR.knockX)*dt;AR.hy+=(AR.vy+AR.knockY)*dt;
     const decay=Math.exp(-dt*7);AR.knockX*=decay;AR.knockY*=decay;
     AR.hx=Math.max(64,Math.min(WORLD_W-64,AR.hx));
@@ -2996,7 +3002,7 @@ function arenaLoop(now){
         if(m.stunT<=0&&!m.shielded){m.el.classList.remove('stunned');m.orbEl.style.display='none';}
       }else if(dist<370||(m.aggro&&dist<640)){
         m.aggro=true;
-        const desired=m.boss?118:58,sp=m.boss?124:152;
+        const desired=m.boss?118:58,sp=m.boss?98:118;
         if(dist>desired){mvx=ux*sp;mvy=uy*sp;}
         else if(dist<desired-34){mvx=-ux*sp*.5;mvy=-uy*sp*.5;}
         if(m.boss){
@@ -3025,13 +3031,13 @@ function arenaLoop(now){
         const homeDist=Math.hypot(m.homeX-m.x,m.homeY-m.y);
         if(homeDist>330){
           const hx2=(m.homeX-m.x)/homeDist,hy2=(m.homeY-m.y)/homeDist;
-          mvx=hx2*96;mvy=hy2*96;
+          mvx=hx2*78;mvy=hy2*78;
         }else{
           m.wanderT-=dt;
           if(m.wanderT<=0){m.wanderT=2.4+Math.random()*2;
             m.tx=m.homeX+ri(-170,170);m.ty=m.homeY+ri(-130,130);}
           const wx=m.tx-m.x,wy=m.ty-m.y,wd=Math.hypot(wx,wy);
-          if(wd>14){mvx=wx/wd*60;mvy=wy/wd*60;}
+          if(wd>14){mvx=wx/wd*48;mvy=wy/wd*48;}
         }
         if(m.boss)m.shootT=Math.max(m.shootT,1.2);
       }
@@ -3101,10 +3107,14 @@ function arenaLoop(now){
     if(onScr)placeSprite(m.el,m.x,m.y+Math.sin(AR.t*4.4+m.idx)*3,m.face);});
   const focusX=vw*.5,focusY=portrait?vh*.56:vh*.54;
   const clampCam=(v,world,view)=>{const lo=Math.min(0,world-view),hi=Math.max(0,world-view);return Math.max(lo,Math.min(hi,v));};
-  const tx=clampCam(AR.hx+(AR.vx||0)*.13-focusX,WORLD_W,vw);
-  const ty=clampCam(AR.hy+(AR.vy||0)*.1-focusY,WORLD_H,vh);
-  const cf=1-Math.exp(-dt*26); /* 카메라 지연 최소화 */
-  AR.camX+=(tx-AR.camX)*cf;AR.camY+=(ty-AR.camY)*cf;
+  const lx=Math.max(-70,Math.min(70,(AR.vx||0)*.16));
+  const ly=Math.max(-50,Math.min(50,(AR.vy||0)*.12));
+  const tx=clampCam(AR.hx+lx-focusX,WORLD_W,vw);
+  const ty=clampCam(AR.hy+ly-focusY,WORLD_H,vh);
+  /* 피클 카메라: 임계 감쇠 스프링 stiff 130 · damp 23 */
+  AR.camVx=((AR.camVx||0)+((tx-AR.camX)*130-(AR.camVx||0)*23)*dt);
+  AR.camVy=((AR.camVy||0)+((ty-AR.camY)*130-(AR.camVy||0)*23)*dt);
+  AR.camX+=AR.camVx*dt;AR.camY+=AR.camVy*dt;
   $('world').style.transform='translate('+(-AR.camX)+'px,'+(-AR.camY)+'px)';
   /* 미니맵 */
   const mm=$('minimap');
@@ -3145,22 +3155,14 @@ function resetBattleInput(){
   const setKnob=(dx,dy)=>{knob.style.transform='translate(calc(-50% + '+dx+'px),calc(-50% + '+dy+'px))';};
   const joyMove=e=>{
     if(!AR)return;
-    /* 플로팅 조이스틱: 손가락 닿은 곳이 중심. 작은 기울기에도 시원하게 움직인다 */
-    let o=IN.joyOrigin||{x:e.clientX,y:e.clientY};
+    /* 피클 조이스틱: 반경 52px, 기울기에 비례하는 속도, 중심 고정 */
+    const o=IN.joyOrigin||{x:e.clientX,y:e.clientY};
     let dx=e.clientX-o.x,dy=e.clientY-o.y;
-    let len=Math.hypot(dx,dy);const max=44;
-    const ux=len?dx/len:0,uy=len?dy/len:0;
-    if(len>max){ /* 베이스가 손가락을 따라와 방향 전환이 즉각 된다 */
-      o={x:e.clientX-ux*max,y:e.clientY-uy*max};IN.joyOrigin=o;
-      const r=joy.getBoundingClientRect();
-      joy.style.left=(o.x-r.width/2)+'px';joy.style.top=(o.y-r.height/2)+'px';joy.style.bottom='auto';
-      dx=e.clientX-o.x;dy=e.clientY-o.y;len=max;
-    }
-    setKnob(ux*Math.min(len,max),uy*Math.min(len,max));
-    const jl=Math.min(1,len/max);
-    if(jl<.04){AR.joyX=0;AR.joyY=0;return;}
-    const mag=Math.min(1,.84+jl*.24); /* 조금만 밀어도 거의 최고 속도 */
-    AR.joyX=ux*mag;AR.joyY=uy*mag;
+    const len=Math.hypot(dx,dy),max=52;
+    if(len>max){dx=dx/len*max;dy=dy/len*max;}
+    setKnob(dx,dy);
+    if(len/max<.06){AR.joyX=0;AR.joyY=0;return;}
+    AR.joyX=dx/max;AR.joyY=dy/max;
   };
   const joyHome=()=>{
     IN.joyOrigin=null;setKnob(0,0);
@@ -3251,7 +3253,7 @@ function resetBattleInput(){
 })();
 function arenaDash(){
   if(!AR||AR.paused||AR.over||AR.dashCd>0)return;
-  AR.dashT=.24;AR.dashCd=1.1;beep(980,.09,'triangle');
+  AR.dashT=.17;AR.dashCd=1.1;const dl=Math.hypot(AR.moveX,AR.moveY)||1;AR.dashVx=AR.moveX/dl*660;AR.dashVy=AR.moveY/dl*660;beep(980,.09,'triangle');
 }
 function arenaAttack(){
   if(!AR||AR.paused||AR.over||AR.atkCd>0)return;
