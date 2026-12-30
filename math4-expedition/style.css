@@ -320,12 +320,12 @@ input, select { font-family: inherit; }
 .shop-body .btn-ghost { min-height: 44px; }
 
 /* 🎁 뽑기 연출 */
-.gacha-stage { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; background: radial-gradient(circle at 50% 42%, rgba(15, 23, 42, .82), rgba(2, 6, 23, .96)); z-index: 40; }
+.gacha-stage { cursor: pointer; position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; background: radial-gradient(circle at 50% 42%, rgba(15, 23, 42, .82), rgba(2, 6, 23, .96)); z-index: 40; }
 .gacha-stage.hidden { display: none; }
-.gacha-rays { position: absolute; width: 760px; height: 760px; -webkit-mask-image: radial-gradient(circle at 50% 50%, rgba(0,0,0,.95) 12%, rgba(0,0,0,0) 62%); mask-image: radial-gradient(circle at 50% 50%, rgba(0,0,0,.95) 12%, rgba(0,0,0,0) 62%); background: conic-gradient(from 0deg, rgba(253, 224, 71, .0) 0deg, rgba(253, 224, 71, .22) 14deg, rgba(253, 224, 71, 0) 28deg, rgba(196, 181, 253, .22) 42deg, rgba(196, 181, 253, 0) 56deg); border-radius: 50%; animation: gachaSpin 7s linear infinite; opacity: .8; }
+.gacha-rays { pointer-events: none; position: absolute; width: 760px; height: 760px; -webkit-mask-image: radial-gradient(circle at 50% 50%, rgba(0,0,0,.95) 12%, rgba(0,0,0,0) 62%); mask-image: radial-gradient(circle at 50% 50%, rgba(0,0,0,.95) 12%, rgba(0,0,0,0) 62%); background: conic-gradient(from 0deg, rgba(253, 224, 71, .0) 0deg, rgba(253, 224, 71, .22) 14deg, rgba(253, 224, 71, 0) 28deg, rgba(196, 181, 253, .22) 42deg, rgba(196, 181, 253, 0) 56deg); border-radius: 50%; animation: gachaSpin 7s linear infinite; opacity: .8; }
 @keyframes gachaSpin { to { transform: rotate(360deg); } }
 .gacha-stage.rar-legend .gacha-rays { background: conic-gradient(from 0deg, rgba(253, 224, 71, 0) 0deg, rgba(253, 224, 71, .5) 12deg, rgba(253, 224, 71, 0) 26deg, rgba(251, 146, 60, .45) 40deg, rgba(251, 146, 60, 0) 54deg); }
-.gacha-card { position: relative; width: 232px; height: 300px; perspective: 1200px; }
+.gacha-card { position: relative; z-index: 2; width: 232px; height: 300px; perspective: 1200px; }
 .gc-inner { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; transition: transform .75s cubic-bezier(.32, 1.45, .55, 1); }
 .gacha-stage.flip .gc-inner { transform: rotateY(180deg); }
 .gc-back, .gc-front { position: absolute; inset: 0; border-radius: 22px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; backface-visibility: hidden; border: 4px solid #fbbf24; background: linear-gradient(160deg, #1e293b, #0f172a); box-shadow: 0 16px 40px rgba(0, 0, 0, .55); }
@@ -337,11 +337,11 @@ input, select { font-family: inherit; }
 .gacha-stage.rar-epic .gc-back, .gacha-stage.rar-epic .gc-front { border-color: #a78bfa; }
 .gacha-stage.rar-legend .gc-back, .gacha-stage.rar-legend .gc-front { border-color: #fde047; box-shadow: 0 0 46px rgba(253, 224, 71, .55), 0 16px 40px rgba(0, 0, 0, .55); }
 .gacha-stage.rar-rare .gc-back, .gacha-stage.rar-rare .gc-front { border-color: #60a5fa; }
-.gacha-tag { font-family: Jua, sans-serif; font-size: 20px; color: #1c1917; background: linear-gradient(180deg, #fef08a, #fbbf24); border-radius: 999px; padding: 4px 18px; box-shadow: 0 4px 0 #b45309; opacity: 0; transform: translateY(8px); transition: opacity .3s .5s, transform .3s .5s; }
+.gacha-tag { position: relative; z-index: 3; font-family: Jua, sans-serif; font-size: 20px; color: #1c1917; background: linear-gradient(180deg, #fef08a, #fbbf24); border-radius: 999px; padding: 4px 18px; box-shadow: 0 4px 0 #b45309; opacity: 0; transform: translateY(8px); transition: opacity .3s .5s, transform .3s .5s; }
 .gacha-stage.flip .gacha-tag { opacity: 1; transform: translateY(0); }
 .gacha-tag.rar-epic { background: linear-gradient(180deg, #ddd6fe, #a78bfa); box-shadow: 0 4px 0 #6d28d9; }
 .gacha-tag.rar-legend { background: linear-gradient(180deg, #fef9c3, #f59e0b); box-shadow: 0 4px 0 #b45309; }
-.gacha-ok { min-height: 48px; min-width: 160px; font-family: Jua, sans-serif; font-size: 17px; border: 0; border-radius: 14px; color: #052e16; background: linear-gradient(180deg, #bbf7d0, #22c55e); box-shadow: 0 4px 0 #15803d; }
+.gacha-ok { position: relative; z-index: 4; pointer-events: auto; min-height: 48px; min-width: 160px; font-family: Jua, sans-serif; font-size: 17px; border: 0; border-radius: 14px; color: #052e16; background: linear-gradient(180deg, #bbf7d0, #22c55e); box-shadow: 0 4px 0 #15803d; }
 
 .box-wrap { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; }
 .box-card { background: linear-gradient(180deg, rgba(49, 46, 129, .75), rgba(30, 41, 59, .95)); border: 2px solid rgba(129, 140, 248, .55); border-radius: 18px; padding: 14px; text-align: center; }
@@ -684,3 +684,30 @@ body.shop-open #toastLayer { top: 120px; }
 .lv-badge.maxed { background: linear-gradient(180deg, #fde047, #f59e0b); color: #1c1917; box-shadow: 0 0 12px rgba(253, 224, 71, .7); }
 .shop-tabs button[data-tab="deals"].on { background: linear-gradient(180deg, #fecaca, #f87171); }
 .gacha-ok { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+
+
+/* ===== v20: 뽑기 결과 레이어 — 광선(gacha-rays)이 버튼을 가로채지 못하게 pointer-events: none,
+   버튼·카드·태그는 광선 위로 올린다 (아이폰 Safari에서 확인 버튼이 눌리지 않던 버그 수정) ===== */
+.gacha-rays { pointer-events: none !important; }
+.gacha-card { z-index: 2; }
+.gacha-tag { position: relative; z-index: 3; }
+.gacha-ok { position: relative; z-index: 4; }
+.gacha-stage.tap-ready .gacha-ok { box-shadow: 0 4px 0 #15803d, 0 0 0 4px rgba(187,247,208,.45); }
+
+/* ===== v20: 모바일 상점 헤더·탭 — 닫기 버튼은 항상 오른쪽 위, 탭은 한 줄에 깔끔하게 ===== */
+.shop-tabs button .t-sm { display: none; }
+@media (max-width: 560px) {
+  .shop-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "title close" "prev wallet"; row-gap: 4px; column-gap: 8px; align-items: center; }
+  .shop-title { grid-area: title; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+  .shop-preview-box { grid-area: prev; margin-left: 0; min-width: 0; }
+  .shop-wallet { grid-area: wallet; justify-self: end; align-self: center; font-size: 14px; padding: 4px 8px; gap: 6px; white-space: nowrap; }
+  .shop-head #shopClose, #shopClose { grid-area: close; justify-self: end; align-self: center; width: 42px; height: 42px; min-width: 42px; min-height: 42px; font-size: 18px; }
+  .shop-tabs { padding: 5px 4px; gap: 3px; }
+  .shop-tabs button { font-size: 11.5px; padding: 5px 5px; min-height: 42px; border-radius: 10px 10px 0 0; }
+  .shop-tabs button .t-lg { display: none; }
+  .shop-tabs button .t-sm { display: inline; }
+}
+@media (max-width: 360px) {
+  .shop-tabs button { font-size: 11px; padding: 5px 5px; }
+  .shop-tabs button .t-ic { display: none; }
+}

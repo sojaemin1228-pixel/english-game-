@@ -33,9 +33,9 @@
     ['#dcd6f7', '#d3ccf4', '#e4dffa']
   ];
   /* 바이옴 기본색 (타일마다 같은 색을 써서 격자·바둑판 무늬가 보이지 않게, 결은 텍스처·큰 색반으로) */
-  const TILE_BASE0 = ['#7ed957', '#f2d27c', '#dcebfb', '#3c2a35', '#bfe6ee', '#f0d2b0', '#a9d8c2', '#dcd6f7'];
+  const TILE_BASE0 = ['#7ed957', '#f2d27c', '#dcebfb', '#3c2a35', '#bfe6ee', '#f0d2b0', '#a9d8c2', '#dcd6f7', '#f5e3a0', '#2a2244'];
   const TILE_BASE = TILE_BASE0.map(c => [c, c, c, c, c, c]);
-  const GROUND_GLOW = ['rgba(74,222,128,.10)', 'rgba(251,191,36,.10)', 'rgba(125,211,252,.10)', 'rgba(251,113,133,.10)', 'rgba(34,211,238,.10)', 'rgba(245,158,11,.10)', 'rgba(52,211,153,.10)', 'rgba(167,139,250,.10)'];
+  const GROUND_GLOW = ['rgba(74,222,128,.10)', 'rgba(251,191,36,.10)', 'rgba(125,211,252,.10)', 'rgba(251,113,133,.10)', 'rgba(34,211,238,.10)', 'rgba(245,158,11,.10)', 'rgba(52,211,153,.10)', 'rgba(167,139,250,.10)', 'rgba(253,224,71,.12)', 'rgba(99,102,241,.14)'];
   const RAR = { common: '#94a3b8', rare: '#38bdf8', epic: '#c084fc', legend: '#fbbf24', mythic: '#ff5fa2' };
   function hexA(hex, a) {
     try { const n = parseInt(hex.slice(1), 16); return 'rgba(' + ((n >> 16) & 255) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + a + ')'; } catch (e) { return hex; }
@@ -181,7 +181,7 @@
         g.fillStyle = rnd() < 0.5 ? 'rgba(167,243,208,.9)' : 'rgba(255,255,255,.8)';
         g.beginPath(); g.arc(x, y, 0.9 + rnd() * 1.4, 0, TAU); g.fill();
       }
-    } else {
+    } else if (bi === 7) {
       /* 낱말 구름 성: 구름결 바닥 + 보랏빛 반짝임 */
       for (let i = 0; i < 4; i++) {
         const x = 4 + rnd() * 64, y = 10 + rnd() * 58, r = 12 + rnd() * 16;
@@ -193,6 +193,31 @@
         const x = 4 + rnd() * 72, y = 4 + rnd() * 72;
         if (rnd() < 0.4) { starPath(g, x, y, 3 + rnd() * 2, rnd() * 2, 0.35); g.fillStyle = 'rgba(255,255,255,.85)'; g.fill(); }
         else { g.fillStyle = 'rgba(196,181,253,.75)'; g.beginPath(); g.arc(x, y, 1 + rnd() * 1.4, 0, TAU); g.fill(); }
+      }
+    } else if (bi === 8) {
+      /* v20 천공의 별빛 성채: 금빛 구름결 + 별가루 */
+      for (let i = 0; i < 4; i++) {
+        const x = 4 + rnd() * 64, y = 10 + rnd() * 58, r = 12 + rnd() * 16;
+        const bg = g.createRadialGradient(x, y, 1, x, y, r);
+        bg.addColorStop(0, 'rgba(255,251,235,.30)'); bg.addColorStop(1, 'rgba(255,251,235,0)');
+        g.fillStyle = bg; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill();
+      }
+      for (let i = 0; i < 7; i++) {
+        const x = 4 + rnd() * 72, y = 4 + rnd() * 72;
+        if (rnd() < 0.55) { starPath(g, x, y, 3 + rnd() * 2, rnd() * 2, 0.35); g.fillStyle = 'rgba(255,255,255,.92)'; g.fill(); }
+        else { g.fillStyle = 'rgba(253,230,138,.85)'; g.beginPath(); g.arc(x, y, 1 + rnd() * 1.4, 0, TAU); g.fill(); }
+      }
+    } else {
+      /* v20 심연의 어둠 요새: 어두운 균열 + 보랏빛 룬 불씨 */
+      for (let i = 0; i < 3; i++) {
+        const x = 6 + rnd() * 58, y = 8 + rnd() * 60;
+        g.strokeStyle = 'rgba(10,8,24,.55)'; g.lineWidth = 1.8; g.lineCap = 'round';
+        g.beginPath(); g.moveTo(x, y); g.lineTo(x + 8 + rnd() * 8, y - 5 + rnd() * 10); g.lineTo(x + 18, y + 2); g.stroke();
+      }
+      for (let i = 0; i < 6; i++) {
+        const x = 4 + rnd() * 72, y = 4 + rnd() * 72;
+        g.fillStyle = rnd() < 0.5 ? 'rgba(167,139,250,.8)' : 'rgba(99,102,241,.7)';
+        g.beginPath(); g.arc(x, y, 1 + rnd() * 1.5, 0, TAU); g.fill();
       }
     }
     /* 촘촘한 결 (경계선 없이 자연스럽게 이어지도록 모서리 선은 넣지 않음) */
@@ -233,10 +258,12 @@
       else if (bi === 4) col0 = kind < 0.5 ? 'rgba(220,250,255,.15)' : 'rgba(20,120,150,.06)';
       else if (bi === 5) col0 = kind < 0.5 ? 'rgba(255,240,210,.15)' : 'rgba(170,105,60,.06)';
       else if (bi === 6) col0 = kind < 0.5 ? 'rgba(220,255,235,.15)' : 'rgba(20,90,60,.07)';
-      else col0 = kind < 0.5 ? 'rgba(245,240,255,.18)' : 'rgba(120,90,200,.06)';
+      else if (bi === 7) col0 = kind < 0.5 ? 'rgba(245,240,255,.18)' : 'rgba(120,90,200,.06)';
+      else if (bi === 8) col0 = kind < 0.5 ? 'rgba(255,250,220,.20)' : 'rgba(200,150,40,.07)';
+      else col0 = kind < 0.5 ? 'rgba(139,92,246,.10)' : 'rgba(5,4,16,.22)';
       blob(x, y, r, col0);
     }
-    for (let i = 0; i < (bi === 1 || bi === 2 || bi === 4 || bi === 5 || bi === 6 || bi === 7 ? 26 : 18); i++) {
+    for (let i = 0; i < (bi === 1 || bi === 2 || bi === 4 || bi === 5 || bi === 6 || bi === 7 || bi === 8 || bi === 9 ? 26 : 18); i++) {
       const x = rnd() * S, y = rnd() * S;
       if (bi === 0) { g.strokeStyle = 'rgba(63,154,44,.35)'; g.lineWidth = 1.4; g.beginPath(); g.moveTo(x, y); g.lineTo(x + (rnd() - 0.5) * 6, y - 5 - rnd() * 4); g.stroke(); }
       else if (bi === 1) { g.fillStyle = 'rgba(200,150,60,.35)'; g.beginPath(); g.arc(x, y, 1 + rnd() * 1.5, 0, TAU); g.fill(); }
@@ -245,7 +272,9 @@
       else if (bi === 4) { g.fillStyle = rnd() < 0.5 ? 'rgba(103,232,249,.5)' : 'rgba(255,255,255,.7)'; g.beginPath(); g.arc(x, y, 1 + rnd() * 1.4, 0, TAU); g.fill(); }
       else if (bi === 5) { g.fillStyle = rnd() < 0.5 ? 'rgba(253,230,138,.6)' : 'rgba(190,120,70,.35)'; g.beginPath(); g.arc(x, y, 1 + rnd() * 1.4, 0, TAU); g.fill(); }
       else if (bi === 6) { g.fillStyle = rnd() < 0.5 ? 'rgba(255,253,240,.8)' : 'rgba(52,211,153,.45)'; g.beginPath(); g.arc(x, y, 1 + rnd() * 1.4, 0, TAU); g.fill(); }
-      else { g.fillStyle = rnd() < 0.5 ? 'rgba(233,213,255,.75)' : 'rgba(255,255,255,.75)'; g.beginPath(); g.arc(x, y, 1 + rnd() * 1.4, 0, TAU); g.fill(); }
+      else if (bi === 7) { g.fillStyle = rnd() < 0.5 ? 'rgba(233,213,255,.75)' : 'rgba(255,255,255,.75)'; g.beginPath(); g.arc(x, y, 1 + rnd() * 1.4, 0, TAU); g.fill(); }
+      else if (bi === 8) { g.fillStyle = rnd() < 0.5 ? 'rgba(255,251,235,.85)' : 'rgba(250,204,21,.55)'; g.beginPath(); g.arc(x, y, 1 + rnd() * 1.4, 0, TAU); g.fill(); }
+      else { g.fillStyle = rnd() < 0.5 ? 'rgba(167,139,250,.65)' : 'rgba(76,29,149,.85)'; g.beginPath(); g.arc(x, y, 1 + rnd() * 1.4, 0, TAU); g.fill(); }
     }
     return c;
   }
@@ -323,8 +352,8 @@
   }
 
   /* ============================================================ v19 지도 연출: 오솔길 · 이정표 · 바이옴 랜드마크 */
-  const ROAD_COL = { village: '#e9dfc3', desert: '#f4d893', frost: '#eef7ff', volcano: '#6b4149', science: '#a9e7f2', heritage: '#f1d2a8', library: '#b8e2cd', wordcloud: '#d9d2f6' };
-  const ROAD_EDGE = { village: '#b9a97f', desert: '#c9a25a', frost: '#b6d4ec', volcano: '#2a1b22', science: '#6cc4d6', heritage: '#c19a63', library: '#7fb9a0', wordcloud: '#a79edb' };
+  const ROAD_COL = { village: '#e9dfc3', desert: '#f4d893', frost: '#eef7ff', volcano: '#6b4149', science: '#a9e7f2', heritage: '#f1d2a8', library: '#b8e2cd', wordcloud: '#d9d2f6', skycastle: '#fbf0b4', abyss: '#47407a' };
+  const ROAD_EDGE = { village: '#b9a97f', desert: '#c9a25a', frost: '#b6d4ec', volcano: '#2a1b22', science: '#6cc4d6', heritage: '#c19a63', library: '#7fb9a0', wordcloud: '#a79edb', skycastle: '#c9a227', abyss: '#1e1b4b' };
   function roadCurves() {
     const P = D.POI, pad = id => P.pads.find(x => x.id === id) || { x: 0, y: 0 };
     const c = [];
@@ -333,7 +362,7 @@
       c.push({ biome, x1, y1, cx: mx + nx / l * (bend || 0), cy: my + ny / l * (bend || 0), x2, y2 });
     };
     const pl = P.plaza;
-    [['pad-desert', 120], ['pad-frost', -120], ['pad-volcano', 110], ['pad-science', -90], ['pad-heritage', 100], ['pad-library', -70], ['pad-wordcloud', 80]].forEach(([id, bend]) => {
+    [['pad-desert', 120], ['pad-frost', -120], ['pad-volcano', 110], ['pad-science', -90], ['pad-heritage', 100], ['pad-library', -70], ['pad-wordcloud', 80], ['pad-skycastle', 60], ['pad-abyss', -60]].forEach(([id, bend]) => {
       const q = pad(id); add('village', pl.x, pl.y, q.x, q.y, bend);
     });
     add('desert', 1800, 2480, 2500, 2450, 60); add('desert', 2500, 2450, 3400, 2600, -70);
@@ -343,6 +372,9 @@
     add('heritage', 5460, 2410, 5820, 2410, -40);
     add('library', 7020, 790, 7420, 790, 40);
     add('wordcloud', 7020, 2410, 7420, 2410, -40);
+    /* v20 신규 바이옴 길 */
+    add('skycastle', 8300, 900, 8760, 900, 50); add('skycastle', 8760, 900, 9180, 900, -40);
+    add('abyss', 8300, 2840, 8760, 2840, -50); add('abyss', 8760, 2840, 9180, 2840, 40);
     return c;
   }
   function drawRoads(ctx) {
@@ -379,6 +411,11 @@
       rr(ctx, -66, -15, 132, 30, 6); ctx.fillStyle = hexA(sp.color || '#4ade80', 0.30); ctx.fill();
       emoji(ctx, sp.icon || '🪧', -48, 0, 26);
       text(ctx, sp.label || '', 14, 0, 16, '#3b2412', 'center', false);
+      /* v20: 권장 레벨 · 강화 배지 — 이 지역의 위험도를 한눈에 */
+      if (sp.lv) {
+        rr(ctx, -78, 26, 156, 24, 8); ctx.fillStyle = 'rgba(15,23,42,.9)'; ctx.fill(); ctx.strokeStyle = sp.color || '#fde047'; ctx.lineWidth = 2; ctx.stroke();
+        text(ctx, '⚠ ' + sp.lv + (sp.enh ? ' · ' + sp.enh : ''), 0, 38, 12.5, '#fde047', 'center', true);
+      }
       ctx.restore();
       /* 깃발 */
       ctx.beginPath(); ctx.moveTo(5, -116); ctx.lineTo(5 + 26 + Math.sin(t * 4 + sp.x) * 4, -108); ctx.lineTo(5, -98); ctx.closePath(); ctx.fillStyle = sp.color || '#4ade80'; ctx.fill(); ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 2; ctx.stroke();
@@ -442,6 +479,22 @@
         const CH = ['가', '나', '다', '별', '꿈', '빛'];
         for (let i = 0; i < 6; i++) { const a = i / 6 * TAU + t * 0.3; ctx.fillStyle = 'rgba(233,213,255,.75)'; ctx.fillText(CH[i], Math.cos(a) * 152, Math.sin(a) * 92); }
         ctx.restore();
+      } else if (lm.kind === 'skySpire') {
+        /* v20 천공의 별빛 성채: 황금 별자리 마법진 */
+        ctx.save(); ctx.globalCompositeOperation = 'lighter';
+        for (let i = 0; i < 3; i++) { ctx.strokeStyle = 'rgba(253,224,71,' + (0.5 - i * 0.12) + ')'; ctx.lineWidth = 4; ctx.setLineDash([20, 14]); ctx.lineDashOffset = t * (20 + i * 10) * (i % 2 ? -1 : 1); ell(ctx, 0, 0, 210 - i * 50, 120 - i * 28); ctx.stroke(); }
+        ctx.setLineDash([]);
+        for (let i = 0; i < 8; i++) { const a = i / 8 * TAU + t * 0.4; starPath(ctx, Math.cos(a) * 150, Math.sin(a) * 86, 7, a, 0.4); ctx.fillStyle = '#fef9c3'; ctx.fill(); }
+        ctx.restore();
+        emoji(ctx, '🏰', 0, -80, 72);
+      } else if (lm.kind === 'darkFortress') {
+        /* v20 심연의 어둠 요새: 보랏빛 소용돌이 마법진 */
+        ctx.save(); ctx.globalCompositeOperation = 'lighter';
+        ctx.strokeStyle = 'rgba(124,58,237,.5)'; ctx.lineWidth = 4; ell(ctx, 0, 0, 210, 124); ctx.stroke();
+        ctx.setLineDash([12, 12]); ctx.lineDashOffset = t * 30; ctx.strokeStyle = 'rgba(167,139,250,.55)'; ell(ctx, 0, 0, 150, 88); ctx.stroke(); ctx.setLineDash([]);
+        for (let i = 0; i < 6; i++) { const a = i / 6 * TAU + t * 0.3; circle(ctx, Math.cos(a) * 180, Math.sin(a) * 104, 6 + 2 * Math.sin(t * 3 + i)); ctx.fillStyle = 'rgba(139,92,246,.8)'; ctx.fill(); }
+        ctx.restore();
+        emoji(ctx, '🕳️', 0, -80, 66);
       } else if (lm.kind === 'plaza') {
         /* 마을: 광장 가장자리 꽃 테두리 (이미 drawGround의 돌바닥 위에 은은하게) */
         ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = 'rgba(253,224,71,.22)'; ctx.lineWidth = 6;
@@ -820,7 +873,7 @@
         ctx.globalAlpha = 0.55 * Math.abs(Math.sin(t * 1.5 + i * 1.1));
         circle(ctx, px, py, 2 + (i % 3) * 0.8); ctx.fillStyle = i % 2 ? '#a7f3d0' : '#fef9c3'; ctx.fill();
       }
-    } else {
+    } else if (bi === 7) {
       /* 낱말 구름 성: 둥실거리는 단어 방울 + 반짝이는 별빛 */
       for (let i = 0, n = N(12); i < n; i++) {
         const sx = (hash2(i, 7) % 1000) / 1000, sy = (hash2(i, 19) % 1000) / 1000;
@@ -837,6 +890,33 @@
         ctx.globalAlpha = 0.5 * Math.abs(Math.sin(t * 1.7 + i * 1.3));
         starPath(ctx, px, py, 3.6 + (i % 3), t * 0.4 + i, 0.32); ctx.fillStyle = i % 2 ? '#e9d5ff' : '#ffffff'; ctx.fill();
       }
+    } else if (bi === 8) {
+      /* v20 천공의 별빛 성채: 흐르는 별가루 + 황금 구름 조각 */
+      ctx.globalCompositeOperation = 'lighter';
+      for (let i = 0, n = N(18); i < n; i++) {
+        const px = x0 + wrap((hash2(i, 23) % 1000) / 1000 * vw + t * (16 + (i % 5) * 6), vw);
+        const py = y0 + wrap((hash2(i, 31) % 1000) / 1000 * vh - t * (10 + (i % 4) * 4), vh);
+        ctx.globalAlpha = 0.35 + 0.3 * Math.sin(t * 2 + i);
+        starPath(ctx, px, py, 3 + (i % 3), t * 0.5 + i, 0.36); ctx.fillStyle = i % 2 ? '#fef08a' : '#ffffff'; ctx.fill();
+      }
+      ctx.globalCompositeOperation = 'source-over';
+      for (let i = 0, n = N(4); i < n; i++) {
+        const px = x0 + wrap((hash2(i, 53) % 1000) / 1000 * vw + t * 14, vw + 160) - 80;
+        const py = y0 + wrap((hash2(i, 67) % 1000) / 1000 * vh + Math.sin(t * 0.4 + i) * 20, vh);
+        ctx.globalAlpha = 0.22; ctx.fillStyle = '#fff7d6';
+        ell(ctx, px, py, 54, 18); ctx.fill(); ell(ctx, px + 30, py - 8, 34, 14); ctx.fill();
+      }
+    } else if (bi === 9) {
+      /* v20 심연의 어둠 요새: 어둠 장막 + 보랏빛 불씨가 피어오름 */
+      ctx.globalCompositeOperation = 'lighter';
+      for (let i = 0, n = N(16); i < n; i++) {
+        const px = x0 + wrap((hash2(i, 19) % 1000) / 1000 * vw + Math.sin(t * 0.6 + i) * 26, vw);
+        const py = y0 + wrap((hash2(i, 37) % 1000) / 1000 * vh - t * (14 + (i % 4) * 6), vh);
+        ctx.globalAlpha = 0.3 + 0.25 * Math.sin(t * 1.8 + i * 1.3);
+        circle(ctx, px, py, 2.2 + (i % 3) * 0.8); ctx.fillStyle = i % 2 ? '#8b5cf6' : '#c4b5fd'; ctx.fill();
+      }
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.globalAlpha = 0.10; ctx.fillStyle = '#0b0a1f'; ctx.fillRect(x0, y0, vw, vh); ctx.globalAlpha = 1;
     }
     /* v19: 바이옴별 추가 분위기 레이어 — 오로라 리본 · 홀로그램 스캔 · 궁궐 등불 · 떠다니는 한글 */
     ctx.save();
@@ -862,6 +942,19 @@
         ctx.globalAlpha = 0.12 + 0.07 * Math.sin(t * 2 + i);
         ctx.fillStyle = '#fbbf24'; circle(ctx, px, py, Math.max(2, r)); ctx.fill();
       }
+    } else if (bi === 8) {
+      /* 천공 성채: 위에서 내려오는 별빛 기둥 */
+      for (let i = 0; i < N(4); i++) {
+        const px = x0 + wrap((hash2(i, 89) % 1000) / 1000 * vw + t * 6, vw);
+        ctx.globalAlpha = 0.07 + 0.05 * Math.sin(t * 0.9 + i);
+        ctx.fillStyle = '#fef9c3'; ctx.fillRect(px - 22, y0, 44, vh);
+      }
+    } else if (bi === 9) {
+      /* 심연 요새: 아래에서 번지는 보랏빛 안개 */
+      const gy = y0 + vh * 0.72 + Math.sin(t * 0.5) * 20;
+      const g = ctx.createLinearGradient(0, gy, 0, gy + vh * 0.3);
+      g.addColorStop(0, 'rgba(76,29,149,0)'); g.addColorStop(1, 'rgba(76,29,149,.32)');
+      ctx.fillStyle = g; ctx.fillRect(x0, gy, vw, vh * 0.3);
     } else if (bi === 7) {
       const CH = ['가', '나', '별', '글', '꿈', '빛'];
       ctx.font = 'bold 18px Jua, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
@@ -1355,6 +1448,64 @@
         ctx.restore();
         break;
       }
+      /* v20: 천공의 별빛 성채 · 심연의 어둠 요새 소품 */
+      case 'skyobelisk': {
+        rr(ctx, -9, -78, 18, 78, 5); ctx.fillStyle = lg(ctx, -9, -78, 9, 0, [[0, '#fef9c3'], [1, '#f59e0b']]); ctx.fill(); ctx.strokeStyle = '#92400e'; ctx.lineWidth = 2.6; ctx.stroke();
+        starPath(ctx, 0, -90, 8 + Math.sin(t * 2 + s * 9) * 1.5, t * 0.8, 0.42); ctx.fillStyle = 'rgba(255,250,205,.95)'; ctx.fill();
+        break;
+      }
+      case 'starlamp': {
+        rr(ctx, -4, -64, 8, 64, 3); ctx.fillStyle = '#78350f'; ctx.fill(); ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 2; ctx.stroke();
+        circle(ctx, 0, -70 + Math.sin(t * 2 + s * 5) * 2, 11); ctx.fillStyle = 'rgba(254,240,138,.95)'; ctx.fill(); ctx.strokeStyle = '#b45309'; ctx.lineWidth = 2; ctx.stroke();
+        ctx.save(); ctx.globalCompositeOperation = 'lighter'; circle(ctx, 0, -70, 24); ctx.fillStyle = 'rgba(253,224,71,.25)'; ctx.fill(); ctx.restore();
+        break;
+      }
+      case 'cloudpillar': {
+        for (let i = 0; i < 3; i++) { circle(ctx, 0, -24 - i * 30, 20 - i * 2); ctx.fillStyle = 'rgba(255,255,255,.92)'; ctx.fill(); ctx.strokeStyle = 'rgba(148,163,184,.5)'; ctx.lineWidth = 2; ctx.stroke(); }
+        break;
+      }
+      case 'stargate': {
+        ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = 'rgba(253,224,71,.55)'; ctx.lineWidth = 5; ell(ctx, 0, 0, 70, 42); ctx.stroke();
+        ctx.setLineDash([10, 8]); ctx.lineDashOffset = t * 24; ell(ctx, 0, 0, 52, 30); ctx.stroke(); ctx.restore();
+        break;
+      }
+      case 'holystatue': {
+        rr(ctx, -16, -70, 32, 70, 8); ctx.fillStyle = lg(ctx, -16, -70, 16, 0, [[0, '#e2e8f0'], [1, '#94a3b8']]); ctx.fill(); ctx.strokeStyle = '#334155'; ctx.lineWidth = 2.6; ctx.stroke();
+        circle(ctx, 0, -82, 14); ctx.fillStyle = '#f1f5f9'; ctx.fill(); ctx.strokeStyle = '#334155'; ctx.lineWidth = 2.6; ctx.stroke();
+        break;
+      }
+      case 'abysspillar': {
+        rr(ctx, -11, -84, 22, 84, 4); ctx.fillStyle = lg(ctx, -11, -84, 11, 0, [[0, '#312e81'], [1, '#0f0a24']]); ctx.fill(); ctx.strokeStyle = '#4c1d95'; ctx.lineWidth = 2.6; ctx.stroke();
+        ctx.strokeStyle = 'rgba(167,139,250,' + (0.4 + 0.3 * Math.sin(t * 3 + s * 9)) + ')'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(-4, -70); ctx.lineTo(3, -50); ctx.lineTo(-2, -30); ctx.lineTo(4, -10); ctx.stroke();
+        break;
+      }
+      case 'voidcrystal': {
+        ctx.beginPath(); ctx.moveTo(0, -66); ctx.lineTo(16, -34); ctx.lineTo(8, -4); ctx.lineTo(-8, -4); ctx.lineTo(-16, -34); ctx.closePath();
+        ctx.fillStyle = lg(ctx, -16, -66, 16, 0, [[0, '#c4b5fd'], [0.5, '#7c3aed'], [1, '#312e81']]); ctx.fill(); ctx.strokeStyle = '#1e1b4b'; ctx.lineWidth = 2.4; ctx.stroke();
+        break;
+      }
+      case 'doomtorch': {
+        rr(ctx, -4, -56, 8, 56, 3); ctx.fillStyle = '#1e1b4b'; ctx.fill(); ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2; ctx.stroke();
+        ctx.save(); ctx.globalCompositeOperation = 'lighter'; circle(ctx, 0, -66 + Math.sin(t * 9 + s * 7) * 2, 9); ctx.fillStyle = 'rgba(139,92,246,.95)'; ctx.fill(); circle(ctx, 0, -70, 16); ctx.fillStyle = 'rgba(124,58,237,.25)'; ctx.fill(); ctx.restore();
+        break;
+      }
+      case 'darkthrone': {
+        rr(ctx, -34, -78, 68, 48, 6); ctx.fillStyle = '#1e1b4b'; ctx.fill(); ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 3; ctx.stroke();
+        rr(ctx, -34, -30, 68, 30, 6); ctx.fillStyle = '#0f172a'; ctx.fill();
+        for (let i = -1; i <= 1; i++) { ctx.beginPath(); ctx.moveTo(i * 20 - 8, -78); ctx.lineTo(i * 20, -98); ctx.lineTo(i * 20 + 8, -78); ctx.closePath(); ctx.fillStyle = '#4c1d95'; ctx.fill(); ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2; ctx.stroke(); }
+        break;
+      }
+      case 'shadowvine': {
+        ctx.strokeStyle = 'rgba(76,29,149,.85)'; ctx.lineWidth = 3.4; ctx.lineCap = 'round';
+        for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.moveTo(-14 + i * 10, 0); ctx.quadraticCurveTo(-20 + i * 12 + Math.sin(t * 1.6 + i + s * 5) * 8, -22, -4 + i * 8, -40); ctx.stroke(); }
+        break;
+      }
+      case 'runeStone': {
+        rr(ctx, -14, -34, 28, 34, 7); ctx.fillStyle = '#3b3563'; ctx.fill(); ctx.strokeStyle = '#1e1b4b'; ctx.lineWidth = 2.6; ctx.stroke();
+        starPath(ctx, 0, -18, 7, t * 0.6 + s * 6, 0.42); ctx.fillStyle = 'rgba(196,181,253,' + (0.55 + 0.35 * Math.sin(t * 2.4 + s * 11)) + ')'; ctx.fill();
+        break;
+      }
       default: break;
     }
     ctx.restore();
@@ -1396,7 +1547,106 @@
     } catch (e) { return hex; }
   }
 
+  /* v20 신규 펫 24종 아트 스펙 — 스타일(blob/beast/bird/golem/fish/serpent/spirit) + 팔레트 */
+  const GEN_PET_ART = {
+    chipmunk: { style: 'beast', c1: '#d97706', c2: '#fde68a', ear: 'round', tail: 'bushy' },
+    tadpole: { style: 'fish', c1: '#38bdf8', c2: '#e0f2fe' },
+    pebble: { style: 'golem', c1: '#94a3b8', c2: '#cbd5e1' },
+    gecko: { style: 'beast', c1: '#f59e0b', c2: '#fde68a', ear: 'none', tail: 'long' },
+    snowfox: { style: 'beast', c1: '#bae6fd', c2: '#ffffff', ear: 'point', tail: 'bushy' },
+    bot: { style: 'golem', c1: '#22d3ee', c2: '#cffafe', antenna: true },
+    hanokcat: { style: 'beast', c1: '#d97706', c2: '#fef3c7', ear: 'point', tail: 'long' },
+    octopus: { style: 'blob', c1: '#4338ca', c2: '#a5b4fc', tentacles: true },
+    cotton: { style: 'blob', c1: '#fbcfe8', c2: '#ffffff', fluffy: true },
+    lantern: { style: 'golem', c1: '#fbbf24', c2: '#fef9c3', glow: true },
+    sparrow: { style: 'bird', c1: '#38bdf8', c2: '#e0f2fe' },
+    stardeer: { style: 'beast', c1: '#818cf8', c2: '#e0e7ff', antlers: true },
+    lavalizard: { style: 'beast', c1: '#f97316', c2: '#fde047', ear: 'none', tail: 'flame' },
+    frostpenguin: { style: 'bird', c1: '#7dd3fc', c2: '#ffffff' },
+    sparkchip: { style: 'beast', c1: '#fde047', c2: '#fef9c3', ear: 'round', tail: 'bushy' },
+    mooncat: { style: 'beast', c1: '#c4b5fd', c2: '#ede9fe', ear: 'point', tail: 'long', crescent: true },
+    foreststag: { style: 'beast', c1: '#4ade80', c2: '#dcfce7', antlers: true },
+    steamrobot: { style: 'golem', c1: '#bae6fd', c2: '#f1f5f9', antenna: true },
+    skyfalcon: { style: 'bird', c1: '#fbbf24', c2: '#fef3c7', wings: true },
+    abysswolf: { style: 'beast', c1: '#6366f1', c2: '#c7d2fe', ear: 'point', tail: 'bushy' },
+    aurorafox: { style: 'beast', c1: '#f9a8d4', c2: '#e0f2fe', ear: 'point', tail: 'bushy' },
+    guardianwyrm: { style: 'serpent', c1: '#38bdf8', c2: '#e0f2fe', wings: true },
+    sunlion: { style: 'beast', c1: '#f59e0b', c2: '#fde68a', mane: true },
+    voidfairy: { style: 'spirit', c1: '#7c3aed', c2: '#c4b5fd', wings: true }
+  };
+  function drawGenPetArt(ctx, sp, t) {
+    ctx.save();
+    const bob = Math.sin(t * 3.4) * 3.5;
+    ctx.translate(0, bob);
+    const L = 0.5 + 0.5 * Math.sin(t * 5);
+    const blink = ((t * 0.7 + 0.3) % 1) > 0.9;
+    const c1 = sp.c1, c2 = sp.c2 || '#ffffff';
+    const eyes = (y, dx) => {
+      if (blink) { ctx.strokeStyle = NAVY_OUT; ctx.lineWidth = 1.8; for (const sx of [-1, 1]) { ctx.beginPath(); ctx.arc(sx * dx, y, 2, 0.15 * Math.PI, 0.85 * Math.PI); ctx.stroke(); } }
+      else { for (const sx of [-1, 1]) { circle(ctx, sx * dx, y, 2.2); ctx.fillStyle = '#1e293b'; ctx.fill(); circle(ctx, sx * dx - 0.7, y - 0.8, 0.8); ctx.fillStyle = '#fff'; ctx.fill(); } }
+    };
+    if (sp.style === 'beast') {
+      if (sp.tail === 'bushy') { ctx.strokeStyle = NAVY_OUT; ctx.lineWidth = 6; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(9, 4); ctx.quadraticCurveTo(22, 2 + Math.sin(t * 6) * 4, 19, -9 + Math.sin(t * 6) * 3); ctx.stroke(); ctx.strokeStyle = c1; ctx.lineWidth = 3.4; ctx.beginPath(); ctx.moveTo(9, 4); ctx.quadraticCurveTo(22, 2 + Math.sin(t * 6) * 4, 19, -9 + Math.sin(t * 6) * 3); ctx.stroke(); }
+      else if (sp.tail === 'long' || sp.tail === 'flame') { ctx.strokeStyle = NAVY_OUT; ctx.lineWidth = 5; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(9, 5); ctx.quadraticCurveTo(20, 8, 18, 0 + Math.sin(t * 6) * 2); ctx.stroke(); ctx.strokeStyle = sp.tail === 'flame' ? '#fde047' : c1; ctx.lineWidth = 2.8; ctx.beginPath(); ctx.moveTo(9, 5); ctx.quadraticCurveTo(20, 8, 18, 0 + Math.sin(t * 6) * 2); ctx.stroke(); if (sp.tail === 'flame') { ctx.save(); ctx.globalCompositeOperation = 'lighter'; circle(ctx, 19, -3 + Math.sin(t * 7) * 2, 4 + L * 2); ctx.fillStyle = '#f97316'; ctx.fill(); ctx.restore(); } }
+      ell(ctx, 0, 1, 12, 9.5); ctx.fillStyle = rg(ctx, -4, -4, 1, 18, [[0, c2], [1, c1]]); ctx.fill(); ctx.strokeStyle = NAVY_OUT; ctx.lineWidth = 2.4; ctx.stroke();
+      ell(ctx, 0, 4, 6.5, 5); ctx.fillStyle = 'rgba(255,255,255,.75)'; ctx.fill();
+      if (sp.ear === 'point') { for (const sx of [-1, 1]) { ctx.beginPath(); ctx.moveTo(sx * 8, -5); ctx.lineTo(sx * 8.5, -18); ctx.lineTo(sx * 1.5, -9); ctx.closePath(); ctx.fillStyle = c1; ctx.fill(); ctx.strokeStyle = NAVY_OUT; ctx.lineWidth = 2.2; ctx.stroke(); } }
+      else if (sp.ear === 'round') { for (const sx of [-1, 1]) { circle(ctx, sx * 8, -8, 4.2); ctx.fillStyle = c1; ctx.fill(); ctx.strokeStyle = NAVY_OUT; ctx.lineWidth = 2; ctx.stroke(); } }
+      else if (sp.ear === 'none') { circle(ctx, 0, -8, 8.5); ctx.fillStyle = c1; ctx.fill(); ctx.strokeStyle = NAVY_OUT; ctx.lineWidth = 2.2; ctx.stroke(); }
+      if (sp.antlers) { ctx.strokeStyle = '#b45309'; ctx.lineWidth = 2.4; ctx.lineCap = 'round'; for (const sx of [-1, 1]) { ctx.beginPath(); ctx.moveTo(sx * 5, -11); ctx.lineTo(sx * 8, -22); ctx.moveTo(sx * 6.5, -16); ctx.lineTo(sx * 11, -19); ctx.moveTo(sx * 5.6, -13); ctx.lineTo(sx * 1.5, -19); ctx.stroke(); } }
+      if (sp.mane) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; for (let i = 0; i < 7; i++) { const a = i / 7 * TAU + t * 0.6; circle(ctx, Math.cos(a) * 14, -3 + Math.sin(a) * 11, 5); ctx.fillStyle = 'rgba(251,146,60,.7)'; ctx.fill(); } ctx.restore(); }
+      if (sp.crescent) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; starPath(ctx, 12, -13 + Math.sin(t * 4) * 2, 4, t, 0.42); ctx.fillStyle = '#fef08a'; ctx.fill(); ctx.restore(); }
+      eyes(-1.5, 4.6);
+      ctx.fillStyle = '#f472b6'; ell(ctx, 0, 1.6, 1.6, 1.1); ctx.fill();
+    } else if (sp.style === 'blob') {
+      if (sp.fluffy) { for (let i = 0; i < 8; i++) { const a = i / 8 * TAU; circle(ctx, Math.cos(a) * 11, Math.sin(a) * 9 + 2, 7); ctx.fillStyle = c2; ctx.fill(); ctx.strokeStyle = NAVY_OUT; ctx.lineWidth = 1.8; ctx.stroke(); } }
+      ell(ctx, 0, 2, 13, 11 + Math.sin(t * 4) * 1); ctx.fillStyle = rg(ctx, -4, -6, 1, 20, [[0, c2], [1, c1]]); ctx.fill(); ctx.strokeStyle = NAVY_OUT; ctx.lineWidth = 2.4; ctx.stroke();
+      if (sp.tentacles) { for (let i = -2; i <= 2; i++) { ctx.strokeStyle = c1; ctx.lineWidth = 4; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(i * 4.5, 9); ctx.quadraticCurveTo(i * 6 + Math.sin(t * 4 + i) * 3, 15, i * 6.5, 19 + Math.sin(t * 5 + i) * 1.5); ctx.stroke(); } }
+      eyes(-1, 4.2);
+      ctx.strokeStyle = NAVY_OUT; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.arc(0, 3.2, 2.2, 0.15 * Math.PI, 0.85 * Math.PI); ctx.stroke();
+    } else if (sp.style === 'bird') {
+      const flap = Math.sin(t * 9) * 0.5;
+      for (const sx of [-1, 1]) { ctx.save(); ctx.translate(sx * 9, -2); ctx.rotate(sx * (0.2 + flap * 0.5)); ell(ctx, sx * 5, 0, 8, 4.5); ctx.fillStyle = c2; ctx.fill(); ctx.strokeStyle = NAVY_OUT; ctx.lineWidth = 2; ctx.stroke(); ctx.restore(); }
+      ell(ctx, 0, 2, 10, 10); ctx.fillStyle = rg(ctx, -3, -5, 1, 16, [[0, c2], [1, c1]]); ctx.fill(); ctx.strokeStyle = NAVY_OUT; ctx.lineWidth = 2.4; ctx.stroke();
+      circle(ctx, 0, -7, 8); ctx.fillStyle = c1; ctx.fill(); ctx.strokeStyle = NAVY_OUT; ctx.lineWidth = 2.2; ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(-3, -6); ctx.lineTo(0, -2); ctx.lineTo(3, -6); ctx.closePath(); ctx.fillStyle = '#fbbf24'; ctx.fill(); ctx.strokeStyle = '#92400e'; ctx.lineWidth = 1.4; ctx.stroke();
+      eyes(-8, 3.4);
+      if (sp.wings) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; for (let i = 0; i < 3; i++) { const a = t * 2 + i * 2.1; starPath(ctx, Math.cos(a) * 15, -8 + Math.sin(a * 1.2) * 7, 2.6, a, 0.42); ctx.fillStyle = '#fef08a'; ctx.fill(); } ctx.restore(); }
+    } else if (sp.style === 'golem') {
+      rr(ctx, -9, -16, 7, 16, 3); fs(ctx, c2, 2.2); rr(ctx, 2, -16, 7, 16, 3); fs(ctx, c2, 2.2);
+      rr(ctx, -12, -36, 24, 22, 7); fs(ctx, c1, 2.6);
+      rr(ctx, -8, -46, 16, 12, 5); fs(ctx, c2, 2.4);
+      for (const sx of [-1, 1]) { circle(ctx, sx * 4, -40, 2.4); ctx.fillStyle = '#0f172a'; ctx.fill(); }
+      if (sp.antenna) { ctx.strokeStyle = NAVY_OUT; ctx.lineWidth = 2.6; ctx.beginPath(); ctx.moveTo(0, -46); ctx.lineTo(0, -54); ctx.stroke(); circle(ctx, 0, -56, 3 + L * 1.2); ctx.fillStyle = '#fde047'; ctx.fill(); }
+      if (sp.glow) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; circle(ctx, 0, -22, 14 + L * 3); ctx.fillStyle = 'rgba(253,224,71,.4)'; ctx.fill(); ctx.restore(); }
+    } else if (sp.style === 'fish') {
+      const sw = Math.sin(t * 5) * 2;
+      ell(ctx, 0, 2, 11, 8.5); ctx.fillStyle = rg(ctx, -3, -4, 1, 16, [[0, c2], [1, c1]]); ctx.fill(); ctx.strokeStyle = NAVY_OUT; ctx.lineWidth = 2.4; ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(-10, 2); ctx.lineTo(-19, -2 + sw); ctx.lineTo(-19, 7 + sw); ctx.closePath(); ctx.fillStyle = c1; ctx.fill(); ctx.strokeStyle = NAVY_OUT; ctx.lineWidth = 2; ctx.stroke();
+      ctx.beginPath(); ctx.ellipse(0, -5, 6, 4, 0, 0, Math.PI); ctx.fillStyle = c2; ctx.fill();
+      eyes(0, 4);
+      ctx.save(); ctx.globalCompositeOperation = 'lighter'; for (let i = 0; i < 2; i++) { circle(ctx, 12 + i * 4 + Math.sin(t * 3 + i) * 2, -6 - i * 5, 2.2 - i * 0.5); ctx.fillStyle = 'rgba(186,230,253,.85)'; ctx.fill(); } ctx.restore();
+    } else if (sp.style === 'serpent') {
+      for (const pass of [0, 1]) {
+        ctx.strokeStyle = pass ? c1 : NAVY_OUT; ctx.lineWidth = pass ? 5.5 : 9; ctx.lineCap = 'round';
+        ctx.beginPath();
+        for (let i = 0; i <= 12; i++) { const px = -16 + i * 3, py = 6 + Math.sin(t * 3 + i * 0.7) * 5 - i * 0.7; if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py); }
+        ctx.stroke();
+      }
+      circle(ctx, 20, -6, 8.5); ctx.fillStyle = c2; ctx.fill(); ctx.strokeStyle = NAVY_OUT; ctx.lineWidth = 2.4; ctx.stroke();
+      eyes(-8, 3.2);
+      if (sp.wings) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; for (let i = 0; i < 2; i++) { const a = t * 2.4 + i * 2.8; ell(ctx, Math.cos(a) * 10, -14 + Math.sin(a) * 6, 9, 5); ctx.fillStyle = 'rgba(186,230,253,.6)'; ctx.fill(); } ctx.restore(); }
+    } else {
+      ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.5 + 0.3 * Math.sin(t * 3); circle(ctx, 0, -2, 15); ctx.fillStyle = c1; ctx.fill(); ctx.restore();
+      circle(ctx, 0, -2, 9.5); ctx.fillStyle = rg(ctx, -2, -5, 1, 13, [[0, c2], [1, c1]]); ctx.fill(); ctx.strokeStyle = NAVY_OUT; ctx.lineWidth = 2.2; ctx.stroke();
+      eyes(-3, 3.4);
+      if (sp.wings) { for (const sx of [-1, 1]) { ctx.beginPath(); ctx.moveTo(sx * 6, -2); ctx.quadraticCurveTo(sx * 18, -14 - L * 3, sx * 18, -1); ctx.quadraticCurveTo(sx * 12, 3, sx * 6, 2); ctx.closePath(); ctx.fillStyle = 'rgba(167,139,250,.7)'; ctx.fill(); } }
+      for (let i = 0; i < 3; i++) { const a = t * 2.2 + i * 2.1; circle(ctx, Math.cos(a) * 13, -6 + Math.sin(a * 1.3) * 7, 1.8); ctx.fillStyle = '#e9d5ff'; ctx.fill(); }
+    }
+    ctx.restore();
+  }
   function drawPetArt(ctx, art, t) {
+    if (GEN_PET_ART[art]) { drawGenPetArt(ctx, GEN_PET_ART[art], t); return; }
     ctx.save();
     const bob = Math.sin(t * 3.4) * 4;
     ctx.translate(0, bob);
@@ -3613,9 +3863,92 @@
         break;
       }
       default: {
+        if (e.def && e.def.art && drawMonsterV20(ctx, e, t)) break;
         circle(ctx, 0, -24, e.r * 0.8); fs(ctx, e.def.color || '#f87171', 3);
       }
     }
+  }
+
+  /* v20: 엔드게임 바이옴(천공 성채 · 심연 요새) 몬스터 — art 키로 종류별 실루엣을 그린다 */
+  function drawMonsterV20(ctx, e, t) {
+    /* drawMonster 가 이미 e.r/26 배율로 스케일해 준다 — 여기서는 추가 배율 없이(1x) 도형만 그린다 */
+    const art = e.def.art, col = e.def.color || '#fde047';
+    const bob = Math.sin(t * 3 + e.uid) * 2;
+    ctx.save();
+    if (art === 'knight') {
+      rr(ctx, -13, -20, 10, 20, 4); fs(ctx, '#334155', 3); rr(ctx, 3, -20, 10, 20, 4); fs(ctx, '#334155', 3);
+      rr(ctx, -17, -52, 34, 34, 9); fs(ctx, col, 3.4);
+      ctx.fillStyle = 'rgba(15,23,42,.35)'; rr(ctx, -9, -46, 18, 9, 4); ctx.fill();
+      circle(ctx, 0, -64, 15); fs(ctx, '#e2e8f0', 3.2);
+      ctx.fillStyle = '#0f172a'; rr(ctx, -10, -68, 20, 7, 3); ctx.fill();
+      ctx.save(); ctx.globalCompositeOperation = 'lighter';
+      for (const sx of [-1, 1]) { circle(ctx, sx * 5, -65, 2.4); ctx.fillStyle = col; ctx.fill(); }
+      ctx.restore();
+      ctx.beginPath(); ctx.moveTo(-5, -78); ctx.lineTo(0, -94); ctx.lineTo(5, -78); ctx.closePath(); fs(ctx, col, 2.4);
+      ctx.strokeStyle = OUT; ctx.lineWidth = 6; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(14, -36); ctx.lineTo(26, -70); ctx.stroke();
+      ctx.strokeStyle = '#f1f5f9'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(14, -36); ctx.lineTo(26, -70); ctx.stroke();
+    } else if (art === 'beast') {
+      ell(ctx, 0, -22 + bob * 0.4, 22, 15); fs(ctx, col, 3.2);
+      circle(ctx, 16, -34 + bob * 0.4, 12); fs(ctx, col, 3);
+      rr(ctx, -14, -14, 8, 16, 4); fs(ctx, '#334155', 2.6); rr(ctx, 8, -14, 8, 16, 4); fs(ctx, '#334155', 2.6);
+      for (const sx of [-10, 10]) { ctx.beginPath(); ctx.moveTo(sx - 4, -40); ctx.lineTo(sx, -54); ctx.lineTo(sx + 4, -40); ctx.closePath(); fs(ctx, col, 2.4); }
+      for (const sx of [12, 19]) { circle(ctx, sx, -37 + bob * 0.4, 2.2); ctx.fillStyle = '#1e293b'; ctx.fill(); }
+      ctx.strokeStyle = OUT; ctx.lineWidth = 7; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(-20, -24); ctx.quadraticCurveTo(-34, -30 + Math.sin(t * 6 + e.uid) * 5, -30, -42); ctx.stroke();
+      ctx.strokeStyle = col; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(-20, -24); ctx.quadraticCurveTo(-34, -30 + Math.sin(t * 6 + e.uid) * 5, -30, -42); ctx.stroke();
+    } else if (art === 'bird') {
+      const flap = Math.sin(t * 12 + e.uid) * 0.5;
+      ctx.translate(0, bob);
+      for (const sx of [-1, 1]) {
+        ctx.save(); ctx.translate(sx * 6, -12); ctx.rotate(sx * (0.4 + flap * 0.6));
+        ctx.beginPath(); ctx.moveTo(0, 0); ctx.quadraticCurveTo(sx * 26, -18, sx * 30, 2); ctx.quadraticCurveTo(sx * 14, 8, 0, 6); ctx.closePath(); fs(ctx, col, 2.8); ctx.restore();
+      }
+      ell(ctx, 0, -8, 14, 16); fs(ctx, col, 3.2);
+      circle(ctx, 0, -26, 11); fs(ctx, col, 3);
+      ctx.beginPath(); ctx.moveTo(8, -26); ctx.lineTo(22, -22); ctx.lineTo(8, -19); ctx.closePath(); fs(ctx, '#fbbf24', 2.2);
+      circle(ctx, 4, -28, 2.4); ctx.fillStyle = '#1e293b'; ctx.fill();
+      for (let i = -1; i <= 1; i++) { ctx.beginPath(); ctx.moveTo(i * 4 - 3, -35); ctx.lineTo(i * 4, -46); ctx.lineTo(i * 4 + 3, -35); ctx.closePath(); fs(ctx, '#fde047', 2); }
+    } else if (art === 'wheel') {
+      const spin = t * 3 + e.uid;
+      ctx.translate(0, -30 + bob);
+      for (let i = 0; i < 6; i++) { const a = spin + i / 6 * TAU; circle(ctx, Math.cos(a) * 24, Math.sin(a) * 24, 7); fs(ctx, col, 2.6); }
+      circle(ctx, 0, 0, 18); fs(ctx, '#fb923c', 3.2);
+      ctx.save(); ctx.globalCompositeOperation = 'lighter';
+      circle(ctx, 0, 0, 10 + Math.sin(t * 8) * 3); ctx.fillStyle = 'rgba(253,224,71,.8)'; ctx.fill();
+      ctx.restore();
+      circle(ctx, -5, -3, 2.4); ctx.fillStyle = '#1e293b'; ctx.fill(); circle(ctx, 5, -3, 2.4); ctx.fillStyle = '#1e293b'; ctx.fill();
+    } else if (art === 'mage') {
+      ctx.beginPath(); ctx.moveTo(-20, 0); ctx.quadraticCurveTo(-14, -44, 0, -50); ctx.quadraticCurveTo(14, -44, 20, 0); ctx.closePath(); fs(ctx, col, 3.2);
+      circle(ctx, 0, -56 + bob, 13); fs(ctx, '#ede9fe', 3);
+      ctx.beginPath(); ctx.moveTo(-12, -64); ctx.lineTo(0, -90); ctx.lineTo(12, -64); ctx.closePath(); fs(ctx, col, 2.8);
+      circle(ctx, -4, -56, 2.2); ctx.fillStyle = '#1e293b'; ctx.fill(); circle(ctx, 4, -56, 2.2); ctx.fillStyle = '#1e293b'; ctx.fill();
+      ctx.save(); ctx.globalCompositeOperation = 'lighter';
+      circle(ctx, 20, -34 + Math.sin(t * 5 + e.uid) * 3, 7 + Math.sin(t * 7) * 2); ctx.fillStyle = col; ctx.fill();
+      ctx.restore();
+      ctx.strokeStyle = OUT; ctx.lineWidth = 5; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(18, -8); ctx.lineTo(20, -30); ctx.stroke();
+      ctx.strokeStyle = '#fde68a'; ctx.lineWidth = 2.6; ctx.beginPath(); ctx.moveTo(18, -8); ctx.lineTo(20, -30); ctx.stroke();
+    } else if (art === 'spirit') {
+      ctx.translate(0, -14 + bob * 2);
+      ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.65 + 0.25 * Math.sin(t * 4 + e.uid);
+      circle(ctx, 0, 0, 22); ctx.fillStyle = col; ctx.fill(); ctx.restore();
+      circle(ctx, 0, 0, 15); fs(ctx, col, 2.6);
+      for (const sx of [-1, 1]) { circle(ctx, sx * 5, -2, 2.8); ctx.fillStyle = '#ffffff'; ctx.fill(); }
+      ctx.beginPath(); ctx.arc(0, 5, 4, 0.15 * Math.PI, 0.85 * Math.PI); ctx.strokeStyle = '#1e293b'; ctx.lineWidth = 2; ctx.stroke();
+      for (let i = 0; i < 2; i++) { const a = t * 1.8 + i * Math.PI + e.uid; circle(ctx, Math.cos(a) * 22, Math.sin(a) * 8, 3.4); ctx.fillStyle = '#c4b5fd'; ctx.fill(); }
+    } else if (art === 'dragon' || art === 'boss') {
+      for (const sx of [-1, 1]) {
+        ctx.beginPath(); ctx.moveTo(sx * 8, -28); ctx.quadraticCurveTo(sx * 44, -58 - Math.sin(t * 5) * 6, sx * 40, -16); ctx.quadraticCurveTo(sx * 24, -14, sx * 8, -8); ctx.closePath(); fs(ctx, col, 3.2);
+      }
+      ell(ctx, 0, -20, 22, 20); fs(ctx, col, 3.4);
+      ell(ctx, 0, -14, 12, 11); ctx.fillStyle = 'rgba(255,255,255,.28)'; ctx.fill();
+      circle(ctx, 0, -46, 18); fs(ctx, col, 3.4);
+      for (const sx of [-1, 1]) { ctx.beginPath(); ctx.moveTo(sx * 9, -60); ctx.lineTo(sx * 15, -80); ctx.lineTo(sx * 3, -64); ctx.closePath(); fs(ctx, '#fde047', 2.6); }
+      for (const sx of [-1, 1]) { circle(ctx, sx * 7, -48, 3.4); ctx.fillStyle = '#fef08a'; ctx.fill(); circle(ctx, sx * 7, -48, 1.7); ctx.fillStyle = '#1e293b'; ctx.fill(); }
+      ctx.save(); ctx.globalCompositeOperation = 'lighter';
+      for (let i = 0; i < 3; i++) { const a = t * 2 + i * 2.1 + e.uid; starPath(ctx, Math.cos(a) * 30, -40 + Math.sin(a * 1.3) * 14, 4.5, a, 0.4); ctx.fillStyle = '#fde047'; ctx.fill(); }
+      ctx.restore();
+    } else { ctx.restore(); return false; }
+    ctx.restore();
+    return true;
   }
 
   function drawShield(ctx, x, y, r, t) {
@@ -4390,14 +4723,14 @@
     if (atmoCache[key]) return atmoCache[key];
     const c = document.createElement('canvas'); c.width = Math.round(W * dpr); c.height = Math.round(H * dpr);
     const g = c.getContext('2d'); g.scale(dpr, dpr);
-    const BI_TINT = ['rgba(74,222,128,', 'rgba(251,191,36,', 'rgba(125,211,252,', 'rgba(251,113,133,', 'rgba(34,211,238,', 'rgba(245,158,11,', 'rgba(52,211,153,', 'rgba(167,139,250,'];
+    const BI_TINT = ['rgba(74,222,128,', 'rgba(251,191,36,', 'rgba(125,211,252,', 'rgba(251,113,133,', 'rgba(34,211,238,', 'rgba(245,158,11,', 'rgba(52,211,153,', 'rgba(167,139,250,', 'rgba(253,224,71,', 'rgba(76,29,149,'];
     const vg = g.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.44, W / 2, H / 2, Math.max(W, H) * 0.80);
     vg.addColorStop(0, 'rgba(15,23,42,0)');
     vg.addColorStop(0.7, BI_TINT[bi] + '0.05)');
-    vg.addColorStop(1, BI_TINT[bi] + (bi === 3 ? '0.28)' : '0.20)'));
+    vg.addColorStop(1, BI_TINT[bi] + ((bi === 3 || bi === 9) ? '0.30)' : '0.20)'));
     g.fillStyle = vg; g.fillRect(0, 0, W, H);
     const sg = g.createLinearGradient(0, 0, W * 0.62, H * 0.72);
-    const sunCol = bi === 3 ? 'rgba(255,130,80,' : bi === 2 ? 'rgba(205,235,255,' : bi === 1 ? 'rgba(255,240,190,' : bi === 4 ? 'rgba(160,245,255,' : bi === 5 ? 'rgba(255,225,170,' : bi === 6 ? 'rgba(200,255,225,' : bi === 7 ? 'rgba(225,215,255,' : 'rgba(255,255,220,';
+    const sunCol = bi === 3 ? 'rgba(255,130,80,' : bi === 2 ? 'rgba(205,235,255,' : bi === 1 ? 'rgba(255,240,190,' : bi === 4 ? 'rgba(160,245,255,' : bi === 5 ? 'rgba(255,225,170,' : bi === 6 ? 'rgba(200,255,225,' : bi === 7 ? 'rgba(225,215,255,' : bi === 8 ? 'rgba(255,248,200,' : bi === 9 ? 'rgba(140,120,220,' : 'rgba(255,255,220,';
     sg.addColorStop(0, sunCol + (bi === 3 ? '0.06)' : '0.10)'));
     sg.addColorStop(0.45, sunCol + '0.025)');
     sg.addColorStop(1, sunCol + '0)');
@@ -4413,7 +4746,7 @@
     const W = D.WORLD;
     const bg = document.createElement('canvas'); bg.width = W.cols * 4; bg.height = W.rows * 4;
     const c = bg.getContext('2d');
-    const cols = ['#5fbf4a', '#e3bf62', '#cfe6fb', '#4a2f3a', '#7fd6e8', '#e8b88a', '#7fcfa6', '#c3b9ef'];
+    const cols = ['#5fbf4a', '#e3bf62', '#cfe6fb', '#4a2f3a', '#7fd6e8', '#e8b88a', '#7fcfa6', '#c3b9ef', '#e9d27a', '#3b3563'];
     for (let y = 0; y < W.rows; y++) for (let x = 0; x < W.cols; x++) {
       c.fillStyle = cols[M4.world.grid[y * W.cols + x]];
       c.fillRect(x * 4, y * 4, 4, 4);
@@ -4426,7 +4759,7 @@
       c.strokeStyle = 'rgba(255,255,255,.5)'; c.lineWidth = 4; c.stroke();
       c.strokeStyle = hexA(ROAD_COL[r.biome] || '#fff', 0.75); c.lineWidth = 2.4; c.stroke();
     }
-    for (const k of ['desert', 'frost', 'volcano', 'science', 'heritage', 'library', 'wordcloud']) {
+    for (const k of ['desert', 'frost', 'volcano', 'science', 'heritage', 'library', 'wordcloud', 'skycastle', 'abyss']) {
       const b = D.BIOMES[k];
       c.strokeStyle = hexA(b.color, 0.85); c.lineWidth = 2; c.setLineDash([5, 4]);
       c.beginPath(); c.ellipse(b.cx * sxm, b.cy * sym, b.rx * sxm, b.ry * sym, 0, 0, TAU); c.stroke();
@@ -4459,11 +4792,12 @@
     }
     if (big) {
       ctx.font = 'bold 13px Jua, "Noto Sans KR", sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      for (const k of ['village', 'desert', 'frost', 'volcano', 'science', 'heritage', 'library', 'wordcloud']) {
+      for (const k of ['village', 'desert', 'frost', 'volcano', 'science', 'heritage', 'library', 'wordcloud', 'skycastle', 'abyss']) {
         const b = D.BIOMES[k];
         const tx = b.cx * sx, ty = (b.cy - (b.ry || 150) * 0.72) * sy;
-        ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(15,23,42,.9)'; ctx.strokeText(b.icon + ' ' + b.short, tx, ty);
-        ctx.fillStyle = '#ffffff'; ctx.fillText(b.icon + ' ' + b.short, tx, ty);
+        const lbl = b.icon + ' ' + b.short + (b.recLv ? ' Lv.' + b.recLv : '');
+        ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(15,23,42,.9)'; ctx.strokeText(lbl, tx, ty);
+        ctx.fillStyle = '#ffffff'; ctx.fillText(lbl, tx, ty);
       }
     }
     // 적

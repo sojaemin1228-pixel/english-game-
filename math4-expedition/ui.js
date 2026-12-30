@@ -249,7 +249,7 @@
     const n = M4.heroes.length;
     if (cfg.fromRoom) banner('🎮 친구와 함께 출발! ' + n + '명 파티', '#38bdf8');
     else banner(n <= 1 ? '⚔️ 혼자 모험 시작! 씩씩하게 출발!' : '⚔️ 모험 시작! ' + n + '명 파티 출동!', '#fde047');
-    toast('💡 몬스터를 잡아 ⚡퀴즈 게이지를 채우면 <b>4학년 랜덤 퀴즈 찬스!</b>', 'good');
+    toast('💡 몬스터를 잡아 ⚡퀴즈 게이지를 채우면 <b>4학년 랜덤 퀴즈 찬스!</b> 정답을 많이 맞혀 🪙 코인을 모아요', 'good');
   }
   function startGuestPlay(cfg) {
     cfg = cfg || {};
@@ -397,10 +397,10 @@
 
   /* ============================================================ 퀴즈 */
   const TRIGGER_INFO = {
-    super: { label: '⚡ 슈퍼 퀴즈 찬스!', color: '#d97706', sub: '정답이면 메테오 폭발 + 보상 3배!' },
-    chest: { label: '🎁 보물상자 잠금 해제!', color: '#b45309', sub: '정답이면 코인·보석·전설 버프!' },
-    altar: { label: '🔮 마법 제단의 시험!', color: '#7c3aed', sub: '정답이면 전설의 축복!' },
-    shield: { label: '🛡️ 방어막 브레이크 찬스!', color: '#0369a1', sub: '정답이면 방어막을 부순다!' }
+    super: { label: '⚡ 슈퍼 퀴즈 찬스!', color: '#d97706', sub: '정답이면 메테오 폭발 + 🪙 코인 잔뚝!' },
+    chest: { label: '🎁 보물상자 잠금 해제!', color: '#b45309', sub: '정답이면 🪙 코인·보석·전설 버프!' },
+    altar: { label: '🔮 마법 제단의 시험!', color: '#7c3aed', sub: '정답이면 🪙 코인 + 전설의 축복!' },
+    shield: { label: '🛡️ 방어막 브레이크 찬스!', color: '#0369a1', sub: '정답이면 방어막을 부수고 🪙 코인 획득!' }
   };
 
   function setupKeypad(q, box, inp) {
@@ -528,12 +528,13 @@
       $$('#qWidget .pad-key').forEach(b => b.disabled = true);
     }
     const fb = $('#qFeedback');
-    const rewardPreview = trig === 'super' ? '☄️ 메테오 폭발 + 코인·보석 샤워!' : trig === 'chest' ? '🎁 대량 코인·보석 + 전설 버프!' : trig === 'altar' ? '🔮 전설의 축복!' : '🛡️ 방어막 브레이크!';
+    const rewardPreview = trig === 'super' ? '☄️ 메테오 폭발 + 🪙 코인 잔뚝!' : trig === 'chest' ? '🎁 🪙 코인·보석 + 전설 버프!' : trig === 'altar' ? '🔮 🪙 코인 + 전설의 축복!' : '🛡️ 방어막 브레이크 + 🪙 코인!';
+    const coinPrev = (M4.quizCoinOf ? M4.quizCoinOf(trig, M4.quizStreak + 1) : 0);
     const hintTxt = (q.hints && q.hints[0]) ? esc(q.hints[0]) : '';
     if (correct) {
       Snd.play('correct');
       fb.className = 'q-feedback show good';
-      fb.innerHTML = `<div class="fb-head">🎉 정답! <span class="fb-reward">${rewardPreview}</span></div>
+      fb.innerHTML = `<div class="fb-head">🎉 정답! <span class="fb-reward">${rewardPreview}${coinPrev ? ' <b>+🪙' + coinPrev + '</b>' : ''}</span></div>
         <div class="fb-explain"><b>해설</b>${esc(q.explain || '')}</div>
         <div class="fb-actions"><button type="button" class="btn-primary" id="btnQuizNext">전투 복귀 ▶</button></div>`;
     } else {
@@ -793,7 +794,7 @@
     const cls = hero ? hero.clsDef : D.CLASSES.knight;
     const sk0 = D.SKILLS[cls.skill.id];
     const cur = M4.save.skillSlot ? D.SKILLS[M4.save.skillSlot] : null;
-    const note = `<div class="cls-skill-note">🌀 <b>Q 필살기 (직업 고유 · 무료)</b> — ${cls.icon} ${cls.name}: <b>${sk0.icon} ${sk0.name}</b> · ${esc(sk0.desc)}<br>🔮 <b>E 마법 슬롯</b> — ${cur ? '<b>' + cur.icon + ' ' + cur.name + '</b> 장착 중' : '아직 비어 있어요! 아래에서 구매해 장착해 보세요.'}</div>`;
+    const note = `<div class="cls-skill-note">🌀 <b>Q 필살기 (직업 고유 · 무료)</b> — ${cls.icon} ${cls.name}: <b>${sk0.icon} ${sk0.name}</b> · ${esc(sk0.desc)}<br>🔮 <b>E 마법 슬롯</b> — ${cur ? '<b>' + cur.icon + ' ' + cur.name + '</b> 장착 중' : '아직 비어 있어요! 아래에서 구매해 장착해 보세요.'}<br>📝 <b>마법은 비싸요!</b> 문제를 많이 풀어 🪙 코인을 모아야 살 수 있어요 (정답 1번 = 🪙 보너스!).</div>`;
     const cards = D.SHOP_SKILLS.map(id => {
       const sk = D.SKILLS[id]; const rar = D.RARITY[sk.rarity] || D.RARITY.common;
       const owned = M4.save.owned.skills.includes(id), equipped = M4.save.skillSlot === id;
@@ -812,11 +813,11 @@
         ${btn}
       </div>`;
     }).join('');
-    return note + `<div class="shop-sec"><div class="sec-title">🔮 마법 스킬 <small>구매 후 E 슬롯에 장착하면 전투에서 발동!</small></div><div class="shop-grid">${cards}</div></div>`;
+    return note + `<div class="shop-sec"><div class="sec-title">🔮 마법 스킬 <small>${D.SHOP_SKILLS.length}종 · E 슬롯 장착 · Lv.1~${D.SKILL_LV.max} 강화</small></div><div class="shop-grid">${cards}</div></div>`;
   }
   function rateLine(id) {
     const r = D.BOX_RATES[id]; if (!r) return '';
-    const nm = { coin: '코인', gem: '보석', rare: '희귀', epic: '영웅', legend: '전설' };
+    const nm = { coin: '코인', gem: '보석', rare: '희귀', epic: '영웅', legend: '전설', mythic: '신화' };
     return Object.keys(r).map(k => nm[k] + ' ' + r[k] + '%').join(' · ');
   }
   function htmlPet() {
@@ -860,13 +861,13 @@
     return `<div class="shop-hero-note">🐾 <b>${eqDef.icon || ''} ${esc(eqDef.name || '없음')}</b>${eqLv ? ' Lv.' + eqLv + (M4.petStageName ? ' ' + M4.petStageName(M4.petStage(eqLv)) : '') : ''}${info ? ' · ' + esc(info.text) : ''} — 펫은 영웅을 졸졸 따라다니며 싸움을 도와요! <b>Lv.5 진화 · Lv.10 각성 · Lv.15 초월 (최고 Lv.${D.PET_LV.max})</b></div>
       <div class="shop-sec"><div class="sec-title">🥚 펫 알 뽑기 <small>${rateLine('petEgg')} · 전설 확정까지 ${pity}회 · 영웅+ 확정까지 ${nextEpic}회</small></div>
         <div class="box-wrap">
-          <div class="box-card star"><div class="bc-icon">🥚</div><div class="bc-name">${egg.name}</div><div class="bc-desc">희귀·영웅·전설 펫이 나와요! 5회마다 영웅+ · 10회째 전설 확정! (중복 펫은 별조각 대환급)</div>
+          <div class="box-card star"><div class="bc-icon">🥚</div><div class="bc-name">${egg.name}</div><div class="bc-desc">희귀·영웅·전설·신화 펫이 나와요! 5회마다 영웅+ · 10회째 전설 이상 확정! (중복 펫은 별조각 대환급)<br><span style="opacity:.8">${rateLine('petEgg')}</span></div>
             <button type="button" class="btn-primary" data-act="openPetEgg" ${M4.afford(egg.price) ? '' : 'disabled'}>${priceHTML(egg.price)}로 알 뽑기</button></div>
           <div class="box-card daily"><div class="bc-icon">🐾</div><div class="bc-name">보유 펫</div><div class="bc-desc">${ownedCount} / ${pets.length}마리 — 아래에서 펫을 고르고 🍖 먹이를 주면 성장해요!</div></div>
         </div>
         ${lastPetEgg ? `<div class="box-result" style="border-color:${(D.RARITY[lastPetEgg.rarity] || D.RARITY.common).color}"><div class="br-icon">${lastPetEgg.icon}</div><div class="br-title">${esc(lastPetEgg.title)}</div><div class="br-desc">${esc(lastPetEgg.desc)}</div></div>` : ''}
       </div>
-      <div class="shop-sec"><div class="sec-title">🐾 펫 도감 <small>희귀할수록 강하고, 레벨이 오르면 능력이 커져요</small></div><div class="shop-grid pet-grid">${cards}</div></div>`;
+      <div class="shop-sec"><div class="sec-title">🐾 펫 도감 <small>${pets.length}마리 · 희귀할수록 강하고, 레벨이 오르면 능력이 커져요</small></div><div class="shop-grid pet-grid">${cards}</div></div>`;
   }
   function htmlBox() {
     const s = M4.save;
@@ -921,9 +922,18 @@
     else { shopTab = 'deals'; body.innerHTML = htmlDeals(); }
     if (forceScrollTop || lastShopTabShown !== shopTab) body.scrollTop = 0;
     lastShopTabShown = shopTab;
-    /* 모바일: 활성 탭이 가로 스크롤 밖에 있으면 보이게 끌어옴 */
+    /* 모바일(v20): 활성 탭이 잘려 보이지 않을 때만 ‘최소한’ 옆으로 굴려 보이게 (첫 탭을 cut하지 않음) */
     const actBtn = document.querySelector('#shopTabs button.on');
-    if (actBtn && actBtn.scrollIntoView) { try { actBtn.scrollIntoView({ block: 'nearest', inline: 'center' }); } catch (e) { } }
+    const tw0 = $('#shopTabs');
+    if (actBtn && tw0) {
+      /* 탭이 전부 한 줄에 들어오면 스크롤을 0으로 되돌려 첫 탭이 잘리지 않게 */
+      if (tw0.scrollWidth <= tw0.clientWidth + 1) tw0.scrollLeft = 0;
+      else {
+        const ar = actBtn.getBoundingClientRect(), tr = tw0.getBoundingClientRect();
+        if (ar.left < tr.left + 4) tw0.scrollLeft = Math.max(0, tw0.scrollLeft - (tr.left + 4 - ar.left));
+        else if (ar.right > tr.right - 4) tw0.scrollLeft += (ar.right - (tr.right - 4));
+      }
+    }
   }
   /* v19: 상점 일원화 — 상인 토토·대장장이 불꽃 모두 하나의 '통합 상점'을 연다 (탭: 특가·장비·마법·아이템·강화·뽑기·펫) */
   function openShop(tab, npc) {
@@ -933,7 +943,7 @@
     if (!document.querySelector('#shopTabs button[data-tab="' + shopTab + '"]')) shopTab = 'deals';
     el.shopOverlay.classList.remove('hidden');
     document.body.classList.add('shop-open');
-    $('#shopNpcTitle').textContent = '통합 상점 · 상인 토토 & 대장장이 불꽃';
+    $('#shopNpcTitle').textContent = (global.innerWidth <= 560) ? '통합 상점' : '통합 상점 · 상인 토토 & 대장장이 불꽃';
     $('#shopIcon').textContent = '🛒';
     lastShopTabShown = null;
     Snd.init(); Snd.play('ui');
@@ -965,7 +975,7 @@
     };
     initStart();
 
-    $('#btnShop').onclick = (e) => { if (e) e.stopPropagation(); if (M4.screen === 'play' && !quiz && !M4._gachaLock) { Snd.init(); openShop('deals', M4.nearNpc); } };
+    $('#btnShop').onclick = (e) => { if (e) e.stopPropagation(); if (M4.screen === 'play' && !quiz && !gachaOpen()) { Snd.init(); openShop('deals', M4.nearNpc); } };
     const prBtn = $('#prompt');
     if (prBtn) prBtn.onclick = (e) => { if (e) e.stopPropagation(); if (M4.screen === 'play' && !quiz && M4.nearNpc) { Snd.init(); openShop(M4.nearNpc.kind === 'forge' ? 'forge' : 'deals', M4.nearNpc); } };
     const supBtn = $('#superBtn');
@@ -979,13 +989,15 @@
     $('#btnQr').onclick = openQr;
     $('#btnMap').onclick = () => { M4.flags.bigMap = !M4.flags.bigMap; el.hud.classList.toggle('bigmap', M4.flags.bigMap); Snd.play('ui'); };
     $('#shopClose').onclick = closeShop;
+    /* v20 뽑기 결과 닫기 — iOS Safari에서 결과 화면이 잠기는 버그 수정:
+       ① 확인 버튼은 표준 click으로 동작 (touchstart preventDefault가 click을 삼키지 않게)
+       ② 결과 화면(#gachaStage) 어딘가를 눌러도 닫힌다 (열리고 0.4초 뒤부터)
+       ③ 400ms마다 lock 일관성 검사 — 결과 화면이 닫혀 있는데 _gachaLock만 남으면 자동 해제 */
     const gok = $('#gachaOk');
-    if (gok) {
-      const okClose = (e) => { if (e && e.cancelable) e.preventDefault(); Snd.play('ui'); closeGacha(); };
-      gok.onclick = okClose;
-      /* iOS Safari: 결과 확인 버튼은 touchstart에서 바로 반응 (300ms 지연·두 번 발동 방지) */
-      gok.addEventListener('touchstart', okClose, { passive: false });
-    }
+    if (gok) gok.onclick = (e) => { if (e) e.stopPropagation(); Snd.play('ui'); closeGacha(); };
+    const gst = $('#gachaStage');
+    if (gst) gst.addEventListener('click', () => { if (Date.now() - gachaShownAt < 400) return; Snd.play('ui'); closeGacha(); });
+    if (global.setInterval) setInterval(() => { if (M4._gachaLock && !gachaOpen()) M4._gachaLock = false; }, 400);
     $('#qrClose').onclick = closeQr;
     $('#qrCopy').onclick = () => {
       const url = global.location.origin + global.location.pathname;
@@ -993,24 +1005,15 @@
     };
     const tabClick = e => {
       const b = e.target.closest('button[data-tab]'); if (!b) return;
-      if (M4._gachaLock) return;
+      if (gachaOpen()) return;   /* 결과 연출 중에만 탭 잠금 — 잠금 플래그가 끼어도 탭은 항상 동작 */
       shopTab = b.dataset.tab; lastShopTabShown = null; Snd.play('ui'); refreshShop(true);
     };
-    /* 탭은 touchstart에서 바로 전환 (멀티터치·iOS 지연 없이) — 이어지는 click은 중복 실행 방지로 무시 */
+    /* v20: 탭도 평범한 click으로 통일 — touchstart preventDefault가 iOS Safari의 탭·스크롤을 막지 않게 */
     const tw = $('#shopTabs');
-    let tabTouchAt = 0;
-    tw.addEventListener('touchstart', e => { const b = e.target.closest('button[data-tab]'); if (b) { tabTouchAt = Date.now(); if (e.cancelable) e.preventDefault(); tabClick(e); } }, { passive: false });
-    tw.addEventListener('click', e => { if (Date.now() - tabTouchAt < 600) return; tabClick(e); });
-    /* 탭 가로 스크롤: 터치 드래그로도 부드럽게 (overflow-x:auto + -webkit-overflow-scrolling) */
-    let tabDrag = null;
-    tw.addEventListener('touchmove', e => {
-      if (e.target.closest('button[data-tab]')) return;
-      if (e.touches.length === 1) { const t = e.touches[0]; if (tabDrag) tw.scrollLeft += (tabDrag.x - t.clientX); tabDrag = { x: t.clientX }; }
-    }, { passive: true });
-    tw.addEventListener('touchend', () => { tabDrag = null; });
+    tw.addEventListener('click', tabClick);
 
     $('#shopBody').addEventListener('click', e => {
-      if (M4._gachaLock) return;   /* 뽑기 결과 연출 중 연타 방지 */
+      if (gachaOpen()) return;   /* 뽑기 결과 화면이 떠 있을 때만 클릭 방지 */
       const b = e.target.closest('[data-act]'); if (!b || b.disabled) return;
       const act = b.dataset.act;
       Snd.init();
@@ -1064,29 +1067,37 @@
   }
 
   /* ---------------------------------------------------------------- 뽑기 연출 */
-  let gachaTimer = null;
+  let gachaTimer = null, gachaShownAt = 0;
+  /* 결과 화면이 실제로 떠 있는지 — 잠금은 ‘플래그’가 아니라 ‘화면 상태’가 기준 */
+  function gachaOpen() { const s = $('#gachaStage'); return !!(s && !s.classList.contains('hidden')); }
   function showGacha(res) {
     const stage = $('#gachaStage'); if (!stage) return;
-    M4._gachaLock = true;
-    const rar = D.RARITY[res.rarity] || D.RARITY.common;
-    $('#gachaIcon').textContent = res.icon;
-    $('#gachaName').textContent = res.title;
-    $('#gachaDesc').textContent = res.desc;
-    const tag = $('#gachaTag');
-    tag.textContent = res.isNew === false ? '중복 → 환급' : rar.name + '!';
-    tag.className = 'gacha-tag rar-' + (res.rarity || 'common');
-    stage.className = 'gacha-stage rar-' + (res.rarity || 'common');
-    stage.classList.remove('flip', 'hidden');
-    /* 카드 뒤집기 → 빛기둥 */
-    if (gachaTimer) clearTimeout(gachaTimer);
-    setTimeout(() => stage.classList.add('flip'), 60);
-    Snd.play('chest');
-    if (res.rarity === 'epic' || res.rarity === 'legend') setTimeout(() => Snd.play('levelup'), 260);
+    try {
+      const rar = D.RARITY[res.rarity] || D.RARITY.common;
+      $('#gachaIcon').textContent = res.icon;
+      $('#gachaName').textContent = res.title;
+      $('#gachaDesc').textContent = res.desc;
+      const tag = $('#gachaTag');
+      tag.textContent = res.isNew === false ? '중복 → 환급' : rar.name + '!';
+      tag.className = 'gacha-tag rar-' + (res.rarity || 'common');
+      stage.className = 'gacha-stage rar-' + (res.rarity || 'common');
+      stage.classList.remove('flip', 'hidden');
+      gachaShownAt = Date.now();
+      /* 카드 뒤집기 → 빛기둥 */
+      if (gachaTimer) clearTimeout(gachaTimer);
+      gachaTimer = setTimeout(() => { try { stage.classList.add('flip'); } catch (e) { } }, 60);
+      Snd.play('chest');
+      if (res.rarity === 'epic' || res.rarity === 'legend' || res.rarity === 'mythic') setTimeout(() => Snd.play('levelup'), 260);
+    } catch (e) {
+      /* 연출 중 오류가 나도 결과 화면은 닫아 잠금을 남기지 않는다 */
+      stage.classList.add('hidden');
+    }
+    M4._gachaLock = gachaOpen();
   }
   function closeGacha() { const stage = $('#gachaStage'); if (stage) { stage.classList.add('hidden'); stage.classList.remove('flip'); } M4._gachaLock = false; }
 
   function closeTopOverlay() {
-    if (!($('#gachaStage') || {}).classList || !$('#gachaStage').classList.contains('hidden')) { closeGacha(); return true; }
+    if (gachaOpen()) { closeGacha(); return true; }
     if (quiz) return false;
     if (!el.qrOverlay.classList.contains('hidden')) { closeQr(); return true; }
     if (!el.shopOverlay.classList.contains('hidden')) { closeShop(); return true; }
@@ -1098,7 +1109,7 @@
     refreshShop, openShop, closeShop, tickAnim, closeTopOverlay, openQr,
     buildChips, startGame, startGuestPlay, isTouchUI,
     updateSuperBtn: () => { const b = $('#superBtn'); if (b) b.classList.toggle('hidden', !(M4.superReady && M4.screen === 'play' && !isBlocking())); },
-    isQuizOpen: () => !!quiz, getShopTab: () => shopTab, showGacha, closeGacha,
+    isQuizOpen: () => !!quiz, getShopTab: () => shopTab, showGacha, closeGacha, gachaOpen,
     subjectAcc: () => { const a = subjectAcc(); return { math: a.math.a ? Math.round(a.math.c / a.math.a * 100) : null, social: a.social.a ? Math.round(a.social.c / a.social.a * 100) : null, science: a.science.a ? Math.round(a.science.c / a.science.a * 100) : null, counts: a }; },
     setSubjectForTest: (s) => { setSubject(s); },
     _debug: {

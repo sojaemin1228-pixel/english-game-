@@ -61,69 +61,129 @@
       mana: 26, cd: 5, mult: 1.35, count: 11, color: '#86efac', fx: 'volley',
       desc: '전방 부채꼴로 화살 11발을 쏟아붓는다!'
     },
-    /* 상점에서 구매하는 마법 (E 슬롯) */
+    /* 상점에서 구매하는 마법 (E 슬롯) — v20: 12종 → 24종 · 가격 대폭 상향(퀴즈로 코인을 모아야 살 수 있어요) */
     fireball: {
-      id: 'fireball', name: '파이어볼', icon: '🔥', mana: 24, cd: 3.5, price: { coins: 180 },
+      id: 'fireball', name: '파이어볼', icon: '🔥', mana: 24, cd: 3.5, price: { coins: 320 },
       mult: 2.8, radius: 118, color: '#fb923c', fx: 'fireball', rarity: 'rare',
       desc: '거대 불덩이를 날려 폭발! 2.8배 공격'
     },
     iceNova: {
-      id: 'iceNova', name: '아이스 노바', icon: '❄️', mana: 30, cd: 6, price: { coins: 220 },
+      id: 'iceNova', name: '아이스 노바', icon: '❄️', mana: 30, cd: 6, price: { coins: 450 },
       mult: 2.0, radius: 200, color: '#7dd3fc', fx: 'nova', rarity: 'rare',
       desc: '주위를 얼음으로 뒤덮어 2.0배 공격 + 3초 빙결'
     },
-    lightning: {
-      id: 'lightning', name: '라이트닝 체인', icon: '⚡', mana: 34, cd: 7, price: { coins: 300 },
-      mult: 2.6, chain: 6, color: '#fde047', fx: 'lightning', rarity: 'epic',
-      desc: '적 6명에게 연쇄 번개 2.6배 공격!'
+    aquaWave: {
+      id: 'aquaWave', name: '물의 파도', icon: '💧', mana: 26, cd: 4.5, price: { coins: 600 },
+      mult: 2.2, radius: 200, color: '#38bdf8', fx: 'aquawave', rarity: 'rare',
+      desc: '전방으로 거대한 물결을 밀어내 2.2배 공격 + 1.5초 빙결!'
     },
-    healCircle: {
-      id: 'healCircle', name: '힐링 서클', icon: '💚', mana: 30, cd: 12, price: { coins: 250 },
-      mult: 0, radius: 150, color: '#4ade80', fx: 'heal', rarity: 'epic',
-      desc: '파티 체력 35% 회복 + 회복 장판 4초'
-    },
-    tornado: {
-      id: 'tornado', name: '회오리', icon: '🌪️', mana: 34, cd: 9, price: { coins: 350 },
-      mult: 3.6, radius: 170, color: '#a5f3fc', fx: 'tornado', rarity: 'epic',
-      desc: '전방에 회오리를 소환해 적을 끌어당기며 3.6배 공격!'
-    },
-    meteor: {
-      id: 'meteor', name: '메테오', icon: '☄️', mana: 48, cd: 14, price: { coins: 400, gems: 20 },
-      mult: 5.0, radius: 130, color: '#f97316', fx: 'meteor', rarity: 'legend',
-      desc: '운석 3개를 떨어뜨려 5.0배 폭발 공격!'
+    stoneSpike: {
+      id: 'stoneSpike', name: '대지의 가시', icon: '🪨', mana: 30, cd: 6, price: { coins: 800 },
+      mult: 2.5, radius: 185, color: '#a16207', fx: 'earthspike', rarity: 'rare',
+      desc: '땅에서 바위 가시가 솟아올라 2.5배 공격 + 0.6초 기절!'
     },
     flameWave: {
-      id: 'flameWave', name: '화염 파도', icon: '🌊', mana: 28, cd: 5, price: { coins: 340 },
+      id: 'flameWave', name: '화염 파도', icon: '🌊', mana: 28, cd: 5, price: { coins: 1100 },
       mult: 2.4, radius: 230, color: '#f97316', fx: 'flamewave', rarity: 'epic',
       desc: '전방으로 불길을 밀어내 2.4배 공격!'
     },
+    windBlade: {
+      id: 'windBlade', name: '바람 칼날', icon: '🌬️', mana: 26, cd: 4, price: { coins: 1400 },
+      mult: 1.6, radius: 120, color: '#99f6e4', fx: 'windblade', rarity: 'epic',
+      desc: '전방으로 바람 칼날 5개를 날려 적을 꿰뚫어요! 1.6배 공격'
+    },
+    healCircle: {
+      id: 'healCircle', name: '힐링 서클', icon: '💚', mana: 30, cd: 12, price: { coins: 1800 },
+      mult: 0, radius: 150, color: '#4ade80', fx: 'heal', rarity: 'epic',
+      desc: '파티 체력 35% 회복 + 회복 장판 4초'
+    },
+    lightning: {
+      id: 'lightning', name: '라이트닝 체인', icon: '⚡', mana: 34, cd: 7, price: { coins: 2300 },
+      mult: 2.6, chain: 6, color: '#fde047', fx: 'lightning', rarity: 'epic',
+      desc: '적 6명에게 연쇄 번개 2.6배 공격!'
+    },
+    poisonBog: {
+      id: 'poisonBog', name: '독 늪', icon: '☠️', mana: 32, cd: 8, price: { coins: 2800, gems: 2 },
+      mult: 0.9, radius: 190, color: '#84cc16', fx: 'poison', rarity: 'epic',
+      desc: '적들을 독 늪에 가둬 4초 동안 0.5초마다 0.9배 독 피해!'
+    },
+    tornado: {
+      id: 'tornado', name: '회오리', icon: '🌪️', mana: 34, cd: 9, price: { coins: 3300, gems: 3 },
+      mult: 3.6, radius: 170, color: '#a5f3fc', fx: 'tornado', rarity: 'epic',
+      desc: '전방에 회오리를 소환해 적을 끌어당기며 3.6배 공격!'
+    },
+    sandStorm: {
+      id: 'sandStorm', name: '모래 폭풍', icon: '🏜️', mana: 34, cd: 8, price: { coins: 4000, gems: 4 },
+      mult: 2.3, radius: 230, color: '#fbbf24', fx: 'sandstorm', rarity: 'epic',
+      desc: '전방에 모래 폭풍을 일으켜 2.3배 공격 + 2초 빙결(모래에 발이 묶여요)!'
+    },
     blizzard: {
-      id: 'blizzard', name: '눈보라', icon: '🌨️', mana: 36, cd: 9, price: { coins: 440 },
+      id: 'blizzard', name: '눈보라', icon: '🌨️', mana: 36, cd: 9, price: { coins: 4800, gems: 5 },
       mult: 2.2, radius: 220, color: '#7dd3fc', fx: 'blizzard', rarity: 'epic',
       desc: '전방에 눈보라를 몰아쳐 2.2배 공격 + 3초 빙결!'
     },
+    vinePrison: {
+      id: 'vinePrison', name: '가시 덩굴', icon: '🌿', mana: 32, cd: 9, price: { coins: 5600, gems: 6 },
+      mult: 2.4, radius: 215, color: '#22c55e', fx: 'vine', rarity: 'epic',
+      desc: '주위를 가시 덩굴로 옭아매 2.4배 공격 + 2초 기절!'
+    },
     thunderStorm: {
-      id: 'thunderStorm', name: '폭풍우', icon: '⛈️', mana: 38, cd: 9, price: { coins: 520, gems: 4 },
+      id: 'thunderStorm', name: '폭풍우', icon: '⛈️', mana: 38, cd: 9, price: { coins: 6500, gems: 8 },
       mult: 2.4, chain: 5, color: '#fde047', fx: 'storm', rarity: 'epic',
       desc: '적 5명에게 벼락을 내려 2.4배 공격 + 기절!'
     },
+    sunBeam: {
+      id: 'sunBeam', name: '태양 광선', icon: '☀️', mana: 40, cd: 10, price: { coins: 7500, gems: 10 },
+      mult: 4.2, radius: 70, color: '#fbbf24', fx: 'sunbeam', rarity: 'legend',
+      desc: '전방으로 태양 광선을 쏘아 지나는 모든 적을 4.2배 공격!'
+    },
+    meteor: {
+      id: 'meteor', name: '메테오', icon: '☄️', mana: 48, cd: 14, price: { coins: 8500, gems: 12 },
+      mult: 5.0, radius: 130, color: '#f97316', fx: 'meteor', rarity: 'legend',
+      desc: '운석 3개를 떨어뜨려 5.0배 폭발 공격!'
+    },
     holyShield: {
-      id: 'holyShield', name: '신성한 방패', icon: '🛡️', mana: 32, cd: 15, price: { coins: 560, gems: 5 },
+      id: 'holyShield', name: '신성한 방패', icon: '🛡️', mana: 32, cd: 15, price: { coins: 9500, gems: 14 },
       mult: 0, radius: 160, color: '#fde68a', fx: 'shield', rarity: 'legend',
       desc: '파티에 3초 무적 보호막 + 체력 15% 회복!'
     },
+    moonGravity: {
+      id: 'moonGravity', name: '달의 중력', icon: '🌙', mana: 44, cd: 12, price: { coins: 11000, gems: 17 },
+      mult: 3.2, radius: 250, color: '#c4b5fd', fx: 'gravity', rarity: 'legend',
+      desc: '달의 중력장을 열어 적을 끌어당기며 3.2배 공격!'
+    },
     blackhole: {
-      id: 'blackhole', name: '블랙홀', icon: '🕳️', mana: 44, cd: 12, price: { coins: 680, gems: 8 },
+      id: 'blackhole', name: '블랙홀', icon: '🕳️', mana: 44, cd: 12, price: { coins: 13000, gems: 20 },
       mult: 2.5, radius: 235, color: '#a78bfa', fx: 'blackhole', rarity: 'legend',
       desc: '전방에 블랙홀을 열어 적을 빨아들이며 3초간 2.5배 공격!'
     },
+    timeStop: {
+      id: 'timeStop', name: '시간 정지', icon: '⏳', mana: 50, cd: 18, price: { coins: 15000, gems: 24 },
+      mult: 1.2, radius: 420, color: '#bae6fd', fx: 'timestop', rarity: 'legend',
+      desc: '시간을 멈춰 주위 모든 적을 4초간 얼려버려요! (보스는 1.5초)'
+    },
+    shadowStrike: {
+      id: 'shadowStrike', name: '그림자 일격', icon: '🌑', mana: 42, cd: 9, price: { coins: 18000, gems: 28 },
+      mult: 4.8, radius: 190, color: '#6366f1', fx: 'shadowstrike', rarity: 'mythic',
+      desc: '그림자 속으로 순간이동해 착지점에 4.8배 일격!'
+    },
     starRain: {
-      id: 'starRain', name: '별똥별', icon: '🌠', mana: 48, cd: 13, price: { coins: 800, gems: 12 },
+      id: 'starRain', name: '별똥별', icon: '🌠', mana: 48, cd: 13, price: { coins: 22000, gems: 34 },
       mult: 3.4, radius: 120, color: '#fde047', fx: 'starrain', rarity: 'mythic',
       desc: '하늘에서 별똥별 5개를 쏟아부어 3.4배 폭발 공격!'
+    },
+    aurora: {
+      id: 'aurora', name: '오로라', icon: '🌈', mana: 46, cd: 15, price: { coins: 27000, gems: 42 },
+      mult: 3.8, radius: 260, color: '#f9a8d4', fx: 'aurora', rarity: 'mythic',
+      desc: '오로라가 퍼지며 3.8배 공격 + 아군 체력 20% 회복!'
+    },
+    genesis: {
+      id: 'genesis', name: '천공의 심판', icon: '✨', mana: 55, cd: 20, price: { coins: 34000, gems: 55 },
+      mult: 5.5, radius: 240, color: '#fef08a', fx: 'genesis', rarity: 'mythic',
+      desc: '하늘에서 번개와 운석이 쏟아지는 최강 마법! 5.5배 폭발!'
     }
   };
-  const SHOP_SKILLS = ['fireball', 'iceNova', 'lightning', 'healCircle', 'tornado', 'meteor', 'flameWave', 'blizzard', 'thunderStorm', 'holyShield', 'blackhole', 'starRain'];
+  const SHOP_SKILLS = ['fireball', 'iceNova', 'aquaWave', 'stoneSpike', 'flameWave', 'windBlade', 'healCircle', 'lightning', 'poisonBog', 'tornado', 'sandStorm', 'blizzard', 'vinePrison', 'thunderStorm', 'sunBeam', 'meteor', 'holyShield', 'moonGravity', 'blackhole', 'timeStop', 'shadowStrike', 'starRain', 'aurora', 'genesis'];
 
   /* ------------------------------------------------------------- 꾸미기 */
   const COS_KEYS = ['hat', 'hair', 'eyes', 'cape', 'wings', 'aura', 'pet', 'trail', 'title', 'color'];
@@ -229,30 +289,60 @@
       { id: 'ti8', name: '전설의 별빛 수호자', icon: '🌠', price: { coins: 700, gems: 9 }, rarity: 'legend', art: 'badge', label: '🌠 수호자' },
       { id: 'ti9', name: '시간의 지배자', icon: '⏳', price: { gems: 16 }, rarity: 'legend', art: 'badge', label: '⏳ 지배자' }
     ],
+    /* v20: 펫 22종 → 46종 (일반 5 · 희귀 14 · 영웅 16 · 전설 8 · 신화 3) — 가격도 대폭 상향 */
     pet: [
       { id: 'p0', name: '없음', icon: '➖', price: {}, rarity: 'common', art: 'none' },
       { id: 'p5', name: '슬라임 뽀삐', icon: '🟢', price: {}, rarity: 'common', art: 'slime', ability: 'magnet', abilityName: '코인 자석', color: '#4ade80', desc: '무료 기본 펫! 가까운 코인을 끌어당겨요' },
-      { id: 'p1', name: '아기 고양이', icon: '🐱', price: { coins: 140 }, rarity: 'common', art: 'cat', ability: 'coin', abilityName: '행운 냥이', color: '#fb923c', desc: '코인과 퀴즈 보상을 조금 더 줘요' },
-      { id: 'p2', name: '숲의 요정', icon: '🧚', price: { coins: 260 }, rarity: 'rare', art: 'fairy', ability: 'heal', abilityName: '회복의 가루', color: '#f9a8d4', desc: '가끔 파티의 체력을 회복시켜 줘요' },
-      { id: 'p6', name: '구름 강아지 몽이', icon: '☁️', price: { coins: 280 }, rarity: 'rare', art: 'cloudpup', ability: 'speed', abilityName: '바람 발바닥', color: '#bae6fd', desc: '이동속도가 빨라져요' },
-      { id: 'p7', name: '불꽃 여우 루비', icon: '🦊', price: { coins: 320 }, rarity: 'rare', art: 'fox', ability: 'attack', abilityName: '불꽃 발사', color: '#fb923c', desc: '가까운 적에게 불꽃을 쏘아 공격해요' },
-      { id: 'p3', name: '아기 용', icon: '🐥', price: { coins: 480 }, rarity: 'epic', art: 'dragon', ability: 'attack', abilityName: '화염 브레스', color: '#ef4444', desc: '적에게 화염구를 날려 공격해요' },
-      { id: 'p8', name: '별빛 부엉이 아롱', icon: '🦉', price: { coins: 520, gems: 3 }, rarity: 'epic', art: 'owl', ability: 'quiz', abilityName: '현명한 눈', color: '#a78bfa', desc: '퀴즈를 맞히면 코인과 경험치를 더 줘요' },
-      { id: 'p9', name: '보물 고양이 금이', icon: '🐈', price: { coins: 560, gems: 3 }, rarity: 'epic', art: 'treasurecat', ability: 'magnet', abilityName: '보물 자석', color: '#fbbf24', desc: '코인을 아주 멀리서도 끌어당겨요' },
-      { id: 'p10', name: '천둥 호랑이 번개', icon: '🐯', price: { coins: 620, gems: 4 }, rarity: 'epic', art: 'tiger', ability: 'attack', abilityName: '천둥 번개', color: '#fde047', desc: '적에게 번개 구슬을 빠르게 쏘아요' },
-      { id: 'p4', name: '별빛 유니콘', icon: '🦄', price: { coins: 700, gems: 5 }, rarity: 'epic', art: 'unicorn', ability: 'speed', abilityName: '별빛 질주', color: '#c4b5fd', desc: '별빛처럼 빠르게 달려요' },
-      { id: 'p11', name: '아기 별룡 루미', icon: '🌟', price: { coins: 900, gems: 10 }, rarity: 'legend', art: 'stardragon', ability: 'attack', abilityName: '별빛 숨결', color: '#fde047', desc: '강한 별빛 구슬을 쏘아 공격해요' },
-      { id: 'p12', name: '전설 피닉스 솔라', icon: '🔥', price: { gems: 18 }, rarity: 'legend', art: 'phoenix', ability: 'heal', abilityName: '불사조의 눈물', color: '#fb923c', desc: '파티의 체력을 크게 회복시켜요' },
-      { id: 'p13', name: '아기 토끼 콩이', icon: '🐰', price: { coins: 260 }, rarity: 'rare', art: 'bunny', ability: 'xp', abilityName: '콩콩 성장', color: '#f9a8d4', desc: '경험치를 더 많이 받아요' },
-      { id: 'p14', name: '펭귄 기사 펭펭', icon: '🐧', price: { coins: 300 }, rarity: 'rare', art: 'penguin', ability: 'shield', abilityName: '얼음 보호막', color: '#7dd3fc', desc: '가끔 파티를 감싸는 보호막을 만들어요' },
-      { id: 'p15', name: '거북 마법사 꼬북', icon: '🐢', price: { coins: 320 }, rarity: 'rare', art: 'turtle', ability: 'slow', abilityName: '시간 감속', color: '#34d399', desc: '주변 적의 움직임을 느리게 해요' },
-      { id: 'p16', name: '해파리 루나', icon: '🪼', price: { coins: 520, gems: 3 }, rarity: 'epic', art: 'jelly', ability: 'stun', abilityName: '전기 충격', color: '#c4b5fd', desc: '가끔 주변 적을 감전시켜 기절시켜요' },
-      { id: 'p17', name: '유령 고양이 보보', icon: '👻', price: { coins: 560, gems: 3 }, rarity: 'epic', art: 'ghostcat', ability: 'crit', abilityName: '섬뜩한 행운', color: '#a5b4fc', desc: '크리티컬 확률이 올라가요' },
-      { id: 'p18', name: '작은 곰 곰순이', icon: '🐻', price: { coins: 600, gems: 3 }, rarity: 'epic', art: 'bear', ability: 'heal', abilityName: '꿀단지 회복', color: '#d97706', desc: '가끔 파티의 체력을 회복시켜 줘요' },
-      { id: 'p19', name: '불꽃 병아리 피치', icon: '🐤', price: { coins: 680, gems: 4 }, rarity: 'epic', art: 'phoenix', ability: 'meteor', abilityName: '불꽃 폭발', color: '#fb923c', desc: '가끔 적 무리에게 불꽃 폭발을 일으켜요' },
-      { id: 'p20', name: '달빛 토끼 세레나', icon: '🌙', price: { coins: 900, gems: 10 }, rarity: 'legend', art: 'moonrabbit', ability: 'meteor', abilityName: '별똥별 소환', color: '#fde047', desc: '하늘에서 별똥별을 떨어뜨려 적을 공격해요' },
-      { id: 'p21', name: '구름 고래 몽글이', icon: '🐳', price: { gems: 16 }, rarity: 'legend', art: 'whale', ability: 'shield', abilityName: '구름 보호막', color: '#bae6fd', desc: '파티를 넓은 보호막으로 지켜 줘요' },
-      { id: 'p22', name: '태초의 별룡 아스트라', icon: '🐉', price: { coins: 1800, gems: 30 }, rarity: 'mythic', art: 'astraldragon', ability: 'attack', abilityName: '은하 브레스', color: '#ff5fa2', desc: '엄청난 은하 구슬을 쏘아 공격해요' }
+      /* ---- 일반 (5) ---- */
+      { id: 'p1', name: '아기 고양이', icon: '🐱', price: { coins: 400 }, rarity: 'common', art: 'cat', ability: 'coin', abilityName: '행운 냥이', color: '#fb923c', desc: '코인과 퀴즈 보상을 조금 더 줘요' },
+      { id: 'p23', name: '들꽃 다람쥐 솔이', icon: '🐿️', price: { coins: 420 }, rarity: 'common', art: 'chipmunk', ability: 'coin', abilityName: '도토리 저금통', color: '#d97706', desc: '도토리를 모으듯 코인을 조금 더 줘요' },
+      { id: 'p24', name: '시냇물 올챙이 방울', icon: '🐟', price: { coins: 450 }, rarity: 'common', art: 'tadpole', ability: 'xp', abilityName: '쏙쏙 성장', color: '#38bdf8', desc: '경험치를 조금 더 받아요' },
+      { id: 'p25', name: '작은 돌멩이 록이', icon: '🪨', price: { coins: 480 }, rarity: 'common', art: 'pebble', ability: 'magnet', abilityName: '돌멩이 자석', color: '#94a3b8', desc: '가까운 코인을 끌어당겨요' },
+      /* ---- 희귀 (14) ---- */
+      { id: 'p2', name: '숲의 요정', icon: '🧚', price: { coins: 1200 }, rarity: 'rare', art: 'fairy', ability: 'heal', abilityName: '회복의 가루', color: '#f9a8d4', desc: '가끔 파티의 체력을 회복시켜 줘요' },
+      { id: 'p6', name: '구름 강아지 몽이', icon: '☁️', price: { coins: 1300 }, rarity: 'rare', art: 'cloudpup', ability: 'speed', abilityName: '바람 발바닥', color: '#bae6fd', desc: '이동속도가 빨라져요' },
+      { id: 'p7', name: '불꽃 여우 루비', icon: '🦊', price: { coins: 1400 }, rarity: 'rare', art: 'fox', ability: 'attack', abilityName: '불꽃 발사', color: '#fb923c', desc: '가까운 적에게 불꽃을 쏘아 공격해요' },
+      { id: 'p13', name: '아기 토끼 콩이', icon: '🐰', price: { coins: 1200 }, rarity: 'rare', art: 'bunny', ability: 'xp', abilityName: '콩콩 성장', color: '#f9a8d4', desc: '경험치를 더 많이 받아요' },
+      { id: 'p14', name: '펭귄 기사 펭펭', icon: '🐧', price: { coins: 1300 }, rarity: 'rare', art: 'penguin', ability: 'shield', abilityName: '얼음 보호막', color: '#7dd3fc', desc: '가끔 파티를 감싸는 보호막을 만들어요' },
+      { id: 'p15', name: '거북 마법사 꼬북', icon: '🐢', price: { coins: 1400 }, rarity: 'rare', art: 'turtle', ability: 'slow', abilityName: '시간 감속', color: '#34d399', desc: '주변 적의 움직임을 느리게 해요' },
+      { id: 'p26', name: '사막 도마뱀 샌디', icon: '🦎', price: { coins: 1500 }, rarity: 'rare', art: 'gecko', ability: 'speed', abilityName: '모래 달리기', color: '#f59e0b', desc: '뜨거운 모래 위를 빠르게 달려요' },
+      { id: 'p27', name: '눈송이 여우 설이', icon: '🦊', price: { coins: 1500 }, rarity: 'rare', art: 'snowfox', ability: 'slow', abilityName: '서리 숨결', color: '#bae6fd', desc: '주변 적을 서리로 느리게 해요' },
+      { id: 'p28', name: '학습 로봇 비트', icon: '🤖', price: { coins: 1600, gems: 1 }, rarity: 'rare', art: 'bot', ability: 'quiz', abilityName: '척척 정답', color: '#22d3ee', desc: '퀴즈를 맞히면 코인과 경험치를 더 줘요' },
+      { id: 'p29', name: '서당 고양이 훈이', icon: '🐈', price: { coins: 1600 }, rarity: 'rare', art: 'hanokcat', ability: 'xp', abilityName: '글방 공부', color: '#d97706', desc: '경험치를 더 많이 받아요' },
+      { id: 'p30', name: '잉크 문어 먹물', icon: '🐙', price: { coins: 1700 }, rarity: 'rare', art: 'octopus', ability: 'attack', abilityName: '먹물 발사', color: '#4338ca', desc: '먹물을 쏘아 적을 공격해요' },
+      { id: 'p31', name: '솜사탕 양 포포', icon: '🍬', price: { coins: 1700 }, rarity: 'rare', art: 'cotton', ability: 'heal', abilityName: '솜사탕 회복', color: '#fbcfe8', desc: '가끔 파티의 체력을 회복시켜 줘요' },
+      { id: 'p32', name: '등불 거북 등불이', icon: '🏮', price: { coins: 1800 }, rarity: 'rare', art: 'lantern', ability: 'shield', abilityName: '등불 보호막', color: '#fbbf24', desc: '가끔 파티를 감싸는 보호막을 만들어요' },
+      { id: 'p33', name: '우체부 참새 삐삐', icon: '🐦', price: { coins: 1200 }, rarity: 'rare', art: 'sparrow', ability: 'speed', abilityName: '빠른 배달', color: '#38bdf8', desc: '이동속도가 빨라져요' },
+      /* ---- 영웅 (16) ---- */
+      { id: 'p3', name: '아기 용', icon: '🐥', price: { coins: 3600, gems: 6 }, rarity: 'epic', art: 'dragon', ability: 'attack', abilityName: '화염 브레스', color: '#ef4444', desc: '적에게 화염구를 날려 공격해요' },
+      { id: 'p8', name: '별빛 부엉이 아롱', icon: '🦉', price: { coins: 4000, gems: 7 }, rarity: 'epic', art: 'owl', ability: 'quiz', abilityName: '현명한 눈', color: '#a78bfa', desc: '퀴즈를 맞히면 코인과 경험치를 더 줘요' },
+      { id: 'p9', name: '보물 고양이 금이', icon: '🐈', price: { coins: 4200, gems: 7 }, rarity: 'epic', art: 'treasurecat', ability: 'magnet', abilityName: '보물 자석', color: '#fbbf24', desc: '코인을 아주 멀리서도 끌어당겨요' },
+      { id: 'p10', name: '천둥 호랑이 번개', icon: '🐯', price: { coins: 4500, gems: 8 }, rarity: 'epic', art: 'tiger', ability: 'attack', abilityName: '천둥 번개', color: '#fde047', desc: '적에게 번개 구슬을 빠르게 쏘아요' },
+      { id: 'p4', name: '별빛 유니콘', icon: '🦄', price: { coins: 4800, gems: 8 }, rarity: 'epic', art: 'unicorn', ability: 'speed', abilityName: '별빛 질주', color: '#c4b5fd', desc: '별빛처럼 빠르게 달려요' },
+      { id: 'p16', name: '해파리 루나', icon: '🪼', price: { coins: 4000, gems: 7 }, rarity: 'epic', art: 'jelly', ability: 'stun', abilityName: '전기 충격', color: '#c4b5fd', desc: '가끔 주변 적을 감전시켜 기절시켜요' },
+      { id: 'p17', name: '유령 고양이 보보', icon: '👻', price: { coins: 4200, gems: 7 }, rarity: 'epic', art: 'ghostcat', ability: 'crit', abilityName: '섬뜩한 행운', color: '#a5b4fc', desc: '크리티컬 확률이 올라가요' },
+      { id: 'p18', name: '작은 곰 곰순이', icon: '🐻', price: { coins: 4500, gems: 8 }, rarity: 'epic', art: 'bear', ability: 'heal', abilityName: '꿀단지 회복', color: '#d97706', desc: '가끔 파티의 체력을 회복시켜 줘요' },
+      { id: 'p19', name: '불꽃 병아리 피치', icon: '🐤', price: { coins: 5000, gems: 8 }, rarity: 'epic', art: 'phoenix', ability: 'meteor', abilityName: '불꽃 폭발', color: '#fb923c', desc: '가끔 적 무리에게 불꽃 폭발을 일으켜요' },
+      { id: 'p34', name: '별자리 사슴 루나', icon: '🦌', price: { coins: 5200, gems: 9 }, rarity: 'epic', art: 'stardeer', ability: 'magnet', abilityName: '별자리 자석', color: '#818cf8', desc: '별빛처럼 코인을 멀리서도 끌어당겨요' },
+      { id: 'p35', name: '용암 도마뱀 이그니', icon: '🦎', price: { coins: 5400, gems: 9 }, rarity: 'epic', art: 'lavalizard', ability: 'meteor', abilityName: '용암 폭발', color: '#f97316', desc: '가끔 적 무리에게 용암 폭발을 일으켜요' },
+      { id: 'p36', name: '얼음 펭귄 빙하', icon: '🐧', price: { coins: 5200, gems: 9 }, rarity: 'epic', art: 'frostpenguin', ability: 'stun', abilityName: '얼음 감금', color: '#7dd3fc', desc: '가끔 주변 적을 얼려 기절시켜요' },
+      { id: 'p37', name: '번개 다람쥐 스파크', icon: '🐿️', price: { coins: 5500, gems: 9 }, rarity: 'epic', art: 'sparkchip', ability: 'chain', abilityName: '번개 연쇄', color: '#fde047', desc: '적 여러 명에게 번개를 연쇄로 내려요' },
+      { id: 'p38', name: '달빛 고양이 미르', icon: '🐱', price: { coins: 5600, gems: 10 }, rarity: 'epic', art: 'mooncat', ability: 'crit', abilityName: '달빛 행운', color: '#c4b5fd', desc: '크리티컬 확률이 올라가요' },
+      { id: 'p39', name: '숲의 사슴 루미나', icon: '🦌', price: { coins: 5200, gems: 9 }, rarity: 'epic', art: 'foreststag', ability: 'heal', abilityName: '숲의 축복', color: '#4ade80', desc: '가끔 파티의 체력을 회복시켜 줘요' },
+      { id: 'p40', name: '증기 로봇 스팀', icon: '🤖', price: { coins: 5800, gems: 10 }, rarity: 'epic', art: 'steamrobot', ability: 'slow', abilityName: '증기 그물', color: '#bae6fd', desc: '주변 적을 증기로 느리게 해요' },
+      /* ---- 전설 (8) ---- */
+      { id: 'p11', name: '아기 별룡 루미', icon: '🌟', price: { coins: 12000, gems: 18 }, rarity: 'legend', art: 'stardragon', ability: 'attack', abilityName: '별빛 숨결', color: '#fde047', desc: '강한 별빛 구슬을 쏘아 공격해요' },
+      { id: 'p12', name: '전설 피닉스 솔라', icon: '🔥', price: { coins: 13000, gems: 20 }, rarity: 'legend', art: 'phoenix', ability: 'heal', abilityName: '불사조의 눈물', color: '#fb923c', desc: '파티의 체력을 크게 회복시켜요' },
+      { id: 'p20', name: '달빛 토끼 세레나', icon: '🌙', price: { coins: 14000, gems: 22 }, rarity: 'legend', art: 'moonrabbit', ability: 'meteor', abilityName: '별똥별 소환', color: '#fde047', desc: '하늘에서 별똥별을 떨어뜨려 적을 공격해요' },
+      { id: 'p21', name: '구름 고래 몽글이', icon: '🐳', price: { coins: 15000, gems: 24 }, rarity: 'legend', art: 'whale', ability: 'shield', abilityName: '구름 보호막', color: '#bae6fd', desc: '파티를 넓은 보호막으로 지켜 줘요' },
+      { id: 'p41', name: '천공의 독수리 아퀴라', icon: '🦅', price: { coins: 17000, gems: 26 }, rarity: 'legend', art: 'skyfalcon', ability: 'attack', abilityName: '천공의 발톱', color: '#fbbf24', desc: '하늘을 가르는 강력한 바람 칼날을 쏘아요' },
+      { id: 'p42', name: '심연의 늑대 녹스', icon: '🐺', price: { coins: 18000, gems: 28 }, rarity: 'legend', art: 'abysswolf', ability: 'chain', abilityName: '심연의 번개', color: '#6366f1', desc: '어둠의 번개를 여러 적에게 연쇄로 내려요' },
+      { id: 'p43', name: '오로라 여우 오리', icon: '🦊', price: { coins: 19000, gems: 30 }, rarity: 'legend', art: 'aurorafox', ability: 'meteor', abilityName: '오로라 폭발', color: '#f9a8d4', desc: '오로라 빛 폭발로 적을 공격해요' },
+      { id: 'p44', name: '성채의 수호룡 티탄', icon: '🐲', price: { coins: 20000, gems: 30 }, rarity: 'legend', art: 'guardianwyrm', ability: 'shield', abilityName: '성채의 방벽', color: '#38bdf8', desc: '파티를 단단한 방벽으로 지켜 줘요' },
+      /* ---- 신화 (3) ---- */
+      { id: 'p22', name: '태초의 별룡 아스트라', icon: '🐉', price: { coins: 34000, gems: 60 }, rarity: 'mythic', art: 'astraldragon', ability: 'attack', abilityName: '은하 브레스', color: '#ff5fa2', desc: '엄청난 은하 구슬을 쏘아 공격해요' },
+      { id: 'p45', name: '태양의 사자 솔레이', icon: '🦁', price: { coins: 40000, gems: 70 }, rarity: 'mythic', art: 'sunlion', ability: 'meteor', abilityName: '태양 폭발', color: '#f59e0b', desc: '작은 태양을 떨어뜨려 적을 불태워요' },
+      { id: 'p46', name: '공허의 요정 녹티스', icon: '🌑', price: { coins: 45000, gems: 80 }, rarity: 'mythic', art: 'voidfairy', ability: 'chain', abilityName: '공허의 낙뢰', color: '#7c3aed', desc: '공허의 낙뢰가 적들을 줄줄이 내리쳐요' }
     ],
     color: [
       { id: 'sc0', name: '기본(직업색)', icon: '🎨', price: {}, rarity: 'common', art: 'default', hex: null },
@@ -408,52 +498,65 @@
 
   /* ------------------------------------------------------------- 바이옴 */
   /* v18: 바이옴마다 기본 레벨 구간 + '심연 구역(deep)' 스폰 포인트에서 고레벨 몹 출현 */
+  /* v20: 10개 바이옴 — 권장 레벨(recLv)·권장 강화(recEnh)를 이정표·미니맵에 표시 */
   const BIOMES = {
     village: {
       id: 'village', name: '초록빛 들판 · 슬라임 마을', short: '마을', icon: '🌿', color: '#4ade80',
       cx: 760, cy: 1800, rx: 0, ry: 0, cap: 8, enemies: ['slime', 'slime', 'boar', 'wasp', 'goblin', 'mushroom'],
-      deep: [], deepLv: 0, elite: null, boss: null
+      deep: [], deepLv: 0, elite: null, boss: null, recLv: '1~3', recEnh: '기본 장비'
     },
     desert: {
       id: 'desert', name: '황금 사막 유적', short: '사막', icon: '🏜️', color: '#fbbf24',
-      cx: 2500, cy: 2450, rx: 1250, ry: 760, cap: 10, enemies: ['scarab', 'mummy', 'cactusfairy', 'sandscorpion', 'dunegolem'],
-      deep: ['dunegolem', 'sandscorpion', 'cactusfairy', 'mummy'], deepLv: 5, elite: 'scorpionqueen', boss: 'goldgolem'
+      cx: 2500, cy: 2450, rx: 1250, ry: 760, cap: 13, enemies: ['scarab', 'mummy', 'cactusfairy', 'sandscorpion', 'dunegolem'],
+      deep: ['dunegolem', 'sandscorpion', 'cactusfairy', 'mummy'], deepLv: 5, elite: 'scorpionqueen', boss: 'goldgolem', recLv: '6~10', recEnh: '+3~+5'
     },
     frost: {
       id: 'frost', name: '서리 크리스탈 숲', short: '서리 숲', icon: '❄️', color: '#38bdf8',
-      cx: 2500, cy: 740, rx: 1250, ry: 720, cap: 10, enemies: ['icewolf', 'snowman', 'frostsprite', 'snowwolf', 'icegolem'],
-      deep: ['icegolem', 'snowwolf', 'frostsprite', 'snowman'], deepLv: 5, elite: 'frostart', boss: 'icedragon'
+      cx: 2500, cy: 740, rx: 1250, ry: 720, cap: 13, enemies: ['icewolf', 'snowman', 'frostsprite', 'snowwolf', 'icegolem'],
+      deep: ['icegolem', 'snowwolf', 'frostsprite', 'snowman'], deepLv: 5, elite: 'frostart', boss: 'icedragon', recLv: '10~15', recEnh: '+5~+8'
     },
     volcano: {
       id: 'volcano', name: '용암 마왕의 성', short: '용암 성', icon: '🌋', color: '#fb7185',
-      cx: 4480, cy: 1650, rx: 720, ry: 1450, cap: 12, enemies: ['imp', 'firebat', 'magmaslime', 'lavagolem', 'flamepriest'],
-      deep: ['lavagolem', 'flamepriest', 'magmaslime', 'firebat'], deepLv: 5, elite: 'flameknight', boss: 'demonking'
+      cx: 4480, cy: 1650, rx: 720, ry: 1450, cap: 15, enemies: ['imp', 'firebat', 'magmaslime', 'lavagolem', 'flamepriest'],
+      deep: ['lavagolem', 'flamepriest', 'magmaslime', 'firebat'], deepLv: 5, elite: 'flameknight', boss: 'demonking', recLv: '16~25', recEnh: '+8~+12'
     },
     science: {
       id: 'science', name: '별빛 과학 연구소', short: '연구소', icon: '🔬', color: '#22d3ee',
-      cx: 5820, cy: 790, rx: 560, ry: 700, cap: 10, enemies: ['magnetbot', 'steamjelly', 'circuitbat', 'researchdrone', 'plasmabot'],
-      deep: ['plasmabot', 'researchdrone', 'circuitbat', 'magnetbot'], deepLv: 5, elite: 'magnetgolem', boss: 'moondragon'
+      cx: 5820, cy: 790, rx: 560, ry: 700, cap: 13, enemies: ['magnetbot', 'steamjelly', 'circuitbat', 'researchdrone', 'plasmabot'],
+      deep: ['plasmabot', 'researchdrone', 'circuitbat', 'magnetbot'], deepLv: 5, elite: 'magnetgolem', boss: 'moondragon', recLv: '22~31', recEnh: '+12~+15'
     },
     heritage: {
       id: 'heritage', name: '헤리티지 왕국', short: '왕국', icon: '🏛️', color: '#f59e0b',
-      cx: 5820, cy: 2410, rx: 560, ry: 700, cap: 10, enemies: ['mappixie', 'terracotta', 'brushgolem', 'relicguard', 'celadongoblin'],
-      deep: ['celadongoblin', 'relicguard', 'brushgolem', 'terracotta'], deepLv: 5, elite: 'mapguardian', boss: 'chronoknight'
+      cx: 5820, cy: 2410, rx: 560, ry: 700, cap: 13, enemies: ['mappixie', 'terracotta', 'brushgolem', 'relicguard', 'celadongoblin'],
+      deep: ['celadongoblin', 'relicguard', 'brushgolem', 'terracotta'], deepLv: 5, elite: 'mapguardian', boss: 'chronoknight', recLv: '26~36', recEnh: '+14~+18'
     },
     library: {
       id: 'library', name: '이야기 도서관 숲', short: '도서관', icon: '📚', color: '#34d399',
-      cx: 7420, cy: 790, rx: 540, ry: 690, cap: 10, enemies: ['bookworm', 'storyfox', 'pageowl', 'inkripper', 'paperdragon'],
-      deep: ['inkripper', 'paperdragon', 'pageowl', 'storyfox'], deepLv: 5, elite: 'storykeeper', boss: 'bookwyrm'
+      cx: 7420, cy: 790, rx: 540, ry: 690, cap: 14, enemies: ['bookworm', 'storyfox', 'pageowl', 'inkripper', 'paperdragon'],
+      deep: ['inkripper', 'paperdragon', 'pageowl', 'storyfox'], deepLv: 5, elite: 'storykeeper', boss: 'bookwyrm', recLv: '30~40', recEnh: '+16~+20'
     },
     wordcloud: {
       id: 'wordcloud', name: '낱말 구름 성', short: '구름 성', icon: '☁️', color: '#a78bfa',
-      cx: 7420, cy: 2410, rx: 540, ry: 690, cap: 10, enemies: ['wordpuff', 'hangulbee', 'spellspirit', 'cloudslime', 'starsiren', 'thunderraven'],
-      deep: ['thunderraven', 'starsiren', 'cloudslime', 'spellspirit'], deepLv: 5, elite: 'wordqueen', boss: 'hangeulking'
+      cx: 7420, cy: 2410, rx: 540, ry: 690, cap: 14, enemies: ['wordpuff', 'hangulbee', 'spellspirit', 'cloudslime', 'starsiren', 'thunderraven'],
+      deep: ['thunderraven', 'starsiren', 'cloudslime', 'spellspirit'], deepLv: 5, elite: 'wordqueen', boss: 'hangeulking', recLv: '34~45', recEnh: '+18~+22'
+    },
+    /* v20 신규 엔드게임 바이옴 2종 */
+    skycastle: {
+      id: 'skycastle', name: '천공의 별빛 성채', short: '천공 성채', icon: '🏰', color: '#fde047',
+      cx: 8760, cy: 900, rx: 620, ry: 840, cap: 15, enemies: ['starknight', 'cloudlion', 'sunbird', 'cometwheel', 'astralmage'],
+      deep: ['astralmage', 'cometwheel', 'sunbird', 'starknight'], deepLv: 8, elite: 'skywarden', boss: 'stararchon', recLv: '46~58', recEnh: '+22~+26'
+    },
+    abyss: {
+      id: 'abyss', name: '심연의 어둠 요새', short: '심연 요새', icon: '🕳️', color: '#6366f1',
+      cx: 8760, cy: 2840, rx: 620, ry: 840, cap: 15, enemies: ['shadowhound', 'voidling', 'doomknight', 'nightbat', 'abyssmage'],
+      deep: ['abyssmage', 'doomknight', 'voidling', 'nightbat'], deepLv: 8, elite: 'abyssqueen', boss: 'abysslord', recLv: '58~74', recEnh: '+26~+30'
     }
   };
 
   /* ------------------------------------------------------------- 몬스터 (v18: 레벨·등급별 능력치 곡선) */
-  /* v19 난이도·보상 계수: 몬스터 체력·공격 +24~34% · 공격 주기·예고 -10% · 보상은 코인 -45%·XP -15% */
-  const DIFF = { hp: 1.24, atk: 1.22, lateHp: 0.10, lateAtk: 0.08, atkCd: 0.90, windup: 0.90, aggro: 1.08, coin: 0.62, xp: 0.85, gem: 0.60 };
+  /* v20 난이도·보상 계수: v19 대비 몬스터 체력 +12~35%·공격 +10~37%(고레벨일수록 가파름) · 공격 주기·예고 소폭 강화 ·
+     잡몹 코인 드롭은 대폭 감소(0.62→0.42)해 코인의 주된 출처를 '퀴즈 정답'으로 만든다 */
+  const DIFF = { hp: 1.38, atk: 1.34, lateHp: 0.26, lateAtk: 0.20, atkCd: 0.86, windup: 0.88, aggro: 1.16, coin: 0.42, xp: 0.85, gem: 0.55 };
   /* 레벨 L 기준 기본 능력치 — 개성에 따라 mod(체력·공격·경험치·코인 배율)로 조정 */
   function lvStats(lv, mod) {
     mod = mod || {};
@@ -462,8 +565,8 @@
     const hpK = DIFF.hp + DIFF.lateHp * late;
     const atkK = DIFF.atk + DIFF.lateAtk * late;
     return {
-      hp: Math.max(1, Math.round((34 + 9 * L + 0.55 * L * L) * (mod.hp || 1) * hpK)),
-      atk: Math.max(1, Math.round((6 + 1.05 * L + 0.022 * L * L) * (mod.atk || 1) * atkK)),
+      hp: Math.max(1, Math.round((34 + 9 * L + 0.62 * L * L) * (mod.hp || 1) * hpK)),
+      atk: Math.max(1, Math.round((6 + 1.05 * L + 0.028 * L * L) * (mod.atk || 1) * atkK)),
       xp: Math.max(1, Math.round((8 + 3 * L + 0.08 * L * L) * (mod.xp || 1) * DIFF.xp)),
       coin: Math.max(1, Math.round((5 + 1.2 * L + 0.05 * L * L) * (mod.coin || mod.xp || 1) * DIFF.coin))
     };
@@ -472,11 +575,12 @@
      blink: 순간이동 · healPulse: 주변 몹 회복 · zigzag: 지그재그 급습 · hover: 부유 · heavy: 묵직한 발구름 */
   const MONSTERS = {
     /* --- 🌿 마을 (Lv.1~3 안전 구간) --- */
-    slime:    { name: '초록 슬라임', lv: 1, mod: { hp: .82, atk: .86, xp: .8, coin: .7 }, spd: 66, r: 24, gem: 0.02, aggro: 300, range: 46, atkCd: 1.2, windup: 0.30, color: '#4ade80', ai: 'hop' },
-    boar:     { name: '들멧돼지', lv: 2, mod: { hp: 1.05, atk: 1.0 }, spd: 112, r: 28, gem: 0.02, aggro: 320, range: 54, atkCd: 1.4, windup: 0.35, color: '#b45309', ai: 'charger', pattern: 'dash' },
-    wasp:     { name: '꿀벌 독침', lv: 2, mod: { hp: .8, atk: .95 }, spd: 140, r: 21, gem: 0.02, aggro: 360, range: 260, atkCd: 1.9, windup: 0.30, ranged: true, projSpd: 300, color: '#facc15', zigzag: true },
-    goblin:   { name: '고블린 약탈꾼', lv: 2, mod: { hp: .9, atk: 1.0 }, spd: 152, r: 22, gem: 0.03, aggro: 330, range: 50, atkCd: 1.05, windup: 0.28, color: '#65a30d', ai: 'strafe' },
-    mushroom: { name: '독버섯 포자', lv: 3, mod: { hp: 1.15, atk: .9 }, spd: 62, r: 26, gem: 0.03, aggro: 330, range: 270, atkCd: 2.2, windup: 0.45, ranged: true, projSpd: 270, color: '#c026d3', ai: 'ranged', pattern: 'fan', fanN: 3, fanSpread: 0.34, hover: true },
+    /* v20: 시작 마을은 더욱 안전하게 (Lv.1~3 — 처음 하는 4학년이 조작·퀴즈를 익히기 좋게 약화) */
+    slime:    { name: '초록 슬라임', lv: 1, mod: { hp: .72, atk: .78, xp: .8, coin: .7 }, spd: 64, r: 24, gem: 0.02, aggro: 280, range: 46, atkCd: 1.35, windup: 0.34, color: '#4ade80', ai: 'hop' },
+    boar:     { name: '들멧돼지', lv: 2, mod: { hp: .92, atk: .92 }, spd: 108, r: 28, gem: 0.02, aggro: 300, range: 54, atkCd: 1.5, windup: 0.38, color: '#b45309', ai: 'charger', pattern: 'dash' },
+    wasp:     { name: '꿀벌 독침', lv: 2, mod: { hp: .72, atk: .86 }, spd: 136, r: 21, gem: 0.02, aggro: 330, range: 250, atkCd: 2.0, windup: 0.34, ranged: true, projSpd: 290, color: '#facc15', zigzag: true },
+    goblin:   { name: '고블린 약탈꾼', lv: 2, mod: { hp: .82, atk: .9 }, spd: 148, r: 22, gem: 0.03, aggro: 310, range: 50, atkCd: 1.15, windup: 0.3, color: '#65a30d', ai: 'strafe' },
+    mushroom: { name: '독버섯 포자', lv: 3, mod: { hp: 1.0, atk: .82 }, spd: 60, r: 26, gem: 0.03, aggro: 310, range: 260, atkCd: 2.4, windup: 0.5, ranged: true, projSpd: 260, color: '#c026d3', ai: 'ranged', pattern: 'fan', fanN: 3, fanSpread: 0.34, hover: true },
 
     /* --- 🏜️ 사막 (Lv.6~10 / 심연 11~15) --- */
     scarab:    { name: '사막 풍뎅이', lv: 6, mod: { hp: .95, atk: .95 }, spd: 96, r: 24, gem: 0.03, aggro: 330, range: 48, atkCd: 1.3, windup: 0.32, color: '#0d9488', heavy: true },
@@ -528,7 +632,21 @@
     starsiren: { name: '별빛 세이렌', lv: 38, mod: { hp: .95, atk: 1.05 }, spd: 126, r: 26, gem: 0.09, aggro: 400, range: 290, atkCd: 1.9, windup: 0.45, ranged: true, projSpd: 310, color: '#c4b5fd', ai: 'ranged', pattern: 'fan', fanN: 3, fanSpread: 0.26, hover: true, healPulse: true, blink: true },
     thunderraven: { name: '번개 까마귀', lv: 40, mod: { hp: .9, atk: 1.15 }, spd: 206, r: 24, gem: 0.10, aggro: 420, range: 56, atkCd: 1.0, windup: 0.24, color: '#facc15', ai: 'charger', pattern: 'bolt', zigzag: true },
 
-    /* --- ⭐ 엘리트 (방어막 보유 · Lv.5~38) --- */
+    /* --- 🏰 천공의 별빛 성채 (v20 신규 · Lv.46~56 / 심연 54~58 · 권장 강화 +22~+26) --- */
+    starknight: { name: '별빛 기사', lv: 46, mod: { hp: 1.05, atk: 1.05 }, spd: 120, r: 28, gem: 0.09, aggro: 390, range: 58, atkCd: 1.25, windup: 0.30, color: '#fde047', ai: 'strafe', art: 'knight' },
+    cloudlion:  { name: '구름 사자', lv: 48, mod: { hp: 1.15, atk: 1.05 }, spd: 152, r: 30, gem: 0.10, aggro: 400, range: 60, atkCd: 1.2, windup: 0.28, color: '#e0e7ff', ai: 'charger', pattern: 'dash', art: 'beast' },
+    sunbird:    { name: '태양 새', lv: 50, mod: { hp: .88, atk: 1.08 }, spd: 174, r: 24, gem: 0.10, aggro: 410, range: 290, atkCd: 1.6, windup: 0.36, ranged: true, projSpd: 330, color: '#fbbf24', ai: 'ranged', pattern: 'fan', fanN: 3, fanSpread: 0.3, hover: true, art: 'bird' },
+    cometwheel: { name: '혜성 수레', lv: 52, mod: { hp: 1.12, atk: 1.08 }, spd: 106, r: 30, gem: 0.11, aggro: 390, range: 62, atkCd: 1.4, windup: 0.38, color: '#f97316', ai: 'brute', pattern: 'spin', art: 'wheel' },
+    astralmage: { name: '성좌 마법사', lv: 55, mod: { hp: .92, atk: 1.16 }, spd: 128, r: 26, gem: 0.13, aggro: 420, range: 300, atkCd: 1.8, windup: 0.42, ranged: true, projSpd: 330, color: '#a78bfa', ai: 'ranged', pattern: 'fan', fanN: 5, fanSpread: 0.5, hover: true, blink: true, art: 'mage' },
+
+    /* --- 🕳️ 심연의 어둠 요새 (v20 신규 · Lv.58~70 / 심연 66~72 · 권장 강화 +26~+30) --- */
+    shadowhound: { name: '그림자 사냥개', lv: 58, mod: { hp: .98, atk: 1.12 }, spd: 194, r: 26, gem: 0.11, aggro: 420, range: 56, atkCd: 1.0, windup: 0.24, color: '#4c1d95', ai: 'charger', pattern: 'dash', zigzag: true, art: 'beast' },
+    nightbat:    { name: '심연 박쥐', lv: 60, mod: { hp: .86, atk: 1.08 }, spd: 200, r: 22, gem: 0.10, aggro: 420, range: 50, atkCd: 1.05, windup: 0.24, color: '#7c3aed', ai: 'charger', pattern: 'dash', zigzag: true, art: 'bird' },
+    voidling:    { name: '공허 정령', lv: 62, mod: { hp: 1.05, atk: 1.12 }, spd: 114, r: 28, gem: 0.12, aggro: 390, range: 250, atkCd: 1.8, windup: 0.36, ranged: true, projSpd: 330, color: '#6366f1', hover: true, art: 'spirit' },
+    doomknight:  { name: '파멸 기사', lv: 65, mod: { hp: 1.28, atk: 1.16 }, spd: 124, r: 32, gem: 0.14, aggro: 400, range: 64, atkCd: 1.3, windup: 0.34, color: '#312e81', ai: 'strafe', pattern: 'slam', heavy: true, art: 'knight' },
+    abyssmage:   { name: '심연 마도사', lv: 68, mod: { hp: .96, atk: 1.2 }, spd: 132, r: 28, gem: 0.15, aggro: 430, range: 310, atkCd: 1.8, windup: 0.42, ranged: true, projSpd: 340, color: '#8b5cf6', ai: 'ranged', pattern: 'fan', fanN: 5, fanSpread: 0.55, hover: true, blink: true, art: 'mage' },
+
+    /* --- ⭐ 엘리트 (방어막 보유 · Lv.5~66) --- */
     slimeking:    { name: '왕 슬라임', lv: 5, mod: { hp: 4.5, atk: 1.5, xp: 5, coin: 5 }, spd: 82, r: 46, gem: 2, aggro: 330, range: 72, atkCd: 1.5, windup: 0.5, elite: true, shield: true, color: '#22c55e' },
     scorpionqueen:{ name: '전갈 여왕', lv: 13, mod: { hp: 4.0, atk: 1.5, xp: 4.5, coin: 4.5 }, spd: 122, r: 48, gem: 3, aggro: 360, range: 74, atkCd: 1.4, windup: 0.4, elite: true, shield: true, color: '#b45309' },
     frostart:     { name: '서리 여왕 정령', lv: 18, mod: { hp: 4.0, atk: 1.5, xp: 4.0, coin: 4.0 }, spd: 130, r: 50, gem: 5, aggro: 380, range: 300, atkCd: 1.8, windup: 0.4, ranged: true, projSpd: 300, elite: true, shield: true, color: '#38bdf8' },
@@ -537,8 +655,10 @@
     mapguardian:  { name: '지도 수호자', lv: 30, mod: { hp: 2.9, atk: 1.2, xp: 3.0, coin: 3.0 }, spd: 128, r: 50, gem: 8, aggro: 380, range: 290, atkCd: 1.7, windup: 0.4, ranged: true, projSpd: 310, elite: true, shield: true, color: '#f59e0b' },
     storykeeper:  { name: '이야기 사서', lv: 34, mod: { hp: 2.25, atk: 1.05, xp: 2.8, coin: 2.8 }, spd: 124, r: 50, gem: 7, aggro: 380, range: 285, atkCd: 1.75, windup: 0.4, ranged: true, projSpd: 300, elite: true, shield: true, color: '#34d399' },
     wordqueen:    { name: '낱말 여왕', lv: 38, mod: { hp: 2.05, atk: 1.05, xp: 2.8, coin: 2.8 }, spd: 122, r: 50, gem: 8, aggro: 380, range: 78, atkCd: 1.35, windup: 0.4, elite: true, shield: true, color: '#a78bfa' },
+    skywarden:    { name: '천공의 수호기사', lv: 52, mod: { hp: 3.2, atk: 1.5, xp: 3.2, coin: 3.2 }, spd: 134, r: 52, gem: 14, aggro: 400, range: 300, atkCd: 1.6, windup: 0.38, ranged: true, projSpd: 320, elite: true, shield: true, color: '#fde047', art: 'knight' },
+    abyssqueen:   { name: '심연의 여왕', lv: 66, mod: { hp: 3.0, atk: 1.55, xp: 3.2, coin: 3.2 }, spd: 138, r: 54, gem: 18, aggro: 420, range: 84, atkCd: 1.25, windup: 0.36, elite: true, shield: true, color: '#7c3aed', art: 'mage' },
 
-    /* --- 👑 보스 (단계별 방어막 · Lv.12~40) --- */
+    /* --- 👑 보스 (단계별 방어막 · Lv.12~74) --- */
     goldgolem: { name: '황금 사막 골렘', lv: 12, mod: { hp: 16.3, atk: 2.3, xp: 9.5, coin: 22 }, spd: 72, r: 76, gem: 15, aggro: 620, range: 110, atkCd: 1.9, windup: 0.6, boss: true, phases: [1, 0.66, 0.33], color: '#eab308' },
     icedragon: { name: '서리 드래곤', lv: 17, mod: { hp: 15.6, atk: 2.2, xp: 8.5, coin: 21 }, spd: 96, r: 78, gem: 22, aggro: 660, range: 130, atkCd: 1.7, windup: 0.55, boss: true, ranged: true, projSpd: 320, phases: [1, 0.66, 0.33], color: '#7dd3fc' },
     demonking: { name: '용암 마왕', lv: 25, mod: { hp: 15.8, atk: 2.0, xp: 8, coin: 24 }, spd: 108, r: 84, gem: 40, aggro: 720, range: 130, atkCd: 1.6, windup: 0.5, boss: true, phases: [1, 0.6, 0.3], color: '#f43f5e' },
@@ -546,12 +666,16 @@
     chronoknight:{ name: '시간의 기사', lv: 31, mod: { hp: 10.5, atk: 1.5, xp: 5.2, coin: 15.5 }, spd: 116, r: 82, gem: 36, aggro: 700, range: 125, atkCd: 1.55, windup: 0.5, boss: true, phases: [1, 0.66, 0.33], color: '#fbbf24' },
     bookwyrm:  { name: '책의 용', lv: 35, mod: { hp: 9.0, atk: 1.35, xp: 4.2, coin: 13 }, spd: 100, r: 80, gem: 34, aggro: 690, range: 130, atkCd: 1.7, windup: 0.55, boss: true, ranged: true, projSpd: 320, phases: [1, 0.66, 0.33], color: '#34d399' },
     hangeulking:{ name: '한글 대왕', lv: 40, mod: { hp: 7.6, atk: 1.4, xp: 3.7, coin: 11 }, spd: 110, r: 84, gem: 40, aggro: 710, range: 128, atkCd: 1.6, windup: 0.5, boss: true, phases: [1, 0.6, 0.3], color: '#a78bfa' },
+    stararchon: { name: '별빛 대천사', lv: 58, mod: { hp: 13, atk: 2.3, xp: 8, coin: 20 }, spd: 118, r: 86, gem: 55, aggro: 720, range: 320, atkCd: 1.5, windup: 0.46, boss: true, ranged: true, projSpd: 340, phases: [1, 0.6, 0.3], color: '#fde047', art: 'boss' },
+    abysslord:  { name: '심연의 군주', lv: 74, mod: { hp: 15, atk: 2.4, xp: 9, coin: 22 }, spd: 118, r: 90, gem: 75, aggro: 740, range: 135, atkCd: 1.45, windup: 0.44, boss: true, phases: [1, 0.6, 0.3], color: '#4c1d95', art: 'boss' },
 
     /* --- 🐉 필드 보스 (v18 신규 · 고레벨 사냥터 · Lv.15~45) --- */
     cactustitan:   { name: '선인장 거인왕', lv: 15, mod: { hp: 11, atk: 2.4, xp: 8, coin: 14 }, spd: 72, r: 70, gem: 14, aggro: 600, range: 120, atkCd: 1.9, windup: 0.6, boss: true, phases: [1, 0.65, 0.3], color: '#16a34a' },
     frostbehemoth: { name: '빙하 괴수', lv: 22, mod: { hp: 12, atk: 2.1, xp: 7.5, coin: 14 }, spd: 84, r: 78, gem: 18, aggro: 640, range: 130, atkCd: 1.8, windup: 0.55, boss: true, phases: [1, 0.65, 0.3], color: '#38bdf8' },
     magmaoverlord: { name: '용암 대군주', lv: 30, mod: { hp: 14, atk: 2.1, xp: 8, coin: 16 }, spd: 96, r: 84, gem: 24, aggro: 680, range: 135, atkCd: 1.7, windup: 0.55, boss: true, phases: [1, 0.6, 0.3], color: '#f97316' },
     tempestqueen:  { name: '폭풍의 여왕', lv: 45, mod: { hp: 15, atk: 2.0, xp: 8, coin: 16 }, spd: 120, r: 80, gem: 30, aggro: 720, range: 320, atkCd: 1.7, windup: 0.5, boss: true, ranged: true, projSpd: 340, phases: [1, 0.6, 0.3], color: '#a78bfa' },
+    cometbeast:    { name: '혜성 괴수', lv: 62, mod: { hp: 13, atk: 2.3, xp: 8, coin: 16 }, spd: 104, r: 82, gem: 34, aggro: 700, range: 130, atkCd: 1.65, windup: 0.5, boss: true, phases: [1, 0.65, 0.3], color: '#f97316', art: 'boss' },
+    voiddragon:    { name: '공허의 용', lv: 78, mod: { hp: 14, atk: 2.3, xp: 8, coin: 18 }, spd: 112, r: 88, gem: 45, aggro: 720, range: 330, atkCd: 1.55, windup: 0.46, boss: true, ranged: true, projSpd: 340, phases: [1, 0.6, 0.3], color: '#6366f1', art: 'dragon' },
 
     dummy:     { name: '허수아비', lv: 1, hp: 99999, atk: 0, spd: 0, r: 30, xp: 0, coin: 0, gem: 0, aggro: 0, range: 0, atkCd: 99, windup: 1, passive: true, color: '#d97706' }
   };
@@ -569,8 +693,8 @@
     }
   })();
 
-  /* ------------------------------------------------------------- 월드 */
-  const WORLD = { w: 8000, h: 3200, tile: 80, cols: 100, rows: 40 };
+  /* ------------------------------------------------------------- 월드 (v20: 8000×3200 → 10400×3840 · 10개 바이옴) */
+  const WORLD = { w: 10400, h: 3840, tile: 80, cols: 130, rows: 48 };
   const START = { x: 760, y: 1930 };
 
   const POI = {
@@ -594,7 +718,12 @@
       { id: 'pad-library', x: 1200, y: 1700, to: { x: 7020, y: 790 }, label: '도서관 숲', icon: '📚', color: '#34d399' },
       { id: 'pad-wordcloud', x: 1060, y: 2200, to: { x: 7020, y: 2410 }, label: '구름 성', icon: '☁️', color: '#a78bfa' },
       { id: 'pad-home-lib', x: 6900, y: 1050, to: { x: 760, y: 1900 }, label: '마을', icon: '🏠', color: '#4ade80' },
-      { id: 'pad-home-wc', x: 6900, y: 2670, to: { x: 760, y: 1900 }, label: '마을', icon: '🏠', color: '#4ade80' }
+      { id: 'pad-home-wc', x: 6900, y: 2670, to: { x: 760, y: 1900 }, label: '마을', icon: '🏠', color: '#4ade80' },
+      /* v20 신규 엔드게임 바이옴 포탈 */
+      { id: 'pad-skycastle', x: 1300, y: 1250, to: { x: 8300, y: 900 }, label: '천공 성채', icon: '🏰', color: '#fde047' },
+      { id: 'pad-abyss', x: 1340, y: 2350, to: { x: 8300, y: 2840 }, label: '심연 요새', icon: '🕳️', color: '#6366f1' },
+      { id: 'pad-home-sky', x: 8160, y: 900, to: { x: 760, y: 1950 }, label: '마을', icon: '🏠', color: '#4ade80' },
+      { id: 'pad-home-abyss', x: 8160, y: 2840, to: { x: 760, y: 1950 }, label: '마을', icon: '🏠', color: '#4ade80' }
     ],
     chests: [
       { x: 2120, y: 2160 }, { x: 2680, y: 2880 }, { x: 3200, y: 2200 }, { x: 2260, y: 2760 },
@@ -603,7 +732,9 @@
       { x: 5560, y: 320 },  { x: 6160, y: 460 },  { x: 6120, y: 1250 }, { x: 5480, y: 1260 },
       { x: 5560, y: 1960 }, { x: 6180, y: 2020 }, { x: 6160, y: 2560 }, { x: 5520, y: 2820 },
       { x: 7180, y: 330 },  { x: 7760, y: 470 },  { x: 7720, y: 1240 }, { x: 7060, y: 1260 },
-      { x: 7160, y: 1960 }, { x: 7780, y: 2040 }, { x: 7760, y: 2560 }, { x: 7100, y: 2840 }
+      { x: 7160, y: 1960 }, { x: 7780, y: 2040 }, { x: 7760, y: 2560 }, { x: 7100, y: 2840 },
+      { x: 8360, y: 380 },  { x: 9160, y: 520 },  { x: 9200, y: 1500 }, { x: 8400, y: 1420 },
+      { x: 8360, y: 2280 }, { x: 9180, y: 2380 }, { x: 9240, y: 3360 }, { x: 8400, y: 3240 }
     ],
     altars: [
       { x: 1460, y: 1700, biome: 'village' },
@@ -613,7 +744,9 @@
       { x: 5680, y: 900, biome: 'science' },
       { x: 5680, y: 2300, biome: 'heritage' },
       { x: 7280, y: 900, biome: 'library' },
-      { x: 7280, y: 2300, biome: 'wordcloud' }
+      { x: 7280, y: 2300, biome: 'wordcloud' },
+      { x: 8460, y: 900, biome: 'skycastle' },
+      { x: 8460, y: 2840, biome: 'abyss' }
     ],
     elites: [
       { kind: 'slimeking', x: 1320, y: 1380, biome: 'village' },
@@ -623,7 +756,9 @@
       { kind: 'magnetgolem', x: 6070, y: 960, biome: 'science' },
       { kind: 'mapguardian', x: 6070, y: 2240, biome: 'heritage' },
       { kind: 'storykeeper', x: 7670, y: 960, biome: 'library' },
-      { kind: 'wordqueen', x: 7670, y: 2240, biome: 'wordcloud' }
+      { kind: 'wordqueen', x: 7670, y: 2240, biome: 'wordcloud' },
+      { kind: 'skywarden', x: 9360, y: 900, biome: 'skycastle' },
+      { kind: 'abyssqueen', x: 9360, y: 2840, biome: 'abyss' }
     ],
     bosses: [
       { kind: 'goldgolem', x: 3400, y: 2600, biome: 'desert', arena: 300 },
@@ -632,14 +767,18 @@
       { kind: 'moondragon', x: 5980, y: 330, biome: 'science', arena: 300 },
       { kind: 'chronoknight', x: 5980, y: 2880, biome: 'heritage', arena: 320 },
       { kind: 'bookwyrm', x: 7580, y: 330, biome: 'library', arena: 300 },
-      { kind: 'hangeulking', x: 7580, y: 2880, biome: 'wordcloud', arena: 320 }
+      { kind: 'hangeulking', x: 7580, y: 2880, biome: 'wordcloud', arena: 320 },
+      { kind: 'stararchon', x: 9180, y: 900, biome: 'skycastle', arena: 340 },
+      { kind: 'abysslord', x: 9180, y: 2840, biome: 'abyss', arena: 360 }
     ],
     /* v18: 고레벨 필드 보스 (심연 구역 · Lv.15~45) */
     fieldBosses: [
       { kind: 'cactustitan', x: 1980, y: 2960, biome: 'desert', arena: 170 },
       { kind: 'frostbehemoth', x: 1780, y: 340, biome: 'frost', arena: 170 },
       { kind: 'magmaoverlord', x: 4490, y: 2900, biome: 'volcano', arena: 175 },
-      { kind: 'tempestqueen', x: 7480, y: 1780, biome: 'wordcloud', arena: 175 }
+      { kind: 'tempestqueen', x: 7480, y: 1780, biome: 'wordcloud', arena: 175 },
+      { kind: 'cometbeast', x: 8260, y: 1560, biome: 'skycastle', arena: 170 },
+      { kind: 'voiddragon', x: 8260, y: 2200, biome: 'abyss', arena: 170 }
     ],
     /* 용암 성 외벽 (서쪽 입구가 열려 있음) */
     walls: [
@@ -652,9 +791,9 @@
 
   /* ------------------------------------------------------------- 뽑기 */
   const BOXES = {
-    coinBox: { id: 'coinBox', name: '행운의 코인 상자', icon: '🎁', price: { coins: 150 }, desc: '코인·보석·꾸미기 아이템이 랜덤! 희귀+ 확률 UP' },
+    coinBox: { id: 'coinBox', name: '행운의 코인 상자', icon: '🎁', price: { coins: 240 }, desc: '코인·보석·꾸미기 아이템이 랜덤! 희귀+ 확률 UP' },
     gemBox:  { id: 'gemBox',  name: '전설의 보석 상자', icon: '💎', price: { gems: 25 }, desc: '영웅·전설 등급 보상 확률 대폭 UP!' },
-    starBox: { id: 'starBox', name: '별빛 뽑기', icon: '🌟', price: { coins: 120, shards: 6 }, desc: '10회 천장 — 10번 안에 전설 확정! 5회마다 희귀+ 확정! (중복은 별조각 환급)' }
+    starBox: { id: 'starBox', name: '별빛 뽑기', icon: '🌟', price: { coins: 200, shards: 8 }, desc: '10회 천장 — 10번 안에 전설 확정! 5회마다 희귀+ 확정! (중복은 별조각 환급)' }
   };
 
   /* ------------------------------------------------------------- 뽑기 확률표 (%) */
@@ -663,14 +802,14 @@
     coinBox: { coin: 42, gem: 14, rare: 26, epic: 14, legend: 4 },
     gemBox:  { coin: 20, gem: 12, rare: 18, epic: 32, legend: 18 },
     starBox: { coin: 24, gem: 10, rare: 26, epic: 26, legend: 14 },
-    petEgg:  { rare: 52, epic: 32, legend: 16 }
+    petEgg:  { rare: 46, epic: 32, legend: 18, mythic: 4 }
   };
   /* 별빛 뽑기·펫 알 보장 규칙 */
   const GACHA = {
     starLegendPity: 10,    /* 별빛 뽑기 10회째 전설 확정 */
     starRareEvery: 5,      /* 별빛 뽑기 5회마다 희귀+ 확정 */
     petEpicEvery: 5,       /* 펫 알 5회마다 영웅+ 확정 */
-    petLegendPity: 10,     /* 펫 알 10회째 전설 확정 */
+    petLegendPity: 10,     /* 펫 알 10회째 전설 이상 확정 (자연 전설·신화가 먼저 나와도 카운터 초기화) */
     dupShards: { common: 4, rare: 9, epic: 18, legend: 40, mythic: 70 },
     dupCoins: { common: 50, rare: 75, epic: 110, legend: 160, mythic: 250 },
     petDupShards: { common: 5, rare: 10, epic: 22, legend: 50, mythic: 90 },
@@ -680,7 +819,8 @@
   const PET_LV = {
     max: 20,
     evoLevels: [5, 10, 15],   /* Lv.5 진화 · Lv.10 각성 · Lv.15 초월 (3단계 진화) */
-    feedCost: lv => ({ coins: 40 + lv * 34, shards: 1 + Math.floor(lv / 4) }),
+    /* v20: 먹이 가격 대폭 상향 — Lv.1→2 172코인 … Lv.19→20 3,016코인 (한 마리 Lv.20까지 총 26,410코인) */
+    feedCost: lv => ({ coins: 90 + lv * 78 + lv * lv * 4, shards: 1 + Math.floor(lv / 3) + Math.floor(lv / 8) }),
     /* 진화 배율: 진화 전 1.0 → Lv.5 1.18 → Lv.10 1.4 → Lv.15 1.7 */
     evoMult: lv => lv >= 15 ? 1.7 : lv >= 10 ? 1.4 : lv >= 5 ? 1.18 : 1,
     /* 능력치: 레벨에 따라 선형 성장 */
@@ -695,13 +835,18 @@
     xpPctPer: 0.03, critPer: 0.006,
     pulseCdBase: 9, pulseCdPer: 0.3, pulseCdMin: 4.5,   /* 기절·감속·보호막·메테오 주기 */
     shieldDur: 4, shieldReduce: 0.55,                    /* 보호막 지속 시간·피해 감소 */
-    meteorMultBase: 0.5, meteorMultPer: 0.09
+    meteorMultBase: 0.5, meteorMultPer: 0.09,
+    chainCdBase: 8, chainCdPer: 0.25, chainCdMin: 4,   /* v20 번개 연쇄형 펫 */
+    chainMultBase: 0.55, chainMultPer: 0.08, chainCount: 4
   };
   const PET_EGG = {
     id: 'petEgg', name: '펫 알 뽑기', icon: '🥚',
-    price: { coins: 200, shards: 5 },
+    /* v20: 뽑기 가격 상향 (200코인·5조각 → 600코인·12조각) — 확률에 신화 4% 추가 */
+    price: { coins: 600, shards: 12 },
     rates: BOX_RATES.petEgg,
-    pool: ['p2', 'p6', 'p7', 'p13', 'p14', 'p15', 'p3', 'p8', 'p9', 'p10', 'p4', 'p16', 'p17', 'p18', 'p19', 'p11', 'p20', 'p21', 'p12']
+    pool: ['p2', 'p6', 'p7', 'p13', 'p14', 'p15', 'p26', 'p27', 'p28', 'p29', 'p30', 'p31', 'p32', 'p33',
+      'p3', 'p8', 'p9', 'p10', 'p4', 'p16', 'p17', 'p18', 'p19', 'p34', 'p35', 'p36', 'p37', 'p38', 'p39', 'p40',
+      'p11', 'p12', 'p20', 'p21', 'p41', 'p42', 'p43', 'p44', 'p22', 'p45', 'p46']
   };
 
   /* ------------------------------------------------------------- 장비 강화 (+1 ~ +30) */
@@ -725,11 +870,12 @@
   };
 
   /* ------------------------------------------------------------- 마법 레벨업 (1 ~ 10) */
+  /* v20: 마법 레벨업 비용 대폭 상향 — Lv.1→10 한 번에 총 20,490코인 + 194별조각 */
   const SKILL_LV = {
     max: 10,
-    cost: lv => ({ coins: 90 + lv * 70 + lv * lv * 10, shards: 4 + lv * 3 }),
-    multPer: 0.12,   // 레벨당 공격 배율 +12%
-    radiusPer: 0.06, // 레벨당 범위 +6%
+    cost: lv => ({ coins: 150 + lv * 220 + lv * lv * 55, shards: 4 + lv * 3 + Math.floor(lv * lv / 4) }),
+    multPer: 0.14,   // 레벨당 공격 배율 +14%
+    radiusPer: 0.07, // 레벨당 범위 +7%
     colors: ['#fb923c', '#fde047', '#67e8f9', '#c084fc', '#f472b6', '#f87171', '#4ade80', '#60a5fa', '#fbbf24', '#ff5fa2']
   };
 

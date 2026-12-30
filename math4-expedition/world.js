@@ -9,8 +9,8 @@
   const rand = Math.random;
   const pick = a => a[Math.floor(rand() * a.length)];
   const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
-  const BIOME_KEYS = ['village', 'desert', 'frost', 'volcano', 'science', 'heritage', 'library', 'wordcloud'];
-  const BIDX = { village: 0, desert: 1, frost: 2, volcano: 3, science: 4, heritage: 5, library: 6, wordcloud: 7 };
+  const BIOME_KEYS = ['village', 'desert', 'frost', 'volcano', 'science', 'heritage', 'library', 'wordcloud', 'skycastle', 'abyss'];
+  const BIDX = { village: 0, desert: 1, frost: 2, volcano: 3, science: 4, heritage: 5, library: 6, wordcloud: 7, skycastle: 8, abyss: 9 };
   function angDiff(a, b) { let d = a - b; while (d > Math.PI) d -= TAU; while (d < -Math.PI) d += TAU; return d; }
   function mulberry32(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
   function hash2(x, y) { let h = (x * 374761393 + y * 668265263) ^ 0x5bd1e995; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0); }
@@ -153,7 +153,7 @@
     const gx = Math.floor(px / T), gy = Math.floor(py / T);
     const n = ((hash2(gx * 7 + 11, gy * 13 + 5) % 1000) / 1000 - 0.5) * 0.09;
     let best = 0, bd = 1;
-    for (const k of ['volcano', 'desert', 'frost', 'science', 'heritage', 'library', 'wordcloud']) {
+    for (const k of ['volcano', 'desert', 'frost', 'science', 'heritage', 'library', 'wordcloud', 'skycastle', 'abyss']) {
       const b = D.BIOMES[k];
       const d = Math.hypot((px - b.cx) / b.rx, (py - b.cy) / b.ry) + n;
       if (d < 1 && d < bd) { bd = d; best = BIDX[k]; }
@@ -166,7 +166,7 @@
     const world = {
       grid: new Uint8Array(W.cols * W.rows),
       props: [], circles: [], rects: [], colGrid: new Map(),
-      spawns: { village: [], desert: [], frost: [], volcano: [], science: [], heritage: [], library: [], wordcloud: [] },
+      spawns: { village: [], desert: [], frost: [], volcano: [], science: [], heritage: [], library: [], wordcloud: [], skycastle: [], abyss: [] },
       chests: [], altars: [], pads: [], npcs: [], elites: [], bosses: [], fieldBosses: []
     };
     for (let ty = 0; ty < W.rows; ty++) for (let tx = 0; tx < W.cols; tx++) {
@@ -234,13 +234,15 @@
       science: [['serverrack', 14], ['hologram', 14], ['beaker', 16], ['teslacoil', 8], ['antenna', 10], ['dataflower', 16]],
       heritage: [['pagoda', 10], ['statue', 12], ['scrollpillar', 14], ['lantern', 16], ['banner', 14], ['oldtree', 12]],
       library: [['bookshelf', 16], ['paperlamp', 14], ['inkwell', 14], ['storytree', 14], ['quill', 8], ['bookstack', 14]],
-      wordcloud: [['cloudtower', 12], ['wordballoon', 16], ['hangulblock', 14], ['starflower', 16], ['rainbowarc', 6], ['cloudpuff', 14]]
+      wordcloud: [['cloudtower', 12], ['wordballoon', 16], ['hangulblock', 14], ['starflower', 16], ['rainbowarc', 6], ['cloudpuff', 14]],
+      skycastle: [['skyobelisk', 14], ['starlamp', 16], ['cloudpillar', 14], ['stargate', 8], ['holystatue', 10], ['starflower', 18]],
+      abyss: [['abysspillar', 14], ['voidcrystal', 14], ['doomtorch', 16], ['darkthrone', 8], ['shadowvine', 14], ['runeStone', 14]]
     };
     const remain = {};
     for (const k of BIOME_KEYS) { remain[k] = {}; plan[k].forEach(([t, n]) => remain[k][t] = n); }
     const R = mulberry32(20261229);
     const rnd = (a, b) => a + R() * (b - a);
-    for (let tries = 0; tries < 9000; tries++) {
+    for (let tries = 0; tries < 13000; tries++) {
       const x = rnd(120, W.w - 120), y = rnd(120, W.h - 120);
       const bi = world.grid[Math.floor(y / W.tile) * W.cols + Math.floor(x / W.tile)];
       const bk = BIOME_KEYS[bi];
@@ -249,7 +251,8 @@
       const type = opts[Math.floor(R() * opts.length)][0];
       const rTable = { tree: 28, bush: 18, rock: 22, flower: 0, palm: 24, cactus: 20, sandrock: 26, pillar: 28, obelisk: 24, bones: 0, pine: 26, crystal: 24, snowrock: 24, ice: 0, obsidian: 26, volcanorock: 24, lavapool: 62, skull: 0, lamp: 10,
         serverrack: 26, hologram: 0, beaker: 18, teslacoil: 24, antenna: 20, dataflower: 0, pagoda: 30, statue: 22, scrollpillar: 26, lantern: 14, banner: 12, oldtree: 24,
-        bookshelf: 26, paperlamp: 14, inkwell: 16, storytree: 28, quill: 0, bookstack: 20, cloudtower: 26, wordballoon: 0, hangulblock: 22, starflower: 0, rainbowarc: 0, cloudpuff: 0 };
+        bookshelf: 26, paperlamp: 14, inkwell: 16, storytree: 28, quill: 0, bookstack: 20, cloudtower: 26, wordballoon: 0, hangulblock: 22, starflower: 0, rainbowarc: 0, cloudpuff: 0,
+        skyobelisk: 24, starlamp: 12, cloudpillar: 24, stargate: 0, holystatue: 22, abysspillar: 24, voidcrystal: 22, doomtorch: 12, darkthrone: 0, shadowvine: 0, runeStone: 22 };
       const r = rTable[type];
       if (inAvoid(x, y, r + 30)) continue;
       const minD = type === 'lavapool' ? 190 : (r === 0 ? 60 : 112);
@@ -267,14 +270,16 @@
     world.pads = POI.pads.map(p => ({ id: p.id, x: p.x, y: p.y, to: p.to, label: p.label, icon: p.icon, color: p.color, charge: 0, cd: 0 }));
     /* v19: 지역 표지판(이정표)과 바이옴 대표 랜드마크 — 지도에 어디로 가는 길인지 또렷하게 */
     world.signposts = [
-      { x: 760, y: 1530, biome: 'village', label: '슬라임 마을 광장', icon: '🌿', color: '#4ade80' },
-      { x: 1870, y: 2440, biome: 'desert', label: '황금 사막 유적', icon: '🏜️', color: '#fbbf24' },
-      { x: 1870, y: 840, biome: 'frost', label: '서리 크리스탈 숲', icon: '❄️', color: '#38bdf8' },
-      { x: 3890, y: 1650, biome: 'volcano', label: '용암 마왕의 성', icon: '🌋', color: '#fb7185' },
-      { x: 5520, y: 860, biome: 'science', label: '별빛 과학 연구소', icon: '🔬', color: '#22d3ee' },
-      { x: 5520, y: 2360, biome: 'heritage', label: '헤리티지 왕국', icon: '🏛️', color: '#f59e0b' },
-      { x: 7080, y: 860, biome: 'library', label: '이야기 도서관 숲', icon: '📚', color: '#34d399' },
-      { x: 7080, y: 2360, biome: 'wordcloud', label: '낱말 구름 성', icon: '☁️', color: '#a78bfa' }
+      { x: 760, y: 1530, biome: 'village', label: '슬라임 마을 광장', icon: '🌿', color: '#4ade80', lv: 'Lv.1~3', enh: '기본 장비' },
+      { x: 1870, y: 2440, biome: 'desert', label: '황금 사막 유적', icon: '🏜️', color: '#fbbf24', lv: 'Lv.6~10', enh: '강화 +3~+5' },
+      { x: 1870, y: 840, biome: 'frost', label: '서리 크리스탈 숲', icon: '❄️', color: '#38bdf8', lv: 'Lv.10~15', enh: '강화 +5~+8' },
+      { x: 3890, y: 1650, biome: 'volcano', label: '용암 마왕의 성', icon: '🌋', color: '#fb7185', lv: 'Lv.16~25', enh: '강화 +8~+12' },
+      { x: 5520, y: 860, biome: 'science', label: '별빛 과학 연구소', icon: '🔬', color: '#22d3ee', lv: 'Lv.22~31', enh: '강화 +12~+15' },
+      { x: 5520, y: 2360, biome: 'heritage', label: '헤리티지 왕국', icon: '🏛️', color: '#f59e0b', lv: 'Lv.26~36', enh: '강화 +14~+18' },
+      { x: 7080, y: 860, biome: 'library', label: '이야기 도서관 숲', icon: '📚', color: '#34d399', lv: 'Lv.30~40', enh: '강화 +16~+20' },
+      { x: 7080, y: 2360, biome: 'wordcloud', label: '낱말 구름 성', icon: '☁️', color: '#a78bfa', lv: 'Lv.34~45', enh: '강화 +18~+22' },
+      { x: 8150, y: 900, biome: 'skycastle', label: '천공의 별빛 성채', icon: '🏰', color: '#fde047', lv: 'Lv.46~58', enh: '강화 +22~+26' },
+      { x: 8150, y: 2840, biome: 'abyss', label: '심연의 어둠 요새', icon: '🕳️', color: '#6366f1', lv: 'Lv.58~74', enh: '강화 +26~+30' }
     ];
     world.landmarks = [
       { kind: 'plaza', biome: 'village', x: 760, y: 1800 },
@@ -284,7 +289,9 @@
       { kind: 'holoPad', biome: 'science', x: 5820, y: 790 },
       { kind: 'palace', biome: 'heritage', x: 5820, y: 2410 },
       { kind: 'bigBook', biome: 'library', x: 7420, y: 790 },
-      { kind: 'letterRing', biome: 'wordcloud', x: 7420, y: 2410 }
+      { kind: 'letterRing', biome: 'wordcloud', x: 7420, y: 2410 },
+      { kind: 'skySpire', biome: 'skycastle', x: 8760, y: 900 },
+      { kind: 'darkFortress', biome: 'abyss', x: 8760, y: 2840 }
     ];
     world.chests = POI.chests.map((c, i) => ({ x: c.x, y: c.y, opened: false, cd: 1.5, respawnT: 0, seed: i * 0.37 }));
     world.altars = POI.altars.map((a, i) => ({ x: a.x, y: a.y, biome: a.biome, cd: 0, t: i * 1.3 }));
@@ -311,26 +318,29 @@
       const x = clamp(POI.plaza.x + Math.cos(a) * rr, 120, 1560), y = clamp(POI.plaza.y + Math.sin(a) * rr, 1000, 2980);
       if (world.grid[Math.floor(y / W.tile) * W.cols + Math.floor(x / W.tile)] === 0 && freeSpot(x, y, 50)) world.spawns.village.push({ x, y });
     }
-    for (const key of ['desert', 'frost', 'volcano', 'science', 'heritage', 'library', 'wordcloud']) {
+    /* v20: 바이옴당 20 → 30개 스폰 지점 (18개 안쪽 · 12개 심연 고리 deep) — 밀도·긴장감 상승 */
+    const SPAWN_N = 30, DEEP_N = 12;
+    for (const key of ['desert', 'frost', 'volcano', 'science', 'heritage', 'library', 'wordcloud', 'skycastle', 'abyss']) {
       const b = D.BIOMES[key];
       let got = 0, deepGot = 0, tries = 0;
-      /* v18: 20개 중 14개는 안쪽(기본 레벨), 6개는 바깥 고리(심연 구역 · deep:true → 고레벨 몹 출현) */
-      while (got < 20 && tries < 1400) {
+      while (got < SPAWN_N && tries < 2200) {
         tries++;
-        const wantDeep = got >= 14 && deepGot < 6;
+        const wantDeep = got >= (SPAWN_N - DEEP_N) && deepGot < DEEP_N;
         const a = R() * TAU;
-        const rr = wantDeep ? (0.60 + R() * 0.26) : Math.sqrt(R()) * 0.58;
+        const rr = wantDeep ? (0.58 + R() * 0.28) : Math.sqrt(R()) * 0.56;
         const x = b.cx + Math.cos(a) * rr * b.rx, y = b.cy + Math.sin(a) * rr * b.ry;
+        if (x < 120 || y < 120 || x > W.w - 120 || y > W.h - 120) continue;
         if (world.grid[Math.floor(y / W.tile) * W.cols + Math.floor(x / W.tile)] !== BIDX[key]) continue;
         if (!freeSpot(x, y, 50)) continue;
         world.spawns[key].push({ x, y, deep: wantDeep }); got++; if (wantDeep) deepGot++;
       }
-      /* 넉넉하게 못 채운 아주 작은 구역은 일반 포인트로 보충 (항상 20개 유지) */
+      /* 넉넉하게 못 채운 아주 작은 구역은 일반 포인트로 보충 (항상 SPAWN_N 유지) */
       tries = 0;
-      while (got < 20 && tries < 800) {
+      while (got < SPAWN_N && tries < 1200) {
         tries++;
-        const a = R() * TAU, rr = Math.sqrt(R()) * 0.8;
+        const a = R() * TAU, rr = Math.sqrt(R()) * 0.82;
         const x = b.cx + Math.cos(a) * rr * b.rx, y = b.cy + Math.sin(a) * rr * b.ry;
+        if (x < 120 || y < 120 || x > W.w - 120 || y > W.h - 120) continue;
         if (world.grid[Math.floor(y / W.tile) * W.cols + Math.floor(x / W.tile)] !== BIDX[key]) continue;
         if (!freeSpot(x, y, 50)) continue;
         world.spawns[key].push({ x, y, deep: false }); got++;
@@ -352,7 +362,9 @@
     science: ['#cffafe', '#a5f3fc', '#67e8f9'],
     heritage: ['#fde2c8', '#fbcfe8', '#fef3c7'],
     library: ['#d1fae5', '#a7f3d0', '#ecfdf5'],
-    wordcloud: ['#ede9fe', '#ddd6fe', '#f5f3ff']
+    wordcloud: ['#ede9fe', '#ddd6fe', '#f5f3ff'],
+    skycastle: ['#fef9c3', '#fde68a', '#ffffff'],
+    abyss: ['#c4b5fd', '#4c1d95', '#1e1b4b']
   };
   /* 속도 스티어링: 목표 속도로 부드럽게 가속/감속 */
   function steerVel(o, tvx, tvy, dt, accel) {
@@ -369,6 +381,8 @@
     else if (bk === 'heritage') burst(x, y - 2, { count: strong ? 4 : 1, colors: cols, speed: strong ? 95 : 42, life: 0.42, size: strong ? 5 : 3.6, grav: 12, shape: 'dot' });
     else if (bk === 'library') burst(x, y - 2, { count: strong ? 4 : 1, colors: cols, speed: strong ? 95 : 44, life: 0.44, size: strong ? 5 : 3.6, grav: -22, shape: 'star' });
     else if (bk === 'wordcloud') burst(x, y - 2, { count: strong ? 4 : 1, colors: cols, speed: strong ? 95 : 44, life: 0.46, size: strong ? 5 : 3.6, grav: -30, shape: 'dot' });
+    else if (bk === 'skycastle') burst(x, y - 2, { count: strong ? 4 : 1, colors: cols, speed: strong ? 100 : 46, life: 0.5, size: strong ? 5 : 3.6, grav: -40, shape: 'star' });
+    else if (bk === 'abyss') burst(x, y - 2, { count: strong ? 4 : 1, colors: cols, speed: strong ? 100 : 46, life: 0.5, size: strong ? 5 : 3.6, grav: -50, shape: 'dot' });
     else burst(x, y - 2, { count: strong ? 3 : 1, colors: cols, speed: strong ? 80 : 36, life: 0.32, size: strong ? 5 : 3.6, grav: 8, shape: 'dot' });
   }
 
@@ -1303,6 +1317,9 @@
     const G = M4.netRole === 'guest';
     const lvGlow = (sk && sk.lv > 1) ? sk.lv : 1;
     if (lvGlow > 1) addEffect({ kind: 'ring', x: hero.x, y: hero.y - 20, r0: 12, r1: (sk.radius || 120) * 0.9, color: sk.color, dur: 0.45 });
+    /* v20: 마법 레벨이 높을수록 연출이 한 단계씩 화려해짐 (Lv.5+ 별폭발 · Lv.9+ 빛기둥+화면 진동) */
+    if (lvGlow >= 5) addEffect({ kind: 'starBurst', x: hero.x, y: hero.y - 20, r: (sk.radius || 140) * 1.05, color: sk.color, dur: 0.5 });
+    if (lvGlow >= 9) { addEffect({ kind: 'pillar', x: hero.x, y: hero.y, dur: 0.7, color: sk.color }); M4.cam.shake = Math.max(M4.cam.shake, 5); }
     if (fx === 'spin') {
       addEffect({ kind: 'spin', x: hero.x, y: hero.y - 24, r: sk.radius, color: sk.color, dur: 0.5 });
       addEffect({ kind: 'comboRing', x: hero.x, y: hero.y - 20, r: sk.radius * 1.15, color: '#fde047', dur: 0.55 });
@@ -1444,6 +1461,168 @@
         addEffect({ kind: 'meteorFall', x: pts[i].x, y: pts[i].y, dur: 0.55 + i * 0.07, color: i % 2 ? '#fde047' : '#f0abfc' });
       }
       Snd.play('magic');
+    } else if (fx === 'aquawave') {
+      /* v20: 물의 파도 — 전방 넓은 물결 + 빙결 */
+      const cx = hero.x + Math.cos(ang) * 150, cy = hero.y + Math.sin(ang) * 150;
+      addEffect({ kind: 'nova', x: cx, y: cy - 12, r: sk.radius, color: sk.color, dur: 0.55 });
+      addEffect({ kind: 'iceShards', x: cx, y: cy - 10, r: sk.radius, color: '#bae6fd', dur: 0.6 });
+      addEffect({ kind: 'magicCircle', x: cx, y: cy, r: sk.radius * 0.92, color: '#38bdf8', dur: 0.5 });
+      aoe(cx, cy, sk.radius, sk.mult, { knock: 40, freeze: 1.5 }, hero);
+      burst(cx, cy - 20, { count: 40, colors: ['#38bdf8', '#7dd3fc', '#e0f2fe', '#ffffff'], speed: 430, life: 0.7, size: 6, shape: 'dot' });
+      Snd.play('magic'); M4.cam.shake = Math.max(M4.cam.shake, 6);
+    } else if (fx === 'earthspike') {
+      /* v20: 대지의 가시 — 땅에서 바위 기둥이 솟아 기절 */
+      for (let i = 0; i < 6; i++) {
+        const a = i / 6 * TAU + rand() * 0.3, rr = sk.radius * (0.45 + rand() * 0.4);
+        addEffect({ kind: 'pillar', x: hero.x + Math.cos(a) * rr, y: hero.y + Math.sin(a) * rr, dur: 0.5, color: sk.color });
+        addEffect({ kind: 'crack', x: hero.x + Math.cos(a) * rr, y: hero.y + Math.sin(a) * rr, r: 70, dur: 0.7, seed: rand() });
+      }
+      addEffect({ kind: 'ring', x: hero.x, y: hero.y - 8, r0: 20, r1: sk.radius * 1.15, color: sk.color, dur: 0.45 });
+      addEffect({ kind: 'magicCircle', x: hero.x, y: hero.y, r: sk.radius, color: '#d97706', dur: 0.55 });
+      aoe(hero.x, hero.y, sk.radius, sk.mult, { stun: 0.6, knock: 20 }, hero);
+      burst(hero.x, hero.y - 16, { count: 34, colors: ['#a16207', '#fbbf24', '#fde68a', '#ffffff'], speed: 380, life: 0.65, size: 7, grav: 150, shape: 'dot' });
+      Snd.play('boom'); M4.cam.shake = Math.max(M4.cam.shake, 8);
+    } else if (fx === 'windblade') {
+      /* v20: 바람 칼날 — 관통하는 5연속 칼날 */
+      const n = 5;
+      addEffect({ kind: 'arrowFan', x: hero.x, y: hero.y - 28, ang, count: n, range: 460, color: sk.color, dur: 0.3 });
+      for (let i = 0; i < n; i++) {
+        const a = ang + (i - (n - 1) / 2) * 0.16;
+        const r = rollDamage(hero, sk.mult);
+        M4.projectiles.push({ from: 'hero', ghost: G, owner: hero, kind: 'orb', x: hero.x + Math.cos(a) * 26, y: hero.y - 26 + Math.sin(a) * 16, vx: Math.cos(a) * 900, vy: Math.sin(a) * 900, r: 14, dmg: r.dmg, crit: r.crit, life: 0.62, color: sk.color, trail: true, pierce: 2, hitSet: null });
+      }
+      burst(hero.x + Math.cos(ang) * 30, hero.y - 26, { count: 14, colors: ['#99f6e4', '#ccfbf1', '#ffffff'], speed: 300, life: 0.3, size: 5, ang, spread: 0.8 });
+      Snd.play('arrow');
+    } else if (fx === 'poison') {
+      /* v20: 독 늪 — 4초간 0.5초마다 독 피해 장판 */
+      const cx = hero.x + Math.cos(ang) * 150, cy = hero.y + Math.sin(ang) * 150;
+      M4.zones.push({ x: cx, y: cy, r: sk.radius, t: 0, dur: 4, dmgMult: sk.mult, slow: 0.8, color: sk.color, slot: hero.slot });
+      addEffect({ kind: 'magicCircle', x: cx, y: cy, r: sk.radius, color: sk.color, dur: 3.2 });
+      addEffect({ kind: 'ring', x: cx, y: cy - 8, r0: 14, r1: sk.radius * 1.1, color: sk.color, dur: 0.5 });
+      burst(cx, cy - 10, { count: 30, colors: ['#84cc16', '#bef264', '#3f6212', '#ffffff'], speed: 220, life: 0.9, size: 6, grav: -40, shape: 'dot' });
+      Snd.play('magic');
+    } else if (fx === 'sandstorm') {
+      /* v20: 모래 폭풍 — 회전하는 모래 회오리 + 빙결 */
+      const cx = hero.x + Math.cos(ang) * 160, cy = hero.y + Math.sin(ang) * 160;
+      addEffect({ kind: 'tornado', x: cx, y: cy, r: sk.radius, color: sk.color, dur: 1.4, tick: 0, mult: sk.mult, slot: hero.slot });
+      addEffect({ kind: 'fireRing', x: cx, y: cy - 8, r: sk.radius, color: '#fbbf24', dur: 0.55 });
+      addEffect({ kind: 'magicCircle', x: cx, y: cy, r: sk.radius * 0.9, color: '#f59e0b', dur: 0.6 });
+      aoe(cx, cy, sk.radius, sk.mult, { freeze: 2 }, hero);
+      burst(cx, cy - 16, { count: 44, colors: ['#fbbf24', '#fde68a', '#d97706', '#ffffff'], speed: 440, life: 0.75, size: 6, shape: 'dot' });
+      Snd.play('magic'); M4.cam.shake = Math.max(M4.cam.shake, 6);
+    } else if (fx === 'vine') {
+      /* v20: 가시 덩굴 — 주위를 옭아매 기절 */
+      for (let i = 0; i < 8; i++) { const a = i / 8 * TAU; addEffect({ kind: 'pillar', x: hero.x + Math.cos(a) * sk.radius * 0.72, y: hero.y + Math.sin(a) * sk.radius * 0.72, dur: 0.6, color: '#22c55e' }); }
+      addEffect({ kind: 'ring', x: hero.x, y: hero.y - 8, r0: 16, r1: sk.radius, color: sk.color, dur: 0.5 });
+      addEffect({ kind: 'magicCircle', x: hero.x, y: hero.y, r: sk.radius, color: '#16a34a', dur: 0.8 });
+      aoe(hero.x, hero.y, sk.radius, sk.mult, { stun: 2.0 }, hero);
+      burst(hero.x, hero.y - 20, { count: 34, colors: ['#22c55e', '#86efac', '#bbf7d0', '#ffffff'], speed: 360, life: 0.7, size: 6, grav: 20, shape: 'star' });
+      Snd.play('magic'); M4.cam.shake = Math.max(M4.cam.shake, 5);
+    } else if (fx === 'sunbeam') {
+      /* v20: 태양 광선 — 전방 직선 위의 모든 적을 꿰뚫는 광선 */
+      const range = 560, halfW = sk.radius;
+      addEffect({ kind: 'arrowFan', x: hero.x, y: hero.y - 26, ang, count: 3, range, color: '#fbbf24', dur: 0.25 });
+      addEffect({ kind: 'ring', x: hero.x + Math.cos(ang) * 30, y: hero.y - 26 + Math.sin(ang) * 20, r0: 8, r1: 70, color: sk.color, dur: 0.3 });
+      const ux = Math.cos(ang), uy = Math.sin(ang), sx0 = hero.x, sy0 = hero.y - 24;
+      for (const e of M4.enemies) {
+        if (e.dead || e.passive) continue;
+        const dx = e.x - sx0, dy = e.y - e.r * 0.5 - sy0;
+        const along = dx * ux + dy * uy, perp = Math.abs(dx * uy - dy * ux);
+        if (along < -20 || along > range || perp > halfW + e.r) continue;
+        const r = rollDamage(hero, sk.mult);
+        hitEnemy(e, r.dmg, r.crit, { slot: hero.slot });
+        if (!e.boss) e.stun = Math.max(e.stun, 0.3);
+        addEffect({ kind: 'impact', x: e.x, y: e.y - e.r * 0.6, r: e.r * 1.9, color: sk.color, dur: 0.28, crit: 1 });
+        addEffect({ kind: 'starBurst', x: e.x, y: e.y - e.r * 0.6, r: e.r * 1.6, color: '#fde047', dur: 0.3 });
+        burst(e.x, e.y - e.r * 0.6, { count: 12, colors: ['#fbbf24', '#fde68a', '#ffffff'], speed: 340, life: 0.4, size: 6, shape: 'star' });
+      }
+      for (let i = 0; i < 5; i++) addEffect({ kind: 'lightning', x1: sx0, y1: sy0, x2: sx0 + ux * range * (0.5 + i * 0.1), y2: sy0 + uy * range * (0.5 + i * 0.1), color: '#fbbf24', dur: 0.28, seed: rand() });
+      M4.cam.shake = Math.max(M4.cam.shake, 8);
+      Snd.play('crit');
+    } else if (fx === 'gravity') {
+      /* v20: 달의 중력 — 적을 중심으로 끌어당기며 폭발 */
+      const cx = hero.x + Math.cos(ang) * 170, cy = hero.y + Math.sin(ang) * 170;
+      for (const e of M4.enemies) {
+        if (e.dead || e.passive || e.boss) continue;
+        const d = Math.hypot(e.x - cx, e.y - cy);
+        if (d > sk.radius * 2.2 || d < 1) continue;
+        e.x += (cx - e.x) * 0.42; e.y += (cy - e.y) * 0.42;
+        e.vx = (e.vx || 0) * 0.2; e.vy = (e.vy || 0) * 0.2;
+      }
+      addEffect({ kind: 'tornado', x: cx, y: cy, r: sk.radius, color: sk.color, dur: 1.6, tick: 0, mult: sk.mult, slot: hero.slot });
+      addEffect({ kind: 'magicCircle', x: cx, y: cy, r: sk.radius * 0.95, color: '#c4b5fd', dur: 1.6 });
+      addEffect({ kind: 'ring', x: cx, y: cy - 8, r0: sk.radius * 1.3, r1: 14, color: sk.color, dur: 0.6 });
+      addEffect({ kind: 'nova', x: cx, y: cy - 14, r: sk.radius, color: sk.color, dur: 0.5 });
+      aoe(cx, cy, sk.radius, sk.mult, {}, hero);
+      burst(cx, cy - 16, { count: 36, colors: ['#c4b5fd', '#e9d5ff', '#ffffff', '#4c1d95'], speed: 320, life: 0.8, size: 6, grav: -30, shape: 'star' });
+      Snd.play('magic'); M4.cam.shake = Math.max(M4.cam.shake, 8);
+    } else if (fx === 'timestop') {
+      /* v20: 시간 정지 — 주위 모든 적을 4초 빙결 (보스 1.5초) */
+      addEffect({ kind: 'ring', x: hero.x, y: hero.y - 8, r0: 14, r1: sk.radius, color: '#bae6fd', dur: 0.7 });
+      addEffect({ kind: 'magicCircle', x: hero.x, y: hero.y, r: sk.radius, color: '#bae6fd', dur: 1.0 });
+      addEffect({ kind: 'starBurst', x: hero.x, y: hero.y - 24, r: sk.radius * 0.95, color: '#e0f2fe', dur: 0.7 });
+      addEffect({ kind: 'pillar', x: hero.x, y: hero.y, dur: 0.9, color: '#bae6fd' });
+      for (const e of M4.enemies) {
+        if (e.dead || e.passive) continue;
+        if (Math.hypot(e.x - hero.x, e.y - hero.y) > sk.radius + e.r) continue;
+        e.freeze = Math.max(e.freeze, e.boss ? 1.5 : 4.0);
+        e.stun = Math.max(e.stun, e.boss ? 0.4 : 1.2);
+        addEffect({ kind: 'impact', x: e.x, y: e.y - e.r * 0.6, r: e.r * 1.5, color: '#bae6fd', dur: 0.3 });
+      }
+      aoe(hero.x, hero.y, sk.radius, sk.mult, {}, hero);
+      burst(hero.x, hero.y - 26, { count: 40, colors: ['#bae6fd', '#e0f2fe', '#ffffff', '#7dd3fc'], speed: 360, life: 1.0, size: 6, grav: -20, shape: 'star' });
+      addText(hero.x, hero.y - 112, '⏳ 시간 정지!', '#bae6fd', 24, true);
+      Snd.play('magic'); M4.cam.shake = Math.max(M4.cam.shake, 7);
+    } else if (fx === 'shadowstrike') {
+      /* v20: 그림자 일격 — 전방으로 순간이동 후 착지점에 큰 일격 */
+      const distDash = 230;
+      const nx = clamp(hero.x + Math.cos(ang) * distDash, 60, D.WORLD.w - 60), ny = clamp(hero.y + Math.sin(ang) * distDash, 60, D.WORLD.h - 60);
+      addEffect({ kind: 'boom', x: hero.x, y: hero.y - 14, r: 46, color: '#312e81', dur: 0.3 });
+      for (let i = 1; i <= 4; i++) { const t2 = i / 4; addEffect({ kind: 'ring', x: hero.x + (nx - hero.x) * t2, y: hero.y + (ny - hero.y) * t2 - 14, r0: 8, r1: 46, color: sk.color, dur: 0.25 }); }
+      hero.x = nx; hero.y = ny; resolveCircle(M4.world, hero);
+      hero.iframe = Math.max(hero.iframe || 0, 0.5);
+      addEffect({ kind: 'boom', x: hero.x, y: hero.y - 16, r: sk.radius * 0.8, color: '#312e81', dur: 0.4 });
+      addEffect({ kind: 'crack', x: hero.x, y: hero.y, r: sk.radius * 1.1, dur: 0.7, seed: rand() });
+      addEffect({ kind: 'ring', x: hero.x, y: hero.y - 8, r0: 16, r1: sk.radius * 1.15, color: sk.color, dur: 0.45 });
+      addEffect({ kind: 'magicCircle', x: hero.x, y: hero.y, r: sk.radius, color: '#4f46e5', dur: 0.7 });
+      aoe(hero.x, hero.y, sk.radius, sk.mult, { knock: 26, stun: 0.4 }, hero);
+      burst(hero.x, hero.y - 20, { count: 40, colors: ['#312e81', '#6366f1', '#a5b4fc', '#ffffff'], speed: 460, life: 0.65, size: 7, shape: 'star' });
+      Snd.play('crit'); Snd.play('slash'); M4.cam.shake = Math.max(M4.cam.shake, 11);
+    } else if (fx === 'aurora') {
+      /* v20: 오로라 — 넓은 오로라 폭발 + 아군 회복 */
+      addEffect({ kind: 'nova', x: hero.x, y: hero.y - 22, r: sk.radius, color: sk.color, dur: 0.7 });
+      addEffect({ kind: 'starBurst', x: hero.x, y: hero.y - 20, r: sk.radius * 0.95, color: '#f9a8d4', dur: 0.7 });
+      addEffect({ kind: 'magicCircle', x: hero.x, y: hero.y, r: sk.radius, color: '#a78bfa', dur: 0.9 });
+      addEffect({ kind: 'pillar', x: hero.x, y: hero.y, dur: 1.0, color: '#f9a8d4' });
+      for (let i = 0; i < 8; i++) { const a = i / 8 * TAU; addEffect({ kind: 'meteorFall', x: hero.x + Math.cos(a) * sk.radius * 0.7, y: hero.y + Math.sin(a) * sk.radius * 0.5, dur: 0.4 + i * 0.04, color: ['#f9a8d4', '#c4b5fd', '#7dd3fc', '#86efac'][i % 4], slim: 1 }); }
+      aoe(hero.x, hero.y, sk.radius, sk.mult, { freeze: 1.5, knock: 16 }, hero);
+      M4.heroes.forEach(h => { if (h.alive) { const add = Math.round(h.maxHp * 0.2); h.hp = Math.min(h.maxHp, h.hp + add); if (!h.remote) addText(h.x, h.y - 88, '+' + add, '#4ade80', 22); } });
+      burst(hero.x, hero.y - 28, { count: 60, colors: ['#f9a8d4', '#c4b5fd', '#7dd3fc', '#86efac', '#fde047', '#ffffff'], speed: 460, life: 0.9, size: 7, grav: -40, shape: 'star' });
+      Snd.play('magic'); Snd.play('heal'); M4.cam.shake = Math.max(M4.cam.shake, 9);
+    } else if (fx === 'genesis') {
+      /* v20: 천공의 심판 — 번개 6연발 + 운석 3개 + 주변 폭발 */
+      const list = M4.enemies.filter(e => !e.dead && !e.passive && dist(hero, e) < 680).sort((a, b) => dist(hero, a) - dist(hero, b)).slice(0, 6);
+      for (const e of list) {
+        addEffect({ kind: 'lightning', x1: e.x + (rand() - 0.5) * 40, y1: e.y - 480, x2: e.x, y2: e.y - e.r * 0.6, color: '#fef08a', dur: 0.34, seed: rand(), bolt: 1 });
+        addEffect({ kind: 'impact', x: e.x, y: e.y - e.r * 0.6, r: e.r * 2.1, color: '#fde047', dur: 0.3, crit: 1 });
+        const r = rollDamage(hero, sk.mult * 0.7);
+        hitEnemy(e, r.dmg, r.crit, { slot: hero.slot });
+        e.stun = Math.max(e.stun, e.boss ? 0.4 : 1.1);
+      }
+      const pts = [];
+      for (let i = 0; i < list.length && pts.length < 3; i++) pts.push({ x: list[i].x, y: list[i].y });
+      while (pts.length < 3) { const a = rand() * TAU, rr = 90 + rand() * sk.radius; pts.push({ x: hero.x + Math.cos(a) * rr, y: hero.y + Math.sin(a) * rr }); }
+      for (let i = 0; i < pts.length; i++) {
+        M4.telegraphs.push({ x: pts[i].x, y: pts[i].y, r: sk.radius * 0.62, t: 0, dur: 0.6 + i * 0.06, dmgR: rollDamage(hero, sk.mult), color: i % 2 ? '#fde047' : '#fef08a', meteor: true, stun: 0.5, slot: hero.slot });
+        addEffect({ kind: 'meteorFall', x: pts[i].x, y: pts[i].y, dur: 0.6 + i * 0.06, color: i % 2 ? '#fde047' : '#fef08a' });
+      }
+      addEffect({ kind: 'ring', x: hero.x, y: hero.y - 8, r0: 30, r1: sk.radius * 1.5, color: '#fef08a', dur: 0.8 });
+      addEffect({ kind: 'starBurst', x: hero.x, y: hero.y - 24, r: sk.radius, color: '#fef08a', dur: 0.8 });
+      addEffect({ kind: 'magicCircle', x: hero.x, y: hero.y, r: sk.radius * 1.1, color: '#fde047', dur: 1.0 });
+      addEffect({ kind: 'pillar', x: hero.x, y: hero.y, dur: 1.1, color: '#fef08a' });
+      aoe(hero.x, hero.y, sk.radius, sk.mult * 0.6, { stun: 0.6 }, hero);
+      burst(hero.x, hero.y - 30, { count: 64, colors: ['#fef08a', '#fde047', '#ffffff', '#fbbf24', '#a78bfa'], speed: 520, life: 1.0, size: 7, shape: 'star' });
+      Snd.play('boom'); Snd.play('crit'); M4.cam.shake = Math.max(M4.cam.shake, 13);
     }
   }
 
@@ -1486,7 +1665,7 @@
     if (!def) return null;
     opts = opts || {};
     const baseLv = def.lv || 1;
-    const lv = Math.max(1, Math.min(60, opts.lv !== undefined ? opts.lv : baseLv));
+    const lv = Math.max(1, Math.min((D.MAX_LEVEL || 99), opts.lv !== undefined ? opts.lv : baseLv));
     const ds = Math.max(0, lv - baseLv);
     const named = !!opts.named;
     const hpM = (1 + 0.17 * ds + 0.006 * ds * ds) * (named ? 2.6 : 1);
@@ -2098,7 +2277,7 @@
     });
     M4.spawnTimer -= dt;
     if (M4.spawnTimer > 0) return;
-    M4.spawnTimer = 1.7;
+    M4.spawnTimer = 1.5;   /* v20: 스폰 주기 소폭 단축 (밀도 상승) */
     for (const k of BIOME_KEYS) {
       let live = 0, namedLive = 0;
       for (const e of M4.enemies) { if (!e.dead && !e.elite && !e.boss && !e.passive && e.biome === k) live++; if (!e.dead && e.named && e.biome === k) namedLive++; }
@@ -2111,8 +2290,9 @@
       const canDeep = deepPts.length > 0 && bdef.deepLv > 0;
       /* 작은 구역(연구소·왕국)은 구역 크기에 맞춰 영웅과의 최소 간격을 줄여 몬스터가 계속 채워지게 */
       const minHeroD = (bdef.rx && bdef.rx < 900 && bdef.ry < 900) ? Math.max(220, Math.min(bdef.rx, bdef.ry) * 0.55) : 540;
+      const namedCap = (bdef.deepLv || 0) >= 7 ? 2 : 1;   /* v20: 엔드게임 바이옴은 심연 우두머리 최대 2마리 */
       for (let n = 0; n < 2 && live + n < cap; n++) {
-        const wantDeep = canDeep && rand() < 0.45;
+        const wantDeep = canDeep && rand() < 0.55;   /* v20: 심연 구역 출현 확률 0.45 → 0.55 */
         const src = wantDeep ? deepPts : (normPts.length ? normPts : pts);
         let pt = null;
         for (let tries = 0; tries < 14; tries++) {
@@ -2128,7 +2308,7 @@
         const kind = pick(deep && bdef.deep && bdef.deep.length ? bdef.deep : bdef.enemies);
         const baseL = (D.MONSTERS[kind] && D.MONSTERS[kind].lv) || 1;
         const lv = deep ? baseL + (bdef.deepLv || 5) + (rand() < 0.35 ? 1 : 0) : baseL;
-        const named = deep && namedLive < 1 && live > 2 && rand() < 0.12;
+        const named = deep && namedLive < namedCap && live > 2 && rand() < 0.16;
         const sx = pt.x + (rand() - 0.5) * 90, sy = pt.y + (rand() - 0.5) * 90;
         if (named) { namedLive++; live++; }
         spawnEnemy(kind, sx, sy, k, { homeX: pt.x, homeY: pt.y, lv: named ? lv + 2 : lv, named });
@@ -2314,11 +2494,26 @@
     for (let i = M4.zones.length - 1; i >= 0; i--) {
       const z = M4.zones[i];
       z.t += dt;
-      for (const h of M4.heroes) {
-        if (!h.alive) continue;
-        if (Math.hypot(h.x - z.x, h.y - z.y) < z.r) h.hp = Math.min(h.maxHp, h.hp + h.maxHp * z.per * dt);
+      if (z.per) {
+        for (const h of M4.heroes) {
+          if (!h.alive) continue;
+          if (Math.hypot(h.x - z.x, h.y - z.y) < z.r) h.hp = Math.min(h.maxHp, h.hp + h.maxHp * z.per * dt);
+        }
       }
-      if (rand() < dt * 16) burst(z.x + (rand() - 0.5) * z.r * 1.6, z.y - 10 + (rand() - 0.5) * z.r * 0.7, { count: 1, colors: ['#86efac', '#4ade80'], speed: 40, life: 0.8, size: 5, grav: -70 });
+      /* v20: 독 늪 같은 피해 장판 — 0.5초마다 범위 안 적에게 피해 */
+      if (z.dmgMult) {
+        z.tick = (z.tick === undefined ? 0.15 : z.tick) - dt;
+        if (z.tick <= 0) {
+          z.tick = 0.5;
+          const heroZ = M4.heroes[z.slot] || M4.heroes[M4.active];
+          const hitN = aoe(z.x, z.y, z.r, z.dmgMult, z.slow ? { freeze: z.slow } : {}, heroZ);
+          if (hitN) addEffect({ kind: 'ring', x: z.x, y: z.y - 6, r0: z.r * 0.3, r1: z.r, color: z.color || '#84cc16', dur: 0.4 });
+        }
+      }
+      if (rand() < dt * 16) {
+        const zc = z.dmgMult ? [z.color || '#84cc16', '#bef264', '#365314'] : ['#86efac', '#4ade80'];
+        burst(z.x + (rand() - 0.5) * z.r * 1.6, z.y - 10 + (rand() - 0.5) * z.r * 0.7, { count: 1, colors: zc, speed: 40, life: 0.8, size: 5, grav: z.dmgMult ? -30 : -70 });
+      }
       if (z.t >= z.dur) M4.zones.splice(i, 1);
     }
   }
@@ -2416,6 +2611,30 @@
             burst(h.x, h.y - 26, { count: 18, colors: [def.color || '#c4b5fd', '#ffffff'], speed: 300, life: 0.45, size: 5, shape: 'star' });
             addText(h.x, h.y - 108, (def.ability === 'stun' ? '⚡ ' : '❄ ') + (def.abilityName || ''), def.color || '#c4b5fd', 18);
             Snd.play('magic');
+          } else st.pulseCd = 0.8;
+        }
+      } else if (def.ability === 'chain') {
+        /* v20 신규 펫: 번개 연쇄 — 가까운 적 여러 명에게 번개를 연쇄로 내려요 */
+        if (st.pulseCd === undefined) st.pulseCd = 1.5 + rand() * 1.0;
+        st.pulseCd -= dt;
+        if (st.pulseCd <= 0) {
+          st.pulseCd = Math.max(P.chainCdMin, P.chainCdBase - P.chainCdPer * lv) * (def.rarity === 'mythic' ? 0.65 : def.rarity === 'legend' ? 0.78 : 1);
+          const list = M4.enemies.filter(e => !e.dead && !e.passive && e.invulnT <= 0 && Math.hypot(e.x - st.x, e.y - st.y) < 480).sort((a, b) => Math.hypot(a.x - st.x, a.y - st.y) - Math.hypot(b.x - st.x, b.y - st.y)).slice(0, P.chainCount || 4);
+          if (list.length) {
+            const mult = (P.chainMultBase + P.chainMultPer * lv) * evo * (def.rarity === 'mythic' ? 1.6 : def.rarity === 'legend' ? 1.4 : 1);
+            let px = st.x, py = st.y - 16;
+            const col = def.color || '#fde047';
+            for (const e of list) {
+              addEffect({ kind: 'lightning', x1: px, y1: py, x2: e.x, y2: e.y - e.r * 0.6, color: col, dur: 0.3, seed: rand() });
+              addEffect({ kind: 'impact', x: e.x, y: e.y - e.r * 0.6, r: e.r * 1.7, color: col, dur: 0.26 });
+              const rr = rollDamage(h, mult);
+              hitEnemy(e, rr.dmg, rr.crit, { slot: h.slot });
+              e.stun = Math.max(e.stun, e.boss ? 0.12 : 0.3);
+              burst(e.x, e.y - e.r * 0.6, { count: 8, colors: [col, '#ffffff', '#fde047'], speed: 300, life: 0.32, size: 5, shape: 'star' });
+              px = e.x; py = e.y - e.r * 0.6;
+            }
+            addText(h.x, h.y - 108, '⚡ ' + (def.abilityName || '번개 연쇄') + '!', col, 18);
+            Snd.play('crit');
           } else st.pulseCd = 0.8;
         }
       } else if (def.ability === 'meteor') {
@@ -2523,6 +2742,15 @@
     return Math.max(1, Math.round(need * pct));
   }
   M4.quizXp = quizXp;
+  /* v20: 퀴즈 정답 코인 보상 — 마법·펫·장비를 사는 코인의 확실한 주 수입원 (몬스터 드롭은 대폭 줄임) */
+  function quizCoinOf(trigger, streak) {
+    const L = Number(M4.save.level) || 1;
+    const base = trigger === 'super' ? 30 + L * 2 : trigger === 'altar' ? 24 + L * 1.6 : trigger === 'chest' ? 22 + L * 1.5 : 18 + L * 1.2;
+    const st = Math.min(1.5, 1 + Math.max(0, (streak || 1) - 1) * 0.05);
+    let bonus = 1; try { const h = M4.heroes[M4.active]; bonus = 1 + ((h && h.st && h.st.coinBonus) || 0); } catch (e) { }
+    return Math.max(1, Math.round(base * st * bonus));
+  }
+  M4.quizCoinOf = quizCoinOf;
 
   function addXp(n) {
     if (n <= 0) return;
@@ -2580,8 +2808,11 @@
       stats.units[unitId].a++; stats.answered++;
       if (res.correct) {
         stats.correct++; stats.units[unitId].c++; M4.quizStreak++; if (M4.quizStreak > stats.bestStreak) stats.bestStreak = M4.quizStreak;
-        /* 정답 → 별조각 (강화·뽑기 재화) — v19 보상 밸런스로 소폭 하향 */
+        /* 정답 → 별조각 (강화·뽑기 재화) + v20: 정답 코인 보상 (연승할수록 보너스) */
         M4.grantShards(res.trigger === 'super' ? 2 : 1);
+        const qCoin = quizCoinOf(res.trigger, M4.quizStreak);
+        M4.grantCoins(qCoin);
+        try { const hq = M4.heroes[slot] || M4.heroes[M4.active]; if (hq && !hq.remote) addText(hq.x, hq.y - 122, '🪙 +' + qCoin + ' 정답 보너스!', '#fde047', 20); } catch (e) { }
         /* 펫 퀴즈 보너스 (별빛 부엉이 등) */
         try {
           const pinfo = M4.petAbilityInfo((M4.save.equipped || {}).pet);
@@ -2620,7 +2851,7 @@
         addEffect({ kind: 'pillar', x: hero.x, y: hero.y, dur: 1.0, color: '#fde047' });
         addEffect({ kind: 'magicCircle', x: hero.x, y: hero.y, r: 150, color: '#fde047', dur: 0.8 });
         if (!fromGuest) addXp(quizXp('super', M4.quizStreak));
-        netBanner('💥 정답! 메테오 폭발!!', '#fde047');
+        netBanner('💥 정답! 메테오 폭발!! 🪙+' + quizCoinOf('super', M4.quizStreak), '#fde047');
         Snd.play('boom'); Snd.play('levelup');
         M4.cam.shake = Math.max(M4.cam.shake, 12);
       } else if (tr === 'chest') {
@@ -2677,12 +2908,19 @@
   /* v19: 재화는 언제나 0 이상의 자연수 — 모든 증감은 이 도우미를 거친다 */
   const nat = v => Math.max(0, Math.floor(Number(v) || 0));
   M4.nat = nat;
+  /* v20: 뽑기 잠금은 별도 플래그가 아니라 '결과 화면(#gachaStage)이 실제로 열려 있는지'로 판단 —
+     플래그가 남아 버튼이 영영 먹통이 되는 일을 원천 차단 (iOS Safari 버그 수정의 핵심) */
+  function gachaBusy() {
+    try { const st = global.document && document.getElementById('gachaStage'); return !!(st && !st.classList.contains('hidden')); }
+    catch (e) { return false; }
+  }
+  M4.gachaBusy = gachaBusy;
   M4.grantGems = function (n) { const g = Math.round(Number(n) || 0); if (g <= 0) return 0; M4.save.gems = nat(M4.save.gems) + g; M4._dirty = true; return g; };
   M4.grantCoins = function (n) { const c = Math.round(Number(n) || 0); if (c <= 0) return 0; M4.save.coins = nat(M4.save.coins) + c; M4._dirty = true; return c; };
   M4.grantShards = function (n) { const sh = Math.round(Number(n) || 0); if (sh <= 0) return 0; M4.save.shards = nat(M4.save.shards) + sh; M4._dirty = true; return sh; };
   M4.afford = function (price) { price = price || {}; return nat(M4.save.coins) >= Math.round(price.coins || 0) && nat(M4.save.gems) >= Math.round(price.gems || 0) && nat(M4.save.shards) >= Math.round(price.shards || 0); };
   M4.pay = function (price) {
-    if (M4._gachaLock) return false;
+    if (gachaBusy()) return false;
     if (!M4.afford(price)) return false;
     M4.save.coins = nat(nat(M4.save.coins) - Math.round(price.coins || 0));
     M4.save.gems = nat(nat(M4.save.gems) - Math.round(price.gems || 0));
@@ -2938,7 +3176,7 @@
   }
   M4.openBox = function (boxId) {
     const box = D.BOXES[boxId]; if (!box) return null;
-    if (M4._gachaLock) return null;
+    if (gachaBusy()) return null;
     if (!M4.pay(box.price)) { if (global.M4UI) M4UI.toast('🪙 코인이나 💎 보석이 부족해요!', 'warn'); Snd.play('wrong'); return null; }
     const res = grantBox(boxId, false);
     Snd.play('chest');
@@ -2948,7 +3186,7 @@
   /* 무료 일일 뽑기 1회 (별빛 뽑기 1회 무료 · 천장 카운터에도 반영) */
   M4.canFreePull = function () { return M4.save.freePullDay !== M4.todayKey(); };
   M4.claimFreePull = function () {
-    if (M4._gachaLock) return null;
+    if (gachaBusy()) return null;
     if (!M4.canFreePull()) return null;
     M4.save.freePullDay = M4.todayKey();
     const res = grantBox('starBox', true);
@@ -2982,6 +3220,7 @@
     if (it.ability === 'stun') { const cd = Math.max(P.pulseCdMin, P.pulseCdBase - P.pulseCdPer * lv); return { type: 'stun', name: it.abilityName, cd, text: cd.toFixed(1) + '초마다 주변 적 감전·기절' }; }
     if (it.ability === 'slow') { const cd = Math.max(P.pulseCdMin, P.pulseCdBase - P.pulseCdPer * lv); return { type: 'slow', name: it.abilityName, cd, text: cd.toFixed(1) + '초마다 주변 적 빙결·감속' }; }
     if (it.ability === 'meteor') { const cd = Math.max(P.pulseCdMin, P.pulseCdBase - P.pulseCdPer * lv); const mult = (P.meteorMultBase + P.meteorMultPer * lv) * evo * rMult; return { type: 'meteor', name: it.abilityName, cd, mult, text: cd.toFixed(1) + '초마다 별똥별 폭발 · 위력 ' + Math.round(mult * 100) + '%' }; }
+    if (it.ability === 'chain') { const cd = Math.max(P.chainCdMin, P.chainCdBase - P.chainCdPer * lv); const mult = (P.chainMultBase + P.chainMultPer * lv) * evo * rMult; return { type: 'chain', name: it.abilityName, cd, mult, text: cd.toFixed(1) + '초마다 번개 연쇄 ' + (P.chainCount || 4) + '명 · 위력 ' + Math.round(mult * 100) + '%' }; }
     return null;
   };
   M4.feedPetCost = function (id) { return D.PET_LV.feedCost(M4.petLvOf(id) || 1); };
@@ -3024,7 +3263,8 @@
     let rar = weightedPick(D.PET_EGG.rates);
     if (legendPity) rar = 'legend';
     else if (rar === 'rare' && epicEvery) rar = 'epic';
-    if (rar === 'legend') M4.save.petEggPity = 0;   /* 전설이 나온 뒤에 천장 카운터 리셋 */
+    /* v20: 전설·신화가 나오면 천장 카운터 리셋 (자연 신화도 포함) */
+    if (rar === 'legend' || rar === 'mythic') M4.save.petEggPity = 0;
     let pool = D.PET_EGG.pool.map(id => M4.petDef(id)).filter(it => it && it.rarity === rar);
     if (!pool.length) pool = D.PET_EGG.pool.map(id => M4.petDef(id)).filter(Boolean);
     const un = pool.filter(it => !M4.save.owned.pet.includes(it.id));
@@ -3044,7 +3284,7 @@
     return { icon: '⭐', title: '중복 펫! 별조각 대환급', desc: sel.name + ' 중복 · +' + dsh + ' 별조각 · +' + dco + ' 코인', rarity: sel.rarity, isNew: false, shards: dsh, pet: sel.id };
   }
   M4.openPetEgg = function () {
-    if (M4._gachaLock) return null;
+    if (gachaBusy()) return null;
     if (!M4.pay(D.PET_EGG.price)) { if (global.M4UI) M4UI.toast('🪙 코인이나 ⭐ 별조각이 부족해요!', 'warn'); Snd.play('wrong'); return null; }
     const res = grantPetEgg();
     Snd.play('chest'); save(); if (global.M4UI) M4UI.updateHud();
