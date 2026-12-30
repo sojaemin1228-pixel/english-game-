@@ -28,12 +28,9 @@
     ['#dcebfb', '#e5f1fd', '#d2e4f7'],
     ['#3c2a35', '#34242f', '#47313d']
   ];
-  const TILE_BASE = [
-    ['#7ed957', '#77d24f', '#86de60', '#74cd4b', '#83da5b', '#6fc84a'],
-    ['#f2d27c', '#eeca6d', '#f7d98b', '#e9c468', '#f4d585', '#edc973'],
-    ['#dcebfb', '#e5f1fd', '#d2e4f7', '#e9f4ff', '#d9eafa', '#cfe2f6'],
-    ['#3c2a35', '#34242f', '#47313d', '#382631', '#422d39', '#30222b']
-  ];
+  /* 바이옴 기본색 (타일마다 같은 색을 써서 격자·바둑판 무늬가 보이지 않게, 결은 텍스처·큰 색반으로) */
+  const TILE_BASE0 = ['#7ed957', '#f2d27c', '#dcebfb', '#3c2a35'];
+  const TILE_BASE = TILE_BASE0.map(c => [c, c, c, c, c, c]);
   const GROUND_GLOW = ['rgba(74,222,128,.10)', 'rgba(251,191,36,.10)', 'rgba(125,211,252,.10)', 'rgba(251,113,133,.10)'];
   const RAR = { common: '#94a3b8', rare: '#38bdf8', epic: '#c084fc', legend: '#fbbf24' };
   function hexA(hex, a) {
@@ -52,18 +49,19 @@
     const g = c.getContext('2d'); g.scale(Q, Q);
     const rnd = rng32(7919 + bi * 1013 + v * 811);
     const base = TILE_BASE[bi][v % 6];
-    /* 바탕: 미세한 대각선 그라데이션으로 반복감 완화 */
-    const gr = g.createLinearGradient(0, 0, S, S);
-    gr.addColorStop(0, shadeCol(base, 1.035)); gr.addColorStop(0.5, base); gr.addColorStop(1, shadeCol(base, 0.955));
-    g.fillStyle = gr; g.fillRect(0, 0, S, S);
-    /* 큰 얼룩 2~3개 (부드러운 빛/그늘) */
-    for (let i = 0; i < 3; i++) {
-      const bx = rnd() * S, by = rnd() * S, br = 18 + rnd() * 22;
-      const bg = g.createRadialGradient(bx, by, 1, bx, by, br);
-      const light = rnd() < 0.5;
-      bg.addColorStop(0, light ? 'rgba(255,255,255,.10)' : 'rgba(15,23,42,.06)'); bg.addColorStop(1, 'rgba(255,255,255,0)');
-      g.fillStyle = bg; g.beginPath(); g.arc(bx, by, br, 0, TAU); g.fill();
-    }
+    /* 평평한 바탕 (타일마다 같은 방향 그라데이션을 쓰면 바둑판 무늬가 보여서 금지) */
+    g.fillStyle = base; g.fillRect(0, 0, S, S);
+    /* 가장자리를 넘어 이어지는 부드러운 얼룩 3개 (이음매 없이) */
+    const blob = (x, y, r, col) => {
+      for (let ox = -1; ox <= 1; ox++) for (let oy = -1; oy <= 1; oy++) {
+        const bx = x + ox * S, by = y + oy * S;
+        if (bx + r < 0 || bx - r > S || by + r < 0 || by - r > S) continue;
+        const bg = g.createRadialGradient(bx, by, 1, bx, by, r);
+        bg.addColorStop(0, col); bg.addColorStop(1, 'rgba(255,255,255,0)');
+        g.fillStyle = bg; g.beginPath(); g.arc(bx, by, r, 0, TAU); g.fill();
+      }
+    };
+    /* 타일 단위 밝기 얼룩은 넣지 않음 — 타일 경계가 눈에 띄어 격자처럼 보이기 때문. 큰 색반(패치 레이어)이 결을 담당 */
     if (bi === 0) {
       /* 마을: 풀잎 다발 + 들꽃 */
       for (let i = 0; i < 7; i++) {
@@ -133,9 +131,7 @@
         g.fillStyle = 'rgba(251,146,60,.35)'; g.beginPath(); g.arc(x, y, 0.9 + rnd() * 1.4, 0, TAU); g.fill();
       }
     }
-    /* 가장자리 미세한 하이라이트 (타일 경계를 덜 탁탁하게) */
-    g.fillStyle = 'rgba(255,255,255,.05)'; g.fillRect(0, 0, S, 1.5); g.fillRect(0, 0, 1.5, S);
-    g.fillStyle = 'rgba(15,23,42,.05)'; g.fillRect(0, S - 1.5, S, 1.5); g.fillRect(S - 1.5, 0, 1.5, S);
+    /* 촘촘한 결 (경계선 없이 자연스럽게 이어지도록 모서리 선은 넣지 않음) */
     return c;
   }
   function getTileSprite(bi, v) {
@@ -152,18 +148,25 @@
     const c = document.createElement('canvas'); c.width = S; c.height = S;
     const g = c.getContext('2d');
     const rnd = rng32(31013 + bi * 733 + v * 197);
-    /* 얼룩이 캔버스 가장자리에서 잘리지 않도록 안쪽에만 배치 (정사각형 이음매 방지) */
-    for (let i = 0; i < 5; i++) {
-      const x = 72 + rnd() * 96, y = 72 + rnd() * 96, r = 40 + rnd() * 26;
-      const bg = g.createRadialGradient(x, y, 2, x, y, r);
+    /* 얼룩을 9번(상하좌우 이음) 그려 캔버스 경계에서도 끊김 없이 이어지게 */
+    const blob = (x, y, r, col0) => {
+      for (let ox = -1; ox <= 1; ox++) for (let oy = -1; oy <= 1; oy++) {
+        const bx = x + ox * S, by = y + oy * S;
+        if (bx + r < 0 || bx - r > S || by + r < 0 || by - r > S) continue;
+        const bg = g.createRadialGradient(bx, by, 1, bx, by, r);
+        bg.addColorStop(0, col0); bg.addColorStop(1, 'rgba(0,0,0,0)');
+        g.fillStyle = bg; g.beginPath(); g.arc(bx, by, r, 0, TAU); g.fill();
+      }
+    };
+    for (let i = 0; i < 7; i++) {
+      const x = rnd() * S, y = rnd() * S, r = 42 + rnd() * 44;
       const kind = rnd();
       let col0;
-      if (bi === 0) col0 = kind < 0.5 ? 'rgba(220,255,170,.30)' : 'rgba(34,120,60,.16)';
-      else if (bi === 1) col0 = kind < 0.5 ? 'rgba(255,245,200,.30)' : 'rgba(200,140,50,.16)';
-      else if (bi === 2) col0 = kind < 0.5 ? 'rgba(255,255,255,.42)' : 'rgba(120,180,230,.16)';
-      else col0 = kind < 0.5 ? 'rgba(255,140,60,.16)' : 'rgba(10,8,14,.30)';
-      bg.addColorStop(0, col0); bg.addColorStop(1, 'rgba(0,0,0,0)');
-      g.fillStyle = bg; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill();
+      if (bi === 0) col0 = kind < 0.5 ? 'rgba(220,255,170,.20)' : 'rgba(34,120,60,.10)';
+      else if (bi === 1) col0 = kind < 0.5 ? 'rgba(255,245,200,.20)' : 'rgba(200,140,50,.10)';
+      else if (bi === 2) col0 = kind < 0.5 ? 'rgba(255,255,255,.26)' : 'rgba(120,180,230,.10)';
+      else col0 = kind < 0.5 ? 'rgba(255,140,60,.10)' : 'rgba(10,8,14,.18)';
+      blob(x, y, r, col0);
     }
     for (let i = 0; i < (bi === 1 || bi === 2 ? 26 : 18); i++) {
       const x = rnd() * S, y = rnd() * S;
@@ -206,7 +209,9 @@
         const bi = grid[idx];
         const h = hash2(tx, ty);
         const X = tx * T, Y = ty * T;
-        ctx.drawImage(getTileSprite(bi, h % TILE_N), X, Y, T + 1, T + 1);
+        /* 바탕을 먼저 칠하고 스프라이트를 정확히 타일 크기로 그려 이음매(밝은 격자선) 방지 */
+        ctx.fillStyle = TILE_BASE0[bi]; ctx.fillRect(X, Y, T + 1, T + 1);
+        ctx.drawImage(getTileSprite(bi, h % TILE_N), X, Y, T, T);
         /* 바이옴 경계 부드러운 페더링 */
         if (tx > 0 && grid[idx - 1] !== bi) blendEdge(ctx, X, Y, T, 'left', grid[idx - 1]);
         if (tx < W.cols - 1 && grid[idx + 1] !== bi) blendEdge(ctx, X + T, Y, T, 'right', grid[idx + 1]);
