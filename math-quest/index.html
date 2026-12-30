@@ -385,7 +385,7 @@ body:not(.battle-on) #rankBar3{display:none!important}
 #petBtn{width:68px;height:68px;font-size:27px;background:radial-gradient(circle at 35% 28%,#e0aaff,#7b2ff7);box-shadow:0 5px 0 #4a148c}
 #actBtns button.cd{opacity:.45}
 /* 가방: 열 때만 보이는 스킬·아이템 */
-#bagSheet{position:absolute;inset:0;z-index:50;background:rgba(10,16,50,.55);display:flex;align-items:center;justify-content:center}
+#bagSheet{touch-action:pan-y;position:absolute;inset:0;z-index:50;background:rgba(10,16,50,.55);display:flex;align-items:center;justify-content:center}
 #bagSheet .inner{background:#fff;border-radius:24px;padding:18px;width:min(560px,92vw);max-height:86dvh;overflow-y:auto}
 #bagSheet h3{margin:0 0 4px;color:#2743a6}
 #skills{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:12px}
@@ -420,7 +420,7 @@ body:not(.battle-on) #rankBar3{display:none!important}
 <div id="app">
   <div id="home">
     <h1>🧱 퀘스트 BLOX</h1>
-    <div class="sub">블록 월드에서 4학년 수학·사회·과학·국어 모험! 문제를 맞히면 공격! <span style="opacity:.75">v14 · 맵을 돌아다니며 문제 지점을 골라 풀어요! 총 45스테이지</span></div>
+    <div class="sub">블록 월드에서 4학년 수학·사회·과학·국어 모험! 문제를 맞히면 공격! <span style="opacity:.75">v15 · 맵을 돌아다니며 문제 지점을 골라 풀어요! 총 45스테이지</span></div>
     <div id="currencyBar"></div>
     <div class="card">
       <div class="profile">
@@ -582,6 +582,7 @@ body:not(.battle-on) #rankBar3{display:none!important}
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
+const esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
@@ -613,7 +614,9 @@ const STYLE_ITEMS={
 const AURA_BG={'💛':'radial-gradient(circle,rgba(255,217,77,.85),transparent 70%)','💙':'radial-gradient(circle,rgba(62,198,224,.85),transparent 70%)','🌈':'radial-gradient(circle,rgba(255,92,92,.7),rgba(255,217,77,.6),rgba(62,198,224,.7),transparent 72%)','🔥':'radial-gradient(circle,rgba(255,120,40,.9),rgba(255,60,60,.5),transparent 72%)','💜':'radial-gradient(circle,rgba(160,92,232,.85),transparent 70%)'};
 const BG_BG={'🌈':'linear-gradient(180deg,#ffd6ec,#aee9ff)','🌌':'linear-gradient(180deg,#1b2a6b,#5b2ea6)','🏰':'linear-gradient(180deg,#ffe29f,#f2994a)','🌋':'linear-gradient(180deg,#5d2a12,#e07b39)'};
 let P;try{P=JSON.parse(localStorage.getItem('mq_profile'))||null;}catch(e){P=null;}
-if(!P)P={nick:'',xp:0,badges:[],games:0,wins:0,avatar:'🦊',hat:'',dayDone:{},bestCombo:0};
+if(!P||typeof P!=='object'||Array.isArray(P))P={nick:'',xp:0,badges:[],games:0,wins:0,avatar:'🦊',hat:'',dayDone:{},bestCombo:0};
+['style','gear','gearPlus','quest','cleared','dayDone'].forEach(k=>{if(!P[k]||typeof P[k]!=='object'||Array.isArray(P[k]))P[k]=undefined;});
+['badges','owned','styleOwned'].forEach(k=>{if(P[k]!==undefined&&!Array.isArray(P[k]))P[k]=undefined;});
 const saveP=()=>{try{localStorage.setItem('mq_profile',JSON.stringify(P));}catch(e){}};
 const levelOf=xp=>{let lv=1;while(lv<MAX_LV&&xp>=XP_NEED[lv])lv++;return lv;};
 function renderProfile(){
@@ -623,7 +626,7 @@ function renderProfile(){
   $('lvlView').textContent='Lv.'+lv+' '+TITLES[lv-1];
   $('xpFill').style.width=(lv>=MAX_LV?100:Math.round((P.xp-cur)/(next-cur)*100))+'%';
   $('xpText').textContent=lv>=MAX_LV?'최고 레벨! 총 '+P.xp+' XP':'XP '+P.xp+' / Lv.'+(lv+1)+'까지 '+(next-P.xp)+' XP';
-  $('badgeView').innerHTML=P.badges.map(b=>'<span class="badge">'+b+'</span>').join('')||'<span class="badge">아직 배지가 없어요. 첫 모험을 해봐요!</span>';
+  $('badgeView').innerHTML=P.badges.map(b=>'<span class="badge">'+esc(b)+'</span>').join('')||'<span class="badge">아직 배지가 없어요. 첫 모험을 해봐요!</span>';
   if(P.nick&&!$('nick').value)$('nick').value=P.nick;
   $('avatarPick').innerHTML=AVATARS.map(([e,need])=>'<button class="pick'+(P.avatar===e?' sel':'')+(lv<need?' locked':'')+'" data-av="'+e+'" data-need="'+need+'">'+e+(lv<need?'<span class="lk">Lv.'+need+'</span>':'')+'</button>').join('');
   $('hatPick').innerHTML=HATS.map(([e,need])=>'<button class="pick'+(P.hat===e?' sel':'')+(lv<need?' locked':'')+'" data-hat="'+e+'" data-need="'+need+'">'+(e||'🚫')+(lv<need?'<span class="lk">Lv.'+need+'</span>':'')+'</button>').join('');
@@ -633,7 +636,7 @@ $('avatarPick').onclick=e=>{const b=e.target.closest('[data-av]');if(!b)return;i
 $('hatPick').onclick=e=>{const b=e.target.closest('[data-hat]');if(!b)return;if(levelOf(P.xp)<+b.dataset.need){alert('Lv.'+b.dataset.need+'이 되면 열려요!');return;}P.hat=b.dataset.hat;saveP();renderHome();beep(700,.08);};
 /* ---------- sound ---------- */
 let AC=null;
-function beep(f,d,type){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type=type||'sine';o.frequency.value=f;g.gain.setValueAtTime(.15,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+d);}catch(e){}}
+function beep(f,d,type){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume();const o=AC.createOscillator(),g=AC.createGain();o.type=type||'sine';o.frequency.value=f;g.gain.setValueAtTime(.15,AC.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC.currentTime+d);o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+d);}catch(e){}}
 const sGood=()=>{beep(660,.12);setTimeout(()=>beep(880,.15),90);};
 const sBad=()=>beep(180,.25,'sawtooth');
 const sWin=()=>{[523,659,784,1046].forEach((f,i)=>setTimeout(()=>beep(f,.22),i*140));};
@@ -965,6 +968,29 @@ if(P.petFood===undefined)P.petFood=2;
 const WEAPONS=[['🪵 나무 막대',0,0,0],['✏️ 연필 검',80,6,0],['📐 삼각자 검',200,12,1],['🌟 별빛 지팡이',420,20,2],['👑 왕의 계산기 검',800,30,3],['🔥 불꽃 대검',1400,42,4],['🌌 은하 블레이드',2400,58,5]];
 const ARMORS=[['👕 모험가 옷',0,0,0],['🧥 튼튼한 조끼',80,3,0],['🛡️ 숫자 방패 갑옷',200,6,1],['💎 보석 갑옷',420,10,2],['🌈 무지개 갑옷',800,15,3],['🐉 용비늘 갑옷',1400,22,4],['🌌 은하 갑옷',2400,30,5]];
 const ACCS=[['🎀 리본',0,0,0],['🍀 행운 클로버',100,5,1],['🔮 마법 구슬',260,10,2],['👑 황금 왕관',600,18,3],['💎 다이아 목걸이',1100,26,4],['🌟 별의 심장',2000,38,5]];
+/* 세이브 손상 방지: 값 정규화 */
+(function(){const num=(v,d)=>{v=+v;return isFinite(v)?Math.max(0,v):d;};
+ if(!P||typeof P!=='object'||Array.isArray(P))P={nick:'',xp:0,badges:[],games:0,wins:0,avatar:'🦊',hat:'',dayDone:{},bestCombo:0};
+ ['xp','coins','gems','potions','hints','score','kills','mpPotions','boosters','charms','shields','hourglasses','revives','xpStars','petBond','petFood','enhCount','boxOpened','games','wins','bestCombo'].forEach(k=>{P[k]=num(P[k],k==='coins'?60:0);});
+ if(!Array.isArray(P.badges))P.badges=[];P.badges=P.badges.filter(b=>typeof b==='string').slice(0,60);
+ if(!Array.isArray(P.owned))P.owned=[];if(!Array.isArray(P.styleOwned))P.styleOwned=[];
+ if(!P.cleared||typeof P.cleared!=='object')P.cleared={};
+ if(!P.dayDone||typeof P.dayDone!=='object')P.dayDone={};
+ if(!P.gear||typeof P.gear!=='object')P.gear={weapon:0,armor:0,acc:0};
+ P.gear.weapon=Math.min(WEAPONS.length-1,Math.floor(num(P.gear.weapon,0)));
+ P.gear.armor=Math.min(ARMORS.length-1,Math.floor(num(P.gear.armor,0)));
+ P.gear.acc=Math.min(ACCS.length-1,Math.floor(num(P.gear.acc,0)));
+ if(!P.gearPlus||typeof P.gearPlus!=='object')P.gearPlus={weapon:0,armor:0,acc:0};
+ ['weapon','armor','acc'].forEach(k=>{P.gearPlus[k]=Math.min(10,Math.floor(num(P.gearPlus[k],0)));});
+ if(!P.style||typeof P.style!=='object')P.style={};
+ ['cape','glasses','wings','aura','outfit','petAcc','bg','bubble'].forEach(k=>{if(typeof P.style[k]!=='string')P.style[k]='';});
+ if(!P.quest||typeof P.quest!=='object'||!P.quest.claimed)P.quest={date:'',kills:0,combo:0,stages:0,claimed:{}};
+ if(typeof P.nick!=='string')P.nick='';P.nick=P.nick.slice(0,12);
+ if(!AVATARS.some(a=>a[0]===P.avatar))P.avatar='🦊';
+ if(!HATS.some(a=>a[0]===P.hat))P.hat='';
+ if(!PETS.some(a=>a[0]===P.pet))P.pet='🐣';
+ P.levelRewarded=Math.min(MAX_LV,Math.floor(num(P.levelRewarded,levelOf(P.xp))));
+})();
 const setGrade=()=>Math.min(WEAPONS[P.gear.weapon][3],ARMORS[P.gear.armor][3],ACCS[P.gear.acc][3]);
 const SET_BONUS=[null,{atk:5,coin:5,label:'희귀 세트'},{atk:10,coin:10,label:'영웅 세트'},{atk:18,coin:15,label:'전설 세트'},{atk:30,coin:25,label:'신화 세트'},{atk:45,coin:40,label:'우주 세트'}];
 const ENH_MAX=10;
@@ -2258,7 +2284,7 @@ function makeDiffQuestion(unit,diff){
 let stageIdx=0,encIdx=0,heroHp=100,heroMp=50,mon=null,curQ=null,usedKeys=new Set();
 let combo=0,maxComboRun=0,correctRun=0,totalRun=0,answered=false,timer=null,timeLeft=60,qTime=60,powerOn=false,boltUsed=false,petSkillUsed=false,runScore=0,boosterOn=false,charmOn=false,diffShift=0,battleDiffBonus=0,shieldOn=false,xpStarOn=false;
 function enterStage(i){
-  stageIdx=i;encIdx=0;heroHp=maxHp();heroMp=60;combo=0;boosterOn=false;charmOn=false;shieldOn=false;xpStarOn=false;diffShift=0;maxComboRun=0;correctRun=0;totalRun=0;runScore=0;usedKeys=new Set();
+  stageIdx=i;encIdx=0;heroHp=maxHp();heroMp=60;combo=0;diffShift=0;maxComboRun=0;correctRun=0;totalRun=0;runScore=0;usedKeys=new Set();
   startBattle();
   sendState();
 }
@@ -2326,7 +2352,7 @@ function startBattle(){
     const el=document.createElement('div');el.className='sprite '+(cls||'');if(id)el.id=id;
     el.innerHTML=html;world.appendChild(el);return el;
   };
-  const heroEl=mk('spriteHero','<div class="sname">'+myNick()+' Lv.'+levelOf(P.xp)+'</div>'+
+  const heroEl=mk('spriteHero','<div class="sname">'+esc(myNick())+' Lv.'+levelOf(P.xp)+'</div>'+
     '<div class="miniHp"><i id="heroMiniHp"></i></div><span class="bob">'+heroHTML(52)+'</span><div class="shadow"></div>');
   const petEl=mk('spritePet','<span class="bob">'+petHTML(38)+'</span><div class="shadow"></div>');
   mons.forEach(m=>{
@@ -2609,7 +2635,7 @@ function arenaShot(fromX,fromY,emoji,speed,dmg,kind,target){
 }
 function arenaHeroHit(dmg,fromX,fromY){
   if(!AR||AR.over||AR.invuln>0||AR.dashT>0||heroHp<=0)return;
-  if(shieldOn){shieldOn=false;arenaFloat(AR.hx,AR.hy-140,'🛡️ 막음!','','#1a8fb5');renderBattleBars();return;}
+  if(shieldOn){shieldOn=false;AR.invuln=1;arenaFloat(AR.hx,AR.hy-140,'🛡️ 막음!','','#1a8fb5');renderBattleBars();return;}
   heroHp-=dmg;AR.invuln=1;
   const dx=AR.hx-fromX,dy=AR.hy-fromY,len=Math.hypot(dx,dy)||1;
   AR.knockX=dx/len*300;AR.knockY=dy/len*210;
@@ -2763,8 +2789,8 @@ function arenaLoop(now){
   /* 미니맵 */
   const mm=$('minimap');
   if(mm&&mm.offsetParent!==null){
-    let dots='<span class="dot" style="left:'+(AR.hx/WORLD_W*100)+'%;top:'+(AR.hy/WORLD_H*100)+'%;background:#38c8ff"></span>';
-    AR.mons.forEach(m=>{if(!m.dead)dots+='<span class="dot" style="left:'+(m.x/WORLD_W*100)+'%;top:'+(m.y/WORLD_H*100)+'%;background:'+(m.boss?'#ffd94d':'#ff5c5c')+'"></span>';});
+    let dots='<span class="dot" style="left:'+(AR.hx/WORLD_W*100).toFixed(1)+'%;top:'+(AR.hy/WORLD_H*100).toFixed(1)+'%;background:#38c8ff"></span>';
+    AR.mons.forEach(m=>{if(!m.dead)dots+='<span class="dot" style="left:'+(m.x/WORLD_W*100).toFixed(1)+'%;top:'+(m.y/WORLD_H*100).toFixed(1)+'%;background:'+(m.boss?'#ffd94d':'#ff5c5c')+'"></span>';});
     if(mm._dots!==dots){mm.innerHTML=dots;mm._dots=dots;}
   }
   $('dashBtn').classList.toggle('cd',AR.dashCd>0);
@@ -2788,7 +2814,9 @@ function arenaLoop(now){
   joy.addEventListener('pointerup',end);joy.addEventListener('pointercancel',end);
   const press=(id,fn)=>{$(id).addEventListener('pointerdown',e=>{e.preventDefault();fn();});};
   press('dashBtn',()=>arenaDash());
-  press('atkBtn',()=>arenaAttack());
+  let atkHold=null;
+  $('atkBtn').addEventListener('pointerdown',e=>{e.preventDefault();arenaAttack();clearInterval(atkHold);atkHold=setInterval(arenaAttack,520);});
+  ['pointerup','pointerleave','pointercancel'].forEach(ev=>$('atkBtn').addEventListener(ev,()=>clearInterval(atkHold)));
   press('petBtn',()=>{
     if(!AR||petSkillUsed)return;
     petSkillUsed=true;
@@ -2811,9 +2839,9 @@ function arenaAttack(){
     arenaFloat(AR.hx+AR.face*54,AR.hy-96,'⚔️','','#fff');
     AR.atkCd=.3;return;
   }
-  AR.atkCd=.44;sSlash();
+  AR.atkCd=.5;sSlash();
   if(near.idx!==AR.target)selectTarget(near.idx,false);
-  const dmg=5+Math.round(atk()/7)+ri(0,3);
+  const dmg=2+ri(0,2);
   arenaShot(AR.hx+AR.face*32,AR.hy-78,'⚔️',660,dmg,'hero',near);
 }
 document.addEventListener('keydown',e=>{
@@ -2841,6 +2869,8 @@ document.addEventListener('keyup',e=>{
   const map={arrowleft:'left',a:'left',arrowright:'right',d:'right',arrowup:'up',w:'up',arrowdown:'down',s:'down'};
   if(map[k])AR.keys[map[k]]=false;
 });
+window.addEventListener('blur',()=>{if(AR){AR.keys={};AR.joyX=0;AR.joyY=0;const k=$('joyKnob');if(k)k.style.transform='translate(-50%,-50%)';}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&AR)AR.keys={};});
 /* 테스트 훅 */
 if(/[?&]testbattle=1/.test(location.search)){
   setTimeout(()=>{const ts=parseInt((location.search.match(/[?&]teststage=(\d+)/)||[])[1]||'0',10);enterStage(Math.min(STAGES.length-1,ts));
@@ -2863,7 +2893,7 @@ function myState(){return{id:myId,nick:P.nick||'퀘스트탐험가',avatar:P.ava
   stage:stageIdx+1,score:P.score,cleared:Object.keys(P.cleared).length};}
 function renderRank(){
   const list=[myState(),...Object.values(peers)].sort((a,b)=>b.score-a.score);
-  const html=mode==='multi'?list.map((r,i)=>'<span class="rankChip'+(r.id===myId?' me':'')+'">'+(i+1)+'위 '+(r.hat||'')+r.avatar+' '+r.nick+' · Lv.'+r.level+' · 스테이지 '+r.stage+' · ⭐'+r.score+'</span>').join(''):'';
+  const html=mode==='multi'?list.map((r,i)=>'<span class="rankChip'+(r.id===myId?' me':'')+'">'+(i+1)+'위 '+esc(r.hat||'')+esc(r.avatar||'🦊')+' '+esc(r.nick||'')+' · Lv.'+(+r.level||1)+' · 스테이지 '+(+r.stage||1)+' · ⭐'+(+r.score||0)+'</span>').join(''):'';
   ['rankBar','rankBar2','rankBar3'].forEach(id=>{const el=$(id);el.innerHTML=html;el.classList.toggle('hidden',mode!=='multi');});
 }
 function broadcast(msg){conns.forEach(c=>{try{c.send(msg);}catch(e){}});}
@@ -2876,7 +2906,7 @@ function sendState(){
 function cleanupPeer(){try{if(peer)peer.destroy();}catch(e){}peer=null;conns=[];peers={};mode='solo';}
 function lobbyRender(){
   const list=[myState(),...Object.values(peers).filter(p=>p.id!==myId)];
-  $('lobbyPlayers').innerHTML=list.map(r=>'<span class="pchip">'+(r.hat||'')+r.avatar+' '+r.nick+' Lv.'+r.level+'</span>').join('');
+  $('lobbyPlayers').innerHTML=list.map(r=>'<span class="pchip">'+esc(r.hat||'')+esc(r.avatar||'🦊')+' '+esc(r.nick||'')+' Lv.'+(+r.level||1)+'</span>').join('');
   $('startBtn').classList.toggle('hidden',!isHost);
 }
 $('hostBtn').onclick=()=>{
