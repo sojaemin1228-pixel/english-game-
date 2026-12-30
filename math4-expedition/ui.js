@@ -456,8 +456,10 @@
       return true;
     }
     if (e.key === ' ' || e.code === 'Space') return true;   /* Space 연타로 보기 선택 방지 */
-    if (!quiz.answered && quiz.q.type === 'choice' && /^[1-5]$/.test(e.key)) {
-      const idx = Number(e.key) - 1;
+    /* 한글 자판(IME)·숫자패드에서도 보기 번호가 먹히게 e.code 도 함께 확인 */
+    const numKey = (/^[1-5]$/.test(e.key) ? e.key : (e.code && /^Digit[1-5]$/.test(e.code) ? e.code.slice(5) : '\0'));
+    if (!quiz.answered && quiz.q.type === 'choice' && /^[1-5]$/.test(numKey)) {
+      const idx = Number(numKey) - 1;
       const b = document.querySelector(`#qChoices .choice-btn[data-i="${idx}"]`);
       if (b && !b.disabled) submitQuiz(idx, b);
       return true;

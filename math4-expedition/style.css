@@ -379,8 +379,19 @@ body.shop-open #toastLayer { top: 120px; }
   .mini-bar span { font-size: 7.5px; }
   .boss-bar { top: 52px; }
 }
-@media (min-width: 861px) {
+@media (min-width: 861px) and (pointer: fine) and (hover: hover) {
   #mctl { display: none !important; }
+}
+/* 태블릿·iPad 등 큰 터치 화면(가로 1024/1180 등)에서도 조이스틱·버튼이 항상 보이도록 (표시 여부는 JS가 .hidden 으로 판단) */
+@media (pointer: coarse) and (min-width: 861px) {
+  .joy-base { width: 150px; height: 150px; }
+  .joy-knob { width: 66px; height: 66px; margin: -33px 0 0 -33px; }
+  .mbtns { width: 258px; height: 258px; right: 22px; bottom: calc(26px + env(safe-area-inset-bottom)); }
+  .mb-atk { width: 116px; height: 116px; }
+  .mb-atk .mb-ic { font-size: 40px; }
+  .mb-dash { right: 14px; bottom: 138px; width: 70px; height: 70px; }
+  .mb-sk1 { right: 96px; bottom: 136px; width: 74px; height: 74px; }
+  .mb-sk2 { right: 176px; bottom: 80px; width: 74px; height: 74px; }
 }
 
 /* ============================================================ 인원 선택 · 방 UI */

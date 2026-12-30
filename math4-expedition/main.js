@@ -83,6 +83,21 @@
   }
 
   /* ============================================================ 입력 */
+  /* 키 이름 정규화: 한글 자판(IME)이 켜져 있으면 e.key가 'ㅈ'·'ㅁ'·'ㄴ'·'ㅇ'나 'Process'로 오기 때문에
+     e.code(KeyW/KeyA/KeyS/KeyD·Arrow…·Space)를 우선해 어떤 자판 상태에서도 이동이 되게 함 */
+  function keyName(e) {
+    let k = (e.key || '').toLowerCase();
+    const c = e.code || '';
+    if (c === 'KeyW' || c === 'KeyA' || c === 'KeyS' || c === 'KeyD' || c === 'KeyQ' || c === 'KeyE' || c === 'KeyB' || c === 'KeyR' || c === 'KeyM') k = c.slice(3).toLowerCase();
+    else if (c === 'ArrowUp') k = 'arrowup'; else if (c === 'ArrowDown') k = 'arrowdown';
+    else if (c === 'ArrowLeft') k = 'arrowleft'; else if (c === 'ArrowRight') k = 'arrowright';
+    else if (c === 'Space') k = ' '; else if (c === 'Escape') k = 'escape';
+    else if (c === 'ShiftLeft' || c === 'ShiftRight') k = 'shift';
+    else if (/^Digit[1-9]$/.test(c)) k = c.slice(5);
+    if (k === 'esc') k = 'escape';
+    return k;
+  }
+
   function setupInput() {
     /* ---------- 키보드 ---------- */
     global.addEventListener('keydown', e => {
@@ -94,14 +109,15 @@
         if (M4UI.handleQuizKey(e)) e.preventDefault();
         return;
       }
-      if (e.key === 'Escape') { if (M4UI.closeTopOverlay()) { e.preventDefault(); return; } }
+      const kEarly = keyName(e);
+      if (kEarly === 'escape') { if (M4UI.closeTopOverlay()) { e.preventDefault(); return; } }
       if (M4.screen !== 'play') return;
       if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
-      const k = e.key.toLowerCase();
+      const k = kEarly;
       if (e.repeat) { keys[k] = true; return; }
       keys[k] = true;
       Snd.init();
-      if (k === ' ' || e.code === 'Space') {
+      if (k === ' ') {
         e.preventDefault();
         if (!M4UI.isBlocking()) M4.activeAttack(null);
       } else if (k === 'shift') {
@@ -123,9 +139,11 @@
       }
     });
     global.addEventListener('keyup', e => {
-      const k = e.key.toLowerCase();
+      const k = keyName(e);
       keys[k] = false;
-      if (e.code === 'Space') keys[' '] = false;
+      if (e.code === 'Space' || e.key === ' ') keys[' '] = false;
+      /* 자판이 바뀌어 key 값이 달라져도 남은 키가 눌린 채로 굳지 않도록 */
+      if (!e.code && /^[a-z]$/.test(k)) keys[k] = false;
     });
     global.addEventListener('blur', () => { for (const k in keys) keys[k] = false; mouseDown = false; touchAtk = false; });
 
