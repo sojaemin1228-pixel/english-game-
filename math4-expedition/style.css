@@ -96,14 +96,14 @@ input, select { font-family: inherit; }
 @keyframes regionIn { 0% { opacity: 0; transform: translate(-50%, -12px); } 12% { opacity: 1; transform: translate(-50%, 0); } 80% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -8px); } }
 
 /* ============================================================ 모바일 컨트롤 */
-#mctl { position: fixed; inset: 0; z-index: 12; pointer-events: none; }
+#mctl { position: fixed; inset: 0; z-index: 12; pointer-events: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
 #mctl > * { pointer-events: none; }
-#joyZone { position: absolute; left: 0; bottom: 0; width: 46%; height: 52%; pointer-events: auto; touch-action: none; }
+#joyZone { position: absolute; left: 0; bottom: 0; width: 46%; height: 52%; pointer-events: auto; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
 .joy-base { position: absolute; left: 26px; bottom: calc(30px + env(safe-area-inset-bottom)); width: 124px; height: 124px; border-radius: 50%; background: radial-gradient(circle, rgba(148, 163, 184, .18) 0%, rgba(15, 23, 42, .45) 70%); border: 3px solid rgba(226, 232, 240, .45); box-shadow: inset 0 0 18px rgba(0, 0, 0, .4); }
 .joy-knob { position: absolute; left: 50%; top: 50%; width: 56px; height: 56px; margin: -28px 0 0 -28px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #fef9c3, #f59e0b); border: 3px solid #fff7ed; box-shadow: 0 4px 10px rgba(0, 0, 0, .45); }
 #joyZone.fixed .joy-base { bottom: auto; }
 .mbtns { position: absolute; right: 14px; bottom: calc(22px + env(safe-area-inset-bottom)); width: 224px; height: 224px; pointer-events: none; }
-.mb { position: absolute; pointer-events: auto; border-radius: 50%; border: 0; color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; font-family: Jua, sans-serif; touch-action: none; box-shadow: 0 5px 0 rgba(0, 0, 0, .35), 0 8px 18px rgba(0, 0, 0, .35); overflow: hidden; }
+.mb { position: absolute; pointer-events: auto; border-radius: 50%; border: 0; color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; font-family: Jua, sans-serif; touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; box-shadow: 0 5px 0 rgba(0, 0, 0, .35), 0 8px 18px rgba(0, 0, 0, .35); overflow: hidden; }
 .mb:active, .mb.down { transform: translateY(3px); box-shadow: 0 2px 0 rgba(0, 0, 0, .35); }
 .mb .mb-ic { font-size: 26px; line-height: 1; }
 .mb .mb-tx { font-size: 11px; letter-spacing: -.3px; text-shadow: 0 1px 2px rgba(0, 0, 0, .7); }

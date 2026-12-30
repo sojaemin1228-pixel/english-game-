@@ -145,7 +145,7 @@
       /* 자판이 바뀌어 key 값이 달라져도 남은 키가 눌린 채로 굳지 않도록 */
       if (!e.code && /^[a-z]$/.test(k)) keys[k] = false;
     });
-    global.addEventListener('blur', () => { for (const k in keys) keys[k] = false; mouseDown = false; touchAtk = false; });
+    global.addEventListener('blur', () => { releaseAllInput(); });
 
     /* ---------- 마우스 ---------- */
     canvas.addEventListener('pointermove', e => {
@@ -168,66 +168,167 @@
     global.addEventListener('pointercancel', () => { mouseDown = false; });
     canvas.addEventListener('contextmenu', e => e.preventDefault());
 
-    /* ---------- 모바일 조이스틱 ---------- */
+    /* ---------- 모바일 조이스틱 · 버튼 공통 규칙 ----------
+       터치는 Touch Events(changedTouches·identifier), 마우스·펜은 Pointer Events로 나눠 받아요.
+       iOS Safari는 손가락이 하나 더 닿는 순간 진행 중이던 포인터에 pointercancel을 보내고
+       touch-action:none도 100% 지켜 주지 않아서, Pointer Events만 쓰면
+       "이동(조이스틱)을 잡은 채 공격 버튼" 같은 두 손가락 동시 입력에서
+       먼저 누른 쪽(조이스틱 또는 공격 버튼)이 pointercancel/pointerleave로 풀려 버려요.
+       Touch Events는 손가락마다 identifier가 따로 와서 두 손가락을 끝까지 구분해 추적할 수 있어요. */
     const joyZone = document.getElementById('joyZone');
     const joyBase = document.getElementById('joyBase');
     const joyKnob = document.getElementById('joyKnob');
     const RAD = 52;
-    function joyStart(e) {
-      if (M4.screen !== 'play' || M4UI.isBlocking()) return;
-      joy.active = true; joy.pid = e.pointerId;
-      const zr = joyZone.getBoundingClientRect();
-      let lx = e.clientX - zr.left, ly = e.clientY - zr.top;
-      lx = Math.max(66, Math.min(zr.width - 20, lx)); ly = Math.max(66, Math.min(zr.height - 20, ly));
-      joy.cx = zr.left + lx; joy.cy = zr.top + ly;
-      joyBase.style.left = lx + 'px'; joyBase.style.top = ly + 'px'; joyBase.style.bottom = 'auto'; joyBase.style.transform = 'translate(-50%, -50%)';
-      joyKnob.style.transform = 'translate(0,0)';
-      joy.x = 0; joy.y = 0;
-      try { joyZone.setPointerCapture(e.pointerId); } catch (err) { }
-      e.preventDefault();
-      Snd.init();
-    }
-    function joyMove(e) {
-      if (!joy.active || e.pointerId !== joy.pid) return;
-      let dx = e.clientX - joy.cx, dy = e.clientY - joy.cy;
-      const d = Math.hypot(dx, dy);
-      if (d > RAD) { dx = dx / d * RAD; dy = dy / d * RAD; }
-      joy.x = dx / RAD; joy.y = dy / RAD;
-      joyKnob.style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
-      e.preventDefault();
-    }
-    function joyEnd(e) {
-      if (!joy.active || (e.pointerId !== undefined && e.pointerId !== joy.pid)) return;
+    /* joy.pid: 지금 조이스틱을 잡고 있는 손가락 키 — 't'+touch.identifier 또는 'p'+pointerId */
+    function joyRelease() {
+      if (!joy.active) return;
       joy.active = false; joy.x = 0; joy.y = 0; joy.pid = null;
       joyBase.style.left = ''; joyBase.style.top = ''; joyBase.style.bottom = '';
       joyBase.style.transform = ''; joyKnob.style.transform = '';
     }
-    joyZone.addEventListener('pointerdown', joyStart);
-    joyZone.addEventListener('pointermove', joyMove);
-    joyZone.addEventListener('pointerup', joyEnd);
-    joyZone.addEventListener('pointercancel', joyEnd);
-    joyZone.addEventListener('lostpointercapture', joyEnd);
+    function joyBegin(key, cx0, cy0) {
+      if (joy.active) return false;               /* 이미 손가락 하나가 잡고 있으면 그 손가락 유지 */
+      if (M4.screen !== 'play' || M4UI.isBlocking()) return false;
+      const zr = joyZone.getBoundingClientRect();
+      let lx = cx0 - zr.left, ly = cy0 - zr.top;
+      lx = Math.max(66, Math.min(zr.width - 20, lx)); ly = Math.max(66, Math.min(zr.height - 20, ly));
+      joy.active = true; joy.pid = key;
+      joy.cx = zr.left + lx; joy.cy = zr.top + ly;
+      joyBase.style.left = lx + 'px'; joyBase.style.top = ly + 'px'; joyBase.style.bottom = 'auto'; joyBase.style.transform = 'translate(-50%, -50%)';
+      joyKnob.style.transform = 'translate(0,0)';
+      joy.x = 0; joy.y = 0;
+      return true;
+    }
+    function joyDrag(cx0, cy0) {
+      let dx = cx0 - joy.cx, dy = cy0 - joy.cy;
+      const d = Math.hypot(dx, dy);
+      if (d > RAD) { dx = dx / d * RAD; dy = dy / d * RAD; }
+      joy.x = dx / RAD; joy.y = dy / RAD;
+      joyKnob.style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
+    }
+    /* 터치: 이 손가락(identifier) 하나만 조이스틱으로 추적하고, 다른 손가락은 건드리지 않아요 */
+    joyZone.addEventListener('touchstart', e => {
+      if (e.cancelable) e.preventDefault();      /* 스크롤·확대·두 손가락 제스처로 Safari가 터치를 가로채지 않게 */
+      e.stopPropagation();
+      for (const t of e.changedTouches) {
+        if (joy.active) break;
+        if (joyBegin('t' + t.identifier, t.clientX, t.clientY)) Snd.init();
+      }
+    }, { passive: false });
+    joyZone.addEventListener('touchmove', e => {
+      if (e.cancelable) e.preventDefault();
+      if (!joy.active || typeof joy.pid !== 'string' || joy.pid.charAt(0) !== 't') return;
+      for (const t of e.changedTouches) {
+        if ('t' + t.identifier === joy.pid) { joyDrag(t.clientX, t.clientY); break; }
+      }
+    }, { passive: false });
+    /* 마우스·펜(데스크톱·개발 테스트)은 Pointer Events로 */
+    joyZone.addEventListener('pointerdown', e => {
+      if (e.pointerType === 'touch') return;
+      if (e.pointerType === 'mouse' && e.button !== 0) return;
+      if (!joyBegin('p' + e.pointerId, e.clientX, e.clientY)) return;
+      try { joyZone.setPointerCapture(e.pointerId); } catch (err) { }
+      e.preventDefault();
+      Snd.init();
+    });
+    joyZone.addEventListener('pointermove', e => {
+      if (e.pointerType === 'touch') return;
+      if (joy.active && joy.pid === 'p' + e.pointerId) { joyDrag(e.clientX, e.clientY); e.preventDefault(); }
+    });
+    const joyPtrEnd = e => { if (e.pointerType !== 'touch' && joy.pid === 'p' + e.pointerId) joyRelease(); };
+    joyZone.addEventListener('pointerup', joyPtrEnd);
+    joyZone.addEventListener('pointercancel', joyPtrEnd);
+    joyZone.addEventListener('lostpointercapture', joyPtrEnd);
 
-    /* ---------- 모바일 버튼 ---------- */
+    /* ---------- 모바일 버튼 ----------
+       버튼마다 "어느 손가락이 잡고 있는지"(held)를 따로 세어 두기 때문에
+       다른 손가락이 떼어지거나 조이스틱을 움직여도 누르고 있는 버튼은 풀리지 않아요. */
+    const touchButtons = new Map();   /* 터치 identifier → 그 손가락이 떨어질 때 실행할 해제 함수 */
+    const btnResetters = [];
     function bindBtn(id, onDown, onUp) {
       const b = document.getElementById(id); if (!b) return;
-      b.addEventListener('pointerdown', e => {
-        e.preventDefault(); e.stopPropagation();
-        if (M4.screen !== 'play' || M4UI.isBlocking()) return;
+      const held = new Set();
+      function press(key) {
+        if (M4.screen !== 'play' || M4UI.isBlocking()) return false;
         Snd.init();
+        held.add(key);
         b.classList.add('down');
         if (onDown) onDown();
+        return true;
+      }
+      function release(key) {
+        if (key === undefined) held.clear();
+        else if (!held.has(key)) return;
+        else held.delete(key);
+        if (held.size === 0) { b.classList.remove('down'); if (onUp) onUp(); }
+      }
+      /* 터치: Touch Events (손가락마다 identifier로 따로 추적) */
+      b.addEventListener('touchstart', e => {
+        if (e.cancelable) e.preventDefault();
+        e.stopPropagation();
+        for (const t of e.changedTouches) {
+          if (press('t' + t.identifier)) touchButtons.set(t.identifier, release);
+        }
+      }, { passive: false });
+      b.addEventListener('touchmove', e => { if (e.cancelable) e.preventDefault(); }, { passive: false });
+      /* 마우스·펜: Pointer Events (터치는 touchstart에서 처리하므로 중복 안 되게 건너뜀) */
+      b.addEventListener('pointerdown', e => {
+        if (e.pointerType === 'touch') return;
+        if (e.pointerType === 'mouse' && e.button !== 0) return;
+        e.preventDefault(); e.stopPropagation();
+        if (!press('p' + e.pointerId)) return;
+        try { b.setPointerCapture(e.pointerId); } catch (err) { }
       });
-      const up = e => { b.classList.remove('down'); if (onUp) onUp(); };
-      b.addEventListener('pointerup', up);
-      b.addEventListener('pointercancel', up);
-      b.addEventListener('pointerleave', up);
+      const ptrRelease = e => { if (e.pointerType !== 'touch') release('p' + e.pointerId); };
+      b.addEventListener('pointerup', ptrRelease);
+      b.addEventListener('pointercancel', ptrRelease);
+      b.addEventListener('lostpointercapture', ptrRelease);
       b.addEventListener('contextmenu', e => e.preventDefault());
+      btnResetters.push(() => release(undefined));
     }
     bindBtn('mAtk', () => { touchAtk = true; M4.activeAttack(null); }, () => { touchAtk = false; });
     bindBtn('mDash', () => M4.heroDash());
     bindBtn('mSkill1', () => M4.useSkill(0));
     bindBtn('mSkill2', () => M4.useSkill(1));
+
+    /* 손가락이 떨어지면: 그 손가락이 잡고 있던 조이스틱·버튼만 정리 (다른 손가락은 그대로 유지) */
+    function onTouchEnd(e) {
+      for (const t of e.changedTouches) {
+        if (joy.active && joy.pid === 't' + t.identifier) joyRelease();
+        const rel = touchButtons.get(t.identifier);
+        if (rel) { touchButtons.delete(t.identifier); rel('t' + t.identifier); }
+      }
+    }
+    global.addEventListener('touchend', onTouchEnd);
+    global.addEventListener('touchcancel', onTouchEnd);
+
+    /* HUD 버튼(슈퍼 퀴즈·상점)은 click으로 동작하지만, 다른 손가락이 화면을 누르고 있으면
+       브라우저가 click을 보내 주지 않아요(멀티터치 중 탭). 조이스틱을 잡은 채 두 번째 손가락으로
+       눌러도 바로 반응하도록 터치는 touchstart에서 처리하고 뒤따르는 click은 막아요. */
+    function bindHudTouch(id, fn) {
+      const el = document.getElementById(id); if (!el) return;
+      el.addEventListener('touchstart', e => {
+        if (e.cancelable) e.preventDefault();
+        e.stopPropagation();
+        fn();
+      }, { passive: false });
+    }
+    bindHudTouch('superBtn', () => {
+      if (M4.screen === 'play' && M4.superReady && !M4UI.isQuizOpen() && !M4UI.isBlocking()) { Snd.init(); M4.triggerSuperQuiz(); }
+    });
+    bindHudTouch('btnShop', () => {
+      if (M4.screen === 'play' && !M4UI.isQuizOpen() && !M4UI.isBlocking()) { Snd.init(); M4UI.openShop('cos', M4.nearNpc); }
+    });
+    bindHudTouch('prompt', () => {
+      if (M4.screen === 'play' && !M4UI.isQuizOpen() && !M4UI.isBlocking() && M4.nearNpc) { Snd.init(); M4UI.openShop(M4.nearNpc.kind === 'forge' ? 'magic' : 'cos', M4.nearNpc); }
+    });
+
+    /* 화면 밖으로 나가거나 포커스를 잃으면 모든 입력 해제 */
+    function releaseAllInput() {
+      for (const k in keys) keys[k] = false;
+      mouseDown = false; touchAtk = false;
+      joyRelease(); touchButtons.clear(); btnResetters.forEach(f => f());
+    }
 
     /* ---------- 화면 밖으로 나가면 입력 해제 + 저장 ---------- */
     const flushSave = () => { try { if (M4.screen === 'play') M4.persist(); } catch (e) { } };
@@ -235,9 +336,11 @@
     global.addEventListener('beforeunload', flushSave);
     global.addEventListener('resize', resize);
     document.addEventListener('visibilitychange', () => {
-      if (document.hidden) { for (const k in keys) keys[k] = false; mouseDown = false; touchAtk = false; joyEnd({}); }
+      if (document.hidden) releaseAllInput();
       lastT = performance.now() / 1000;
     });
+    /* iOS Safari 핀치 확대 제스처가 조이스틱·버튼 터치를 가로채지 않게 */
+    document.addEventListener('gesturestart', e => e.preventDefault());
   }
 
   function boot() {
