@@ -292,7 +292,7 @@ h1{font-size:clamp(32px,6vw,52px);color:#fff;-webkit-text-stroke:2px #14532d;
   background-image:radial-gradient(circle at 50% 42%,#fff 0 7px,rgba(0,0,0,.35) 8px,transparent 10px);background-size:46px 46px}
 #world .path{position:absolute;background:rgba(255,244,200,.55);border-radius:30px;pointer-events:none}
 #world .zoneTint{position:absolute;border-radius:60px;pointer-events:none}
-#world .wdecor{position:absolute;text-align:center;pointer-events:none;filter:drop-shadow(0 6px 4px rgba(0,0,0,.25))}
+#world .wdecor{position:absolute;text-align:center;pointer-events:none}
 #world .wdecor .plat{display:block;margin:2px auto 0;width:74px;height:20px;border-radius:6px;
   background:linear-gradient(180deg,#7ee787 0 36%,#a9743f 36%);box-shadow:0 5px 0 rgba(0,0,0,.25)}
 #spawnPad{position:absolute;width:170px;height:170px;border-radius:28px;background:rgba(255,255,255,.35);
@@ -319,21 +319,22 @@ h1{font-size:clamp(32px,6vw,52px);color:#fff;-webkit-text-stroke:2px #14532d;
 .monSprite.stunned .bob{filter:grayscale(.6) brightness(1.25)}
 .monSprite.hit .bob{animation:hitFlash .28s}
 .chestSprite{z-index:11}
-.chestSprite .chestEmoji{font-size:58px;line-height:1;filter:drop-shadow(0 6px 5px rgba(0,0,0,.35))}
+.chestSprite .chestEmoji{font-size:58px;line-height:1}
 .chestSprite .glow{position:absolute;left:50%;top:38%;width:110px;height:110px;transform:translate(-50%,-50%);
   border-radius:50%;background:radial-gradient(circle,rgba(255,217,77,.75),transparent 70%);animation:auraPulse 1.2s infinite;z-index:-1}
 .chestSprite.opened{opacity:.45;filter:grayscale(.8)}
 .chestSprite.opened .glow{display:none}
 .chestSprite .sname{background:rgba(122,82,0,.72)}
-.dropEl{position:absolute;left:0;top:0;font-size:30px;z-index:13;pointer-events:none;will-change:transform;
-  filter:drop-shadow(0 3px 3px rgba(0,0,0,.35))}
+.dropEl{position:absolute;left:0;top:0;font-size:30px;z-index:13;pointer-events:none;will-change:transform}
 #spriteHero{z-index:14}
 #spriteHero.invuln .bob{opacity:.4}
+#spriteHero.running .bob{animation:runBob .3s ease-in-out infinite}
+@keyframes runBob{0%,100%{margin-top:0}50%{margin-top:-10px}}
 #spritePet{z-index:13}
 #fxLayer{position:absolute;inset:0;pointer-events:none;z-index:16}
-.proj{position:absolute;left:0;top:0;font-size:32px;pointer-events:none;will-change:transform;filter:drop-shadow(0 0 8px rgba(255,180,0,.95))}
-.proj.meteor{font-size:68px;filter:drop-shadow(0 0 20px #ff8a00)}
-.proj.eshot{font-size:28px;filter:drop-shadow(0 0 9px #ff3b30)}
+.proj{position:absolute;left:0;top:0;font-size:32px;pointer-events:none;will-change:transform}
+.proj.meteor{font-size:68px}
+.proj.eshot{font-size:28px}
 .arenaFloat{position:absolute;font-weight:900;font-size:30px;color:#e84e4e;text-shadow:0 2px 0 #fff;pointer-events:none;animation:floatUp 1s forwards;white-space:nowrap;z-index:20}
 .arenaFloat.crit{font-size:44px;color:#ff8a00;text-shadow:0 2px 0 #fff,0 0 14px #ffd94d}
 .arenaFloat.gain{color:#f5b301;font-size:24px}
@@ -457,7 +458,7 @@ body:not(.battle-on) #rankBar3{display:none!important}
 <div id="app">
   <div id="home">
     <h1>🧱 퀘스트 BLOX</h1>
-    <div class="sub">블록 월드에서 4학년 수학·사회·과학·국어 모험! 문제를 맞히면 공격! <span style="opacity:.75">v18 · 왼쪽 아무 데나 눌러서 이동! 사냥하면서 탐험해요! 총 45스테이지</span></div>
+    <div class="sub">블록 월드에서 4학년 수학·사회·과학·국어 모험! 문제를 맞히면 공격! <span style="opacity:.75">v19 · 시원하게 달려요! 사냥하면서 탐험해요! 총 45스테이지</span></div>
     <div id="currencyBar"></div>
     <div class="card">
       <div class="profile">
@@ -2937,10 +2938,10 @@ function arenaLoop(now){
     AR.dashCd=Math.max(0,AR.dashCd-dt);AR.atkCd=Math.max(0,AR.atkCd-dt);
     if(atkHeldNow())arenaAttack(); /* 공격 꾹 누르기: 이동 중에도 쿨타임 끝나면 바로 연속 공격 */
     AR.invuln=Math.max(0,AR.invuln-dt);
-    let speed=435;
-    if(AR.dashT>0){AR.dashT-=dt;speed=980;ix=AR.moveX;iy=AR.moveY;
+    let speed=575;
+    if(AR.dashT>0){AR.dashT-=dt;speed=1180;ix=AR.moveX;iy=AR.moveY;
       if(Math.random()<.6)arenaFloat(AR.hx+ri(-16,16),AR.hy-80,'💨','','rgba(255,255,255,.9)');}
-    const vacc=1-Math.exp(-dt*16);
+    const vacc=1-Math.exp(-dt*((ix||iy)?30:26)); /* 즉각 반응: 가속·정지 모두 빠르게 */
     AR.vx=((AR.vx||0)+(ix*speed-(AR.vx||0))*vacc);
     AR.vy=((AR.vy||0)+(iy*speed-(AR.vy||0))*vacc);
     AR.hx+=(AR.vx+AR.knockX)*dt;AR.hy+=(AR.vy+AR.knockY)*dt;
@@ -2948,7 +2949,7 @@ function arenaLoop(now){
     AR.hx=Math.max(64,Math.min(WORLD_W-64,AR.hx));
     AR.hy=Math.max(110,Math.min(WORLD_H-44,AR.hy));
     /* 펫 동행 + 자동 공격 */
-    const ptx=AR.hx-AR.face*66,pty=AR.hy+30,pf=1-Math.exp(-dt*5.5);
+    const ptx=AR.hx-AR.face*66,pty=AR.hy+30,pf=1-Math.exp(-dt*10);
     AR.px+=(ptx-AR.px)*pf;AR.py+=(pty-AR.py)*pf;
     AR.petShootT-=dt;
     if(AR.petShootT<=0){
@@ -2995,7 +2996,7 @@ function arenaLoop(now){
         if(m.stunT<=0&&!m.shielded){m.el.classList.remove('stunned');m.orbEl.style.display='none';}
       }else if(dist<370||(m.aggro&&dist<640)){
         m.aggro=true;
-        const desired=m.boss?118:58,sp=m.boss?104:126;
+        const desired=m.boss?118:58,sp=m.boss?124:152;
         if(dist>desired){mvx=ux*sp;mvy=uy*sp;}
         else if(dist<desired-34){mvx=-ux*sp*.5;mvy=-uy*sp*.5;}
         if(m.boss){
@@ -3030,7 +3031,7 @@ function arenaLoop(now){
           if(m.wanderT<=0){m.wanderT=2.4+Math.random()*2;
             m.tx=m.homeX+ri(-170,170);m.ty=m.homeY+ri(-130,130);}
           const wx=m.tx-m.x,wy=m.ty-m.y,wd=Math.hypot(wx,wy);
-          if(wd>14){mvx=wx/wd*46;mvy=wy/wd*46;}
+          if(wd>14){mvx=wx/wd*60;mvy=wy/wd*60;}
         }
         if(m.boss)m.shootT=Math.max(m.shootT,1.2);
       }
@@ -3089,20 +3090,26 @@ function arenaLoop(now){
   }
   /* 배치 + 카메라 (주인공 중앙) */
   const portrait=vh>vw;
-  placeSprite(AR.heroEl,AR.hx,AR.hy+Math.sin(AR.t*7)*2.5,AR.face);
-  placeSprite(AR.petEl,AR.px,AR.py+Math.sin(AR.t*8.5)*4,AR.face);
-  AR.mons.forEach(m=>{if(!m.dead)placeSprite(m.el,m.x,m.y+Math.sin(AR.t*4.4+m.idx)*3,m.face);});
+  const spdNow=Math.hypot(AR.vx||0,AR.vy||0);
+  const running=spdNow>60;
+  if(AR._running!==running){AR._running=running;AR.heroEl.classList.toggle('running',running);}
+  placeSprite(AR.heroEl,AR.hx,AR.hy,AR.face);
+  placeSprite(AR.petEl,AR.px,AR.py+Math.sin(AR.t*9)*3,AR.face);
+  AR.mons.forEach(m=>{if(m.dead)return;
+    const onScr=Math.abs(m.x-AR.hx)<vw*.75+180&&Math.abs(m.y-AR.hy)<vh*.75+180;
+    if(m._onScr!==onScr){m._onScr=onScr;m.el.style.visibility=onScr?'visible':'hidden';}
+    if(onScr)placeSprite(m.el,m.x,m.y+Math.sin(AR.t*4.4+m.idx)*3,m.face);});
   const focusX=vw*.5,focusY=portrait?vh*.56:vh*.54;
   const clampCam=(v,world,view)=>{const lo=Math.min(0,world-view),hi=Math.max(0,world-view);return Math.max(lo,Math.min(hi,v));};
-  const tx=clampCam(AR.hx-focusX,WORLD_W,vw);
-  const ty=clampCam(AR.hy-focusY,WORLD_H,vh);
-  const cf=1-Math.exp(-dt*11);
+  const tx=clampCam(AR.hx+(AR.vx||0)*.13-focusX,WORLD_W,vw);
+  const ty=clampCam(AR.hy+(AR.vy||0)*.1-focusY,WORLD_H,vh);
+  const cf=1-Math.exp(-dt*26); /* 카메라 지연 최소화 */
   AR.camX+=(tx-AR.camX)*cf;AR.camY+=(ty-AR.camY)*cf;
   $('world').style.transform='translate('+(-AR.camX)+'px,'+(-AR.camY)+'px)';
   /* 미니맵 */
   const mm=$('minimap');
   AR.mmT=(AR.mmT||0)-dt;
-  if(mm&&AR.mmT<=0){AR.mmT=.15;
+  if(mm&&AR.mmT<=0){AR.mmT=.25;
     let dots='<span class="dot" style="left:'+(AR.hx/WORLD_W*100).toFixed(1)+'%;top:'+(AR.hy/WORLD_H*100).toFixed(1)+'%;background:#38c8ff"></span>';
     AR.chests.forEach(c=>{if(!c.opened)dots+='<span class="dot chest" style="left:'+(c.x/WORLD_W*100).toFixed(1)+'%;top:'+(c.y/WORLD_H*100).toFixed(1)+'%;background:#ffd94d"></span>';});
     AR.mons.forEach(m=>{if(!m.dead)dots+='<span class="dot'+(m.boss?' boss':'')+'" style="left:'+(m.x/WORLD_W*100).toFixed(1)+'%;top:'+(m.y/WORLD_H*100).toFixed(1)+'%;background:'+(m.boss?'#ffd94d':'#ff5c5c')+'"></span>';});
@@ -3139,14 +3146,20 @@ function resetBattleInput(){
   const joyMove=e=>{
     if(!AR)return;
     /* 플로팅 조이스틱: 손가락 닿은 곳이 중심. 작은 기울기에도 시원하게 움직인다 */
-    const o=IN.joyOrigin||{x:e.clientX,y:e.clientY};
-    const dx=e.clientX-o.x,dy=e.clientY-o.y;
-    const len=Math.hypot(dx,dy),max=52;
+    let o=IN.joyOrigin||{x:e.clientX,y:e.clientY};
+    let dx=e.clientX-o.x,dy=e.clientY-o.y;
+    let len=Math.hypot(dx,dy);const max=44;
     const ux=len?dx/len:0,uy=len?dy/len:0;
+    if(len>max){ /* 베이스가 손가락을 따라와 방향 전환이 즉각 된다 */
+      o={x:e.clientX-ux*max,y:e.clientY-uy*max};IN.joyOrigin=o;
+      const r=joy.getBoundingClientRect();
+      joy.style.left=(o.x-r.width/2)+'px';joy.style.top=(o.y-r.height/2)+'px';joy.style.bottom='auto';
+      dx=e.clientX-o.x;dy=e.clientY-o.y;len=max;
+    }
     setKnob(ux*Math.min(len,max),uy*Math.min(len,max));
     const jl=Math.min(1,len/max);
-    if(jl<.06){AR.joyX=0;AR.joyY=0;return;}
-    const mag=Math.min(1,.52+(jl-.06)*.85);
+    if(jl<.04){AR.joyX=0;AR.joyY=0;return;}
+    const mag=Math.min(1,.84+jl*.24); /* 조금만 밀어도 거의 최고 속도 */
     AR.joyX=ux*mag;AR.joyY=uy*mag;
   };
   const joyHome=()=>{
@@ -3220,7 +3233,9 @@ function resetBattleInput(){
     else if(role==='pet')petSkill();
   },{passive:false});
   window.addEventListener('pointermove',e=>{
-    if(IN.pointers.get(e.pointerId)==='joy'){e.preventDefault();joyMove(e);}
+    if(IN.pointers.get(e.pointerId)==='joy'){e.preventDefault();
+      const cs=e.getCoalescedEvents?e.getCoalescedEvents():null;
+      joyMove(cs&&cs.length?cs[cs.length-1]:e);}
   },{passive:false});
   const endPointer=e=>{
     const role=IN.pointers.get(e.pointerId);
