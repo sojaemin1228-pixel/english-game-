@@ -597,17 +597,19 @@
     const price = (M4.priceOf ? M4.priceOf(cat, it.id) : it.price) || it.price || {};
     const deal = (!owned && M4.dealOf) ? M4.dealOf(cat, it.id) : null;
     const ok = M4.afford(price);
+    const locked = !owned && cat !== 'pet' && !!it.lv && (Number(M4.save.level) || 1) < it.lv;
     let btn;
     if (equipped) btn = `<button type="button" class="ic-btn on" disabled>✓ 장착 중</button>`;
     else if (owned) btn = `<button type="button" class="ic-btn" data-act="buyItem" data-cat="${cat}" data-id="${it.id}">장착하기</button>`;
+    else if (locked) btn = `<button type="button" class="ic-btn poor" disabled data-locked="Lv.${it.lv}">🔒 Lv.${it.lv} 필요</button>`;
     else btn = `<button type="button" class="ic-btn ${ok ? '' : 'poor'}" data-act="buyItem" data-cat="${cat}" data-id="${it.id}">구매하기</button>`;
     const petLv = (cat === 'pet' && owned && it.id !== 'p0' && M4.petLvOf) ? M4.petLvOf(it.id) : 0;
     const petStage = petLv ? M4.petStage(petLv) : 0;
-    return `<div class="item-card ${equipped ? 'equipped' : ''}" style="--rc:${rar.color}" data-card="${cat}:${it.id}">
+    return `<div class="item-card rar-${it.rarity || 'common'} ${equipped ? 'equipped' : ''} ${locked ? 'locked' : ''}" style="--rc:${rar.color}" data-card="${cat}:${it.id}">
       ${equipped ? '<span class="ic-badge">장착 중</span>' : (owned ? '<span class="ic-badge" style="background:#64748b">보유</span>' : (deal ? '<span class="ic-badge" style="background:#f59e0b">오늘 -' + deal.off + '%</span>' : ''))}
       <div class="ic-icon">${it.icon}</div>
       <div class="ic-name">${esc(it.name)}</div>
-      <div class="ic-rar">${rar.name}${petLv ? ' · Lv.' + petLv + (petStage === 2 ? ' ✨각성' : petStage === 1 ? ' 🌈진화' : '') : ''}</div>
+      <div class="ic-rar">${rar.name}${(cat !== 'pet' && it.lv) ? ' · Lv.' + it.lv : ''}${petLv ? ' · Lv.' + petLv + (petStage === 2 ? ' ✨각성' : petStage === 1 ? ' 🌈진화' : '') : ''}</div>
       ${it.desc ? `<div class="ic-desc">${esc(it.desc)}</div>` : ''}
       ${!owned && !isFree(price) ? `<div class="ic-price ${ok ? '' : 'no'}">${deal ? `<s style="opacity:.55">${priceHTML(it.price)}</s> ` : ''}${priceHTML(price)}</div>` : '<div class="ic-price">&nbsp;</div>'}
       ${btn}
@@ -729,7 +731,18 @@
       <span class="stat-pill">🧲 자석 범위<b>${Math.round(st.magnet)}</b></span>
       <span class="stat-pill">💨 대시 쿨<b>${st.dashCd.toFixed(1)}초</b></span>
     </div>`;
-    return strip + D.EQUIP_KEYS.map(k => {
+    const spPills = [];
+    if (st.fire) spPills.push(`<span class="stat-pill">🔥 화염 추가타<b>${Math.round(st.fire * 100)}%</b></span>`);
+    if (st.chain) spPills.push(`<span class="stat-pill">⚡ 번개 연쇄<b>${Math.round(st.chain * 100)}%</b></span>`);
+    if (st.lifesteal) spPills.push(`<span class="stat-pill">🩸 흡혈<b>${Math.round(st.lifesteal * 100)}%</b></span>`);
+    if (st.thorns) spPills.push(`<span class="stat-pill">🌵 가시 반사<b>${Math.round(st.thorns * 100)}%</b></span>`);
+    if (st.bossDmg) spPills.push(`<span class="stat-pill">👑 보스 피해<b>+${Math.round(st.bossDmg * 100)}%</b></span>`);
+    if (st.atkSpd) spPills.push(`<span class="stat-pill">💨 공격속도<b>+${Math.round(st.atkSpd * 100)}%</b></span>`);
+    if (st.cdr) spPills.push(`<span class="stat-pill">🌀 쿨감<b>-${Math.round(st.cdr * 100)}%</b></span>`);
+    if (st.xpBonus) spPills.push(`<span class="stat-pill">📘 XP 보너스<b>+${Math.round(st.xpBonus * 100)}%</b></span>`);
+    if (st.coinBonus) spPills.push(`<span class="stat-pill">🪙 코인 보너스<b>+${Math.round(st.coinBonus * 100)}%</b></span>`);
+    const strip2 = spPills.length ? `<div class="stat-strip">${spPills.join('')}</div>` : '';
+    return `<div class="shop-hero-note">⚔️ <b>v18 장비 50종</b> — 일반→신화 5등급 · 요구 레벨 Lv.1~44 · 화염 추가타·번개 연쇄·흡혈·가시 반사·보스 피해↑ 같은 특수효과가 실제 전투에 반영돼요!</div>` + strip + strip2 + D.EQUIP_KEYS.map(k => {
       const info = D.EQUIP_INFO[k];
       return `<div class="shop-sec"><div class="sec-title">${info.icon} ${info.name} <small>${info.statName}이 실제로 올라가요</small></div>
         <div class="shop-grid">${D.EQUIPMENT[k].map(it => itemCard(k, it)).join('')}</div></div>`;

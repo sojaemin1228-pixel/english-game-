@@ -549,7 +549,7 @@
       const enemies = [];
       for (const e of M4.enemies) {
         if (enemies.length >= 90) break;
-        enemies.push({ u: e.uid, k: e.kind, x: Math.round(e.x), y: Math.round(e.y), h: Math.round(Math.max(0, e.hp)), m: e.maxHp, s: e.shielded ? 1 : 0, p: e.phaseIdx || 0, f: e.flash > 0.02 ? 1 : 0, fc: e.facing || 1, fr: e.freeze > 0.05 ? 1 : 0, st: e.stun > 0.05 ? 1 : 0 });
+        enemies.push({ u: e.uid, k: e.kind, x: Math.round(e.x), y: Math.round(e.y), h: Math.round(Math.max(0, e.hp)), m: e.maxHp, s: e.shielded ? 1 : 0, p: e.phaseIdx || 0, f: e.flash > 0.02 ? 1 : 0, fc: e.facing || 1, fr: e.freeze > 0.05 ? 1 : 0, st: e.stun > 0.05 ? 1 : 0, l: e.lv || 1, nm: e.named ? 1 : 0 });
       }
       const drops = [];
       for (const d of M4.drops) { if (drops.length >= 60) break; drops.push([d.id, DROP_TYPES.indexOf(d.type), Math.round(d.x), Math.round(d.y), d.value]); }
@@ -756,11 +756,11 @@
         if (M4.quizStreak > stats.bestStreak) stats.bestStreak = M4.quizStreak;
       } else { M4.quizStreak = 0; M4.save.streakClaimed = 0; }
       if (res.correct) {
-        if (res.trigger === 'super') M4.addXp(55 + Math.min(40, M4.quizStreak * 5));
-        else if (res.trigger === 'chest') M4.addXp(24);
-        else if (res.trigger === 'altar') M4.addXp(36);
-        else if (res.trigger === 'shield') M4.addXp(30);
-      } else M4.addXp(5);
+        if (res.trigger === 'super') M4.addXp(M4.quizXp ? M4.quizXp('super', M4.quizStreak) : 55 + Math.min(40, M4.quizStreak * 5));
+        else if (res.trigger === 'chest') M4.addXp(M4.quizXp ? M4.quizXp('chest') : 24);
+        else if (res.trigger === 'altar') M4.addXp(M4.quizXp ? M4.quizXp('altar') : 36);
+        else if (res.trigger === 'shield') M4.addXp(M4.quizXp ? M4.quizXp('shield') : 30);
+      } else M4.addXp(M4.quizXp ? M4.quizXp('wrong') : 5);
       this.sendGuestMsg({
         k: 'qr', tr: res.trigger, ok: res.correct ? 1 : 0,
         eu: ctx.enemy ? ctx.enemy.uid : ctx.enemyUid,
@@ -947,10 +947,14 @@
         let e = this.eMirror.get(es.u);
         if (!e) {
           const def = D.MONSTERS[es.k];
+          const mlv = es.l || (def && def.lv) || 1;
+          const mnm = !!es.nm;
           e = {
-            uid: es.u, kind: es.k, def: def || { r: 26, color: '#f87171', name: es.k }, name: def ? def.name : es.k,
+            uid: es.u, kind: es.k, def: def || { r: 26, color: '#f87171', name: es.k }, name: mnm ? '우두머리 ' + (def ? def.name : es.k) : (def ? def.name : es.k),
+            lv: mlv, baseLv: (def && def.lv) || 1, named: mnm,
             x: es.x, y: es.y, _tx: es.x, _ty: es.y, r: def ? def.r : 26, hp: es.h, maxHp: es.m, hpLag: es.h,
-            shielded: !!es.s, phaseIdx: es.p || 0, elite: !!(def && def.elite), boss: !!(def && def.boss), passive: !!(def && def.passive),
+            shielded: !!es.s, phaseIdx: es.p || 0, elite: !!(def && (def.elite || mnm)), boss: !!(def && def.boss), passive: !!(def && def.passive),
+            aiType: def ? (def.ai || undefined) : undefined, hoverH: 0, hopH: 0, ghosts: [],
             flash: es.f ? 0.14 : 0, freeze: es.fr ? 0.3 : 0, stun: es.st ? 0.3 : 0, facing: es.fc || 1,
             spawnT: 0, animT: Math.random() * 10, windupT: 0, invulnT: 0, dead: false
           };

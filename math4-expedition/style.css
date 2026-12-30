@@ -670,3 +670,12 @@ body.shop-open #toastLayer { top: 120px; }
 .item-card.pet-card .ic-btn.feed.poor { background: #475569; box-shadow: 0 3px 0 #1e293b; color: #cbd5e1; }
 .item-card.pet-card .ic-btn small { font-size: 10px; font-weight: 700; opacity: .95; }
 .item-card.pet-card .ic-hint { font-size: 10.5px; color: #fbbf24; font-weight: 800; }
+
+/* ===== v18: 신화 등급 · 요구 레벨 잠금 카드 ===== */
+.item-card.rar-mythic { box-shadow: 0 0 18px rgba(255, 95, 162, .5), inset 0 0 24px rgba(255, 95, 162, .16); border-color: #ff5fa2; }
+.item-card.rar-mythic .ic-icon { animation: legendPulse 1.4s ease-in-out infinite; }
+.item-card.rar-mythic .ic-rar { text-shadow: 0 0 8px rgba(255, 95, 162, .8); }
+.item-card.locked { opacity: .72; filter: saturate(.65); }
+.item-card.locked .ic-btn.poor { background: #334155; }
+.gacha-stage.rar-mythic .gc-back, .gacha-stage.rar-mythic .gc-front { border-color: #ff5fa2; box-shadow: 0 0 50px rgba(255, 95, 162, .6), 0 16px 40px rgba(0, 0, 0, .55); }
+.gacha-tag.rar-mythic { background: linear-gradient(180deg, #ffd6e7, #ff5fa2); box-shadow: 0 4px 0 #9d174d; }

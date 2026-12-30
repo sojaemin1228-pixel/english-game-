@@ -10,7 +10,8 @@
     common: { id: 'common', name: '일반', color: '#94a3b8', bg: 'rgba(148,163,184,.16)' },
     rare:   { id: 'rare',   name: '희귀', color: '#38bdf8', bg: 'rgba(56,189,248,.16)' },
     epic:   { id: 'epic',   name: '영웅', color: '#c084fc', bg: 'rgba(192,132,252,.16)' },
-    legend: { id: 'legend', name: '전설', color: '#fbbf24', bg: 'rgba(251,191,36,.18)' }
+    legend: { id: 'legend', name: '전설', color: '#fbbf24', bg: 'rgba(251,191,36,.18)' },
+    mythic: { id: 'mythic', name: '신화', color: '#ff5fa2', bg: 'rgba(255,95,162,.2)' }
   };
 
   /* ------------------------------------------------------------- 직업 3종 */
@@ -226,133 +227,235 @@
     ]
   };
 
-  /* ------------------------------------------------------------- 장비 */
+  /* ------------------------------------------------------------- 장비 (v18: 4부위 50종 · 일반→신화 5등급 · 요구 레벨) */
   const EQUIP_KEYS = ['weapon', 'shield', 'boots', 'ring'];
   const EQUIP_INFO = {
     weapon: { name: '무기', icon: '⚔️', statName: '공격력' },
-    shield: { name: '방패', icon: '🛡️', statName: '체력·방어' },
+    shield: { name: '방어구', icon: '🛡️', statName: '체력·방어' },
     boots:  { name: '신발', icon: '👟', statName: '이동속도' },
-    ring:   { name: '반지', icon: '💍', statName: '크리티컬·자석' }
+    ring:   { name: '장신구', icon: '💍', statName: '크리티컬·자석' }
   };
+  /* stats 키: atk·hp·def·spd·crit·magnet·dashCd(기존) + v18 특수효과
+     critDmg(치명타 피해↑) fire(화염 추가타) chain(번개 연쇄) lifesteal(흡혈) thorns(반사)
+     bossDmg(보스·엘리트 추가 피해) atkSpd(공격속도) cdr(스킬 쿨감) xpBonus·coinBonus */
   const EQUIPMENT = {
     weapon: [
-      { id: 'w0', name: '나무 검', icon: '🗡️', price: {}, rarity: 'common', stats: {}, desc: '초보 모험가의 기본 무기' },
-      { id: 'w1', name: '강철 검', icon: '⚔️', price: { coins: 80 }, rarity: 'common', stats: { atk: 4 }, desc: '공격력 +4' },
-      { id: 'w2', name: '마법 지팡이', icon: '🪄', price: { coins: 130 }, rarity: 'rare', stats: { atk: 6 }, desc: '공격력 +6' },
-      { id: 'w3', name: '바람의 활', icon: '🏹', price: { coins: 130 }, rarity: 'rare', stats: { atk: 4, crit: 0.06 }, desc: '공격력 +4 · 크리티컬 +6%' },
-      { id: 'w4', name: '성기사의 창', icon: '🔱', price: { coins: 220 }, rarity: 'epic', stats: { atk: 8, crit: 0.03 }, desc: '공격력 +8 · 크리티컬 +3%' },
-      { id: 'w5', name: '용의 이빨 대검', icon: '🐲', price: { coins: 360 }, rarity: 'epic', stats: { atk: 11, crit: 0.05 }, desc: '공격력 +11 · 크리티컬 +5%' },
-      { id: 'w6', name: '별빛 홀', icon: '🌟', price: { coins: 480 }, rarity: 'legend', stats: { atk: 13, crit: 0.08 }, desc: '공격력 +13 · 크리티컬 +8%' },
-      { id: 'w7', name: '전설의 황금 검', icon: '✨', price: { coins: 650, gems: 10 }, rarity: 'legend', stats: { atk: 17, crit: 0.10 }, desc: '공격력 +17 · 크리티컬 +10%' }
+      { id: 'w0', name: '나무 검', icon: '🗡️', lv: 1, price: {}, rarity: 'common', stats: {}, desc: '초보 모험가의 기본 무기' },
+      { id: 'w1', name: '강철 검', icon: '⚔️', lv: 2, price: { coins: 80 }, rarity: 'common', stats: { atk: 5 }, desc: '공격력 +5' },
+      { id: 'w2', name: '마법 지팡이', icon: '🪄', lv: 4, price: { coins: 130 }, rarity: 'rare', stats: { atk: 7, cdr: 0.05 }, desc: '공격력 +7 · 스킬 쿨타임 -5%' },
+      { id: 'w3', name: '바람의 활', icon: '🏹', lv: 4, price: { coins: 130 }, rarity: 'rare', stats: { atk: 5, crit: 0.06, atkSpd: 0.10 }, desc: '공격력 +5 · 크리티컬 +6% · 공격속도 +10%' },
+      { id: 'w8', name: '사냥꾼의 단검', icon: '🔪', lv: 6, price: { coins: 180 }, rarity: 'common', stats: { atk: 9, crit: 0.03 }, desc: '공격력 +9 · 크리티컬 +3%' },
+      { id: 'w9', name: '룬의 철퇴', icon: '🔨', lv: 8, price: { coins: 260 }, rarity: 'rare', stats: { atk: 12, fire: 0.10 }, desc: '공격력 +12 · 화염 추가타 10%' },
+      { id: 'w4', name: '성기사의 창', icon: '🔱', lv: 10, price: { coins: 360 }, rarity: 'epic', stats: { atk: 16, crit: 0.04, bossDmg: 0.10 }, desc: '공격력 +16 · 크리티컬 +4% · 보스 피해 +10%' },
+      { id: 'w10', name: '서리 결정 창', icon: '❄️', lv: 14, price: { coins: 480 }, rarity: 'rare', stats: { atk: 20, crit: 0.04, atkSpd: 0.08 }, desc: '공격력 +20 · 크리티컬 +4% · 공격속도 +8%' },
+      { id: 'w5', name: '용의 이빨 대검', icon: '🐲', lv: 16, price: { coins: 620 }, rarity: 'epic', stats: { atk: 25, crit: 0.06, fire: 0.12 }, desc: '공격력 +25 · 크리티컬 +6% · 화염 추가타 12%' },
+      { id: 'w11', name: '번개의 창', icon: '⚡', lv: 20, price: { coins: 900, gems: 4 }, rarity: 'epic', stats: { atk: 32, chain: 0.30 }, desc: '공격력 +32 · 번개 연쇄 30%' },
+      { id: 'w6', name: '별빛 홀', icon: '🌟', lv: 22, price: { coins: 1300 }, rarity: 'legend', stats: { atk: 38, crit: 0.09, cdr: 0.10 }, desc: '공격력 +38 · 크리티컬 +9% · 스킬 쿨타임 -10%' },
+      { id: 'w12', name: '용암의 대검', icon: '🌋', lv: 26, price: { coins: 1700, gems: 6 }, rarity: 'legend', stats: { atk: 46, fire: 0.18, bossDmg: 0.15 }, desc: '공격력 +46 · 화염 추가타 18% · 보스 피해 +15%' },
+      { id: 'w7', name: '전설의 황금 검', icon: '✨', lv: 30, price: { coins: 2100, gems: 10 }, rarity: 'legend', stats: { atk: 54, crit: 0.12, bossDmg: 0.15 }, desc: '공격력 +54 · 크리티컬 +12% · 보스 피해 +15%' },
+      { id: 'w13', name: '성운의 별지팡이', icon: '🪐', lv: 34, price: { coins: 3200, gems: 16 }, rarity: 'mythic', stats: { atk: 66, crit: 0.10, chain: 0.35, cdr: 0.12 }, desc: '공격력 +66 · 크리티컬 +10% · 번개 연쇄 35% · 스킬 쿨타임 -12%' },
+      { id: 'w14', name: '혼돈의 낫', icon: '🌙', lv: 38, price: { coins: 4200, gems: 22 }, rarity: 'mythic', stats: { atk: 76, crit: 0.14, lifesteal: 0.04 }, desc: '공격력 +76 · 크리티컬 +14% · 흡혈 4%' },
+      { id: 'w15', name: '태초의 별빛 검', icon: '💫', lv: 44, price: { coins: 5600, gems: 30 }, rarity: 'mythic', stats: { atk: 92, crit: 0.16, bossDmg: 0.25, fire: 0.20 }, desc: '공격력 +92 · 크리티컬 +16% · 보스 피해 +25% · 화염 추가타 20%' }
     ],
     shield: [
-      { id: 'sh0', name: '없음', icon: '➖', price: {}, rarity: 'common', stats: {}, desc: '방패 없음' },
-      { id: 'sh1', name: '나무 방패', icon: '🪵', price: { coins: 50 }, rarity: 'common', stats: { hp: 15, def: 0.05 }, desc: '최대 HP +15 · 받는 피해 -5%' },
-      { id: 'sh2', name: '강철 방패', icon: '🛡️', price: { coins: 110 }, rarity: 'rare', stats: { hp: 30, def: 0.10 }, desc: '최대 HP +30 · 받는 피해 -10%' },
-      { id: 'sh3', name: '별빛 방패', icon: '💠', price: { coins: 240 }, rarity: 'epic', stats: { hp: 45, def: 0.14 }, desc: '최대 HP +45 · 받는 피해 -14%' },
-      { id: 'sh4', name: '용의 비늘 방패', icon: '🐉', price: { coins: 300, gems: 5 }, rarity: 'epic', stats: { hp: 70, def: 0.18 }, desc: '최대 HP +70 · 받는 피해 -18%' }
+      { id: 'sh0', name: '없음', icon: '➖', lv: 1, price: {}, rarity: 'common', stats: {}, desc: '방어구 없음' },
+      { id: 'sh1', name: '나무 방패', icon: '🪵', lv: 2, price: { coins: 50 }, rarity: 'common', stats: { hp: 20, def: 0.05 }, desc: '최대 HP +20 · 받는 피해 -5%' },
+      { id: 'sh5', name: '가죽 갑옷', icon: '🧥', lv: 4, price: { coins: 95 }, rarity: 'common', stats: { hp: 30, def: 0.06, spd: 4 }, desc: '최대 HP +30 · 받는 피해 -6% · 이동속도 +4' },
+      { id: 'sh2', name: '강철 방패', icon: '🛡️', lv: 6, price: { coins: 130 }, rarity: 'rare', stats: { hp: 42, def: 0.09 }, desc: '최대 HP +42 · 받는 피해 -9%' },
+      { id: 'sh6', name: '사슬 갑옷', icon: '⛓️', lv: 8, price: { coins: 200 }, rarity: 'rare', stats: { hp: 55, def: 0.10, thorns: 0.10 }, desc: '최대 HP +55 · 받는 피해 -10% · 가시 반사 10%' },
+      { id: 'sh3', name: '별빛 방패', icon: '💠', lv: 11, price: { coins: 320 }, rarity: 'epic', stats: { hp: 75, def: 0.13 }, desc: '최대 HP +75 · 받는 피해 -13%' },
+      { id: 'sh7', name: '룬 갑옷', icon: '🛡️', lv: 15, price: { coins: 520 }, rarity: 'epic', stats: { hp: 100, def: 0.15, thorns: 0.12 }, desc: '최대 HP +100 · 받는 피해 -15% · 가시 반사 12%' },
+      { id: 'sh4', name: '용의 비늘 방패', icon: '🐉', lv: 19, price: { coins: 760, gems: 5 }, rarity: 'epic', stats: { hp: 130, def: 0.18 }, desc: '최대 HP +130 · 받는 피해 -18%' },
+      { id: 'sh8', name: '성채의 수호 갑옷', icon: '🏰', lv: 23, price: { coins: 1150, gems: 6 }, rarity: 'legend', stats: { hp: 170, def: 0.20, thorns: 0.18 }, desc: '최대 HP +170 · 받는 피해 -20% · 가시 반사 18%' },
+      { id: 'sh9', name: '황금 기사 갑옷', icon: '🥇', lv: 28, price: { coins: 1600, gems: 8 }, rarity: 'legend', stats: { hp: 215, def: 0.22, bossDmg: 0.10 }, desc: '최대 HP +215 · 받는 피해 -22% · 보스 피해 +10%' },
+      { id: 'sh10', name: '별빛 수호 갑옷', icon: '🌌', lv: 33, price: { coins: 2400, gems: 14 }, rarity: 'mythic', stats: { hp: 265, def: 0.24, cdr: 0.06 }, desc: '최대 HP +265 · 받는 피해 -24% · 스킬 쿨타임 -6%' },
+      { id: 'sh11', name: '신화의 용린 갑옷', icon: '🐲', lv: 40, price: { coins: 3900, gems: 22 }, rarity: 'mythic', stats: { hp: 335, def: 0.28, thorns: 0.25 }, desc: '최대 HP +335 · 받는 피해 -28% · 가시 반사 25%' }
     ],
     boots: [
-      { id: 'bt0', name: '초보 장화', icon: '🥾', price: {}, rarity: 'common', stats: {}, desc: '기본 장화' },
-      { id: 'bt1', name: '가죽 장화', icon: '👟', price: { coins: 60 }, rarity: 'common', stats: { spd: 22 }, desc: '이동속도 +22' },
-      { id: 'bt2', name: '바람 장화', icon: '🌬️', price: { coins: 120 }, rarity: 'rare', stats: { spd: 38 }, desc: '이동속도 +38' },
-      { id: 'bt3', name: '번개 장화', icon: '👢', price: { coins: 240 }, rarity: 'epic', stats: { spd: 55, dashCd: 0.15 }, desc: '이동속도 +55 · 대시 쿨타임 -15%' },
-      { id: 'bt4', name: '천둥 신발', icon: '⚡', price: { coins: 420 }, rarity: 'legend', stats: { spd: 75, dashCd: 0.25 }, desc: '이동속도 +75 · 대시 쿨타임 -25%' }
+      { id: 'bt0', name: '초보 장화', icon: '🥾', lv: 1, price: {}, rarity: 'common', stats: {}, desc: '기본 장화' },
+      { id: 'bt1', name: '가죽 장화', icon: '👟', lv: 2, price: { coins: 60 }, rarity: 'common', stats: { spd: 22 }, desc: '이동속도 +22' },
+      { id: 'bt2', name: '바람 장화', icon: '🌬️', lv: 5, price: { coins: 130 }, rarity: 'rare', stats: { spd: 38, dashCd: 0.05 }, desc: '이동속도 +38 · 대시 쿨타임 -5%' },
+      { id: 'bt5', name: '사냥꾼의 부츠', icon: '🥾', lv: 8, price: { coins: 200 }, rarity: 'common', stats: { spd: 36, dashCd: 0.08, atkSpd: 0.05 }, desc: '이동속도 +36 · 대시 쿨타임 -8% · 공격속도 +5%' },
+      { id: 'bt3', name: '번개 장화', icon: '👢', lv: 11, price: { coins: 280 }, rarity: 'epic', stats: { spd: 52, dashCd: 0.15 }, desc: '이동속도 +52 · 대시 쿨타임 -15%' },
+      { id: 'bt6', name: '얼음길 장화', icon: '❄️', lv: 15, price: { coins: 420 }, rarity: 'rare', stats: { spd: 58, dashCd: 0.12, xpBonus: 0.05 }, desc: '이동속도 +58 · 대시 쿨타임 -12% · 경험치 +5%' },
+      { id: 'bt4', name: '천둥 신발', icon: '⚡', lv: 19, price: { coins: 580 }, rarity: 'legend', stats: { spd: 70, dashCd: 0.25 }, desc: '이동속도 +70 · 대시 쿨타임 -25%' },
+      { id: 'bt7', name: '별길 장화', icon: '✨', lv: 24, price: { coins: 850 }, rarity: 'epic', stats: { spd: 82, dashCd: 0.30, cdr: 0.08 }, desc: '이동속도 +82 · 대시 쿨타임 -30% · 스킬 쿨타임 -8%' },
+      { id: 'bt8', name: '유성 장화', icon: '☄️', lv: 30, price: { coins: 1300, gems: 8 }, rarity: 'legend', stats: { spd: 95, dashCd: 0.35, atkSpd: 0.10 }, desc: '이동속도 +95 · 대시 쿨타임 -35% · 공격속도 +10%' },
+      { id: 'bt9', name: '신화의 날개 신발', icon: '🪽', lv: 38, price: { coins: 2500, gems: 16 }, rarity: 'mythic', stats: { spd: 110, dashCd: 0.40, xpBonus: 0.10 }, desc: '이동속도 +110 · 대시 쿨타임 -40% · 경험치 +10%' }
     ],
     ring: [
-      { id: 'r0', name: '없음', icon: '➖', price: {}, rarity: 'common', stats: {}, desc: '반지 없음' },
-      { id: 'r1', name: '견습 반지', icon: '💍', price: { coins: 70 }, rarity: 'common', stats: { crit: 0.05, magnet: 30 }, desc: '크리티컬 +5% · 자석 범위 +30' },
-      { id: 'r2', name: '보석 반지', icon: '💎', price: { coins: 150 }, rarity: 'rare', stats: { crit: 0.07, magnet: 50 }, desc: '크리티컬 +7% · 자석 범위 +50' },
-      { id: 'r3', name: '별빛 반지', icon: '🌟', price: { coins: 280 }, rarity: 'epic', stats: { crit: 0.10, magnet: 80 }, desc: '크리티컬 +10% · 자석 범위 +80' },
-      { id: 'r4', name: '황금 자석 반지', icon: '🧲', price: { coins: 460, gems: 15 }, rarity: 'legend', stats: { crit: 0.13, magnet: 120, atk: 3 }, desc: '크리티컬 +13% · 자석 +120 · 공격력 +3' }
+      { id: 'r0', name: '없음', icon: '➖', lv: 1, price: {}, rarity: 'common', stats: {}, desc: '장신구 없음' },
+      { id: 'r1', name: '견습 반지', icon: '💍', lv: 2, price: { coins: 70 }, rarity: 'common', stats: { crit: 0.05, magnet: 30 }, desc: '크리티컬 +5% · 자석 범위 +30' },
+      { id: 'r5', name: '네잎클로버 목걸이', icon: '🍀', lv: 5, price: { coins: 120 }, rarity: 'common', stats: { coinBonus: 0.10, magnet: 40, crit: 0.02 }, desc: '코인 +10% · 자석 +40 · 크리티컬 +2%' },
+      { id: 'r2', name: '보석 반지', icon: '💎', lv: 7, price: { coins: 160 }, rarity: 'rare', stats: { crit: 0.07, magnet: 50 }, desc: '크리티컬 +7% · 자석 범위 +50' },
+      { id: 'r6', name: '속사의 반지', icon: '⏱️', lv: 10, price: { coins: 260 }, rarity: 'rare', stats: { crit: 0.08, atkSpd: 0.08 }, desc: '크리티컬 +8% · 공격속도 +8%' },
+      { id: 'r3', name: '별빛 반지', icon: '🌟', lv: 13, price: { coins: 340 }, rarity: 'epic', stats: { crit: 0.10, magnet: 80 }, desc: '크리티컬 +10% · 자석 범위 +80' },
+      { id: 'r7', name: '지혜의 펜던트', icon: '📿', lv: 17, price: { coins: 560 }, rarity: 'epic', stats: { xpBonus: 0.12, cdr: 0.08 }, desc: '경험치 +12% · 스킬 쿨타임 -8%' },
+      { id: 'r8', name: '불꽃의 부적', icon: '🔥', lv: 21, price: { coins: 780 }, rarity: 'epic', stats: { fire: 0.15, crit: 0.06 }, desc: '화염 추가타 15% · 크리티컬 +6%' },
+      { id: 'r4', name: '황금 자석 반지', icon: '🧲', lv: 23, price: { coins: 950, gems: 10 }, rarity: 'legend', stats: { crit: 0.13, magnet: 120, atk: 6, coinBonus: 0.15 }, desc: '크리티컬 +13% · 자석 +120 · 공격력 +6 · 코인 +15%' },
+      { id: 'r9', name: '번개의 목걸이', icon: '⚡', lv: 28, price: { coins: 1200, gems: 8 }, rarity: 'legend', stats: { chain: 0.35, crit: 0.10 }, desc: '번개 연쇄 35% · 크리티컬 +10%' },
+      { id: 'r10', name: '생명의 부적', icon: '💖', lv: 33, price: { coins: 2100, gems: 14 }, rarity: 'mythic', stats: { lifesteal: 0.04, hp: 80, crit: 0.08 }, desc: '흡혈 4% · 최대 HP +80 · 크리티컬 +8%' },
+      { id: 'r11', name: '신화의 별 반지', icon: '🌠', lv: 40, price: { coins: 3800, gems: 24 }, rarity: 'mythic', stats: { crit: 0.18, atk: 20, xpBonus: 0.15, magnet: 200 }, desc: '크리티컬 +18% · 공격력 +20 · 경험치 +15% · 자석 +200' }
     ]
   };
 
   /* ------------------------------------------------------------- 바이옴 */
+  /* v18: 바이옴마다 기본 레벨 구간 + '심연 구역(deep)' 스폰 포인트에서 고레벨 몹 출현 */
   const BIOMES = {
     village: {
       id: 'village', name: '초록빛 들판 · 슬라임 마을', short: '마을', icon: '🌿', color: '#4ade80',
-      cx: 760, cy: 1800, rx: 0, ry: 0, cap: 8, enemies: ['slime', 'slime', 'boar', 'wasp'], elite: null, boss: null
+      cx: 760, cy: 1800, rx: 0, ry: 0, cap: 8, enemies: ['slime', 'slime', 'boar', 'wasp', 'goblin', 'mushroom'],
+      deep: [], deepLv: 0, elite: null, boss: null
     },
     desert: {
       id: 'desert', name: '황금 사막 유적', short: '사막', icon: '🏜️', color: '#fbbf24',
-      cx: 2500, cy: 2450, rx: 1250, ry: 760, cap: 10, enemies: ['scarab', 'mummy', 'dunegolem'], elite: 'scorpionqueen', boss: 'goldgolem'
+      cx: 2500, cy: 2450, rx: 1250, ry: 760, cap: 10, enemies: ['scarab', 'mummy', 'cactusfairy', 'sandscorpion', 'dunegolem'],
+      deep: ['dunegolem', 'sandscorpion', 'cactusfairy', 'mummy'], deepLv: 5, elite: 'scorpionqueen', boss: 'goldgolem'
     },
     frost: {
       id: 'frost', name: '서리 크리스탈 숲', short: '서리 숲', icon: '❄️', color: '#38bdf8',
-      cx: 2500, cy: 740, rx: 1250, ry: 720, cap: 10, enemies: ['icewolf', 'snowman', 'frostsprite'], elite: 'frostart', boss: 'icedragon'
+      cx: 2500, cy: 740, rx: 1250, ry: 720, cap: 10, enemies: ['icewolf', 'snowman', 'frostsprite', 'snowwolf', 'icegolem'],
+      deep: ['icegolem', 'snowwolf', 'frostsprite', 'snowman'], deepLv: 5, elite: 'frostart', boss: 'icedragon'
     },
     volcano: {
       id: 'volcano', name: '용암 마왕의 성', short: '용암 성', icon: '🌋', color: '#fb7185',
-      cx: 4480, cy: 1650, rx: 720, ry: 1450, cap: 12, enemies: ['imp', 'firebat', 'lavagolem'], elite: 'flameknight', boss: 'demonking'
+      cx: 4480, cy: 1650, rx: 720, ry: 1450, cap: 12, enemies: ['imp', 'firebat', 'magmaslime', 'lavagolem', 'flamepriest'],
+      deep: ['lavagolem', 'flamepriest', 'magmaslime', 'firebat'], deepLv: 5, elite: 'flameknight', boss: 'demonking'
     },
     science: {
       id: 'science', name: '별빛 과학 연구소', short: '연구소', icon: '🔬', color: '#22d3ee',
-      cx: 5820, cy: 790, rx: 560, ry: 700, cap: 10, enemies: ['magnetbot', 'steamjelly', 'circuitbat'], elite: 'magnetgolem', boss: 'moondragon'
+      cx: 5820, cy: 790, rx: 560, ry: 700, cap: 10, enemies: ['magnetbot', 'steamjelly', 'circuitbat', 'researchdrone', 'plasmabot'],
+      deep: ['plasmabot', 'researchdrone', 'circuitbat', 'magnetbot'], deepLv: 5, elite: 'magnetgolem', boss: 'moondragon'
     },
     heritage: {
       id: 'heritage', name: '헤리티지 왕국', short: '왕국', icon: '🏛️', color: '#f59e0b',
-      cx: 5820, cy: 2410, rx: 560, ry: 700, cap: 10, enemies: ['mappixie', 'terracotta', 'brushgolem'], elite: 'mapguardian', boss: 'chronoknight'
+      cx: 5820, cy: 2410, rx: 560, ry: 700, cap: 10, enemies: ['mappixie', 'terracotta', 'brushgolem', 'relicguard', 'celadongoblin'],
+      deep: ['celadongoblin', 'relicguard', 'brushgolem', 'terracotta'], deepLv: 5, elite: 'mapguardian', boss: 'chronoknight'
     },
     library: {
       id: 'library', name: '이야기 도서관 숲', short: '도서관', icon: '📚', color: '#34d399',
-      cx: 7420, cy: 790, rx: 540, ry: 690, cap: 10, enemies: ['bookworm', 'storyfox', 'pageowl'], elite: 'storykeeper', boss: 'bookwyrm'
+      cx: 7420, cy: 790, rx: 540, ry: 690, cap: 10, enemies: ['bookworm', 'storyfox', 'pageowl', 'inkripper', 'paperdragon'],
+      deep: ['inkripper', 'paperdragon', 'pageowl', 'storyfox'], deepLv: 5, elite: 'storykeeper', boss: 'bookwyrm'
     },
     wordcloud: {
       id: 'wordcloud', name: '낱말 구름 성', short: '구름 성', icon: '☁️', color: '#a78bfa',
-      cx: 7420, cy: 2410, rx: 540, ry: 690, cap: 10, enemies: ['wordpuff', 'hangulbee', 'spellspirit'], elite: 'wordqueen', boss: 'hangeulking'
+      cx: 7420, cy: 2410, rx: 540, ry: 690, cap: 10, enemies: ['wordpuff', 'hangulbee', 'spellspirit', 'cloudslime', 'starsiren', 'thunderraven'],
+      deep: ['thunderraven', 'starsiren', 'cloudslime', 'spellspirit'], deepLv: 5, elite: 'wordqueen', boss: 'hangeulking'
     }
   };
 
-  /* ------------------------------------------------------------- 몬스터 */
+  /* ------------------------------------------------------------- 몬스터 (v18: 레벨·등급별 능력치 곡선) */
+  /* 레벨 L 기준 기본 능력치 — 개성에 따라 mod(체력·공격·경험치·코인 배율)로 조정 */
+  function lvStats(lv, mod) {
+    mod = mod || {};
+    const L = Math.max(1, lv | 0);
+    return {
+      hp: Math.max(1, Math.round((34 + 9 * L + 0.55 * L * L) * (mod.hp || 1))),
+      atk: Math.max(1, Math.round((6 + 1.05 * L + 0.022 * L * L) * (mod.atk || 1))),
+      xp: Math.max(1, Math.round((8 + 3 * L + 0.08 * L * L) * (mod.xp || 1))),
+      coin: Math.max(1, Math.round((5 + 1.2 * L + 0.05 * L * L) * (mod.coin || mod.xp || 1)))
+    };
+  }
+  /* 패턴(pattern): dash(돌진) slam(점프 강타) spin(회전 소용돌이) fan(부채꼴 탄막) bolt(낙뢰) —
+     blink: 순간이동 · healPulse: 주변 몹 회복 · zigzag: 지그재그 급습 · hover: 부유 · heavy: 묵직한 발구름 */
   const MONSTERS = {
-    slime:    { name: '초록 슬라임', hp: 36, atk: 6, spd: 66, r: 24, xp: 8, coin: 4, gem: 0.02, aggro: 300, range: 46, atkCd: 1.2, windup: 0.30, color: '#4ade80' },
-    boar:     { name: '들멧돼지', hp: 58, atk: 9, spd: 112, r: 28, xp: 11, coin: 6, gem: 0.02, aggro: 320, range: 54, atkCd: 1.4, windup: 0.35, color: '#b45309' },
-    wasp:     { name: '꿀벌 독침', hp: 34, atk: 7, spd: 140, r: 21, xp: 11, coin: 6, gem: 0.02, aggro: 360, range: 260, atkCd: 1.9, windup: 0.30, ranged: true, projSpd: 300, color: '#facc15' },
-    scarab:   { name: '사막 풍뎅이', hp: 80, atk: 11, spd: 96, r: 24, xp: 18, coin: 10, gem: 0.03, aggro: 330, range: 48, atkCd: 1.3, windup: 0.32, color: '#0d9488' },
-    mummy:    { name: '미라 병사', hp: 110, atk: 14, spd: 78, r: 28, xp: 22, coin: 12, gem: 0.04, aggro: 340, range: 54, atkCd: 1.5, windup: 0.40, color: '#e7e5e4' },
-    dunegolem:{ name: '모래 골렘', hp: 170, atk: 18, spd: 66, r: 36, xp: 30, coin: 18, gem: 0.06, aggro: 320, range: 66, atkCd: 1.8, windup: 0.50, color: '#d6b25e' },
-    icewolf:  { name: '얼음 늑대', hp: 150, atk: 16, spd: 165, r: 26, xp: 28, coin: 16, gem: 0.04, aggro: 380, range: 54, atkCd: 1.2, windup: 0.30, color: '#93c5fd' },
-    snowman:  { name: '눈사람 마법사', hp: 190, atk: 18, spd: 74, r: 32, xp: 32, coin: 18, gem: 0.05, aggro: 360, range: 280, atkCd: 2.2, windup: 0.45, ranged: true, projSpd: 280, color: '#e0f2fe' },
-    frostsprite: { name: '서리 정령', hp: 130, atk: 16, spd: 140, r: 22, xp: 30, coin: 18, gem: 0.06, aggro: 360, range: 250, atkCd: 1.7, windup: 0.35, ranged: true, projSpd: 320, color: '#67e8f9' },
-    imp:      { name: '불꽃 임프', hp: 210, atk: 22, spd: 130, r: 24, xp: 42, coin: 24, gem: 0.06, aggro: 380, range: 270, atkCd: 1.9, windup: 0.40, ranged: true, projSpd: 300, color: '#f87171' },
-    firebat:  { name: '화염 박쥐', hp: 185, atk: 20, spd: 190, r: 22, xp: 40, coin: 22, gem: 0.05, aggro: 400, range: 50, atkCd: 1.1, windup: 0.25, color: '#c084fc' },
-    lavagolem:{ name: '용암 골렘', hp: 320, atk: 26, spd: 76, r: 38, xp: 58, coin: 34, gem: 0.08, aggro: 340, range: 70, atkCd: 1.9, windup: 0.55, color: '#f97316' },
-    /* 🔬 별빛 과학 연구소 */
-    magnetbot: { name: '자석 로봇', hp: 220, atk: 22, spd: 120, r: 24, xp: 44, coin: 24, gem: 0.06, aggro: 360, range: 52, atkCd: 1.3, windup: 0.32, color: '#22d3ee' },
-    steamjelly:{ name: '증기 젤리', hp: 230, atk: 24, spd: 102, r: 26, xp: 46, coin: 25, gem: 0.06, aggro: 360, range: 250, atkCd: 1.9, windup: 0.36, ranged: true, projSpd: 300, color: '#bae6fd' },
-    circuitbat:{ name: '회로 박쥐', hp: 200, atk: 21, spd: 186, r: 22, xp: 42, coin: 23, gem: 0.05, aggro: 400, range: 50, atkCd: 1.15, windup: 0.26, color: '#67e8f9' },
-    /* 🏛️ 헤리티지 왕국 */
-    mappixie:  { name: '지도 요정', hp: 215, atk: 22, spd: 136, r: 22, xp: 44, coin: 24, gem: 0.06, aggro: 360, range: 250, atkCd: 1.7, windup: 0.36, ranged: true, projSpd: 310, color: '#f472b6' },
-    terracotta:{ name: '토기 병사', hp: 260, atk: 25, spd: 92, r: 27, xp: 48, coin: 26, gem: 0.06, aggro: 340, range: 56, atkCd: 1.45, windup: 0.38, color: '#c2703d' },
-    brushgolem:{ name: '먹붓 골렘', hp: 340, atk: 28, spd: 80, r: 36, xp: 58, coin: 33, gem: 0.07, aggro: 340, range: 68, atkCd: 1.8, windup: 0.5, color: '#475569' },
-    /* 📚 이야기 도서관 숲 */
-    bookworm:  { name: '책벌레', hp: 245, atk: 24, spd: 112, r: 25, xp: 46, coin: 25, gem: 0.06, aggro: 360, range: 54, atkCd: 1.35, windup: 0.32, color: '#34d399' },
-    storyfox:  { name: '이야기 여우', hp: 235, atk: 23, spd: 174, r: 24, xp: 46, coin: 25, gem: 0.06, aggro: 390, range: 52, atkCd: 1.2, windup: 0.28, color: '#fb923c' },
-    pageowl:   { name: '종이 부엉이', hp: 215, atk: 23, spd: 116, r: 26, xp: 45, coin: 25, gem: 0.05, aggro: 370, range: 260, atkCd: 1.8, windup: 0.36, ranged: true, projSpd: 300, color: '#fde68a' },
-    /* ☁️ 낱말 구름 성 */
-    wordpuff:  { name: '낱말 구름', hp: 240, atk: 24, spd: 100, r: 26, xp: 46, coin: 25, gem: 0.06, aggro: 360, range: 56, atkCd: 1.4, windup: 0.34, color: '#e0e7ff' },
-    hangulbee: { name: '한글 꿀벌', hp: 205, atk: 22, spd: 158, r: 21, xp: 44, coin: 24, gem: 0.05, aggro: 390, range: 255, atkCd: 1.7, windup: 0.3, ranged: true, projSpd: 320, color: '#fbbf24' },
-    spellspirit:{ name: '맞춤법 정령', hp: 255, atk: 25, spd: 118, r: 24, xp: 47, coin: 26, gem: 0.06, aggro: 370, range: 54, atkCd: 1.3, windup: 0.32, color: '#c4b5fd' },
-    /* 엘리트 (방어막 보유) */
-    slimeking:    { name: '왕 슬라임', hp: 420, atk: 14, spd: 82, r: 46, xp: 90, coin: 60, gem: 2, aggro: 330, range: 72, atkCd: 1.5, windup: 0.5, elite: true, shield: true, color: '#22c55e' },
-    scorpionqueen:{ name: '전갈 여왕', hp: 950, atk: 28, spd: 122, r: 48, xp: 220, coin: 130, gem: 3, aggro: 360, range: 74, atkCd: 1.4, windup: 0.4, elite: true, shield: true, color: '#b45309' },
-    frostart:     { name: '서리 여왕 정령', hp: 1500, atk: 34, spd: 130, r: 50, xp: 320, coin: 190, gem: 5, aggro: 380, range: 300, atkCd: 1.8, windup: 0.4, ranged: true, projSpd: 300, elite: true, shield: true, color: '#38bdf8' },
-    flameknight:  { name: '화염 기사', hp: 2300, atk: 42, spd: 146, r: 50, xp: 440, coin: 280, gem: 8, aggro: 400, range: 80, atkCd: 1.3, windup: 0.38, elite: true, shield: true, color: '#ef4444' },
-    magnetgolem:  { name: '자석 골렘', hp: 2100, atk: 40, spd: 120, r: 50, xp: 420, coin: 260, gem: 7, aggro: 380, range: 78, atkCd: 1.35, windup: 0.4, elite: true, shield: true, color: '#0ea5e9' },
-    mapguardian:  { name: '지도 수호자', hp: 2300, atk: 42, spd: 128, r: 50, xp: 450, coin: 280, gem: 8, aggro: 380, range: 290, atkCd: 1.7, windup: 0.4, ranged: true, projSpd: 310, elite: true, shield: true, color: '#f59e0b' },
-    storykeeper:  { name: '이야기 사서', hp: 2200, atk: 41, spd: 124, r: 50, xp: 430, coin: 270, gem: 7, aggro: 380, range: 285, atkCd: 1.75, windup: 0.4, ranged: true, projSpd: 300, elite: true, shield: true, color: '#34d399' },
-    wordqueen:    { name: '낱말 여왕', hp: 2400, atk: 43, spd: 122, r: 50, xp: 460, coin: 290, gem: 8, aggro: 380, range: 78, atkCd: 1.35, windup: 0.4, elite: true, shield: true, color: '#a78bfa' },
-    /* 보스 (단계별 방어막) */
-    goldgolem: { name: '황금 사막 골렘', hp: 3600, atk: 40, spd: 72, r: 76, xp: 900, coin: 600, gem: 15, aggro: 620, range: 110, atkCd: 1.9, windup: 0.6, boss: true, phases: [1, 0.66, 0.33], color: '#eab308' },
-    icedragon: { name: '서리 드래곤', hp: 5400, atk: 50, spd: 96, r: 78, xp: 1400, coin: 900, gem: 22, aggro: 660, range: 130, atkCd: 1.7, windup: 0.55, boss: true, ranged: true, projSpd: 320, phases: [1, 0.66, 0.33], color: '#7dd3fc' },
-    demonking: { name: '용암 마왕', hp: 9500, atk: 62, spd: 108, r: 84, xp: 2600, coin: 1600, gem: 40, aggro: 720, range: 130, atkCd: 1.6, windup: 0.5, boss: true, phases: [1, 0.6, 0.3], color: '#f43f5e' },
-    moondragon:{ name: '달빛 드래곤', hp: 8200, atk: 56, spd: 104, r: 78, xp: 2100, coin: 1300, gem: 32, aggro: 680, range: 130, atkCd: 1.65, windup: 0.55, boss: true, ranged: true, projSpd: 320, phases: [1, 0.66, 0.33], color: '#a78bfa' },
-    chronoknight:{ name: '시간의 기사', hp: 8800, atk: 60, spd: 116, r: 82, xp: 2400, coin: 1500, gem: 36, aggro: 700, range: 125, atkCd: 1.55, windup: 0.5, boss: true, phases: [1, 0.66, 0.33], color: '#fbbf24' },
-    bookwyrm:  { name: '책의 용', hp: 9200, atk: 58, spd: 100, r: 80, xp: 2500, coin: 1500, gem: 34, aggro: 690, range: 130, atkCd: 1.7, windup: 0.55, boss: true, ranged: true, projSpd: 320, phases: [1, 0.66, 0.33], color: '#34d399' },
-    hangeulking:{ name: '한글 대왕', hp: 9600, atk: 62, spd: 110, r: 84, xp: 2700, coin: 1700, gem: 40, aggro: 710, range: 128, atkCd: 1.6, windup: 0.5, boss: true, phases: [1, 0.6, 0.3], color: '#a78bfa' },
-    dummy:     { name: '허수아비', hp: 99999, atk: 0, spd: 0, r: 30, xp: 0, coin: 0, gem: 0, aggro: 0, range: 0, atkCd: 99, windup: 1, passive: true, color: '#d97706' }
+    /* --- 🌿 마을 (Lv.1~3 안전 구간) --- */
+    slime:    { name: '초록 슬라임', lv: 1, mod: { hp: .82, atk: .86, xp: .8, coin: .7 }, spd: 66, r: 24, gem: 0.02, aggro: 300, range: 46, atkCd: 1.2, windup: 0.30, color: '#4ade80', ai: 'hop' },
+    boar:     { name: '들멧돼지', lv: 2, mod: { hp: 1.05, atk: 1.0 }, spd: 112, r: 28, gem: 0.02, aggro: 320, range: 54, atkCd: 1.4, windup: 0.35, color: '#b45309', ai: 'charger', pattern: 'dash' },
+    wasp:     { name: '꿀벌 독침', lv: 2, mod: { hp: .8, atk: .95 }, spd: 140, r: 21, gem: 0.02, aggro: 360, range: 260, atkCd: 1.9, windup: 0.30, ranged: true, projSpd: 300, color: '#facc15', zigzag: true },
+    goblin:   { name: '고블린 약탈꾼', lv: 2, mod: { hp: .9, atk: 1.0 }, spd: 152, r: 22, gem: 0.03, aggro: 330, range: 50, atkCd: 1.05, windup: 0.28, color: '#65a30d', ai: 'strafe' },
+    mushroom: { name: '독버섯 포자', lv: 3, mod: { hp: 1.15, atk: .9 }, spd: 62, r: 26, gem: 0.03, aggro: 330, range: 270, atkCd: 2.2, windup: 0.45, ranged: true, projSpd: 270, color: '#c026d3', ai: 'ranged', pattern: 'fan', fanN: 3, fanSpread: 0.34, hover: true },
+
+    /* --- 🏜️ 사막 (Lv.6~10 / 심연 11~15) --- */
+    scarab:    { name: '사막 풍뎅이', lv: 6, mod: { hp: .95, atk: .95 }, spd: 96, r: 24, gem: 0.03, aggro: 330, range: 48, atkCd: 1.3, windup: 0.32, color: '#0d9488', heavy: true },
+    mummy:     { name: '미라 병사', lv: 7, mod: { hp: 1.1, atk: 1.0 }, spd: 78, r: 28, gem: 0.04, aggro: 340, range: 54, atkCd: 1.5, windup: 0.40, color: '#e7e5e4' },
+    cactusfairy: { name: '선인장 요정', lv: 8, mod: { hp: .85, atk: .95 }, spd: 128, r: 22, gem: 0.05, aggro: 360, range: 285, atkCd: 1.9, windup: 0.42, ranged: true, projSpd: 310, color: '#22c55e', ai: 'ranged', pattern: 'fan', fanN: 3, fanSpread: 0.30, hover: true },
+    sandscorpion: { name: '모래 전갈', lv: 9, mod: { hp: 1.0, atk: 1.1 }, spd: 168, r: 25, gem: 0.05, aggro: 370, range: 56, atkCd: 1.1, windup: 0.28, color: '#d97706', ai: 'strafe', pattern: 'dash' },
+    dunegolem: { name: '모래 골렘', lv: 10, mod: { hp: 1.25, atk: 1.0 }, spd: 66, r: 36, gem: 0.06, aggro: 320, range: 66, atkCd: 1.8, windup: 0.50, color: '#d6b25e', heavy: true },
+
+    /* --- ❄️ 서리 숲 (Lv.10~15 / 심연 15~20) --- */
+    icewolf:   { name: '얼음 늑대', lv: 10, mod: { hp: .95, atk: 1.0 }, spd: 165, r: 26, gem: 0.04, aggro: 380, range: 54, atkCd: 1.2, windup: 0.30, color: '#93c5fd', ai: 'charger', pattern: 'dash' },
+    snowman:   { name: '눈사람 마법사', lv: 12, mod: { hp: 1.1, atk: 1.0 }, spd: 74, r: 32, gem: 0.05, aggro: 360, range: 280, atkCd: 2.2, windup: 0.45, ranged: true, projSpd: 280, color: '#e0f2fe' },
+    frostsprite: { name: '서리 정령', lv: 12, mod: { hp: .85, atk: 1.0 }, spd: 140, r: 22, gem: 0.06, aggro: 360, range: 250, atkCd: 1.7, windup: 0.35, ranged: true, projSpd: 320, color: '#67e8f9', hover: true },
+    snowwolf:  { name: '눈늑대', lv: 13, mod: { hp: .9, atk: 1.05 }, spd: 186, r: 26, gem: 0.05, aggro: 400, range: 54, atkCd: 1.0, windup: 0.26, color: '#bae6fd', ai: 'charger', pattern: 'dash', zigzag: true },
+    icegolem:  { name: '얼음 골렘', lv: 15, mod: { hp: 1.35, atk: 1.0 }, spd: 68, r: 36, gem: 0.07, aggro: 340, range: 66, atkCd: 1.75, windup: 0.50, color: '#7dd3fc', heavy: true, pattern: 'slam' },
+
+    /* --- 🌋 용암 성 (Lv.16~20 / 심연 21~25) --- */
+    imp:       { name: '불꽃 임프', lv: 16, mod: { hp: .9, atk: 1.05 }, spd: 130, r: 24, gem: 0.06, aggro: 380, range: 270, atkCd: 1.9, windup: 0.40, ranged: true, projSpd: 300, color: '#f87171' },
+    firebat:   { name: '화염 박쥐', lv: 17, mod: { hp: .8, atk: 1.0 }, spd: 190, r: 22, gem: 0.05, aggro: 400, range: 50, atkCd: 1.1, windup: 0.25, color: '#c084fc', ai: 'charger', pattern: 'dash', zigzag: true },
+    magmaslime: { name: '용암 슬라임', lv: 18, mod: { hp: 1.0, atk: 1.0 }, spd: 78, r: 26, gem: 0.06, aggro: 340, range: 50, atkCd: 1.35, windup: 0.34, color: '#f97316', ai: 'hop' },
+    lavagolem: { name: '용암 골렘', lv: 19, mod: { hp: 1.25, atk: 1.0 }, spd: 76, r: 38, gem: 0.08, aggro: 340, range: 70, atkCd: 1.9, windup: 0.55, color: '#f97316', heavy: true },
+    flamepriest: { name: '불꽃 주술사', lv: 20, mod: { hp: .85, atk: 1.1 }, spd: 124, r: 24, gem: 0.07, aggro: 380, range: 280, atkCd: 2.0, windup: 0.45, ranged: true, projSpd: 300, color: '#fb7185', ai: 'ranged', pattern: 'fan', fanN: 3, fanSpread: 0.32, blink: true },
+
+    /* --- 🔬 별빛 과학 연구소 (Lv.22~26 / 심연 27~31) --- */
+    magnetbot: { name: '자석 로봇', lv: 22, mod: { hp: 1.0, atk: 1.0 }, spd: 120, r: 24, gem: 0.06, aggro: 360, range: 52, atkCd: 1.3, windup: 0.32, color: '#22d3ee' },
+    steamjelly: { name: '증기 젤리', lv: 23, mod: { hp: 1.05, atk: 1.0 }, spd: 102, r: 26, gem: 0.06, aggro: 360, range: 250, atkCd: 1.9, windup: 0.36, ranged: true, projSpd: 300, color: '#bae6fd', hover: true },
+    circuitbat: { name: '회로 박쥐', lv: 24, mod: { hp: .85, atk: 1.0 }, spd: 186, r: 22, gem: 0.05, aggro: 400, range: 50, atkCd: 1.15, windup: 0.26, color: '#67e8f9', ai: 'charger', pattern: 'dash', zigzag: true },
+    researchdrone: { name: '연구 드론', lv: 24, mod: { hp: .8, atk: 1.0 }, spd: 150, r: 22, gem: 0.07, aggro: 380, range: 300, atkCd: 1.7, windup: 0.40, ranged: true, projSpd: 340, color: '#22d3ee', ai: 'ranged', pattern: 'fan', fanN: 3, fanSpread: 0.28, hover: true },
+    plasmabot: { name: '플라즈마 봇', lv: 26, mod: { hp: 1.25, atk: 1.05 }, spd: 108, r: 28, gem: 0.08, aggro: 360, range: 64, atkCd: 1.6, windup: 0.50, color: '#818cf8', ai: 'brute', pattern: 'spin', heavy: true },
+
+    /* --- 🏛️ 헤리티지 왕국 (Lv.26~31 / 심연 31~36) --- */
+    mappixie:  { name: '지도 요정', lv: 26, mod: { hp: .85, atk: 1.0 }, spd: 136, r: 22, gem: 0.06, aggro: 360, range: 250, atkCd: 1.7, windup: 0.36, ranged: true, projSpd: 310, color: '#f472b6', hover: true },
+    terracotta: { name: '토기 병사', lv: 27, mod: { hp: 1.1, atk: 1.0 }, spd: 92, r: 27, gem: 0.06, aggro: 340, range: 56, atkCd: 1.45, windup: 0.38, color: '#c2703d', heavy: true },
+    brushgolem: { name: '먹붓 골렘', lv: 28, mod: { hp: 1.25, atk: 1.0 }, spd: 80, r: 36, gem: 0.07, aggro: 340, range: 68, atkCd: 1.8, windup: 0.5, color: '#475569', heavy: true },
+    relicguard: { name: '유물 수호병', lv: 29, mod: { hp: 1.3, atk: 1.0 }, spd: 84, r: 30, gem: 0.08, aggro: 350, range: 62, atkCd: 1.5, windup: 0.45, color: '#f59e0b', heavy: true, pattern: 'slam' },
+    celadongoblin: { name: '청자 도깨비', lv: 31, mod: { hp: .95, atk: 1.05 }, spd: 170, r: 24, gem: 0.08, aggro: 380, range: 52, atkCd: 1.05, windup: 0.26, color: '#14b8a6', ai: 'strafe', blink: true },
+
+    /* --- 📚 이야기 도서관 숲 (Lv.30~35 / 심연 35~40) --- */
+    bookworm:  { name: '책벌레', lv: 30, mod: { hp: 1.0, atk: 1.0 }, spd: 112, r: 25, gem: 0.06, aggro: 360, range: 54, atkCd: 1.35, windup: 0.32, color: '#34d399' },
+    storyfox:  { name: '이야기 여우', lv: 31, mod: { hp: .9, atk: 1.05 }, spd: 174, r: 24, gem: 0.06, aggro: 390, range: 52, atkCd: 1.2, windup: 0.28, color: '#fb923c', ai: 'charger', pattern: 'dash' },
+    pageowl:   { name: '종이 부엉이', lv: 32, mod: { hp: .85, atk: 1.0 }, spd: 116, r: 26, gem: 0.05, aggro: 370, range: 260, atkCd: 1.8, windup: 0.36, ranged: true, projSpd: 300, color: '#fde68a', hover: true },
+    inkripper: { name: '잉크 도깨비', lv: 33, mod: { hp: .95, atk: 1.1 }, spd: 196, r: 23, gem: 0.07, aggro: 400, range: 50, atkCd: 1.0, windup: 0.24, color: '#4338ca', ai: 'charger', pattern: 'dash', zigzag: true },
+    paperdragon: { name: '종이 드래곤', lv: 35, mod: { hp: 1.05, atk: 1.0 }, spd: 120, r: 30, gem: 0.09, aggro: 380, range: 270, atkCd: 1.9, windup: 0.45, ranged: true, projSpd: 300, color: '#fde68a', ai: 'ranged', pattern: 'fan', fanN: 5, fanSpread: 0.55, hover: true },
+
+    /* --- ☁️ 낱말 구름 성 (Lv.34~40 / 심연 39~45) --- */
+    wordpuff:  { name: '낱말 구름', lv: 34, mod: { hp: 1.0, atk: 1.0 }, spd: 100, r: 26, gem: 0.06, aggro: 360, range: 56, atkCd: 1.4, windup: 0.34, color: '#e0e7ff', heavy: true },
+    hangulbee: { name: '한글 꿀벌', lv: 35, mod: { hp: .8, atk: 1.0 }, spd: 158, r: 21, gem: 0.05, aggro: 390, range: 255, atkCd: 1.7, windup: 0.3, ranged: true, projSpd: 320, color: '#fbbf24', zigzag: true },
+    spellspirit: { name: '맞춤법 정령', lv: 36, mod: { hp: 1.0, atk: 1.05 }, spd: 118, r: 24, gem: 0.06, aggro: 370, range: 54, atkCd: 1.3, windup: 0.32, color: '#c4b5fd' },
+    cloudslime: { name: '구름 슬라임', lv: 37, mod: { hp: 1.1, atk: .95 }, spd: 96, r: 28, gem: 0.07, aggro: 360, range: 58, atkCd: 1.5, windup: 0.36, color: '#e0e7ff', ai: 'hop', pattern: 'spin' },
+    starsiren: { name: '별빛 세이렌', lv: 38, mod: { hp: .95, atk: 1.05 }, spd: 126, r: 26, gem: 0.09, aggro: 400, range: 290, atkCd: 1.9, windup: 0.45, ranged: true, projSpd: 310, color: '#c4b5fd', ai: 'ranged', pattern: 'fan', fanN: 3, fanSpread: 0.26, hover: true, healPulse: true, blink: true },
+    thunderraven: { name: '번개 까마귀', lv: 40, mod: { hp: .9, atk: 1.15 }, spd: 206, r: 24, gem: 0.10, aggro: 420, range: 56, atkCd: 1.0, windup: 0.24, color: '#facc15', ai: 'charger', pattern: 'bolt', zigzag: true },
+
+    /* --- ⭐ 엘리트 (방어막 보유 · Lv.5~38) --- */
+    slimeking:    { name: '왕 슬라임', lv: 5, mod: { hp: 4.5, atk: 1.5, xp: 5, coin: 5 }, spd: 82, r: 46, gem: 2, aggro: 330, range: 72, atkCd: 1.5, windup: 0.5, elite: true, shield: true, color: '#22c55e' },
+    scorpionqueen:{ name: '전갈 여왕', lv: 13, mod: { hp: 4.0, atk: 1.5, xp: 4.5, coin: 4.5 }, spd: 122, r: 48, gem: 3, aggro: 360, range: 74, atkCd: 1.4, windup: 0.4, elite: true, shield: true, color: '#b45309' },
+    frostart:     { name: '서리 여왕 정령', lv: 18, mod: { hp: 4.0, atk: 1.5, xp: 4.0, coin: 4.0 }, spd: 130, r: 50, gem: 5, aggro: 380, range: 300, atkCd: 1.8, windup: 0.4, ranged: true, projSpd: 300, elite: true, shield: true, color: '#38bdf8' },
+    flameknight:  { name: '화염 기사', lv: 23, mod: { hp: 4.3, atk: 1.4, xp: 3.5, coin: 3.5 }, spd: 146, r: 50, gem: 8, aggro: 400, range: 80, atkCd: 1.3, windup: 0.38, elite: true, shield: true, color: '#ef4444' },
+    magnetgolem:  { name: '자석 골렘', lv: 27, mod: { hp: 3.1, atk: 1.35, xp: 3.0, coin: 3.0 }, spd: 120, r: 50, gem: 7, aggro: 380, range: 78, atkCd: 1.35, windup: 0.4, elite: true, shield: true, color: '#0ea5e9' },
+    mapguardian:  { name: '지도 수호자', lv: 30, mod: { hp: 2.9, atk: 1.2, xp: 3.0, coin: 3.0 }, spd: 128, r: 50, gem: 8, aggro: 380, range: 290, atkCd: 1.7, windup: 0.4, ranged: true, projSpd: 310, elite: true, shield: true, color: '#f59e0b' },
+    storykeeper:  { name: '이야기 사서', lv: 34, mod: { hp: 2.25, atk: 1.05, xp: 2.8, coin: 2.8 }, spd: 124, r: 50, gem: 7, aggro: 380, range: 285, atkCd: 1.75, windup: 0.4, ranged: true, projSpd: 300, elite: true, shield: true, color: '#34d399' },
+    wordqueen:    { name: '낱말 여왕', lv: 38, mod: { hp: 2.05, atk: 1.05, xp: 2.8, coin: 2.8 }, spd: 122, r: 50, gem: 8, aggro: 380, range: 78, atkCd: 1.35, windup: 0.4, elite: true, shield: true, color: '#a78bfa' },
+
+    /* --- 👑 보스 (단계별 방어막 · Lv.12~40) --- */
+    goldgolem: { name: '황금 사막 골렘', lv: 12, mod: { hp: 16.3, atk: 2.3, xp: 9.5, coin: 22 }, spd: 72, r: 76, gem: 15, aggro: 620, range: 110, atkCd: 1.9, windup: 0.6, boss: true, phases: [1, 0.66, 0.33], color: '#eab308' },
+    icedragon: { name: '서리 드래곤', lv: 17, mod: { hp: 15.6, atk: 2.2, xp: 8.5, coin: 21 }, spd: 96, r: 78, gem: 22, aggro: 660, range: 130, atkCd: 1.7, windup: 0.55, boss: true, ranged: true, projSpd: 320, phases: [1, 0.66, 0.33], color: '#7dd3fc' },
+    demonking: { name: '용암 마왕', lv: 25, mod: { hp: 15.8, atk: 2.0, xp: 8, coin: 24 }, spd: 108, r: 84, gem: 40, aggro: 720, range: 130, atkCd: 1.6, windup: 0.5, boss: true, phases: [1, 0.6, 0.3], color: '#f43f5e' },
+    moondragon:{ name: '달빛 드래곤', lv: 28, mod: { hp: 11.4, atk: 1.5, xp: 5.5, coin: 16 }, spd: 104, r: 78, gem: 32, aggro: 680, range: 130, atkCd: 1.65, windup: 0.55, boss: true, ranged: true, projSpd: 320, phases: [1, 0.66, 0.33], color: '#a78bfa' },
+    chronoknight:{ name: '시간의 기사', lv: 31, mod: { hp: 10.5, atk: 1.5, xp: 5.2, coin: 15.5 }, spd: 116, r: 82, gem: 36, aggro: 700, range: 125, atkCd: 1.55, windup: 0.5, boss: true, phases: [1, 0.66, 0.33], color: '#fbbf24' },
+    bookwyrm:  { name: '책의 용', lv: 35, mod: { hp: 9.0, atk: 1.35, xp: 4.2, coin: 13 }, spd: 100, r: 80, gem: 34, aggro: 690, range: 130, atkCd: 1.7, windup: 0.55, boss: true, ranged: true, projSpd: 320, phases: [1, 0.66, 0.33], color: '#34d399' },
+    hangeulking:{ name: '한글 대왕', lv: 40, mod: { hp: 7.6, atk: 1.4, xp: 3.7, coin: 11 }, spd: 110, r: 84, gem: 40, aggro: 710, range: 128, atkCd: 1.6, windup: 0.5, boss: true, phases: [1, 0.6, 0.3], color: '#a78bfa' },
+
+    /* --- 🐉 필드 보스 (v18 신규 · 고레벨 사냥터 · Lv.15~45) --- */
+    cactustitan:   { name: '선인장 거인왕', lv: 15, mod: { hp: 11, atk: 2.4, xp: 8, coin: 14 }, spd: 72, r: 70, gem: 14, aggro: 600, range: 120, atkCd: 1.9, windup: 0.6, boss: true, phases: [1, 0.65, 0.3], color: '#16a34a' },
+    frostbehemoth: { name: '빙하 괴수', lv: 22, mod: { hp: 12, atk: 2.1, xp: 7.5, coin: 14 }, spd: 84, r: 78, gem: 18, aggro: 640, range: 130, atkCd: 1.8, windup: 0.55, boss: true, phases: [1, 0.65, 0.3], color: '#38bdf8' },
+    magmaoverlord: { name: '용암 대군주', lv: 30, mod: { hp: 14, atk: 2.1, xp: 8, coin: 16 }, spd: 96, r: 84, gem: 24, aggro: 680, range: 135, atkCd: 1.7, windup: 0.55, boss: true, phases: [1, 0.6, 0.3], color: '#f97316' },
+    tempestqueen:  { name: '폭풍의 여왕', lv: 45, mod: { hp: 15, atk: 2.0, xp: 8, coin: 16 }, spd: 120, r: 80, gem: 30, aggro: 720, range: 320, atkCd: 1.7, windup: 0.5, boss: true, ranged: true, projSpd: 340, phases: [1, 0.6, 0.3], color: '#a78bfa' },
+
+    dummy:     { name: '허수아비', lv: 1, hp: 99999, atk: 0, spd: 0, r: 30, xp: 0, coin: 0, gem: 0, aggro: 0, range: 0, atkCd: 99, windup: 1, passive: true, color: '#d97706' }
   };
+
+  /* 레벨 곡선으로 hp·atk·xp·coin 채우기 (mod 가 있는 몬스터만) */
+  (function () {
+    for (const k in MONSTERS) {
+      const m = MONSTERS[k];
+      m.lv = m.lv || 1;
+      if (m.mod) {
+        const st = lvStats(m.lv, m.mod);
+        m.hp = st.hp; m.atk = st.atk; m.xp = st.xp; m.coin = st.coin;
+        delete m.mod;
+      }
+    }
+  })();
 
   /* ------------------------------------------------------------- 월드 */
   const WORLD = { w: 8000, h: 3200, tile: 80, cols: 100, rows: 40 };
@@ -418,6 +521,13 @@
       { kind: 'chronoknight', x: 5980, y: 2880, biome: 'heritage', arena: 320 },
       { kind: 'bookwyrm', x: 7580, y: 330, biome: 'library', arena: 300 },
       { kind: 'hangeulking', x: 7580, y: 2880, biome: 'wordcloud', arena: 320 }
+    ],
+    /* v18: 고레벨 필드 보스 (심연 구역 · Lv.15~45) */
+    fieldBosses: [
+      { kind: 'cactustitan', x: 1980, y: 2960, biome: 'desert', arena: 170 },
+      { kind: 'frostbehemoth', x: 1780, y: 340, biome: 'frost', arena: 170 },
+      { kind: 'magmaoverlord', x: 4490, y: 2900, biome: 'volcano', arena: 175 },
+      { kind: 'tempestqueen', x: 7480, y: 1780, biome: 'wordcloud', arena: 175 }
     ],
     /* 용암 성 외벽 (서쪽 입구가 열려 있음) */
     walls: [
@@ -518,12 +628,16 @@
   };
 
   /* ------------------------------------------------------------- 설정 */
-  const XP_NEED = lvl => Math.round(50 + (lvl - 1) * 48 + Math.pow(lvl - 1, 1.6) * 10);
+  /* v18: 묵직한 성장 곡선 — 최대 Lv.99, 필요 경험치 2차 곡선 (Lv.1→2 163XP … Lv.30 17,940XP) */
+  const MAX_LEVEL = 99;
+  const XP_NEED = lvl => Math.round(90 + 55 * lvl + 18 * lvl * lvl);
+  /* 영웅 오라 해금 구간 */
+  const AURA_TIERS = [10, 20, 35];
 
   global.M4D = {
     RARITY, CLASSES, CLASS_KEYS, SKILLS, SHOP_SKILLS,
     COS_KEYS, COS_INFO, COSMETICS, EQUIP_KEYS, EQUIP_INFO, EQUIPMENT,
-    BIOMES, MONSTERS, WORLD, START, POI, BOXES, BOX_RATES, GACHA, PET_LV, PET_EGG, XP_NEED,
-    ENHANCE, SKILL_LV, STATS
+    BIOMES, MONSTERS, WORLD, START, POI, BOXES, BOX_RATES, GACHA, PET_LV, PET_EGG, XP_NEED, MAX_LEVEL, AURA_TIERS,
+    ENHANCE, SKILL_LV, STATS, lvStats
   };
 })(typeof window !== 'undefined' ? window : globalThis);
