@@ -284,20 +284,21 @@ h1{font-size:clamp(32px,6vw,52px);color:#fff;-webkit-text-stroke:2px #14532d;
 .bloxAvatar svg,.bloxMon svg{overflow:visible}
 @media(max-width:640px){.row{flex-wrap:wrap}.row>*{min-width:150px}.avatarBig{width:96px;height:118px}.stage{min-height:138px}.stage .thumb{height:62px;font-size:44px}#scene{height:205px}}
 
-/* ===== v14: 로블록스식 자유 탐험 맵 (문제 지점 골라 풀기) ===== */
+/* ===== v16: 사냥 중심 탐험 (넓은 맵 · 퀴즈 게이지 · 보물상자 · 보스 방어막) ===== */
 #battle{position:fixed;inset:0;z-index:60;overflow:hidden;touch-action:none;background:#7fd8ff;font-family:inherit}
 #mapWrap{position:absolute;inset:0;overflow:hidden}
-#world{position:absolute;left:0;top:0;width:1800px;height:1200px;will-change:transform;transform-origin:0 0}
+#world{position:absolute;left:0;top:0;width:2600px;height:1700px;will-change:transform;transform-origin:0 0}
 #world .studs{position:absolute;inset:0;opacity:.16;pointer-events:none;
   background-image:radial-gradient(circle at 50% 42%,#fff 0 7px,rgba(0,0,0,.35) 8px,transparent 10px);background-size:46px 46px}
-#world .path{position:absolute;background:rgba(255,244,200,.55);border-radius:26px;pointer-events:none}
+#world .path{position:absolute;background:rgba(255,244,200,.55);border-radius:30px;pointer-events:none}
+#world .zoneTint{position:absolute;border-radius:60px;pointer-events:none}
 #world .wdecor{position:absolute;text-align:center;pointer-events:none;filter:drop-shadow(0 6px 4px rgba(0,0,0,.25))}
 #world .wdecor .plat{display:block;margin:2px auto 0;width:74px;height:20px;border-radius:6px;
   background:linear-gradient(180deg,#7ee787 0 36%,#a9743f 36%);box-shadow:0 5px 0 rgba(0,0,0,.25)}
-#spawnPad{position:absolute;width:150px;height:150px;border-radius:26px;background:rgba(255,255,255,.35);
+#spawnPad{position:absolute;width:170px;height:170px;border-radius:28px;background:rgba(255,255,255,.35);
   border:5px dashed rgba(255,255,255,.85);display:flex;align-items:flex-end;justify-content:center;
   font-weight:900;color:#14532d;padding-bottom:8px;pointer-events:none}
-.sprite{position:absolute;left:0;top:0;will-change:transform;text-align:center;z-index:12}
+.sprite{position:absolute;left:0;top:0;will-change:transform;text-align:center;z-index:12;pointer-events:none}
 .sprite .shadow{position:absolute;left:50%;bottom:-8px;width:74px;height:20px;transform:translateX(-50%);
   background:rgba(0,0,0,.28);border-radius:50%}
 .sprite .bob{display:inline-block;position:relative}
@@ -306,24 +307,36 @@ h1{font-size:clamp(32px,6vw,52px);color:#fff;-webkit-text-stroke:2px #14532d;
 .sprite .miniHp{width:92px;height:11px;background:rgba(0,0,0,.4);border:2px solid #fff;border-radius:99px;margin:3px auto 0;overflow:hidden}
 .sprite .miniHp i{display:block;height:100%;background:linear-gradient(90deg,#37d67a,#a6f28a);transition:width .35s}
 .sprite .miniHp.mon i{background:linear-gradient(90deg,#ff5c5c,#ffb340)}
-.monSprite{cursor:pointer}
-.monSprite .qorb{position:absolute;left:50%;top:-46px;transform:translateX(-50%);font-size:30px;
-  animation:orbBob 1.1s ease-in-out infinite;filter:drop-shadow(0 0 8px #ffd94d)}
+.monSprite .orb{position:absolute;left:50%;top:-50px;transform:translateX(-50%);font-size:34px;
+  animation:orbBob 1.1s ease-in-out infinite;filter:drop-shadow(0 0 10px #ffd94d)}
 @keyframes orbBob{0%,100%{transform:translateX(-50%) translateY(0)}50%{transform:translateX(-50%) translateY(-11px)}}
 .monSprite .ring{position:absolute;left:50%;bottom:-16px;width:118px;height:34px;transform:translateX(-50%);
   border:5px solid transparent;border-radius:50%}
 .monSprite.sel .ring{border-color:#ffe14d;box-shadow:0 0 18px #ffe14d;animation:auraPulse 1s infinite}
-.monSprite.dead{opacity:.35;filter:grayscale(1)}
+.monSprite.dead{opacity:0;visibility:hidden}
 .monSprite.telegraph .bob{filter:drop-shadow(0 0 16px #ff3b30) brightness(1.3)}
-#spriteHero{z-index:14;pointer-events:none}
+.monSprite.shielded .bob{filter:drop-shadow(0 0 18px #38c8ff)}
+.monSprite.stunned .bob{filter:grayscale(.6) brightness(1.25)}
+.monSprite.hit .bob{animation:hitFlash .28s}
+.chestSprite{z-index:11}
+.chestSprite .chestEmoji{font-size:58px;line-height:1;filter:drop-shadow(0 6px 5px rgba(0,0,0,.35))}
+.chestSprite .glow{position:absolute;left:50%;top:38%;width:110px;height:110px;transform:translate(-50%,-50%);
+  border-radius:50%;background:radial-gradient(circle,rgba(255,217,77,.75),transparent 70%);animation:auraPulse 1.2s infinite;z-index:-1}
+.chestSprite.opened{opacity:.45;filter:grayscale(.8)}
+.chestSprite.opened .glow{display:none}
+.chestSprite .sname{background:rgba(122,82,0,.72)}
+.dropEl{position:absolute;left:0;top:0;font-size:30px;z-index:13;pointer-events:none;will-change:transform;
+  filter:drop-shadow(0 3px 3px rgba(0,0,0,.35))}
+#spriteHero{z-index:14}
 #spriteHero.invuln .bob{opacity:.4}
-#spritePet{z-index:13;pointer-events:none}
+#spritePet{z-index:13}
 #fxLayer{position:absolute;inset:0;pointer-events:none;z-index:16}
 .proj{position:absolute;left:0;top:0;font-size:32px;pointer-events:none;will-change:transform;filter:drop-shadow(0 0 8px rgba(255,180,0,.95))}
 .proj.meteor{font-size:68px;filter:drop-shadow(0 0 20px #ff8a00)}
 .proj.eshot{font-size:28px;filter:drop-shadow(0 0 9px #ff3b30)}
 .arenaFloat{position:absolute;font-weight:900;font-size:30px;color:#e84e4e;text-shadow:0 2px 0 #fff;pointer-events:none;animation:floatUp 1s forwards;white-space:nowrap;z-index:20}
 .arenaFloat.crit{font-size:44px;color:#ff8a00;text-shadow:0 2px 0 #fff,0 0 14px #ffd94d}
+.arenaFloat.gain{color:#f5b301;font-size:24px}
 .boom{position:absolute;font-size:80px;pointer-events:none;animation:slashAnim .5s forwards;z-index:19}
 /* HUD: 상단 한 줄만 */
 #hud{position:absolute;top:10px;left:10px;right:10px;z-index:40;display:flex;align-items:center;gap:8px;pointer-events:none}
@@ -342,35 +355,55 @@ h1{font-size:clamp(32px,6vw,52px);color:#fff;-webkit-text-stroke:2px #14532d;
 #rankBar3{position:absolute;top:66px;left:10px;z-index:39;margin:0;justify-content:flex-start;max-width:60vw}
 body:not(.battle-on) #rankBar3{display:none!important}
 #rankBar3 .rankChip{background:rgba(20,30,60,.5);color:#fff;border:none;font-size:11.5px;padding:3px 10px}
-#minimap{position:absolute;top:66px;right:12px;width:132px;height:88px;z-index:38;border-radius:14px;
+#minimap{position:absolute;top:66px;right:12px;width:150px;height:98px;z-index:38;border-radius:14px;
   background:rgba(20,60,35,.55);border:3px solid rgba(255,255,255,.85);overflow:hidden}
-#minimap .dot{position:absolute;width:11px;height:11px;border-radius:50%;transform:translate(-50%,-50%);border:2px solid #fff}
+#minimap .dot{position:absolute;width:10px;height:10px;border-radius:50%;transform:translate(-50%,-50%);border:2px solid #fff}
+#minimap .dot.boss{width:16px;height:16px}
+#minimap .dot.chest{border-radius:3px}
 #toast{position:absolute;top:118px;left:50%;transform:translateX(-50%) translateY(-8px);z-index:45;
   background:rgba(20,30,60,.82);color:#fff;font-weight:900;font-size:17px;border-radius:99px;padding:9px 22px;
   opacity:0;transition:.25s;pointer-events:none;white-space:nowrap;max-width:94vw;text-overflow:ellipsis;overflow:hidden}
 #toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
-/* 문제 패널: 오른쪽, 핵심만 */
-#qPanel{position:absolute;right:12px;top:166px;width:min(372px,42vw);z-index:36;
-  background:rgba(255,255,255,.96);border:4px solid #fff;border-radius:22px;padding:11px 13px 12px;
-  box-shadow:0 12px 28px rgba(0,0,0,.32);touch-action:pan-y;max-height:calc(100dvh - 330px);overflow-y:auto}
-#qTabs{display:flex;gap:6px;margin-bottom:8px}
-.qTab{flex:1;border-radius:13px;padding:8px 2px;font-size:15px;background:#eef2ff;color:#3a4a7a;border:3px solid #c6d4ff;line-height:1.15}
-.qTab small{display:block;font-size:10.5px;font-weight:800;opacity:.8}
-.qTab.sel{background:#ffe14d;border-color:#f5b301;color:#5c4300}
-.qTab.dead{opacity:.42;filter:grayscale(.7)}
-#qMeta{font-size:13px;font-weight:900;color:#7a8ab0;text-align:center}
-#qPanel #qtext{font-size:clamp(18px,2.2vw,23px);margin:3px 0;line-height:1.35;word-break:keep-all}
-#qPanel #qvisual{text-align:center}
-#qPanel #qvisual svg{max-width:100%;max-height:104px}
-#qPanel .choices{gap:8px;padding-top:7px;margin-top:0}
-#qPanel .choice{padding:13px 6px;font-size:clamp(16px,2vw,21px);word-break:keep-all;line-height:1.25}
-#qPanel .choice.dim{opacity:.35}
-#qRow{display:flex;gap:8px;margin-top:9px}
-#qRow button{flex:1;padding:10px 4px;font-size:15px;border-radius:13px}
+#banner{position:absolute;top:19%;left:50%;transform:translateX(-50%) scale(.8);z-index:44;text-align:center;
+  pointer-events:none;opacity:0;transition:.3s;width:94vw}
+#banner.on{opacity:1;transform:translateX(-50%) scale(1)}
+#banner .bTitle{font-size:clamp(34px,6vw,58px);font-weight:900;color:#fff;
+  text-shadow:0 4px 0 rgba(20,83,45,.85),0 8px 22px rgba(0,0,0,.45);letter-spacing:-1px}
+#banner .bSub{display:inline-block;margin-top:6px;background:rgba(20,30,60,.72);color:#ffe98a;font-weight:900;
+  font-size:clamp(15px,2.4vw,20px);border-radius:99px;padding:7px 20px}
+/* 퀴즈 게이지 + 슈퍼 퀴즈 버튼 (하단 중앙) */
+#quizBar{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);z-index:42;width:min(340px,44vw);text-align:center}
+#superBtn{width:100%;border-radius:99px;padding:13px 10px 11px;font-size:20px;color:#fff;position:relative;overflow:hidden;
+  background:rgba(20,30,60,.55);border:3px solid rgba(255,255,255,.7);box-shadow:0 5px 0 rgba(0,0,0,.35)}
+#superBtn .fill{position:absolute;left:0;top:0;bottom:0;width:0%;
+  background:linear-gradient(90deg,#38c8ff,#a05ce8,#ff8ac2);transition:width .25s}
+#superBtn .lbl{position:relative;z-index:1;text-shadow:0 2px 3px rgba(0,0,0,.5)}
+#superBtn.ready{background:linear-gradient(90deg,#ffb340,#ff5c8a);border-color:#ffe14d;cursor:pointer;
+  animation:superPulse .75s ease-in-out infinite}
+@keyframes superPulse{0%,100%{transform:scale(1);box-shadow:0 5px 0 #a51f5f,0 0 12px #ffd94d}
+  50%{transform:scale(1.06);box-shadow:0 5px 0 #a51f5f,0 0 34px #ffd94d}}
+/* 문제 카드: 일시정지 모달 */
+#quizModal{position:absolute;inset:0;z-index:48;background:rgba(10,16,50,.58);display:flex;
+  align-items:center;justify-content:center;padding:14px}
+#quizCard{background:rgba(255,255,255,.98);border:4px solid #fff;border-radius:26px;padding:16px 18px 14px;
+  width:min(560px,96vw);max-height:92dvh;overflow-y:auto;box-shadow:0 18px 44px rgba(0,0,0,.45);
+  animation:pop .35s;touch-action:pan-y}
+#quizTitle{font-size:clamp(22px,4vw,30px);font-weight:900;text-align:center;color:#2743a6}
+#qMeta{font-size:13.5px;font-weight:900;color:#7a8ab0;text-align:center;margin-top:2px}
+#quizCard #qtext{font-size:clamp(21px,3.6vw,29px);margin:8px 0 4px;line-height:1.4;word-break:keep-all}
+#quizCard #qvisual{text-align:center}
+#quizCard #qvisual svg{max-width:100%;max-height:150px}
+#quizCard .choices{gap:10px;padding-top:9px;margin-top:0}
+#quizCard .choice{padding:16px 8px;font-size:clamp(18px,3vw,24px);word-break:keep-all;line-height:1.3}
+#quizCard .choice.dim{opacity:.35}
+#qRow{display:flex;gap:8px;margin-top:11px}
+#qRow button{flex:1;padding:12px 4px;font-size:16px;border-radius:14px}
 #skipBtn{background:#e8f7ff;color:#0b4d6e;border:3px solid #b9dcff}
 #hintBtn2{background:#fff8e6;color:#8a5a00;border:3px solid #ffd27a}
-#qPanel #feedback{font-size:15px;min-height:21px;margin-top:7px;line-height:1.35}
-/* 조작: 왼쪽 조이스틱, 오른쪽 공격 1개 + 대시·펫 작게 */
+#quizCloseBtn{background:linear-gradient(180deg,#5ee06e,#22b83a);color:#fff;box-shadow:0 4px 0 #12802a;flex:1.25}
+#qRow button:disabled{opacity:.4}
+#quizCard #feedback{font-size:17px;min-height:26px;margin-top:9px;line-height:1.4}
+/* 조작: 왼쪽 조이스틱, 오른쪽 공격 크게 + 대시·펫 작게 */
 #joy{position:absolute;left:24px;bottom:26px;width:138px;height:138px;border-radius:50%;
   background:rgba(255,255,255,.24);border:3px solid rgba(255,255,255,.75);z-index:42;touch-action:none;
   box-shadow:inset 0 0 26px rgba(0,0,0,.16)}
@@ -380,7 +413,7 @@ body:not(.battle-on) #rankBar3{display:none!important}
 #actBtns{position:absolute;right:20px;bottom:24px;z-index:42;display:flex;align-items:flex-end;gap:10px}
 #actBtns button{border-radius:50%;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;touch-action:none;line-height:1.05}
 #actBtns small{font-size:12px;font-weight:900}
-#atkBtn{width:98px;height:98px;font-size:38px;background:radial-gradient(circle at 35% 28%,#ffb340,#e84e4e);box-shadow:0 6px 0 #a51f1f,inset 0 2px 0 rgba(255,255,255,.6)}
+#atkBtn{width:104px;height:104px;font-size:40px;background:radial-gradient(circle at 35% 28%,#ffb340,#e84e4e);box-shadow:0 6px 0 #a51f1f,inset 0 2px 0 rgba(255,255,255,.6)}
 #dashBtn{width:68px;height:68px;font-size:27px;background:radial-gradient(circle at 35% 28%,#7fd8ff,#1565c0);box-shadow:0 5px 0 #0a3d75}
 #petBtn{width:68px;height:68px;font-size:27px;background:radial-gradient(circle at 35% 28%,#e0aaff,#7b2ff7);box-shadow:0 5px 0 #4a148c}
 #actBtns button.cd{opacity:.45}
@@ -392,27 +425,29 @@ body:not(.battle-on) #rankBar3{display:none!important}
 #skills .item{min-width:0;padding:13px 4px;font-size:15px}
 #bagClose{width:100%;margin-top:14px;padding:14px;font-size:18px;background:linear-gradient(180deg,#5ee06e,#22b83a);color:#fff;box-shadow:0 5px 0 #12802a}
 @media(max-width:900px){
-  #qPanel{width:min(340px,54vw);top:164px}
-  #minimap{width:104px;height:70px}
+  #minimap{width:118px;height:77px}
   #heroHud{min-width:128px}
+  #quizBar{width:min(300px,40vw)}
 }
 @media(orientation:portrait){
-  #qPanel{left:10px;right:10px;top:158px;width:auto;max-height:40dvh}
-  #minimap{display:none}
+  #minimap{width:104px;height:68px;top:64px}
   #objective{font-size:13.5px;padding:7px 11px}
   #heroHud{min-width:112px}
-  #toast{top:auto;bottom:186px}
+  #toast{top:auto;bottom:252px}
+  #quizBar{bottom:176px;width:min(330px,72vw)}
+  #banner{top:12%}
 }
 @media(max-width:560px){
   .hudPill{font-size:13px;padding:6px 11px}
   #heroHud{min-width:96px}
-  #qPanel{top:150px;max-height:47dvh;padding:9px 10px}
-  #qPanel .choice{padding:11px 4px}
   #joy{width:106px;height:106px;left:14px;bottom:16px}
   #actBtns{right:12px;bottom:16px;gap:6px}
-  #atkBtn{width:78px;height:78px;font-size:31px}
+  #atkBtn{width:84px;height:84px;font-size:33px}
   #dashBtn,#petBtn{width:54px;height:54px;font-size:22px}
-  #toast{bottom:150px;font-size:14px}
+  #toast{bottom:214px;font-size:14px}
+  #quizBar{bottom:132px;width:min(300px,64vw)}
+  #superBtn{font-size:17px;padding:11px 8px 9px}
+  #quizCard .choice{padding:13px 5px}
 }
 </style>
 </head>
@@ -420,7 +455,7 @@ body:not(.battle-on) #rankBar3{display:none!important}
 <div id="app">
   <div id="home">
     <h1>🧱 퀘스트 BLOX</h1>
-    <div class="sub">블록 월드에서 4학년 수학·사회·과학·국어 모험! 문제를 맞히면 공격! <span style="opacity:.75">v15 · 맵을 돌아다니며 문제 지점을 골라 풀어요! 총 45스테이지</span></div>
+    <div class="sub">블록 월드에서 4학년 수학·사회·과학·국어 모험! 문제를 맞히면 공격! <span style="opacity:.75">v16 · 사냥하면서 탐험해요! 게이지를 채워 슈퍼 퀴즈 메테오! 총 45스테이지</span></div>
     <div id="currencyBar"></div>
     <div class="card">
       <div class="profile">
@@ -487,7 +522,7 @@ body:not(.battle-on) #rankBar3{display:none!important}
       <div class="stageGrid" id="stages8"></div>
       <div class="mapGroup">🍂 국어 2학기 이야기 나라</div>
       <div class="stageGrid" id="stages9"></div>
-      <div class="note">맵 곳곳에 몬스터 3마리와 보스 1마리가 있어요. 돌아다니며 원하는 몬스터부터 골라 문제를 풀어요. 순서대로 안 풀어도 돼요! 문제는 🔀 다른 문제로 바꿀 수 있고, 몬스터 공격은 대시로 피하세요!<br>
+      <div class="note">넓은 맵을 돌아다니며 몬스터를 사냥해요(공격 버튼 꾹 누르기). 사냥하면 ⚡ 퀴즈 게이지가 차고, 다 차면 슈퍼 퀴즈를 풀어 메테오를 터뜨릴 수 있어요. 🎁 보물상자는 닿으면 문제, 👑 보스는 방어막을 때리면 문제가 나와요. 몬스터 10마리 사냥 + 보스 격파가 클리어 조건이에요!<br>
       레벨·장비·진도는 <b>이 기기에만</b> 저장돼요. 다음에 할 때도 <b>같은 태블릿</b>으로 접속해야 이어집니다.</div>
     </div>
   </div>
@@ -525,32 +560,34 @@ body:not(.battle-on) #rankBar3{display:none!important}
       <div id="world"><div class="studs"></div><div id="worldDecor"></div><div id="fxLayer"></div></div>
       <div id="hud">
         <button id="fleeBtn" title="맵으로 나가기">←</button>
-        <span class="hudPill" id="objective">몬스터 0/4</span>
+        <span class="hudPill" id="objective">👾 사냥 0/10 · 👑 보스</span>
         <span class="hudPill" id="heroHud"><span class="bar"><i id="heroHpFill"></i></span><span class="bar mp"><i id="heroMpFill"></i></span></span>
         <span class="hudPill" id="combo" style="display:none"></span>
         <button id="bagBtn" title="가방 (스킬·아이템)">🎒</button>
       </div>
       <div id="minimap"></div>
       <div id="toast"></div>
-      <div id="qPanel">
-        <div id="qTabs"></div>
+      <div id="banner"><div class="bTitle" id="bannerTitle"></div><div class="bSub" id="bannerSub"></div></div>
+      <div id="joy"><div id="joyKnob"></div></div>
+      <div id="quizBar"><button id="superBtn"><span class="fill" id="gaugeFill"></span><span class="lbl" id="superLbl">⚡ 퀴즈 게이지 0%</span></button></div>
+      <div id="actBtns"><button id="dashBtn">💨<small>대시</small></button><button id="petBtn">🐾<small>펫</small></button><button id="atkBtn">⚔️<small>공격</small></button></div>
+      <div id="quizModal" class="hidden"><div id="quizCard">
+        <div id="quizTitle">⚡ 슈퍼 퀴즈</div>
         <div id="qMeta"></div>
         <div id="qtext"></div>
         <div id="qvisual"></div>
         <div class="choices" id="choices"></div>
-        <div id="qRow"><button id="skipBtn">🔀 다른 문제</button><button id="hintBtn2">💡 힌트</button></div>
+        <div id="qRow"><button id="skipBtn">🔀 다른 문제</button><button id="hintBtn2">💡 힌트</button><button id="quizCloseBtn">⚔️ 전투 복귀</button></div>
         <div id="feedback"></div>
-      </div>
-      <div id="joy"><div id="joyKnob"></div></div>
-      <div id="actBtns"><button id="dashBtn">💨<small>대시</small></button><button id="petBtn">🐾<small>펫</small></button><button id="atkBtn">⚔️<small>공격</small></button></div>
+      </div></div>
       <div id="bagSheet" class="hidden"><div class="inner">
         <h3>🎒 가방 — 스킬과 아이템</h3>
         <div style="font-weight:800;color:#5a6a94" id="bagInfo"></div>
         <div id="skills">
-          <button class="item" data-skill="power">🔥 파워공격<br><small>MP30 · Lv.2</small></button>
+          <button class="item" data-skill="power">🔥 파워공격<br><small>MP30 · 다음 슈퍼 퀴즈 2배</small></button>
           <button class="item" data-skill="heal">💚 회복<br><small>MP25 · Lv.3</small></button>
           <button class="item" data-skill="bolt">⚡ 번개<br><small>MP40 · Lv.4</small></button>
-          <button class="item" data-skill="hint">💡 힌트 <span id="itHint"></span></button>
+          <button class="item" data-skill="hint">💡 힌트 <span id="itHint"></span><br><small>문제 카드에서 써요</small></button>
           <button class="item" data-skill="potion">🧪 포션 <span id="itPotion"></span></button>
           <button class="item" data-skill="mpPotion">🔵 MP약 <span id="itMp"></span></button>
           <button class="item" data-skill="booster">🚀 콤보부스터 <span id="itBoost"></span></button>
@@ -2288,7 +2325,7 @@ function enterStage(i){
   startBattle();
   sendState();
 }
-/* 탐험 화면은 v14부터 맵으로 바로 들어가므로 쓰지 않지만, 옛 호출이 있어도 깨지지 않게 둔다 */
+/* 탐험 화면은 맵으로 바로 들어가므로 쓰지 않지만, 옛 호출이 있어도 깨지지 않게 둔다 */
 function showExplore(msg){startBattle();}
 function mapQuestion(m){
   const s=STAGES[stageIdx];
@@ -2305,11 +2342,46 @@ function mapQuestion(m){
   m.q=q;m.wrongOpts=new Set();m.hintUsed=false;
   return q;
 }
-const WORLD_W=1800,WORLD_H=1200;
-let AR=null,arenaRaf=0,mapRunId=0,toastTimer=null;
+/* ---------- v16 사냥 중심 탐험 엔진 ---------- */
+const WORLD_W=2600,WORLD_H=1700,HUNT_GOAL=10,START_X=300,START_Y=850;
+let AR=null,arenaRaf=0,mapRunId=0,toastTimer=null,bannerTimer=null;
 function toast(msg,ms){
   const t=$('toast');t.textContent=msg;t.classList.add('on');
   clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('on'),ms||2200);
+}
+function showBanner(title,sub,ms){
+  $('bannerTitle').textContent=title;$('bannerSub').textContent=sub||'';
+  $('bannerSub').style.display=sub?'inline-block':'none';
+  $('banner').classList.add('on');
+  clearTimeout(bannerTimer);bannerTimer=setTimeout(()=>$('banner').classList.remove('on'),ms||2400);
+}
+function syncPause(){
+  if(!AR)return;
+  AR.paused=!!AR.quiz||!$('bagSheet').classList.contains('hidden')||!$('levelUp').classList.contains('hidden');
+}
+function nearestMon(maxDist){
+  if(!AR)return null;
+  let best=null,bd=maxDist||1e9;
+  AR.mons.forEach(m=>{if(m.dead)return;const d=Math.hypot(m.x-AR.hx,m.y-AR.hy);if(d<bd){bd=d;best=m;}});
+  return best;
+}
+function addGauge(v){
+  if(!AR||AR.over)return;
+  const before=AR.gauge;
+  AR.gauge=Math.min(100,AR.gauge+v);
+  if(before<100&&AR.gauge>=100){
+    toast('⚡ 슈퍼 퀴즈 준비 완료! 하단 버튼을 눌러요',2600);sCrit();
+    arenaFloat(AR.hx,AR.hy-160,'⚡ 슈퍼 퀴즈!','crit','#a05ce8');
+  }
+  renderGauge();
+}
+function renderGauge(){
+  if(!AR)return;
+  const g=Math.floor(AR.gauge);
+  $('gaugeFill').style.width=g+'%';
+  $('superBtn').classList.toggle('ready',AR.gauge>=100);
+  $('superLbl').textContent=AR.gauge>=100?'⚡ 슈퍼 퀴즈! 눌러서 메테오!':
+    (innerWidth<560?'⚡ 퀴즈 게이지 '+g+'%':'⚡ 퀴즈 게이지 '+g+'% · 사냥하면 차요');
 }
 function startBattle(){
   const s=STAGES[stageIdx];
@@ -2317,36 +2389,59 @@ function startBattle(){
   __arenaStop();
   show('battle');
   $('bagSheet').classList.add('hidden');
-  const spots=[[620,330],[1180,820],[1420,300],[1620,930]];
-  const rot=stageIdx%4;
-  const defs=s.mons.map((m,i)=>({name:m[0],emoji:m[1],boss:false})).concat([{name:'👑 '+s.boss[0],emoji:s.boss[1],boss:true}]);
-  const mons=defs.map((d,i)=>{
-    const [x,y]=spots[(i+rot)%4];
-    const hp=d.boss?(stageIdx===12?260:200):95+Math.min(stageIdx,12)*6;
-    return {idx:i,name:d.name,emoji:d.emoji,boss:d.boss,x:x,y:y,homeX:x,homeY:y,hp:hp,maxHp:hp,
-      atk:d.boss?16+Math.min(stageIdx,12):10+Math.floor(Math.min(stageIdx,12)/2),
-      dead:false,face:-1,wanderT:Math.random()*3,tx:x,ty:y,shootT:3+Math.random()*2,pendingShot:0,
-      contactCd:0,q:null,wrongOpts:new Set(),hintUsed:false,el:null,hpEl:null,tabEl:null};
+  $('quizModal').classList.add('hidden');
+  const stageTier=Math.min(stageIdx,12);
+  /* 일반 몬스터 9마리(3종×3) + 보스 1마리 */
+  const slots=[[780,680],[1080,340],[1120,1180],[1460,640],[1520,1420],[1820,440],[1920,1260],[2160,860],[920,1460]];
+  const rot=stageIdx%slots.length;
+  const rng=(seed=>()=>{seed=(seed*1103515245+12345)%2147483648;return seed/2147483648;})(stageIdx*7919+13);
+  const mons=[];
+  for(let i=0;i<9;i++){
+    const def=s.mons[i%s.mons.length];
+    const [sx,sy]=slots[(i+rot)%slots.length];
+    const x=sx+Math.round((rng()-.5)*160),y=sy+Math.round((rng()-.5)*140);
+    const hp=78+stageTier*5;
+    mons.push({idx:i,name:def[0],emoji:def[1],boss:false,x:x,y:y,homeX:x,homeY:y,hp:hp,maxHp:hp,
+      atk:10+Math.floor(stageTier/2),dead:false,face:-1,wanderT:Math.random()*3,tx:x,ty:y,
+      aggro:false,contactCd:0,kx:0,ky:0,stunT:0,respawnT:0,shielded:false,shieldStage:0,el:null,hpEl:null,orbEl:null});
+  }
+  const bossHp=stageIdx===12?420:300+stageTier*8;
+  mons.push({idx:9,name:'👑 '+s.boss[0],emoji:s.boss[1],boss:true,x:2280,y:400,homeX:2280,homeY:400,
+    hp:bossHp,maxHp:bossHp,atk:16+stageTier,dead:false,face:-1,wanderT:2,tx:2280,ty:400,
+    aggro:false,contactCd:0,kx:0,ky:0,stunT:0,respawnT:0,shielded:true,shieldStage:0,
+    shootT:3.2,pendingShot:0,el:null,hpEl:null,orbEl:null});
+  /* 보물상자 4개 */
+  const chestSlots=[[700,400],[1280,1320],[1860,1080],[2280,1400]];
+  const chests=chestSlots.map((c,i)=>{
+    const [cx,cy]=chestSlots[(i+stageIdx)%4];
+    return {idx:i,x:cx+Math.round((rng()-.5)*120),y:cy+Math.round((rng()-.5)*110),
+      opened:false,coolT:0,el:null};
   });
   boltUsed=false;petSkillUsed=false;battleDiffBonus=0;answered=false;powerOn=false;
-  /* 월드 꾸미기: 밝은 블록 맵 + 길 + 스폰 패드 */
+  /* 월드 꾸미기: 길 + 구역 색 + 장식 밀도 */
   const world=$('world');
   world.style.background=s.bg;
-  let decor='<div class="path" style="left:180px;top:560px;width:1500px;height:110px"></div>'+
-    '<div class="path" style="left:560px;top:240px;width:110px;height:760px"></div>'+
-    '<div class="path" style="left:1330px;top:220px;width:110px;height:820px"></div>'+
-    '<div id="spawnPad" style="left:215px;top:545px">🏁 시작</div>';
-  const rng=(seed=>()=>{seed=(seed*1103515245+12345)%2147483648;return seed/2147483648;})(stageIdx*7919+13);
-  for(let i=0;i<34;i++){
-    const x=60+rng()*1680,y=60+rng()*1060;
-    if(Math.hypot(x-290,y-620)<190)continue;
-    if(mons.some(m=>Math.hypot(x-m.x,y-m.y)<170))continue;
-    const d=s.decor[i%s.decor.length],sz=40+Math.floor(rng()*26);
+  let decor='<div class="zoneTint" style="left:1920px;top:90px;width:600px;height:620px;background:radial-gradient(ellipse at center,rgba(30,10,60,.40) 52%,rgba(30,10,60,0) 76%)"></div>'+
+    '<div class="zoneTint" style="left:60px;top:520px;width:640px;height:680px;background:radial-gradient(ellipse at center,rgba(255,255,255,.16) 52%,rgba(255,255,255,0) 76%)"></div>'+
+    '<div class="path" style="left:220px;top:770px;width:2180px;height:130px"></div>'+
+    '<div class="path" style="left:520px;top:300px;width:1500px;height:104px"></div>'+
+    '<div class="path" style="left:1040px;top:300px;width:116px;height:1120px"></div>'+
+    '<div class="path" style="left:1760px;top:340px;width:116px;height:1080px"></div>'+
+    '<div class="path" style="left:620px;top:1300px;width:1720px;height:104px"></div>'+
+    '<div id="spawnPad" style="left:215px;top:765px">🏁 시작</div>';
+  for(let i=0;i<84;i++){
+    const x=70+rng()*2460,y=80+rng()*1540;
+    if(Math.hypot(x-START_X,y-START_Y)<210)continue;
+    if(mons.some(m=>Math.hypot(x-m.x,y-m.y)<150))continue;
+    if(chests.some(c=>Math.hypot(x-c.x,y-c.y)<130))continue;
+    const bossZone=x>1920&&y<720;
+    const d=bossZone?pick(['🔥','⚠️','💀','🕯️']):s.decor[i%s.decor.length];
+    const sz=38+Math.floor(rng()*30);
     decor+='<div class="wdecor" style="left:'+x+'px;top:'+y+'px;font-size:'+sz+'px">'+d+'<span class="plat"></span></div>';
   }
   $('worldDecor').innerHTML=decor;
   /* 스프라이트 */
-  world.querySelectorAll('.sprite').forEach(e=>e.remove());
+  world.querySelectorAll('.sprite,.dropEl').forEach(e=>e.remove());
   $('fxLayer').innerHTML='';
   const mk=(id,html,cls)=>{
     const el=document.createElement('div');el.className='sprite '+(cls||'');if(id)el.id=id;
@@ -2355,63 +2450,41 @@ function startBattle(){
   const heroEl=mk('spriteHero','<div class="sname">'+esc(myNick())+' Lv.'+levelOf(P.xp)+'</div>'+
     '<div class="miniHp"><i id="heroMiniHp"></i></div><span class="bob">'+heroHTML(52)+'</span><div class="shadow"></div>');
   const petEl=mk('spritePet','<span class="bob">'+petHTML(38)+'</span><div class="shadow"></div>');
+  chests.forEach(c=>{
+    c.el=mk('','<div class="glow"></div><div class="sname">🎁 보물상자</div>'+
+      '<div class="chestEmoji">🎁</div><div class="shadow"></div>','chestSprite');
+    placeSprite(c.el,c.x,c.y,1);
+  });
   mons.forEach(m=>{
-    m.el=mk('','<div class="qorb">❓</div><div class="sname">'+m.name+'</div>'+
+    m.el=mk('','<div class="orb" style="display:none">🛡️</div><div class="sname">'+m.name+'</div>'+
       '<div class="miniHp mon"><i style="width:100%"></i></div>'+
-      '<span class="bob">'+monHTML(m.emoji,m.boss?74:60,m.boss)+'</span><div class="ring"></div><div class="shadow"></div>','monSprite');
+      '<span class="bob">'+monHTML(m.emoji,m.boss?80:60,m.boss)+'</span><div class="ring"></div><div class="shadow"></div>','monSprite');
     m.hpEl=m.el.querySelector('.miniHp i');
-    m.el.addEventListener('pointerdown',e=>{e.preventDefault();if(!m.dead)selectTarget(m.idx,true);});
-    mapQuestion(m);
+    m.orbEl=m.el.querySelector('.orb');
+    if(m.boss){m.el.classList.add('shielded');m.orbEl.style.display='block';}
   });
   AR={running:true,runId:runId,last:performance.now(),t:0,paused:false,over:false,
-    hx:290,hy:620,px:225,py:660,face:1,moveX:1,moveY:0,joyX:0,joyY:0,keys:{},
-    shots:[],eshots:[],mons:mons,target:0,heroEl:heroEl,petEl:petEl,
-    dashT:0,dashCd:0,atkCd:0,invuln:0,knockX:0,knockY:0,petShootT:3,camX:0,camY:0,manualT:0,toastCd:0};
-  AR.camX=Math.max(Math.min(0,WORLD_W-innerWidth),Math.min(Math.max(0,WORLD_W-innerWidth),AR.hx-(innerHeight>innerWidth?innerWidth*.5:innerWidth*.36)));
-  AR.camY=Math.max(Math.min(0,WORLD_H-innerHeight),Math.min(Math.max(0,WORLD_H-innerHeight),AR.hy-(innerHeight>innerWidth?innerHeight*.68:innerHeight*.56)));
-  mon=mons[0];
-  buildTabs();
-  selectTarget(0,false);
-  renderBattleBars();renderRank();
-  toast('🗺️ '+s.name+'! 돌아다니며 원하는 몬스터부터 골라요',2800);
+    hx:START_X,hy:START_Y,px:START_X-70,py:START_Y+40,face:1,moveX:1,moveY:0,joyX:0,joyY:0,keys:{},
+    shots:[],eshots:[],drops:[],mons:mons,chests:chests,heroEl:heroEl,petEl:petEl,
+    gauge:0,huntKills:0,bossDead:false,chestsOpened:0,quiz:null,bossQuizCd:0,bossZoneSeen:false,
+    dashT:0,dashCd:0,atkCd:0,invuln:0,knockX:0,knockY:0,petShootT:3,camX:0,camY:0,toastCd:0,hitStop:0};
+  const clampCam=(v,w,view)=>Math.max(Math.min(0,w-view),Math.min(Math.max(0,w-view),v));
+  AR.camX=clampCam(AR.hx-innerWidth*.5,WORLD_W,innerWidth);
+  AR.camY=clampCam(AR.hy-innerHeight*.54,WORLD_H,innerHeight);
+  mon=null;curQ=null;
+  renderBattleBars();renderRank();renderGauge();
+  showBanner(s.emoji+' '+s.name,'⚔️ 사냥해서 게이지를 채우고, 👑 보스 방어막은 문제로 깨요!',3000);
+  toast('🗺️ 돌아다니며 몬스터를 사냥해요! 공격 버튼을 꾹 누르면 연속 공격',3200);
   arenaRaf=requestAnimationFrame(arenaLoop);
-}
-function buildTabs(){
-  $('qTabs').innerHTML=AR.mons.map(m=>
-    '<button class="qTab" data-tab="'+m.idx+'">'+(m.boss?'👑':'❓')+' '+(m.idx+1)+'<small>'+m.name.replace('👑 ','')+'</small></button>').join('');
-  AR.mons.forEach(m=>{m.tabEl=$('qTabs').querySelector('[data-tab="'+m.idx+'"]');
-    m.tabEl.onclick=e=>{if(!m.dead){selectTarget(m.idx,true);e.currentTarget.blur();}};});
-}
-function selectTarget(idx,manual){
-  if(!AR)return;
-  const m=AR.mons[idx];if(!m||m.dead)return;
-  AR.target=idx;mon=m;curQ=m.q;powerOn=false;
-  if(manual)AR.manualT=6;
-  AR.mons.forEach(x=>{
-    x.el.classList.toggle('sel',x.idx===idx);
-    if(x.tabEl){x.tabEl.classList.toggle('sel',x.idx===idx);x.tabEl.classList.toggle('dead',x.dead);
-      x.tabEl.firstChild.textContent=(x.dead?'✅':x.boss?'👑':'❓')+' '+(x.idx+1);}
-  });
-  loadQuestion();
-}
-function loadQuestion(){
-  const m=mon;curQ=m.q;
-  $('qMeta').textContent=m.name+' · 📚 '+curQ.unit+' · '+DIFF_LABEL[curQ.diff||2];
-  $('qtext').innerHTML=curQ.q;
-  $('qvisual').innerHTML=curQ.visual||'';
-  $('choices').innerHTML=curQ.opts.map((o,i)=>
-    '<button class="choice'+(m.wrongOpts.has(i)?' dim':'')+'" data-i="'+i+'"'+(m.wrongOpts.has(i)?' disabled':'')+'>'+o+'</button>').join('');
-  document.querySelectorAll('#choices .choice').forEach(b=>b.onclick=e=>{answerBattle(+b.dataset.i,b);e.currentTarget.blur();});
-  $('feedback').textContent='원하는 문제부터 풀어요. 🔀 다른 문제로 바꿀 수도 있어요!';
-  $('feedback').style.color='#5a6a94';
-  renderBattleBars();
 }
 function renderBattleBars(){
   $('heroHpFill').style.width=Math.max(0,heroHp/maxHp()*100)+'%';
   $('heroMpFill').style.width=Math.min(100,heroMp)+'%';
   const mh=$('heroMiniHp');if(mh)mh.style.width=Math.max(0,heroHp/maxHp()*100)+'%';
-  const alive=AR?AR.mons.filter(m=>!m.dead).length:4;
-  $('objective').textContent='👾 몬스터 '+(4-alive)+'/4'+(combo>=2?' · 🔥 '+combo+'연속':'');
+  if(AR){
+    $('objective').textContent='👾 사냥 '+Math.min(AR.huntKills,HUNT_GOAL)+'/'+HUNT_GOAL+
+      (AR.bossDead?' · 👑✅':' · 👑 보스')+(combo>=2?' · 🔥 '+combo+'연속':'');
+  }
   $('combo').style.display='none';
   $('itHint').textContent='×'+P.hints;$('itPotion').textContent='×'+P.potions;
   $('itMp').textContent='×'+P.mpPotions;$('itBoost').textContent='×'+P.boosters;$('itCharm').textContent='×'+P.charms;
@@ -2422,123 +2495,274 @@ function renderBattleBars(){
   document.querySelectorAll('#skills .item').forEach(b=>{
     const k=b.dataset.skill;
     b.disabled=(k==='power'&&(lv<2||heroMp<30||powerOn))||(k==='heal'&&(lv<3||heroMp<25))||
-      (k==='bolt'&&(lv<4||heroMp<40||boltUsed))||(k==='hint'&&P.hints<=0)||(k==='potion'&&P.potions<=0)||
+      (k==='bolt'&&(lv<4||heroMp<40||boltUsed))||(k==='hint')||(k==='potion'&&P.potions<=0)||
       (k==='mpPotion'&&P.mpPotions<=0)||(k==='booster'&&(P.boosters<=0||boosterOn))||(k==='charm'&&(P.charms<=0||charmOn))||
       (k==='shield'&&(P.shields<=0||shieldOn))||(k==='hourglass'&&P.hourglasses<=0)||(k==='xpStar'&&(P.xpStars<=0||xpStarOn))||(k==='petSkill'&&petSkillUsed);
   });
+  renderGauge();
 }
-function answerBattle(i,btn){
-  if(!AR||AR.over||!mon||mon.dead)return;
-  const m=mon;
+/* ---------- 퀴즈 카드 (슈퍼 퀴즈 · 보물상자 · 보스 방어막) ---------- */
+const QUIZ_TITLES={super:'⚡ 슈퍼 퀴즈',chest:'🎁 보물상자',boss:'🛡️ 보스 방어막'};
+function openQuiz(kind,ref){
+  if(!AR||AR.over||AR.quiz)return;
+  const qobj={boss:kind==='boss'};
+  mapQuestion(qobj);
+  AR.quiz={kind:kind,ref:ref||null,qobj:qobj,answered:false,correct:false,lockUntil:Date.now()+700};
+  curQ=qobj.q;answered=false;
+  $('quizTitle').textContent=QUIZ_TITLES[kind]+(kind==='boss'&&ref?' · '+ref.name.replace('👑 ',''):'');
+  renderQuizCard();
+  $('feedback').innerHTML=kind==='super'?'맞히면 주변 몬스터에게 ☄️ 메테오가 쏟아져요!':
+    kind==='chest'?'맞히면 보물상자가 열려요! 틀려도 괜찮아요, 다시 도전하면 돼요.':
+    '맞히면 방어막이 깨지고 보스가 💫 기절해요!';
+  $('feedback').style.color='#5a6a94';
+  $('quizModal').classList.remove('hidden');
+  syncPause();beep(880,.1);
+}
+function renderQuizCard(){
+  const q=AR.quiz;curQ=q.qobj.q;
+  $('qMeta').textContent='📚 '+curQ.unit+' · '+DIFF_LABEL[curQ.diff||2];
+  $('qtext').innerHTML=curQ.q;
+  $('qvisual').innerHTML=curQ.visual||'';
+  $('choices').innerHTML=curQ.opts.map((o,i)=>
+    '<button class="choice'+(q.qobj.wrongOpts.has(i)?' dim':'')+'" data-i="'+i+'"'+(q.qobj.wrongOpts.has(i)?' disabled':'')+'>'+o+'</button>').join('');
+  document.querySelectorAll('#choices .choice').forEach(b=>b.onclick=e=>{answerQuiz(+b.dataset.i,b);e.currentTarget.blur();});
+  $('skipBtn').disabled=q.answered;
+  $('hintBtn2').disabled=q.answered||P.hints<=0;
+  $('quizCloseBtn').textContent='⚔️ 전투 복귀';
+}
+function answerQuiz(i,btn){
+  if(!AR||!AR.quiz||AR.quiz.answered)return;
+  if(Date.now()<AR.quiz.lockUntil)return; /* 카드가 열리자마자 눌리는 오터치 방지 */
+  const q=AR.quiz;
+  q.answered=true;answered=true;totalRun++;
+  document.querySelectorAll('#choices .choice').forEach((b,bi)=>{
+    b.disabled=true;
+    if(bi===curQ.ans)b.classList.add('right');
+  });
+  $('skipBtn').disabled=true;$('hintBtn2').disabled=true;
   if(i===curQ.ans){
-    totalRun++;correctRun++;combo+=boosterOn?3:1;maxComboRun=Math.max(maxComboRun,combo);
+    q.correct=true;correctRun++;
+    combo+=boosterOn?3:1;maxComboRun=Math.max(maxComboRun,combo);
     P.quest.combo=Math.max(P.quest.combo,combo);
-    if(btn)btn.classList.add('right');
-    let dmg=atk()+ri(0,8)+Math.min(15,(combo-1)*3);
-    dmg=Math.round(dmg*(curQ.diff===3?1.4:curQ.diff===2?1.15:1));
     battleDiffBonus+=(curQ.diff||2)-1;
     if(combo>=8&&combo%4===0)diffShift=Math.min(1,diffShift+1);
-    const fever=combo>=5;
-    if(fever)dmg=Math.round(dmg*1.3);
-    if(boosterOn)dmg=Math.round(dmg*1.5);
-    const crit=Math.random()<(charmOn?.32:.12);
-    if(crit)dmg=Math.round(dmg*1.7);
-    if(powerOn)dmg*=2;
-    boosterOn=false;powerOn=false;
     heroMp=Math.min(100,heroMp+12);
     const pts=Math.round((100+combo*10)*((curQ.diff===3)?1.6:(curQ.diff===2)?1.25:1));
     runScore+=pts;P.score+=pts;
-    $('feedback').innerHTML='⭕ 정답! ☄️ 메테오 -'+dmg+' · +'+pts+'점';
+    if(q.kind==='super')AR.gauge=0;
+    $('feedback').innerHTML='⭕ 정답! +'+pts+'점'+(curQ.hint?'<br>💡 '+curQ.hint:'');
     $('feedback').style.color='#1a8f4a';
-    sSlash();if(crit)sCrit();else sGood();
-    arenaShot(AR.hx,AR.hy-130,'☄️',620,dmg,'meteor',m);
-    if(combo>0&&combo%3===0){
-      const petDmg=10+levelOf(P.xp)*2+petBondLv()*4+(petEvo()-1)*5;
-      arenaShot(AR.px,AR.py-50,'🐾',580,petDmg,'pet',m);
-      $('feedback').innerHTML+='<br>'+P.pet+' 펫 응원 공격 -'+petDmg;
-    }
-    mapQuestion(m);
-    saveP();sendState();
-    const runId=AR.runId;
-    setTimeout(()=>{if(AR&&AR.runId===runId&&mon===m&&!m.dead)loadQuestion();},650);
-    renderBattleBars();
+    sGood();if(combo>=5)sCrit();
+    $('quizCloseBtn').textContent=q.kind==='super'?'☄️ 메테오 발사!':q.kind==='chest'?'🎁 보상 받기!':'🛡️ 방어막 깨기!';
   }else{
-    totalRun++;combo=0;diffShift=Math.max(-2,diffShift-1);
-    m.wrongOpts.add(i);
-    if(btn){btn.classList.add('wrong','dim');btn.disabled=true;}
-    $('feedback').innerHTML='❌ 틀렸어요! 다른 문제를 골라도 되고, 이 문제를 다시 풀어도 돼요.';
+    q.correct=false;combo=0;diffShift=Math.max(-2,diffShift-1);
+    if(btn)btn.classList.add('wrong');
+    if(q.kind==='super')AR.gauge=50;
+    $('feedback').innerHTML='❌ 아쉬워요! 정답은 초록색이에요.'+(curQ.hint?'<br>💡 '+curQ.hint:'')+
+      (q.kind==='super'?'<br>게이지는 절반이 남아 있어요. 조금만 더 사냥해요!':'<br>잠시 뒤 다시 도전할 수 있어요.');
     $('feedback').style.color='#e84e4e';sBad();
-    arenaShot(m.x,m.y-80,'🔥',430,0,'eshot',null);
-    renderBattleBars();
+    $('quizCloseBtn').textContent='⚔️ 전투 복귀';
+  }
+  saveP();sendState();renderBattleBars();
+}
+function closeQuiz(){
+  if(!AR||!AR.quiz)return;
+  const q=AR.quiz;
+  AR.quiz=null;answered=false;
+  $('quizModal').classList.add('hidden');
+  syncPause();
+  if(q.correct){
+    if(q.kind==='super')fireMeteor();
+    else if(q.kind==='chest')openChestReward(q.ref);
+    else if(q.kind==='boss')breakBossShield(q.ref);
+  }else if(q.answered){
+    if(q.kind==='chest'&&q.ref)q.ref.coolT=8;
+    if(q.kind==='boss')AR.bossQuizCd=6;
+  }else{
+    if(q.kind==='chest'&&q.ref)q.ref.coolT=3;
+    if(q.kind==='boss')AR.bossQuizCd=3;
+  }
+  renderBattleBars();
+}
+function fireMeteor(){
+  let dmg=atk()+ri(0,8)+Math.min(15,(combo-1)*3);
+  dmg=Math.round(dmg*(curQ.diff===3?1.4:curQ.diff===2?1.15:1));
+  if(combo>=5)dmg=Math.round(dmg*1.3);
+  if(boosterOn){dmg=Math.round(dmg*1.5);boosterOn=false;}
+  const crit=Math.random()<(charmOn?.32:.12);
+  if(crit)dmg=Math.round(dmg*1.7);
+  if(powerOn){dmg*=2;powerOn=false;}
+  const targets=AR.mons.filter(m=>!m.dead&&Math.hypot(m.x-AR.hx,m.y-AR.hy)<580);
+  if(!targets.length){
+    const near=nearestMon(1e9);
+    if(near)targets.push(near);
+  }
+  if(!targets.length){toast('☄️ 메테오! 하지만 주변에 몬스터가 없어요');return;}
+  sSlash();if(crit)sCrit();
+  targets.forEach((m,i)=>{
+    const runId=AR.runId;
+    setTimeout(()=>{if(AR&&AR.runId===runId&&!m.dead)
+      arenaShot(m.x+ri(-40,40),m.y-560,'☄️',900,dmg,'meteor',m,'meteor');},i*130);
+  });
+  toast('☄️ 메테오 폭발! 몬스터 '+targets.length+'마리에게 -'+dmg,2400);
+  if(combo>0&&combo%3===0){
+    const near=nearestMon(700);
+    if(near){
+      const petDmg=10+levelOf(P.xp)*2+petBondLv()*4+(petEvo()-1)*5;
+      arenaShot(AR.px,AR.py-50,'🐾',580,petDmg,'pet',near,'pet');
+    }
   }
 }
+function openChestReward(c){
+  if(!c||c.opened)return;
+  c.opened=true;AR.chestsOpened++;
+  c.el.classList.add('opened');
+  c.el.querySelector('.chestEmoji').textContent='✨';
+  c.el.querySelector('.sname').textContent='열린 상자';
+  arenaBoom(c.x,c.y,'🎁');confetti();sWin();
+  let coinGain=Math.round(ri(70,120)*coinBonus())+battleDiffBonus*2;
+  if(charmOn){coinGain*=2;charmOn=false;}
+  battleDiffBonus=0;
+  spawnDrops(c.x,c.y,coinGain,1);
+  heroHp=Math.min(maxHp(),heroHp+20);heroMp=Math.min(100,heroMp+20);
+  let dropMsg='';
+  if(Math.random()<.45){giveConsumable(pick(['potion','hint','shield','hourglass','xpStar','charm','booster','mpPotion','petFood']));
+    dropMsg=' · 🎁 아이템도 나왔어요';}
+  toast('🎉 보물상자 열림! 🪙+'+coinGain+' 💎+1 ❤️+20'+dropMsg,3200);
+  saveP();renderBattleBars();
+}
+function breakBossShield(boss){
+  if(!boss||boss.dead)return;
+  boss.shielded=false;boss.stunT=4;boss.pendingShot=0;
+  boss.el.classList.remove('shielded','telegraph');boss.el.classList.add('stunned');
+  boss.orbEl.textContent='💫';boss.orbEl.style.display='block';
+  const dmg=55+Math.round(atk()*.6);
+  arenaBoom(boss.x,boss.y,'🛡️');sBolt();confetti();
+  toast('🛡️ 방어막 파괴! 보스가 기절했어요. 지금 공격해요!',3000);
+  arenaMonHit(boss,dmg,true,'bossQuiz',AR.hx,AR.hy);
+}
+$('superBtn').onclick=e=>{e.currentTarget.blur();
+  if(!AR||AR.over||AR.quiz)return;
+  if(AR.gauge>=100)openQuiz('super');
+  else toast('⚡ 게이지가 다 차면 슈퍼 퀴즈를 열 수 있어요. 몬스터를 사냥해요!',2400);
+};
+$('quizCloseBtn').onclick=e=>{closeQuiz();e.currentTarget.blur();};
 $('skipBtn').onclick=e=>{
-  if(!AR||!mon||mon.dead)return;
-  mapQuestion(mon);loadQuestion();beep(760,.08);
+  if(!AR||!AR.quiz||AR.quiz.answered)return;
+  mapQuestion(AR.quiz.qobj);renderQuizCard();beep(760,.08);
   $('feedback').textContent='🔀 새 문제예요. 천천히 골라 풀어요!';
+  $('feedback').style.color='#5a6a94';
   e.currentTarget.blur();
 };
 function useHint(){
-  if(!AR||!mon||mon.dead)return false;
+  if(!AR||!AR.quiz||AR.quiz.answered)return false;
   if(P.hints<=0){toast('💡 힌트가 없어요. 상점·드롭으로 얻어요');return false;}
   P.hints--;saveP();
   $('feedback').innerHTML='💡 '+curQ.hint;$('feedback').style.color='#8a5a00';
   const wrongs=[...document.querySelectorAll('#choices .choice')].filter((c,i)=>i!==curQ.ans&&!c.disabled);
-  if(wrongs.length){const w=pick(wrongs);w.classList.add('dim');w.disabled=true;mon.wrongOpts.add(+w.dataset.i);}
+  if(wrongs.length){const w=pick(wrongs);w.classList.add('dim');w.disabled=true;AR.quiz.qobj.wrongOpts.add(+w.dataset.i);}
+  $('hintBtn2').disabled=P.hints<=0;
   renderBattleBars();return true;
 }
 $('hintBtn2').onclick=e=>{useHint();e.currentTarget.blur();};
-$('bagBtn').onclick=e=>{if(AR)AR.paused=true;$('bagSheet').classList.remove('hidden');renderBattleBars();e.currentTarget.blur();};
-$('bagClose').onclick=e=>{$('bagSheet').classList.add('hidden');if(AR)AR.paused=false;e.currentTarget.blur();};
+$('bagBtn').onclick=e=>{if(AR&&AR.quiz)return;$('bagSheet').classList.remove('hidden');syncPause();renderBattleBars();e.currentTarget.blur();};
+$('bagClose').onclick=e=>{$('bagSheet').classList.add('hidden');syncPause();e.currentTarget.blur();};
 document.querySelectorAll('#skills .item').forEach(b=>b.onclick=()=>{
   const k=b.dataset.skill;if(!AR||AR.over)return;beep(950,.1);
   let close=true;
-  if(k==='power'&&heroMp>=30){heroMp-=30;powerOn=true;toast('🔥 파워공격 준비! 맞히면 대미지 2배');}
+  if(k==='power'&&heroMp>=30){heroMp-=30;powerOn=true;toast('🔥 파워공격 준비! 다음 슈퍼 퀴즈 메테오 2배');}
   else if(k==='heal'&&heroMp>=25){heroMp-=25;heroHp=Math.min(maxHp(),heroHp+45);toast('💚 HP 45 회복!');sHeal();}
-  else if(k==='bolt'&&heroMp>=40&&!boltUsed){heroMp-=40;boltUsed=true;
-    arenaShot(AR.hx,AR.hy-140,'⚡',780,35,'hero',mon);toast('⚡ 번개!');sBolt();}
-  else if(k==='hint'){close=useHint();}
+  else if(k==='bolt'&&heroMp>=40&&!boltUsed){
+    const near=nearestMon(700);
+    if(!near){toast('⚡ 번개를 맞힐 몬스터가 가까이에 없어요');close=false;}
+    else{heroMp-=40;boltUsed=true;arenaShot(AR.hx,AR.hy-140,'⚡',780,35,'hero',near,'bolt');toast('⚡ 번개!');sBolt();}
+  }
+  else if(k==='hint'){toast('💡 힌트는 문제 카드가 열렸을 때 써요');close=false;}
   else if(k==='potion'&&P.potions>0){P.potions--;heroHp=Math.min(maxHp(),heroHp+50);saveP();toast('🧪 HP 50 회복');sHeal();}
   else if(k==='mpPotion'&&P.mpPotions>0){P.mpPotions--;heroMp=Math.min(100,heroMp+50);saveP();toast('🔵 MP 50 회복');sHeal();}
-  else if(k==='booster'&&P.boosters>0&&!boosterOn){P.boosters--;boosterOn=true;saveP();toast('🚀 다음 정답 콤보 +3, 대미지 UP');sCrit();}
-  else if(k==='charm'&&P.charms>0&&!charmOn){P.charms--;charmOn=true;saveP();toast('🍀 다음 승리 코인 2배');sCrit();}
+  else if(k==='booster'&&P.boosters>0&&!boosterOn){P.boosters--;boosterOn=true;saveP();toast('🚀 다음 정답 콤보 +3, 메테오 대미지 UP');sCrit();}
+  else if(k==='charm'&&P.charms>0&&!charmOn){P.charms--;charmOn=true;saveP();toast('🍀 다음 보상 코인 2배');sCrit();}
   else if(k==='shield'&&P.shields>0&&!shieldOn){P.shields--;shieldOn=true;saveP();toast('🛡️ 실드 켜짐!');sCrit();}
-  else if(k==='hourglass'&&P.hourglasses>0){P.hourglasses--;heroMp=Math.min(100,heroMp+30);saveP();toast('⏳ 모래시계! MP 30 회복 (시간 제한은 없어요)');sHeal();}
+  else if(k==='hourglass'&&P.hourglasses>0){P.hourglasses--;heroMp=Math.min(100,heroMp+30);saveP();toast('⏳ 모래시계! MP 30 회복');sHeal();}
   else if(k==='xpStar'&&P.xpStars>0&&!xpStarOn){P.xpStars--;xpStarOn=true;saveP();toast('⭐ 다음 승리 XP 2배');sCrit();}
-  else if(k==='petSkill'&&!petSkillUsed){petSkillUsed=true;
-    const pd=25+petBondLv()*10+petEvo()*5,ph=10+petBondLv()*5;
-    heroHp=Math.min(maxHp(),heroHp+ph);P.petBond=Math.min(200,(P.petBond||0)+2);saveP();
-    arenaShot(AR.px,AR.py-50,'🐾',600,pd,'pet',mon);
-    toast('🐾 펫 스킬! 내 HP +'+ph);sCrit();}
+  else if(k==='petSkill'&&!petSkillUsed){
+    const near=nearestMon(700);
+    if(!near){toast('🐾 펫이 공격할 몬스터가 가까이에 없어요');close=false;}
+    else{petSkillUsed=true;
+      const pd=25+petBondLv()*10+petEvo()*5,ph=10+petBondLv()*5;
+      heroHp=Math.min(maxHp(),heroHp+ph);P.petBond=Math.min(200,(P.petBond||0)+2);saveP();
+      arenaShot(AR.px,AR.py-50,'🐾',600,pd,'pet',near,'pet');
+      toast('🐾 펫 스킬! 내 HP +'+ph);sCrit();}
+  }
   else close=false;
   renderBattleBars();
-  if(close){$('bagSheet').classList.add('hidden');AR.paused=false;}
+  if(close){$('bagSheet').classList.add('hidden');syncPause();}
   b.blur();
 });
 $('fleeBtn').onclick=e=>{
+  collectAllDrops();
   mapRunId++;__arenaStop();show('home');renderHome();e.currentTarget.blur();
 };
-function killMonster(m){
+/* ---------- 드롭 (코인·젬 물리 + 자석 흡수) ---------- */
+function spawnDrops(x,y,coinTotal,gemCount){
+  if(!AR)return;
+  const n=Math.max(3,Math.min(6,Math.round(coinTotal/14)));
+  let left=coinTotal;
+  for(let i=0;i<n;i++){
+    const val=i===n-1?left:Math.max(1,Math.round(coinTotal/n));
+    left-=val;
+    if(val<=0)continue;
+    mkDrop(x,y,'🪙',val,'coin');
+  }
+  for(let i=0;i<(gemCount||0);i++)mkDrop(x,y,'💎',1,'gem');
+}
+function mkDrop(x,y,emoji,val,kind){
+  const el=document.createElement('div');el.className='dropEl';el.textContent=emoji;
+  $('world').appendChild(el);
+  const a=Math.random()*Math.PI*2,sp=120+Math.random()*190;
+  AR.drops.push({x:x,y:y-40,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp-130,val:val,kind:kind,el:el,age:0});
+}
+function collectDrop(d){
+  if(d.kind==='coin'){P.coins+=d.val;arenaFloat(AR.hx,AR.hy-130,'🪙+'+d.val,'gain');}
+  else{P.gems+=d.val;arenaFloat(AR.hx,AR.hy-130,'💎+'+d.val,'gain');}
+  beep(1320,.07,'triangle');
+  d.el.remove();
+}
+function collectAllDrops(){
+  if(!AR)return;
+  AR.drops.forEach(d=>{if(d.kind==='coin')P.coins+=d.val;else P.gems+=d.val;d.el.remove();});
+  AR.drops=[];saveP();
+}
+/* ---------- 처치 · 클리어 ---------- */
+function killMonster(m,cause){
   if(m.dead)return;
-  m.dead=true;encIdx=AR.mons.filter(x=>x.dead).length;
-  m.el.classList.add('dead');m.el.classList.remove('sel');
-  m.el.querySelector('.qorb').textContent='✅';
+  m.dead=true;m.aggro=false;m.pendingShot=0;
+  m.el.classList.add('dead');m.el.classList.remove('sel','telegraph','shielded','stunned');
+  if(m.orbEl)m.orbEl.style.display='none';
   arenaBoom(m.x,m.y,m.boss?'👑':'💥');
   P.kills++;P.quest.kills++;P.petBond=Math.min(200,(P.petBond||0)+(m.boss?6:3));
+  runScore+=m.boss?300:30;P.score+=m.boss?300:30;
   let coinGain=Math.round((m.boss?70:28)*coinBonus())+ri(0,10)+battleDiffBonus*2;
   if(charmOn){coinGain*=2;charmOn=false;}
-  P.coins+=coinGain;
-  const gemGain=m.boss?2:0;if(gemGain)P.gems+=gemGain;
-  let xpGain=(m.boss?70:32)+battleDiffBonus;
-  if(xpStarOn){xpGain*=2;xpStarOn=false;}
   battleDiffBonus=0;
+  const gemGain=m.boss?2:(Math.random()<.12?1:0);
+  spawnDrops(m.x,m.y,coinGain,gemGain);
+  let xpGain=(m.boss?70:32);
+  if(xpStarOn){xpGain*=2;xpStarOn=false;}
   let dropMsg='';
   if(Math.random()<(m.boss?.5:.22)){giveConsumable(pick(['potion','hint','shield','hourglass','xpStar','charm','booster','mpPotion','petFood','petFood']));
     dropMsg=' · 🎁 아이템 드롭';}
   heroHp=Math.min(maxHp(),heroHp+18);heroMp=Math.min(100,heroMp+20);
+  if(!m.boss){
+    AR.huntKills++;
+    if(cause==='hunt')addGauge(5);
+    m.respawnT=6;
+  }else{
+    AR.bossDead=true;
+  }
   const beforeLv=levelOf(P.xp);P.xp+=xpGain;const afterLv=levelOf(P.xp);
   saveP();confetti();sWin();
-  toast('🎉 '+m.name.replace('👑 ','')+' 격파! 🪙+'+coinGain+(gemGain?' 💎+'+gemGain:'')+' ⭐XP+'+xpGain+dropMsg,3000);
+  toast('🎉 '+m.name.replace('👑 ','')+' 격파! 🪙'+coinGain+' 드롭'+(gemGain?' 💎+'+gemGain:'')+' ⭐XP+'+xpGain+dropMsg,3000);
   if(afterLv>beforeLv){
     let rCoins=0,rGems=0;
     for(let lv=beforeLv+1;lv<=afterLv;lv++){if(lv>(P.levelRewarded||0)){rCoins+=50*lv;rGems+=lv;P.levelRewarded=lv;}}
@@ -2547,27 +2771,41 @@ function killMonster(m){
     $('levelUpAvatar').innerHTML=heroHTML(64);
     $('levelUpReward').textContent=rCoins?'🎁 레벨 보상 🪙 +'+rCoins+' · 💎 +'+rGems+' · 아이템 1개!':'';
     $('levelUp').classList.remove('hidden');confetti();
-    if(AR)AR.paused=true;
+    syncPause();
     const runId=AR?AR.runId:0;
     setTimeout(()=>{$('levelUp').classList.add('hidden');
-      if(AR&&AR.runId===runId&&$('bagSheet').classList.contains('hidden'))AR.paused=false;},2600);
+      if(AR&&AR.runId===runId)syncPause();},2600);
   }
   sendState();renderBattleBars();
-  const alive=AR.mons.filter(x=>!x.dead);
-  if(alive.length===0){
-    AR.over=true;
+  checkClear(m);
+}
+function checkClear(lastKilled){
+  if(!AR||AR.over)return;
+  if(AR.bossDead&&AR.huntKills>=HUNT_GOAL){
+    AR.over=true;encIdx=AR.huntKills;
+    collectAllDrops();
+    showBanner('🏆 스테이지 클리어!','보스 격파 + 몬스터 '+AR.huntKills+'마리 사냥 완료!',2600);
     const runId=AR.runId;
-    setTimeout(()=>{if(AR&&AR.runId===runId){__arenaStop();stageClear(coinGain,xpGain);}},1100);
-  }else if(mon===m){
-    const near=alive.slice().sort((a,b)=>Math.hypot(a.x-AR.hx,a.y-AR.hy)-Math.hypot(b.x-AR.hx,b.y-AR.hy))[0];
-    selectTarget(near.idx,false);
-    toast('다음은 원하는 몬스터를 골라요! 탭이나 ❓ 버튼으로 바꿔요',2600);
-  }else{
-    AR.mons.forEach(x=>{if(x.tabEl){x.tabEl.classList.toggle('dead',x.dead);
-      x.tabEl.firstChild.textContent=(x.dead?'✅':x.boss?'👑':'❓')+' '+(x.idx+1);}});
+    setTimeout(()=>{if(AR&&AR.runId===runId){__arenaStop();stageClear();}},1500);
+  }else if(lastKilled&&lastKilled.boss){
+    showBanner('👑 보스 격파!','이제 몬스터 '+(HUNT_GOAL-AR.huntKills)+'마리를 더 사냥하면 클리어!',2800);
+  }else if(AR.huntKills===HUNT_GOAL&&!AR.bossDead){
+    showBanner('👾 사냥 목표 완료!','이제 오른쪽 위 👑 보스 구역으로 가요! 미니맵의 금색 점을 봐요',3000);
   }
 }
-function stageClear(lastCoins,lastXp){
+function respawnMon(m){
+  let x=m.homeX,y=m.homeY;
+  for(let i=0;i<24;i++){
+    x=140+Math.random()*(WORLD_W-280);y=150+Math.random()*(WORLD_H-300);
+    if(Math.hypot(x-AR.hx,y-AR.hy)>620)break;
+  }
+  m.x=x;m.y=y;m.homeX=x;m.homeY=y;m.tx=x;m.ty=y;
+  m.hp=m.maxHp;m.dead=false;m.aggro=false;m.kx=0;m.ky=0;m.stunT=0;m.contactCd=0;
+  if(m.hpEl)m.hpEl.style.width='100%';
+  m.el.classList.remove('dead');
+  arenaBoom(x,y,'✨');
+}
+function stageClear(){
   const first=!P.cleared[stageIdx];
   P.cleared[stageIdx]=true;P.quest.stages++;
   const bonus=Math.round((first?100:40)*coinBonus());P.coins+=bonus;const gemBonus=first?5:2;P.gems+=gemBonus;
@@ -2599,7 +2837,7 @@ function stageClear(lastCoins,lastXp){
 $('nextStageBtn').onclick=()=>enterStage(Math.min(STAGES.length-1,stageIdx+1));
 $('homeBtn').onclick=()=>{show('home');renderHome();};
 
-/* ---------- v14 자유 탐험 맵 엔진 ---------- */
+/* ---------- 탐험 맵 엔진 ---------- */
 function __arenaStop(){if(AR)AR.running=false;AR=null;cancelAnimationFrame(arenaRaf);}
 window.__arenaStop=__arenaStop;
 function placeSprite(el,x,y,face){
@@ -2621,7 +2859,7 @@ function arenaBoom(x,y,emoji){
     sp.style.setProperty('--dx',ri(-110,110)+'px');sp.style.setProperty('--dy',ri(-100,20)+'px');
     $('fxLayer').appendChild(sp);setTimeout(()=>sp.remove(),730);}
 }
-function arenaShot(fromX,fromY,emoji,speed,dmg,kind,target){
+function arenaShot(fromX,fromY,emoji,speed,dmg,kind,target,cause){
   if(!AR)return;
   const el=document.createElement('div');
   el.className='proj'+(kind==='meteor'?' meteor':kind==='eshot'?' eshot':'');
@@ -2629,8 +2867,8 @@ function arenaShot(fromX,fromY,emoji,speed,dmg,kind,target){
   const tx=kind==='eshot'?AR.hx:(target?target.x:AR.hx+300);
   const ty=(kind==='eshot'?AR.hy:(target?target.y:AR.hy))-55;
   const dx=tx-fromX,dy=ty-fromY,len=Math.hypot(dx,dy)||1;
-  if(kind!=='eshot')speed=Math.max(speed,Math.min(1600,len*1.7)); /* 먼 문제 지점도 메테오가 바로 닿게 */
-  const shot={el:el,x:fromX,y:fromY,vx:dx/len*speed,vy:dy/len*speed,dmg:dmg||0,kind:kind,target:target||null,life:3};
+  const shot={el:el,x:fromX,y:fromY,vx:dx/len*speed,vy:dy/len*speed,dmg:dmg||0,kind:kind,
+    target:target||null,cause:cause||kind,life:3};
   (kind==='eshot'?AR.eshots:AR.shots).push(shot);
 }
 function arenaHeroHit(dmg,fromX,fromY){
@@ -2649,29 +2887,46 @@ function arenaHeroHit(dmg,fromX,fromY){
       toast('💖 부활 하트! HP 70%로 다시 일어났어요 (남은 '+P.revives+'개)',3000);
       arenaBoom(AR.hx,AR.hy,'💖');sHeal();confetti();}
     else{
-      heroHp=Math.ceil(maxHp()/2);AR.hx=290;AR.hy=620;AR.px=225;AR.py=660;AR.invuln=2;
-      toast('💫 시작 지점에서 HP 절반으로 다시 시작해요. 물리친 몬스터는 그대로예요!',3400);
+      heroHp=Math.ceil(maxHp()/2);AR.hx=START_X;AR.hy=START_Y;AR.px=START_X-70;AR.py=START_Y+40;AR.invuln=2;
+      AR.mons.forEach(m=>m.aggro=false);
+      toast('💫 시작 지점에서 HP 절반으로 다시 시작해요. 사냥한 기록은 그대로예요!',3400);
       arenaBoom(AR.hx,AR.hy,'✨');sHeal();
     }
     renderBattleBars();
   }
 }
-function arenaMonHit(m,dmg,big){
+function arenaMonHit(m,dmg,big,cause,fromX,fromY){
   if(!AR||!m||m.dead)return;
+  if(m.shielded&&cause!=='bossQuiz'){
+    arenaFloat(m.x,m.y-150,'🛡️ 막힘!','','#1a8fb5');
+    arenaBoom(m.x,m.y,'🛡️');beep(420,.1,'square');
+    if(cause==='hunt'&&AR.bossQuizCd<=0&&!AR.quiz)openQuiz('boss',m);
+    else if(cause==='hunt'&&AR.toastCd<=0){toast('🛡️ 방어막이 단단해요. 잠시 뒤 다시 때리면 문제가 나와요');AR.toastCd=2.5;}
+    return;
+  }
   m.hp-=dmg;
   if(m.hpEl)m.hpEl.style.width=Math.max(0,m.hp/m.maxHp*100)+'%';
   arenaFloat(m.x,m.y-140,'-'+dmg,big?'crit':'');
   arenaBoom(m.x,m.y,big?'🌋':'💥');
+  m.el.classList.remove('hit');void m.el.offsetWidth;m.el.classList.add('hit');
+  const fx=fromX==null?AR.hx:fromX,fy=fromY==null?AR.hy:fromY;
+  const dx=m.x-fx,dy=m.y-fy,len=Math.hypot(dx,dy)||1;
+  const kb=m.boss?60:(big?260:170);
+  m.kx+=dx/len*kb;m.ky+=dy/len*kb*.7;
+  m.aggro=true;
   sSlash();
-  if(m.hp<=0)killMonster(m);
+  if(cause==='hunt')addGauge(dmg*.11);
+  if(m.hp<=0)killMonster(m,cause);
 }
 function arenaLoop(now){
   if(!AR||!AR.running)return;
-  const dt=Math.min(.034,(now-AR.last)/1000);AR.last=now;
+  let dt=Math.min(.034,(now-AR.last)/1000);AR.last=now;
   const vw=innerWidth,vh=innerHeight;
+  if(AR.hitStop>0){AR.hitStop-=dt;dt*=.15;}
   if(!AR.paused&&!AR.over){
     AR.t+=dt;
-    AR.manualT=Math.max(0,AR.manualT-dt);AR.toastCd=Math.max(0,AR.toastCd-dt);
+    AR.toastCd=Math.max(0,AR.toastCd-dt);
+    AR.bossQuizCd=Math.max(0,AR.bossQuizCd-dt);
     /* 입력 */
     let ix=AR.joyX,iy=AR.joyY;
     if(AR.keys.left)ix-=1;if(AR.keys.right)ix+=1;if(AR.keys.up)iy-=1;if(AR.keys.down)iy+=1;
@@ -2679,8 +2934,8 @@ function arenaLoop(now){
     if(il>.12){AR.moveX=ix;AR.moveY=iy;if(Math.abs(ix)>.15)AR.face=ix>0?1:-1;}
     AR.dashCd=Math.max(0,AR.dashCd-dt);AR.atkCd=Math.max(0,AR.atkCd-dt);
     AR.invuln=Math.max(0,AR.invuln-dt);
-    let speed=330;
-    if(AR.dashT>0){AR.dashT-=dt;speed=820;ix=AR.moveX;iy=AR.moveY;
+    let speed=340;
+    if(AR.dashT>0){AR.dashT-=dt;speed=840;ix=AR.moveX;iy=AR.moveY;
       if(Math.random()<.6)arenaFloat(AR.hx+ri(-16,16),AR.hy-80,'💨','','rgba(255,255,255,.9)');}
     AR.hx+=(ix*speed+AR.knockX)*dt;AR.hy+=(iy*speed+AR.knockY)*dt;
     const decay=Math.exp(-dt*7);AR.knockX*=decay;AR.knockY*=decay;
@@ -2692,59 +2947,97 @@ function arenaLoop(now){
     AR.petShootT-=dt;
     if(AR.petShootT<=0){
       AR.petShootT=3.6;
-      const near=AR.mons.filter(m=>!m.dead&&Math.hypot(m.x-AR.hx,m.y-AR.hy)<470)
-        .sort((a,b)=>Math.hypot(a.x-AR.hx,a.y-AR.hy)-Math.hypot(b.x-AR.hx,b.y-AR.hy))[0];
-      if(near)arenaShot(AR.px,AR.py-46,'✨',540,2+petBondLv(),'pet',near);
+      const near=nearestMon(470);
+      if(near&&!near.shielded)arenaShot(AR.px,AR.py-46,'✨',540,2+petBondLv(),'pet',near,'pet');
     }
-    /* 가까이 가면 그 몬스터 문제로 자동 전환 (직접 고른 뒤 6초는 유지) */
-    if(AR.manualT<=0){
-      const near=AR.mons.filter(m=>!m.dead&&Math.hypot(m.x-AR.hx,m.y-AR.hy)<280)
-        .sort((a,b)=>Math.hypot(a.x-AR.hx,a.y-AR.hy)-Math.hypot(b.x-AR.hx,b.y-AR.hy))[0];
-      if(near&&near.idx!==AR.target)selectTarget(near.idx,false);
+    /* 조준 표시: 가장 가까운 몬스터 */
+    const aim=nearestMon(430);
+    if(aim!==mon){
+      AR.mons.forEach(m=>m.el.classList.toggle('sel',m===aim));
+      mon=aim;
     }
-    /* 몬스터 AI: 평소 배회, 가까우면 다가오고 가끔 쏜다 */
+    /* 보스 구역 배너 */
+    const boss=AR.mons[9];
+    if(!AR.bossZoneSeen&&boss&&!boss.dead&&Math.hypot(boss.x-AR.hx,boss.y-AR.hy)<560){
+      AR.bossZoneSeen=true;
+      showBanner('⚠️ 보스 구역!',boss.name+' · 방어막을 때리면 문제가 나와요',2600);
+      beep(196,.3,'sawtooth');
+    }
+    /* 보스 방어막 재생 (HP 구간) */
+    if(boss&&!boss.dead&&!boss.shielded&&boss.stunT<=0){
+      const ratio=boss.hp/boss.maxHp;
+      if((boss.shieldStage===0&&ratio<=.66)||(boss.shieldStage===1&&ratio<=.33)){
+        boss.shieldStage++;boss.shielded=true;
+        boss.el.classList.add('shielded');boss.el.classList.remove('stunned');
+        boss.orbEl.textContent='🛡️';boss.orbEl.style.display='block';
+        arenaBoom(boss.x,boss.y,'🛡️');
+        toast('🛡️ 보스가 방어막을 다시 쳤어요! 때려서 문제를 풀어요',3000);sBolt();
+      }
+    }
+    /* 몬스터 AI: 배회 → 어그로 추격 → 멀어지면 귀환 */
     AR.mons.forEach(m=>{
-      if(m.dead)return;
+      if(m.dead){
+        if(!m.boss&&m.respawnT>0){m.respawnT-=dt;if(m.respawnT<=0)respawnMon(m);}
+        return;
+      }
       m.contactCd=Math.max(0,m.contactCd-dt);
       const dx=AR.hx-m.x,dy=AR.hy-m.y,dist=Math.hypot(dx,dy)||1;
       const ux=dx/dist,uy=dy/dist;
       let mvx=0,mvy=0;
-      if(dist<340){
-        const desired=m.boss?190:165,sp=m.boss?92:72;
-        if(dist>desired+24){mvx=ux*sp;mvy=uy*sp;}
-        else if(dist<desired-60){mvx=-ux*sp*.65;mvy=-uy*sp*.65;}
-        const strafe=Math.sin(AR.t*1.6+m.idx*1.7)*36;
-        mvx+=-uy*strafe;mvy+=ux*strafe;
-        if(m.pendingShot>0){
-          m.pendingShot-=dt;
-          if(m.pendingShot<=0){
-            m.el.classList.remove('telegraph');
-            arenaShot(m.x,m.y-78,m.boss?'☄️':'🔥',m.boss?340:305,0,'eshot',null);
-            beep(320,.13,'square');
-          }
-        }else{
-          m.shootT-=dt;
-          if(m.shootT<=0&&dist<400){
-            m.shootT=m.boss?3.4:4.4;m.pendingShot=.55;
-            m.el.classList.add('telegraph');
-            arenaFloat(m.x,m.y-165,'⚠️','','#ff3b30');
+      if(m.stunT>0){
+        m.stunT-=dt;
+        if(m.stunT<=0&&!m.shielded){m.el.classList.remove('stunned');m.orbEl.style.display='none';}
+      }else if(dist<370||(m.aggro&&dist<640)){
+        m.aggro=true;
+        const desired=m.boss?118:58,sp=m.boss?104:126;
+        if(dist>desired){mvx=ux*sp;mvy=uy*sp;}
+        else if(dist<desired-34){mvx=-ux*sp*.5;mvy=-uy*sp*.5;}
+        if(m.boss){
+          if(m.pendingShot>0){
+            m.pendingShot-=dt;
+            if(m.pendingShot<=0){
+              m.el.classList.remove('telegraph');
+              arenaShot(m.x,m.y-84,'☄️',345,Math.max(3,Math.round(m.atk*.42)-Math.floor(def()/2)),'eshot',null,'eshot');
+              beep(320,.13,'square');
+            }
+          }else{
+            m.shootT-=dt;
+            if(m.shootT<=0&&dist<470){
+              m.shootT=3.6;m.pendingShot=.55;
+              m.el.classList.add('telegraph');
+              arenaFloat(m.x,m.y-175,'⚠️','','#ff3b30');
+            }
           }
         }
-        if(dist<72&&m.contactCd<=0){
-          m.contactCd=1.1;
+        if(dist<78&&m.contactCd<=0){
+          m.contactCd=1.05;
           arenaHeroHit(Math.max(3,Math.round(m.atk*.4)-Math.floor(def()/2)),m.x,m.y);
         }
       }else{
-        m.wanderT-=dt;
-        if(m.wanderT<=0){m.wanderT=2.4+Math.random()*2;
-          m.tx=m.homeX+ri(-150,150);m.ty=m.homeY+ri(-110,110);}
-        const wx=m.tx-m.x,wy=m.ty-m.y,wd=Math.hypot(wx,wy);
-        if(wd>14){mvx=wx/wd*44;mvy=wy/wd*44;}
-        m.shootT=Math.max(m.shootT,1.2);
+        m.aggro=false;
+        const homeDist=Math.hypot(m.homeX-m.x,m.homeY-m.y);
+        if(homeDist>330){
+          const hx2=(m.homeX-m.x)/homeDist,hy2=(m.homeY-m.y)/homeDist;
+          mvx=hx2*96;mvy=hy2*96;
+        }else{
+          m.wanderT-=dt;
+          if(m.wanderT<=0){m.wanderT=2.4+Math.random()*2;
+            m.tx=m.homeX+ri(-170,170);m.ty=m.homeY+ri(-130,130);}
+          const wx=m.tx-m.x,wy=m.ty-m.y,wd=Math.hypot(wx,wy);
+          if(wd>14){mvx=wx/wd*46;mvy=wy/wd*46;}
+        }
+        if(m.boss)m.shootT=Math.max(m.shootT,1.2);
       }
-      m.x=Math.max(58,Math.min(WORLD_W-58,m.x+mvx*dt));
-      m.y=Math.max(104,Math.min(WORLD_H-40,m.y+mvy*dt));
+      m.x=Math.max(58,Math.min(WORLD_W-58,m.x+(mvx+m.kx)*dt));
+      m.y=Math.max(104,Math.min(WORLD_H-40,m.y+(mvy+m.ky)*dt));
+      const kd=Math.exp(-dt*6);m.kx*=kd;m.ky*=kd;
       if(Math.abs(mvx)>4)m.face=mvx>0?1:-1;
+    });
+    /* 보물상자 접촉 */
+    AR.chests.forEach(c=>{
+      if(c.opened)return;
+      c.coolT=Math.max(0,c.coolT-dt);
+      if(c.coolT<=0&&!AR.quiz&&Math.hypot(c.x-AR.hx,c.y-AR.hy)<82)openQuiz('chest',c);
     });
     /* 투사체 */
     const step=(arr,isEnemy)=>{
@@ -2752,7 +3045,7 @@ function arenaLoop(now){
         if(!isEnemy&&sh.target&&!sh.target.dead){
           const tx=sh.target.x,ty=sh.target.y-55,dd=Math.hypot(tx-sh.x,ty-sh.y)||1;
           const sp=Math.hypot(sh.vx,sh.vy);
-          const turn=sh.kind==='meteor'?2.2:3.4;
+          const turn=sh.kind==='meteor'?2.4:3.6;
           sh.vx+=((tx-sh.x)/dd*sp-sh.vx)*dt*turn;
           sh.vy+=((ty-sh.y)/dd*sp-sh.vy)*dt*turn;
         }
@@ -2762,24 +3055,38 @@ function arenaLoop(now){
         if(isEnemy){
           if(Math.hypot(AR.hx-sh.x,(AR.hy-50)-sh.y)<46){
             hit=true;
-            arenaHeroHit(Math.max(2,Math.round((mon?mon.atk:10)*.32)-Math.floor(def()/2)),sh.x-sh.vx,sh.y-sh.vy);
+            arenaHeroHit(sh.dmg,sh.x-sh.vx,sh.y-sh.vy);
           }
-        }else if(sh.target&&!sh.target.dead&&Math.hypot(sh.target.x-sh.x,(sh.target.y-55)-sh.y)<60){
-          hit=true;arenaMonHit(sh.target,sh.dmg,sh.kind==='meteor');
+        }else if(sh.target&&!sh.target.dead&&Math.hypot(sh.target.x-sh.x,(sh.target.y-55)-sh.y)<62){
+          hit=true;arenaMonHit(sh.target,sh.dmg,sh.kind==='meteor',sh.cause,sh.x-sh.vx*.12,sh.y-sh.vy*.12);
         }
-        if(hit||sh.life<=0||sh.x<-80||sh.x>WORLD_W+80||sh.y<-80||sh.y>WORLD_H+80){
+        if(hit||sh.life<=0||sh.x<-90||sh.x>WORLD_W+90||sh.y<-90||sh.y>WORLD_H+90){
           sh.el.remove();arr.splice(i,1);
         }
       }
     };
     step(AR.shots,false);step(AR.eshots,true);
+    /* 드롭 물리 + 자석 흡수 */
+    for(let i=AR.drops.length-1;i>=0;i--){
+      const d=AR.drops[i];d.age+=dt;
+      const dx=AR.hx-d.x,dy=(AR.hy-46)-d.y,dist=Math.hypot(dx,dy)||1;
+      if(d.age>.45&&dist<205){
+        const pull=1500*(1-dist/240)+520;
+        d.vx+=dx/dist*pull*dt;d.vy+=dy/dist*pull*dt;
+      }else{
+        const fr=Math.exp(-dt*3.2);d.vx*=fr;d.vy*=fr;
+      }
+      d.x+=d.vx*dt;d.y+=d.vy*dt;
+      d.el.style.transform='translate('+d.x+'px,'+(d.y+Math.sin(AR.t*5+i)*3)+'px) translate(-50%,-50%)';
+      if(d.age>.3&&dist<52){collectDrop(d);AR.drops.splice(i,1);renderBattleBars();}
+    }
   }
-  /* 배치 + 카메라 (문제 패널을 피해 주인공을 왼쪽/아래쪽에 둔다) */
+  /* 배치 + 카메라 (주인공 중앙) */
   const portrait=vh>vw;
   placeSprite(AR.heroEl,AR.hx,AR.hy+Math.sin(AR.t*7)*2.5,AR.face);
   placeSprite(AR.petEl,AR.px,AR.py+Math.sin(AR.t*8.5)*4,AR.face);
-  AR.mons.forEach(m=>placeSprite(m.el,m.x,m.y+Math.sin(AR.t*4.4+m.idx)*3,m.face));
-  const focusX=portrait?vw*.5:vw*.36,focusY=portrait?vh*.68:vh*.56;
+  AR.mons.forEach(m=>{if(!m.dead)placeSprite(m.el,m.x,m.y+Math.sin(AR.t*4.4+m.idx)*3,m.face);});
+  const focusX=vw*.5,focusY=portrait?vh*.56:vh*.54;
   const clampCam=(v,world,view)=>{const lo=Math.min(0,world-view),hi=Math.max(0,world-view);return Math.max(lo,Math.min(hi,v));};
   const tx=clampCam(AR.hx-focusX,WORLD_W,vw);
   const ty=clampCam(AR.hy-focusY,WORLD_H,vh);
@@ -2790,7 +3097,8 @@ function arenaLoop(now){
   const mm=$('minimap');
   if(mm&&mm.offsetParent!==null){
     let dots='<span class="dot" style="left:'+(AR.hx/WORLD_W*100).toFixed(1)+'%;top:'+(AR.hy/WORLD_H*100).toFixed(1)+'%;background:#38c8ff"></span>';
-    AR.mons.forEach(m=>{if(!m.dead)dots+='<span class="dot" style="left:'+(m.x/WORLD_W*100).toFixed(1)+'%;top:'+(m.y/WORLD_H*100).toFixed(1)+'%;background:'+(m.boss?'#ffd94d':'#ff5c5c')+'"></span>';});
+    AR.chests.forEach(c=>{if(!c.opened)dots+='<span class="dot chest" style="left:'+(c.x/WORLD_W*100).toFixed(1)+'%;top:'+(c.y/WORLD_H*100).toFixed(1)+'%;background:#ffd94d"></span>';});
+    AR.mons.forEach(m=>{if(!m.dead)dots+='<span class="dot'+(m.boss?' boss':'')+'" style="left:'+(m.x/WORLD_W*100).toFixed(1)+'%;top:'+(m.y/WORLD_H*100).toFixed(1)+'%;background:'+(m.boss?'#ffd94d':'#ff5c5c')+'"></span>';});
     if(mm._dots!==dots){mm.innerHTML=dots;mm._dots=dots;}
   }
   $('dashBtn').classList.toggle('cd',AR.dashCd>0);
@@ -2815,14 +3123,18 @@ function arenaLoop(now){
   const press=(id,fn)=>{$(id).addEventListener('pointerdown',e=>{e.preventDefault();fn();});};
   press('dashBtn',()=>arenaDash());
   let atkHold=null;
-  $('atkBtn').addEventListener('pointerdown',e=>{e.preventDefault();arenaAttack();clearInterval(atkHold);atkHold=setInterval(arenaAttack,520);});
-  ['pointerup','pointerleave','pointercancel'].forEach(ev=>$('atkBtn').addEventListener(ev,()=>clearInterval(atkHold)));
+  $('atkBtn').addEventListener('pointerdown',e=>{e.preventDefault();
+    try{$('atkBtn').setPointerCapture(e.pointerId);}catch(err){}
+    arenaAttack();clearInterval(atkHold);atkHold=setInterval(arenaAttack,370);});
+  ['pointerup','pointercancel'].forEach(ev=>$('atkBtn').addEventListener(ev,()=>clearInterval(atkHold)));
   press('petBtn',()=>{
-    if(!AR||petSkillUsed)return;
+    if(!AR||petSkillUsed||AR.quiz)return;
+    const near=nearestMon(700);
+    if(!near){toast('🐾 펫이 공격할 몬스터가 가까이에 없어요');return;}
     petSkillUsed=true;
     const pd=25+petBondLv()*10+petEvo()*5,ph=10+petBondLv()*5;
     heroHp=Math.min(maxHp(),heroHp+ph);P.petBond=Math.min(200,(P.petBond||0)+2);saveP();
-    arenaShot(AR.px,AR.py-50,'🐾',600,pd,'pet',mon);
+    arenaShot(AR.px,AR.py-50,'🐾',600,pd,'pet',near,'pet');
     toast('🐾 펫 스킬! 내 HP +'+ph);sCrit();renderBattleBars();
   });
 })();
@@ -2832,37 +3144,35 @@ function arenaDash(){
 }
 function arenaAttack(){
   if(!AR||AR.paused||AR.over||AR.atkCd>0)return;
-  const near=AR.mons.filter(m=>!m.dead&&Math.hypot(m.x-AR.hx,m.y-AR.hy)<560)
-    .sort((a,b)=>Math.hypot(a.x-AR.hx,a.y-AR.hy)-Math.hypot(b.x-AR.hx,b.y-AR.hy))[0];
+  const near=nearestMon(360);
   if(!near){
     if(AR.toastCd<=0){toast('👾 몬스터 가까이 가서 공격해요');AR.toastCd=2;}
     arenaFloat(AR.hx+AR.face*54,AR.hy-96,'⚔️','','#fff');
-    AR.atkCd=.3;return;
+    AR.atkCd=.28;return;
   }
-  AR.atkCd=.5;sSlash();
-  if(near.idx!==AR.target)selectTarget(near.idx,false);
-  const dmg=2+ri(0,2);
-  arenaShot(AR.hx+AR.face*32,AR.hy-78,'⚔️',660,dmg,'hero',near);
+  AR.atkCd=.36;sSlash();
+  AR.face=near.x>=AR.hx?1:-1;
+  let dmg=Math.round(atk()*.42)+ri(0,4);
+  const crit=Math.random()<.1;
+  if(crit){dmg=Math.round(dmg*1.6);AR.hitStop=.05;}
+  arenaShot(AR.hx+AR.face*32,AR.hy-78,crit?'💥':'⚔️',780,dmg,'hero',near,'hunt');
 }
 document.addEventListener('keydown',e=>{
   if(!AR||$('battle').classList.contains('hidden'))return;
   const k=e.key.toLowerCase();
+  if(AR.quiz){
+    if(k>='1'&&k<='4'){
+      const b=document.querySelectorAll('#choices .choice')[+k-1];
+      if(b&&!b.disabled)b.click();
+    }else if(k==='escape'||k==='enter')closeQuiz();
+    return;
+  }
   const map={arrowleft:'left',a:'left',arrowright:'right',d:'right',arrowup:'up',w:'up',arrowdown:'down',s:'down'};
   if(map[k]){AR.keys[map[k]]=true;e.preventDefault();}
   else if(k===' '){arenaDash();e.preventDefault();}
   else if(k==='j'||k==='x'||k==='f')arenaAttack();
-  else if(k>='1'&&k<='4'){
-    const b=document.querySelectorAll('#choices .choice')[+k-1];
-    if(b&&!b.disabled)b.click();
-  }
-  else if(k==='q'||k==='tab'){
-    e.preventDefault();
-    const alive=AR.mons.filter(m=>!m.dead);
-    if(alive.length){
-      const cur=alive.findIndex(m=>m.idx===AR.target);
-      selectTarget(alive[(cur+1)%alive.length].idx,true);
-    }
-  }
+  else if(k==='e'||k==='q')$('superBtn').click();
+  else if(k==='escape'&&!$('bagSheet').classList.contains('hidden'))$('bagClose').click();
 });
 document.addEventListener('keyup',e=>{
   if(!AR)return;const k=e.key.toLowerCase();
@@ -2875,14 +3185,27 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&AR)AR.keys
 if(/[?&]testbattle=1/.test(location.search)){
   setTimeout(()=>{const ts=parseInt((location.search.match(/[?&]teststage=(\d+)/)||[])[1]||'0',10);enterStage(Math.min(STAGES.length-1,ts));
     window.__testState=()=>AR?{hx:Math.round(AR.hx),hy:Math.round(AR.hy),camX:Math.round(AR.camX),camY:Math.round(AR.camY),
-      target:AR.target,heroHp:heroHp,defeated:AR.mons.filter(m=>m.dead).length,
-      mons:AR.mons.map(m=>({x:Math.round(m.x),y:Math.round(m.y),hp:m.hp,dead:m.dead})),
-      shots:AR.shots.length,eshots:AR.eshots.length,
+      heroHp:heroHp,gauge:Math.round(AR.gauge),huntKills:AR.huntKills,bossDead:AR.bossDead,over:AR.over,
+      quiz:AR.quiz?{kind:AR.quiz.kind,answered:AR.quiz.answered,correct:AR.quiz.correct}:null,
+      mons:AR.mons.map(m=>({x:Math.round(m.x),y:Math.round(m.y),hp:m.hp,maxHp:m.maxHp,dead:m.dead,boss:m.boss,shielded:m.shielded,aggro:m.aggro})),
+      chests:AR.chests.map(c=>({x:Math.round(c.x),y:Math.round(c.y),opened:c.opened,coolT:+c.coolT.toFixed(1)})),
+      drops:AR.drops.length,shots:AR.shots.length,eshots:AR.eshots.length,
+      coins:P.coins,gems:P.gems,
       q:curQ?curQ.q:null,ans:curQ?curQ.ans:null}:null;
-    window.__test={select:i=>selectTarget(i,true),answer:()=>{const b=document.querySelectorAll('#choices .choice')[curQ.ans];if(b)b.click();},
+    window.__test={attack:()=>arenaAttack(),dash:()=>arenaDash(),
+      move:(x,y)=>{AR.hx=x;AR.hy=y;},
+      keys:(k,on)=>{AR.keys[k]=on;},
+      gauge:v=>{AR.gauge=v;renderGauge();},
+      super:()=>$('superBtn').click(),
+      answer:()=>{const b=document.querySelectorAll('#choices .choice')[curQ.ans];if(b)b.click();},
       wrong:()=>{const bs=[...document.querySelectorAll('#choices .choice')];const b=bs.find((x,i)=>i!==curQ.ans&&!x.disabled);if(b)b.click();},
-      skip:()=>$('skipBtn').click(),attack:()=>arenaAttack(),dash:()=>arenaDash(),
-      move:(x,y)=>{AR.hx=x;AR.hy=y;},kill:i=>arenaMonHit(AR.mons[i],9999,true)};
+      closeQuiz:()=>closeQuiz(),
+      skip:()=>$('skipBtn').click(),
+      chest:i=>{const c=AR.chests[i];AR.hx=c.x;AR.hy=c.y+40;},
+      boss:()=>{const b=AR.mons[9];AR.hx=b.x-200;AR.hy=b.y;},
+      kill:i=>arenaMonHit(AR.mons[i],9999,true,'hunt',AR.hx,AR.hy),
+      hurtBoss:v=>{const b=AR.mons[9];b.shielded=false;b.el.classList.remove('shielded');arenaMonHit(b,v,true,'hunt',AR.hx,AR.hy);},
+      flee:()=>$('fleeBtn').click()};
   },350);
 }
 
