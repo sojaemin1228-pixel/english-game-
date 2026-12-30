@@ -97,7 +97,7 @@
       for (let i = 0; i < 3; i++) {
         const x = rnd() * 80, y = rnd() * 80, r = 14 + rnd() * 16;
         const bg = g.createRadialGradient(x, y, 1, x, y, r);
-        bg.addColorStop(0, 'rgba(255,255,255,.55)'); bg.addColorStop(1, 'rgba(255,255,255,0)');
+        bg.addColorStop(0, 'rgba(255,255,255,.16)'); bg.addColorStop(1, 'rgba(255,255,255,0)');
         g.fillStyle = bg; g.beginPath(); g.arc(x, y, r, 0, TAU); g.fill();
       }
       if (rnd() < 0.6) {
@@ -162,10 +162,10 @@
       const x = rnd() * S, y = rnd() * S, r = 42 + rnd() * 44;
       const kind = rnd();
       let col0;
-      if (bi === 0) col0 = kind < 0.5 ? 'rgba(220,255,170,.20)' : 'rgba(34,120,60,.10)';
-      else if (bi === 1) col0 = kind < 0.5 ? 'rgba(255,245,200,.20)' : 'rgba(200,140,50,.10)';
-      else if (bi === 2) col0 = kind < 0.5 ? 'rgba(255,255,255,.26)' : 'rgba(120,180,230,.10)';
-      else col0 = kind < 0.5 ? 'rgba(255,140,60,.10)' : 'rgba(10,8,14,.18)';
+      if (bi === 0) col0 = kind < 0.5 ? 'rgba(220,255,170,.13)' : 'rgba(34,120,60,.075)';
+      else if (bi === 1) col0 = kind < 0.5 ? 'rgba(255,245,200,.13)' : 'rgba(200,140,50,.075)';
+      else if (bi === 2) col0 = kind < 0.5 ? 'rgba(255,255,255,.16)' : 'rgba(120,180,230,.07)';
+      else col0 = kind < 0.5 ? 'rgba(255,140,60,.075)' : 'rgba(10,8,14,.13)';
       blob(x, y, r, col0);
     }
     for (let i = 0; i < (bi === 1 || bi === 2 ? 26 : 18); i++) {
