@@ -272,10 +272,18 @@
   }
   function checkMobile() {
     const m = $('#mctl'); if (!m) return;
-    const coarse = global.matchMedia && global.matchMedia('(pointer: coarse)').matches;
-    const show = M4.screen === 'play' && (coarse || global.innerWidth <= 860);
+    /* 터치 기기 판단: coarse 포인터 + 실제 터치 지원(maxTouchPoints) + 작은 화면
+       → 태블릿(가로 1024·1180·1280)에서도 반드시 조이스틱·버튼이 보이게 */
+    const coarse = !!(global.matchMedia && global.matchMedia('(pointer: coarse)').matches);
+    const noHover = !!(global.matchMedia && global.matchMedia('(hover: none)').matches);
+    const touchPts = navigator.maxTouchPoints || 0;
+    const small = global.innerWidth <= 860;
+    const touchLike = coarse || noHover || touchPts > 0;
+    const show = M4.screen === 'play' && (coarse || noHover || small || (touchPts > 0 && global.innerWidth <= 1280));
     m.classList.toggle('hidden', !show);
-    $('#keyHint').style.display = coarse ? 'none' : '';
+    const kh = $('#keyHint');
+    if (kh) kh.style.display = touchLike ? 'none' : '';
+    if (global.document && document.body) document.body.classList.toggle('touch-ui', touchLike);
   }
 
   /* ============================================================ 퀴즈 */

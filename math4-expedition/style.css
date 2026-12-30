@@ -379,9 +379,8 @@ body.shop-open #toastLayer { top: 120px; }
   .mini-bar span { font-size: 7.5px; }
   .boss-bar { top: 52px; }
 }
-@media (min-width: 861px) and (pointer: fine) and (hover: hover) {
-  #mctl { display: none !important; }
-}
+/* 조이스틱·버튼 표시 여부는 JS(ui.js checkMobile)가 .hidden 으로 결정 — CSS 미디어쿼리로 강제 숨기지 않음
+   (예전에 min-width:861px 에서 display:none!important 로 숨겨 태블릿 가로에서 조이스틱이 사라져 이동 불가였음) */
 /* 태블릿·iPad 등 큰 터치 화면(가로 1024/1180 등)에서도 조이스틱·버튼이 항상 보이도록 (표시 여부는 JS가 .hidden 으로 판단) */
 @media (pointer: coarse) and (min-width: 861px) {
   .joy-base { width: 150px; height: 150px; }
