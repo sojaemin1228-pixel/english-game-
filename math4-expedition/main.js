@@ -127,7 +127,7 @@
       } else if (k === 'e') {
         if (!M4UI.isBlocking()) M4.useSkill(1);
       } else if (k === 'b') {
-        if (M4UI.isBlocking()) M4UI.closeTopOverlay(); else M4UI.openShop(M4.nearNpc && M4.nearNpc.kind === 'forge' ? 'magic' : 'cos', M4.nearNpc);
+        if (M4UI.isBlocking()) M4UI.closeTopOverlay(); else if (!M4._gachaLock) M4UI.openShop(M4.nearNpc && M4.nearNpc.kind === 'forge' ? 'forge' : 'deals', M4.nearNpc);
       } else if (k === 'r') {
         if (!M4UI.isBlocking() && M4.superReady) M4.triggerSuperQuiz();
       } else if (k === 'm') {
@@ -317,10 +317,10 @@
       if (M4.screen === 'play' && M4.superReady && !M4UI.isQuizOpen() && !M4UI.isBlocking()) { Snd.init(); M4.triggerSuperQuiz(); }
     });
     bindHudTouch('btnShop', () => {
-      if (M4.screen === 'play' && !M4UI.isQuizOpen() && !M4UI.isBlocking()) { Snd.init(); M4UI.openShop('cos', M4.nearNpc); }
+      if (M4.screen === 'play' && !M4UI.isQuizOpen() && !M4UI.isBlocking() && !M4._gachaLock) { Snd.init(); M4UI.openShop('deals', M4.nearNpc); }
     });
     bindHudTouch('prompt', () => {
-      if (M4.screen === 'play' && !M4UI.isQuizOpen() && !M4UI.isBlocking() && M4.nearNpc) { Snd.init(); M4UI.openShop(M4.nearNpc.kind === 'forge' ? 'magic' : 'cos', M4.nearNpc); }
+      if (M4.screen === 'play' && !M4UI.isQuizOpen() && !M4UI.isBlocking() && M4.nearNpc) { Snd.init(); M4UI.openShop(M4.nearNpc.kind === 'forge' ? 'forge' : 'deals', M4.nearNpc); }
     });
 
     /* 화면 밖으로 나가거나 포커스를 잃으면 모든 입력 해제 */

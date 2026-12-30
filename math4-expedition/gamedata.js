@@ -91,9 +91,39 @@
       id: 'meteor', name: '메테오', icon: '☄️', mana: 48, cd: 14, price: { coins: 400, gems: 20 },
       mult: 5.0, radius: 130, color: '#f97316', fx: 'meteor', rarity: 'legend',
       desc: '운석 3개를 떨어뜨려 5.0배 폭발 공격!'
+    },
+    flameWave: {
+      id: 'flameWave', name: '화염 파도', icon: '🌊', mana: 28, cd: 5, price: { coins: 340 },
+      mult: 2.4, radius: 230, color: '#f97316', fx: 'flamewave', rarity: 'epic',
+      desc: '전방으로 불길을 밀어내 2.4배 공격!'
+    },
+    blizzard: {
+      id: 'blizzard', name: '눈보라', icon: '🌨️', mana: 36, cd: 9, price: { coins: 440 },
+      mult: 2.2, radius: 220, color: '#7dd3fc', fx: 'blizzard', rarity: 'epic',
+      desc: '전방에 눈보라를 몰아쳐 2.2배 공격 + 3초 빙결!'
+    },
+    thunderStorm: {
+      id: 'thunderStorm', name: '폭풍우', icon: '⛈️', mana: 38, cd: 9, price: { coins: 520, gems: 4 },
+      mult: 2.4, chain: 5, color: '#fde047', fx: 'storm', rarity: 'epic',
+      desc: '적 5명에게 벼락을 내려 2.4배 공격 + 기절!'
+    },
+    holyShield: {
+      id: 'holyShield', name: '신성한 방패', icon: '🛡️', mana: 32, cd: 15, price: { coins: 560, gems: 5 },
+      mult: 0, radius: 160, color: '#fde68a', fx: 'shield', rarity: 'legend',
+      desc: '파티에 3초 무적 보호막 + 체력 15% 회복!'
+    },
+    blackhole: {
+      id: 'blackhole', name: '블랙홀', icon: '🕳️', mana: 44, cd: 12, price: { coins: 680, gems: 8 },
+      mult: 2.5, radius: 235, color: '#a78bfa', fx: 'blackhole', rarity: 'legend',
+      desc: '전방에 블랙홀을 열어 적을 빨아들이며 3초간 2.5배 공격!'
+    },
+    starRain: {
+      id: 'starRain', name: '별똥별', icon: '🌠', mana: 48, cd: 13, price: { coins: 800, gems: 12 },
+      mult: 3.4, radius: 120, color: '#fde047', fx: 'starrain', rarity: 'mythic',
+      desc: '하늘에서 별똥별 5개를 쏟아부어 3.4배 폭발 공격!'
     }
   };
-  const SHOP_SKILLS = ['fireball', 'iceNova', 'lightning', 'healCircle', 'tornado', 'meteor'];
+  const SHOP_SKILLS = ['fireball', 'iceNova', 'lightning', 'healCircle', 'tornado', 'meteor', 'flameWave', 'blizzard', 'thunderStorm', 'holyShield', 'blackhole', 'starRain'];
 
   /* ------------------------------------------------------------- 꾸미기 */
   const COS_KEYS = ['hat', 'hair', 'eyes', 'cape', 'wings', 'aura', 'pet', 'trail', 'title', 'color'];
@@ -212,7 +242,17 @@
       { id: 'p10', name: '천둥 호랑이 번개', icon: '🐯', price: { coins: 620, gems: 4 }, rarity: 'epic', art: 'tiger', ability: 'attack', abilityName: '천둥 번개', color: '#fde047', desc: '적에게 번개 구슬을 빠르게 쏘아요' },
       { id: 'p4', name: '별빛 유니콘', icon: '🦄', price: { coins: 700, gems: 5 }, rarity: 'epic', art: 'unicorn', ability: 'speed', abilityName: '별빛 질주', color: '#c4b5fd', desc: '별빛처럼 빠르게 달려요' },
       { id: 'p11', name: '아기 별룡 루미', icon: '🌟', price: { coins: 900, gems: 10 }, rarity: 'legend', art: 'stardragon', ability: 'attack', abilityName: '별빛 숨결', color: '#fde047', desc: '강한 별빛 구슬을 쏘아 공격해요' },
-      { id: 'p12', name: '전설 피닉스 솔라', icon: '🔥', price: { gems: 18 }, rarity: 'legend', art: 'phoenix', ability: 'heal', abilityName: '불사조의 눈물', color: '#fb923c', desc: '파티의 체력을 크게 회복시켜요' }
+      { id: 'p12', name: '전설 피닉스 솔라', icon: '🔥', price: { gems: 18 }, rarity: 'legend', art: 'phoenix', ability: 'heal', abilityName: '불사조의 눈물', color: '#fb923c', desc: '파티의 체력을 크게 회복시켜요' },
+      { id: 'p13', name: '아기 토끼 콩이', icon: '🐰', price: { coins: 260 }, rarity: 'rare', art: 'bunny', ability: 'xp', abilityName: '콩콩 성장', color: '#f9a8d4', desc: '경험치를 더 많이 받아요' },
+      { id: 'p14', name: '펭귄 기사 펭펭', icon: '🐧', price: { coins: 300 }, rarity: 'rare', art: 'penguin', ability: 'shield', abilityName: '얼음 보호막', color: '#7dd3fc', desc: '가끔 파티를 감싸는 보호막을 만들어요' },
+      { id: 'p15', name: '거북 마법사 꼬북', icon: '🐢', price: { coins: 320 }, rarity: 'rare', art: 'turtle', ability: 'slow', abilityName: '시간 감속', color: '#34d399', desc: '주변 적의 움직임을 느리게 해요' },
+      { id: 'p16', name: '해파리 루나', icon: '🪼', price: { coins: 520, gems: 3 }, rarity: 'epic', art: 'jelly', ability: 'stun', abilityName: '전기 충격', color: '#c4b5fd', desc: '가끔 주변 적을 감전시켜 기절시켜요' },
+      { id: 'p17', name: '유령 고양이 보보', icon: '👻', price: { coins: 560, gems: 3 }, rarity: 'epic', art: 'ghostcat', ability: 'crit', abilityName: '섬뜩한 행운', color: '#a5b4fc', desc: '크리티컬 확률이 올라가요' },
+      { id: 'p18', name: '작은 곰 곰순이', icon: '🐻', price: { coins: 600, gems: 3 }, rarity: 'epic', art: 'bear', ability: 'heal', abilityName: '꿀단지 회복', color: '#d97706', desc: '가끔 파티의 체력을 회복시켜 줘요' },
+      { id: 'p19', name: '불꽃 병아리 피치', icon: '🐤', price: { coins: 680, gems: 4 }, rarity: 'epic', art: 'phoenix', ability: 'meteor', abilityName: '불꽃 폭발', color: '#fb923c', desc: '가끔 적 무리에게 불꽃 폭발을 일으켜요' },
+      { id: 'p20', name: '달빛 토끼 세레나', icon: '🌙', price: { coins: 900, gems: 10 }, rarity: 'legend', art: 'moonrabbit', ability: 'meteor', abilityName: '별똥별 소환', color: '#fde047', desc: '하늘에서 별똥별을 떨어뜨려 적을 공격해요' },
+      { id: 'p21', name: '구름 고래 몽글이', icon: '🐳', price: { gems: 16 }, rarity: 'legend', art: 'whale', ability: 'shield', abilityName: '구름 보호막', color: '#bae6fd', desc: '파티를 넓은 보호막으로 지켜 줘요' },
+      { id: 'p22', name: '태초의 별룡 아스트라', icon: '🐉', price: { coins: 1800, gems: 30 }, rarity: 'mythic', art: 'astraldragon', ability: 'attack', abilityName: '은하 브레스', color: '#ff5fa2', desc: '엄청난 은하 구슬을 쏘아 공격해요' }
     ],
     color: [
       { id: 'sc0', name: '기본(직업색)', icon: '🎨', price: {}, rarity: 'common', art: 'default', hex: null },
@@ -227,7 +267,7 @@
     ]
   };
 
-  /* ------------------------------------------------------------- 장비 (v18: 4부위 50종 · 일반→신화 5등급 · 요구 레벨) */
+  /* ------------------------------------------------------------- 장비 (v19: 4부위 117종 · 일반→신화 5등급 · 같은 레벨 선택지 추가 · 요구 레벨 1~90) */
   const EQUIP_KEYS = ['weapon', 'shield', 'boots', 'ring'];
   const EQUIP_INFO = {
     weapon: { name: '무기', icon: '⚔️', statName: '공격력' },
@@ -255,7 +295,34 @@
       { id: 'w7', name: '전설의 황금 검', icon: '✨', lv: 30, price: { coins: 2100, gems: 10 }, rarity: 'legend', stats: { atk: 54, crit: 0.12, bossDmg: 0.15 }, desc: '공격력 +54 · 크리티컬 +12% · 보스 피해 +15%' },
       { id: 'w13', name: '성운의 별지팡이', icon: '🪐', lv: 34, price: { coins: 3200, gems: 16 }, rarity: 'mythic', stats: { atk: 66, crit: 0.10, chain: 0.35, cdr: 0.12 }, desc: '공격력 +66 · 크리티컬 +10% · 번개 연쇄 35% · 스킬 쿨타임 -12%' },
       { id: 'w14', name: '혼돈의 낫', icon: '🌙', lv: 38, price: { coins: 4200, gems: 22 }, rarity: 'mythic', stats: { atk: 76, crit: 0.14, lifesteal: 0.04 }, desc: '공격력 +76 · 크리티컬 +14% · 흡혈 4%' },
-      { id: 'w15', name: '태초의 별빛 검', icon: '💫', lv: 44, price: { coins: 5600, gems: 30 }, rarity: 'mythic', stats: { atk: 92, crit: 0.16, bossDmg: 0.25, fire: 0.20 }, desc: '공격력 +92 · 크리티컬 +16% · 보스 피해 +25% · 화염 추가타 20%' }
+      { id: 'w15', name: '태초의 별빛 검', icon: '💫', lv: 44, price: { coins: 5600, gems: 30 }, rarity: 'mythic', stats: { atk: 92, crit: 0.16, bossDmg: 0.25, fire: 0.20 }, desc: '공격력 +92 · 크리티컬 +16% · 보스 피해 +25% · 화염 추가타 20%' },
+      { id: 'w16', name: '견습 단검', icon: '🗡️', lv: 1, price: { coins: 50 }, rarity: 'common', stats: { atk: 2, crit: 0.03 }, desc: '공격력 +2 · 크리티컬 +3%' },
+      { id: 'w17', name: '견습 지팡이', icon: '🪄', lv: 1, price: { coins: 50 }, rarity: 'common', stats: { atk: 2, cdr: 0.04 }, desc: '공격력 +2 · 스킬 쿨타임 -4%' },
+      { id: 'w18', name: '강철 대검', icon: '⚔️', lv: 5, price: { coins: 110 }, rarity: 'rare', stats: { atk: 8, bossDmg: 0.06 }, desc: '공격력 +8 · 보스 피해 +6%' },
+      { id: 'w19', name: '불꽃 지팡이', icon: '🔥', lv: 5, price: { coins: 110 }, rarity: 'rare', stats: { atk: 7, fire: 0.08 }, desc: '공격력 +7 · 화염 추가타 8%' },
+      { id: 'w20', name: '바람의 단검', icon: '🌪️', lv: 5, price: { coins: 110 }, rarity: 'rare', stats: { atk: 6, crit: 0.05, atkSpd: 0.08 }, desc: '공격력 +6 · 크리티컬 +5% · 공격속도 +8%' },
+      { id: 'w21', name: '철벽 망치', icon: '🔨', lv: 10, price: { coins: 340 }, rarity: 'epic', stats: { atk: 15, hp: 40, bossDmg: 0.08 }, desc: '공격력 +15 · 최대 HP +40 · 보스 피해 +8%' },
+      { id: 'w22', name: '별의 수정 활', icon: '🏹', lv: 10, price: { coins: 340 }, rarity: 'epic', stats: { atk: 14, crit: 0.07, atkSpd: 0.1 }, desc: '공격력 +14 · 크리티컬 +7% · 공격속도 +10%' },
+      { id: 'w23', name: '폭풍의 창', icon: '🌩️', lv: 15, price: { coins: 560 }, rarity: 'epic', stats: { atk: 22, chain: 0.2, atkSpd: 0.06 }, desc: '공격력 +22 · 번개 연쇄 20% · 공격속도 +6%' },
+      { id: 'w24', name: '화염의 양손검', icon: '🔥', lv: 15, price: { coins: 560 }, rarity: 'epic', stats: { atk: 24, fire: 0.12, crit: 0.04 }, desc: '공격력 +24 · 화염 추가타 12% · 크리티컬 +4%' },
+      { id: 'w25', name: '심해의 삼지창', icon: '🔱', lv: 20, price: { coins: 880, gems: 4 }, rarity: 'epic', stats: { atk: 30, crit: 0.08, lifesteal: 0.02 }, desc: '공격력 +30 · 크리티컬 +8% · 흡혈 2%' },
+      { id: 'w26', name: '유성의 지팡이', icon: '☄️', lv: 20, price: { coins: 880, gems: 4 }, rarity: 'epic', stats: { atk: 29, cdr: 0.1, fire: 0.1 }, desc: '공격력 +29 · 스킬 쿨타임 -10% · 화염 추가타 10%' },
+      { id: 'w27', name: '달빛의 장검', icon: '🌙', lv: 25, price: { coins: 1500, gems: 6 }, rarity: 'legend', stats: { atk: 42, crit: 0.1, atkSpd: 0.08 }, desc: '공격력 +42 · 크리티컬 +10% · 공격속도 +8%' },
+      { id: 'w28', name: '심연의 낫', icon: '🪝', lv: 25, price: { coins: 1500, gems: 6 }, rarity: 'legend', stats: { atk: 44, lifesteal: 0.03, coinBonus: 0.12 }, desc: '공격력 +44 · 흡혈 3% · 코인 +12%' },
+      { id: 'w29', name: '천둥의 망치', icon: '⚡', lv: 30, price: { coins: 2000, gems: 9 }, rarity: 'legend', stats: { atk: 52, chain: 0.25, bossDmg: 0.15 }, desc: '공격력 +52 · 번개 연쇄 25% · 보스 피해 +15%' },
+      { id: 'w30', name: '빙하의 창', icon: '❄️', lv: 30, price: { coins: 2000, gems: 9 }, rarity: 'legend', stats: { atk: 50, crit: 0.08, cdr: 0.1, atkSpd: 0.08 }, desc: '공격력 +50 · 크리티컬 +8% · 쿨타임 -10% · 공격속도 +8%' },
+      { id: 'w31', name: '성운의 활', icon: '🌌', lv: 35, price: { coins: 3300, gems: 16 }, rarity: 'mythic', stats: { atk: 66, crit: 0.14, atkSpd: 0.12 }, desc: '공격력 +66 · 크리티컬 +14% · 공격속도 +12%' },
+      { id: 'w32', name: '용암의 도끼', icon: '🌋', lv: 35, price: { coins: 3300, gems: 16 }, rarity: 'mythic', stats: { atk: 70, fire: 0.2, bossDmg: 0.15 }, desc: '공격력 +70 · 화염 추가타 20% · 보스 피해 +15%' },
+      { id: 'w33', name: '별의 심장 지팡이', icon: '💠', lv: 40, price: { coins: 4500, gems: 22 }, rarity: 'mythic', stats: { atk: 80, cdr: 0.15, chain: 0.35, crit: 0.1 }, desc: '공격력 +80 · 쿨타임 -15% · 번개 연쇄 35% · 크리티컬 +10%' },
+      { id: 'w34', name: '혼돈의 대검', icon: '🖤', lv: 40, price: { coins: 4500, gems: 22 }, rarity: 'mythic', stats: { atk: 84, crit: 0.12, lifesteal: 0.04, fire: 0.15 }, desc: '공격력 +84 · 크리티컬 +12% · 흡혈 4% · 화염 추가타 15%' },
+      { id: 'w35', name: '성좌의 검', icon: '✨', lv: 50, price: { coins: 7500, gems: 36 }, rarity: 'mythic', stats: { atk: 110, crit: 0.16, bossDmg: 0.25, chain: 0.3 }, desc: '공격력 +110 · 크리티컬 +16% · 보스 피해 +25% · 번개 연쇄 30%' },
+      { id: 'w36', name: '태양의 창', icon: '☀️', lv: 50, price: { coins: 7500, gems: 36 }, rarity: 'mythic', stats: { atk: 114, fire: 0.25, atkSpd: 0.12, crit: 0.1 }, desc: '공격력 +114 · 화염 추가타 25% · 공격속도 +12% · 크리티컬 +10%' },
+      { id: 'w37', name: '은하의 지팡이', icon: '🌠', lv: 60, price: { coins: 11000, gems: 50 }, rarity: 'mythic', stats: { atk: 140, cdr: 0.2, chain: 0.4, crit: 0.12 }, desc: '공격력 +140 · 쿨타임 -20% · 번개 연쇄 40% · 크리티컬 +12%' },
+      { id: 'w38', name: '심연의 왕검', icon: '🗡️', lv: 60, price: { coins: 11000, gems: 50 }, rarity: 'mythic', stats: { atk: 148, crit: 0.18, lifesteal: 0.05, bossDmg: 0.25 }, desc: '공격력 +148 · 크리티컬 +18% · 흡혈 5% · 보스 피해 +25%' },
+      { id: 'w39', name: '시간의 별검', icon: '⏳', lv: 75, price: { coins: 18000, gems: 80 }, rarity: 'mythic', stats: { atk: 190, crit: 0.2, atkSpd: 0.2, cdr: 0.15, bossDmg: 0.3 }, desc: '공격력 +190 · 크리티컬 +20% · 공격속도 +20% · 쿨타임 -15% · 보스 피해 +30%' },
+      { id: 'w40', name: '우주의 지팡이', icon: '🪐', lv: 75, price: { coins: 18000, gems: 80 }, rarity: 'mythic', stats: { atk: 186, chain: 0.5, cdr: 0.25, crit: 0.15, fire: 0.2 }, desc: '공격력 +186 · 번개 연쇄 50% · 쿨타임 -25% · 크리티컬 +15% · 화염 추가타 20%' },
+      { id: 'w41', name: '창조의 별빛 검', icon: '💫', lv: 90, price: { coins: 30000, gems: 120 }, rarity: 'mythic', stats: { atk: 250, crit: 0.22, bossDmg: 0.4, fire: 0.3, lifesteal: 0.06 }, desc: '공격력 +250 · 크리티컬 +22% · 보스 피해 +40% · 화염 추가타 30% · 흡혈 6%' },
+      { id: 'w42', name: '태초의 공허 지팡이', icon: '🌑', lv: 90, price: { coins: 30000, gems: 120 }, rarity: 'mythic', stats: { atk: 245, chain: 0.6, cdr: 0.3, crit: 0.18, atkSpd: 0.2 }, desc: '공격력 +245 · 번개 연쇄 60% · 쿨타임 -30% · 크리티컬 +18% · 공격속도 +20%' },
     ],
     shield: [
       { id: 'sh0', name: '없음', icon: '➖', lv: 1, price: {}, rarity: 'common', stats: {}, desc: '방어구 없음' },
@@ -269,7 +336,22 @@
       { id: 'sh8', name: '성채의 수호 갑옷', icon: '🏰', lv: 23, price: { coins: 1150, gems: 6 }, rarity: 'legend', stats: { hp: 170, def: 0.20, thorns: 0.18 }, desc: '최대 HP +170 · 받는 피해 -20% · 가시 반사 18%' },
       { id: 'sh9', name: '황금 기사 갑옷', icon: '🥇', lv: 28, price: { coins: 1600, gems: 8 }, rarity: 'legend', stats: { hp: 215, def: 0.22, bossDmg: 0.10 }, desc: '최대 HP +215 · 받는 피해 -22% · 보스 피해 +10%' },
       { id: 'sh10', name: '별빛 수호 갑옷', icon: '🌌', lv: 33, price: { coins: 2400, gems: 14 }, rarity: 'mythic', stats: { hp: 265, def: 0.24, cdr: 0.06 }, desc: '최대 HP +265 · 받는 피해 -24% · 스킬 쿨타임 -6%' },
-      { id: 'sh11', name: '신화의 용린 갑옷', icon: '🐲', lv: 40, price: { coins: 3900, gems: 22 }, rarity: 'mythic', stats: { hp: 335, def: 0.28, thorns: 0.25 }, desc: '최대 HP +335 · 받는 피해 -28% · 가시 반사 25%' }
+      { id: 'sh11', name: '신화의 용린 갑옷', icon: '🐲', lv: 40, price: { coins: 3900, gems: 22 }, rarity: 'mythic', stats: { hp: 335, def: 0.28, thorns: 0.25 }, desc: '최대 HP +335 · 받는 피해 -28% · 가시 반사 25%' },
+      { id: 'sh12', name: '천 조끼', icon: '👕', lv: 1, price: { coins: 40 }, rarity: 'common', stats: { hp: 12 }, desc: '최대 HP +12' },
+      { id: 'sh13', name: '견습 망토 갑옷', icon: '🧥', lv: 1, price: { coins: 40 }, rarity: 'common', stats: { hp: 8, def: 0.02 }, desc: '최대 HP +8 · 받는 피해 -2%' },
+      { id: 'sh14', name: '철판 흉갑', icon: '🛡️', lv: 5, price: { coins: 115 }, rarity: 'rare', stats: { hp: 34, def: 0.08 }, desc: '최대 HP +34 · 받는 피해 -8%' },
+      { id: 'sh15', name: '민첩의 가죽옷', icon: '🥋', lv: 5, price: { coins: 115 }, rarity: 'rare', stats: { hp: 24, def: 0.05, spd: 8 }, desc: '최대 HP +24 · 받는 피해 -5% · 이동속도 +8' },
+      { id: 'sh16', name: '별빛 로브', icon: '✨', lv: 10, price: { coins: 310 }, rarity: 'epic', stats: { hp: 68, def: 0.12, cdr: 0.05 }, desc: '최대 HP +68 · 받는 피해 -12% · 쿨타임 -5%' },
+      { id: 'sh17', name: '수호자의 방패', icon: '🛡️', lv: 15, price: { coins: 520 }, rarity: 'epic', stats: { hp: 95, def: 0.14, bossDmg: 0.08 }, desc: '최대 HP +95 · 받는 피해 -14% · 보스 피해 +8%' },
+      { id: 'sh18', name: '용암 비늘 갑옷', icon: '🌋', lv: 20, price: { coins: 800, gems: 5 }, rarity: 'epic', stats: { hp: 135, def: 0.18, thorns: 0.15 }, desc: '최대 HP +135 · 받는 피해 -18% · 가시 반사 15%' },
+      { id: 'sh19', name: '성기사의 판금', icon: '🥇', lv: 25, price: { coins: 1250, gems: 7 }, rarity: 'legend', stats: { hp: 185, def: 0.21, bossDmg: 0.12 }, desc: '최대 HP +185 · 받는 피해 -21% · 보스 피해 +12%' },
+      { id: 'sh20', name: '폭풍의 갑옷', icon: '🌩️', lv: 30, price: { coins: 1750, gems: 9 }, rarity: 'legend', stats: { hp: 225, def: 0.23, spd: 14, crit: 0.05 }, desc: '최대 HP +225 · 받는 피해 -23% · 이동속도 +14 · 크리티컬 +5%' },
+      { id: 'sh21', name: '성운의 수호 갑옷', icon: '🌌', lv: 35, price: { coins: 2600, gems: 14 }, rarity: 'mythic', stats: { hp: 290, def: 0.25, cdr: 0.08 }, desc: '최대 HP +290 · 받는 피해 -25% · 쿨타임 -8%' },
+      { id: 'sh22', name: '태양의 방패 갑옷', icon: '☀️', lv: 40, price: { coins: 4000, gems: 22 }, rarity: 'mythic', stats: { hp: 345, def: 0.27, xpBonus: 0.1 }, desc: '최대 HP +345 · 받는 피해 -27% · 경험치 +10%' },
+      { id: 'sh23', name: '성좌의 갑옷', icon: '✨', lv: 50, price: { coins: 7000, gems: 35 }, rarity: 'mythic', stats: { hp: 460, def: 0.31, thorns: 0.28 }, desc: '최대 HP +460 · 받는 피해 -31% · 가시 반사 28%' },
+      { id: 'sh24', name: '은하 수호 갑옷', icon: '🌠', lv: 60, price: { coins: 10500, gems: 50 }, rarity: 'mythic', stats: { hp: 610, def: 0.34, cdr: 0.12, xpBonus: 0.15 }, desc: '최대 HP +610 · 받는 피해 -34% · 쿨타임 -12% · 경험치 +15%' },
+      { id: 'sh25', name: '시간의 갑주', icon: '⏳', lv: 75, price: { coins: 17000, gems: 78 }, rarity: 'mythic', stats: { hp: 840, def: 0.38, bossDmg: 0.25 }, desc: '최대 HP +840 · 받는 피해 -38% · 보스 피해 +25%' },
+      { id: 'sh26', name: '창조의 성갑', icon: '💠', lv: 90, price: { coins: 28000, gems: 115 }, rarity: 'mythic', stats: { hp: 1100, def: 0.42, thorns: 0.4, bossDmg: 0.3 }, desc: '최대 HP +1100 · 받는 피해 -42% · 가시 반사 40% · 보스 피해 +30%' },
     ],
     boots: [
       { id: 'bt0', name: '초보 장화', icon: '🥾', lv: 1, price: {}, rarity: 'common', stats: {}, desc: '기본 장화' },
@@ -281,7 +363,19 @@
       { id: 'bt4', name: '천둥 신발', icon: '⚡', lv: 19, price: { coins: 580 }, rarity: 'legend', stats: { spd: 70, dashCd: 0.25 }, desc: '이동속도 +70 · 대시 쿨타임 -25%' },
       { id: 'bt7', name: '별길 장화', icon: '✨', lv: 24, price: { coins: 850 }, rarity: 'epic', stats: { spd: 82, dashCd: 0.30, cdr: 0.08 }, desc: '이동속도 +82 · 대시 쿨타임 -30% · 스킬 쿨타임 -8%' },
       { id: 'bt8', name: '유성 장화', icon: '☄️', lv: 30, price: { coins: 1300, gems: 8 }, rarity: 'legend', stats: { spd: 95, dashCd: 0.35, atkSpd: 0.10 }, desc: '이동속도 +95 · 대시 쿨타임 -35% · 공격속도 +10%' },
-      { id: 'bt9', name: '신화의 날개 신발', icon: '🪽', lv: 38, price: { coins: 2500, gems: 16 }, rarity: 'mythic', stats: { spd: 110, dashCd: 0.40, xpBonus: 0.10 }, desc: '이동속도 +110 · 대시 쿨타임 -40% · 경험치 +10%' }
+      { id: 'bt9', name: '신화의 날개 신발', icon: '🪽', lv: 38, price: { coins: 2500, gems: 16 }, rarity: 'mythic', stats: { spd: 110, dashCd: 0.40, xpBonus: 0.10 }, desc: '이동속도 +110 · 대시 쿨타임 -40% · 경험치 +10%' },
+      { id: 'bt10', name: '천 장화', icon: '🧦', lv: 1, price: { coins: 40 }, rarity: 'common', stats: { spd: 10 }, desc: '이동속도 +10' },
+      { id: 'bt11', name: '민첩의 장화', icon: '👟', lv: 5, price: { coins: 110 }, rarity: 'rare', stats: { spd: 34, crit: 0.03 }, desc: '이동속도 +34 · 크리티컬 +3%' },
+      { id: 'bt12', name: '불꽃 장화', icon: '🔥', lv: 10, price: { coins: 280 }, rarity: 'epic', stats: { spd: 48, fire: 0.06, dashCd: 0.1 }, desc: '이동속도 +48 · 화염 추가타 6% · 대시 쿨타임 -10%' },
+      { id: 'bt13', name: '별빛 발걸음', icon: '✨', lv: 10, price: { coins: 280 }, rarity: 'epic', stats: { spd: 46, xpBonus: 0.08, dashCd: 0.1 }, desc: '이동속도 +46 · 경험치 +8% · 대시 쿨타임 -10%' },
+      { id: 'bt14', name: '바람의 깃장화', icon: '🪶', lv: 20, price: { coins: 620, gems: 4 }, rarity: 'epic', stats: { spd: 64, dashCd: 0.2, crit: 0.04 }, desc: '이동속도 +64 · 대시 쿨타임 -20% · 크리티컬 +4%' },
+      { id: 'bt15', name: '폭풍의 장화', icon: '🌩️', lv: 25, price: { coins: 1000, gems: 6 }, rarity: 'legend', stats: { spd: 78, dashCd: 0.28, atkSpd: 0.1 }, desc: '이동속도 +78 · 대시 쿨타임 -28% · 공격속도 +10%' },
+      { id: 'bt16', name: '성운의 장화', icon: '🌌', lv: 35, price: { coins: 2200, gems: 14 }, rarity: 'mythic', stats: { spd: 100, dashCd: 0.36, cdr: 0.1 }, desc: '이동속도 +100 · 대시 쿨타임 -36% · 쿨타임 -10%' },
+      { id: 'bt17', name: '태양의 장화', icon: '☀️', lv: 40, price: { coins: 3400, gems: 20 }, rarity: 'mythic', stats: { spd: 108, dashCd: 0.38, atkSpd: 0.12 }, desc: '이동속도 +108 · 대시 쿨타임 -38% · 공격속도 +12%' },
+      { id: 'bt18', name: '성좌의 날개 장화', icon: '✨', lv: 50, price: { coins: 6500, gems: 32 }, rarity: 'mythic', stats: { spd: 125, dashCd: 0.42, xpBonus: 0.12 }, desc: '이동속도 +125 · 대시 쿨타임 -42% · 경험치 +12%' },
+      { id: 'bt19', name: '은하의 장화', icon: '🌠', lv: 60, price: { coins: 9500, gems: 46 }, rarity: 'mythic', stats: { spd: 138, dashCd: 0.46, cdr: 0.15 }, desc: '이동속도 +138 · 대시 쿨타임 -46% · 쿨타임 -15%' },
+      { id: 'bt20', name: '시간의 장화', icon: '⏳', lv: 75, price: { coins: 15500, gems: 72 }, rarity: 'mythic', stats: { spd: 155, dashCd: 0.5, atkSpd: 0.2, xpBonus: 0.18 }, desc: '이동속도 +155 · 대시 쿨타임 -50% · 공격속도 +20% · 경험치 +18%' },
+      { id: 'bt21', name: '창조의 날개 신발', icon: '🪽', lv: 90, price: { coins: 25000, gems: 105 }, rarity: 'mythic', stats: { spd: 175, dashCd: 0.55, cdr: 0.2, xpBonus: 0.25 }, desc: '이동속도 +175 · 대시 쿨타임 -55% · 쿨타임 -20% · 경험치 +25%' },
     ],
     ring: [
       { id: 'r0', name: '없음', icon: '➖', lv: 1, price: {}, rarity: 'common', stats: {}, desc: '장신구 없음' },
@@ -295,7 +389,20 @@
       { id: 'r4', name: '황금 자석 반지', icon: '🧲', lv: 23, price: { coins: 950, gems: 10 }, rarity: 'legend', stats: { crit: 0.13, magnet: 120, atk: 6, coinBonus: 0.15 }, desc: '크리티컬 +13% · 자석 +120 · 공격력 +6 · 코인 +15%' },
       { id: 'r9', name: '번개의 목걸이', icon: '⚡', lv: 28, price: { coins: 1200, gems: 8 }, rarity: 'legend', stats: { chain: 0.35, crit: 0.10 }, desc: '번개 연쇄 35% · 크리티컬 +10%' },
       { id: 'r10', name: '생명의 부적', icon: '💖', lv: 33, price: { coins: 2100, gems: 14 }, rarity: 'mythic', stats: { lifesteal: 0.04, hp: 80, crit: 0.08 }, desc: '흡혈 4% · 최대 HP +80 · 크리티컬 +8%' },
-      { id: 'r11', name: '신화의 별 반지', icon: '🌠', lv: 40, price: { coins: 3800, gems: 24 }, rarity: 'mythic', stats: { crit: 0.18, atk: 20, xpBonus: 0.15, magnet: 200 }, desc: '크리티컬 +18% · 공격력 +20 · 경험치 +15% · 자석 +200' }
+      { id: 'r11', name: '신화의 별 반지', icon: '🌠', lv: 40, price: { coins: 3800, gems: 24 }, rarity: 'mythic', stats: { crit: 0.18, atk: 20, xpBonus: 0.15, magnet: 200 }, desc: '크리티컬 +18% · 공격력 +20 · 경험치 +15% · 자석 +200' },
+      { id: 'r12', name: '견습 목걸이', icon: '📿', lv: 1, price: { coins: 50 }, rarity: 'common', stats: { crit: 0.03, coinBonus: 0.05 }, desc: '크리티컬 +3% · 코인 +5%' },
+      { id: 'r13', name: '불꽃 반지', icon: '🔥', lv: 5, price: { coins: 115 }, rarity: 'rare', stats: { fire: 0.05, crit: 0.04 }, desc: '화염 추가타 5% · 크리티컬 +4%' },
+      { id: 'r14', name: '생명의 반지', icon: '💖', lv: 10, price: { coins: 270 }, rarity: 'epic', stats: { hp: 45, crit: 0.05, lifesteal: 0.02 }, desc: '최대 HP +45 · 크리티컬 +5% · 흡혈 2%' },
+      { id: 'r15', name: '폭풍의 반지', icon: '🌩️', lv: 15, price: { coins: 460 }, rarity: 'epic', stats: { chain: 0.2, crit: 0.06 }, desc: '번개 연쇄 20% · 크리티컬 +6%' },
+      { id: 'r16', name: '탐험가의 나침반', icon: '🧭', lv: 20, price: { coins: 720, gems: 4 }, rarity: 'epic', stats: { xpBonus: 0.1, coinBonus: 0.12, magnet: 60 }, desc: '경험치 +10% · 코인 +12% · 자석 +60' },
+      { id: 'r17', name: '용의 심장 목걸이', icon: '🐲', lv: 25, price: { coins: 1150, gems: 6 }, rarity: 'legend', stats: { fire: 0.18, crit: 0.1, hp: 70 }, desc: '화염 추가타 18% · 크리티컬 +10% · 최대 HP +70' },
+      { id: 'r18', name: '성기사의 문장', icon: '🛡️', lv: 30, price: { coins: 1650, gems: 9 }, rarity: 'legend', stats: { bossDmg: 0.18, crit: 0.1, atk: 14 }, desc: '보스 피해 +18% · 크리티컬 +10% · 공격력 +14' },
+      { id: 'r19', name: '성운의 목걸이', icon: '🌌', lv: 35, price: { coins: 2500, gems: 14 }, rarity: 'mythic', stats: { chain: 0.35, cdr: 0.1, crit: 0.1 }, desc: '번개 연쇄 35% · 쿨타임 -10% · 크리티컬 +10%' },
+      { id: 'r20', name: '태양의 인장', icon: '☀️', lv: 40, price: { coins: 3800, gems: 22 }, rarity: 'mythic', stats: { fire: 0.22, bossDmg: 0.2, atk: 24 }, desc: '화염 추가타 22% · 보스 피해 +20% · 공격력 +24' },
+      { id: 'r21', name: '성좌의 반지', icon: '✨', lv: 50, price: { coins: 7000, gems: 36 }, rarity: 'mythic', stats: { crit: 0.2, atk: 30, xpBonus: 0.18, magnet: 220 }, desc: '크리티컬 +20% · 공격력 +30 · 경험치 +18% · 자석 +220' },
+      { id: 'r22', name: '은하의 왕관 반지', icon: '🌠', lv: 60, price: { coins: 10500, gems: 52 }, rarity: 'mythic', stats: { crit: 0.22, cdr: 0.15, atk: 40, coinBonus: 0.25 }, desc: '크리티컬 +22% · 쿨타임 -15% · 공격력 +40 · 코인 +25%' },
+      { id: 'r23', name: '시간의 시계', icon: '⏳', lv: 75, price: { coins: 17500, gems: 80 }, rarity: 'mythic', stats: { critDmg: 0.4, crit: 0.18, cdr: 0.18, xpBonus: 0.2 }, desc: '치명타 피해 +40% · 크리티컬 +18% · 쿨타임 -18% · 경험치 +20%' },
+      { id: 'r24', name: '창조의 별 반지', icon: '💫', lv: 90, price: { coins: 29000, gems: 118 }, rarity: 'mythic', stats: { crit: 0.25, atk: 60, bossDmg: 0.3, xpBonus: 0.25, magnet: 300 }, desc: '크리티컬 +25% · 공격력 +60 · 보스 피해 +30% · 경험치 +25% · 자석 +300' },
     ]
   };
 
@@ -345,15 +452,20 @@
   };
 
   /* ------------------------------------------------------------- 몬스터 (v18: 레벨·등급별 능력치 곡선) */
+  /* v19 난이도·보상 계수: 몬스터 체력·공격 +24~34% · 공격 주기·예고 -10% · 보상은 코인 -45%·XP -15% */
+  const DIFF = { hp: 1.24, atk: 1.22, lateHp: 0.10, lateAtk: 0.08, atkCd: 0.90, windup: 0.90, aggro: 1.08, coin: 0.62, xp: 0.85, gem: 0.60 };
   /* 레벨 L 기준 기본 능력치 — 개성에 따라 mod(체력·공격·경험치·코인 배율)로 조정 */
   function lvStats(lv, mod) {
     mod = mod || {};
     const L = Math.max(1, lv | 0);
+    const late = Math.min(1, L / 40);   /* 고레벨 구간·필드 보스일수록 조금 더 단단하게 */
+    const hpK = DIFF.hp + DIFF.lateHp * late;
+    const atkK = DIFF.atk + DIFF.lateAtk * late;
     return {
-      hp: Math.max(1, Math.round((34 + 9 * L + 0.55 * L * L) * (mod.hp || 1))),
-      atk: Math.max(1, Math.round((6 + 1.05 * L + 0.022 * L * L) * (mod.atk || 1))),
-      xp: Math.max(1, Math.round((8 + 3 * L + 0.08 * L * L) * (mod.xp || 1))),
-      coin: Math.max(1, Math.round((5 + 1.2 * L + 0.05 * L * L) * (mod.coin || mod.xp || 1)))
+      hp: Math.max(1, Math.round((34 + 9 * L + 0.55 * L * L) * (mod.hp || 1) * hpK)),
+      atk: Math.max(1, Math.round((6 + 1.05 * L + 0.022 * L * L) * (mod.atk || 1) * atkK)),
+      xp: Math.max(1, Math.round((8 + 3 * L + 0.08 * L * L) * (mod.xp || 1) * DIFF.xp)),
+      coin: Math.max(1, Math.round((5 + 1.2 * L + 0.05 * L * L) * (mod.coin || mod.xp || 1) * DIFF.coin))
     };
   }
   /* 패턴(pattern): dash(돌진) slam(점프 강타) spin(회전 소용돌이) fan(부채꼴 탄막) bolt(낙뢰) —
@@ -551,7 +663,7 @@
     coinBox: { coin: 42, gem: 14, rare: 26, epic: 14, legend: 4 },
     gemBox:  { coin: 20, gem: 12, rare: 18, epic: 32, legend: 18 },
     starBox: { coin: 24, gem: 10, rare: 26, epic: 26, legend: 14 },
-    petEgg:  { rare: 55, epic: 32, legend: 13 }
+    petEgg:  { rare: 52, epic: 32, legend: 16 }
   };
   /* 별빛 뽑기·펫 알 보장 규칙 */
   const GACHA = {
@@ -559,59 +671,76 @@
     starRareEvery: 5,      /* 별빛 뽑기 5회마다 희귀+ 확정 */
     petEpicEvery: 5,       /* 펫 알 5회마다 영웅+ 확정 */
     petLegendPity: 10,     /* 펫 알 10회째 전설 확정 */
-    dupShards: { common: 6, rare: 14, epic: 28, legend: 65 },
-    dupCoins: { common: 90, rare: 130, epic: 180, legend: 260 },
-    petDupShards: { common: 8, rare: 16, epic: 36, legend: 85 },
-    petDupCoins: { common: 60, rare: 100, epic: 150, legend: 240 }
+    dupShards: { common: 4, rare: 9, epic: 18, legend: 40, mythic: 70 },
+    dupCoins: { common: 50, rare: 75, epic: 110, legend: 160, mythic: 250 },
+    petDupShards: { common: 5, rare: 10, epic: 22, legend: 50, mythic: 90 },
+    petDupCoins: { common: 35, rare: 60, epic: 90, legend: 140, mythic: 220 }
   };
   /* ------------------------------------------------------------- 펫 성장 */
   const PET_LV = {
-    max: 10,
-    evoLevels: [5, 10],   /* Lv.5·Lv.10 진화 */
-    feedCost: lv => ({ coins: 40 + lv * 30, shards: 1 + Math.floor(lv / 3) }),
+    max: 20,
+    evoLevels: [5, 10, 15],   /* Lv.5 진화 · Lv.10 각성 · Lv.15 초월 (3단계 진화) */
+    feedCost: lv => ({ coins: 40 + lv * 34, shards: 1 + Math.floor(lv / 4) }),
+    /* 진화 배율: 진화 전 1.0 → Lv.5 1.18 → Lv.10 1.4 → Lv.15 1.7 */
+    evoMult: lv => lv >= 15 ? 1.7 : lv >= 10 ? 1.4 : lv >= 5 ? 1.18 : 1,
     /* 능력치: 레벨에 따라 선형 성장 */
-    magnetPer: 26,        /* 자석형: 레벨당 자석 반경 +26 */
-    spdPctPer: 0.025,     /* 속도형: 레벨당 이동속도 +2.5% */
-    atkCdBase: 2.4, atkCdPer: 0.09, atkCdMin: 0.9,
-    atkMultBase: 0.45, atkMultPer: 0.10,
-    healCdBase: 11, healCdPer: 0.5, healCdMin: 5,
-    healPctBase: 0.035, healPctPer: 0.012,
-    quizCoinBase: 12, quizCoinPer: 6,
-    coinPctPer: 0.04
+    magnetPer: 20,        /* 자석형: 레벨당 자석 반경 +20 */
+    spdPctPer: 0.02,      /* 속도형: 레벨당 이동속도 +2% */
+    atkCdBase: 2.6, atkCdPer: 0.08, atkCdMin: 0.75,
+    atkMultBase: 0.42, atkMultPer: 0.085,
+    healCdBase: 12, healCdPer: 0.45, healCdMin: 4.5,
+    healPctBase: 0.03, healPctPer: 0.009,
+    quizCoinBase: 10, quizCoinPer: 4.5,
+    coinPctPer: 0.03,
+    xpPctPer: 0.03, critPer: 0.006,
+    pulseCdBase: 9, pulseCdPer: 0.3, pulseCdMin: 4.5,   /* 기절·감속·보호막·메테오 주기 */
+    shieldDur: 4, shieldReduce: 0.55,                    /* 보호막 지속 시간·피해 감소 */
+    meteorMultBase: 0.5, meteorMultPer: 0.09
   };
   const PET_EGG = {
     id: 'petEgg', name: '펫 알 뽑기', icon: '🥚',
     price: { coins: 200, shards: 5 },
     rates: BOX_RATES.petEgg,
-    pool: ['p2', 'p6', 'p7', 'p3', 'p8', 'p9', 'p10', 'p4', 'p11', 'p12']
+    pool: ['p2', 'p6', 'p7', 'p13', 'p14', 'p15', 'p3', 'p8', 'p9', 'p10', 'p4', 'p16', 'p17', 'p18', 'p19', 'p11', 'p20', 'p21', 'p12']
   };
 
-  /* ------------------------------------------------------------- 장비 강화 (+1 ~ +10) */
+  /* ------------------------------------------------------------- 장비 강화 (+1 ~ +30) */
   /* 강화 실패 시 파괴 없음 — 실패할 때마다 보너스 확률이 쌓이고, 성공하면 다시 0으로 */
   const ENHANCE = {
-    max: 10,
+    max: 30,
+    tiers: [5, 10, 15, 20, 25, 30],   /* 강화 광채가 바뀌는 구간 */
     // 다음 단계 도전 비용 (골드 + 강화석=별조각)
-    cost: lv => ({ coins: 60 + lv * 55, shards: 2 + Math.floor(lv / 2) }),
-    // 기본 성공 확률 (0 → +1 은 100%)
-    baseChance: lv => lv < 5 ? 1 : lv === 5 ? 0.95 : lv === 6 ? 0.88 : lv === 7 ? 0.78 : lv === 8 ? 0.66 : 0.55,
-    pityStep: 0.18,
+    cost: lv => ({ coins: 60 + lv * 60 + lv * lv * 4, shards: 2 + Math.floor(lv / 2) + Math.floor(lv / 10) }),
+    // 기본 성공 확률 (0 → +5 구간은 100%에 가깝고, 위로 갈수록 낮아짐)
+    baseChance: lv => lv < 5 ? 1 : lv < 10 ? 0.95 - (lv - 5) * 0.04 : lv < 15 ? 0.75 - (lv - 10) * 0.05
+      : lv < 20 ? 0.50 - (lv - 15) * 0.05 : lv < 25 ? 0.25 - (lv - 20) * 0.035 : lv < 30 ? 0.08 - (lv - 25) * 0.012 : 0.02,
+    pityStep: 0.12,
     // 장비 종류별 한 단계당 능력치 상승
     per: {
-      weapon: { atk: 1.6 },
-      shield: { hp: 8, def: 0.006 },
-      boots:  { spd: 6 },
-      ring:   { crit: 0.006, magnet: 6 }
+      weapon: { atk: 1.4 },
+      shield: { hp: 7, def: 0.005 },
+      boots:  { spd: 5 },
+      ring:   { crit: 0.004, magnet: 5 }
     }
   };
 
-  /* ------------------------------------------------------------- 마법 레벨업 (1 ~ 5) */
+  /* ------------------------------------------------------------- 마법 레벨업 (1 ~ 10) */
   const SKILL_LV = {
-    max: 5,
-    cost: lv => ({ coins: 90 + lv * 70, shards: 4 + lv * 3 }),
-    multPer: 0.2,    // 레벨당 공격 배율 +20%
-    radiusPer: 0.1,  // 레벨당 범위 +10%
-    colors: ['#fb923c', '#fde047', '#67e8f9', '#c084fc', '#f472b6']
+    max: 10,
+    cost: lv => ({ coins: 90 + lv * 70 + lv * lv * 10, shards: 4 + lv * 3 }),
+    multPer: 0.12,   // 레벨당 공격 배율 +12%
+    radiusPer: 0.06, // 레벨당 범위 +6%
+    colors: ['#fb923c', '#fde047', '#67e8f9', '#c084fc', '#f472b6', '#f87171', '#4ade80', '#60a5fa', '#fbbf24', '#ff5fa2']
   };
+
+  /* ------------------------------------------------------------- 소모품 (통합 상점 · 아이템 탭에서 바로 사용) */
+  const CONSUMABLES = [
+    { id: 'c_potion', name: '회복 물약', icon: '🧪', price: { coins: 45 }, desc: '파티 전체 체력을 40% 바로 회복해요', effect: { heal: 0.4 } },
+    { id: 'c_atk', name: '공격 스크롤', icon: '📜', price: { coins: 90 }, desc: '60초 동안 공격력 +30%', effect: { buff: ['공격 스크롤', 'atk', 1.3, 60, '⚔️', '#fb7185'] } },
+    { id: 'c_xp', name: '경험치 스크롤', icon: '📗', price: { coins: 110 }, desc: '90초 동안 경험치 획득 +30%', effect: { buff: ['경험치 스크롤', 'xp', 1.3, 90, '📗', '#86efac'] } },
+    { id: 'c_spd', name: '바람 스크롤', icon: '📘', price: { coins: 80 }, desc: '60초 동안 이동속도 +25%', effect: { buff: ['바람 스크롤', 'spd', 1.25, 60, '🌬️', '#38bdf8'] } },
+    { id: 'c_magnet', name: '자석 스크롤', icon: '📙', price: { coins: 70 }, desc: '90초 동안 자석 범위 2배', effect: { buff: ['자석 스크롤', 'magnet', 2.0, 90, '🧲', '#c084fc'] } }
+  ];
 
   /* ------------------------------------------------------------- 레벨업 스탯 포인트 */
   const STATS = {
@@ -636,8 +765,8 @@
 
   global.M4D = {
     RARITY, CLASSES, CLASS_KEYS, SKILLS, SHOP_SKILLS,
-    COS_KEYS, COS_INFO, COSMETICS, EQUIP_KEYS, EQUIP_INFO, EQUIPMENT,
+    COS_KEYS, COS_INFO, COSMETICS, EQUIP_KEYS, EQUIP_INFO, EQUIPMENT, CONSUMABLES,
     BIOMES, MONSTERS, WORLD, START, POI, BOXES, BOX_RATES, GACHA, PET_LV, PET_EGG, XP_NEED, MAX_LEVEL, AURA_TIERS,
-    ENHANCE, SKILL_LV, STATS, lvStats
+    ENHANCE, SKILL_LV, STATS, DIFF, lvStats
   };
 })(typeof window !== 'undefined' ? window : globalThis);

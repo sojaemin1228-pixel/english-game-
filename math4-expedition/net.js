@@ -839,8 +839,8 @@
         if (me.alive && dd < magR) {
           if (dd < 34) {
             const v = d.value || 1;
-            if (d.type === 'coin') { M4.save.coins += v; M4._dirty = true; M4.addText(me.x + (Math.random() - 0.5) * 20, me.y - 76, '+' + v + '🪙', '#fde047', 17); Snd.play('coin'); }
-            else if (d.type === 'gem') { M4.save.gems += v; M4._dirty = true; M4.addText(me.x + (Math.random() - 0.5) * 20, me.y - 80, '+' + v + '💎', '#67e8f9', 20); Snd.play('gem'); }
+            if (d.type === 'coin') { const cv = Math.max(1, Math.round(v)); if (M4.grantCoins) M4.grantCoins(cv); else M4.save.coins += cv; M4._dirty = true; M4.addText(me.x + (Math.random() - 0.5) * 20, me.y - 76, '+' + cv + '🪙', '#fde047', 17); Snd.play('coin'); }
+            else if (d.type === 'gem') { const gv = Math.max(1, Math.round(v)); if (M4.grantGems) M4.grantGems(gv); else M4.save.gems += gv; M4._dirty = true; M4.addText(me.x + (Math.random() - 0.5) * 20, me.y - 80, '+' + gv + '💎', '#67e8f9', 20); Snd.play('gem'); }
             else if (d.type === 'xp') { M4.addXp(v); M4.addText(me.x + (Math.random() - 0.5) * 20, me.y - 68, '+' + v + 'XP', '#86efac', 15); Snd.play('xp'); }
             else if (d.type === 'heart') { const add = Math.round(me.maxHp * 0.14); me.hp = Math.min(me.maxHp, me.hp + add); M4.addText(me.x, me.y - 80, '+' + add, '#4ade80', 20); Snd.play('heal'); }
             else if (d.type === 'mana') { M4.mp = Math.min(100, M4.mp + v); M4.addText(me.x, me.y - 80, '+' + v + '💧', '#60a5fa', 17); Snd.play('xp'); }
@@ -931,10 +931,10 @@
         h.name = hs.n; h.level = hs.lv || 1;
         if (h.cls !== hs.c) { h.cls = hs.c; h.clsDef = D.CLASSES[hs.c] || D.CLASSES.knight; }
         h.eq = this.sanitizeEq(hs.eq);
-        if (hs.pl !== undefined) h.petLv = Math.max(1, Math.min(10, Number(hs.pl) || 1));
+        if (hs.pl !== undefined) h.petLv = Math.max(1, Math.min((D.PET_LV && D.PET_LV.max) || 20, Number(hs.pl) || 1));
         if (hs.en && typeof hs.en === 'object') {
           h.enh = {};
-          for (const k of ['weapon', 'shield', 'boots', 'ring']) h.enh[k] = Math.max(0, Math.min(10, Number(hs.en[k]) || 0));
+          for (const k of ['weapon', 'shield', 'boots', 'ring']) h.enh[k] = Math.max(0, Math.min((D.ENHANCE && D.ENHANCE.max) || 30, Math.floor(Number(hs.en[k]) || 0)));
         }
         h.atkAnim = hs.a || 0; h.atkDur = 0.26; h.atkDir = hs.ad || 0;
         h.dashT = hs.dt ? 0.12 : 0;

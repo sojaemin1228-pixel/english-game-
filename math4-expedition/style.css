@@ -239,8 +239,8 @@ input, select { font-family: inherit; }
 .shop-wallet { font-family: Jua, sans-serif; font-size: 20px; display: flex; gap: 12px; background: rgba(2, 6, 23, .55); border-radius: 14px; padding: 6px 14px; border: 1px solid var(--line); }
 .shop-wallet span:first-child b { color: var(--gold); } .shop-wallet span:last-child b { color: #67e8f9; }
 #shopClose { width: 42px; height: 42px; border-radius: 12px; border: 2px solid rgba(148, 163, 184, .5); background: rgba(2, 6, 23, .6); color: #fff; font-size: 20px; }
-.shop-tabs { display: flex; gap: 6px; padding: 8px 14px; background: rgba(2, 6, 23, .5); border-bottom: 1px solid var(--line); overflow-x: auto; }
-.shop-tabs button { font-family: Jua, sans-serif; font-size: 16px; min-height: 44px; touch-action: manipulation; color: #cbd5e1; background: rgba(30, 41, 59, .8); border: 2px solid rgba(148, 163, 184, .3); border-radius: 12px 12px 0 0; padding: 8px 16px; white-space: nowrap; }
+.shop-tabs { display: flex; gap: 6px; padding: 8px 14px; background: rgba(2, 6, 23, .5); border-bottom: 1px solid var(--line); overflow-x: auto; -webkit-overflow-scrolling: touch; touch-action: pan-x; scrollbar-width: thin; }
+.shop-tabs button { font-family: Jua, sans-serif; font-size: 16px; min-height: 44px; flex: 0 0 auto; touch-action: manipulation; -webkit-tap-highlight-color: transparent; color: #cbd5e1; background: rgba(30, 41, 59, .8); border: 2px solid rgba(148, 163, 184, .3); border-radius: 12px 12px 0 0; padding: 8px 16px; white-space: nowrap; }
 .shop-tabs button.on { background: linear-gradient(180deg, #fef08a, #fbbf24); color: #1c1917; border-color: #fde047; }
 .shop-body { flex: 1; overflow-y: auto; padding: 14px 16px 30px; }
 .shop-sec { margin-bottom: 18px; }
@@ -679,3 +679,8 @@ body.shop-open #toastLayer { top: 120px; }
 .item-card.locked .ic-btn.poor { background: #334155; }
 .gacha-stage.rar-mythic .gc-back, .gacha-stage.rar-mythic .gc-front { border-color: #ff5fa2; box-shadow: 0 0 50px rgba(255, 95, 162, .6), 0 16px 40px rgba(0, 0, 0, .55); }
 .gacha-tag.rar-mythic { background: linear-gradient(180deg, #ffd6e7, #ff5fa2); box-shadow: 0 4px 0 #9d174d; }
+
+/* v19: Lv.99 MAX 배지 · 통합 상점 활성 탭 강조 */
+.lv-badge.maxed { background: linear-gradient(180deg, #fde047, #f59e0b); color: #1c1917; box-shadow: 0 0 12px rgba(253, 224, 71, .7); }
+.shop-tabs button[data-tab="deals"].on { background: linear-gradient(180deg, #fecaca, #f87171); }
+.gacha-ok { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }

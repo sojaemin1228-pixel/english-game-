@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>4학년 원정대 — 수학·사회·과학·국어 브롤 아레나</title>
-<meta name="description" content="초등 4학년 수학·사회·과학·국어 44단원 랜덤 퀴즈 오픈월드 액션 RPG — 8개 바이옴, 1·2·3명 파티, 친구끼리 멀티플레이, 꾸미기 10슬롯·장비 강화 +10·마법 레벨업·스탠 포인트 성장·뽑기 천장">
+<meta name="description" content="초등 4학년 수학·사회·과학·국어 44단원 랜덤 퀴즈 오픈월드 액션 RPG — 8개 바이옴, 1·2·3명 파티, 친구끼리 멀티플레이, 꾸미기 10슬롯·장비 117종·강화 +30·마법 12종 Lv.10·펫 22종 3단계 진화·통합 상점·뽑기 천장">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=18">
+<link rel="stylesheet" href="style.css?v=19">
 </head>
 <body>
 <canvas id="game" aria-label="4학년 원정대 게임 화면"></canvas>
@@ -219,14 +219,14 @@
       <div class="shop-wallet"><span>🪙 <b id="shopCoin">0</b></span><span>💎 <b id="shopGem">0</b></span><span>⭐ <b id="shopShard">0</b></span></div>
       <button id="shopClose" type="button" aria-label="상점 닫기">✕</button>
     </div>
-    <div class="shop-tabs" id="shopTabs">
-      <button type="button" data-tab="cos" class="on">🎨 꾸미기</button>
-      <button type="button" data-tab="equip">⚔️ 장비</button>
-      <button type="button" data-tab="forge">🔨 강화</button>
-      <button type="button" data-tab="stat">🧬 성장</button>
-      <button type="button" data-tab="magic">🔮 마법</button>
-      <button type="button" data-tab="pet">🐾 펫</button>
-      <button type="button" data-tab="box">🎁 뽑기</button>
+    <div class="shop-tabs" id="shopTabs" role="tablist" aria-label="통합 상점 탭">
+      <button type="button" data-tab="deals" class="on" role="tab">🔥 오늘의 특가</button>
+      <button type="button" data-tab="equip" role="tab">⚔️ 장비</button>
+      <button type="button" data-tab="magic" role="tab">🔮 마법</button>
+      <button type="button" data-tab="cos" role="tab">🎨 아이템·꾸미기</button>
+      <button type="button" data-tab="forge" role="tab">🔨 강화</button>
+      <button type="button" data-tab="box" role="tab">🎁 뽑기</button>
+      <button type="button" data-tab="pet" role="tab">🐾 펫</button>
     </div>
     <div class="shop-body" id="shopBody"></div>
     <div id="gachaStage" class="gacha-stage hidden" aria-live="polite">
@@ -259,18 +259,19 @@
 
 <div id="toastLayer" aria-live="polite"></div>
 
-<script src="qr.js?v=18"></script>
-<script src="svg.js?v=18"></script>
-<script src="questions.js?v=18"></script>
-<script src="questions_soc_sci.js?v=18"></script>
-<script src="questions_korean.js?v=18"></script>
-<script src="gamedata.js?v=18"></script>
-<script src="sound.js?v=18"></script>
-<script src="render.js?v=18"></script>
-<script src="world.js?v=18"></script>
-<script src="ui.js?v=18"></script>
+<script src="qr.js?v=19"></script>
+<script src="svg.js?v=19"></script>
+<script src="questions.js?v=19"></script>
+<script src="questions_soc_sci.js?v=19"></script>
+<script src="questions_korean.js?v=19"></script>
+<script src="questions_v19.js?v=19"></script>
+<script src="gamedata.js?v=19"></script>
+<script src="sound.js?v=19"></script>
+<script src="render.js?v=19"></script>
+<script src="world.js?v=19"></script>
+<script src="ui.js?v=19"></script>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
-<script src="net.js?v=18"></script>
-<script src="main.js?v=18"></script>
+<script src="net.js?v=19"></script>
+<script src="main.js?v=19"></script>
 </body>
 </html>

@@ -38,6 +38,7 @@
       petLv: {}, petEggPity: 0, petEggTotal: 0,
       stats: { units: {}, answered: 0, correct: 0, bestStreak: 0, monsters: 0, bosses: 0, elites: 0, chests: 0 },
       dailyClaimed: '', streakClaimed: 0,
+      qBag: null,   /* v19: 문제 셔플 백(같은 문제 반복 출제 방지) */
       created: Date.now(), savedAt: 0
     };
   }
@@ -65,8 +66,20 @@
       merged.enhPity = Object.assign({}, d.enhPity, s.enhPity || {});
       merged.skillLv = Object.assign({}, s.skillLv || {});
       merged.alloc = Object.assign({}, d.alloc, s.alloc || {});
-      merged.statPts = Math.max(0, Number(s.statPts) || 0);
-      merged.shards = Math.max(0, Number(s.shards) || 0);
+      merged.statPts = Math.max(0, Math.floor(Number(s.statPts) || 0));
+      merged.shards = Math.max(0, Math.floor(Number(s.shards) || 0));
+      /* v19: 재화는 항상 0 이상의 정수(자연수) — 소수점이 섞인 옛 세이브도 정리 */
+      merged.coins = Math.max(0, Math.floor(Number(s.coins) || 0));
+      merged.gems = Math.max(0, Math.floor(Number(s.gems) || 0));
+      merged.xp = Math.max(0, Math.floor(Number(s.xp) || 0));
+      merged.level = Math.max(1, Math.min((D.MAX_LEVEL || 99), Math.floor(Number(s.level) || 1)));
+      for (const cat of ['weapon', 'shield', 'boots', 'ring']) {
+        merged.enh[cat] = Math.max(0, Math.min((D.ENHANCE && D.ENHANCE.max) || 30, Math.floor(Number(merged.enh[cat]) || 0)));
+        merged.enhPity[cat] = Math.max(0, Math.floor(Number(merged.enhPity[cat]) || 0));
+      }
+      for (const id in merged.petLv) merged.petLv[id] = Math.max(1, Math.min((D.PET_LV && D.PET_LV.max) || 20, Math.floor(Number(merged.petLv[id]) || 1)));
+      for (const k in (merged.skillLv || {})) merged.skillLv[k] = Math.max(1, Math.min((D.SKILL_LV && D.SKILL_LV.max) || 10, Math.floor(Number(merged.skillLv[k]) || 1)));
+      if (!merged.qBag || typeof merged.qBag !== 'object' || !Array.isArray(merged.qBag.bag)) merged.qBag = null;
       merged.boxPity = Math.max(0, Number(s.boxPity) || 0);
       merged.boxTotal = Math.max(0, Number(s.boxTotal) || 0);
       merged.starCount = Math.max(0, Number(s.starCount) || 0);
@@ -252,6 +265,27 @@
 
     /* ---- 포탈 패드 · 상자 · 제단 · NPC ---- */
     world.pads = POI.pads.map(p => ({ id: p.id, x: p.x, y: p.y, to: p.to, label: p.label, icon: p.icon, color: p.color, charge: 0, cd: 0 }));
+    /* v19: 지역 표지판(이정표)과 바이옴 대표 랜드마크 — 지도에 어디로 가는 길인지 또렷하게 */
+    world.signposts = [
+      { x: 760, y: 1530, biome: 'village', label: '슬라임 마을 광장', icon: '🌿', color: '#4ade80' },
+      { x: 1870, y: 2440, biome: 'desert', label: '황금 사막 유적', icon: '🏜️', color: '#fbbf24' },
+      { x: 1870, y: 840, biome: 'frost', label: '서리 크리스탈 숲', icon: '❄️', color: '#38bdf8' },
+      { x: 3890, y: 1650, biome: 'volcano', label: '용암 마왕의 성', icon: '🌋', color: '#fb7185' },
+      { x: 5520, y: 860, biome: 'science', label: '별빛 과학 연구소', icon: '🔬', color: '#22d3ee' },
+      { x: 5520, y: 2360, biome: 'heritage', label: '헤리티지 왕국', icon: '🏛️', color: '#f59e0b' },
+      { x: 7080, y: 860, biome: 'library', label: '이야기 도서관 숲', icon: '📚', color: '#34d399' },
+      { x: 7080, y: 2360, biome: 'wordcloud', label: '낱말 구름 성', icon: '☁️', color: '#a78bfa' }
+    ];
+    world.landmarks = [
+      { kind: 'plaza', biome: 'village', x: 760, y: 1800 },
+      { kind: 'oasis', biome: 'desert', x: 2500, y: 2450 },
+      { kind: 'frozenLake', biome: 'frost', x: 2500, y: 740 },
+      { kind: 'lavaRiver', biome: 'volcano', x: 4480, y: 1650 },
+      { kind: 'holoPad', biome: 'science', x: 5820, y: 790 },
+      { kind: 'palace', biome: 'heritage', x: 5820, y: 2410 },
+      { kind: 'bigBook', biome: 'library', x: 7420, y: 790 },
+      { kind: 'letterRing', biome: 'wordcloud', x: 7420, y: 2410 }
+    ];
     world.chests = POI.chests.map((c, i) => ({ x: c.x, y: c.y, opened: false, cd: 1.5, respawnT: 0, seed: i * 0.37 }));
     world.altars = POI.altars.map((a, i) => ({ x: a.x, y: a.y, biome: a.biome, cd: 0, t: i * 1.3 }));
     world.npcs = [
@@ -379,7 +413,7 @@
     const enh = M4.save.enh || {};
     const enhBonus = { atk: 0, hp: 0, def: 0, spd: 0, crit: 0, magnet: 0 };
     for (const cat of D.EQUIP_KEYS) {
-      const lv = Math.max(0, Math.min(10, Number(enh[cat]) || 0));
+      const lv = Math.max(0, Math.min((D.ENHANCE && D.ENHANCE.max) || 30, Number(enh[cat]) || 0));
       if (!lv) continue;
       const per = (D.ENHANCE && D.ENHANCE.per && D.ENHANCE.per[cat]) || {};
       for (const k in per) enhBonus[k] += per[k] * lv;
@@ -391,17 +425,19 @@
     const alHp = (Number(al.hp) || 0) * (S.hp || 12);
     const alSpd = (Number(al.spd) || 0) * (S.spd || 5);
     const alCrit = (Number(al.luck) || 0) * (S.crit || 0.006);
-    /* 착용 펫 보너스 (자석·속도·코인) — 펫 능력치가 실제 스탯에 반영 */
-    let petMagnet = 0, petSpdAdd = 0, petCoinPct = 0;
+    /* 착용 펫 보너스 (자석·속도·코인·경험치·크리티컬) — 펫 능력치가 실제 스탯에 반영 */
+    let petMagnet = 0, petSpdAdd = 0, petCoinPct = 0, petXpPct = 0, petCritAdd = 0;
     try {
       const petIt = (D.COSMETICS.pet || []).find(x => x.id === eq.pet);
       if (petIt && petIt.ability && petIt.id !== 'p0') {
-        const plv = Math.max(1, Math.min((D.PET_LV && D.PET_LV.max) || 10, Number((M4.save.petLv || {})[petIt.id]) || 1));
-        const evo = plv >= 10 ? 1.35 : plv >= 5 ? 1.15 : 1;
         const P = D.PET_LV;
+        const plv = Math.max(1, Math.min((P && P.max) || 20, Number((M4.save.petLv || {})[petIt.id]) || 1));
+        const evo = P.evoMult ? P.evoMult(plv) : (plv >= 10 ? 1.35 : plv >= 5 ? 1.15 : 1);
         if (petIt.ability === 'magnet') petMagnet = Math.round(P.magnetPer * plv * evo);
         else if (petIt.ability === 'speed') petSpdAdd = Math.round(cls.spd * P.spdPctPer * plv * evo);
         else if (petIt.ability === 'coin' || petIt.ability === 'quiz') petCoinPct = P.coinPctPer * plv * evo;
+        else if (petIt.ability === 'xp') petXpPct = P.xpPctPer * plv * evo;
+        else if (petIt.ability === 'crit') petCritAdd = P.critPer * plv * evo;
       }
     } catch (e) { }
     lvl = Math.max(1, Number(lvl) || 1);
@@ -409,7 +445,7 @@
       maxHp: Math.round(cls.hp + (lvl - 1) * 20 + agg.hp + enhBonus.hp + alHp),
       atk: Math.round((cls.atk + (lvl - 1) * 2.4 + agg.atk + enhBonus.atk + alAtk) * 10) / 10,
       spd: Math.min(460, cls.spd + agg.spd + enhBonus.spd + alSpd + petSpdAdd),
-      crit: Math.min(0.9, cls.crit + agg.crit + enhBonus.crit + alCrit),
+      crit: Math.min(0.9, cls.crit + agg.crit + enhBonus.crit + alCrit + petCritAdd),
       def: Math.min(0.6, agg.def + enhBonus.def),
       magnet: 135 + agg.magnet + enhBonus.magnet + petMagnet,
       dashCd: 2.2 * (1 - Math.min(0.5, agg.dashCd)),
@@ -423,7 +459,7 @@
       bossDmg: agg.bossDmg,
       atkSpd: Math.min(0.6, agg.atkSpd),
       cdr: Math.min(0.45, agg.cdr),
-      xpBonus: agg.xpBonus
+      xpBonus: agg.xpBonus + petXpPct
     };
   }
   function computeStats(slot) {
@@ -576,27 +612,56 @@
     const one = Q.UNITS.filter(u => u.id === filter);
     return one.length ? one : Q.UNITS;
   }
+  /* v19: 문제 셔플 백(덱) — 과목/단원 범위마다 문항 id를 한 번씩 섞어 뽑고,
+     다 뽑을 때까지 같은 문제가 다시 나오지 않아요. 백은 세이브에 저장돼 새로고침해도 이어져요. */
+  function buildQuestionBag(pool) {
+    const bag = [];
+    for (const u of pool) {
+      const qs = (u && u.questions) || [];
+      for (let i = 0; i < qs.length; i++) if (qs[i] && qs[i].id) bag.push(qs[i].id);
+    }
+    for (let i = bag.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); const t = bag[i]; bag[i] = bag[j]; bag[j] = t; }
+    return bag;
+  }
   function pickQuestion() {
     const filter = M4.save.unitFilter || 'all';
     let pool = unitsForFilter(filter);
     if (!pool.length) pool = Q.UNITS;
-    const recent = M4.recentQ;
-    let qd = null, unitId = 'u11';
-    for (let attempt = 0; attempt < 24; attempt++) {
-      const u = pool[Math.floor(rand() * pool.length)];
-      unitId = u.id;
-      let q;
-      if (rand() < 0.30 && Q.GENERATORS[unitId]) {
-        q = Q.GENERATORS[unitId](Math.random);
-        q = Object.assign({}, q, { id: 'gen-' + unitId + '-' + Math.floor(rand() * 1e9) });
-      } else {
-        q = u.questions[Math.floor(rand() * u.questions.length)];
-      }
-      if (!recent.includes(q.id)) { qd = q; break; }
-      if (attempt === 23) qd = q;
+    const key = filter || 'all';
+    let st = M4.save.qBag;
+    if (!st || st.key !== key || !Array.isArray(st.bag)) st = M4.save.qBag = { key, bag: [], last: [] };
+    if (!Array.isArray(st.last)) st.last = [];
+    let bag = st.bag.filter(id => { const q = Q.Q_MAP[id]; if (!q) return false; const u = Q.UNIT_MAP[q.unit]; return !!(u && pool.indexOf(u) >= 0); });
+    /* 동적 생성기는 id가 매번 달라 반복이 없으므로 22% 확률로 섞어 출제 (v19: 단원별 변형 생성기까지 합쳐 고름) */
+    const genUnits = pool.filter(u => Q.GENERATORS && Q.GENERATORS[u.id]);
+    let qd = null;
+    if (genUnits.length && rand() < 0.22) {
+      const u = genUnits[Math.floor(rand() * genUnits.length)];
+      const gList = [Q.GENERATORS[u.id]].concat((Q.GENERATORS_V19 && Q.GENERATORS_V19[u.id]) || []);
+      const g = gList[Math.floor(rand() * gList.length)](Math.random);
+      qd = Object.assign({}, g, { id: 'gen-' + u.id + '-' + Math.floor(rand() * 1e9), unit: u.id });
     }
-    qd = Object.assign({}, qd, { unit: unitId });
-    recent.push(qd.id); if (recent.length > 12) recent.shift();
+    if (!qd) {
+      if (!bag.length) {
+        bag = buildQuestionBag(pool);
+        /* 백이 새로 시작될 때 직전에 본 문제가 맨 뒤에 몰리지 않게 섞어 경계 반복을 막아요 */
+        if (st.last.length && bag.length > st.last.length + 1) {
+          const lastSet = new Set(st.last);
+          for (let i = 0; i < Math.min(40, bag.length); i++) {
+            if (lastSet.has(bag[i])) {
+              const j = Math.min(bag.length - 1, i + 1 + Math.floor(rand() * Math.max(1, bag.length - i - 1)));
+              const t = bag[i]; bag[i] = bag[j]; bag[j] = t;
+            }
+          }
+        }
+      }
+      const id = bag.pop();
+      const base = Q.Q_MAP[id] || { id, text: '', type: 'choice', choices: ['', '', ''], answer: 0 };
+      qd = Object.assign({}, base, { unit: base.unit || 'u11' });
+      st.last.push(id); if (st.last.length > 16) st.last.shift();
+    }
+    st.bag = bag;
+    M4.recentQ.push(qd.id); if (M4.recentQ.length > 12) M4.recentQ.shift();
     return qd;
   }
   M4.nextQuizQuestion = pickQuestion;
@@ -654,13 +719,15 @@
       if (!M4.netRole || M4.netRole === 'host') stats.bosses++;
       netBanner('🏆 ' + e.name + ' 격파!!', '#fde047');
       Snd.play('levelup');
-      const bossCoin = e.coin !== undefined ? e.coin : def.coin;
-      M4.save.coins += bossCoin; M4.save.gems += def.gem;
-      M4.save.shards = (Number(M4.save.shards) || 0) + (e.lv >= 30 ? 12 : 8);
-      addText(e.x, e.y - e.r - 40, '+' + bossCoin + '🪙  +' + def.gem + '💎  +⭐', '#fde047', 28);
+      /* v19 보상 밸런스: 보스 코인·보석·별조각 -35~50% (정수만) */
+      const bossCoin = Math.max(1, Math.round((e.coin !== undefined ? e.coin : def.coin) * 0.72));
+      const bossGem = Math.max(1, Math.round((def.gem || 0) * ((D.DIFF && D.DIFF.gem) || 0.6)));
+      const bossShards = e.lv >= 30 ? 8 : 5;
+      M4.grantCoins(bossCoin); M4.grantGems(bossGem); M4.grantShards(bossShards);
+      addText(e.x, e.y - e.r - 40, '+' + bossCoin + '🪙  +' + bossGem + '💎  +⭐', '#fde047', 28);
       addXp(xpForKill(e));
-      for (let i = 0; i < 10; i++) spawnDrop('coin', e.x + (rand() - 0.5) * 120, e.y + (rand() - 0.5) * 80, Math.round(bossCoin * 0.1));
-      for (let i = 0; i < 3; i++) spawnDrop('heart', e.x + (rand() - 0.5) * 100, e.y + (rand() - 0.5) * 60, 1);
+      for (let i = 0; i < 6; i++) spawnDrop('coin', e.x + (rand() - 0.5) * 120, e.y + (rand() - 0.5) * 80, Math.max(1, Math.round(bossCoin * 0.06)));
+      for (let i = 0; i < 2; i++) spawnDrop('heart', e.x + (rand() - 0.5) * 100, e.y + (rand() - 0.5) * 60, 1);
       /* v18: 보스는 장비 보물상자를 확정 드롭 (고급일수록 보장 등급↑) */
       spawnDrop('gear', e.x - 30, e.y + 20, e.lv || 1);
       spawnDrop('gear', e.x + 34, e.y + 20, e.lv || 1);
@@ -672,14 +739,15 @@
     }
     if (e.elite) {
       if (!M4.netRole || M4.netRole === 'host') stats.elites++;
-      const elCoin = e.coin !== undefined ? e.coin : def.coin;
-      M4.save.coins += elCoin; M4.save.gems += def.gem;
-      M4.save.shards = (Number(M4.save.shards) || 0) + (e.named ? 5 : 3);
-      addText(e.x, e.y - e.r - 36, '+' + elCoin + '🪙  +' + def.gem + '💎  +⭐', '#fde047', 24);
+      const elCoin = Math.max(1, Math.round((e.coin !== undefined ? e.coin : def.coin) * 0.72));
+      const elGem = Math.max(1, Math.round((def.gem || 0) * ((D.DIFF && D.DIFF.gem) || 0.6)));
+      const elShards = e.named ? 3 : 2;
+      M4.grantCoins(elCoin); M4.grantGems(elGem); M4.grantShards(elShards);
+      addText(e.x, e.y - e.r - 36, '+' + elCoin + '🪙  +' + elGem + '💎  +⭐', '#fde047', 24);
       Snd.play('gem');
       netBanner('⭐ 엘리트 ' + e.name + ' 격파!', '#c084fc');
       addXp(xpForKill(e));
-      for (let i = 0; i < 4; i++) spawnDrop('coin', e.x + (rand() - 0.5) * 60, e.y + (rand() - 0.5) * 40, Math.max(1, Math.round(elCoin * 0.06)));
+      for (let i = 0; i < 3; i++) spawnDrop('coin', e.x + (rand() - 0.5) * 60, e.y + (rand() - 0.5) * 40, Math.max(1, Math.round(elCoin * 0.04)));
       spawnDrop('heart', e.x, e.y, 1);
       spawnDrop('gear', e.x, e.y + 18, e.lv || 1);
       if (e.named) spawnDrop('gear', e.x + 30, e.y + 10, e.lv || 1);
@@ -692,16 +760,16 @@
     const killer = M4.heroes[slot] || M4.heroes[M4.active];
     const dropMul = (killer && killer.st && killer.st.coinMul) || 1;
     const monCoin = e.coin !== undefined ? e.coin : def.coin;
-    const orbs = 1 + (rand() < 0.45 ? 1 : 0);
+    const orbs = 1 + (rand() < 0.35 ? 1 : 0);
     const totalXp = xpForKill(e);
     for (let i = 0; i < orbs; i++) spawnDrop('xp', e.x, e.y, Math.max(1, Math.round(totalXp / orbs)));
-    const coins = 1 + Math.floor(rand() * 3);
+    const coins = 1 + (rand() < 0.4 ? 1 : 0);
     for (let i = 0; i < coins; i++) spawnDrop('coin', e.x, e.y, Math.max(1, Math.round(monCoin / coins * 0.8 * dropMul)));
-    if (rand() < def.gem) spawnDrop('gem', e.x, e.y, 1);
-    if (rand() < 0.07) spawnDrop('heart', e.x, e.y, 1);
-    if (rand() < 0.10) spawnDrop('mana', e.x, e.y, 12);
-    /* v18: 고레벨 몬스터는 장비 보물상자를 낮은 확률로 드롭 */
-    const gearChance = (e.lv >= 30 ? 0.055 : e.lv >= 18 ? 0.035 : 0.015);
+    if (rand() < def.gem * ((D.DIFF && D.DIFF.gem) || 0.6)) spawnDrop('gem', e.x, e.y, 1);
+    if (rand() < 0.05) spawnDrop('heart', e.x, e.y, 1);
+    if (rand() < 0.08) spawnDrop('mana', e.x, e.y, 12);
+    /* v19: 고레벨 몬스터는 장비 보물상자를 낮은 확률로 드롭 */
+    const gearChance = (e.lv >= 30 ? 0.045 : e.lv >= 18 ? 0.028 : 0.012);
     if (e.lv >= 8 && rand() < gearChance) spawnDrop('gear', e.x, e.y, e.lv || 1);
   }
 
@@ -845,7 +913,7 @@
 
   /* ============================================================ v18: 장비 보물상자 드롭 → 레벨에 맞는 장비 획득 */
   M4.grantGearDrop = function (lv) {
-    lv = Math.max(1, Math.min(50, Math.round(Number(lv) || M4.save.level || 1)));
+    lv = Math.max(1, Math.min(90, Math.round(Number(lv) || M4.save.level || 1)));
     const rarW = { common: 5, rare: 4, epic: 2.4, legend: 1.0, mythic: 0.35 };
     const pool = [];
     for (const c of D.EQUIP_KEYS) for (const it of (D.EQUIPMENT[c] || [])) {
@@ -858,8 +926,8 @@
       pool.push({ c, it, w });
     }
     if (!pool.length) {
-      M4.save.coins += 150; M4.save.shards = (Number(M4.save.shards) || 0) + 4;
-      if (global.M4UI) M4UI.toast('🎁 장비 상자 → 🪙150 · ⭐4', 'good');
+      M4.grantCoins(90); M4.grantShards(2);
+      if (global.M4UI) M4UI.toast('🎁 장비 상자 → 🪙90 · ⭐2', 'good');
       save(); return null;
     }
     let tot = 0; for (const p of pool) tot += p.w;
@@ -875,9 +943,9 @@
       save(); if (global.M4UI) M4UI.updateHud();
       return { cat: sel.c, id: it.id, isNew: true };
     }
-    const dsh = D.GACHA.dupShards[it.rarity] || (it.rarity === 'mythic' ? 120 : 10);
-    const dco = D.GACHA.dupCoins[it.rarity] || (it.rarity === 'mythic' ? 500 : 100);
-    M4.save.coins += dco; M4.save.shards = (Number(M4.save.shards) || 0) + dsh;
+    const dsh = Math.max(1, Math.round(D.GACHA.dupShards[it.rarity] || 4));
+    const dco = Math.max(1, Math.round(D.GACHA.dupCoins[it.rarity] || 50));
+    M4.grantCoins(dco); M4.grantShards(dsh);
     if (global.M4UI) M4UI.toast('🎁 장비 상자 → 중복 ' + it.name + ' · ⭐' + dsh + ' · 🪙' + dco, 'good');
     save(); if (global.M4UI) M4UI.updateHud();
     return { cat: sel.c, id: it.id, isNew: false };
@@ -1013,6 +1081,7 @@
     hero.atkCd = Math.max(0, hero.atkCd - dt); hero.atkAnim = Math.max(0, hero.atkAnim - dt);
     hero.skillCd[0] = Math.max(0, hero.skillCd[0] - dt); hero.skillCd[1] = Math.max(0, hero.skillCd[1] - dt);
     hero.iframe = Math.max(0, hero.iframe - dt); hero.flash = Math.max(0, hero.flash - dt);
+    hero.petShieldT = Math.max(0, (hero.petShieldT || 0) - dt);
     hero.dashCd = Math.max(0, hero.dashCd - dt); hero.petT += dt; hero.comboT = Math.max(0, (hero.comboT || 0) - dt);
     if (!hero.alive) { hero.vx = 0; hero.vy = 0; hero.moving = false; return; }
     const spd = hero.st.spd * buffMult('spd');
@@ -1165,7 +1234,13 @@
   function hurtHero(hero, dmg, src) {
     if (!hero || !hero.alive) return;
     if (hero.iframe > 0 || hasBuff('invincible')) return;
-    const d = Math.max(1, Math.round(dmg * (1 - hero.st.def)));
+    let d = Math.max(1, Math.round(dmg * (1 - hero.st.def)));
+    /* v19 펫 보호막: 보호막이 켜져 있는 동안 받는 피해가 크게 줄어요 */
+    if (hero.petShieldT > 0) {
+      const red = (D.PET_LV && D.PET_LV.shieldReduce) || 0.55;
+      d = Math.max(1, Math.round(d * (1 - red)));
+      addText(hero.x, hero.y - 104, '🛡 보호막 -' + d, '#7dd3fc', 17, false);
+    }
     hero.hp -= d; hero.flash = 0.18; hero.iframe = 0.35;
     addText(hero.x, hero.y - 84, '-' + d, '#f87171', 22);
     addEffect({ kind: 'impact', x: hero.x, y: hero.y - 40, r: 46, color: '#fb7185', dur: 0.2 });
@@ -1305,6 +1380,68 @@
       for (const t of targets) {
         M4.telegraphs.push({ x: t.x, y: t.y, r: sk.radius, t: 0, dur: 0.72, dmgR: rollDamage(hero, sk.mult), color: '#f97316', meteor: true, stun: 0.25, slot: hero.slot });
         addEffect({ kind: 'meteorFall', x: t.x, y: t.y, dur: 0.72, color: '#f97316' });
+      }
+      Snd.play('magic');
+    } else if (fx === 'flamewave') {
+      const cx = hero.x + Math.cos(ang) * 150, cy = hero.y + Math.sin(ang) * 150;
+      addEffect({ kind: 'fireRing', x: cx, y: cy - 10, r: sk.radius, color: '#fb923c', dur: 0.55 });
+      addEffect({ kind: 'ring', x: cx, y: cy - 8, r0: 20, r1: sk.radius * 1.15, color: '#f97316', dur: 0.45 });
+      addEffect({ kind: 'magicCircle', x: cx, y: cy, r: sk.radius * 0.9, color: '#fb923c', dur: 0.5 });
+      for (let i = 0; i < 6; i++) addEffect({ kind: 'meteorFall', x: cx + (rand() - 0.5) * sk.radius * 1.4, y: cy + (rand() - 0.5) * sk.radius * 0.8, dur: 0.3 + i * 0.04, color: i % 2 ? '#fb923c' : '#fde047', slim: 1 });
+      aoe(cx, cy, sk.radius, sk.mult, { knock: 30 }, hero);
+      burst(cx, cy - 20, { count: 36, colors: ['#fb923c', '#fde047', '#ef4444', '#ffffff'], speed: 440, life: 0.6, size: 7, shape: 'star' });
+      Snd.play('boom'); M4.cam.shake = Math.max(M4.cam.shake, 8);
+    } else if (fx === 'blizzard') {
+      const cx = hero.x + Math.cos(ang) * 165, cy = hero.y + Math.sin(ang) * 165;
+      addEffect({ kind: 'nova', x: cx, y: cy - 12, r: sk.radius, color: sk.color, dur: 0.6 });
+      addEffect({ kind: 'iceShards', x: cx, y: cy - 12, r: sk.radius, color: '#bae6fd', dur: 0.65 });
+      addEffect({ kind: 'magicCircle', x: cx, y: cy, r: sk.radius * 0.95, color: '#7dd3fc', dur: 0.6 });
+      aoe(cx, cy, sk.radius, sk.mult, { freeze: 3, knock: 10 }, hero);
+      burst(cx, cy - 22, { count: 46, colors: ['#e0f2fe', '#bae6fd', '#7dd3fc', '#ffffff'], speed: 420, life: 0.8, size: 6, grav: 30, shape: 'star' });
+      Snd.play('magic'); M4.cam.shake = Math.max(M4.cam.shake, 6);
+    } else if (fx === 'storm') {
+      const list = M4.enemies.filter(e => !e.dead && dist(hero, e) < 640).sort((a, b) => dist(hero, a) - dist(hero, b)).slice(0, sk.chain || 5);
+      for (const e of list) {
+        addEffect({ kind: 'lightning', x1: e.x + (rand() - 0.5) * 40, y1: e.y - 460, x2: e.x, y2: e.y - e.r * 0.6, color: sk.color, dur: 0.32, seed: rand(), bolt: 1 });
+        addEffect({ kind: 'impact', x: e.x, y: e.y - e.r * 0.6, r: e.r * 2.0, color: sk.color, dur: 0.3, crit: 1 });
+        const r = rollDamage(hero, sk.mult);
+        hitEnemy(e, r.dmg, r.crit, { slot: hero.slot });
+        e.stun = Math.max(e.stun, e.boss ? 0.25 : 0.8);
+        burst(e.x, e.y - e.r * 0.6, { count: 12, colors: ['#fef08a', '#ffffff', '#fde047'], speed: 360, life: 0.4, size: 5, shape: 'star' });
+      }
+      addEffect({ kind: 'magicCircle', x: hero.x, y: hero.y, r: 150, color: '#fde047', dur: 0.5 });
+      Snd.play('crit'); M4.cam.shake = Math.max(M4.cam.shake, 8);
+    } else if (fx === 'shield') {
+      M4.heroes.forEach(h => {
+        if (!h.alive) return;
+        h.hp = Math.min(h.maxHp, h.hp + Math.round(h.maxHp * 0.15));
+        addEffect({ kind: 'ring', x: h.x, y: h.y - 8, r0: 12, r1: 150, color: sk.color, dur: 0.55 });
+        addEffect({ kind: 'magicCircle', x: h.x, y: h.y, r: 100, color: sk.color, dur: 0.7 });
+        addEffect({ kind: 'pillar', x: h.x, y: h.y, dur: 0.8, color: sk.color });
+        addText(h.x, h.y - 92, '🛡 ' + sk.name + '!', '#fde68a', 20);
+      });
+      addBuff('신성한 방패', 'invincible', 1, 3.0, '🛡️', '#fde68a');
+      addBuff('용기의 가호', 'atk', 1.25, 8, '⚔️', '#fde047');
+      netFx({ e: 'buff', b: { name: '신성한 방패', type: 'invincible', mult: 1, dur: 3.0, icon: '🛡️', color: '#fde68a' } });
+      netFx({ e: 'buff', b: { name: '용기의 가호', type: 'atk', mult: 1.25, dur: 8, icon: '⚔️', color: '#fde047' } });
+      burst(hero.x, hero.y - 30, { count: 30, colors: ['#fde68a', '#fef3c7', '#ffffff'], speed: 220, life: 0.9, size: 6, grav: -80, shape: 'star' });
+      Snd.play('heal');
+    } else if (fx === 'blackhole') {
+      const cx = hero.x + Math.cos(ang) * 190, cy = hero.y + Math.sin(ang) * 190;
+      addEffect({ kind: 'tornado', x: cx, y: cy, r: sk.radius, color: sk.color, dur: 3.0, tick: 0, mult: sk.mult, slot: hero.slot });
+      addEffect({ kind: 'magicCircle', x: cx, y: cy, r: sk.radius * 0.95, color: '#7c3aed', dur: 3.0 });
+      addEffect({ kind: 'ring', x: cx, y: cy - 10, r0: sk.radius * 1.2, r1: 14, color: sk.color, dur: 0.55 });
+      addEffect({ kind: 'boom', x: cx, y: cy - 14, r: sk.radius * 0.8, color: '#7c3aed', dur: 0.45 });
+      burst(cx, cy - 20, { count: 34, colors: ['#7c3aed', '#a78bfa', '#ffffff', '#1e1b4b'], speed: 420, life: 0.75, size: 6, shape: 'star' });
+      Snd.play('magic'); M4.cam.shake = Math.max(M4.cam.shake, 9);
+    } else if (fx === 'starrain') {
+      const pts = [];
+      const near = M4.enemies.filter(e => !e.dead && !e.passive && dist(hero, e) < 640).sort((a, b) => dist(hero, a) - dist(hero, b));
+      for (let i = 0; i < near.length && pts.length < 3; i++) pts.push({ x: near[i].x, y: near[i].y });
+      while (pts.length < 5) pts.push({ x: hero.x + Math.cos(ang) * (80 + pts.length * 60) + (rand() - 0.5) * 240, y: hero.y + Math.sin(ang) * (80 + pts.length * 60) + (rand() - 0.5) * 200 });
+      for (let i = 0; i < pts.length; i++) {
+        M4.telegraphs.push({ x: pts[i].x, y: pts[i].y, r: sk.radius, t: 0, dur: 0.55 + i * 0.07, dmgR: rollDamage(hero, sk.mult), color: i % 2 ? '#fde047' : '#f0abfc', meteor: true, stun: 0.3, slot: hero.slot });
+        addEffect({ kind: 'meteorFall', x: pts[i].x, y: pts[i].y, dur: 0.55 + i * 0.07, color: i % 2 ? '#fde047' : '#f0abfc' });
       }
       Snd.play('magic');
     }
@@ -1598,9 +1735,11 @@
     if (ai === 'charger') w = 0.42;
     if (kind === 'fan') w = (def.windup || 0.3) + 0.16;
     if (kind === 'spin') w = 0.7;
+    const wk = (D.DIFF && D.DIFF.windup) || 0.9;   /* v19: 공격 예고가 10% 빨라짐 */
+    w *= wk;
     e.windupT = w; e.windupMax = w; e.windupKind = kind; e.windupTarget = tgt;
     e.windupAng = tgt ? Math.atan2(tgt.y - e.y, tgt.x - e.x) : (e.facing > 0 ? 0 : Math.PI);
-    e.atkCd = def.atkCd * (e.shielded ? 1.5 : 1) * (0.9 + rand() * 0.2);
+    e.atkCd = def.atkCd * (e.shielded ? 1.5 : 1) * ((D.DIFF && D.DIFF.atkCd) || 0.9) * (0.9 + rand() * 0.2);
   }
 
   function updateEnemy(e, dt) {
@@ -1633,7 +1772,7 @@
       if (e.boss && M4.boss === e) M4.boss = null;
     }
     if (!tgt) {
-      let bd = e.boss ? def.aggro * 1.4 : (e.elite ? def.aggro * 1.3 : def.aggro);
+      let bd = (e.boss ? def.aggro * 1.4 : (e.elite ? def.aggro * 1.3 : def.aggro)) * ((D.DIFF && D.DIFF.aggro) || 1.08);
       for (const h of M4.heroes) {
         if (!h.alive) continue;
         const d = dist(e, h);
@@ -1815,7 +1954,7 @@
     } else if (ai === 'charger') {
       /* 돌진형 (멧돼지·얼음늑대·화염박쥐·눈늑대·번개까마귀): 중거리에서 웅크림 → 돌진, zigzag 형은 사인 궤적 */
       if (e.chargeCd <= 0 && d < 310 && d > 70) {
-        e.chargeWind = 0.5; e.chargeAng = Math.atan2(tgt.y - e.y, tgt.x - e.x); e.chargeCd = 3.2 + rand() * 1.6;
+        e.chargeWind = 0.5 * ((D.DIFF && D.DIFF.windup) || 0.9); e.chargeAng = Math.atan2(tgt.y - e.y, tgt.x - e.x); e.chargeCd = 2.9 + rand() * 1.5;
         return;
       }
       const wz = def.zigzag ? Math.sin(M4.time * 6 + e.uid * 1.9) * 0.62 : 0;
@@ -1827,7 +1966,7 @@
       /* v18: 스트레이프형 (고블린·모래 전갈·청자 도깨비) — 빠른 좌우 회전 + 파고들기 돌진 */
       const want = def.range + e.r + 30;
       if (e.chargeCd <= 0 && def.pattern === 'dash' && d < 240 && d > 80) {
-        e.chargeCd = 2.6 + rand() * 1.4; e.chargeWind = 0.34; e.chargeAng = Math.atan2(tgt.y - e.y, tgt.x - e.x);
+        e.chargeCd = 2.4 + rand() * 1.3; e.chargeWind = 0.34 * ((D.DIFF && D.DIFF.windup) || 0.9); e.chargeAng = Math.atan2(tgt.y - e.y, tgt.x - e.x);
         return;
       }
       if (d > want) { tx = (ux - uy * e.orbitDir * 0.8) * e.spd * 0.95; ty = (uy + ux * e.orbitDir * 0.8) * e.spd * 0.95; }
@@ -2209,16 +2348,16 @@
       if (Math.hypot(dx, dy) > 640) { st.x = tx; st.y = ty; st.vx = 0; st.vy = 0; }
       if (h.remote) continue;                         /* 원격 친구 펫은 시각만 따라옴 */
       if (h.petEvoFx > 0) h.petEvoFx = Math.max(0, h.petEvoFx - dt);
-      const evo = lv >= 10 ? 1.35 : lv >= 5 ? 1.15 : 1;
       const P = D.PET_LV;
+      const evo = P.evoMult ? P.evoMult(lv) : (lv >= 10 ? 1.35 : lv >= 5 ? 1.15 : 1);
       if (def.ability === 'attack') {
         st.atkCd -= dt;
         if (st.atkCd <= 0) {
           let tgt = null, bd = 440;
           for (const e of M4.enemies) { if (e.dead || e.passive || e.invulnT > 0) continue; const dd = Math.hypot(e.x - st.x, e.y - st.y); if (dd < bd) { bd = dd; tgt = e; } }
           if (tgt) {
-            st.atkCd = Math.max(P.atkCdMin, P.atkCdBase - P.atkCdPer * lv) * (def.rarity === 'legend' ? 0.8 : 1);
-            const mult = (P.atkMultBase + P.atkMultPer * lv) * evo * (def.rarity === 'legend' ? 1.5 : def.rarity === 'epic' ? 1.2 : 1);
+            st.atkCd = Math.max(P.atkCdMin, P.atkCdBase - P.atkCdPer * lv) * (def.rarity === 'mythic' ? 0.7 : def.rarity === 'legend' ? 0.8 : 1);
+            const mult = (P.atkMultBase + P.atkMultPer * lv) * evo * (def.rarity === 'mythic' ? 1.65 : def.rarity === 'legend' ? 1.5 : def.rarity === 'epic' ? 1.2 : 1);
             const ang = Math.atan2(tgt.y - tgt.r * 0.5 - (st.y - 14), tgt.x - st.x);
             const spd = 640, col = def.color || '#fde047';
             M4.projectiles.push({ from: 'hero', owner: h, kind: 'pet', petShot: true, x: st.x, y: st.y - 14, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd, r: 12, dmg: Math.max(1, Math.round(rollDamage(h, mult).dmg)), crit: false, life: Math.max(0.5, bd / spd + 0.25), color: col, trail: true, pierce: 0, hitSet: null });
@@ -2230,7 +2369,7 @@
         st.healCd -= dt;
         if (st.healCd <= 0) {
           st.healCd = Math.max(P.healCdMin, P.healCdBase - P.healCdPer * lv) * (def.rarity === 'legend' ? 0.85 : 1);
-          const pct = (P.healPctBase + P.healPctPer * lv) * evo;
+          const pct = (P.healPctBase + P.healPctPer * lv) * evo * (def.rarity === 'mythic' ? 1.5 : def.rarity === 'legend' ? 1.25 : 1);
           let healed = 0;
           for (const hh of M4.heroes) {
             if (!hh.alive || hh.hp >= hh.maxHp) continue;
@@ -2242,6 +2381,58 @@
             addText(h.x, h.y - 108, '💚 ' + (def.abilityName || '회복') + '!', '#86efac', 18);
             Snd.play('heal');
           } else st.healCd = 1.5;
+        }
+      } else if (def.ability === 'shield') {
+        /* v19 신규 펫: 보호막 — 일정 주기마다 파티를 감싸 받는 피해를 크게 줄여요 */
+        if (st.pulseCd === undefined) st.pulseCd = 1.2 + rand() * 0.8;
+        st.pulseCd -= dt;
+        if (st.pulseCd <= 0) {
+          st.pulseCd = Math.max(P.pulseCdMin, P.pulseCdBase + 2.5 - P.pulseCdPer * lv) * (def.rarity === 'mythic' ? 0.7 : def.rarity === 'legend' ? 0.8 : 1);
+          const dur = (P.shieldDur + Math.floor(lv / 4)) * evo;
+          for (const hh of M4.heroes) if (hh.alive) hh.petShieldT = Math.max(hh.petShieldT || 0, dur);
+          addEffect({ kind: 'ring', x: h.x, y: h.y - 8, r0: 14, r1: 120, color: def.color || '#7dd3fc', dur: 0.5 });
+          addEffect({ kind: 'magicCircle', x: h.x, y: h.y, r: 90, color: def.color || '#7dd3fc', dur: 0.6 });
+          addText(h.x, h.y - 108, '🛡 ' + (def.abilityName || '보호막') + '!', '#7dd3fc', 18);
+          Snd.play('shield');
+        }
+      } else if (def.ability === 'stun' || def.ability === 'slow') {
+        /* v19 신규 펫: 감전 기절 / 냉기 감속 — 주변 적에게 주기적으로 발동 */
+        if (st.pulseCd === undefined) st.pulseCd = 1.6 + rand() * 1.0;
+        st.pulseCd -= dt;
+        if (st.pulseCd <= 0) {
+          st.pulseCd = Math.max(P.pulseCdMin, P.pulseCdBase - P.pulseCdPer * lv) * (def.rarity === 'mythic' ? 0.7 : def.rarity === 'legend' ? 0.8 : 1);
+          const rad = 200 + lv * 6;
+          let hit = 0;
+          for (const e of M4.enemies) {
+            if (e.dead || e.passive || e.invulnT > 0) continue;
+            if (Math.hypot(e.x - h.x, e.y - h.y) > rad + e.r) continue;
+            if (def.ability === 'stun') e.stun = Math.max(e.stun, (e.boss ? 0.3 : 1.0) * Math.min(1.5, evo));
+            else e.freeze = Math.max(e.freeze, (e.boss ? 0.4 : 1.6) * Math.min(1.5, evo));
+            hit++;
+          }
+          if (hit) {
+            addEffect({ kind: 'ring', x: h.x, y: h.y - 8, r0: 18, r1: rad, color: def.color || '#c4b5fd', dur: 0.45 });
+            addEffect({ kind: 'magicCircle', x: h.x, y: h.y, r: rad * 0.7, color: def.color || '#c4b5fd', dur: 0.5 });
+            burst(h.x, h.y - 26, { count: 18, colors: [def.color || '#c4b5fd', '#ffffff'], speed: 300, life: 0.45, size: 5, shape: 'star' });
+            addText(h.x, h.y - 108, (def.ability === 'stun' ? '⚡ ' : '❄ ') + (def.abilityName || ''), def.color || '#c4b5fd', 18);
+            Snd.play('magic');
+          } else st.pulseCd = 0.8;
+        }
+      } else if (def.ability === 'meteor') {
+        /* v19 신규 펫: 별똥별/불꽃 폭발 — 가장 가까운 적에게 예고 후 폭발 */
+        if (st.pulseCd === undefined) st.pulseCd = 1.4 + rand() * 1.0;
+        st.pulseCd -= dt;
+        if (st.pulseCd <= 0) {
+          st.pulseCd = Math.max(P.pulseCdMin, P.pulseCdBase - P.pulseCdPer * lv) * (def.rarity === 'mythic' ? 0.7 : def.rarity === 'legend' ? 0.8 : 1);
+          let tgt = null, bd = 460;
+          for (const e of M4.enemies) { if (e.dead || e.passive || e.invulnT > 0) continue; const dd = Math.hypot(e.x - st.x, e.y - st.y); if (dd < bd) { bd = dd; tgt = e; } }
+          if (tgt) {
+            const mult = (P.meteorMultBase + P.meteorMultPer * lv) * evo * (def.rarity === 'mythic' ? 1.6 : def.rarity === 'legend' ? 1.35 : 1);
+            const r = rollDamage(h, mult);
+            M4.telegraphs.push({ x: tgt.x, y: tgt.y, r: 115, t: 0, dur: 0.5, dmgR: r, color: def.color || '#fb923c', meteor: true, stun: 0.5, slot: h.slot });
+            addEffect({ kind: 'meteorFall', x: tgt.x, y: tgt.y, dur: 0.5, color: def.color || '#fb923c' });
+            Snd.play('magic');
+          } else st.pulseCd = 0.8;
         }
       }
     }
@@ -2271,8 +2462,8 @@
         }
       }
       if (collect) {
-        if (d.type === 'coin') { M4.save.coins += d.value; M4._dirty = true; addText(hero.x + (rand() - 0.5) * 20, hero.y - 76, '+' + d.value + '🪙', '#fde047', 17); Snd.play('coin'); }
-        else if (d.type === 'gem') { M4.save.gems += d.value; M4._dirty = true; addText(hero.x + (rand() - 0.5) * 20, hero.y - 80, '+' + d.value + '💎', '#67e8f9', 20); Snd.play('gem'); }
+        if (d.type === 'coin') { const cv = Math.max(1, Math.round(d.value)); M4.grantCoins(cv); addText(hero.x + (rand() - 0.5) * 20, hero.y - 76, '+' + cv + '🪙', '#fde047', 17); Snd.play('coin'); }
+        else if (d.type === 'gem') { const gv = Math.max(1, Math.round(d.value)); M4.grantGems(gv); addText(hero.x + (rand() - 0.5) * 20, hero.y - 80, '+' + gv + '💎', '#67e8f9', 20); Snd.play('gem'); }
         else if (d.type === 'xp') { addXp(d.value); addText(hero.x + (rand() - 0.5) * 20, hero.y - 68, '+' + d.value + 'XP', '#86efac', 15); Snd.play('xp'); }
         else if (d.type === 'heart') { const add = Math.round(hero.maxHp * 0.14); hero.hp = Math.min(hero.maxHp, hero.hp + add); addText(hero.x, hero.y - 80, '+' + add, '#4ade80', 20); Snd.play('heal'); }
         else if (d.type === 'mana') { M4.mp = Math.min(100, M4.mp + d.value); addText(hero.x, hero.y - 80, '+' + d.value + '💧', '#60a5fa', 17); Snd.play('xp'); }
@@ -2389,13 +2580,13 @@
       stats.units[unitId].a++; stats.answered++;
       if (res.correct) {
         stats.correct++; stats.units[unitId].c++; M4.quizStreak++; if (M4.quizStreak > stats.bestStreak) stats.bestStreak = M4.quizStreak;
-        /* 정답 → 별조각 (강화·뽑기 재화) */
-        M4.save.shards = (Number(M4.save.shards) || 0) + (res.trigger === 'super' ? 3 : 2);
+        /* 정답 → 별조각 (강화·뽑기 재화) — v19 보상 밸런스로 소폭 하향 */
+        M4.grantShards(res.trigger === 'super' ? 2 : 1);
         /* 펫 퀴즈 보너스 (별빛 부엉이 등) */
         try {
           const pinfo = M4.petAbilityInfo((M4.save.equipped || {}).pet);
           if (pinfo && pinfo.type === 'quiz') {
-            M4.save.coins += pinfo.coin; addXp(pinfo.xp);
+            M4.grantCoins(Math.round(pinfo.coin)); addXp(pinfo.xp);
             const hh = M4.heroes[slot] || M4.heroes[M4.active];
             if (hh) addText(hh.x, hh.y - 104, '🦉 +' + pinfo.coin + '🪙 +' + pinfo.xp + 'XP', '#c4b5fd', 17);
           }
@@ -2423,8 +2614,8 @@
           M4.telegraphs.push({ x: pts[i].x, y: pts[i].y, r: 170, t: 0, dur: 0.5 + i * 0.06, dmgR: { dmg: r.dmg, crit: true }, color: i % 2 ? '#f97316' : '#a855f7', meteor: true, stun: 1.5, slot: hero ? hero.slot : slot });
         }
         addEffect({ kind: 'ring', x: hero.x, y: hero.y, r0: 30, r1: 520, color: '#fde047', dur: 0.85 });
-        for (let i = 0; i < 18; i++) spawnDrop('coin', hero.x + (rand() - 0.5) * 220, hero.y + (rand() - 0.5) * 160, 5 + Math.floor(rand() * 5));
-        for (let i = 0; i < 2; i++) spawnDrop('gem', hero.x + (rand() - 0.5) * 160, hero.y + (rand() - 0.5) * 120, 1);
+        for (let i = 0; i < 10; i++) spawnDrop('coin', hero.x + (rand() - 0.5) * 220, hero.y + (rand() - 0.5) * 160, 3 + Math.floor(rand() * 3));
+        for (let i = 0; i < 1; i++) spawnDrop('gem', hero.x + (rand() - 0.5) * 160, hero.y + (rand() - 0.5) * 120, 1);
         M4.heroes.forEach(h => { if (h.alive) { const add = Math.round(h.maxHp * 0.25); h.hp = Math.min(h.maxHp, h.hp + add); } });
         addEffect({ kind: 'pillar', x: hero.x, y: hero.y, dur: 1.0, color: '#fde047' });
         addEffect({ kind: 'magicCircle', x: hero.x, y: hero.y, r: 150, color: '#fde047', dur: 0.8 });
@@ -2436,8 +2627,8 @@
         const c = chestOf();
         if (c) { c.opened = true; c.respawnT = 170; addEffect({ kind: 'pillar', x: c.x, y: c.y, dur: 0.9, color: '#fde047' }); addEffect({ kind: 'ring', x: c.x, y: c.y - 8, r0: 10, r1: 110, color: '#fde047', dur: 0.5 }); addEffect({ kind: 'magicCircle', x: c.x, y: c.y, r: 90, color: '#fde047', dur: 0.7 }); }
         const bx = c ? c.x : hero.x, by = c ? c.y : hero.y;
-        for (let i = 0; i < 9; i++) spawnDrop('coin', bx, by, 5 + Math.floor(rand() * 6));
-        for (let i = 0; i < 1 + Math.floor(rand() * 3); i++) spawnDrop('gem', bx, by, 1);
+        for (let i = 0; i < 6; i++) spawnDrop('coin', bx, by, 3 + Math.floor(rand() * 4));
+        if (rand() < 0.6) spawnDrop('gem', bx, by, 1);
         spawnDrop('heart', bx, by, 1); spawnDrop('mana', bx, by, 15);
         const buffs = [['전설의 힘', 'atk', 1.5, 22, '⚔️', '#fb7185'], ['바람의 가호', 'spd', 1.35, 25, '🌬️', '#38bdf8'], ['자석 폭발', 'magnet', 2.4, 25, '🧲', '#c084fc']];
         const bf = buffs[Math.floor(rand() * buffs.length)];
@@ -2483,11 +2674,19 @@
   M4.applyGuestQuizResult = function (res, slot) { return applyQuizResult(res, slot, true); };
 
   /* ============================================================ 상점 동작 */
-  M4.afford = function (price) { price = price || {}; return (Number(M4.save.coins) || 0) >= (price.coins || 0) && (Number(M4.save.gems) || 0) >= (price.gems || 0) && (Number(M4.save.shards) || 0) >= (price.shards || 0); };
+  /* v19: 재화는 언제나 0 이상의 자연수 — 모든 증감은 이 도우미를 거친다 */
+  const nat = v => Math.max(0, Math.floor(Number(v) || 0));
+  M4.nat = nat;
+  M4.grantGems = function (n) { const g = Math.round(Number(n) || 0); if (g <= 0) return 0; M4.save.gems = nat(M4.save.gems) + g; M4._dirty = true; return g; };
+  M4.grantCoins = function (n) { const c = Math.round(Number(n) || 0); if (c <= 0) return 0; M4.save.coins = nat(M4.save.coins) + c; M4._dirty = true; return c; };
+  M4.grantShards = function (n) { const sh = Math.round(Number(n) || 0); if (sh <= 0) return 0; M4.save.shards = nat(M4.save.shards) + sh; M4._dirty = true; return sh; };
+  M4.afford = function (price) { price = price || {}; return nat(M4.save.coins) >= Math.round(price.coins || 0) && nat(M4.save.gems) >= Math.round(price.gems || 0) && nat(M4.save.shards) >= Math.round(price.shards || 0); };
   M4.pay = function (price) {
+    if (M4._gachaLock) return false;
     if (!M4.afford(price)) return false;
-    M4.save.coins -= (price.coins || 0); M4.save.gems -= (price.gems || 0);
-    M4.save.shards = Math.max(0, (Number(M4.save.shards) || 0) - (price.shards || 0));
+    M4.save.coins = nat(nat(M4.save.coins) - Math.round(price.coins || 0));
+    M4.save.gems = nat(nat(M4.save.gems) - Math.round(price.gems || 0));
+    M4.save.shards = nat(nat(M4.save.shards) - Math.round(price.shards || 0));
     return true;
   };
 
@@ -2529,7 +2728,7 @@
     const price = Object.assign({}, it.price || {});
     const dl = M4.dealOf(cat, id);
     if (dl && M4.save.owned[cat] && !M4.save.owned[cat].includes(id)) {
-      for (const k of ['coins', 'gems', 'shards']) if (price[k]) price[k] = Math.max(1, Math.round(price[k] * (100 - dl.off) / 100));
+      for (const k of ['coins', 'gems', 'shards']) if (price[k]) price[k] = Math.max(1, Math.round(price[k] * (100 - dl.off) / 100));   /* 할인가도 정수 */
     }
     return price;
   };
@@ -2577,26 +2776,26 @@
 
   /* ============================================================ 강화 · 성장시스템 */
   M4.enhanceCost = function (cat) {
-    const lv = Math.max(0, Math.min(10, Number((M4.save.enh || {})[cat]) || 0));
+    const lv = Math.max(0, Math.min(D.ENHANCE.max, Number((M4.save.enh || {})[cat]) || 0));
     return D.ENHANCE.cost(lv);
   };
   /* 다음 단계 성공 확률 = 기본 + 쌓인 보너스 (실패해도 파괴 없음) */
   M4.enhanceChance = function (cat) {
-    const lv = Math.max(0, Math.min(10, Number((M4.save.enh || {})[cat]) || 0));
+    const lv = Math.max(0, Math.min(D.ENHANCE.max, Number((M4.save.enh || {})[cat]) || 0));
     if (lv >= D.ENHANCE.max) return 0;
     const pity = Math.max(0, Number((M4.save.enhPity || {})[cat]) || 0);
-    return Math.min(1, D.ENHANCE.baseChance(lv) + pity * D.ENHANCE.pityStep);
+    return Math.min(1, Math.round((D.ENHANCE.baseChance(lv) + pity * D.ENHANCE.pityStep) * 1000) / 1000);
   };
   M4.enhance = function (cat) {
     if (!D.EQUIP_KEYS.includes(cat)) return null;
-    const lv = Math.max(0, Math.min(10, Number((M4.save.enh || {})[cat]) || 0));
+    const lv = Math.max(0, Math.min(D.ENHANCE.max, Number((M4.save.enh || {})[cat]) || 0));
     if (lv >= D.ENHANCE.max) { if (global.M4UI) M4UI.toast('✨ 이미 최고 강화(+' + D.ENHANCE.max + ')예요!', 'good'); return null; }
     const cost = D.ENHANCE.cost(lv);
-    if ((Number(M4.save.coins) || 0) < cost.coins || (Number(M4.save.shards) || 0) < cost.shards) {
+    if (nat(M4.save.coins) < cost.coins || nat(M4.save.shards) < cost.shards) {
       if (global.M4UI) M4UI.toast('🪙 코인(필요 ' + cost.coins + ')이나 ⭐ 별조각(필요 ' + cost.shards + ')이 부족해요!', 'warn');
       Snd.play('wrong'); return null;
     }
-    M4.save.coins -= cost.coins; M4.save.shards -= cost.shards;
+    M4.save.coins = nat(M4.save.coins) - cost.coins; M4.save.shards = nat(M4.save.shards) - cost.shards;
     const chance = M4.enhanceChance(cat);
     const ok = rand() < chance;
     M4.save.enhPity = M4.save.enhPity || { weapon: 0, shield: 0, boots: 0, ring: 0 };
@@ -2621,13 +2820,13 @@
     const sk = D.SKILLS[id]; if (!sk) return null;
     if (!M4.save.owned.skills.includes(id)) { if (global.M4UI) M4UI.toast('먼저 이 마법을 구매해 주세요!', 'warn'); return null; }
     const lv = M4.skillLvOf(id);
-    if (lv >= D.SKILL_LV.max) { if (global.M4UI) M4UI.toast('✨ 이미 최고 레벨(5)이에요!', 'good'); return null; }
+    if (lv >= D.SKILL_LV.max) { if (global.M4UI) M4UI.toast('✨ 이미 최고 레벨(Lv.' + D.SKILL_LV.max + ')이에요!', 'good'); return null; }
     const cost = D.SKILL_LV.cost(lv - 1);
-    if ((Number(M4.save.coins) || 0) < cost.coins || (Number(M4.save.shards) || 0) < cost.shards) {
+    if (nat(M4.save.coins) < cost.coins || nat(M4.save.shards) < cost.shards) {
       if (global.M4UI) M4UI.toast('🪙 코인(필요 ' + cost.coins + ')이나 ⭐ 별조각(필요 ' + cost.shards + ')이 부족해요!', 'warn');
       Snd.play('wrong'); return null;
     }
-    M4.save.coins -= cost.coins; M4.save.shards -= cost.shards;
+    M4.save.coins = nat(M4.save.coins) - cost.coins; M4.save.shards = nat(M4.save.shards) - cost.shards;
     M4.save.skillLv = M4.save.skillLv || {};
     M4.save.skillLv[id] = lv + 1;
     Snd.play('levelup'); save();
@@ -2661,7 +2860,7 @@
     if (!used) return 0;
     const cost = used * 12;
     if ((Number(M4.save.coins) || 0) < cost) { if (global.M4UI) M4UI.toast('🪙 포인트 반환에는 ' + cost + ' 코인이 필요해요', 'warn'); return 0; }
-    M4.save.coins -= cost;
+    M4.save.coins = nat(M4.save.coins) - cost;
     M4.save.statPts = (Number(M4.save.statPts) || 0) + used;
     M4.save.alloc = { atk: 0, hp: 0, spd: 0, luck: 0 };
     refreshStats(true); save();
@@ -2691,48 +2890,55 @@
     if (preferUnowned) { const un = pool.filter(p => !M4.save.owned[p.c].includes(p.it.id)); if (un.length) return un; }
     return pool;
   }
+  /* v19 뽑기 전면 수정:
+     - 천장 카운터(boxPity/petEggPity)는 '전설이 나온 뒤' 0으로 — 10번째에 강제 전설, 자연 전설이 먼저 나와도 리셋
+     - 5회마다 '희귀+' 확정: 5의 배수 회차에서 coin/gem/rare가 나와도 epic 이상으로 승격(예전엔 rare가 그대로 나옴)
+     - 모든 보석·별조각·코인 증감은 정수(내림/반올림)만 사용
+     - 결과 연출 중에는 _gachaLock으로 중복 뽑기(연타) 차단 */
   function grantBox(boxId, free) {
     const gem = boxId === 'gemBox', star = boxId === 'starBox';
     const rates = D.BOX_RATES[boxId] || D.BOX_RATES.coinBox;
-    if (!free) M4.save.boxTotal = (Number(M4.save.boxTotal) || 0) + 1;
-    if (star) {
-      M4.save.starCount = (Number(M4.save.starCount) || 0) + 1;
-      M4.save.boxPity = (Number(M4.save.boxPity) || 0) + 1;
-      if (M4.save.boxPity >= D.GACHA.starLegendPity) M4.save.boxPity = 0;
-    }
-    const legendPity = star && (Number(M4.save.boxPity) || 0) === 0;
-    const rareEvery = star && ((Number(M4.save.starCount) || 0) % D.GACHA.starRareEvery === 0);
+    if (!free) M4.save.boxTotal = nat(M4.save.boxTotal) + 1;
     let kind = weightedPick(rates);
-    if (legendPity) kind = 'legend';
-    else if (rareEvery && (kind === 'coin' || kind === 'gem')) kind = 'epic';
+    if (star) {
+      M4.save.starCount = nat(M4.save.starCount) + 1;
+      M4.save.boxPity = nat(M4.save.boxPity) + 1;
+      const legendPity = M4.save.boxPity >= D.GACHA.starLegendPity;
+      const rareEvery = (M4.save.starCount % D.GACHA.starRareEvery) === 0;
+      if (legendPity) kind = 'legend';
+      else if (rareEvery && kind !== 'legend' && kind !== 'epic') kind = 'epic';
+      if (kind === 'legend') M4.save.boxPity = 0;
+    }
     if (kind === 'coin') {
-      const amt = gem ? 140 + Math.floor(rand() * 260) : 90 + Math.floor(rand() * 180);
-      M4.save.coins += amt;
+      const amt = gem ? 110 + Math.floor(rand() * 200) : 70 + Math.floor(rand() * 140);
+      M4.grantCoins(amt);
       return { icon: '🪙', title: '코인 잔뜩!', desc: '+' + amt + ' 코인', rarity: gem ? 'epic' : 'rare' };
     }
     if (kind === 'gem') {
-      const amt = gem ? 6 + Math.floor(rand() * 10) : 2 + Math.floor(rand() * 4);
-      M4.save.gems += amt;
+      const amt = gem ? 5 + Math.floor(rand() * 8) : 2 + Math.floor(rand() * 3);
+      M4.grantGems(amt);
       return { icon: '💎', title: '보석 발견!', desc: '+' + amt + ' 보석', rarity: gem ? 'legend' : 'epic' };
     }
     let pool = itemPoolFor(kind, true);
     if (!pool.length) {
       for (const r of ['legend', 'epic', 'rare', 'common']) { pool = itemPoolFor(r, true); if (pool.length) { kind = r; break; } }
     }
-    if (!pool.length) { M4.save.coins += 120; return { icon: '🪙', title: '코인 잔뜩!', desc: '+120 코인', rarity: 'rare' }; }
+    if (!pool.length) { M4.grantCoins(90); return { icon: '🪙', title: '코인 잔뜩!', desc: '+90 코인', rarity: 'rare' }; }
     const sel = pool[Math.floor(rand() * pool.length)];
     if (!M4.save.owned[sel.c].includes(sel.it.id)) {
       M4.save.owned[sel.c].push(sel.it.id); M4.equipItem(sel.c, sel.it.id, true);
       const rar = D.RARITY[sel.it.rarity] || D.RARITY.common;
       return { icon: sel.it.icon, title: sel.it.name, desc: rar.name + ' · 새 아이템 획득 & 장착!', rarity: sel.it.rarity, item: sel.it.id, cat: sel.c, isNew: true };
     }
-    /* 중복 → 별조각 + 코인 대환급 */
-    const dsh = D.GACHA.dupShards[sel.it.rarity] || 6, dco = D.GACHA.dupCoins[sel.it.rarity] || 100;
-    M4.save.coins += dco; M4.save.shards = (Number(M4.save.shards) || 0) + dsh;
+    /* 중복 → 별조각 + 코인 환급 (정수) */
+    const dsh = Math.max(1, Math.round(D.GACHA.dupShards[sel.it.rarity] || 4));
+    const dco = Math.max(1, Math.round(D.GACHA.dupCoins[sel.it.rarity] || 50));
+    M4.grantCoins(dco); M4.grantShards(dsh);
     return { icon: '⭐', title: '중복! 별조각 대환급', desc: '+' + dsh + ' 별조각 · +' + dco + ' 코인', rarity: sel.it.rarity, isNew: false, shards: dsh, item: sel.it.id, cat: sel.c };
   }
   M4.openBox = function (boxId) {
     const box = D.BOXES[boxId]; if (!box) return null;
+    if (M4._gachaLock) return null;
     if (!M4.pay(box.price)) { if (global.M4UI) M4UI.toast('🪙 코인이나 💎 보석이 부족해요!', 'warn'); Snd.play('wrong'); return null; }
     const res = grantBox(boxId, false);
     Snd.play('chest');
@@ -2742,6 +2948,7 @@
   /* 무료 일일 뽑기 1회 (별빛 뽑기 1회 무료 · 천장 카운터에도 반영) */
   M4.canFreePull = function () { return M4.save.freePullDay !== M4.todayKey(); };
   M4.claimFreePull = function () {
+    if (M4._gachaLock) return null;
     if (!M4.canFreePull()) return null;
     M4.save.freePullDay = M4.todayKey();
     const res = grantBox('starBox', true);
@@ -2753,20 +2960,28 @@
   M4.petDef = function (id) { return (D.COSMETICS.pet || []).find(x => x.id === id) || null; };
   M4.petLvOf = function (id) {
     if (!id || id === 'p0') return 0;
-    return Math.max(1, Math.min((D.PET_LV && D.PET_LV.max) || 10, Number((M4.save.petLv || {})[id]) || 1));
+    return Math.max(1, Math.min((D.PET_LV && D.PET_LV.max) || 20, Number((M4.save.petLv || {})[id]) || 1));
   };
-  M4.petStage = function (lv) { return lv >= 10 ? 2 : lv >= 5 ? 1 : 0; };
+  M4.petStageName = function (st) { return st >= 3 ? '초월' : st === 2 ? '각성' : st === 1 ? '진화' : ''; };
+  M4.petStage = function (lv) { return lv >= 15 ? 3 : lv >= 10 ? 2 : lv >= 5 ? 1 : 0; };
   M4.petAbilityInfo = function (id) {
     const it = M4.petDef(id); if (!it || !it.ability) return null;
     const lv = M4.petLvOf(id); if (!lv) return null;
-    const evo = lv >= 10 ? 1.35 : lv >= 5 ? 1.15 : 1;
     const P = D.PET_LV;
+    const evo = P.evoMult ? P.evoMult(lv) : (lv >= 10 ? 1.35 : lv >= 5 ? 1.15 : 1);
+    const rMult = it.rarity === 'mythic' ? 1.6 : it.rarity === 'legend' ? 1.35 : 1;
     if (it.ability === 'magnet') { const v = Math.round(P.magnetPer * lv * evo); return { type: 'magnet', name: it.abilityName, value: v, text: '코인 자석 반경 +' + v }; }
     if (it.ability === 'speed') { const v = P.spdPctPer * lv * evo; return { type: 'speed', name: it.abilityName, value: v, text: '이동속도 +' + Math.round(v * 100) + '%' }; }
-    if (it.ability === 'attack') { const cd = Math.max(P.atkCdMin, P.atkCdBase - P.atkCdPer * lv); const mult = (P.atkMultBase + P.atkMultPer * lv) * evo; return { type: 'attack', name: it.abilityName, cd, mult, text: cd.toFixed(1) + '초마다 자동 공격 · 위력 ' + Math.round(mult * 100) + '%' }; }
-    if (it.ability === 'heal') { const cd = Math.max(P.healCdMin, P.healCdBase - P.healCdPer * lv); const pct = (P.healPctBase + P.healPctPer * lv) * evo; return { type: 'heal', name: it.abilityName, cd, pct, text: cd.toFixed(1) + '초마다 파티 체력 +' + (pct * 100).toFixed(1) + '%' }; }
+    if (it.ability === 'attack') { const cd = Math.max(P.atkCdMin, P.atkCdBase - P.atkCdPer * lv); const mult = (P.atkMultBase + P.atkMultPer * lv) * evo * (it.rarity === 'mythic' ? 1.65 : it.rarity === 'legend' ? 1.5 : it.rarity === 'epic' ? 1.2 : 1); return { type: 'attack', name: it.abilityName, cd, mult, text: cd.toFixed(1) + '초마다 자동 공격 · 위력 ' + Math.round(mult * 100) + '%' }; }
+    if (it.ability === 'heal') { const cd = Math.max(P.healCdMin, P.healCdBase - P.healCdPer * lv); const pct = (P.healPctBase + P.healPctPer * lv) * evo * (it.rarity === 'mythic' ? 1.5 : it.rarity === 'legend' ? 1.25 : 1); return { type: 'heal', name: it.abilityName, cd, pct, text: cd.toFixed(1) + '초마다 파티 체력 +' + (pct * 100).toFixed(1) + '%' }; }
     if (it.ability === 'quiz') { const coin = Math.round((P.quizCoinBase + P.quizCoinPer * lv) * evo), xp = Math.round(4 * lv * evo); return { type: 'quiz', name: it.abilityName, coin, xp, text: '퀴즈 정답 시 +' + coin + '코인 · +' + xp + 'XP' }; }
     if (it.ability === 'coin') { const pct = P.coinPctPer * lv * evo; return { type: 'coin', name: it.abilityName, pct, text: '코인 획득 +' + Math.round(pct * 100) + '%' }; }
+    if (it.ability === 'xp') { const pct = P.xpPctPer * lv * evo; return { type: 'xp', name: it.abilityName, pct, text: '경험치 획득 +' + Math.round(pct * 100) + '%' }; }
+    if (it.ability === 'crit') { const c = P.critPer * lv * evo; return { type: 'crit', name: it.abilityName, c, text: '크리티컬 확률 +' + (c * 100).toFixed(1) + '%' }; }
+    if (it.ability === 'shield') { const cd = Math.max(P.pulseCdMin, P.pulseCdBase + 2.5 - P.pulseCdPer * lv); const dur = (P.shieldDur + Math.floor(lv / 4)) * evo; return { type: 'shield', name: it.abilityName, cd, dur, text: cd.toFixed(1) + '초마다 ' + dur.toFixed(1) + '초 보호막 (피해 -' + Math.round(P.shieldReduce * 100) + '%)' }; }
+    if (it.ability === 'stun') { const cd = Math.max(P.pulseCdMin, P.pulseCdBase - P.pulseCdPer * lv); return { type: 'stun', name: it.abilityName, cd, text: cd.toFixed(1) + '초마다 주변 적 감전·기절' }; }
+    if (it.ability === 'slow') { const cd = Math.max(P.pulseCdMin, P.pulseCdBase - P.pulseCdPer * lv); return { type: 'slow', name: it.abilityName, cd, text: cd.toFixed(1) + '초마다 주변 적 빙결·감속' }; }
+    if (it.ability === 'meteor') { const cd = Math.max(P.pulseCdMin, P.pulseCdBase - P.pulseCdPer * lv); const mult = (P.meteorMultBase + P.meteorMultPer * lv) * evo * rMult; return { type: 'meteor', name: it.abilityName, cd, mult, text: cd.toFixed(1) + '초마다 별똥별 폭발 · 위력 ' + Math.round(mult * 100) + '%' }; }
     return null;
   };
   M4.feedPetCost = function (id) { return D.PET_LV.feedCost(M4.petLvOf(id) || 1); };
@@ -2776,11 +2991,11 @@
     const lv = M4.petLvOf(id);
     if (lv >= D.PET_LV.max) { if (global.M4UI) M4UI.toast('✨ 이미 최고 레벨(Lv.' + D.PET_LV.max + ')이에요!', 'good'); return null; }
     const cost = D.PET_LV.feedCost(lv);
-    if ((Number(M4.save.coins) || 0) < cost.coins || (Number(M4.save.shards) || 0) < cost.shards) {
+    if (nat(M4.save.coins) < cost.coins || nat(M4.save.shards) < cost.shards) {
       if (global.M4UI) M4UI.toast('🪙 코인(필요 ' + cost.coins + ')이나 ⭐ 별조각(필요 ' + cost.shards + ')이 부족해요!', 'warn');
       Snd.play('wrong'); return null;
     }
-    M4.save.coins -= cost.coins; M4.save.shards = Math.max(0, (Number(M4.save.shards) || 0) - cost.shards);
+    M4.save.coins = nat(M4.save.coins) - cost.coins; M4.save.shards = nat(M4.save.shards) - cost.shards;
     M4.save.petLv = M4.save.petLv || {};
     M4.save.petLv[id] = lv + 1;
     const evo = D.PET_LV.evoLevels.includes(lv + 1);
@@ -2788,7 +3003,8 @@
     refreshStats(true); Snd.play(evo ? 'levelup' : 'buy'); save();
     if (global.M4UI) {
       M4UI.updateHud(); M4UI.refreshShop();
-      M4UI.toast((evo ? '🌈 ' + it.name + ' 진화!! ' : '🍖 ' + it.name + ' ') + '<b>Lv.' + (lv + 1) + '</b>' + (evo ? ' — 크기·오라·능력이 강해졌어요!' : ' — 능력치가 올라갔어요!'), 'good');
+      const stName = M4.petStageName(M4.petStage(lv + 1));
+      M4UI.toast((evo ? '🌈 ' + it.name + ' ' + stName + '!! ' : '🍖 ' + it.name + ' ') + '<b>Lv.' + (lv + 1) + '</b>' + (evo ? ' — 크기·오라·능력이 크게 강해졌어요!' : ' — 능력치가 올라갔어요!'), 'good');
     }
     return { ok: true, level: lv + 1, evolved: evo };
   };
@@ -2801,14 +3017,14 @@
     return true;
   };
   function grantPetEgg() {
-    M4.save.petEggTotal = (Number(M4.save.petEggTotal) || 0) + 1;
-    M4.save.petEggPity = (Number(M4.save.petEggPity) || 0) + 1;
-    if (M4.save.petEggPity >= D.GACHA.petLegendPity) M4.save.petEggPity = 0;
-    const legendPity = M4.save.petEggPity === 0;
+    M4.save.petEggTotal = nat(M4.save.petEggTotal) + 1;
+    M4.save.petEggPity = nat(M4.save.petEggPity) + 1;
+    const legendPity = M4.save.petEggPity >= D.GACHA.petLegendPity;
     const epicEvery = (M4.save.petEggTotal % D.GACHA.petEpicEvery) === 0;
     let rar = weightedPick(D.PET_EGG.rates);
     if (legendPity) rar = 'legend';
     else if (rar === 'rare' && epicEvery) rar = 'epic';
+    if (rar === 'legend') M4.save.petEggPity = 0;   /* 전설이 나온 뒤에 천장 카운터 리셋 */
     let pool = D.PET_EGG.pool.map(id => M4.petDef(id)).filter(it => it && it.rarity === rar);
     if (!pool.length) pool = D.PET_EGG.pool.map(id => M4.petDef(id)).filter(Boolean);
     const un = pool.filter(it => !M4.save.owned.pet.includes(it.id));
@@ -2822,11 +3038,13 @@
       const r = D.RARITY[sel.rarity] || D.RARITY.common;
       return { icon: sel.icon, title: sel.name, desc: r.name + ' 펫 · 새 친구 획득 & 장착!', rarity: sel.rarity, isNew: true, pet: sel.id };
     }
-    const dsh = D.GACHA.petDupShards[sel.rarity] || 10, dco = D.GACHA.petDupCoins[sel.rarity] || 80;
-    M4.save.coins += dco; M4.save.shards = (Number(M4.save.shards) || 0) + dsh;
+    const dsh = Math.max(1, Math.round(D.GACHA.petDupShards[sel.rarity] || 5));
+    const dco = Math.max(1, Math.round(D.GACHA.petDupCoins[sel.rarity] || 35));
+    M4.grantCoins(dco); M4.grantShards(dsh);
     return { icon: '⭐', title: '중복 펫! 별조각 대환급', desc: sel.name + ' 중복 · +' + dsh + ' 별조각 · +' + dco + ' 코인', rarity: sel.rarity, isNew: false, shards: dsh, pet: sel.id };
   }
   M4.openPetEgg = function () {
+    if (M4._gachaLock) return null;
     if (!M4.pay(D.PET_EGG.price)) { if (global.M4UI) M4UI.toast('🪙 코인이나 ⭐ 별조각이 부족해요!', 'warn'); Snd.play('wrong'); return null; }
     const res = grantPetEgg();
     Snd.play('chest'); save(); if (global.M4UI) M4UI.updateHud();
@@ -2837,8 +3055,8 @@
     const key = M4.todayKey();
     if (M4.save.dailyClaimed === key) return null;
     M4.save.dailyClaimed = key;
-    const coins = 100, gems = 2;
-    M4.save.coins += coins; M4.save.gems += gems;
+    const coins = 60, gems = 1;
+    M4.grantCoins(coins); M4.grantGems(gems);
     Snd.play('buy'); save(); if (global.M4UI) M4UI.updateHud();
     return { coins, gems };
   };
@@ -2846,11 +3064,30 @@
   M4.claimStreak = function () {
     if (!M4.canClaimStreak()) return null;
     const bundles = Math.floor((M4.quizStreak - M4.save.streakClaimed) / 3);
-    const gems = bundles * 2, coins = bundles * 60;
+    const gems = bundles * 1, coins = bundles * 35;
     M4.save.streakClaimed = (M4.save.streakClaimed || 0) + bundles * 3;
-    M4.save.gems += gems; M4.save.coins += coins;
+    M4.grantGems(gems); M4.grantCoins(coins);
     Snd.play('buy'); save(); if (global.M4UI) M4UI.updateHud();
     return { gems, coins, bundles };
+  };
+  /* v19: 소모품 사용 — 구매 즉시 효과 발동(회복 물약·버프 스크롤) */
+  M4.useConsumable = function (id) {
+    const c = (D.CONSUMABLES || []).find(x => x.id === id); if (!c) return null;
+    if (!M4.pay(c.price)) { if (global.M4UI) M4UI.toast('🪙 코인이 부족해요!', 'warn'); Snd.play('wrong'); return null; }
+    const ef = c.effect || {};
+    const hero = M4.heroes[M4.active] || M4.heroes[0];
+    if (ef.heal) {
+      let healed = 0;
+      M4.heroes.forEach(h => { if (h.alive && h.hp < h.maxHp) { h.hp = Math.min(h.maxHp, h.hp + Math.round(h.maxHp * ef.heal)); healed++; } });
+      if (hero) { addText(hero.x, hero.y - 100, c.icon + ' +' + Math.round(ef.heal * 100) + '%', '#4ade80', 20); addEffect({ kind: 'ring', x: hero.x, y: hero.y - 8, r0: 12, r1: 100, color: '#4ade80', dur: 0.45 }); }
+      if (!healed && global.M4UI) M4UI.toast('이미 체력이 가득해요!', 'warn');
+    }
+    if (ef.buff) {
+      addBuff(ef.buff[0], ef.buff[1], ef.buff[2], ef.buff[3], ef.buff[4], ef.buff[5]);
+      netFx({ e: 'buff', b: { name: ef.buff[0], type: ef.buff[1], mult: ef.buff[2], dur: ef.buff[3], icon: ef.buff[4], color: ef.buff[5] } });
+    }
+    Snd.play('buy'); save(); if (global.M4UI) M4UI.updateHud();
+    return { ok: true, name: c.name, icon: c.icon };
   };
 
   /* ============================================================ 시작 / 업데이트 */
@@ -2983,8 +3220,9 @@
     spawn(kind, dx, dy, lv, named) { const h = M4.heroes[M4.active]; return spawnEnemy(kind || 'slime', h.x + (dx || 120), h.y + (dy || 0), M4.regionKey || 'village', { lv: lv === undefined ? undefined : lv, named: !!named }); },
     triggerQuiz(trigger) { M4.quizQueue.push({ trigger: trigger || 'super' }); },
     setGauge(v) { M4.quizGauge = v; },
-    addCoins(n) { M4.save.coins += n; if (global.M4UI) M4UI.updateHud(); },
-    addGems(n) { M4.save.gems += n; if (global.M4UI) M4UI.updateHud(); },
+    addCoins(n) { M4.grantCoins(n); if (global.M4UI) M4UI.updateHud(); },
+    addGems(n) { M4.grantGems(n); if (global.M4UI) M4UI.updateHud(); },
+    addShards(n) { M4.grantShards(n); if (global.M4UI) M4UI.updateHud(); },
     addXp(n) { addXp(n); },
     equip(cat, id) { if (M4.save.owned[cat] && !M4.save.owned[cat].includes(id)) M4.save.owned[cat].push(id); M4.equipItem(cat, id, true); },
     giveSkill(id) { if (!M4.save.owned.skills.includes(id)) M4.save.owned.skills.push(id); M4.equipSkill(id); },

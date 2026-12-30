@@ -11,7 +11,7 @@
   let el = {};
   const startState = { profiles: [], partySize: 3, subject: 'all', unitFilter: 'all', ai: true, sound: true };
   let quiz = null;
-  let shopTab = 'cos', shopNpc = null, lastBox = null, lastPetEgg = null, lastShopTabShown = null;
+  let shopTab = 'deals', shopNpc = null, lastBox = null, lastPetEgg = null, lastShopTabShown = null;
 
   /* ============================================================ 작은 도우미 */
   function toast(msg, type) {
@@ -291,12 +291,15 @@
     if (!M4.save) return;
     updateSubjChip();
     const s = M4.save;
-    $('#lvBadge').textContent = 'Lv.' + s.level;
+    const maxLv = (s.level >= (D.MAX_LEVEL || 99));
+    $('#lvBadge').textContent = maxLv ? 'Lv.' + D.MAX_LEVEL + ' MAX' : 'Lv.' + Math.floor(s.level);
+    $('#lvBadge').classList.toggle('maxed', maxLv);
     const need = D.XP_NEED(s.level);
-    $('#xpFill').style.width = Math.min(100, (s.xp / need) * 100) + '%';
-    $('#xpText').textContent = s.xp + ' / ' + need + ' XP';
-    $('#coinVal').textContent = s.coins; $('#gemVal').textContent = s.gems;
-    const sv = document.getElementById('shardVal'); if (sv) sv.textContent = Number(s.shards) || 0;
+    $('#xpFill').style.width = maxLv ? '100%' : Math.min(100, (s.xp / need) * 100) + '%';
+    $('#xpText').textContent = maxLv ? '✨ 최고 레벨 MAX' : Math.floor(s.xp) + ' / ' + need + ' XP';
+    const safeN = v => { const n = Math.floor(Number(v) || 0); return n < 0 ? 0 : n; };
+    $('#coinVal').textContent = safeN(s.coins); $('#gemVal').textContent = safeN(s.gems);
+    const sv = document.getElementById('shardVal'); if (sv) sv.textContent = safeN(s.shards);
     $$('#heroChips .hero-chip').forEach((chip, i) => {
       const h = M4.heroes[i]; if (!h) return;
       chip.classList.toggle('active', i === M4.active);
@@ -326,12 +329,15 @@
       chips[i].classList.toggle('down', !h.alive);
       chips[i].classList.toggle('active', i === M4.active);
     }
-    $('#coinVal').textContent = s.coins; $('#gemVal').textContent = s.gems;
-    const sv = document.getElementById('shardVal'); if (sv) sv.textContent = Number(s.shards) || 0;
-    $('#lvBadge').textContent = 'Lv.' + s.level;
+    const safeN = v => { const n = Math.floor(Number(v) || 0); return n < 0 ? 0 : n; };
+    $('#coinVal').textContent = safeN(s.coins); $('#gemVal').textContent = safeN(s.gems);
+    const sv = document.getElementById('shardVal'); if (sv) sv.textContent = safeN(s.shards);
+    const maxLv = (s.level >= (D.MAX_LEVEL || 99));
+    $('#lvBadge').textContent = maxLv ? 'Lv.' + D.MAX_LEVEL + ' MAX' : 'Lv.' + Math.floor(s.level);
+    $('#lvBadge').classList.toggle('maxed', maxLv);
     const need = D.XP_NEED(s.level);
-    $('#xpFill').style.width = Math.min(100, (s.xp / need) * 100) + '%';
-    $('#xpText').textContent = s.xp + ' / ' + need + ' XP';
+    $('#xpFill').style.width = maxLv ? '100%' : Math.min(100, (s.xp / need) * 100) + '%';
+    $('#xpText').textContent = maxLv ? '✨ 최고 레벨 MAX' : Math.floor(s.xp) + ' / ' + need + ' XP';
     const sc = $('#streakChip'); sc.textContent = '🔥 ' + M4.quizStreak + '연승'; sc.classList.toggle('on', M4.quizStreak > 0);
     $('#mpFill').style.width = Math.max(0, Math.min(100, M4.mp)) + '%';
     $('#qgFill').style.width = Math.max(0, Math.min(100, M4.quizGauge)) + '%';
@@ -358,7 +364,7 @@
       if (M4.nearNpc && !isBlocking()) {
         pr.classList.remove('hidden');
         const touch = isTouchUI();
-        pr.innerHTML = (M4.nearNpc.kind === 'shop' ? '🛒 수학 상점 열기' : '🔨 마법 대장간 열기') + (touch ? ' <b>· 탭!</b>' : ' <b>(B)</b>');
+        pr.innerHTML = '🛒 통합 상점 열기' + (touch ? ' <b>· 탭!</b>' : ' <b>(B)</b>');
       } else pr.classList.add('hidden');
     }
     /* 슈퍼 퀴즈 도전 버튼 (원할 때 눌러서 재오픈) */
@@ -605,11 +611,12 @@
     else btn = `<button type="button" class="ic-btn ${ok ? '' : 'poor'}" data-act="buyItem" data-cat="${cat}" data-id="${it.id}">구매하기</button>`;
     const petLv = (cat === 'pet' && owned && it.id !== 'p0' && M4.petLvOf) ? M4.petLvOf(it.id) : 0;
     const petStage = petLv ? M4.petStage(petLv) : 0;
+    const petStageTxt = petStage ? (' · Lv.' + petLv + ' ' + ({ 1: '🌈진화', 2: '✨각성', 3: '🌟초월' }[petStage] || '')) : '';
     return `<div class="item-card rar-${it.rarity || 'common'} ${equipped ? 'equipped' : ''} ${locked ? 'locked' : ''}" style="--rc:${rar.color}" data-card="${cat}:${it.id}">
       ${equipped ? '<span class="ic-badge">장착 중</span>' : (owned ? '<span class="ic-badge" style="background:#64748b">보유</span>' : (deal ? '<span class="ic-badge" style="background:#f59e0b">오늘 -' + deal.off + '%</span>' : ''))}
       <div class="ic-icon">${it.icon}</div>
       <div class="ic-name">${esc(it.name)}</div>
-      <div class="ic-rar">${rar.name}${(cat !== 'pet' && it.lv) ? ' · Lv.' + it.lv : ''}${petLv ? ' · Lv.' + petLv + (petStage === 2 ? ' ✨각성' : petStage === 1 ? ' 🌈진화' : '') : ''}</div>
+      <div class="ic-rar">${rar.name}${(cat !== 'pet' && it.lv) ? ' · Lv.' + it.lv : ''}${petStageTxt}</div>
       ${it.desc ? `<div class="ic-desc">${esc(it.desc)}</div>` : ''}
       ${!owned && !isFree(price) ? `<div class="ic-price ${ok ? '' : 'no'}">${deal ? `<s style="opacity:.55">${priceHTML(it.price)}</s> ` : ''}${priceHTML(price)}</div>` : '<div class="ic-price">&nbsp;</div>'}
       ${btn}
@@ -631,11 +638,39 @@
         ${owned ? '<span class="dc-owned">✓</span>' : `<button type="button" class="ic-btn ${ok ? '' : 'poor'}" data-act="buyItem" data-cat="${d.cat}" data-id="${d.id}">구매</button>`}
       </div>`;
     }).join('');
-    return `<div class="shop-sec deals-sec"><div class="sec-title">🔥 오늘의 특가 진열대 <small>매일 바뀌는 영웅·전설 4종 · 15% 할인!</small></div><div class="deal-strip">${cards}</div></div>`;
+    const freeReady = M4.canFreePull ? M4.canFreePull() : false;
+    const dailyDone = M4.save.dailyClaimed === M4.todayKey();
+    return `<div class="shop-hero-note">🔥 <b>오늘의 특가</b> — 매일 밤 자정에 새로 바뀌는 영웅·전설 장비·꾸미기 4종을 <b>15% 할인</b>해요! (그날만!)</div>
+      <div class="shop-sec deals-sec"><div class="sec-title">🔥 오늘의 특가 진열대 <small>${deals.length}종 · 15% 할인</small></div><div class="deal-strip">${cards}</div></div>
+      <div class="shop-sec"><div class="sec-title">🎁 무료 혜택 <small>하루 한 번, 공짜로 받아요</small></div>
+        <div class="box-wrap">
+          <div class="box-card daily"><div class="bc-icon">🎟️</div><div class="bc-name">오늘의 무료 뽑기</div><div class="bc-desc">하루 한 번! 🌟 별빛 뽑기 1회를 <b>공짜로</b>! (천장 카운터에도 쌓여요)</div>
+            <button type="button" class="btn-primary" data-act="claimFreePull" ${freeReady ? '' : 'disabled'}>${freeReady ? '🎟️ 무료로 뽑기!' : '✓ 오늘은 이미 뽑았어요'}</button></div>
+          <div class="box-card daily"><div class="bc-icon">📅</div><div class="bc-name">오늘의 출석 선물</div><div class="bc-desc">하루 한 번! 🪙 60 코인 + 💎 1 보석</div>
+            <button type="button" class="btn-primary" data-act="claimDaily" ${dailyDone ? 'disabled' : ''}>${dailyDone ? '✓ 오늘 받았어요' : '🎁 오늘 선물 받기'}</button></div>
+        </div>
+      </div>`;
+  }
+  /* v19: 소모품 — 사면 바로 효과가 나는 아이템 (회복 물약·버프 스크롤) */
+  function htmlConsumables() {
+    const list = D.CONSUMABLES || [];
+    const cards = list.map(c => {
+      const ok = M4.afford(c.price);
+      const rar = c.id === 'c_potion' ? D.RARITY.common : D.RARITY.rare;
+      return `<div class="item-card ${ok ? '' : 'locked'}" style="--rc:${rar.color}" data-card="con:${c.id}">
+        <div class="ic-icon">${c.icon}</div>
+        <div class="ic-name">${esc(c.name)}</div>
+        <div class="ic-rar">${rar.name} · 바로 사용</div>
+        <div class="ic-desc">${esc(c.desc)}</div>
+        <div class="ic-price ${ok ? '' : 'no'}">${priceHTML(c.price)}</div>
+        <button type="button" class="ic-btn ${ok ? '' : 'poor'}" data-act="useConsumable" data-id="${c.id}">${ok ? '바로 사용하기' : '코인 부족'}</button>
+      </div>`;
+    }).join('');
+    return `<div class="shop-sec"><div class="sec-title">🧃 소모품 <small>누르면 바로 사용돼요 (물약·스크롤)</small></div><div class="shop-grid">${cards}</div></div>`;
   }
   function htmlCos() {
-    const head = `<div class="shop-hero-note">✨ <b>미리보기 캐릭터</b>가 지금 입은 모습 그대로예요. 아이템을 누르면 바로 입어 보여요! 🐾 펫 성장은 <b>펫 탭</b>에서!</div>`;
-    return htmlDeals() + head + D.COS_KEYS.map(k => {
+    const head = `<div class="shop-hero-note">✨ <b>미리보기 캐릭터</b>가 지금 입은 모습 그대로예요. 아이템을 누르면 바로 입어 보여요! 🐾 펫 성장은 <b>펫 탭</b>에서! 🔥 할인 상품은 <b>오늘의 특가</b> 탭에!</div>`;
+    return htmlConsumables() + head + D.COS_KEYS.map(k => {
       const info = D.COS_INFO[k];
       const all = D.COSMETICS[k];
       const have = all.filter(it => M4.save.owned[k].includes(it.id)).length;
@@ -657,12 +692,14 @@
       const ok = M4.afford(cost);
       const per = D.ENHANCE.per[cat] || {};
       const bonusTxt = Object.keys(per).map(key => ({ atk: '공격력 +', hp: '최대HP +', def: '피해감소 +', spd: '속도 +', crit: '크리 +', magnet: '자석 +' }[key] || key) + (key === 'crit' || key === 'def' ? (per[key] * 100).toFixed(1) + '%' : per[key])).join(' · ');
-      const stars = '★'.repeat(Math.min(5, Math.ceil(lv / 2)));
+      const tier = (D.ENHANCE.tiers || []).filter(t => lv >= t).length;
+      const tierTxt = ['기본', '✨ 빛남', '🔥 불꽃', '⚡ 번개', '🌈 무지개', '👑 황금', '💫 신화'][tier] || '기본';
+      const stars = '★'.repeat(Math.min(5, Math.ceil(lv / 6)));
       const cur = D.EQUIPMENT[cat].find(i => i.id === s.equipped[cat]) || {};
       return `<div class="forge-row" data-forge="${cat}">
         <div class="fr-icon">${info.icon}</div>
         <div class="fr-main">
-          <div class="fr-name">${esc(cur.icon || '')} ${esc(cur.name || info.name)} <b class="fr-lv">+${lv}</b> <span class="fr-stars">${stars || '☆'}</span></div>
+          <div class="fr-name">${esc(cur.icon || '')} ${esc(cur.name || info.name)} <b class="fr-lv">+${lv}</b> <span class="fr-stars">${stars || '☆'}</span> <small style="opacity:.8">${tierTxt}</small></div>
           <div class="fr-sub">한 단계당 ${bonusTxt}${pity ? ' · 실패 보너스 +' + pct(pity * D.ENHANCE.pityStep) : ''}</div>
           <div class="fr-bar"><i style="width:${Math.min(100, (lv / D.ENHANCE.max) * 100)}%"></i></div>
         </div>
@@ -687,9 +724,9 @@
         </button>
       </div>`;
     }).join('') || '<div class="shop-empty">🔮 아직 가진 마법이 없어요 — [마법] 탭에서 먼저 배워 보세요!</div>';
-    return `<div class="shop-hero-note">🔨 <b>장비 강화</b>는 실패해도 장비가 부서지지 않아요! 실패할 때마다 성공 확률이 <b>+${Math.round(D.ENHANCE.pityStep * 100)}%</b>씩 쌓여요.</div>
+    return `<div class="shop-hero-note">🔨 <b>장비 강화 +${D.ENHANCE.max}</b> — 실패해도 장비가 부서지지 않아요! 실패할 때마다 성공 확률이 <b>+${Math.round(D.ENHANCE.pityStep * 100)}%</b>씩 쌓이고, <b>+5·+10·+15·+20·+25·+30</b>마다 무기 광채가 한 단계씩 화려해져요.</div>
       <div class="shop-sec"><div class="sec-title">⚔️ 장비 강화 <small>+${D.ENHANCE.max}까지 · 골드와 ⭐별조각 사용</small></div>${rows}</div>
-      <div class="shop-sec"><div class="sec-title">🔮 마법 레벨업 <small>레벨마다 위력·범위가 커지고 색이 화려해져요</small></div>${skills}</div>`;
+      <div class="shop-sec"><div class="sec-title">🔮 마법 레벨업 <small>Lv.1~${D.SKILL_LV.max} · 레벨마다 위력·범위가 커지고 색이 화려해져요</small></div>${skills}</div>`;
   }
   /* ---------------------------------------------------------------- 🧬 성장 */
   function htmlStat() {
@@ -742,11 +779,14 @@
     if (st.xpBonus) spPills.push(`<span class="stat-pill">📘 XP 보너스<b>+${Math.round(st.xpBonus * 100)}%</b></span>`);
     if (st.coinBonus) spPills.push(`<span class="stat-pill">🪙 코인 보너스<b>+${Math.round(st.coinBonus * 100)}%</b></span>`);
     const strip2 = spPills.length ? `<div class="stat-strip">${spPills.join('')}</div>` : '';
-    return `<div class="shop-hero-note">⚔️ <b>v18 장비 50종</b> — 일반→신화 5등급 · 요구 레벨 Lv.1~44 · 화염 추가타·번개 연쇄·흡혈·가시 반사·보스 피해↑ 같은 특수효과가 실제 전투에 반영돼요!</div>` + strip + strip2 + D.EQUIP_KEYS.map(k => {
+    const eqTotal = D.EQUIP_KEYS.reduce((a, k) => a + D.EQUIPMENT[k].length, 0);
+    const eqMaxLv = Math.max(...D.EQUIP_KEYS.map(k => Math.max(...D.EQUIPMENT[k].map(it => it.lv || 1))));
+    return `<div class="shop-hero-note">⚔️ <b>장비 ${eqTotal}종</b> — 일반→신화 5등급 · 요구 레벨 Lv.1~${eqMaxLv} · <b>같은 레벨에도 공격형·체력형·마법형·속도형</b> 선택지가 여러 개! 화염 추가타·번개 연쇄·흡혈·가시 반사·보스 피해↑ 같은 특수효과가 실제 전투에 반영돼요.</div>` + strip + strip2 + D.EQUIP_KEYS.map(k => {
       const info = D.EQUIP_INFO[k];
-      return `<div class="shop-sec"><div class="sec-title">${info.icon} ${info.name} <small>${info.statName}이 실제로 올라가요</small></div>
+      const ownedN = D.EQUIPMENT[k].filter(it => M4.save.owned[k].includes(it.id)).length;
+      return `<div class="shop-sec"><div class="sec-title">${info.icon} ${info.name} <small>보유 ${ownedN}/${D.EQUIPMENT[k].length} · ${info.statName}이 실제로 올라가요</small></div>
         <div class="shop-grid">${D.EQUIPMENT[k].map(it => itemCard(k, it)).join('')}</div></div>`;
-    }).join('');
+    }).join('') + `<div class="shop-sec" id="statSec"><div class="sec-title">🧬 성장 <small>레벨업 스탠 포인트로 자유롭게 투자</small></div>${htmlStat()}</div>`;
   }
   function htmlMagic() {
     const hero = M4.heroes[M4.active];
@@ -811,13 +851,13 @@
         ${equipped ? '<span class="ic-badge">함께하는 중</span>' : (owned ? '<span class="ic-badge" style="background:#64748b">보유</span>' : '')}
         <div class="ic-icon">${it.icon}</div>
         <div class="ic-name">${esc(it.name)}</div>
-        <div class="ic-rar">${rar.name}${owned ? ' · Lv.' + lv + (stage === 2 ? ' ✨각성' : stage === 1 ? ' 🌈진화' : '') : ''}</div>
+        <div class="ic-rar">${rar.name}${owned ? ' · Lv.' + lv + (stage === 3 ? ' 🌟초월' : stage === 2 ? ' ✨각성' : stage === 1 ? ' 🌈진화' : '') : ''}</div>
         <div class="ic-desc">${esc(it.abilityName || '')} — ${esc(owned && inf ? inf.text : (it.desc || ''))}</div>
         ${!owned ? `<div class="ic-price ${ok ? '' : 'no'}">${isFree(it.price) ? '무료' : priceHTML(price)}</div>` : '<div class="ic-price">&nbsp;</div>'}
         ${btn}${feedBtn}
       </div>`;
     }).join('');
-    return `<div class="shop-hero-note">🐾 <b>${eqDef.icon || ''} ${esc(eqDef.name || '없음')}</b>${eqLv ? ' Lv.' + eqLv : ''}${info ? ' · ' + esc(info.text) : ''} — 펫은 영웅을 졸졸 따라다니며 싸움을 도와요! <b>Lv.5·Lv.10에서 진화!</b></div>
+    return `<div class="shop-hero-note">🐾 <b>${eqDef.icon || ''} ${esc(eqDef.name || '없음')}</b>${eqLv ? ' Lv.' + eqLv + (M4.petStageName ? ' ' + M4.petStageName(M4.petStage(eqLv)) : '') : ''}${info ? ' · ' + esc(info.text) : ''} — 펫은 영웅을 졸졸 따라다니며 싸움을 도와요! <b>Lv.5 진화 · Lv.10 각성 · Lv.15 초월 (최고 Lv.${D.PET_LV.max})</b></div>
       <div class="shop-sec"><div class="sec-title">🥚 펫 알 뽑기 <small>${rateLine('petEgg')} · 전설 확정까지 ${pity}회 · 영웅+ 확정까지 ${nextEpic}회</small></div>
         <div class="box-wrap">
           <div class="box-card star"><div class="bc-icon">🥚</div><div class="bc-name">${egg.name}</div><div class="bc-desc">희귀·영웅·전설 펫이 나와요! 5회마다 영웅+ · 10회째 전설 확정! (중복 펫은 별조각 대환급)</div>
@@ -853,9 +893,9 @@
     </div>
     <div class="shop-sec"><div class="sec-title">📅 일일 · 연승 보너스</div>
       <div class="box-wrap">
-        <div class="box-card daily"><div class="bc-icon">📅</div><div class="bc-name">오늘의 출석 선물</div><div class="bc-desc">하루 한 번! 🪙 100 코인 + 💎 2 보석</div>
+        <div class="box-card daily"><div class="bc-icon">📅</div><div class="bc-name">오늘의 출석 선물</div><div class="bc-desc">하루 한 번! 🪙 60 코인 + 💎 1 보석</div>
           <button type="button" class="btn-primary" data-act="claimDaily" ${dailyDone ? 'disabled' : ''}>${dailyDone ? '✓ 오늘 받았어요' : '🎁 오늘 선물 받기'}</button></div>
-        <div class="box-card streak"><div class="bc-icon">🔥</div><div class="bc-name">퀴즈 연승 보너스</div><div class="bc-desc">퀴즈 3연승마다 🪙 60 코인 + 💎 2 보석!<br>현재 <b>${streak}연승</b> ${canStreak ? '· 받을 수 있어요!' : '· 다음 보상까지 ' + remain + '연승'}</div>
+        <div class="box-card streak"><div class="bc-icon">🔥</div><div class="bc-name">퀴즈 연승 보너스</div><div class="bc-desc">퀴즈 3연승마다 🪙 35 코인 + 💎 1 보석!<br>현재 <b>${streak}연승</b> ${canStreak ? '· 받을 수 있어요!' : '· 다음 보상까지 ' + remain + '연승'}</div>
           <button type="button" class="btn-primary" data-act="claimStreak" ${canStreak ? '' : 'disabled'}>${canStreak ? '🔥 연승 보너스 받기' : '연승을 이어가 보세요'}</button></div>
       </div>
     </div>`;
@@ -863,36 +903,43 @@
   function refreshShop(forceScrollTop) {
     if (el.shopOverlay.classList.contains('hidden')) return;
     const s = M4.save;
-    $('#shopCoin').textContent = s.coins; $('#shopGem').textContent = s.gems;
-    if ($('#shopShard')) $('#shopShard').textContent = Number(s.shards) || 0;
+    const safeN = v => { const n = Math.floor(Number(v) || 0); return n < 0 ? 0 : n; };
+    $('#shopCoin').textContent = safeN(s.coins); $('#shopGem').textContent = safeN(s.gems);
+    if ($('#shopShard')) $('#shopShard').textContent = safeN(s.shards);
     const hero = M4.heroes[M4.active];
     const prof = s.profiles[hero ? hero.slot : 0] || s.profiles[0];
     const cls = D.CLASSES[prof.cls] || D.CLASSES.knight;
     $('#shopPreviewName').innerHTML = esc(prof.name) + '<br>' + cls.icon + ' ' + cls.name + '<br>Lv.' + s.level;
     $$('#shopTabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === shopTab));
     const body = $('#shopBody');
-    if (shopTab === 'cos') body.innerHTML = htmlCos();
-    else if (shopTab === 'equip') body.innerHTML = htmlEquip();
-    else if (shopTab === 'forge') body.innerHTML = htmlForge();
-    else if (shopTab === 'stat') body.innerHTML = htmlStat();
+    if (shopTab === 'equip') body.innerHTML = htmlEquip();
     else if (shopTab === 'magic') body.innerHTML = htmlMagic();
+    else if (shopTab === 'cos') body.innerHTML = htmlCos();
+    else if (shopTab === 'forge') body.innerHTML = htmlForge();
+    else if (shopTab === 'box') body.innerHTML = htmlBox();
     else if (shopTab === 'pet') body.innerHTML = htmlPet();
-    else body.innerHTML = htmlBox();
+    else { shopTab = 'deals'; body.innerHTML = htmlDeals(); }
     if (forceScrollTop || lastShopTabShown !== shopTab) body.scrollTop = 0;
     lastShopTabShown = shopTab;
+    /* 모바일: 활성 탭이 가로 스크롤 밖에 있으면 보이게 끌어옴 */
+    const actBtn = document.querySelector('#shopTabs button.on');
+    if (actBtn && actBtn.scrollIntoView) { try { actBtn.scrollIntoView({ block: 'nearest', inline: 'center' }); } catch (e) { } }
   }
+  /* v19: 상점 일원화 — 상인 토토·대장장이 불꽃 모두 하나의 '통합 상점'을 연다 (탭: 특가·장비·마법·아이템·강화·뽑기·펫) */
   function openShop(tab, npc) {
     shopNpc = npc || null;
-    shopTab = tab || 'cos';
+    if (tab === 'stat') tab = 'equip';
+    shopTab = tab || 'deals';
+    if (!document.querySelector('#shopTabs button[data-tab="' + shopTab + '"]')) shopTab = 'deals';
     el.shopOverlay.classList.remove('hidden');
     document.body.classList.add('shop-open');
-    $('#shopNpcTitle').textContent = shopNpc && shopNpc.kind === 'forge' ? '대장장이 불꽃의 마법 대장간' : '수학 상점 · 상인 토토';
-    $('#shopIcon').textContent = shopNpc && shopNpc.kind === 'forge' ? '🔨' : '🛒';
+    $('#shopNpcTitle').textContent = '통합 상점 · 상인 토토 & 대장장이 불꽃';
+    $('#shopIcon').textContent = '🛒';
     lastShopTabShown = null;
     Snd.init(); Snd.play('ui');
     refreshShop(true);
   }
-  function closeShop() { el.shopOverlay.classList.add('hidden'); document.body.classList.remove('shop-open'); Snd.play('ui'); }
+  function closeShop() { el.shopOverlay.classList.add('hidden'); document.body.classList.remove('shop-open'); M4._gachaLock = false; closeGacha(); Snd.play('ui'); }
 
   /* ============================================================ QR */
   function openQr() {
@@ -918,9 +965,9 @@
     };
     initStart();
 
-    $('#btnShop').onclick = (e) => { if (e) e.stopPropagation(); if (M4.screen === 'play' && !quiz) { Snd.init(); openShop('cos', M4.nearNpc); } };
+    $('#btnShop').onclick = (e) => { if (e) e.stopPropagation(); if (M4.screen === 'play' && !quiz && !M4._gachaLock) { Snd.init(); openShop('deals', M4.nearNpc); } };
     const prBtn = $('#prompt');
-    if (prBtn) prBtn.onclick = (e) => { if (e) e.stopPropagation(); if (M4.screen === 'play' && !quiz && M4.nearNpc) { Snd.init(); openShop(M4.nearNpc.kind === 'forge' ? 'magic' : 'cos', M4.nearNpc); } };
+    if (prBtn) prBtn.onclick = (e) => { if (e) e.stopPropagation(); if (M4.screen === 'play' && !quiz && M4.nearNpc) { Snd.init(); openShop(M4.nearNpc.kind === 'forge' ? 'forge' : 'deals', M4.nearNpc); } };
     const supBtn = $('#superBtn');
     if (supBtn) supBtn.onclick = (e) => { if (e) e.stopPropagation(); if (M4.screen === 'play' && !quiz && M4.superReady) { Snd.init(); M4.triggerSuperQuiz(); } };
     const qch = $('#qChoices');
@@ -932,23 +979,45 @@
     $('#btnQr').onclick = openQr;
     $('#btnMap').onclick = () => { M4.flags.bigMap = !M4.flags.bigMap; el.hud.classList.toggle('bigmap', M4.flags.bigMap); Snd.play('ui'); };
     $('#shopClose').onclick = closeShop;
-    const gok = $('#gachaOk'); if (gok) gok.onclick = () => { Snd.play('ui'); closeGacha(); };
+    const gok = $('#gachaOk');
+    if (gok) {
+      const okClose = (e) => { if (e && e.cancelable) e.preventDefault(); Snd.play('ui'); closeGacha(); };
+      gok.onclick = okClose;
+      /* iOS Safari: 결과 확인 버튼은 touchstart에서 바로 반응 (300ms 지연·두 번 발동 방지) */
+      gok.addEventListener('touchstart', okClose, { passive: false });
+    }
     $('#qrClose').onclick = closeQr;
     $('#qrCopy').onclick = () => {
       const url = global.location.origin + global.location.pathname;
       if (navigator.clipboard) navigator.clipboard.writeText(url).then(() => toast('🔗 링크를 복사했어요!', 'good')).catch(() => { });
     };
-    $('#shopTabs').addEventListener('click', e => {
+    const tabClick = e => {
       const b = e.target.closest('button[data-tab]'); if (!b) return;
+      if (M4._gachaLock) return;
       shopTab = b.dataset.tab; lastShopTabShown = null; Snd.play('ui'); refreshShop(true);
-    });
+    };
+    /* 탭은 touchstart에서 바로 전환 (멀티터치·iOS 지연 없이) — 이어지는 click은 중복 실행 방지로 무시 */
+    const tw = $('#shopTabs');
+    let tabTouchAt = 0;
+    tw.addEventListener('touchstart', e => { const b = e.target.closest('button[data-tab]'); if (b) { tabTouchAt = Date.now(); if (e.cancelable) e.preventDefault(); tabClick(e); } }, { passive: false });
+    tw.addEventListener('click', e => { if (Date.now() - tabTouchAt < 600) return; tabClick(e); });
+    /* 탭 가로 스크롤: 터치 드래그로도 부드럽게 (overflow-x:auto + -webkit-overflow-scrolling) */
+    let tabDrag = null;
+    tw.addEventListener('touchmove', e => {
+      if (e.target.closest('button[data-tab]')) return;
+      if (e.touches.length === 1) { const t = e.touches[0]; if (tabDrag) tw.scrollLeft += (tabDrag.x - t.clientX); tabDrag = { x: t.clientX }; }
+    }, { passive: true });
+    tw.addEventListener('touchend', () => { tabDrag = null; });
+
     $('#shopBody').addEventListener('click', e => {
+      if (M4._gachaLock) return;   /* 뽑기 결과 연출 중 연타 방지 */
       const b = e.target.closest('[data-act]'); if (!b || b.disabled) return;
       const act = b.dataset.act;
       Snd.init();
       if (act === 'buyItem') { M4.buyItem(b.dataset.cat, b.dataset.id); refreshShop(); }
       else if (act === 'buySkill') { M4.buySkill(b.dataset.id); refreshShop(); }
       else if (act === 'equipSkill') { M4.equipSkill(b.dataset.id); refreshShop(); }
+      else if (act === 'useConsumable') { const r = M4.useConsumable(b.dataset.id); if (r) toast(r.icon + ' <b>' + r.name + '</b> 사용!', 'good'); refreshShop(); }
       else if (act === 'openBox') { const res = M4.openBox(b.dataset.id); if (res) { lastBox = res; showGacha(res); refreshShop(); } }
       else if (act === 'claimFreePull') { const res = M4.claimFreePull(); if (res) { lastBox = res; showGacha(res); refreshShop(); } }
       else if (act === 'openPetEgg') { const res = M4.openPetEgg(); if (res) { lastPetEgg = res; showGacha(res); refreshShop(); } }
@@ -998,12 +1067,13 @@
   let gachaTimer = null;
   function showGacha(res) {
     const stage = $('#gachaStage'); if (!stage) return;
+    M4._gachaLock = true;
     const rar = D.RARITY[res.rarity] || D.RARITY.common;
     $('#gachaIcon').textContent = res.icon;
     $('#gachaName').textContent = res.title;
     $('#gachaDesc').textContent = res.desc;
     const tag = $('#gachaTag');
-    tag.textContent = res.isNew === false ? '중복 → 환급' : rar.name + '!'; 
+    tag.textContent = res.isNew === false ? '중복 → 환급' : rar.name + '!';
     tag.className = 'gacha-tag rar-' + (res.rarity || 'common');
     stage.className = 'gacha-stage rar-' + (res.rarity || 'common');
     stage.classList.remove('flip', 'hidden');
@@ -1013,7 +1083,7 @@
     Snd.play('chest');
     if (res.rarity === 'epic' || res.rarity === 'legend') setTimeout(() => Snd.play('levelup'), 260);
   }
-  function closeGacha() { const stage = $('#gachaStage'); if (stage) { stage.classList.add('hidden'); stage.classList.remove('flip'); } }
+  function closeGacha() { const stage = $('#gachaStage'); if (stage) { stage.classList.add('hidden'); stage.classList.remove('flip'); } M4._gachaLock = false; }
 
   function closeTopOverlay() {
     if (!($('#gachaStage') || {}).classList || !$('#gachaStage').classList.contains('hidden')) { closeGacha(); return true; }
