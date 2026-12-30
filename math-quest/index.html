@@ -417,6 +417,8 @@ body:not(.battle-on) #rankBar3{display:none!important}
 #dashBtn{width:68px;height:68px;font-size:27px;background:radial-gradient(circle at 35% 28%,#7fd8ff,#1565c0);box-shadow:0 5px 0 #0a3d75}
 #petBtn{width:68px;height:68px;font-size:27px;background:radial-gradient(circle at 35% 28%,#e0aaff,#7b2ff7);box-shadow:0 5px 0 #4a148c}
 #actBtns button.cd{opacity:.45}
+#actBtns button.held{transform:scale(.9);filter:brightness(1.25)}
+#joy.held{border-color:#ffe14d;background:rgba(255,225,77,.3)}
 /* 가방: 열 때만 보이는 스킬·아이템 */
 #bagSheet{touch-action:pan-y;position:absolute;inset:0;z-index:50;background:rgba(10,16,50,.55);display:flex;align-items:center;justify-content:center}
 #bagSheet .inner{background:#fff;border-radius:24px;padding:18px;width:min(560px,92vw);max-height:86dvh;overflow-y:auto}
@@ -455,7 +457,7 @@ body:not(.battle-on) #rankBar3{display:none!important}
 <div id="app">
   <div id="home">
     <h1>🧱 퀘스트 BLOX</h1>
-    <div class="sub">블록 월드에서 4학년 수학·사회·과학·국어 모험! 문제를 맞히면 공격! <span style="opacity:.75">v16 · 사냥하면서 탐험해요! 게이지를 채워 슈퍼 퀴즈 메테오! 총 45스테이지</span></div>
+    <div class="sub">블록 월드에서 4학년 수학·사회·과학·국어 모험! 문제를 맞히면 공격! <span style="opacity:.75">v17 · 움직이면서 공격 꾹! 사냥하면서 탐험해요! 총 45스테이지</span></div>
     <div id="currencyBar"></div>
     <div class="card">
       <div class="profile">
@@ -2838,7 +2840,7 @@ $('nextStageBtn').onclick=()=>enterStage(Math.min(STAGES.length-1,stageIdx+1));
 $('homeBtn').onclick=()=>{show('home');renderHome();};
 
 /* ---------- 탐험 맵 엔진 ---------- */
-function __arenaStop(){if(AR)AR.running=false;AR=null;cancelAnimationFrame(arenaRaf);}
+function __arenaStop(){if(AR)AR.running=false;AR=null;cancelAnimationFrame(arenaRaf);if(typeof resetBattleInput==='function')resetBattleInput();}
 window.__arenaStop=__arenaStop;
 function placeSprite(el,x,y,face){
   el.style.transform='translate('+x+'px,'+y+'px) translate(-50%,-88%)';
@@ -2933,6 +2935,7 @@ function arenaLoop(now){
     const il=Math.hypot(ix,iy);if(il>1){ix/=il;iy/=il;}
     if(il>.12){AR.moveX=ix;AR.moveY=iy;if(Math.abs(ix)>.15)AR.face=ix>0?1:-1;}
     AR.dashCd=Math.max(0,AR.dashCd-dt);AR.atkCd=Math.max(0,AR.atkCd-dt);
+    if(atkHeldNow())arenaAttack(); /* 공격 꾹 누르기: 이동 중에도 쿨타임 끝나면 바로 연속 공격 */
     AR.invuln=Math.max(0,AR.invuln-dt);
     let speed=340;
     if(AR.dashT>0){AR.dashT-=dt;speed=840;ix=AR.moveX;iy=AR.moveY;
@@ -3106,28 +3109,68 @@ function arenaLoop(now){
   $('petBtn').classList.toggle('cd',petSkillUsed);
   if(AR&&AR.running)arenaRaf=requestAnimationFrame(arenaLoop);
 }
-/* 조이스틱 (멀티터치) */
+/* 전투 입력: 통합 멀티터치 (포인터 캡처 없이 손가락마다 따로 추적)
+   - setPointerCapture를 쓰면 일부 태블릿(특히 iOS)에서 첫 손가락이 캡처된 뒤
+     두 번째 손가락의 pointerdown이 다른 버튼에 닿지 않아, 움직이면서 공격이 안 됐다.
+   - 그래서 캡처를 쓰지 않고 window에서 pointerId별로 역할을 나눠 추적한다.
+   - 공격은 꾹 누르는 동안 AR 루프가 쿨타임마다 자동 공격한다(atkHeldNow). */
+const IN={pointers:new Map(),atkKey:false};
+function atkHeldNow(){
+  if(IN.atkKey)return true;
+  for(const role of IN.pointers.values())if(role==='atk')return true;
+  return false;
+}
+function resetBattleInput(){
+  IN.pointers.clear();IN.atkKey=false;
+  if(AR){AR.keys={};AR.joyX=0;AR.joyY=0;}
+  const k=$('joyKnob');if(k)k.style.transform='translate(-50%,-50%)';
+  ['joy','atkBtn','dashBtn','petBtn'].forEach(id=>{const el=$(id);if(el)el.classList.remove('held');});
+}
 (function(){
-  const joy=$('joy'),knob=$('joyKnob');let pid=null;
+  const joy=$('joy'),knob=$('joyKnob'),battle=$('battle');
   const setKnob=(dx,dy)=>{knob.style.transform='translate(calc(-50% + '+dx+'px),calc(-50% + '+dy+'px))';};
-  const move=e=>{if(e.pointerId!==pid||!AR)return;
+  const joyMove=e=>{
+    if(!AR)return;
     const r=joy.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;
-    let dx=e.clientX-cx,dy=e.clientY-cy;const len=Math.hypot(dx,dy),max=48;
+    let dx=e.clientX-cx,dy=e.clientY-cy;
+    const len=Math.hypot(dx,dy),max=Math.max(34,r.width/2-12);
     if(len>max){dx=dx/len*max;dy=dy/len*max;}
-    setKnob(dx,dy);AR.joyX=dx/max;AR.joyY=dy/max;
-    if(Math.hypot(AR.joyX,AR.joyY)<.14){AR.joyX=0;AR.joyY=0;}};
-  joy.addEventListener('pointerdown',e=>{pid=e.pointerId;try{joy.setPointerCapture(pid);}catch(err){}move(e);e.preventDefault();});
-  joy.addEventListener('pointermove',move);
-  const end=e=>{if(e.pointerId!==pid)return;pid=null;setKnob(0,0);if(AR){AR.joyX=0;AR.joyY=0;}};
-  joy.addEventListener('pointerup',end);joy.addEventListener('pointercancel',end);
-  const press=(id,fn)=>{$(id).addEventListener('pointerdown',e=>{e.preventDefault();fn();});};
-  press('dashBtn',()=>arenaDash());
-  let atkHold=null;
-  $('atkBtn').addEventListener('pointerdown',e=>{e.preventDefault();
-    try{$('atkBtn').setPointerCapture(e.pointerId);}catch(err){}
-    arenaAttack();clearInterval(atkHold);atkHold=setInterval(arenaAttack,370);});
-  ['pointerup','pointercancel'].forEach(ev=>$('atkBtn').addEventListener(ev,()=>clearInterval(atkHold)));
-  press('petBtn',()=>{
+    setKnob(dx,dy);
+    let jx=dx/max,jy=dy/max;const jl=Math.hypot(jx,jy);
+    if(jl<.08){jx=0;jy=0;}
+    else{const mag=Math.min(1,Math.pow(jl,.85));jx=jx/jl*mag;jy=jy/jl*mag;}
+    AR.joyX=jx;AR.joyY=jy;
+  };
+  const centerDist=(id,e)=>{
+    const r=$(id).getBoundingClientRect();
+    return {d:Math.hypot(e.clientX-(r.left+r.width/2),e.clientY-(r.top+r.height/2)),rad:r.width/2};
+  };
+  /* 손가락이 닿은 위치로 역할 결정: 버튼 근처(여유 26px)까지 인정해 아이 손가락도 잘 눌린다 */
+  const roleAt=e=>{
+    const t=e.target;
+    if(t&&t.closest){
+      if(t.closest('#quizModal,#bagSheet,#hud,#quizBar'))return null;
+      if(t.closest('#atkBtn'))return 'atk';
+      if(t.closest('#dashBtn'))return 'dash';
+      if(t.closest('#petBtn'))return 'pet';
+      if(t.closest('#joy'))return 'joy';
+    }
+    for(const [id,role] of [['atkBtn','atk'],['dashBtn','dash'],['petBtn','pet']]){
+      const {d,rad}=centerDist(id,e);
+      if(d<=rad+26)return role;
+    }
+    const j=centerDist('joy',e);
+    if(j.d<=j.rad+34)return 'joy';
+    return null;
+  };
+  const syncHeld=()=>{
+    const roles=new Set(IN.pointers.values());
+    joy.classList.toggle('held',roles.has('joy'));
+    $('atkBtn').classList.toggle('held',roles.has('atk')||IN.atkKey);
+    $('dashBtn').classList.toggle('held',roles.has('dash'));
+    $('petBtn').classList.toggle('held',roles.has('pet'));
+  };
+  const petSkill=()=>{
     if(!AR||petSkillUsed||AR.quiz)return;
     const near=nearestMon(700);
     if(!near){toast('🐾 펫이 공격할 몬스터가 가까이에 없어요');return;}
@@ -3136,7 +3179,40 @@ function arenaLoop(now){
     heroHp=Math.min(maxHp(),heroHp+ph);P.petBond=Math.min(200,(P.petBond||0)+2);saveP();
     arenaShot(AR.px,AR.py-50,'🐾',600,pd,'pet',near,'pet');
     toast('🐾 펫 스킬! 내 HP +'+ph);sCrit();renderBattleBars();
-  });
+  };
+  battle.addEventListener('pointerdown',e=>{
+    if(!AR||battle.classList.contains('hidden'))return;
+    if(e.pointerType==='mouse'&&e.button!==0)return;
+    const role=roleAt(e);
+    if(!role)return;
+    e.preventDefault();
+    /* 조이스틱은 한 손가락만: 새 손가락이 닿으면 그 손가락으로 교체 */
+    if(role==='joy'){
+      for(const [pid,r] of IN.pointers)if(r==='joy')IN.pointers.delete(pid);
+    }
+    IN.pointers.set(e.pointerId,role);
+    syncHeld();
+    if(role==='joy')joyMove(e);
+    else if(role==='atk')arenaAttack();
+    else if(role==='dash')arenaDash();
+    else if(role==='pet')petSkill();
+  },{passive:false});
+  window.addEventListener('pointermove',e=>{
+    if(IN.pointers.get(e.pointerId)==='joy'){e.preventDefault();joyMove(e);}
+  },{passive:false});
+  const endPointer=e=>{
+    const role=IN.pointers.get(e.pointerId);
+    if(!role)return;
+    IN.pointers.delete(e.pointerId);
+    if(role==='joy'&&![...IN.pointers.values()].includes('joy')){
+      setKnob(0,0);if(AR){AR.joyX=0;AR.joyY=0;}
+    }
+    syncHeld();
+  };
+  window.addEventListener('pointerup',endPointer);
+  window.addEventListener('pointercancel',endPointer);
+  battle.addEventListener('contextmenu',e=>e.preventDefault());
+  window.__syncHeld=syncHeld;
 })();
 function arenaDash(){
   if(!AR||AR.paused||AR.over||AR.dashCd>0)return;
@@ -3169,18 +3245,20 @@ document.addEventListener('keydown',e=>{
   }
   const map={arrowleft:'left',a:'left',arrowright:'right',d:'right',arrowup:'up',w:'up',arrowdown:'down',s:'down'};
   if(map[k]){AR.keys[map[k]]=true;e.preventDefault();}
-  else if(k===' '){arenaDash();e.preventDefault();}
-  else if(k==='j'||k==='x'||k==='f')arenaAttack();
+  else if(k===' '){if(!e.repeat)arenaDash();e.preventDefault();}
+  else if(k==='j'||k==='x'||k==='f'){IN.atkKey=true;if(window.__syncHeld)window.__syncHeld();if(!e.repeat)arenaAttack();e.preventDefault();}
   else if(k==='e'||k==='q')$('superBtn').click();
   else if(k==='escape'&&!$('bagSheet').classList.contains('hidden'))$('bagClose').click();
 });
 document.addEventListener('keyup',e=>{
-  if(!AR)return;const k=e.key.toLowerCase();
+  const k=e.key.toLowerCase();
+  if(k==='j'||k==='x'||k==='f'){IN.atkKey=false;if(window.__syncHeld)window.__syncHeld();}
+  if(!AR)return;
   const map={arrowleft:'left',a:'left',arrowright:'right',d:'right',arrowup:'up',w:'up',arrowdown:'down',s:'down'};
   if(map[k])AR.keys[map[k]]=false;
 });
-window.addEventListener('blur',()=>{if(AR){AR.keys={};AR.joyX=0;AR.joyY=0;const k=$('joyKnob');if(k)k.style.transform='translate(-50%,-50%)';}});
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&AR)AR.keys={};});
+window.addEventListener('blur',resetBattleInput);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)resetBattleInput();});
 /* 테스트 훅 */
 if(/[?&]testbattle=1/.test(location.search)){
   setTimeout(()=>{const ts=parseInt((location.search.match(/[?&]teststage=(\d+)/)||[])[1]||'0',10);enterStage(Math.min(STAGES.length-1,ts));
