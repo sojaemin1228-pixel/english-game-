@@ -765,9 +765,145 @@
     return wrap('vault', `0 0 ${W} ${H}`, s, '보물 금고 비밀번호 퍼즐');
   }
 
+  /* ==================================================================
+     사회·과학 시각 카드 (방위표 · 자석 · 물의 상태 변화 · 달의 모양 · 먹이사슬 · 축척)
+     ================================================================== */
+  function compassCard(dir) {
+    const cx = 130, cy = 108, R = 78;
+    let s = `<rect x="8" y="8" width="244" height="200" rx="22" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>`;
+    s += `<circle cx="${cx}" cy="${cy}" r="${R}" fill="#ffffff" stroke="#94a3b8" stroke-width="3"/>`;
+    s += `<circle cx="${cx}" cy="${cy}" r="${R - 10}" fill="none" stroke="#e2e8f0" stroke-width="2"/>`;
+    for (let d = 0; d < 360; d += 45) {
+      const [x1, y1] = pt(cx, cy, R - 4, d), [x2, y2] = pt(cx, cy, R - (d % 90 === 0 ? 18 : 11), d);
+      s += L(x1, y1, x2, y2, `stroke="${d % 90 === 0 ? '#475569' : '#cbd5e1'}" stroke-width="${d % 90 === 0 ? 3 : 1.6}"`);
+    }
+    const dirs = [['N', 90, '#ef4444'], ['E', 0, '#475569'], ['S', 270, '#475569'], ['W', 180, '#475569']];
+    dirs.forEach(([t, a]) => {
+      const [x, y] = pt(cx, cy, R + 18, a);
+      const on = (dir || 'N') === t;
+      s += T(x, y + 6, t, `font-size="20" font-weight="900" fill="${on ? '#dc2626' : '#475569'}" text-anchor="middle"`);
+    });
+    const map = { N: 90, E: 0, S: 270, W: 180, NE: 45, SE: 315, SW: 225, NW: 135 };
+    const ang = map[dir || 'N'];
+    const [nx, ny] = pt(cx, cy, R - 30, ang), [sx, sy] = pt(cx, cy, R - 30, ang + 180);
+    s += `<path d="M ${f(nx)} ${f(ny)} L ${f(cx + (sx - cx) * 0.16 - (ny - cy) * 0.14)} ${f(cy + (sy - cy) * 0.16 + (nx - cx) * 0.14)} L ${f(cx + (sx - cx) * 0.16 + (ny - cy) * 0.14)} ${f(cy + (sy - cy) * 0.16 - (nx - cx) * 0.14)} Z" fill="#dc2626"/>`;
+    s += `<path d="M ${f(sx)} ${f(sy)} L ${f(cx - (nx - cx) * 0.2 - (ny - cy) * 0.14)} ${f(cy - (ny - cy) * 0.2 + (nx - cx) * 0.14)} L ${f(cx - (nx - cx) * 0.2 + (ny - cy) * 0.14)} ${f(cy - (ny - cy) * 0.2 - (nx - cx) * 0.14)} Z" fill="#3b82f6"/>`;
+    s += `<circle cx="${cx}" cy="${cy}" r="6" fill="#1e293b"/>`;
+    s += T(cx, 194, '방위표', `font-size="14" font-weight="800" fill="#475569" text-anchor="middle"`);
+    return wrap('compass', '0 0 260 216', s, '방위표 그림');
+  }
+
+  function magnetCard(left, right) {
+    const opp = p => p === 'N' ? 'S' : 'N';
+    const col = p => p === 'N' ? '#ef4444' : '#3b82f6';
+    const y = 52, h = 70, wl = 150, wr = 150;
+    let s = `<rect x="8" y="8" width="564" height="184" rx="22" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>`;
+    /* 왼쪽 자석: 왼끝(반대 극) — 오른끝(left 극) */
+    s += `<rect x="40" y="${y}" width="${wl}" height="${h}" rx="10" fill="${col(opp(left))}" stroke="#1e293b" stroke-width="3"/>`;
+    s += `<rect x="${40 + wl - 46}" y="${y}" width="46" height="${h}" rx="8" fill="${col(left)}" stroke="#1e293b" stroke-width="3"/>`;
+    s += T(40 + wl / 2 - 24, y + h / 2 + 10, opp(left), `font-size="32" font-weight="900" fill="#fff" text-anchor="middle"`);
+    s += T(40 + wl - 23, y + h / 2 + 10, left, `font-size="32" font-weight="900" fill="#fff" text-anchor="middle"`);
+    /* 오른쪽 자석: 왼끝(right 극) — 오른끝(반대 극) */
+    const rx0 = 352;
+    s += `<rect x="${rx0}" y="${y}" width="${wr}" height="${h}" rx="10" fill="${col(opp(right))}" stroke="#1e293b" stroke-width="3"/>`;
+    s += `<rect x="${rx0}" y="${y}" width="46" height="${h}" rx="8" fill="${col(right)}" stroke="#1e293b" stroke-width="3"/>`;
+    s += T(rx0 + 23, y + h / 2 + 10, right, `font-size="32" font-weight="900" fill="#fff" text-anchor="middle"`);
+    s += T(rx0 + wr / 2 + 24, y + h / 2 + 10, opp(right), `font-size="32" font-weight="900" fill="#fff" text-anchor="middle"`);
+    /* 사이의 빈틈: ? */
+    s += `<circle cx="290" cy="${y + h / 2}" r="30" fill="#fef3c7" stroke="#f59e0b" stroke-width="3" stroke-dasharray="7 5"/>`;
+    s += T(290, y + h / 2 + 13, '?', `font-size="36" font-weight="900" fill="#b45309" text-anchor="middle"`);
+    s += T(115, y + h + 30, '자석 1', `font-size="15" font-weight="800" fill="#475569" text-anchor="middle"`);
+    s += T(427, y + h + 30, '자석 2', `font-size="15" font-weight="800" fill="#475569" text-anchor="middle"`);
+    return wrap('magnet', '0 0 580 200', s, '두 자석의 극 그림');
+  }
+
+  function waterStatesCard(spec) {
+    const steps = spec.steps || [];
+    const arrows = spec.arrows || [];
+    const n = steps.length; if (!n) return '';
+    const boxW = 150, gap = 82, totalW = n * boxW + (n - 1) * gap;
+    const W = Math.max(420, totalW + 60), H = 206, x0 = (W - totalW) / 2;
+    let s = `<rect x="8" y="8" width="${W - 16}" height="${H - 16}" rx="22" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>`;
+    steps.forEach((st, i) => {
+      const bx = x0 + i * (boxW + gap);
+      s += `<rect x="${bx}" y="28" width="${boxW}" height="140" rx="18" fill="#ffffff" stroke="#94a3b8" stroke-width="2.5"/>`;
+      s += `<text x="${bx + boxW / 2}" y="88" font-size="48" text-anchor="middle">${esc(st.icon || '')}</text>`;
+      s += T(bx + boxW / 2, 122, st.label || '', `font-size="20" font-weight="900" fill="#1e293b" text-anchor="middle"`);
+      const pillW = 62;
+      s += `<rect x="${bx + boxW / 2 - pillW / 2}" y="134" width="${pillW}" height="24" rx="12" fill="#e0f2fe" stroke="#7dd3fc" stroke-width="1.5"/>`;
+      s += T(bx + boxW / 2, 151, st.state || '', `font-size="14" font-weight="800" fill="#0369a1" text-anchor="middle"`);
+      if (i < n - 1) {
+        const ax = bx + boxW, ex = ax + gap - 6, ay = 98;
+        s += `<line x1="${ax + 6}" y1="${ay}" x2="${ex - 8}" y2="${ay}" stroke="#f59e0b" stroke-width="5" stroke-linecap="round"/>`;
+        s += `<path d="M ${ex} ${ay} L ${ex - 14} ${ay - 10} L ${ex - 14} ${ay + 10} Z" fill="#f59e0b"/>`;
+        const lab = arrows[i] || '?';
+        s += T(ax + gap / 2, ay - 18, lab, `font-size="${lab === '?' ? 26 : 17}" font-weight="900" fill="#b45309" text-anchor="middle"`);
+      }
+    });
+    return wrap('waterStates', `0 0 ${W} ${H}`, s, '물의 상태 변화 그림');
+  }
+
+  function moonPhasesCard(spec) {
+    const phases = spec.phases || [];
+    const labels = spec.labels || [];
+    const n = phases.length; if (!n) return '';
+    const cell = 104, W = n * cell + 32, H = 146, r = 36;
+    const OFF = { full: null, new: 0, crescent: -0.55, firstQuarter: -1.0, waxingGibbous: -1.45, lastQuarter: 1.0, waningCrescent: 0.55, waningGibbous: 1.45 };
+    let s = `<rect x="6" y="6" width="${W - 12}" height="${H - 12}" rx="20" fill="#0f172a" stroke="#334155" stroke-width="2"/>`;
+    phases.forEach((ph, i) => {
+      const cx = 16 + cell / 2 + i * cell, cy = 62;
+      const cid = uid();
+      s += `<defs><clipPath id="${cid}"><circle cx="${cx}" cy="${cy}" r="${r}"/></clipPath></defs>`;
+      s += `<circle cx="${cx}" cy="${cy}" r="${r + 3}" fill="none" stroke="rgba(253,224,71,.35)" stroke-width="2"/>`;
+      s += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="#fde047"/>`;
+      const off = OFF[ph];
+      if (off !== null && off !== undefined) {
+        s += `<g clip-path="url(#${cid})"><circle cx="${f(cx + off * r)}" cy="${cy}" r="${r}" fill="#0f172a"/></g>`;
+      }
+      s += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="#fbbf24" stroke-width="2.5"/>`;
+      const lab = labels[i] !== undefined ? labels[i] : ('①②③④⑤⑥'[i] || String(i + 1));
+      s += T(cx, cy + r + 28, lab, `font-size="17" font-weight="900" fill="#fef08a" text-anchor="middle"`);
+    });
+    return wrap('moonPhases', `0 0 ${W} ${H}`, s, '달의 모양 그림');
+  }
+
+  function foodChainCard(spec) {
+    const items = spec.items || [];
+    const n = items.length; if (!n) return '';
+    const cell = 112, W = n * cell + 24, H = 142;
+    let s = `<rect x="6" y="6" width="${W - 12}" height="${H - 12}" rx="20" fill="#f0fdf4" stroke="#86efac" stroke-width="2"/>`;
+    items.forEach((it, i) => {
+      const cx = 12 + cell / 2 + i * cell, cy = 66;
+      s += `<circle cx="${cx}" cy="${cy}" r="34" fill="#ffffff" stroke="#22c55e" stroke-width="2.5"/>`;
+      s += `<text x="${cx}" y="${cy + 12}" font-size="36" text-anchor="middle">${esc(it.e || '')}</text>`;
+      s += T(cx, cy + 58, it.n || '', `font-size="17" font-weight="900" fill="#166534" text-anchor="middle"`);
+      if (i < n - 1) s += T(cx + cell / 2, cy + 9, '→', `font-size="26" font-weight="900" fill="#16a34a" text-anchor="middle"`);
+    });
+    return wrap('foodChain', `0 0 ${W} ${H}`, s, '먹이사슬 그림');
+  }
+
+  function scaleBarCard(spec) {
+    const ratio = spec.ratio || 25000, cm = spec.cm || 1;
+    const W = 520, H = 180;
+    let s = `<rect x="8" y="8" width="${W - 16}" height="${H - 16}" rx="22" fill="#f8fafc" stroke="#cbd5e1" stroke-width="2"/>`;
+    s += `<rect x="30" y="30" width="190" height="112" rx="14" fill="#e0f2fe" stroke="#38bdf8" stroke-width="2"/>`;
+    s += `<path d="M 48 118 Q 90 70 122 104 T 200 62" fill="none" stroke="#0ea5e9" stroke-width="4" stroke-dasharray="8 6" stroke-linecap="round"/>`;
+    s += `<circle cx="48" cy="118" r="7" fill="#ef4444"/><circle cx="200" cy="62" r="7" fill="#ef4444"/>`;
+    s += T(48, 140, 'A', `font-size="15" font-weight="900" fill="#0f172a" text-anchor="middle"`);
+    s += T(200, 56, 'B', `font-size="15" font-weight="900" fill="#0f172a" text-anchor="middle"`);
+    s += T(125, 160, `지도 위 : ${cm}cm`, `font-size="17" font-weight="900" fill="#0f172a" text-anchor="middle"`);
+    s += `<rect x="248" y="32" width="240" height="50" rx="14" fill="#fef3c7" stroke="#f59e0b" stroke-width="2.5"/>`;
+    s += T(368, 65, `축척 1 : ${ratio.toLocaleString('en-US')}`, `font-size="22" font-weight="900" fill="#b45309" text-anchor="middle"`);
+    s += T(368, 118, '실제 거리', `font-size="17" font-weight="800" fill="#475569" text-anchor="middle"`);
+    s += `<rect x="278" y="130" width="180" height="34" rx="12" fill="#ffffff" stroke="#f59e0b" stroke-width="2.5" stroke-dasharray="6 4"/>`;
+    s += T(368, 154, '? m', `font-size="22" font-weight="900" fill="#b45309" text-anchor="middle"`);
+    return wrap('scaleBar', `0 0 ${W} ${H}`, s, '축척 지도 그림');
+  }
+
   const R = {
     protractor, angle: angleType, angleSplit, triangle, quad, polygon, bargraph, linegraph, transform: transformGrid, table, dotPattern, fraction: fractionBar, decimal: decimalStrips,
-    placeBlocks, bounty, stones, bubble, vault
+    placeBlocks, bounty, stones, bubble, vault,
+    compass: compassCard, magnet: magnetCard, waterStates: waterStatesCard, moonPhases: moonPhasesCard, foodChain: foodChainCard, scaleBar: scaleBarCard
   };
 
   function render(spec) {
@@ -795,6 +931,12 @@
       case 'stones': return stones(spec);
       case 'bubble': return bubble(spec);
       case 'vault': return vault(spec);
+      case 'compass': return compassCard(spec.dir);
+      case 'magnet': return magnetCard(spec.left, spec.right);
+      case 'waterStates': return waterStatesCard(spec);
+      case 'moonPhases': return moonPhasesCard(spec);
+      case 'foodChain': return foodChainCard(spec);
+      case 'scaleBar': return scaleBarCard(spec);
       default: return '';
     }
   }

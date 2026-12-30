@@ -9,8 +9,8 @@
   const rand = Math.random;
   const pick = a => a[Math.floor(rand() * a.length)];
   const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
-  const BIOME_KEYS = ['village', 'desert', 'frost', 'volcano'];
-  const BIDX = { village: 0, desert: 1, frost: 2, volcano: 3 };
+  const BIOME_KEYS = ['village', 'desert', 'frost', 'volcano', 'science', 'heritage', 'library', 'wordcloud'];
+  const BIDX = { village: 0, desert: 1, frost: 2, volcano: 3, science: 4, heritage: 5, library: 6, wordcloud: 7 };
   function angDiff(a, b) { let d = a - b; while (d > Math.PI) d -= TAU; while (d < -Math.PI) d += TAU; return d; }
   function mulberry32(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
   function hash2(x, y) { let h = (x * 374761393 + y * 668265263) ^ 0x5bd1e995; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0); }
@@ -93,7 +93,7 @@
     const gx = Math.floor(px / T), gy = Math.floor(py / T);
     const n = ((hash2(gx * 7 + 11, gy * 13 + 5) % 1000) / 1000 - 0.5) * 0.09;
     let best = 0, bd = 1;
-    for (const k of ['volcano', 'desert', 'frost']) {
+    for (const k of ['volcano', 'desert', 'frost', 'science', 'heritage', 'library', 'wordcloud']) {
       const b = D.BIOMES[k];
       const d = Math.hypot((px - b.cx) / b.rx, (py - b.cy) / b.ry) + n;
       if (d < 1 && d < bd) { bd = d; best = BIDX[k]; }
@@ -106,7 +106,7 @@
     const world = {
       grid: new Uint8Array(W.cols * W.rows),
       props: [], circles: [], rects: [], colGrid: new Map(),
-      spawns: { village: [], desert: [], frost: [], volcano: [] },
+      spawns: { village: [], desert: [], frost: [], volcano: [], science: [], heritage: [], library: [], wordcloud: [] },
       chests: [], altars: [], pads: [], npcs: [], elites: [], bosses: []
     };
     for (let ty = 0; ty < W.rows; ty++) for (let tx = 0; tx < W.cols; tx++) {
@@ -169,7 +169,11 @@
       village: [['tree', 44], ['bush', 24], ['rock', 12], ['flower', 30]],
       desert: [['palm', 22], ['cactus', 24], ['sandrock', 24], ['pillar', 16], ['obelisk', 6], ['bones', 12]],
       frost: [['pine', 42], ['crystal', 24], ['snowrock', 16], ['ice', 10]],
-      volcano: [['obsidian', 26], ['volcanorock', 18], ['lavapool', 10], ['skull', 10]]
+      volcano: [['obsidian', 26], ['volcanorock', 18], ['lavapool', 10], ['skull', 10]],
+      science: [['serverrack', 14], ['hologram', 14], ['beaker', 16], ['teslacoil', 8], ['antenna', 10], ['dataflower', 16]],
+      heritage: [['pagoda', 10], ['statue', 12], ['scrollpillar', 14], ['lantern', 16], ['banner', 14], ['oldtree', 12]],
+      library: [['bookshelf', 16], ['paperlamp', 14], ['inkwell', 14], ['storytree', 14], ['quill', 8], ['bookstack', 14]],
+      wordcloud: [['cloudtower', 12], ['wordballoon', 16], ['hangulblock', 14], ['starflower', 16], ['rainbowarc', 6], ['cloudpuff', 14]]
     };
     const remain = {};
     for (const k of BIOME_KEYS) { remain[k] = {}; plan[k].forEach(([t, n]) => remain[k][t] = n); }
@@ -182,7 +186,9 @@
       const opts = plan[bk].filter(([t]) => remain[bk][t] > 0);
       if (!opts.length) continue;
       const type = opts[Math.floor(R() * opts.length)][0];
-      const rTable = { tree: 28, bush: 18, rock: 22, flower: 0, palm: 24, cactus: 20, sandrock: 26, pillar: 28, obelisk: 24, bones: 0, pine: 26, crystal: 24, snowrock: 24, ice: 0, obsidian: 26, volcanorock: 24, lavapool: 62, skull: 0, lamp: 10 };
+      const rTable = { tree: 28, bush: 18, rock: 22, flower: 0, palm: 24, cactus: 20, sandrock: 26, pillar: 28, obelisk: 24, bones: 0, pine: 26, crystal: 24, snowrock: 24, ice: 0, obsidian: 26, volcanorock: 24, lavapool: 62, skull: 0, lamp: 10,
+        serverrack: 26, hologram: 0, beaker: 18, teslacoil: 24, antenna: 20, dataflower: 0, pagoda: 30, statue: 22, scrollpillar: 26, lantern: 14, banner: 12, oldtree: 24,
+        bookshelf: 26, paperlamp: 14, inkwell: 16, storytree: 28, quill: 0, bookstack: 20, cloudtower: 26, wordballoon: 0, hangulblock: 22, starflower: 0, rainbowarc: 0, cloudpuff: 0 };
       const r = rTable[type];
       if (inAvoid(x, y, r + 30)) continue;
       const minD = type === 'lavapool' ? 190 : (r === 0 ? 60 : 112);
@@ -223,7 +229,7 @@
       const x = clamp(POI.plaza.x + Math.cos(a) * rr, 120, 1560), y = clamp(POI.plaza.y + Math.sin(a) * rr, 1000, 2980);
       if (world.grid[Math.floor(y / W.tile) * W.cols + Math.floor(x / W.tile)] === 0 && freeSpot(x, y, 50)) world.spawns.village.push({ x, y });
     }
-    for (const key of ['desert', 'frost', 'volcano']) {
+    for (const key of ['desert', 'frost', 'volcano', 'science', 'heritage', 'library', 'wordcloud']) {
       const b = D.BIOMES[key];
       let got = 0, tries = 0;
       while (got < 20 && tries < 600) {
@@ -246,7 +252,11 @@
     village: ['#e9f7d3', '#bbf7d0', '#a7f3d0'],
     desert: ['#fde68a', '#fcd34d', '#fef3c7'],
     frost: ['#e0f2fe', '#ffffff', '#bae6fd'],
-    volcano: ['#fdba74', '#f97316', '#fecaca']
+    volcano: ['#fdba74', '#f97316', '#fecaca'],
+    science: ['#cffafe', '#a5f3fc', '#67e8f9'],
+    heritage: ['#fde2c8', '#fbcfe8', '#fef3c7'],
+    library: ['#d1fae5', '#a7f3d0', '#ecfdf5'],
+    wordcloud: ['#ede9fe', '#ddd6fe', '#f5f3ff']
   };
   /* 속도 스티어링: 목표 속도로 부드럽게 가속/감속 */
   function steerVel(o, tvx, tvy, dt, accel) {
@@ -259,6 +269,10 @@
     if (bk === 'volcano') burst(x, y - 2, { count: strong ? 3 : 1, colors: cols, speed: strong ? 95 : 42, life: 0.45, size: strong ? 5 : 3.6, grav: -75, shape: 'dot' });
     else if (bk === 'frost') burst(x, y - 2, { count: strong ? 4 : 1, colors: cols, speed: strong ? 110 : 46, life: 0.42, size: strong ? 5 : 3.6, grav: 28, shape: 'star' });
     else if (bk === 'desert') burst(x, y - 2, { count: strong ? 4 : 1, colors: cols, speed: strong ? 100 : 46, life: 0.42, size: strong ? 6 : 4, grav: 18, shape: 'dot' });
+    else if (bk === 'science') burst(x, y - 2, { count: strong ? 4 : 1, colors: cols, speed: strong ? 100 : 44, life: 0.42, size: strong ? 5 : 3.6, grav: -30, shape: 'star' });
+    else if (bk === 'heritage') burst(x, y - 2, { count: strong ? 4 : 1, colors: cols, speed: strong ? 95 : 42, life: 0.42, size: strong ? 5 : 3.6, grav: 12, shape: 'dot' });
+    else if (bk === 'library') burst(x, y - 2, { count: strong ? 4 : 1, colors: cols, speed: strong ? 95 : 44, life: 0.44, size: strong ? 5 : 3.6, grav: -22, shape: 'star' });
+    else if (bk === 'wordcloud') burst(x, y - 2, { count: strong ? 4 : 1, colors: cols, speed: strong ? 95 : 44, life: 0.46, size: strong ? 5 : 3.6, grav: -30, shape: 'dot' });
     else burst(x, y - 2, { count: strong ? 3 : 1, colors: cols, speed: strong ? 80 : 36, life: 0.32, size: strong ? 5 : 3.6, grav: 8, shape: 'dot' });
   }
 
@@ -450,9 +464,18 @@
   }
   M4.queueQuiz = queueQuiz; M4.gaugeAdd = gaugeAdd;
 
+  function unitsForFilter(filter) {
+    if (!filter || filter === 'all') return Q.UNITS;
+    if (filter === 'math' || filter === 'social' || filter === 'science' || filter === 'korean') {
+      const list = Q.UNITS.filter(u => ((u.subject || 'math') === filter));
+      return list.length ? list : Q.UNITS;
+    }
+    const one = Q.UNITS.filter(u => u.id === filter);
+    return one.length ? one : Q.UNITS;
+  }
   function pickQuestion() {
     const filter = M4.save.unitFilter || 'all';
-    let pool = filter !== 'all' ? Q.UNITS.filter(u => u.id === filter) : Q.UNITS;
+    let pool = unitsForFilter(filter);
     if (!pool.length) pool = Q.UNITS;
     const recent = M4.recentQ;
     let qd = null, unitId = 'u11';
@@ -1104,7 +1127,7 @@
   function enemyAiType(kind, def) {
     if (def.boss) return 'boss';
     if (kind === 'slime' || kind === 'slimeking') return 'hop';
-    if (kind === 'boar' || kind === 'icewolf' || kind === 'firebat') return 'charger';
+    if (kind === 'boar' || kind === 'icewolf' || kind === 'firebat' || kind === 'circuitbat' || kind === 'storyfox') return 'charger';
     if (def.ranged) return 'ranged';
     if (def.elite) return 'elite';
     return 'brute';
@@ -1140,9 +1163,11 @@
   }
   function projKindFor(e) {
     const k = e.kind;
-    if (k === 'wasp') return 'sting';
-    if (k === 'snowman' || k === 'frostsprite' || k === 'frostart' || k === 'icedragon') return 'ice';
-    if (k === 'imp' || k === 'demonking') return 'fire';
+    if (k === 'wasp' || k === 'circuitbat' || k === 'mappixie' || k === 'hangulbee') return 'sting';
+    if (k === 'snowman' || k === 'frostsprite' || k === 'frostart' || k === 'icedragon' || k === 'steamjelly' || k === 'moondragon') return 'ice';
+    if (k === 'imp' || k === 'demonking' || k === 'chronoknight') return 'fire';
+    if (k === 'pageowl' || k === 'storykeeper' || k === 'bookwyrm') return 'orb';
+    if (k === 'wordqueen' || k === 'hangeulking' || k === 'spellspirit') return 'magic';
     return 'rock';
   }
   function enemyShot(e, tx, ty, spd, dmg) {
@@ -1193,6 +1218,56 @@
         radialShot(e, 14, 350, e.atk * 0.65);
         for (let i = 0; i < 6; i++) addTelegraph(tgt.x + (rand() - 0.5) * 500, tgt.y + (rand() - 0.5) * 500, 125, 0.95, e.atk * 0.95, '#f43f5e');
         summonMinions(e, 'imp', 3);
+      }
+      Snd.play('boss');
+    } else if (k === 'moondragon') {
+      /* 달빛 드래곤: 달빛 폭포(예고 원) + 원형 탄막, 2페이즈부터 회로 박쥐 소환 */
+      const n = e.phaseIdx >= 1 ? 5 : 4;
+      for (let i = 0; i < n; i++) {
+        const h = M4.heroes[Math.floor(rand() * Math.max(1, M4.heroes.length))];
+        const bx = h && h.alive ? h.x : e.x, by = h && h.alive ? h.y : e.y;
+        addTelegraph(clamp(bx + (rand() - 0.5) * 220, 60, D.WORLD.w - 60), clamp(by + (rand() - 0.5) * 220, 60, D.WORLD.h - 60), 115, 1.0, e.atk * 0.9, '#c4b5fd');
+      }
+      radialShot(e, e.phaseIdx >= 1 ? 12 : 8, 300, e.atk * 0.65);
+      if (e.phaseIdx >= 2) summonMinions(e, 'circuitbat', 2);
+      Snd.play('boss');
+    } else if (k === 'chronoknight') {
+      /* 시간의 기사: 시계바늘 돌진 예고 + 탄막, 2페이즈부터 토기 병사 소환 */
+      if (e.phaseIdx === 0) {
+        radialShot(e, 8, 320, e.atk * 0.6);
+        addTelegraph(tgt.x, tgt.y, 140, 0.85, e.atk * 1.05, '#fbbf24');
+      } else if (e.phaseIdx === 1) {
+        for (let i = 0; i < 4; i++) addTelegraph(tgt.x + (rand() - 0.5) * 420, tgt.y + (rand() - 0.5) * 420, 120, 1.0, e.atk * 0.9, '#f59e0b');
+        summonMinions(e, 'terracotta', 2);
+      } else {
+        radialShot(e, 14, 350, e.atk * 0.65);
+        for (let i = 0; i < 5; i++) addTelegraph(tgt.x + (rand() - 0.5) * 480, tgt.y + (rand() - 0.5) * 480, 125, 0.95, e.atk * 0.95, '#fbbf24');
+        summonMinions(e, 'terracotta', 3);
+      }
+      Snd.play('boss');
+    } else if (k === 'bookwyrm') {
+      /* 책의 용: 쏟아지는 페이지(예고 원) + 원형 탄막, 2페이즈부터 책벌레 소환 */
+      const n = e.phaseIdx >= 1 ? 5 : 4;
+      for (let i = 0; i < n; i++) {
+        const h = M4.heroes[Math.floor(rand() * Math.max(1, M4.heroes.length))];
+        const bx = h && h.alive ? h.x : e.x, by = h && h.alive ? h.y : e.y;
+        addTelegraph(clamp(bx + (rand() - 0.5) * 220, 60, D.WORLD.w - 60), clamp(by + (rand() - 0.5) * 220, 60, D.WORLD.h - 60), 115, 1.0, e.atk * 0.9, '#6ee7b7');
+      }
+      radialShot(e, e.phaseIdx >= 1 ? 12 : 8, 300, e.atk * 0.65);
+      if (e.phaseIdx >= 2) summonMinions(e, 'bookworm', 2);
+      Snd.play('boss');
+    } else if (k === 'hangeulking') {
+      /* 한글 대왕: 자모 탄막 + 내리치는 글자 예고, 2페이즈부터 맞춤법 정령 소환 */
+      if (e.phaseIdx === 0) {
+        radialShot(e, 9, 320, e.atk * 0.6);
+        addTelegraph(tgt.x, tgt.y, 145, 0.85, e.atk * 1.05, '#c4b5fd');
+      } else if (e.phaseIdx === 1) {
+        for (let i = 0; i < 5; i++) addTelegraph(tgt.x + (rand() - 0.5) * 440, tgt.y + (rand() - 0.5) * 440, 120, 1.0, e.atk * 0.9, '#a78bfa');
+        summonMinions(e, 'spellspirit', 2);
+      } else {
+        radialShot(e, 14, 350, e.atk * 0.65);
+        for (let i = 0; i < 6; i++) addTelegraph(tgt.x + (rand() - 0.5) * 500, tgt.y + (rand() - 0.5) * 500, 125, 0.95, e.atk * 0.95, '#c4b5fd');
+        summonMinions(e, 'spellspirit', 3);
       }
       Snd.play('boss');
     }
@@ -1477,16 +1552,19 @@
     for (const k of BIOME_KEYS) {
       let live = 0;
       for (const e of M4.enemies) if (!e.dead && !e.elite && !e.boss && !e.passive && e.biome === k) live++;
-      const cap = D.BIOMES[k].cap;
+      const bdef = D.BIOMES[k];
+      const cap = bdef.cap;
       if (live >= cap) continue;
       const pts = world.spawns[k]; if (!pts.length) continue;
+      /* 작은 구역(연구소·왕국)은 구역 크기에 맞춰 영웅과의 최소 간격을 줄여 몬스터가 계속 채워지게 */
+      const minHeroD = (bdef.rx && bdef.rx < 900 && bdef.ry < 900) ? Math.max(220, Math.min(bdef.rx, bdef.ry) * 0.55) : 540;
       for (let n = 0; n < 2 && live + n < cap; n++) {
         let pt = null;
         for (let tries = 0; tries < 14; tries++) {
           const c = pick(pts);
           let ok = true;
           let minD = 1e9;
-          for (const h of M4.heroes) { if (!h.alive) continue; const d = Math.hypot(h.x - c.x, h.y - c.y); if (d < minD) minD = d; if (d < 540) { ok = false; break; } }
+          for (const h of M4.heroes) { if (!h.alive) continue; const d = Math.hypot(h.x - c.x, h.y - c.y); if (d < minD) minD = d; if (d < minHeroD) { ok = false; break; } }
           if (!ok || minD > 2200) continue;
           pt = c; break;
         }
@@ -1544,16 +1622,21 @@
       if (active && active.alive && Math.hypot(active.x - n.x, active.y - n.y) < 115) { M4.nearNpc = n; break; }
     }
     /* 지역 판정 */
-    if (active && active.alive) {
-      const W = D.WORLD;
-      const gx = clamp(Math.floor(active.x / W.tile), 0, W.cols - 1), gy = clamp(Math.floor(active.y / W.tile), 0, W.rows - 1);
-      const idx = world.grid[gy * W.cols + gx];
-      if (idx !== M4.regionIdx) {
-        const first = M4.regionIdx === -1;
-        M4.regionIdx = idx;
-        M4.regionKey = BIOME_KEYS[idx];
-        if (!first && global.M4UI) M4UI.regionBanner(D.BIOMES[BIOME_KEYS[idx]]);
-      }
+    updateRegion();
+  }
+
+  /* 현재 서 있는 타일의 바이옴(지역)을 갱신 — 호스트·게스트 모두 사용 */
+  function updateRegion() {
+    const active = M4.heroes[M4.active];
+    if (!active || !active.alive || !M4.world) return;
+    const W = D.WORLD;
+    const gx = clamp(Math.floor(active.x / W.tile), 0, W.cols - 1), gy = clamp(Math.floor(active.y / W.tile), 0, W.rows - 1);
+    const idx = M4.world.grid[gy * W.cols + gx];
+    if (idx !== M4.regionIdx) {
+      const first = M4.regionIdx === -1;
+      M4.regionIdx = idx;
+      M4.regionKey = BIOME_KEYS[idx];
+      if (!first && global.M4UI) M4UI.regionBanner(D.BIOMES[BIOME_KEYS[idx]]);
     }
   }
 
@@ -2058,6 +2141,7 @@
     const hero = M4.heroes[M4.active];
     if (hero && !hero.alive) hero.flash = Math.max(0, hero.flash - dt);
     updateActive(dt);
+    updateRegion();
     if (global.M4Net) { M4Net.guestUpdate(dt); M4Net.tick(dt); }
     updateAfter(dt);
     updateEffects(dt);

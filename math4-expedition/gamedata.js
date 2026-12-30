@@ -205,6 +205,22 @@
     volcano: {
       id: 'volcano', name: '용암 마왕의 성', short: '용암 성', icon: '🌋', color: '#fb7185',
       cx: 4480, cy: 1650, rx: 720, ry: 1450, cap: 12, enemies: ['imp', 'firebat', 'lavagolem'], elite: 'flameknight', boss: 'demonking'
+    },
+    science: {
+      id: 'science', name: '별빛 과학 연구소', short: '연구소', icon: '🔬', color: '#22d3ee',
+      cx: 5820, cy: 790, rx: 560, ry: 700, cap: 10, enemies: ['magnetbot', 'steamjelly', 'circuitbat'], elite: 'magnetgolem', boss: 'moondragon'
+    },
+    heritage: {
+      id: 'heritage', name: '헤리티지 왕국', short: '왕국', icon: '🏛️', color: '#f59e0b',
+      cx: 5820, cy: 2410, rx: 560, ry: 700, cap: 10, enemies: ['mappixie', 'terracotta', 'brushgolem'], elite: 'mapguardian', boss: 'chronoknight'
+    },
+    library: {
+      id: 'library', name: '이야기 도서관 숲', short: '도서관', icon: '📚', color: '#34d399',
+      cx: 7420, cy: 790, rx: 540, ry: 690, cap: 10, enemies: ['bookworm', 'storyfox', 'pageowl'], elite: 'storykeeper', boss: 'bookwyrm'
+    },
+    wordcloud: {
+      id: 'wordcloud', name: '낱말 구름 성', short: '구름 성', icon: '☁️', color: '#a78bfa',
+      cx: 7420, cy: 2410, rx: 540, ry: 690, cap: 10, enemies: ['wordpuff', 'hangulbee', 'spellspirit'], elite: 'wordqueen', boss: 'hangeulking'
     }
   };
 
@@ -222,20 +238,44 @@
     imp:      { name: '불꽃 임프', hp: 210, atk: 22, spd: 130, r: 24, xp: 42, coin: 24, gem: 0.06, aggro: 380, range: 270, atkCd: 1.9, windup: 0.40, ranged: true, projSpd: 300, color: '#f87171' },
     firebat:  { name: '화염 박쥐', hp: 185, atk: 20, spd: 190, r: 22, xp: 40, coin: 22, gem: 0.05, aggro: 400, range: 50, atkCd: 1.1, windup: 0.25, color: '#c084fc' },
     lavagolem:{ name: '용암 골렘', hp: 320, atk: 26, spd: 76, r: 38, xp: 58, coin: 34, gem: 0.08, aggro: 340, range: 70, atkCd: 1.9, windup: 0.55, color: '#f97316' },
+    /* 🔬 별빛 과학 연구소 */
+    magnetbot: { name: '자석 로봇', hp: 220, atk: 22, spd: 120, r: 24, xp: 44, coin: 24, gem: 0.06, aggro: 360, range: 52, atkCd: 1.3, windup: 0.32, color: '#22d3ee' },
+    steamjelly:{ name: '증기 젤리', hp: 230, atk: 24, spd: 102, r: 26, xp: 46, coin: 25, gem: 0.06, aggro: 360, range: 250, atkCd: 1.9, windup: 0.36, ranged: true, projSpd: 300, color: '#bae6fd' },
+    circuitbat:{ name: '회로 박쥐', hp: 200, atk: 21, spd: 186, r: 22, xp: 42, coin: 23, gem: 0.05, aggro: 400, range: 50, atkCd: 1.15, windup: 0.26, color: '#67e8f9' },
+    /* 🏛️ 헤리티지 왕국 */
+    mappixie:  { name: '지도 요정', hp: 215, atk: 22, spd: 136, r: 22, xp: 44, coin: 24, gem: 0.06, aggro: 360, range: 250, atkCd: 1.7, windup: 0.36, ranged: true, projSpd: 310, color: '#f472b6' },
+    terracotta:{ name: '토기 병사', hp: 260, atk: 25, spd: 92, r: 27, xp: 48, coin: 26, gem: 0.06, aggro: 340, range: 56, atkCd: 1.45, windup: 0.38, color: '#c2703d' },
+    brushgolem:{ name: '먹붓 골렘', hp: 340, atk: 28, spd: 80, r: 36, xp: 58, coin: 33, gem: 0.07, aggro: 340, range: 68, atkCd: 1.8, windup: 0.5, color: '#475569' },
+    /* 📚 이야기 도서관 숲 */
+    bookworm:  { name: '책벌레', hp: 245, atk: 24, spd: 112, r: 25, xp: 46, coin: 25, gem: 0.06, aggro: 360, range: 54, atkCd: 1.35, windup: 0.32, color: '#34d399' },
+    storyfox:  { name: '이야기 여우', hp: 235, atk: 23, spd: 174, r: 24, xp: 46, coin: 25, gem: 0.06, aggro: 390, range: 52, atkCd: 1.2, windup: 0.28, color: '#fb923c' },
+    pageowl:   { name: '종이 부엉이', hp: 215, atk: 23, spd: 116, r: 26, xp: 45, coin: 25, gem: 0.05, aggro: 370, range: 260, atkCd: 1.8, windup: 0.36, ranged: true, projSpd: 300, color: '#fde68a' },
+    /* ☁️ 낱말 구름 성 */
+    wordpuff:  { name: '낱말 구름', hp: 240, atk: 24, spd: 100, r: 26, xp: 46, coin: 25, gem: 0.06, aggro: 360, range: 56, atkCd: 1.4, windup: 0.34, color: '#e0e7ff' },
+    hangulbee: { name: '한글 꿀벌', hp: 205, atk: 22, spd: 158, r: 21, xp: 44, coin: 24, gem: 0.05, aggro: 390, range: 255, atkCd: 1.7, windup: 0.3, ranged: true, projSpd: 320, color: '#fbbf24' },
+    spellspirit:{ name: '맞춤법 정령', hp: 255, atk: 25, spd: 118, r: 24, xp: 47, coin: 26, gem: 0.06, aggro: 370, range: 54, atkCd: 1.3, windup: 0.32, color: '#c4b5fd' },
     /* 엘리트 (방어막 보유) */
     slimeking:    { name: '왕 슬라임', hp: 420, atk: 14, spd: 82, r: 46, xp: 90, coin: 60, gem: 2, aggro: 330, range: 72, atkCd: 1.5, windup: 0.5, elite: true, shield: true, color: '#22c55e' },
     scorpionqueen:{ name: '전갈 여왕', hp: 950, atk: 28, spd: 122, r: 48, xp: 220, coin: 130, gem: 3, aggro: 360, range: 74, atkCd: 1.4, windup: 0.4, elite: true, shield: true, color: '#b45309' },
     frostart:     { name: '서리 여왕 정령', hp: 1500, atk: 34, spd: 130, r: 50, xp: 320, coin: 190, gem: 5, aggro: 380, range: 300, atkCd: 1.8, windup: 0.4, ranged: true, projSpd: 300, elite: true, shield: true, color: '#38bdf8' },
     flameknight:  { name: '화염 기사', hp: 2300, atk: 42, spd: 146, r: 50, xp: 440, coin: 280, gem: 8, aggro: 400, range: 80, atkCd: 1.3, windup: 0.38, elite: true, shield: true, color: '#ef4444' },
+    magnetgolem:  { name: '자석 골렘', hp: 2100, atk: 40, spd: 120, r: 50, xp: 420, coin: 260, gem: 7, aggro: 380, range: 78, atkCd: 1.35, windup: 0.4, elite: true, shield: true, color: '#0ea5e9' },
+    mapguardian:  { name: '지도 수호자', hp: 2300, atk: 42, spd: 128, r: 50, xp: 450, coin: 280, gem: 8, aggro: 380, range: 290, atkCd: 1.7, windup: 0.4, ranged: true, projSpd: 310, elite: true, shield: true, color: '#f59e0b' },
+    storykeeper:  { name: '이야기 사서', hp: 2200, atk: 41, spd: 124, r: 50, xp: 430, coin: 270, gem: 7, aggro: 380, range: 285, atkCd: 1.75, windup: 0.4, ranged: true, projSpd: 300, elite: true, shield: true, color: '#34d399' },
+    wordqueen:    { name: '낱말 여왕', hp: 2400, atk: 43, spd: 122, r: 50, xp: 460, coin: 290, gem: 8, aggro: 380, range: 78, atkCd: 1.35, windup: 0.4, elite: true, shield: true, color: '#a78bfa' },
     /* 보스 (단계별 방어막) */
     goldgolem: { name: '황금 사막 골렘', hp: 3600, atk: 40, spd: 72, r: 76, xp: 900, coin: 600, gem: 15, aggro: 620, range: 110, atkCd: 1.9, windup: 0.6, boss: true, phases: [1, 0.66, 0.33], color: '#eab308' },
     icedragon: { name: '서리 드래곤', hp: 5400, atk: 50, spd: 96, r: 78, xp: 1400, coin: 900, gem: 22, aggro: 660, range: 130, atkCd: 1.7, windup: 0.55, boss: true, ranged: true, projSpd: 320, phases: [1, 0.66, 0.33], color: '#7dd3fc' },
     demonking: { name: '용암 마왕', hp: 9500, atk: 62, spd: 108, r: 84, xp: 2600, coin: 1600, gem: 40, aggro: 720, range: 130, atkCd: 1.6, windup: 0.5, boss: true, phases: [1, 0.6, 0.3], color: '#f43f5e' },
+    moondragon:{ name: '달빛 드래곤', hp: 8200, atk: 56, spd: 104, r: 78, xp: 2100, coin: 1300, gem: 32, aggro: 680, range: 130, atkCd: 1.65, windup: 0.55, boss: true, ranged: true, projSpd: 320, phases: [1, 0.66, 0.33], color: '#a78bfa' },
+    chronoknight:{ name: '시간의 기사', hp: 8800, atk: 60, spd: 116, r: 82, xp: 2400, coin: 1500, gem: 36, aggro: 700, range: 125, atkCd: 1.55, windup: 0.5, boss: true, phases: [1, 0.66, 0.33], color: '#fbbf24' },
+    bookwyrm:  { name: '책의 용', hp: 9200, atk: 58, spd: 100, r: 80, xp: 2500, coin: 1500, gem: 34, aggro: 690, range: 130, atkCd: 1.7, windup: 0.55, boss: true, ranged: true, projSpd: 320, phases: [1, 0.66, 0.33], color: '#34d399' },
+    hangeulking:{ name: '한글 대왕', hp: 9600, atk: 62, spd: 110, r: 84, xp: 2700, coin: 1700, gem: 40, aggro: 710, range: 128, atkCd: 1.6, windup: 0.5, boss: true, phases: [1, 0.6, 0.3], color: '#a78bfa' },
     dummy:     { name: '허수아비', hp: 99999, atk: 0, spd: 0, r: 30, xp: 0, coin: 0, gem: 0, aggro: 0, range: 0, atkCd: 99, windup: 1, passive: true, color: '#d97706' }
   };
 
   /* ------------------------------------------------------------- 월드 */
-  const WORLD = { w: 5120, h: 3200, tile: 80, cols: 64, rows: 40 };
+  const WORLD = { w: 8000, h: 3200, tile: 80, cols: 100, rows: 40 };
   const START = { x: 760, y: 1930 };
 
   const POI = {
@@ -251,29 +291,53 @@
       { id: 'pad-volcano', x: 1120, y: 2090, to: { x: 3960, y: 1650 }, label: '용암 성', icon: '🌋', color: '#fb7185' },
       { id: 'pad-home-d', x: 1800, y: 2520, to: { x: 760, y: 1950 },  label: '마을', icon: '🏠', color: '#4ade80' },
       { id: 'pad-home-f', x: 1800, y: 760,  to: { x: 760, y: 1780 },  label: '마을', icon: '🏠', color: '#4ade80' },
-      { id: 'pad-home-v', x: 3960, y: 1610, to: { x: 760, y: 1860 },  label: '마을', icon: '🏠', color: '#4ade80' }
+      { id: 'pad-home-v', x: 3960, y: 1610, to: { x: 760, y: 1860 },  label: '마을', icon: '🏠', color: '#4ade80' },
+      { id: 'pad-science', x: 1200, y: 1400, to: { x: 5460, y: 790 },  label: '연구소', icon: '🔬', color: '#22d3ee' },
+      { id: 'pad-heritage', x: 760, y: 2380, to: { x: 5460, y: 2410 }, label: '왕국', icon: '🏛️', color: '#f59e0b' },
+      { id: 'pad-home-sci', x: 5400, y: 1050, to: { x: 760, y: 1900 }, label: '마을', icon: '🏠', color: '#4ade80' },
+      { id: 'pad-home-her', x: 5400, y: 2670, to: { x: 760, y: 1900 }, label: '마을', icon: '🏠', color: '#4ade80' },
+      { id: 'pad-library', x: 1200, y: 1700, to: { x: 7020, y: 790 }, label: '도서관 숲', icon: '📚', color: '#34d399' },
+      { id: 'pad-wordcloud', x: 1060, y: 2200, to: { x: 7020, y: 2410 }, label: '구름 성', icon: '☁️', color: '#a78bfa' },
+      { id: 'pad-home-lib', x: 6900, y: 1050, to: { x: 760, y: 1900 }, label: '마을', icon: '🏠', color: '#4ade80' },
+      { id: 'pad-home-wc', x: 6900, y: 2670, to: { x: 760, y: 1900 }, label: '마을', icon: '🏠', color: '#4ade80' }
     ],
     chests: [
       { x: 2120, y: 2160 }, { x: 2680, y: 2880 }, { x: 3200, y: 2200 }, { x: 2260, y: 2760 },
       { x: 2020, y: 480 },  { x: 2620, y: 1120 }, { x: 3220, y: 800 },  { x: 2380, y: 1000 },
-      { x: 4080, y: 1240 }, { x: 4360, y: 2320 }, { x: 4960, y: 900 },  { x: 4920, y: 2520 }
+      { x: 4080, y: 1240 }, { x: 4360, y: 2320 }, { x: 4960, y: 900 },  { x: 4920, y: 2520 },
+      { x: 5560, y: 320 },  { x: 6160, y: 460 },  { x: 6120, y: 1250 }, { x: 5480, y: 1260 },
+      { x: 5560, y: 1960 }, { x: 6180, y: 2020 }, { x: 6160, y: 2560 }, { x: 5520, y: 2820 },
+      { x: 7180, y: 330 },  { x: 7760, y: 470 },  { x: 7720, y: 1240 }, { x: 7060, y: 1260 },
+      { x: 7160, y: 1960 }, { x: 7780, y: 2040 }, { x: 7760, y: 2560 }, { x: 7100, y: 2840 }
     ],
     altars: [
       { x: 1460, y: 1700, biome: 'village' },
       { x: 2440, y: 2020, biome: 'desert' },
       { x: 2360, y: 1180, biome: 'frost' },
-      { x: 4160, y: 2120, biome: 'volcano' }
+      { x: 4160, y: 2120, biome: 'volcano' },
+      { x: 5680, y: 900, biome: 'science' },
+      { x: 5680, y: 2300, biome: 'heritage' },
+      { x: 7280, y: 900, biome: 'library' },
+      { x: 7280, y: 2300, biome: 'wordcloud' }
     ],
     elites: [
       { kind: 'slimeking', x: 1320, y: 1380, biome: 'village' },
       { kind: 'scorpionqueen', x: 2960, y: 2860, biome: 'desert' },
       { kind: 'frostart', x: 2960, y: 520, biome: 'frost' },
-      { kind: 'flameknight', x: 4180, y: 880, biome: 'volcano' }
+      { kind: 'flameknight', x: 4180, y: 880, biome: 'volcano' },
+      { kind: 'magnetgolem', x: 6070, y: 960, biome: 'science' },
+      { kind: 'mapguardian', x: 6070, y: 2240, biome: 'heritage' },
+      { kind: 'storykeeper', x: 7670, y: 960, biome: 'library' },
+      { kind: 'wordqueen', x: 7670, y: 2240, biome: 'wordcloud' }
     ],
     bosses: [
       { kind: 'goldgolem', x: 3400, y: 2600, biome: 'desert', arena: 300 },
       { kind: 'icedragon', x: 3400, y: 620, biome: 'frost', arena: 320 },
-      { kind: 'demonking', x: 4750, y: 1650, biome: 'volcano', arena: 400 }
+      { kind: 'demonking', x: 4750, y: 1650, biome: 'volcano', arena: 400 },
+      { kind: 'moondragon', x: 5980, y: 330, biome: 'science', arena: 300 },
+      { kind: 'chronoknight', x: 5980, y: 2880, biome: 'heritage', arena: 320 },
+      { kind: 'bookwyrm', x: 7580, y: 330, biome: 'library', arena: 300 },
+      { kind: 'hangeulking', x: 7580, y: 2880, biome: 'wordcloud', arena: 320 }
     ],
     /* 용암 성 외벽 (서쪽 입구가 열려 있음) */
     walls: [

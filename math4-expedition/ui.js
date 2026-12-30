@@ -9,7 +9,7 @@
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
   let el = {};
-  const startState = { profiles: [], partySize: 3, unitFilter: 'all', ai: true, sound: true };
+  const startState = { profiles: [], partySize: 3, subject: 'all', unitFilter: 'all', ai: true, sound: true };
   let quiz = null;
   let shopTab = 'cos', shopNpc = null, lastBox = null, lastShopTabShown = null;
 
@@ -93,18 +93,117 @@
       box.appendChild(card);
     });
   }
+  /* ============================================================ 과목 선택 · 과목별 정답률 */
+  const SUBJ_ORDER = ['math', 'social', 'science', 'korean'];
+  const SUBJ_META = { math: { icon: '🔢', name: '수학' }, social: { icon: '🌍', name: '사회' }, science: { icon: '🔬', name: '과학' }, korean: { icon: '📖', name: '국어' } };
+  const SUBJ_IDS = ['all', 'math', 'social', 'science', 'korean'];
+  function unitSubject(u) { return (u && u.subject) || 'math'; }
+  function filterSubject(filter) {
+    if (filter === 'math' || filter === 'social' || filter === 'science' || filter === 'korean') return filter;
+    const u = Q.UNIT_MAP[filter];
+    return u ? unitSubject(u) : 'all';
+  }
+  function subjectAcc() {
+    const out = { math: { a: 0, c: 0 }, social: { a: 0, c: 0 }, science: { a: 0, c: 0 }, korean: { a: 0, c: 0 } };
+    const units = (M4.save && M4.save.stats && M4.save.stats.units) || {};
+    for (const id in units) {
+      const st = units[id]; const s = filterSubject(id);
+      if (out[s]) { out[s].a += st.a || 0; out[s].c += st.c || 0; }
+    }
+    return out;
+  }
+  function subjectStatsHTML() {
+    const acc = subjectAcc(); let ta = 0, tc = 0;
+    const cards = SUBJ_ORDER.map(s => {
+      const a = acc[s].a, c = acc[s].c; ta += a; tc += c;
+      const pct = a ? Math.round(c / a * 100) : null;
+      const m = SUBJ_META[s];
+        return `<div class="ss-card ${s}" data-subject-stat="${s}"><span class="ss-name">${m.icon} ${m.name}</span><b class="ss-pct">${pct === null ? '—' : pct + '%'}</b><i class="ss-bar"><em style="width:${pct === null ? 0 : pct}%"></em></i><small>${a ? c + '/' + a + '문제' : '아직 기록 없음'}</small></div>`;
+    }).join('');
+    const tot = ta ? Math.round(tc / ta * 100) + '%' : '—';
+    return `<div class="ss-title">📊 내 과목별 정답률 <small>퀴즈를 풀수록 쌓여요 · 전체 ${tot} (${ta ? tc + '/' + ta : '0문제'})</small></div><div class="ss-row">${cards}</div>`;
+  }
+  function renderSubjectStats() {
+    const box = $('#subjectStats'); if (!box) return;
+    const html = subjectStatsHTML();
+    if (box._html !== html) { box._html = html; box.innerHTML = html; }
+  }
+  function updateSubjChip() {
+    const chip = $('#subjChip'); if (!chip) return;
+    const acc = subjectAcc();
+    const txt = '📊 ' + SUBJ_ORDER.map(s => SUBJ_META[s].icon + (acc[s].a ? Math.round(acc[s].c / acc[s].a * 100) + '%' : '-')).join(' ');
+    if (chip._txt !== txt) { chip._txt = txt; chip.textContent = txt; }
+  }
+  function rebuildUnitSelect() {
+    const sel = $('#optUnit'); if (!sel) return;
+    const subj = startState.subject || 'all';
+    const units = Q.unitsOfSubject ? Q.unitsOfSubject(subj) : Q.UNITS.filter(u => subj === 'all' || unitSubject(u) === subj);
+    const counts = { math: 0, social: 0, science: 0, korean: 0 };
+    Q.UNITS.forEach(u => { counts[unitSubject(u)] = (counts[unitSubject(u)] || 0) + 1; });
+    const allN = Q.UNITS.length;
+    const headLabel = subj === 'all' ? `🌈 전체 믹스 (${allN}단원 · 수학+사회+과학+국어)`
+      : subj === 'math' ? `🔢 수학 전체 랜덤 (${counts.math}단원)`
+      : subj === 'social' ? `🌍 사회 전체 랜덤 (${counts.social}단원)`
+      : subj === 'science' ? `🔬 과학 전체 랜덤 (${counts.science}단원)`
+      : `📖 국어 전체 랜덤 (${counts.korean}단원)`;
+    let html = `<option value="${subj}">${esc(headLabel)}</option>`;
+    if (subj === 'all') {
+      const groups = [['math', '🔢 수학 4학년'], ['social', '🌍 사회 4학년'], ['science', '🔬 과학 4학년'], ['korean', '📖 국어 4학년']];
+      groups.forEach(([sk, label]) => {
+        html += `<optgroup label="${label}">` + units.filter(u => unitSubject(u) === sk).map(u => `<option value="${u.id}">${u.icon} ${esc((u.grade ? u.grade + ' · ' : '') + u.name)}</option>`).join('') + '</optgroup>';
+      });
+    } else {
+      html += units.map(u => `<option value="${u.id}">${u.icon} ${esc((u.grade ? u.grade + ' · ' : '') + u.name)}</option>`).join('');
+    }
+    sel.innerHTML = html;
+    const ids = new Set(units.map(u => u.id));
+    if (startState.unitFilter !== subj && !ids.has(startState.unitFilter)) startState.unitFilter = subj;
+    sel.value = startState.unitFilter;
+    if (!sel.value) { sel.value = subj; startState.unitFilter = subj; }
+  }
+  function syncSubjectUI() {
+    const subj = startState.subject || 'all';
+    $$('#subjectSeg .subj-btn').forEach(b => { const on = b.dataset.subject === subj; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+    const hint = $('#subjectHint');
+    if (hint) hint.textContent = subj === 'all' ? '🌈 전체 믹스 — 수학 12 + 사회 6 + 과학 9 + 국어 17 = 44단원 랜덤 출제!'
+      : subj === 'math' ? '🔢 수학 12단원 — 큰 수부터 평면도형의 이동까지!'
+      : subj === 'social' ? '🌍 사회 6단원 — 지도·국가유산·경제·민주주의·지역 문제·다양한 환경!'
+      : subj === 'science' ? '🔬 과학 8단원 + 안전하게 탐구하기 — 자석부터 기후변화까지!'
+      : '📖 국어 17단원 — 독서·매체단원까지, 낱말풀이와 상상의 글쓰기 포함!';
+  }
+  function commitFilter() {
+    M4.save.subject = startState.subject;
+    M4.save.unitFilter = startState.unitFilter;
+    try { M4.persist(); } catch (e) { }
+  }
+  function setSubject(subj) {
+    if (!SUBJ_IDS.includes(subj) || subj === startState.subject) return;
+    startState.subject = subj;
+    if (subj === 'all') { if (filterSubject(startState.unitFilter) !== 'all') startState.unitFilter = 'all'; }
+    else if (filterSubject(startState.unitFilter) !== subj) startState.unitFilter = subj;
+    Snd.init(); Snd.play('ui');
+    rebuildUnitSelect(); syncSubjectUI(); commitFilter(); syncPartyUI();
+  }
+
   function initStart() {
     startState.profiles = M4.save.profiles.slice(0, 3).map(p => ({ name: p.name, cls: p.cls }));
     while (startState.profiles.length < 3) startState.profiles.push({ name: ['지우', '민준', '서연'][startState.profiles.length], cls: ['knight', 'mage', 'archer'][startState.profiles.length] });
     startState.partySize = [1, 2, 3].includes(Number(M4.save.partySize)) ? Number(M4.save.partySize) : 3;
     startState.unitFilter = M4.save.unitFilter || 'all';
+    const subjOk = SUBJ_IDS.includes(M4.save.subject) ? M4.save.subject : filterSubject(startState.unitFilter);
+    startState.subject = subjOk || 'all';
     startState.ai = M4.save.partyAI !== false;
     startState.sound = M4.save.sound !== false;
+    rebuildUnitSelect();
+    syncSubjectUI();
+    renderSubjectStats();
+    $$('#subjectSeg .subj-btn').forEach(b => { b.onclick = () => setSubject(b.dataset.subject); });
     const sel = $('#optUnit');
-    sel.innerHTML = '<option value="all">🌈 4학년 전체 랜덤 (12단원)</option>' + Q.UNITS.map(u => `<option value="${u.id}">${u.icon} ${esc(u.name)}</option>`).join('');
-    sel.value = startState.unitFilter;
-    if (!sel.value) { sel.value = 'all'; startState.unitFilter = 'all'; }
-    sel.onchange = () => { startState.unitFilter = sel.value; Snd.play('ui'); };
+    sel.onchange = () => {
+      startState.unitFilter = sel.value;
+      startState.subject = filterSubject(sel.value);
+      rebuildUnitSelect(); syncSubjectUI(); commitFilter(); Snd.play('ui');
+    };
     syncToggles();
     renderSlotCards();
     syncPartyUI();
@@ -190,6 +289,7 @@
   }
   function updateHud() {
     if (!M4.save) return;
+    updateSubjChip();
     const s = M4.save;
     $('#lvBadge').textContent = 'Lv.' + s.level;
     const need = D.XP_NEED(s.level);
@@ -213,6 +313,7 @@
   }
   function tickHud() {
     if (M4.screen !== 'play' || !M4.save) return;
+    updateSubjChip();
     const s = M4.save;
     const chips = $$('#heroChips .hero-chip');
     for (let i = 0; i < chips.length; i++) {
@@ -707,8 +808,10 @@
     buildChips, startGame, startGuestPlay, isTouchUI,
     updateSuperBtn: () => { const b = $('#superBtn'); if (b) b.classList.toggle('hidden', !(M4.superReady && M4.screen === 'play' && !isBlocking())); },
     isQuizOpen: () => !!quiz, getShopTab: () => shopTab,
+    subjectAcc: () => { const a = subjectAcc(); return { math: a.math.a ? Math.round(a.math.c / a.math.a * 100) : null, social: a.social.a ? Math.round(a.social.c / a.social.a * 100) : null, science: a.science.a ? Math.round(a.science.c / a.science.a * 100) : null, counts: a }; },
+    setSubjectForTest: (s) => { setSubject(s); },
     _debug: {
-      openShop, startGame, setStartState: () => startState,
+      openShop, startGame, setStartState: () => startState, renderSubjectStats,
       unlockQuizNow: () => { if (quiz && quiz.lockTimer) { clearTimeout(quiz.lockTimer); quiz.lockTimer = null; quiz.locked = false; $$('#qChoices .choice-btn').forEach(b => b.disabled = false); const i = $('#ansInput'), s = $('#btnSubmit'); if (i) i.disabled = false; if (s) s.disabled = false; $$('#qWidget .pad-key').forEach(b => b.disabled = false); const c = $('#quizCard'); if (c) c.classList.remove('q-locked'); const le = $('#qLock'); if (le) le.classList.add('hidden'); } },
       closeQuizNow: () => { if (quiz && quiz.lockTimer) clearTimeout(quiz.lockTimer); quiz = null; el.quizOverlay.classList.add('hidden'); const c = $('#quizCard'); if (c) c.classList.remove('q-locked', 'q-ready'); const le = $('#qLock'); if (le) le.classList.add('hidden'); },
       getQuiz: () => quiz ? { type: quiz.q.type, answer: quiz.q.answer, choices: quiz.q.choices || null, id: quiz.q.id, text: quiz.q.text, trigger: quiz.item.trigger, unit: quiz.q.unit, answered: quiz.answered, correct: quiz.correct, locked: !!quiz.locked, enemyUid: quiz.item.enemy ? quiz.item.enemy.uid : (quiz.item.enemyUid !== undefined ? quiz.item.enemyUid : null), chestIdx: quiz.item.chestIdx !== undefined ? quiz.item.chestIdx : null, altarIdx: quiz.item.altarIdx !== undefined ? quiz.item.altarIdx : null, enemy: quiz.item.enemy ? { kind: quiz.item.enemy.kind, x: Math.round(quiz.item.enemy.x), y: Math.round(quiz.item.enemy.y) } : null, chest: !!quiz.item.chest, altar: !!quiz.item.altar } : null
