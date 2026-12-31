@@ -86,6 +86,8 @@
       merged.freePullDay = typeof s.freePullDay === 'string' ? s.freePullDay : '';
       /* ---- 펫 시스템 마이그레이션 (예전 세이브 호환) ---- */
       merged.petLv = (s && s.petLv && typeof s.petLv === 'object') ? Object.assign({}, s.petLv) : {};
+      /* v21: 펫 레벨도 1~최고 레벨 정수로 정리 (위의 클램프가 아래 재할당에 덮여 무효가 되던 순서 버그 수정) */
+      for (const id in merged.petLv) merged.petLv[id] = Math.max(1, Math.min((D.PET_LV && D.PET_LV.max) || 20, Math.floor(Number(merged.petLv[id]) || 1)));
       merged.petEggPity = Math.max(0, Number(s.petEggPity) || 0);
       merged.petEggTotal = Math.max(0, Number(s.petEggTotal) || 0);
       if (!Array.isArray(merged.owned.pet)) merged.owned.pet = ['p0', 'p5'];
@@ -2919,6 +2921,18 @@
   M4.grantCoins = function (n) { const c = Math.round(Number(n) || 0); if (c <= 0) return 0; M4.save.coins = nat(M4.save.coins) + c; M4._dirty = true; return c; };
   M4.grantShards = function (n) { const sh = Math.round(Number(n) || 0); if (sh <= 0) return 0; M4.save.shards = nat(M4.save.shards) + sh; M4._dirty = true; return sh; };
   M4.afford = function (price) { price = price || {}; return nat(M4.save.coins) >= Math.round(price.coins || 0) && nat(M4.save.gems) >= Math.round(price.gems || 0) && nat(M4.save.shards) >= Math.round(price.shards || 0); };
+  /* v21: 부족한 재화를 '현재 X / 필요 Y'로 정확히 알려 주는 문구 — 상점 버튼·뽑기 토스트 공용 */
+  M4.lackText = function (price) {
+    price = price || {};
+    const c = nat(M4.save.coins), g = nat(M4.save.gems), sh = nat(M4.save.shards);
+    const parts = [];
+    if (price.coins && c < Math.round(price.coins)) parts.push(['🪙 코인', c, Math.round(price.coins)]);
+    if (price.gems && g < Math.round(price.gems)) parts.push(['💎 보석', g, Math.round(price.gems)]);
+    if (price.shards && sh < Math.round(price.shards)) parts.push(['⭐ 별조각', sh, Math.round(price.shards)]);
+    if (!parts.length) return '';
+    if (parts.length === 1) return parts[0][0] + '이 부족해요! (현재 ' + parts[0][1] + ' / 필요 ' + parts[0][2] + ')';
+    return parts.map(a => a[0] + ' ' + a[1] + '/' + a[2]).join(' · ') + '이 부족해요!';
+  };
   M4.pay = function (price) {
     if (gachaBusy()) return false;
     if (!M4.afford(price)) return false;
@@ -2979,7 +2993,7 @@
       Snd.play('wrong'); return false;
     }
     const price = M4.priceOf(cat, id);
-    if (!M4.pay(price)) { if (global.M4UI) M4UI.toast('🪙 코인이나 💎 보석이 부족해요!', 'warn'); Snd.play('wrong'); return false; }
+    if (!M4.pay(price)) { if (global.M4UI) M4UI.toast(M4.lackText(price) || '🪙 코인이나 💎 보석이 부족해요!', 'warn'); Snd.play('wrong'); return false; }
     owned.push(id);
     if (cat === 'pet') { M4.save.petLv = M4.save.petLv || {}; if (!M4.save.petLv[id]) M4.save.petLv[id] = 1; }
     M4.equipItem(cat, id, true);
@@ -2999,7 +3013,7 @@
   M4.buySkill = function (id) {
     const sk = D.SKILLS[id]; if (!sk || sk.free) return false;
     if (M4.save.owned.skills.includes(id)) { return M4.equipSkill(id); }
-    if (!M4.pay(sk.price)) { if (global.M4UI) M4UI.toast('🪙 코인이나 💎 보석이 부족해요!', 'warn'); Snd.play('wrong'); return false; }
+    if (!M4.pay(sk.price)) { if (global.M4UI) M4UI.toast(M4.lackText(sk.price) || '🪙 코인이나 💎 보석이 부족해요!', 'warn'); Snd.play('wrong'); return false; }
     M4.save.owned.skills.push(id); M4.save.skillSlot = id;
     Snd.play('buy');
     if (global.M4UI) { M4UI.toast('🔮 ' + sk.icon + ' ' + sk.name + ' 습득 & E 슬롯 장착!', 'good'); M4UI.refreshShop(); }
@@ -3030,7 +3044,7 @@
     if (lv >= D.ENHANCE.max) { if (global.M4UI) M4UI.toast('✨ 이미 최고 강화(+' + D.ENHANCE.max + ')예요!', 'good'); return null; }
     const cost = D.ENHANCE.cost(lv);
     if (nat(M4.save.coins) < cost.coins || nat(M4.save.shards) < cost.shards) {
-      if (global.M4UI) M4UI.toast('🪙 코인(필요 ' + cost.coins + ')이나 ⭐ 별조각(필요 ' + cost.shards + ')이 부족해요!', 'warn');
+      if (global.M4UI) M4UI.toast(M4.lackText(cost) || ('🪙 코인(필요 ' + cost.coins + ')이나 ⭐ 별조각(필요 ' + cost.shards + ')이 부족해요!'), 'warn');
       Snd.play('wrong'); return null;
     }
     M4.save.coins = nat(M4.save.coins) - cost.coins; M4.save.shards = nat(M4.save.shards) - cost.shards;
@@ -3061,7 +3075,7 @@
     if (lv >= D.SKILL_LV.max) { if (global.M4UI) M4UI.toast('✨ 이미 최고 레벨(Lv.' + D.SKILL_LV.max + ')이에요!', 'good'); return null; }
     const cost = D.SKILL_LV.cost(lv - 1);
     if (nat(M4.save.coins) < cost.coins || nat(M4.save.shards) < cost.shards) {
-      if (global.M4UI) M4UI.toast('🪙 코인(필요 ' + cost.coins + ')이나 ⭐ 별조각(필요 ' + cost.shards + ')이 부족해요!', 'warn');
+      if (global.M4UI) M4UI.toast(M4.lackText(cost) || ('🪙 코인(필요 ' + cost.coins + ')이나 ⭐ 별조각(필요 ' + cost.shards + ')이 부족해요!'), 'warn');
       Snd.play('wrong'); return null;
     }
     M4.save.coins = nat(M4.save.coins) - cost.coins; M4.save.shards = nat(M4.save.shards) - cost.shards;
@@ -3097,7 +3111,7 @@
     const used = D.STATS.keys.reduce((a, k) => a + (Number(al[k]) || 0), 0);
     if (!used) return 0;
     const cost = used * 12;
-    if ((Number(M4.save.coins) || 0) < cost) { if (global.M4UI) M4UI.toast('🪙 포인트 반환에는 ' + cost + ' 코인이 필요해요', 'warn'); return 0; }
+    if ((Number(M4.save.coins) || 0) < cost) { if (global.M4UI) M4UI.toast(M4.lackText({ coins: cost }) || ('🪙 포인트 반환에는 ' + cost + ' 코인이 필요해요'), 'warn'); return 0; }
     M4.save.coins = nat(M4.save.coins) - cost;
     M4.save.statPts = (Number(M4.save.statPts) || 0) + used;
     M4.save.alloc = { atk: 0, hp: 0, spd: 0, luck: 0 };
@@ -3177,7 +3191,7 @@
   M4.openBox = function (boxId) {
     const box = D.BOXES[boxId]; if (!box) return null;
     if (gachaBusy()) return null;
-    if (!M4.pay(box.price)) { if (global.M4UI) M4UI.toast('🪙 코인이나 💎 보석이 부족해요!', 'warn'); Snd.play('wrong'); return null; }
+    if (!M4.pay(box.price)) { if (global.M4UI) M4UI.toast(M4.lackText(box.price) || '🪙 코인이나 💎 보석이 부족해요!', 'warn'); Snd.play('wrong'); return null; }
     const res = grantBox(boxId, false);
     Snd.play('chest');
     save(); if (global.M4UI) M4UI.updateHud();
@@ -3231,7 +3245,7 @@
     if (lv >= D.PET_LV.max) { if (global.M4UI) M4UI.toast('✨ 이미 최고 레벨(Lv.' + D.PET_LV.max + ')이에요!', 'good'); return null; }
     const cost = D.PET_LV.feedCost(lv);
     if (nat(M4.save.coins) < cost.coins || nat(M4.save.shards) < cost.shards) {
-      if (global.M4UI) M4UI.toast('🪙 코인(필요 ' + cost.coins + ')이나 ⭐ 별조각(필요 ' + cost.shards + ')이 부족해요!', 'warn');
+      if (global.M4UI) M4UI.toast(M4.lackText(cost) || ('🪙 코인(필요 ' + cost.coins + ')이나 ⭐ 별조각(필요 ' + cost.shards + ')이 부족해요!'), 'warn');
       Snd.play('wrong'); return null;
     }
     M4.save.coins = nat(M4.save.coins) - cost.coins; M4.save.shards = nat(M4.save.shards) - cost.shards;
@@ -3285,7 +3299,7 @@
   }
   M4.openPetEgg = function () {
     if (gachaBusy()) return null;
-    if (!M4.pay(D.PET_EGG.price)) { if (global.M4UI) M4UI.toast('🪙 코인이나 ⭐ 별조각이 부족해요!', 'warn'); Snd.play('wrong'); return null; }
+    if (!M4.pay(D.PET_EGG.price)) { if (global.M4UI) M4UI.toast(M4.lackText(D.PET_EGG.price) || '🪙 코인이나 ⭐ 별조각이 부족해요!', 'warn'); Snd.play('wrong'); return null; }
     const res = grantPetEgg();
     Snd.play('chest'); save(); if (global.M4UI) M4UI.updateHud();
     return res;
@@ -3313,7 +3327,7 @@
   /* v19: 소모품 사용 — 구매 즉시 효과 발동(회복 물약·버프 스크롤) */
   M4.useConsumable = function (id) {
     const c = (D.CONSUMABLES || []).find(x => x.id === id); if (!c) return null;
-    if (!M4.pay(c.price)) { if (global.M4UI) M4UI.toast('🪙 코인이 부족해요!', 'warn'); Snd.play('wrong'); return null; }
+    if (!M4.pay(c.price)) { if (global.M4UI) M4UI.toast(M4.lackText(c.price) || '🪙 코인이 부족해요!', 'warn'); Snd.play('wrong'); return null; }
     const ef = c.effect || {};
     const hero = M4.heroes[M4.active] || M4.heroes[0];
     if (ef.heal) {

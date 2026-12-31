@@ -711,3 +711,13 @@ body.shop-open #toastLayer { top: 120px; }
   .shop-tabs button { font-size: 11px; padding: 5px 5px; }
   .shop-tabs button .t-ic { display: none; }
 }
+
+/* ===== v21: aria-disabled 버튼 — 누르면 왜 안 되는지 토스트로 안내(조용히 먹통 X), 겉모습은 기존 disabled와 동일 ===== */
+.btn-primary[aria-disabled="true"] { opacity: .55; }
+.btn-primary[aria-disabled="true"]:active { transform: none; box-shadow: 0 3px 0 #b45309; }
+.stat-plus[aria-disabled="true"] { background: #475569; color: #94a3b8; box-shadow: 0 3px 0 #1e293b; }
+.stat-plus[aria-disabled="true"]:active { transform: none; box-shadow: 0 3px 0 #1e293b; }
+.ic-btn[aria-disabled="true"] { cursor: not-allowed; }
+.ic-btn[aria-disabled="true"]:active { transform: none; box-shadow: 0 3px 0 #1e293b; }
+.ic-btn.on[aria-disabled="true"] { cursor: default; opacity: .92; }
+.btn-ghost[aria-disabled="true"] { opacity: .55; }
