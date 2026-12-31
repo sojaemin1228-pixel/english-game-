@@ -52,6 +52,8 @@ input[type=date]{min-height:48px}
 .msg.err{display:block;background:#fbeaea;color:#8a3b3b}
 .msg.ok{display:block;background:#e6f3ec;color:#25614f}
 .msg.info{display:block;background:#eef3ee;color:#40534a}
+.offline-box{border:2px dashed #cbd9cd;border-radius:16px;padding:12px 14px;margin:10px 0 14px;background:#f8fbf7}
+.offline-box .hint{margin-top:4px}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .row>*{flex:1 1 140px}
 .row.center{justify-content:center}
@@ -182,7 +184,7 @@ td,th{padding:8px 6px;border-bottom:1px solid #e3ece3;text-align:left;white-spac
 <div id="home" class="card">
   <button class="big" id="goStudent">🧒 학생이에요</button>
   <button class="big ghost" id="goTeacher">👩‍🏫 선생님이에요</button>
-  <p class="small center">선생님 화면이 켜져 있어야 일기가 선생님께 전달돼요.</p>
+  <p class="small center">선생님 화면이 켜져 있으면 일기가 선생님께 바로 전달돼요.<br>연결이 안 될 때는 이 기기에만 저장하며 써 볼 수도 있어요.</p>
 </div>
 
 <!-- 학생 로그인 -->
@@ -205,6 +207,12 @@ td,th{padding:8px 6px;border-bottom:1px solid #e3ece3;text-align:left;white-spac
     <button class="big" id="regBtn">등록하고 시작하기</button>
   </div>
   <div class="msg" id="loginMsg"></div>
+  <button type="button" id="retryBtn" class="ghost hidden" style="margin-bottom:10px">🔄 다시 시도</button>
+  <div class="offline-box">
+    <p class="hint" style="margin:0 0 6px">선생님 화면이 없거나 연결이 잘 안 될 때</p>
+    <button type="button" class="ghost big" id="localStartBtn">📝 이 기기에서 바로 일기 쓰기</button>
+    <p class="hint">이 기기(브라우저)에만 저장돼요. 나중에 선생님 화면에 연결하면 그때 함께 보낼 수 있어요.</p>
+  </div>
   <button class="ghost" onclick="show('home')">← 처음으로</button>
 </div>
 
@@ -213,6 +221,7 @@ td,th{padding:8px 6px;border-bottom:1px solid #e3ece3;text-align:left;white-spac
   <div class="topbar">
     <button class="ghost small-btn" onclick="logout()">← 나가기</button>
     <span class="who" id="stuTitle"></span>
+    <span class="pill hidden" id="localBadge">📴 이 기기에만 저장 중</span>
   </div>
 
   <div class="card">
@@ -654,80 +663,297 @@ function mergeState(other){
 }
 
 /* =========================================================
-   4. PeerJS 연결 (교사 화면이 중심 · 여러 교사 화면 동기화)
+   4. WSS MQTT 릴레이(1순위) + PeerJS(2순위) 연결
+   - iPhone Safari / 학교 와이파이에서도 동작하도록 443 WSS 중계를 먼저 시도하고,
+     실패하면 기존 PeerJS로 자동 재시도합니다. 모든 시도는 정해진 시간 안에 끝납니다.
 ========================================================= */
+var relayWaiters={}, relayReadyCbs=[], relayHandled={}, teacherRelayActive=false, lastLinkError='', peerClaimed=false;
+
+/* WSS MQTT 미니 클라이언트 (reading-log의 검증된 443 WSS 중계 방식 그대로 사용) */
+var Relay=(function(){
+  var BROKERS=[
+    {url:'wss://public:public@public.cloud.shiftr.io', sub:['mqtt'], user:'public', pass:'public'},
+    {url:'wss://broker.hivemq.com:8884/mqtt', sub:['mqtt'], user:'', pass:''},
+    {url:'wss://broker.emqx.io:8084/mqtt', sub:['mqtt'], user:'', pass:''}
+  ];
+  var TRIES_PER_BROKER=2;
+  var TOPIC='maeumondo-relay/v1/haean6-class/msg';
+  var curCfg=BROKERS[0];
+  var ws=null, gen=0, closed=true, connack=false, ready=false, subscribed=false;
+  var cid='', pingTimer=null, retryTimer=null, attempts=0, openedAt=0;
+  var H={onStatus:function(){}, onMsg:function(){}, onReady:function(){}};
+  function str(s){var b=new TextEncoder().encode(s);var o=new Uint8Array(b.length+2);o[0]=b.length>>8;o[1]=b.length&255;o.set(b,2);return o;}
+  function cat(a,b){var o=new Uint8Array(a.length+b.length);o.set(a,0);o.set(b,a.length);return o;}
+  function rem(len){var o=[];do{var d=len%128;len=Math.floor(len/128);if(len>0)d|=128;o.push(d);}while(len>0);return new Uint8Array(o);}
+  function pkt(type,body){if(!ws||ws.readyState!==1)return;try{ws.send(cat(cat(new Uint8Array([type]),rem(body.length)),body));}catch(e){}}
+  function connectPkt(){
+    var flags=curCfg.user?0xC2:0x02;
+    var b=cat(str('MQTT'),new Uint8Array([4,flags,0,50]));b=cat(b,str(cid));
+    if(curCfg.user){b=cat(b,str(curCfg.user));b=cat(b,str(curCfg.pass));}
+    pkt(0x10,b);
+  }
+  function subPkt(t){pkt(0x82,cat(cat(new Uint8Array([0,1]),str(t)),new Uint8Array([0])));}
+  function open(){
+    var g=++gen;
+    if(closed||typeof WebSocket==='undefined')return;
+    curCfg=BROKERS[Math.floor(attempts/TRIES_PER_BROKER)%BROKERS.length];
+    openedAt=Date.now();
+    var w;try{w=new WebSocket(curCfg.url,curCfg.sub);}catch(e){scheduleRetry(g);return;}
+    ws=w;w.binaryType='arraybuffer';connack=false;ready=false;subscribed=false;
+    w.onopen=function(){if(g!==gen||closed)return;connectPkt();};
+    w.onmessage=function(ev){if(g!==gen||closed)return;onData(ev.data);};
+    w.onerror=function(){};
+    w.onclose=function(){if(g!==gen||closed)return;ready=false;connack=false;subscribed=false;if(pingTimer){clearInterval(pingTimer);pingTimer=null;}scheduleRetry(g);};
+  }
+  function scheduleRetry(g){
+    if(closed||g!==gen)return;
+    attempts++;
+    H.onStatus('connecting');
+    var quick=(Date.now()-openedAt)<1500;
+    var wait=quick?450:Math.min(6000,1200+attempts*600);
+    if(retryTimer)clearTimeout(retryTimer);
+    retryTimer=setTimeout(function(){retryTimer=null;if(!closed&&g===gen)open();},wait);
+  }
+  function onData(buf){
+    var b=new Uint8Array(buf),i=0;
+    while(i<b.length){
+      var type=b[i],mul=1,len=0,pos=i+1,d;
+      do{d=b[pos++];len+=(d&127)*mul;mul*=128;}while(d&128);
+      var end=Math.min(b.length,pos+len),body=b.subarray(pos,end);
+      if(type===0x20){if(body[1]===0){connack=true;if(!subscribed){subscribed=true;subPkt(TOPIC);}}}
+      else if(type===0x90){
+        if(!ready){ready=true;attempts=0;if(pingTimer)clearInterval(pingTimer);pingTimer=setInterval(function(){pkt(0xC0,new Uint8Array(0));},20000);H.onStatus('online');H.onReady();}
+      }
+      else if((type&0xF0)===0x30){
+        var tl=(body[0]<<8)|body[1];
+        var txt=new TextDecoder().decode(body.subarray(2+tl));
+        var m=null;try{m=JSON.parse(txt);}catch(e){m=null;}
+        if(m&&typeof m==='object'&&m.f!==cid)H.onMsg(m);
+      }
+      i=end;
+    }
+  }
+  function publish(obj){
+    if(closed||!ready)return false;
+    obj.f=cid;
+    try{pkt(0x30,cat(str(TOPIC),new TextEncoder().encode(JSON.stringify(obj))));return true;}catch(e){return false;}
+  }
+  function start(clientId,handlers){
+    stop();
+    cid=clientId;
+    H={onStatus:function(){},onMsg:function(){},onReady:function(){}};
+    if(handlers){if(handlers.onStatus)H.onStatus=handlers.onStatus;if(handlers.onMsg)H.onMsg=handlers.onMsg;if(handlers.onReady)H.onReady=handlers.onReady;}
+    closed=false;attempts=0;H.onStatus('connecting');open();
+  }
+  function stop(){
+    closed=true;gen++;
+    if(pingTimer){clearInterval(pingTimer);pingTimer=null;}
+    if(retryTimer){clearTimeout(retryTimer);retryTimer=null;}
+    try{if(ws)ws.close();}catch(e){}
+    ws=null;ready=false;connack=false;subscribed=false;
+  }
+  return {start:start, stop:stop, publish:publish, isReady:function(){return ready;}};
+})();
+
+function onRelayMsg(m){
+  if(!m||!m.t)return;
+  if(m.t==='req'&&teacherRelayActive){
+    if(!m.rid||!m.payload)return;
+    if(relayHandled[m.rid])return;
+    relayHandled[m.rid]=1;
+    var ks=Object.keys(relayHandled);if(ks.length>300){for(var i=0;i<100;i++)delete relayHandled[ks[i]];}
+    handleStudentRequest(m.payload,function(reply){Relay.publish({t:'res',rid:m.rid,reply:reply});});
+  }else if(m.t==='res'&&m.rid){
+    var w=relayWaiters[m.rid];if(w){delete relayWaiters[m.rid];w(m.reply);}
+  }
+}
+function startRelay(){
+  try{
+    Relay.start('mo-'+Math.random().toString(36).slice(2,10)+Date.now().toString(36),{
+      onReady:function(){
+        relayReadyCbs.slice().forEach(function(f){try{f()}catch(e){}});
+        updateTeacherStatus();
+      },
+      onMsg:onRelayMsg
+    });
+  }catch(e){}
+}
+function waitRelayReady(maxMs){
+  return new Promise(function(res){
+    if(Relay.isReady()){res(true);return}
+    let done=false;
+    const cb=function(){if(done)return;done=true;res(true)};
+    relayReadyCbs.push(cb);
+    setTimeout(function(){if(done)return;done=true;relayReadyCbs=relayReadyCbs.filter(function(f){return f!==cb});res(false)},maxMs);
+  });
+}
+function askViaRelay(payload){
+  return waitRelayReady(3000).then(function(ready){
+    if(!ready){if(!lastLinkError)lastLinkError='relay-not-ready';return null}
+    return new Promise(function(resolve){
+      var rid='r'+Date.now().toString(36)+Math.random().toString(36).slice(2,8),done=false;
+      var finish=function(v){if(done)return;done=true;clearTimeout(t);delete relayWaiters[rid];resolve(v)};
+      var t=setTimeout(function(){if(!lastLinkError)lastLinkError='relay-timeout';finish(null)},4500);
+      relayWaiters[rid]=finish;
+      var ok=false;try{ok=Relay.publish({t:'req',rid:rid,payload:payload})}catch(e){ok=false}
+      if(!ok)finish(null);
+    });
+  });
+}
+
+/* PeerJS (2순위 · 교사 화면끼리 동기화에도 사용) */
 let myPeer=null,teacherConns=new Map();
-function connectToTeacher(){
+function connectToTeacher(totalMs){
+  totalMs=totalMs||2400;
   return new Promise(resolve=>{
     if(typeof Peer==='undefined'){resolve(null);return}
-    const peer=new Peer();let idx=0,done=false;
+    let peer;
+    try{peer=new Peer()}catch(e){lastLinkError='network';resolve(null);return}
+    let idx=0,done=false;
     const finish=c=>{if(done)return;done=true;resolve(c?{peer,conn:c}:null);if(!c)try{peer.destroy()}catch(e){}};
+    const perSlot=Math.max(550,Math.floor(totalMs/Math.max(1,SLOTS)));
     const trySlot=()=>{
       if(done)return;
       if(idx>=SLOTS){finish(null);return}
       const slot=idx++;let conn;
       try{conn=peer.connect(PREFIX+slot,{reliable:true})}catch(e){trySlot();return}
-      const timer=setTimeout(()=>{if(!done)trySlot()},2500);
+      const timer=setTimeout(()=>{if(!done)trySlot()},perSlot);
       conn.on('open',()=>{clearTimeout(timer);finish(conn)});
       conn.on('error',()=>{});
     };
     peer.on('open',trySlot);
     peer.on('error',err=>{
-      if(err&&err.type==='peer-unavailable')return;
+      const tp=err&&err.type;
+      if(tp==='peer-unavailable'){if(!lastLinkError||lastLinkError==='relay-timeout')lastLinkError='peer-unavailable';return;}
+      lastLinkError='network';
       if(!done)setTimeout(()=>finish(null),300);
     });
-    setTimeout(()=>finish(null),12000);
+    setTimeout(()=>finish(null),totalMs);
   });
 }
-async function askTeacher(payload,timeoutMs){
-  const link=await connectToTeacher();
-  if(!link)return null;
+function askViaPeer(payload,totalMs){
+  totalMs=totalMs||2200;
   return new Promise(resolve=>{
     let done=false;
-    const finish=v=>{if(done)return;done=true;try{link.peer.destroy()}catch(e){}resolve(v)};
-    link.conn.on('data',d=>finish(d));
-    try{link.conn.send(payload)}catch(e){finish(null);return}
-    setTimeout(()=>finish(null),timeoutMs||8000);
+    const finish=v=>{if(done)return;done=true;clearTimeout(t);resolve(v)};
+    const t=setTimeout(()=>finish(null),totalMs+1300);
+    connectToTeacher(totalMs).then(link=>{
+      if(!link){finish(null);return}
+      let answered=false;
+      const fin2=v=>{if(answered)return;answered=true;try{link.peer.destroy()}catch(e){}finish(v)};
+      link.conn.on('data',d=>fin2(d));
+      try{link.conn.send(payload)}catch(e){fin2(null);return}
+      setTimeout(()=>fin2(null),1200);
+    });
   });
+}
+async function askTeacher(payload){
+  lastLinkError='';
+  let r=null;
+  try{r=await askViaRelay(payload)}catch(e){r=null}
+  if(r)return r;
+  try{r=await askViaPeer(payload,2200)}catch(e){r=null}
+  if(r)return r;
+  return null;
 }
 
 /* =========================================================
-   5. 학생 로그인 · 등록
+   5. 학생 로그인 · 등록 (+ 연결 실패 안내 · 이 기기에서 쓰기)
 ========================================================= */
 let selNum=null,myPinHash=null,myEntries=[],myTags=[];
+let localMode=false, authBusy=false, lastAttempt=null;
 const numGrid=$('numGrid');
 for(let i=1;i<=CLASS_SIZE;i++){
   const b=document.createElement('button');b.type='button';b.textContent=i+'번';b.setAttribute('aria-label',i+'번 학생');
   b.onclick=()=>{selNum=i;[...numGrid.children].forEach((x,j)=>x.classList.toggle('sel',j===i-1));
     $('loginBox').classList.remove('hidden');$('registerBox').classList.add('hidden');
-    msg('loginMsg','','info');};
+    msg('loginMsg','','info');showRetry(false);};
   numGrid.appendChild(b);
 }
+function showRetry(show){const b=$('retryBtn');if(b)b.classList.toggle('hidden',!show);}
+function setLoginBusy(activeBtn,busy){
+  ['stuLoginBtn','regBtn','stuFirstBtn','localStartBtn'].forEach(id=>{const b=$(id);if(b)b.disabled=busy});
+  if(activeBtn){
+    if(busy){activeBtn.dataset.label=activeBtn.textContent;activeBtn.textContent='연결 중…';}
+    else if(activeBtn.dataset.label){activeBtn.textContent=activeBtn.dataset.label;}
+  }
+}
+function linkFailMessage(){
+  let why;
+  if(lastLinkError==='relay-not-ready'||lastLinkError==='network')why='네트워크 연결이 막혀 있는 것 같아요. 와이파이나 인터넷 연결을 확인해 주세요.';
+  else if(lastLinkError==='peer-unavailable')why='선생님 화면이 켜져 있지 않은 것 같아요. 선생님이 👩‍🏫 교사 화면을 열어 둔 뒤 다시 시도해 주세요.';
+  else why='선생님 화면에 닿지 않았어요. 선생님 화면이 켜져 있는지, 인터넷이 연결돼 있는지 확인해 주세요.';
+  return why+' 그래도 안 되면 아래 「📝 이 기기에서 바로 일기 쓰기」로 먼저 써 볼 수 있어요.';
+}
+function localKey(num){return 'maeum-local-'+num}
+function loadLocalEntries(num){
+  try{const a=JSON.parse(localStorage.getItem(localKey(num))||'[]');return Array.isArray(a)?a.map(e=>normalizeEntry(num,e.date,e)):[]}catch(e){return []}
+}
+function saveLocalEntries(num,list){try{localStorage.setItem(localKey(num),JSON.stringify(list))}catch(e){}}
+async function syncLocalEntries(){
+  if(localMode)return;
+  const loc=loadLocalEntries(selNum);if(!loc.length)return;
+  let synced=0,lastEntries=null;
+  for(const le of loc){
+    const ex=myEntries.find(e=>e.date===le.date);
+    if(ex&&(ex.updatedAt||0)>=(le.updatedAt||0))continue;
+    const r=await askTeacher({type:'submit',num:selNum,pinHash:myPinHash,entry:{date:le.date,temp:entryTemp(le),tags:entryTags(le),title:le.title||'',whatHappened:le.whatHappened||'',myThoughts:le.myThoughts||'',toTomorrow:le.toTomorrow||'',updatedAt:le.updatedAt||Date.now()}});
+    if(r&&r.ok){synced++;lastEntries=r.entries||null;}
+  }
+  if(lastEntries)myEntries=lastEntries.map(e=>normalizeEntry(e.num||selNum,e.date,e));
+  const remain=loc.filter(le=>{const ex=myEntries.find(e=>e.date===le.date);return !ex||(le.updatedAt||0)>(ex.updatedAt||0)});
+  saveLocalEntries(selNum,remain);
+  if(synced){if(myEntries.some(e=>e.date===todayStr()))$('todayDoneBadge').classList.remove('hidden');msg('stuMsg','이 기기에 쓰던 일기 '+synced+'개를 선생님께 함께 보냈어요! ✅','ok');renderStudentDashboard();}
+}
+function enterOnlineStudent(h,entries){localMode=false;myPinHash=h;myEntries=(entries||[]).map(e=>normalizeEntry(e.num||selNum,e.date,e));enterStudent();syncLocalEntries().then(()=>{}).catch(()=>{});}
+
 $('goStudent').onclick=()=>show('studentLogin');
 $('stuFirstBtn').onclick=()=>{$('registerBox').classList.toggle('hidden')};
 $('regBtn').onclick=async()=>{
-  if(!selNum){msg('loginMsg','번호를 먼저 골라 주세요.');return}
+  if(authBusy)return;
+  lastAttempt=()=>$('regBtn').click();
+  if(!selNum){msg('loginMsg','번호를 먼저 골라 주세요.','err');return}
   const code=$('regCode').value.trim(),p1=$('regPin').value.trim(),p2=$('regPin2').value.trim();
-  if(!/^\d{6}$/.test(code)){msg('loginMsg','등록 코드 숫자 6자리를 입력해 주세요.');return}
-  if(!/^\d{4}$/.test(p1)){msg('loginMsg','비밀번호는 숫자 4자리로 정해 주세요.');return}
-  if(p1!==p2){msg('loginMsg','비밀번호가 서로 달라요. 다시 확인해 주세요.');return}
-  msg('loginMsg','선생님 화면에 연결하고 있어요...','info');
-  const h=await pinHash(selNum,p1);
-  const r=await askTeacher({type:'register',num:selNum,code,pinHash:h});
-  if(!r){msg('loginMsg','선생님 화면을 찾을 수 없어요. 선생님 화면이 켜져 있는지 여쭤봐 주세요.');return}
-  if(!r.ok){msg('loginMsg',r.error||'등록하지 못했어요.');return}
-  myPinHash=h;myEntries=(r.entries||[]).map(e=>normalizeEntry(e.num||selNum,e.date,e));enterStudent();
+  if(!/^\d{6}$/.test(code)){msg('loginMsg','등록 코드 숫자 6자리를 입력해 주세요.','err');return}
+  if(!/^\d{4}$/.test(p1)){msg('loginMsg','비밀번호는 숫자 4자리로 정해 주세요.','err');return}
+  if(p1!==p2){msg('loginMsg','비밀번호가 서로 달라요. 다시 확인해 주세요.','err');return}
+  authBusy=true;showRetry(false);setLoginBusy($('regBtn'),true);
+  msg('loginMsg','선생님 화면에 연결하고 있어요... (최대 8초)','info');
+  try{
+    const h=await pinHash(selNum,p1);
+    const r=await askTeacher({type:'register',num:selNum,code,pinHash:h});
+    if(!r){msg('loginMsg',linkFailMessage(),'err');showRetry(true);return}
+    if(!r.ok){msg('loginMsg',(r.error||'등록하지 못했어요.')+' 다시 확인한 뒤 시도해 주세요.','err');showRetry(true);return}
+    msg('loginMsg','','info');
+    enterOnlineStudent(h,r.entries);
+  }catch(err){
+    msg('loginMsg','연결 중 문제가 생겼어요. 잠시 후 다시 시도해 주세요. ('+((err&&err.message)||'오류')+')','err');showRetry(true);
+  }finally{authBusy=false;setLoginBusy($('regBtn'),false);}
 };
 $('stuLoginBtn').onclick=async()=>{
-  if(!selNum){msg('loginMsg','번호를 먼저 골라 주세요.');return}
+  if(authBusy)return;
+  lastAttempt=()=>$('stuLoginBtn').click();
+  if(!selNum){msg('loginMsg','번호를 먼저 골라 주세요.','err');return}
   const pin=$('stuPin').value.trim();
-  if(!/^\d{4}$/.test(pin)){msg('loginMsg','비밀번호 숫자 4자리를 입력해 주세요.');return}
-  msg('loginMsg','선생님 화면에 연결하고 있어요...','info');
-  const h=await pinHash(selNum,pin);
-  const r=await askTeacher({type:'login',num:selNum,pinHash:h});
-  if(!r){msg('loginMsg','선생님 화면을 찾을 수 없어요. 선생님 화면이 켜져 있는지 여쭤봐 주세요.');return}
-  if(!r.ok){msg('loginMsg',r.error||'들어가지 못했어요.');return}
-  myPinHash=h;myEntries=(r.entries||[]).map(e=>normalizeEntry(e.num||selNum,e.date,e));enterStudent();
+  if(!/^\d{4}$/.test(pin)){msg('loginMsg','비밀번호 숫자 4자리를 입력해 주세요.','err');return}
+  authBusy=true;showRetry(false);setLoginBusy($('stuLoginBtn'),true);
+  msg('loginMsg','선생님 화면에 연결하고 있어요... (최대 8초)','info');
+  try{
+    const h=await pinHash(selNum,pin);
+    const r=await askTeacher({type:'login',num:selNum,pinHash:h});
+    if(!r){msg('loginMsg',linkFailMessage(),'err');showRetry(true);return}
+    if(!r.ok){msg('loginMsg',(r.error||'들어가지 못했어요.'),'err');showRetry(true);return}
+    msg('loginMsg','','info');
+    enterOnlineStudent(h,r.entries);
+  }catch(err){
+    msg('loginMsg','연결 중 문제가 생겼어요. 잠시 후 다시 시도해 주세요. ('+((err&&err.message)||'오류')+')','err');showRetry(true);
+  }finally{authBusy=false;setLoginBusy($('stuLoginBtn'),false);}
+};
+$('retryBtn').onclick=()=>{if(lastAttempt)lastAttempt();};
+$('localStartBtn').onclick=()=>{
+  if(!selNum){msg('loginMsg','위에서 내 번호(1번~10번)를 먼저 골라 주세요.','err');return}
+  localMode=true;myPinHash=null;myEntries=loadLocalEntries(selNum);
+  msg('loginMsg','','info');showRetry(false);enterStudent();
 };
 $('stuPin').addEventListener('keydown',e=>{if(e.key==='Enter')$('stuLoginBtn').click()});
 $('regPin2').addEventListener('keydown',e=>{if(e.key==='Enter')$('regBtn').click()});
@@ -759,7 +985,8 @@ $('mindTemp').oninput=syncTempUI;
 
 function enterStudent(){
   show('studentMain');
-  $('stuTitle').textContent=selNum+'번의 마음 일기장';
+  $('stuTitle').textContent=selNum+'번의 마음 일기장'+(localMode?' (이 기기 저장)':'');
+  $('localBadge').classList.toggle('hidden', !localMode);
   const d=new Date();
   $('todayLabel').textContent=d.getFullYear()+'년 '+(d.getMonth()+1)+'월 '+d.getDate()+'일 '+weekdayKo(todayStr())+' 오늘';
   const today=myEntries.find(e=>e.date===todayStr());
@@ -782,6 +1009,7 @@ function enterStudent(){
     $('todayDoneBadge').classList.add('hidden');
     msg('stuMsg','','info');
   }
+  if(localMode&&!today)msg('stuMsg','📴 이 기기에만 저장되는 연습 모드예요. 선생님 화면에 연결되면 지금 쓴 일기도 함께 보낼 수 있어요.','info');
   renderTagChips();syncTempUI();
   renderStudentDashboard();
   try{
@@ -867,6 +1095,18 @@ function renderMyEntries(){
   bindCalendarJumps();
 }
 async function submitEntry(entry,silent){
+  if(localMode){
+    const list=loadLocalEntries(selNum);
+    const clean={date:entry.date,temp:clamp(Math.round(+entry.temp),0,TEMP_MAX),tags:Array.isArray(entry.tags)?entry.tags.slice(0,MAX_TAGS):[],title:entry.title||'',whatHappened:entry.whatHappened||'',myThoughts:entry.myThoughts||'',toTomorrow:entry.toTomorrow||'',updatedAt:Date.now()};
+    const idx=list.findIndex(e=>e.date===clean.date);
+    if(idx>=0)list[idx]=normalizeEntry(selNum,clean.date,clean); else list.push(normalizeEntry(selNum,clean.date,clean));
+    saveLocalEntries(selNum,list);
+    myEntries=loadLocalEntries(selNum);
+    $('todayDoneBadge').classList.remove('hidden');
+    msg('stuMsg','이 기기에 저장했어요! 📴 선생님 화면에 연결되면 지금 쓴 일기도 함께 보낼 수 있어요.','ok');
+    renderStudentDashboard();
+    return true;
+  }
   const r=await askTeacher({type:'submit',num:selNum,pinHash:myPinHash,entry});
   if(r&&r.ok){
     localStorage.removeItem(PENDING_KEY(selNum));
@@ -964,6 +1204,8 @@ function enterTeacher(){
   const sel=$('resetNum');sel.innerHTML='';
   for(let i=1;i<=CLASS_SIZE;i++){const o=document.createElement('option');o.value=i;o.textContent=i+'번';sel.appendChild(o)}
   updateGeminiUI();
+  teacherRelayActive=true;
+  updateTeacherStatus();
   renderTeacher();renderCodes();
   if(!myPeer)claimTeacherSlot(0);
 }
@@ -1235,13 +1477,19 @@ function broadcastState(){
   // 열려 있는 학생 연결에도 최신 기록을 알려 주기 위해 교사 상태를 보관
 }
 let mySlot=null;
+function updateTeacherStatus(){
+  const st=$('teacherStatus');if(!st)return;
+  const bits=[peerClaimed?'P2P 연결됨':'P2P 연결 중…', Relay.isReady()?'WSS 릴레이 연결됨':'WSS 릴레이 연결 중…'];
+  if(peerClaimed||Relay.isReady())st.textContent='✅ 연결됐어요. 학생 일기를 기다리는 중이에요. 이 화면을 켜 두세요. ('+bits.join(' · ')+')';
+  else st.textContent='연결 중… ('+bits.join(' · ')+')';
+}
 function claimTeacherSlot(slot){
-  if(typeof Peer==='undefined'){$('teacherStatus').textContent='연결 도구를 불러오지 못했어요. 새로고침해 주세요.';return}
+  if(typeof Peer==='undefined'){peerClaimed=false;updateTeacherStatus();return}
   if(slot>=SLOTS){$('teacherStatus').textContent='선생님 화면이 너무 많이 열려 있어요. 다른 화면을 닫아 주세요.';return}
-  const peer=new Peer(PREFIX+slot);myPeer=peer;
+  let peer;try{peer=new Peer(PREFIX+slot)}catch(e){peerClaimed=false;updateTeacherStatus();return}
+  myPeer=peer;
   peer.on('open',()=>{
-    mySlot=slot;
-    $('teacherStatus').textContent='✅ 연결됐어요. 학생 일기를 기다리는 중이에요. 이 화면을 켜 두세요.';
+    mySlot=slot;peerClaimed=true;updateTeacherStatus();
     for(let s=slot+1;s<SLOTS;s++){
       try{const c=peer.connect(PREFIX+s,{reliable:true});handleTeacherConn(c)}catch(e){}
     }
@@ -1249,7 +1497,8 @@ function claimTeacherSlot(slot){
   peer.on('connection',conn=>handleTeacherConn(conn));
   peer.on('disconnected',()=>{try{peer.reconnect()}catch(e){}});
   peer.on('error',err=>{
-    if(err&&err.type==='unavailable-id'){try{peer.destroy()}catch(e){}claimTeacherSlot(slot+1)}
+    if(err&&err.type==='unavailable-id'){peerClaimed=false;try{peer.destroy()}catch(e){}claimTeacherSlot(slot+1);return;}
+    updateTeacherStatus();
   });
 }
 function myEntriesOf(num){
@@ -1502,6 +1751,8 @@ function studentBookOpts(){
   $('bookPrintBtn').onclick=()=>window.print();
   $('bookDlBtn2').onclick=()=>downloadBook(null);
 })();
+
+try{ startRelay(); }catch(e){}
 
 </script>
 </body></html>
