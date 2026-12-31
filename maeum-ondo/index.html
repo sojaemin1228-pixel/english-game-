@@ -155,6 +155,22 @@ td,th{padding:8px 6px;border-bottom:1px solid #e3ece3;text-align:left;white-spac
 .divider{height:1px;background:#e5ede5;margin:16px 0}
 .ai-status{font-size:14px;color:#8a3b3b;margin:6px 0 0;display:none}
 .ai-status.show{display:block}
+.cloud-student{background:#eaf4fb;border:1px solid #c8dff0;border-radius:14px;padding:10px 14px;margin:0 0 12px}
+.cloud-student b{font-size:16px;color:#22567d}
+.cloud-student p{margin:2px 0 0}
+.pill.cloud{background:#2b6fa8}
+.sheet-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:4px}
+.sheet-head h2{margin:0}
+.sheet-badge{display:inline-flex;align-items:center;border-radius:999px;padding:4px 12px;font-size:14px;font-weight:700;background:#eef2ee;color:#5b6b60;white-space:nowrap}
+.sheet-badge.on{background:#dff3e6;color:#1f6b4a}
+.sheet-badge.wait{background:#fff4dd;color:#7a5520}
+.sheet-badge.off{background:#eef2ee;color:#5b6b60}
+.sheet-steps{background:#f6faf6;border:1px solid #dfe8dd;border-radius:14px;padding:10px 14px;margin:10px 0;overflow-wrap:anywhere}
+.sheet-steps ol{margin:6px 0 8px;padding-left:20px}
+.sheet-steps li{margin:4px 0;line-height:1.55}
+#sheetStudentLink{font-size:14px}
+#sheetQrBox{display:flex;justify-content:center;align-items:center;background:#fff;padding:8px;border-radius:14px;border:1px solid #e1ebe1}
+#sheetQrBox img,#sheetQrBox canvas{width:180px;height:180px;max-width:100%}
 @media (max-width:520px){
   .wrap{padding:10px 10px 70px}
   h1{font-size:25px}
@@ -184,11 +200,15 @@ td,th{padding:8px 6px;border-bottom:1px solid #e3ece3;text-align:left;white-spac
 <div id="home" class="card">
   <button class="big" id="goStudent">🧒 학생이에요</button>
   <button class="big ghost" id="goTeacher">👩‍🏫 선생님이에요</button>
-  <p class="small center">선생님 화면이 켜져 있으면 일기가 선생님께 바로 전달돼요.<br>연결이 안 될 때는 이 기기에만 저장하며 써 볼 수도 있어요.</p>
+  <p class="small center" id="homeNote">선생님 화면이 켜져 있으면 일기가 선생님께 바로 전달돼요.<br>연결이 안 될 때는 이 기기에만 저장하며 써 볼 수도 있어요.</p>
 </div>
 
 <!-- 학생 로그인 -->
 <div id="studentLogin" class="card hidden">
+  <div class="cloud-student hidden" id="cloudStudentBox">
+    <b>☁️ Google 시트로 연결돼 있어요</b>
+    <p class="hint">선생님 화면이 꺼져 있어도 등록·로그인·일기 쓰기·선생님 한마디가 모두 돼요.</p>
+  </div>
   <h2>내 번호를 골라요</h2>
   <div class="nums" id="numGrid" role="group" aria-label="학생 번호"></div>
   <div id="loginBox" class="hidden">
@@ -222,6 +242,7 @@ td,th{padding:8px 6px;border-bottom:1px solid #e3ece3;text-align:left;white-spac
     <button class="ghost small-btn" onclick="logout()">← 나가기</button>
     <span class="who" id="stuTitle"></span>
     <span class="pill hidden" id="localBadge">📴 이 기기에만 저장 중</span>
+    <span class="pill cloud hidden" id="cloudBadge">☁️ Google 시트 연결됨</span>
   </div>
 
   <div class="card">
@@ -314,6 +335,34 @@ td,th{padding:8px 6px;border-bottom:1px solid #e3ece3;text-align:left;white-spac
   <div class="topbar">
     <button class="ghost small-btn" onclick="logout()">← 나가기</button>
     <span class="who">👩‍🏫 선생님 화면</span>
+  </div>
+
+  <div class="card sheet-card" id="sheetCard">
+    <div class="sheet-head"><h2>☁️ 항상 열려 있는 Google 시트 연결</h2><span class="sheet-badge off" id="sheetStatusBadge">⚪ 미연결</span></div>
+    <p class="small">Google 시트에 연결하면 <b>선생님 화면을 꺼 두어도</b> 학생들이 등록·로그인·일기 쓰기를 할 수 있어요. 시트가 24시간 학생을 기다려 줘요.</p>
+    <label for="sheetUrlInput">Apps Script 웹 앱 주소 (…/exec)</label>
+    <input id="sheetUrlInput" type="url" inputmode="url" spellcheck="false" autocomplete="off" placeholder="https://script.google.com/macros/s/…/exec">
+    <div class="row"><button id="sheetTestBtn" class="ghost">🔌 연결 테스트</button><button id="sheetSaveBtn">💾 저장 &amp; 연결</button><button id="sheetDisconnectBtn" class="warn hidden">연결 해제</button></div>
+    <div class="msg" id="sheetMsg"></div>
+    <div class="sheet-steps">
+      <p class="small" style="margin:0"><b>처음 한 번만, 3단계</b></p>
+      <ol class="small">
+        <li>새 Google 스프레드시트 → 메뉴 [확장 프로그램 → Apps Script]를 엽니다.</li>
+        <li>아래 [📋 .gs 코드 복사]를 누른 코드를 붙여넣고 저장합니다. (시트 Meta·Students·Entries는 자동으로 만들어져요.)</li>
+        <li>[배포 → 새 배포 → 웹 앱]에서 실행: 나 · 액세스: 모든 사용자로 배포하고, 나온 …/exec 주소를 위 칸에 붙여넣습니다.</li>
+      </ol>
+      <div class="row"><button id="sheetGsCopyBtn" class="soft">📋 .gs 코드 복사</button><button id="sheetGsDlBtn" class="ghost">⬇️ .gs 파일 내려받기</button></div>
+    </div>
+    <div class="divider"></div>
+    <div class="row"><button id="sheetRefreshBtn" class="ghost">🔄 시트에서 새로고침</button></div>
+    <p class="small" id="sheetSyncInfo"></p>
+    <div id="sheetLinkBox" class="hidden">
+      <label for="sheetStudentLink">학생에게 나눠 줄 링크 (이 링크를 열면 시트에 자동으로 연결돼요)</label>
+      <input id="sheetStudentLink" readonly spellcheck="false" style="font-size:14px">
+      <div class="row"><button id="sheetLinkCopyBtn" class="soft">🔗 학생 링크 복사</button></div>
+      <div class="qr-wrap"><div id="sheetQrBox"></div></div>
+      <p class="hint">이 링크(또는 QR)를 열면 학생 기기가 시트 주소를 기억해 두어, 다음부터는 그냥 들어와도 시트에 연결돼요. 패들렛 게시물에는 이 링크를 붙여 주세요.</p>
+    </div>
   </div>
 
   <div class="card">
@@ -849,6 +898,10 @@ function askViaPeer(payload,totalMs){
 }
 async function askTeacher(payload){
   lastLinkError='';
+  if(cloudUrl()){
+    const c=await askCloud(payload);
+    if(c!==undefined&&c!==null)return c;
+  }
   let r=null;
   try{r=await askViaRelay(payload)}catch(e){r=null}
   if(r)return r;
@@ -856,6 +909,987 @@ async function askTeacher(payload){
   if(r)return r;
   return null;
 }
+
+/* =========================================================
+   4B. ☁️ Google 시트(/exec) 연결 — 교사 화면이 꺼져 있어도 일기 쓰기 (v5)
+   - 교사가 Apps Script 웹 앱(/exec) 주소를 저장하면 학생 기기는 그 주소를 1순위로 씁니다.
+   - 학생 링크 ?api=<주소> (또는 ?sheet=<base64url>) 로 들어오면 자동으로 기억합니다.
+   - 주소가 없으면 기존 WSS MQTT 릴레이 → PeerJS → 로컬 모드 순서 그대로예요.
+========================================================= */
+const CLOUD_KEY='maeum-ondo-cloud-url-v1';
+const CLOUD_TIMEOUT=12000;
+const GS_CODE=String.raw`/**
+ * 우리반 마음의 온도 일기장 — Google 시트 백엔드 (Google Apps Script · v5)
+ * =============================================================
+ * 사용 방법 (딱 1번만 하면 돼요)
+ *  1) 새 Google 스프레드시트를 만들고 메뉴 [확장 프로그램 > Apps Script]를 엽니다.
+ *  2) 기본 코드를 모두 지우고 이 코드를 그대로 붙여넣은 뒤 저장(💾)합니다.
+ *  3) [배포 > 새 배포] → 유형: 웹 앱
+ *       · 다음 사용자 권한으로 실행: 나
+ *       · 액세스 권한이 있는 사용자: 모든 사용자
+ *     로 배포하고, 나온 웹 앱 URL(…/exec)을 일기장 교사 화면의
+ *     「☁️ 항상 열려 있는 Google 시트 연결」 칸에 붙여넣습니다.
+ *
+ * 이 코드가 만드는 시트(없으면 자동 생성 + 첫 줄 헤더):
+ *  · Meta     : key, value, updatedAt   (교사 PIN 해시, 등록 코드, 학생 수, 학급 설정)
+ *  · Students : studentNo, pinHash, registeredAt, updatedAt
+ *  · Entries  : id, studentNo, date, temp, emotionsJson, title, happened, thought,
+ *               tomorrow, safetyFlag, teacherNote, teacherStamp, updatedAt
+ *
+ * 안전 규칙
+ *  · 비밀번호 원문은 절대 저장하지 않습니다. 앱이 SHA-256 해시로 바꿔 보낸 값만 저장·비교합니다.
+ *  · 학생은 자기 번호의 pinHash 가 맞을 때만 자기 일기만 받습니다. 다른 학생 일기는 보내지 않습니다.
+ *  · 교사 요청(teacher*)은 Meta 의 교사 PIN 해시가 맞을 때만 응답합니다.
+ *  · 기본 비밀번호·API 키 같은 하드코딩 값은 없습니다.
+ */
+
+var APP_ID = 'maeum-ondo';
+var APP_VERSION = 5;
+var DEFAULT_CLASS_SIZE = 10;
+var MAX_CLASS_SIZE = 40;
+
+var META_HEADERS = ['key', 'value', 'updatedAt'];
+var STUDENT_HEADERS = ['studentNo', 'pinHash', 'registeredAt', 'updatedAt'];
+var ENTRY_HEADERS = ['id', 'studentNo', 'date', 'temp', 'emotionsJson', 'title', 'happened', 'thought', 'tomorrow', 'safetyFlag', 'teacherNote', 'teacherStamp', 'updatedAt'];
+
+var META_SHEET = 'Meta';
+var STUDENT_SHEET = 'Students';
+var ENTRY_SHEET = 'Entries';
+
+/* =========================================================
+   진입점 — doGet(JSON / JSONP) · doPost(JSON, text/plain)
+========================================================= */
+function doGet(e) {
+  var p = (e && e.parameter) || {};
+  var cb = cleanCb_(p.callback);
+  var data = {};
+  if (p.payload) {
+    try {
+      data = JSON.parse(String(p.payload));
+    } catch (err) {
+      return jsonOut_({ ok: false, error: '요청 내용을 읽지 못했어요.' }, cb);
+    }
+  }
+  if (!data || typeof data !== 'object') data = {};
+  var skip = { action: 1, callback: 1, payload: 1, _cb: 1 };
+  for (var k in p) {
+    if (!skip[k]) data[k] = p[k];
+  }
+  var action = String(data.action || p.action || 'ping');
+  var res;
+  try {
+    res = dispatch_(action, data);
+  } catch (err) {
+    res = { ok: false, error: '시트를 읽는 중 문제가 생겼어요. 잠시 후 다시 시도해 주세요.' };
+  }
+  return jsonOut_(res, cb);
+}
+
+function doPost(e) {
+  var p = (e && e.parameter) || {};
+  var cb = cleanCb_(p.callback);
+  var data = {};
+  try {
+    data = JSON.parse(String((e && e.postData && e.postData.contents) || '{}'));
+  } catch (err) {
+    return jsonOut_({ ok: false, error: '요청 형식이 잘못됐어요.' }, cb);
+  }
+  if (!data || typeof data !== 'object') {
+    return jsonOut_({ ok: false, error: '요청 형식이 잘못됐어요.' }, cb);
+  }
+  var action = String(data.action || p.action || 'ping');
+  var res;
+  try {
+    res = dispatch_(action, data);
+  } catch (err) {
+    res = { ok: false, error: '시트를 처리하는 중 문제가 생겼어요. 잠시 후 다시 시도해 주세요.' };
+  }
+  return jsonOut_(res, cb);
+}
+
+function jsonOut_(obj, cb) {
+  var text = JSON.stringify(obj);
+  if (cb) {
+    return ContentService.createTextOutput(cb + '(' + text + ');').setMimeType(ContentService.MimeType.JAVASCRIPT);
+  }
+  return ContentService.createTextOutput(text).setMimeType(ContentService.MimeType.JSON);
+}
+
+function cleanCb_(cb) {
+  var s = String(cb || '').replace(/[^A-Za-z0-9_.$]/g, '').slice(0, 80);
+  if (!s) return '';
+  if (/^[0-9]/.test(s)) return '';
+  if (s.indexOf('__ondoJsonpCb') === 0) return s;
+  return '';
+}
+
+function dispatch_(action, d) {
+  d = d || {};
+  switch (action) {
+    case 'ping':
+      return withLock_(function () { return ping_(d); });
+    case 'studentRegister':
+      return withLock_(function () { return studentRegister_(d); });
+    case 'studentLogin':
+      return studentLogin_(d);
+    case 'studentSaveEntry':
+      return withLock_(function () { return studentSaveEntry_(d); });
+    case 'studentSaveBatch':
+      return withLock_(function () { return studentSaveBatch_(d); });
+    case 'teacherSetup':
+      return withLock_(function () { return teacherSetup_(d); });
+    case 'teacherLogin':
+      return teacherLogin_(d);
+    case 'teacherLoadAll':
+      return teacherLoadAll_(d);
+    case 'teacherSaveFeedback':
+      return withLock_(function () { return teacherSaveFeedback_(d); });
+    case 'teacherUpdateSettings':
+      return withLock_(function () { return teacherUpdateSettings_(d); });
+    default:
+      return { ok: false, error: '알 수 없는 요청이에요.' };
+  }
+}
+
+function withLock_(fn) {
+  var lock = LockService.getScriptLock();
+  var got = false;
+  try {
+    got = lock.tryLock(25000);
+    if (!got) return { ok: false, error: '지금 접속이 많아요. 잠시 뒤에 다시 시도해 주세요.' };
+    return fn();
+  } finally {
+    if (got) {
+      try { lock.releaseLock(); } catch (e) {}
+    }
+  }
+}
+
+/* =========================================================
+   시트 공통 도우미
+========================================================= */
+function nowMs_() {
+  return new Date().getTime();
+}
+
+function ss_() {
+  return SpreadsheetApp.getActiveSpreadsheet();
+}
+
+function ensureSheet_(name, headers) {
+  var ss = ss_();
+  var sh = ss.getSheetByName(name);
+  if (!sh) sh = ss.insertSheet(name);
+  var last = sh.getLastRow();
+  if (last === 0) {
+    sh.getRange(1, 1, 1, headers.length).setValues([headers]);
+    sh.getRange(1, 1, 1, headers.length).setFontWeight('bold').setBackground('#e8f3ee');
+    sh.setFrozenRows(1);
+  } else {
+    var first = sh.getRange(1, 1, 1, headers.length).getValues()[0];
+    var empty = true;
+    for (var i = 0; i < headers.length; i++) {
+      if (String(first[i] == null ? '' : first[i]) !== '') { empty = false; break; }
+    }
+    if (empty) {
+      sh.getRange(1, 1, 1, headers.length).setValues([headers]);
+      sh.getRange(1, 1, 1, headers.length).setFontWeight('bold').setBackground('#e8f3ee');
+      sh.setFrozenRows(1);
+    }
+  }
+  return sh;
+}
+
+function readRows_(sh, headers) {
+  var last = sh.getLastRow();
+  if (last < 2) return [];
+  var vals = sh.getRange(2, 1, last - 1, headers.length).getValues();
+  var out = [];
+  for (var i = 0; i < vals.length; i++) {
+    var r = vals[i], o = { _row: i + 2, _empty: true };
+    for (var j = 0; j < headers.length; j++) {
+      var v = r[j];
+      if (v instanceof Date) v = v.getTime();
+      if (v == null) v = '';
+      o[headers[j]] = v;
+      if (String(v) !== '') o._empty = false;
+    }
+    out.push(o);
+  }
+  return out;
+}
+
+/* ---------- Meta ---------- */
+function readMeta_() {
+  var sh = ensureSheet_(META_SHEET, META_HEADERS);
+  var rows = readRows_(sh, META_HEADERS);
+  var m = {};
+  for (var i = 0; i < rows.length; i++) {
+    if (rows[i]._empty) continue;
+    var k = String(rows[i].key || '').trim();
+    if (k) m[k] = String(rows[i].value == null ? '' : rows[i].value);
+  }
+  return m;
+}
+
+function writeMeta_(key, value) {
+  var sh = ensureSheet_(META_SHEET, META_HEADERS);
+  var rows = readRows_(sh, META_HEADERS);
+  var rowIdx = 0;
+  for (var i = 0; i < rows.length; i++) {
+    if (String(rows[i].key || '') === key) { rowIdx = rows[i]._row; break; }
+  }
+  var t = nowMs_();
+  if (rowIdx) sh.getRange(rowIdx, 1, 1, 3).setValues([[key, value, t]]);
+  else sh.appendRow([key, value, t]);
+}
+
+function classSize_(meta) {
+  var n = Number(meta && meta.classSize);
+  if (!(n >= 1 && n <= MAX_CLASS_SIZE)) n = DEFAULT_CLASS_SIZE;
+  return Math.floor(n);
+}
+
+function parseCodes_(raw) {
+  var o = {};
+  if (raw == null || raw === '') return o;
+  try {
+    var j = (typeof raw === 'string') ? JSON.parse(raw) : raw;
+    if (j && typeof j === 'object') {
+      for (var k in j) {
+        var v = String(j[k] == null ? '' : j[k]).trim();
+        if (v) o[String(k)] = v;
+      }
+    }
+  } catch (e) {}
+  return o;
+}
+
+function codesToJson_(codes) {
+  var o = {};
+  for (var k in codes) {
+    var v = String(codes[k] == null ? '' : codes[k]).trim();
+    if (v) o[String(k)] = v;
+  }
+  return JSON.stringify(o);
+}
+
+/* ---------- Students ---------- */
+function readStudents_() {
+  var sh = ensureSheet_(STUDENT_SHEET, STUDENT_HEADERS);
+  var rows = readRows_(sh, STUDENT_HEADERS);
+  var map = {};
+  for (var i = 0; i < rows.length; i++) {
+    if (rows[i]._empty) continue;
+    var num = Number(rows[i].studentNo);
+    if (!(num >= 1)) continue;
+    map[num] = {
+      studentNo: num,
+      pinHash: String(rows[i].pinHash || ''),
+      registeredAt: Number(rows[i].registeredAt) || 0,
+      updatedAt: Number(rows[i].updatedAt) || 0,
+      _row: rows[i]._row
+    };
+  }
+  return map;
+}
+
+function upsertStudent_(num, pinHash, registeredAt, updatedAt) {
+  var sh = ensureSheet_(STUDENT_SHEET, STUDENT_HEADERS);
+  var map = readStudents_();
+  if (map[num]) sh.getRange(map[num]._row, 1, 1, 4).setValues([[num, pinHash, registeredAt, updatedAt]]);
+  else sh.appendRow([num, pinHash, registeredAt, updatedAt]);
+}
+
+/* ---------- Entries ---------- */
+function readEntries_() {
+  var sh = ensureSheet_(ENTRY_SHEET, ENTRY_HEADERS);
+  var rows = readRows_(sh, ENTRY_HEADERS);
+  var map = {};
+  for (var i = 0; i < rows.length; i++) {
+    var r = rows[i];
+    if (r._empty) continue;
+    var num = Number(r.studentNo);
+    var date = String(r.date || '');
+    if (!(num >= 1) || !date) continue;
+    var id = String(r.id || '') || (num + '|' + date);
+    r.id = id;
+    map[id] = r;
+  }
+  return map;
+}
+
+function rowToEntry_(r) {
+  var tags = [];
+  try {
+    var t = JSON.parse(String(r.emotionsJson || '[]'));
+    if (Array.isArray(t)) {
+      for (var i = 0; i < t.length && tags.length < 3; i++) {
+        var s = String(t[i] == null ? '' : t[i]).trim();
+        if (s && tags.indexOf(s) < 0) tags.push(s.slice(0, 12));
+      }
+    }
+  } catch (e) {}
+  var note = String(r.teacherNote == null ? '' : r.teacherNote);
+  var stamp = String(r.teacherStamp == null ? '' : r.teacherStamp);
+  return {
+    num: Number(r.studentNo),
+    date: String(r.date || ''),
+    temp: Number(r.temp) || 0,
+    tags: tags,
+    title: String(r.title == null ? '' : r.title),
+    whatHappened: String(r.happened == null ? '' : r.happened),
+    myThoughts: String(r.thought == null ? '' : r.thought),
+    toTomorrow: String(r.tomorrow == null ? '' : r.tomorrow),
+    safetyFlag: String(r.safetyFlag || '') === '1' || r.safetyFlag === true,
+    feedback: note || stamp,
+    teacherStamp: stamp,
+    updatedAt: Number(r.updatedAt) || 0
+  };
+}
+
+function entriesOfStudent_(num, mapOpt) {
+  var map = mapOpt || readEntries_();
+  var out = [];
+  for (var id in map) {
+    var r = map[id];
+    if (Number(r.studentNo) === Number(num)) out.push(rowToEntry_(r));
+  }
+  out.sort(function (a, b) {
+    return a.date < b.date ? -1 : a.date > b.date ? 1 : 0;
+  });
+  return out;
+}
+
+/* ---------- 값 정리 · 검사 ---------- */
+function cleanStr_(v, max) {
+  return String(v == null ? '' : v).trim().slice(0, max);
+}
+
+function isHex64_(s) {
+  return /^[0-9a-f]{64}$/i.test(String(s || ''));
+}
+
+function safetyFlagFor_(text, clientFlag) {
+  if (clientFlag === true || clientFlag === '1' || clientFlag === 1 || clientFlag === 'true') return '1';
+  var t = String(text || '');
+  if (/(죽고\s*싶|죽고싶|자살|자해|목숨|사라지고\s*싶|가출|집을\s*나가|괴롭|왕따|따돌|때렸|맞았|협박|뺏겼)/.test(t)) return '1';
+  return '';
+}
+
+function cleanEntry_(raw) {
+  raw = raw || {};
+  var date = String(raw.date || '').trim();
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return { error: '날짜를 확인해 주세요.' };
+  var temp = Math.round(Number(raw.temp));
+  if (!isFinite(temp)) temp = 20;
+  temp = Math.max(0, Math.min(40, temp));
+  var tags = [];
+  if (Array.isArray(raw.tags)) {
+    for (var i = 0; i < raw.tags.length && tags.length < 3; i++) {
+      var tg = String(raw.tags[i] == null ? '' : raw.tags[i]).trim().slice(0, 12);
+      if (tg && tags.indexOf(tg) < 0) tags.push(tg);
+    }
+  }
+  if (!tags.length) return { error: '오늘 마음을 나타내는 감정을 한 가지 이상 골라 주세요.' };
+  var title = cleanStr_(raw.title, 40);
+  if (!title) return { error: '오늘의 한 줄 제목을 적어 주세요.' };
+  var what = cleanStr_(raw.whatHappened, 1000);
+  if (!what) return { error: '오늘 있었던 일을 적어 주세요.' };
+  var thought = cleanStr_(raw.myThoughts, 1000);
+  var tomorrow = cleanStr_(raw.toTomorrow, 120);
+  var u = Number(raw.updatedAt);
+  if (!isFinite(u) || u < 0) u = 0;
+  return {
+    value: {
+      date: date,
+      temp: temp,
+      tags: tags,
+      title: title,
+      whatHappened: what,
+      myThoughts: thought,
+      toTomorrow: tomorrow,
+      safetyFlag: safetyFlagFor_(title + '\n' + what + '\n' + thought + '\n' + tomorrow, raw.safetyFlag),
+      updatedAt: u
+    }
+  };
+}
+
+/* =========================================================
+   연결 확인 · 학생 요청
+========================================================= */
+function ping_(d) {
+  var meta = readMeta_();
+  var codes = parseCodes_(meta.regCodes);
+  var codeCount = 0;
+  for (var k in codes) codeCount++;
+  var students = readStudents_();
+  var registered = 0;
+  for (var s in students) {
+    if (students[s].pinHash) registered++;
+  }
+  var map = readEntries_();
+  var entryCount = 0;
+  for (var id in map) entryCount++;
+  return {
+    ok: true,
+    app: APP_ID,
+    version: APP_VERSION,
+    setupDone: !!String(meta.teacherPinHash || ''),
+    classSize: classSize_(meta),
+    registeredCount: registered,
+    codeCount: codeCount,
+    entryCount: entryCount,
+    serverTime: new Date().toISOString()
+  };
+}
+
+function authStudent_(d, meta) {
+  var size = classSize_(meta || readMeta_());
+  var num = Number(d.studentNo);
+  if (!(Math.floor(num) === num && num >= 1 && num <= size)) return { error: '번호를 확인해 주세요. (1~' + size + '번)' };
+  var students = readStudents_();
+  var cur = students[num];
+  if (!cur || !cur.pinHash) return { error: '아직 등록 전이에요. "처음이에요"로 시작해 주세요.' };
+  var h = String(d.pinHash || '').toLowerCase();
+  if (!isHex64_(h) || cur.pinHash.toLowerCase() !== h) return { error: '비밀번호가 달라요.' };
+  return { num: num, student: cur };
+}
+
+function studentRegister_(d) {
+  var meta = readMeta_();
+  var size = classSize_(meta);
+  var num = Number(d.studentNo);
+  if (!(Math.floor(num) === num && num >= 1 && num <= size)) return { ok: false, error: '번호를 확인해 주세요. (1~' + size + '번)' };
+  var pinHash = String(d.pinHash || '').toLowerCase();
+  if (!isHex64_(pinHash)) return { ok: false, error: '비밀번호를 다시 정해 주세요.' };
+  var students = readStudents_();
+  if (students[num] && students[num].pinHash) return { ok: false, error: '이미 등록된 번호예요. 비밀번호로 들어가 주세요.' };
+  var codes = parseCodes_(meta.regCodes);
+  var rawCode = (d.code != null) ? d.code : ((d.regCode != null) ? d.regCode : '');
+  var code = String(rawCode).trim();
+  if (!codes[String(num)]) return { ok: false, error: '이 번호는 등록 코드가 아직 없어요. 선생님께 확인해 주세요.' };
+  if (String(codes[String(num)]) !== code) return { ok: false, error: '등록 코드가 달라요. 선생님께 확인해 주세요.' };
+  var t = nowMs_();
+  upsertStudent_(num, pinHash, t, t);
+  delete codes[String(num)];
+  writeMeta_('regCodes', codesToJson_(codes));
+  return { ok: true, studentNo: num, entries: entriesOfStudent_(num) };
+}
+
+function studentLogin_(d) {
+  var meta = readMeta_();
+  var auth = authStudent_(d, meta);
+  if (auth.error) return { ok: false, error: auth.error };
+  return { ok: true, studentNo: auth.num, entries: entriesOfStudent_(auth.num) };
+}
+
+function studentSaveEntry_(d) {
+  var meta = readMeta_();
+  var auth = authStudent_(d, meta);
+  if (auth.error) return { ok: false, error: auth.error };
+  var clean = cleanEntry_(d.entry || {});
+  if (clean.error) return { ok: false, error: clean.error };
+  var e = clean.value, num = auth.num, id = num + '|' + e.date;
+  var map = readEntries_();
+  var sh = ensureSheet_(ENTRY_SHEET, ENTRY_HEADERS);
+  var cur = map[id];
+  var tagsJson = JSON.stringify(e.tags);
+  if (cur) {
+    var curU = Number(cur.updatedAt) || 0;
+    var upd = Math.max(e.updatedAt || 0, curU ? curU + 1 : 0);
+    sh.getRange(cur._row, 4, 1, 7).setValues([[e.temp, tagsJson, e.title, e.whatHappened, e.myThoughts, e.toTomorrow, e.safetyFlag]]);
+    sh.getRange(cur._row, 13, 1, 1).setValues([[upd]]);
+  } else {
+    sh.appendRow([id, num, e.date, e.temp, tagsJson, e.title, e.whatHappened, e.myThoughts, e.toTomorrow, e.safetyFlag, '', '', (e.updatedAt || nowMs_())]);
+  }
+  return { ok: true, saved: e.date, entries: entriesOfStudent_(num) };
+}
+
+function studentSaveBatch_(d) {
+  var meta = readMeta_();
+  var auth = authStudent_(d, meta);
+  if (auth.error) return { ok: false, error: auth.error };
+  var num = auth.num;
+  var list = Array.isArray(d.entries) ? d.entries : [];
+  var map = readEntries_();
+  var sh = ensureSheet_(ENTRY_SHEET, ENTRY_HEADERS);
+  var saved = 0, skipped = 0, t = nowMs_();
+  for (var i = 0; i < list.length && i < 200; i++) {
+    var clean = cleanEntry_(list[i] || {});
+    if (clean.error) { skipped++; continue; }
+    var e = clean.value, id = num + '|' + e.date, cur = map[id];
+    var tagsJson = JSON.stringify(e.tags);
+    if (cur) {
+      var curU = Number(cur.updatedAt) || 0;
+      if ((e.updatedAt || 0) > curU) {
+        sh.getRange(cur._row, 4, 1, 7).setValues([[e.temp, tagsJson, e.title, e.whatHappened, e.myThoughts, e.toTomorrow, e.safetyFlag]]);
+        sh.getRange(cur._row, 13, 1, 1).setValues([[e.updatedAt]]);
+        var key = id;
+        map[key].temp = e.temp; map[key].emotionsJson = tagsJson; map[key].title = e.title;
+        map[key].happened = e.whatHappened; map[key].thought = e.myThoughts; map[key].tomorrow = e.toTomorrow;
+        map[key].safetyFlag = e.safetyFlag; map[key].updatedAt = e.updatedAt;
+        saved++;
+      } else {
+        skipped++;
+      }
+    } else {
+      var row = [id, num, e.date, e.temp, tagsJson, e.title, e.whatHappened, e.myThoughts, e.toTomorrow, e.safetyFlag, '', '', (e.updatedAt || t)];
+      sh.appendRow(row);
+      saved++;
+    }
+  }
+  return { ok: true, saved: saved, skipped: skipped, entries: entriesOfStudent_(num) };
+}
+
+/* =========================================================
+   교사 요청 (교사 PIN 해시가 맞아야만 응답)
+========================================================= */
+function storedTeacherHash_(meta) {
+  return String((meta && meta.teacherPinHash) || '').toLowerCase();
+}
+
+function authTeacher_(d, meta) {
+  var stored = storedTeacherHash_(meta || readMeta_());
+  if (!stored) return { error: '아직 교사 비밀번호가 설정되지 않았어요. 먼저 설정해 주세요.', needSetup: true };
+  var h = String(d.teacherPinHash || '').toLowerCase();
+  if (!isHex64_(h) || h !== stored) return { error: '교사 비밀번호가 달라요.' };
+  return { ok: true };
+}
+
+function teacherSetup_(d) {
+  var meta = readMeta_();
+  var stored = storedTeacherHash_(meta);
+  var newHash = String(d.teacherPinHash || '').toLowerCase();
+  if (!isHex64_(newHash)) return { ok: false, error: '교사 비밀번호를 다시 정해 주세요.' };
+  if (stored) {
+    var oldHash = String(d.oldTeacherPinHash || '').toLowerCase();
+    var isChange = oldHash && oldHash === stored;
+    var isSame = newHash === stored;
+    if (!isChange && !isSame) {
+      return { ok: false, error: '이 시트에는 이미 교사 비밀번호가 설정되어 있어요. 바꾸려면 기존 교사 비밀번호가 필요해요.', alreadySetup: true };
+    }
+  }
+  writeMeta_('teacherPinHash', newHash);
+  if (d.regCodes != null) {
+    var inc = parseCodes_(d.regCodes);
+    var merged = parseCodes_(meta.regCodes);
+    for (var k in inc) merged[String(k)] = inc[k];
+    writeMeta_('regCodes', codesToJson_(merged));
+  }
+  if (d.classSize != null) {
+    var n = Number(d.classSize);
+    if (n >= 1 && n <= MAX_CLASS_SIZE) writeMeta_('classSize', Math.floor(n));
+  }
+  if (d.className != null) writeMeta_('className', cleanStr_(d.className, 60));
+  return { ok: true, setupDone: true };
+}
+
+function teacherLogin_(d) {
+  var meta = readMeta_();
+  var auth = authTeacher_(d, meta);
+  if (auth.error) return { ok: false, error: auth.error, needSetup: !!auth.needSetup };
+  return { ok: true, setupDone: true };
+}
+
+function teacherLoadAll_(d) {
+  var meta = readMeta_();
+  var auth = authTeacher_(d, meta);
+  if (auth.error) return { ok: false, error: auth.error, needSetup: !!auth.needSetup };
+  var students = readStudents_();
+  var list = [];
+  for (var k in students) {
+    var s = students[k];
+    list.push({ studentNo: s.studentNo, pinHash: s.pinHash, registeredAt: s.registeredAt, updatedAt: s.updatedAt });
+  }
+  list.sort(function (a, b) { return a.studentNo - b.studentNo; });
+  var map = readEntries_();
+  var entries = [];
+  for (var id in map) entries.push(rowToEntry_(map[id]));
+  entries.sort(function (a, b) { return a.date < b.date ? -1 : a.date > b.date ? 1 : (a.num - b.num); });
+  return {
+    ok: true,
+    app: APP_ID,
+    version: APP_VERSION,
+    classSize: classSize_(meta),
+    regCodes: parseCodes_(meta.regCodes),
+    students: list,
+    entries: entries,
+    serverTime: new Date().toISOString()
+  };
+}
+
+function teacherSaveFeedback_(d) {
+  var meta = readMeta_();
+  var auth = authTeacher_(d, meta);
+  if (auth.error) return { ok: false, error: auth.error };
+  var num = Number(d.studentNo), date = String(d.date || '');
+  var id = num + '|' + date;
+  var map = readEntries_();
+  var cur = map[id];
+  if (!cur) return { ok: false, error: '이 날짜의 학생 일기를 시트에서 찾을 수 없어요. 학생이 일기를 올린 뒤 다시 시도해 주세요.' };
+  var note = cleanStr_(d.teacherNote, 1000);
+  var stamp = cleanStr_(d.teacherStamp, 300);
+  var curU = Number(cur.updatedAt) || 0;
+  var upd = Math.max(nowMs_(), curU + 1);
+  var sh = ensureSheet_(ENTRY_SHEET, ENTRY_HEADERS);
+  sh.getRange(cur._row, 11, 1, 3).setValues([[note, stamp, upd]]);
+  var merged = {};
+  for (var hk in cur) merged[hk] = cur[hk];
+  merged.teacherNote = note; merged.teacherStamp = stamp; merged.updatedAt = upd;
+  return { ok: true, entry: rowToEntry_(merged), entries: entriesOfStudent_(num) };
+}
+
+function teacherUpdateSettings_(d) {
+  var meta = readMeta_();
+  var auth = authTeacher_(d, meta);
+  if (auth.error) return { ok: false, error: auth.error };
+  if (d.classSize != null) {
+    var n = Number(d.classSize);
+    if (n >= 1 && n <= MAX_CLASS_SIZE) {
+      writeMeta_('classSize', Math.floor(n));
+      meta.classSize = String(Math.floor(n));
+    }
+  }
+  if (d.regCodes != null) {
+    var merged = (d.regCodesMode === 'replace') ? {} : parseCodes_(meta.regCodes);
+    var inc = parseCodes_(d.regCodes);
+    for (var k in inc) merged[String(k)] = inc[k];
+    var json = codesToJson_(merged);
+    writeMeta_('regCodes', json);
+    meta.regCodes = json;
+  }
+  if (d.className != null) writeMeta_('className', cleanStr_(d.className, 60));
+  if (d.resetStudentNo != null) {
+    var nums = Array.isArray(d.resetStudentNo) ? d.resetStudentNo : [d.resetStudentNo];
+    var students = readStudents_();
+    for (var i = 0; i < nums.length; i++) {
+      var num = Number(nums[i]);
+      if (!(num >= 1)) continue;
+      if (students[num]) upsertStudent_(num, '', 0, nowMs_());
+    }
+  }
+  return { ok: true, classSize: classSize_(meta), regCodes: parseCodes_(meta.regCodes) };
+}
+`;
+let sheetAuthed=false, sheetLastSync=0, lastCloudError='', sheetQrFor='';
+
+function cloudUrl(){try{return localStorage.getItem(CLOUD_KEY)||''}catch(e){return ''}}
+function isValidExecUrl(u){return /^https:\/\/script\.google\.com\/macros\/s\/[A-Za-z0-9_\-]+\/exec(\?[^\s]*)?$/i.test(String(u||'').trim())}
+function saveCloudUrl(u){try{if(u)localStorage.setItem(CLOUD_KEY,String(u).trim());else localStorage.removeItem(CLOUD_KEY)}catch(e){}}
+function studentCloudLink(base,execUrl){
+  const b=String(base||(location.origin+location.pathname)).replace(/[?#].*$/,'');
+  return b+'?api='+encodeURIComponent(String(execUrl||cloudUrl()).trim());
+}
+function cloudStudentLink(){const u=cloudUrl();return u?studentCloudLink(location.origin+location.pathname,u):''}
+function loginWaitText(){return cloudUrl()?'☁️ Google 시트에 연결하고 있어요... (최대 10초)':'선생님 화면에 연결하고 있어요... (최대 8초)'}
+
+/* 학생 링크 ?api=… 또는 ?sheet=<base64url> 로 들어오면 시트 주소를 기억하고 주소창을 깔끔하게 되돌려요 */
+(function captureCloudParam(){
+  try{
+    const q=new URLSearchParams(location.search);
+    let u=q.get('api');
+    if(!u&&q.get('sheet')){
+      let b=String(q.get('sheet')).replace(/-/g,'+').replace(/_/g,'/');
+      while(b.length%4)b+='=';
+      try{u=decodeURIComponent(escape(atob(b)))}catch(e){u=''}
+    }
+    if(u){
+      u=String(u).trim();
+      if(isValidExecUrl(u))saveCloudUrl(u);
+    }
+    if(q.has('api')||q.has('sheet')){
+      q.delete('api');q.delete('sheet');
+      const qs=q.toString();
+      try{history.replaceState(null,'',location.pathname+(qs?'?'+qs:'')+location.hash)}catch(e){}
+    }
+  }catch(e){}
+})();
+
+/* ---------- 시트 호출 (POST text/plain → 사전 요청 없음, 막히면 GET JSONP로 한 번 더) ---------- */
+let jsonpSeq=0;
+function cloudJsonp(url,payload){
+  return new Promise((resolve,reject)=>{
+    const prop='__ondoJsonpCb'+(++jsonpSeq);
+    const s=document.createElement('script');
+    const timer=setTimeout(()=>{cleanup();reject(new Error('응답 시간 초과'))},15000);
+    function cleanup(){clearTimeout(timer);try{delete window[prop]}catch(e){window[prop]=undefined}if(s.parentNode)s.parentNode.removeChild(s)}
+    window[prop]=function(j){cleanup();resolve(j)};
+    s.onerror=function(){cleanup();reject(new Error('연결 실패'))};
+    const full=url+(url.indexOf('?')>=0?'&':'?')+'action='+encodeURIComponent(payload.action)+'&payload='+encodeURIComponent(JSON.stringify(payload))+'&callback='+prop+'&_cb='+Date.now();
+    s.src=full;
+    document.head.appendChild(s);
+  });
+}
+async function cloudCallTo(url,payload,opts){
+  opts=opts||{};
+  const timeout=opts.timeout||CLOUD_TIMEOUT;
+  const body=JSON.stringify(payload);
+  let timedOut=false;
+  const ctrl=(typeof AbortController!=='undefined')?new AbortController():null;
+  const timer=setTimeout(()=>{timedOut=true;try{if(ctrl)ctrl.abort()}catch(e){}},timeout);
+  try{
+    const resp=await fetch(url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body,redirect:'follow',cache:'no-store',signal:ctrl?ctrl.signal:undefined});
+    const text=await resp.text();
+    let j=null;try{j=JSON.parse(text)}catch(e){}
+    if(!j){const err=new Error('시트 응답을 읽지 못했어요 (HTTP '+resp.status+')');err.notJson=true;throw err}
+    if(!resp.ok){const err=new Error('시트 연결 오류 (HTTP '+resp.status+')');err.http=true;throw err}
+    return j;
+  }catch(err){
+    if(timedOut)throw new Error('시트 응답이 늦어요. 잠시 후 다시 시도해 주세요.');
+    if(err&&(err.notJson||err.http))throw err;
+    try{return await cloudJsonp(url,payload)}catch(e2){throw err}
+  }finally{clearTimeout(timer)}
+}
+function cloudCall(action,data,opts){
+  const url=(opts&&opts.url)||cloudUrl();
+  if(!url)return Promise.resolve(null);
+  const payload=Object.assign({},data||{},{action});
+  return cloudCallTo(url,payload,opts);
+}
+
+/* ---------- 학생: 시트 요청 변환 ---------- */
+function cloudEntryPayload(entry){
+  entry=entry||{};
+  return {date:entry.date,temp:entry.temp,tags:entry.tags||[],title:entry.title||'',whatHappened:entry.whatHappened||'',myThoughts:entry.myThoughts||'',toTomorrow:entry.toTomorrow||'',safetyFlag:detectSafety(entry).length>0,updatedAt:entry.updatedAt||Date.now()};
+}
+function cloudEntries(list){
+  return Array.isArray(list)?list.map(e=>normalizeEntry(e.num||e.studentNo,e.date,e)).filter(e=>e.date):[];
+}
+/* 반환값: 객체=응답 받음 · undefined=시트에 닿지 못함(릴레이로 넘어감) */
+async function askCloud(payload){
+  if(!cloudUrl())return undefined;
+  try{
+    if(payload.type==='register'){
+      const r=await cloudCall('studentRegister',{studentNo:payload.num,code:payload.code,pinHash:payload.pinHash});
+      if(!r)return undefined;
+      return r.ok?{ok:true,entries:cloudEntries(r.entries)}:{ok:false,error:r.error||'등록하지 못했어요.'};
+    }
+    if(payload.type==='login'){
+      const r=await cloudCall('studentLogin',{studentNo:payload.num,pinHash:payload.pinHash});
+      if(!r)return undefined;
+      return r.ok?{ok:true,entries:cloudEntries(r.entries)}:{ok:false,error:r.error||'들어가지 못했어요.'};
+    }
+    if(payload.type==='submit'){
+      const r=await cloudCall('studentSaveEntry',{studentNo:payload.num,pinHash:payload.pinHash,entry:cloudEntryPayload(payload.entry||{})});
+      if(!r)return undefined;
+      return r.ok?{ok:true,entries:cloudEntries(r.entries)}:{ok:false,error:r.error||'저장하지 못했어요.'};
+    }
+  }catch(e){
+    lastCloudError=(e&&e.message)||'';
+    return undefined;
+  }
+  return undefined;
+}
+
+/* ---------- 학생 화면의 시트 연결 표시 ---------- */
+function updateHomeCloudNote(){
+  const el=$('homeNote'); if(!el)return;
+  el.innerHTML=cloudUrl()
+    ?'☁️ Google 시트에 연결돼 있어 <b>선생님 화면이 꺼져 있어도</b> 일기를 쓸 수 있어요.<br>연결이 안 될 때는 이 기기에만 저장하며 써 볼 수도 있어요.'
+    :'선생님 화면이 켜져 있으면 일기가 선생님께 바로 전달돼요.<br>연결이 안 될 때는 이 기기에만 저장하며 써 볼 수도 있어요.';
+}
+function updateStudentCloudUI(){
+  const on=!!cloudUrl();
+  const box=$('cloudStudentBox'); if(box)box.classList.toggle('hidden',!on);
+  const badge=$('cloudBadge'); if(badge)badge.classList.toggle('hidden',!(on&&!localMode));
+  updateHomeCloudNote();
+}
+
+/* ---------- 글자 복사 도우미 ---------- */
+async function copyText(text){
+  if(navigator.clipboard&&navigator.clipboard.writeText){await navigator.clipboard.writeText(text);return true}
+  const ta=document.createElement('textarea');ta.value=text;ta.setAttribute('readonly','');ta.style.position='fixed';ta.style.left='-9999px';
+  document.body.appendChild(ta);ta.select();
+  let ok=false;try{ok=document.execCommand('copy')}catch(e){}
+  ta.remove();if(!ok)throw new Error('copy failed');return true;
+}
+
+/* ---------- 교사: 시트 연결 UI · 인증 · 동기화 ---------- */
+function hhmm(ts){const d=new Date(ts);return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')}
+function localRegCodes(){const out={};for(let i=1;i<=CLASS_SIZE;i++){const s=state.students[i];if(s&&s.regCode)out[i]=String(s.regCode)}return out}
+
+function updateSheetUI(){
+  const badge=$('sheetStatusBadge'); if(!badge)return;
+  const u=cloudUrl();
+  if(u){badge.textContent=sheetAuthed?'🟢 연결됨':'🟡 주소 저장됨';badge.className='sheet-badge '+(sheetAuthed?'on':'wait')}
+  else{badge.textContent='⚪ 미연결';badge.className='sheet-badge off'}
+  const inp=$('sheetUrlInput'); if(inp&&document.activeElement!==inp)inp.value=u||'';
+  const linkBox=$('sheetLinkBox'); if(linkBox)linkBox.classList.toggle('hidden',!u);
+  const li=$('sheetStudentLink'); if(li)li.value=u?cloudStudentLink():'';
+  const disc=$('sheetDisconnectBtn'); if(disc)disc.classList.toggle('hidden',!u);
+  const info=$('sheetSyncInfo');
+  if(info){
+    if(!u)info.textContent='아직 시트에 연결하지 않았어요. 연결 전에는 예전처럼 선생님 화면이 켜져 있어야 학생 일기가 전달돼요.';
+    else if(sheetLastSync)info.textContent='마지막 불러오기 '+hhmm(sheetLastSync)+' · 시트와 연결돼 있어요.';
+    else info.textContent='시트 주소가 저장돼 있어요. [🔄 시트에서 새로고침]을 누르면 시트의 학생·일기를 불러와요.';
+  }
+  if(u)renderSheetQr();
+}
+function renderSheetQr(){
+  const link=cloudStudentLink(), box=$('sheetQrBox'); if(!box)return;
+  if(!link){box.innerHTML='';sheetQrFor='';return}
+  if(sheetQrFor===link&&box.childNodes.length)return;
+  if(typeof QRCode!=='undefined'){try{box.innerHTML='';new QRCode(box,{text:link,width:180,height:180,correctLevel:QRCode.CorrectLevel.M});sheetQrFor=link}catch(e){}}
+}
+function refreshEntryQr(){
+  const link=cloudUrl()?cloudStudentLink():(location.origin+location.pathname);
+  const urlEl=$('appUrl'); if(urlEl)urlEl.textContent=link;
+  const box=$('qrBox');
+  if(box&&typeof QRCode!=='undefined'){try{box.innerHTML='';new QRCode(box,{text:link,width:240,height:240,correctLevel:QRCode.CorrectLevel.M})}catch(e){}}
+}
+
+async function ensureSheetTeacherAuth(){
+  if(!cloudUrl())return {ok:false,error:'시트 주소가 없어요.'};
+  if(!state.teacherPinHash)return {ok:false,error:'먼저 교사 비밀번호를 설정해 주세요.'};
+  let p;
+  try{p=await cloudCall('ping',{}, {timeout:15000})}catch(e){return {ok:false,error:'시트에 연결하지 못했어요. '+((e&&e.message)||'인터넷 연결을 확인해 주세요.')}}
+  if(!p||p.ok===false)return {ok:false,error:(p&&p.error)||'시트에 연결하지 못했어요.'};
+  if(!p.setupDone){
+    const r=await cloudCall('teacherSetup',{teacherPinHash:state.teacherPinHash,regCodes:localRegCodes(),classSize:CLASS_SIZE});
+    if(r&&r.ok){sheetAuthed=true;return {ok:true}}
+    sheetAuthed=false;return {ok:false,error:(r&&r.error)||'시트 교사 설정에 실패했어요.'};
+  }
+  const r=await cloudCall('teacherLogin',{teacherPinHash:state.teacherPinHash});
+  if(r&&r.ok){sheetAuthed=true;return {ok:true}}
+  if(r&&r.needSetup){
+    const r2=await cloudCall('teacherSetup',{teacherPinHash:state.teacherPinHash,regCodes:localRegCodes(),classSize:CLASS_SIZE});
+    if(r2&&r2.ok){sheetAuthed=true;return {ok:true}}
+  }
+  sheetAuthed=false;
+  return {ok:false,error:(r&&r.error)||'시트 교사 인증에 실패했어요.'};
+}
+
+function applySheetData(r){
+  const studentsRaw={};
+  (r.students||[]).forEach(s=>{
+    const num=Number(s.studentNo);if(!(num>=1&&num<=CLASS_SIZE))return;
+    const cur=state.students[num]||{pinHash:null,regCode:null,updatedAt:0};
+    const inc={pinHash:s.pinHash||null,regCode:null,updatedAt:Number(s.updatedAt)||0};
+    if(!cur.pinHash||(inc.updatedAt||0)>=(cur.updatedAt||0))studentsRaw[num]=Object.assign({},cur,inc);
+  });
+  const codes=r.regCodes||{};
+  for(let i=1;i<=CLASS_SIZE;i++){
+    const s=state.students[i]||(state.students[i]={pinHash:null,regCode:null,updatedAt:0});
+    if(s.pinHash){s.regCode=null;continue}
+    const c=codes[i]!=null?codes[i]:codes[String(i)];
+    if(c)s.regCode=String(c);
+  }
+  const entries={};
+  (r.entries||[]).forEach(e=>{const num=Number(e.num),date=e.date;if(!(num>=1&&num<=CLASS_SIZE)||!date)return;entries[num+'|'+date]=e});
+  mergeState({students:studentsRaw,entries});
+  saveState();
+  renderTeacher();renderCodes();
+}
+
+async function sheetRefreshAll(){
+  if(!cloudUrl())return false;
+  if(!sheetAuthed){const a=await ensureSheetTeacherAuth();if(!a.ok){msg('sheetMsg','☁️ '+a.error,'err');updateSheetUI();return false}}
+  try{
+    const r=await cloudCall('teacherLoadAll',{teacherPinHash:state.teacherPinHash});
+    if(!r||!r.ok){msg('sheetMsg','☁️ 시트에서 불러오지 못했어요: '+((r&&r.error)||'알 수 없는 오류'),'err');return false}
+    applySheetData(r);
+    sheetLastSync=Date.now();
+    updateSheetUI();
+    msg('sheetMsg','🔄 시트에서 불러왔어요 — 학생 '+((r.students||[]).length)+'명 · 일기 '+((r.entries||[]).length)+'편','ok');
+    return true;
+  }catch(e){msg('sheetMsg','☁️ 시트에서 불러오지 못했어요. '+((e&&e.message)||''),'err');return false}
+}
+
+async function initSheetOnTeacherEnter(){
+  updateSheetUI();
+  refreshEntryQr();
+  if(!cloudUrl())return;
+  const a=await ensureSheetTeacherAuth();
+  updateSheetUI();
+  if(!a.ok){msg('sheetMsg','☁️ '+a.error,'err');return}
+  await sheetRefreshAll();
+}
+
+async function pushFeedbackToSheet(num,date,e){
+  if(!cloudUrl()||!sheetAuthed)return;
+  try{
+    const r=await cloudCall('teacherSaveFeedback',{teacherPinHash:state.teacherPinHash,studentNo:num,date:date,teacherNote:e.feedback||'',teacherStamp:e.teacherStamp||''});
+    if(r&&r.ok){
+      const cur=state.entries[num+'|'+date];
+      if(cur&&r.entry){cur.updatedAt=Math.max(Number(cur.updatedAt)||0,Number(r.entry.updatedAt)||0);saveState()}
+      sheetLastSync=Date.now();updateSheetUI();
+      msg('sheetMsg','☁️ 선생님 한마디를 Google 시트에 저장했어요. ('+num+'번 '+date+')','ok');
+    }else{
+      msg('sheetMsg','☁️ 시트에는 저장하지 못했어요: '+((r&&r.error)||'알 수 없는 오류')+' — 이 기기에는 저장됐어요.','err');
+    }
+  }catch(err){
+    msg('sheetMsg','☁️ 시트에 연결하지 못해 이 기기에만 저장했어요. '+((err&&err.message)||''),'err');
+  }
+}
+
+async function pushSettingsToSheet(extra){
+  if(!cloudUrl()||!sheetAuthed)return;
+  try{
+    const r=await cloudCall('teacherUpdateSettings',Object.assign({teacherPinHash:state.teacherPinHash,classSize:CLASS_SIZE,regCodes:localRegCodes(),regCodesMode:'replace'},extra||{}));
+    if(r&&r.ok){
+      applySheetData({students:[],entries:[]});
+      msg('sheetMsg','☁️ 등록 코드를 Google 시트에 반영했어요.','ok');
+    }else{
+      msg('sheetMsg','☁️ 시트에 반영하지 못했어요: '+((r&&r.error)||'알 수 없는 오류'),'err');
+    }
+  }catch(err){
+    msg('sheetMsg','☁️ 시트에 연결하지 못해 이 기기에만 반영했어요. '+((err&&err.message)||''),'err');
+  }
+}
+
+$('sheetTestBtn').onclick=async()=>{
+  const u=$('sheetUrlInput').value.trim();
+  if(!isValidExecUrl(u)){msg('sheetMsg','https://script.google.com/macros/s/…/exec 주소를 그대로 붙여넣어 주세요. (주소는 …/exec 로 끝나야 해요.)','err');return}
+  msg('sheetMsg','연결을 확인하고 있어요…','info');
+  try{
+    const r=await cloudCall('ping',{}, {url:u,timeout:15000});
+    if(!r||r.ok===false){msg('sheetMsg','시트가 응답했지만 연결을 확인하지 못했어요. '+(r&&r.error?r.error:''),'err');return}
+    msg('sheetMsg','🟢 연결됐어요! '+(r.setupDone?'교사 비밀번호가 설정된 시트예요.':'새 시트예요 — [💾 저장 & 연결]을 누르면 이 기기의 교사 비밀번호가 시트에 설정돼요.')+' (등록된 학생 '+r.registeredCount+'명 · 등록 코드 '+r.codeCount+'개 · 일기 '+r.entryCount+'편)','ok');
+  }catch(e){
+    msg('sheetMsg','시트에 연결하지 못했어요. 주소·인터넷 연결·배포 설정(웹 앱 · 액세스: 모든 사용자)을 확인해 주세요. ('+((e&&e.message)||'오류')+')','err');
+  }
+};
+$('sheetSaveBtn').onclick=async()=>{
+  const u=$('sheetUrlInput').value.trim();
+  if(!isValidExecUrl(u)){msg('sheetMsg','https://script.google.com/macros/s/…/exec 주소를 그대로 붙여넣어 주세요. (주소는 …/exec 로 끝나야 해요.)','err');return}
+  msg('sheetMsg','연결을 확인하고 있어요…','info');
+  try{
+    const p=await cloudCall('ping',{}, {url:u,timeout:15000});
+    if(!p||p.ok===false){msg('sheetMsg','시트에 연결하지 못했어요. 주소와 배포 설정을 확인해 주세요. '+(p&&p.error?p.error:''),'err');return}
+    saveCloudUrl(u);sheetAuthed=false;sheetLastSync=0;sheetQrFor='';
+    updateSheetUI();refreshEntryQr();updateStudentCloudUI();
+    const a=await ensureSheetTeacherAuth();
+    updateSheetUI();
+    if(!a.ok){msg('sheetMsg','☁️ '+a.error,'err');return}
+    msg('sheetMsg','🟢 Google 시트에 연결했어요. 이제 선생님 화면을 꺼 두어도 학생들이 일기를 쓸 수 있어요. 아래 학생 링크를 패들렛에 붙여 주세요.','ok');
+    toast('Google 시트에 연결했어요! ☁️');
+    await sheetRefreshAll();
+  }catch(e){
+    msg('sheetMsg','시트에 연결하지 못했어요. 주소·인터넷 연결·배포 설정을 확인해 주세요. ('+((e&&e.message)||'오류')+')','err');
+  }
+};
+$('sheetRefreshBtn').onclick=async()=>{
+  if(!cloudUrl()){msg('sheetMsg','먼저 Google 시트 주소를 저장해 주세요.','err');return}
+  msg('sheetMsg','시트에서 불러오고 있어요…','info');
+  await sheetRefreshAll();
+};
+$('sheetDisconnectBtn').onclick=()=>{
+  saveCloudUrl('');sheetAuthed=false;sheetLastSync=0;sheetQrFor='';
+  updateSheetUI();refreshEntryQr();updateStudentCloudUI();
+  msg('sheetMsg','시트 연결을 해제했어요. 이제 예전처럼 선생님 화면이 켜져 있어야 학생 일기가 전달돼요.','info');
+  toast('Google 시트 연결을 해제했어요.');
+};
+$('sheetGsCopyBtn').onclick=async()=>{
+  try{await copyText(GS_CODE);toast('Apps Script 코드를 복사했어요. 스프레드시트 → 확장 프로그램 → Apps Script에 붙여넣으세요. 📋')}
+  catch(e){downloadFile('maeum-ondo-apps-script.gs',GS_CODE,'text/plain;charset=utf-8');toast('코드 복사가 안 돼서 .gs 파일로 내려받았어요.')}
+};
+$('sheetGsDlBtn').onclick=()=>{downloadFile('maeum-ondo-apps-script.gs',GS_CODE,'text/plain;charset=utf-8');toast('.gs 파일을 내려받았어요.')};
+$('sheetLinkCopyBtn').onclick=async()=>{
+  const link=cloudStudentLink();if(!link){toast('먼저 시트를 연결해 주세요.');return}
+  try{await copyText(link);toast('학생용 링크를 복사했어요! 🔗')}
+  catch(e){const el=$('sheetStudentLink');if(el){el.focus();el.select();try{document.execCommand('copy')}catch(_){}}toast('링크 칸을 눌러 복사해 주세요.')}
+};
 
 /* =========================================================
    5. 학생 로그인 · 등록 (+ 연결 실패 안내 · 이 기기에서 쓰기)
@@ -879,6 +1913,11 @@ function setLoginBusy(activeBtn,busy){
   }
 }
 function linkFailMessage(){
+  if(cloudUrl()){
+    let why='☁️ Google 시트에 연결하지 못했어요. 인터넷 연결을 확인하고 다시 시도해 주세요.';
+    if(lastCloudError)why+=' ('+lastCloudError+')';
+    return why+' 그래도 안 되면 아래 「📝 이 기기에서 바로 일기 쓰기」로 먼저 써 볼 수 있어요.';
+  }
   let why;
   if(lastLinkError==='relay-not-ready'||lastLinkError==='network')why='네트워크 연결이 막혀 있는 것 같아요. 와이파이나 인터넷 연결을 확인해 주세요.';
   else if(lastLinkError==='peer-unavailable')why='선생님 화면이 켜져 있지 않은 것 같아요. 선생님이 👩‍🏫 교사 화면을 열어 둔 뒤 다시 시도해 주세요.';
@@ -893,6 +1932,23 @@ function saveLocalEntries(num,list){try{localStorage.setItem(localKey(num),JSON.
 async function syncLocalEntries(){
   if(localMode)return;
   const loc=loadLocalEntries(selNum);if(!loc.length)return;
+  if(cloudUrl()){
+    try{
+      const r=await cloudCall('studentSaveBatch',{studentNo:selNum,pinHash:myPinHash,entries:loc.map(le=>cloudEntryPayload(le))});
+      if(r&&r.ok){
+        myEntries=cloudEntries(r.entries);
+        const remain=loc.filter(le=>{const ex=myEntries.find(e=>e.date===le.date);return !ex||(le.updatedAt||0)>(ex.updatedAt||0)});
+        saveLocalEntries(selNum,remain);
+        const sent=(r.saved!=null?Number(r.saved):loc.length-remain.length)||0;
+        if(sent>0){
+          if(myEntries.some(e=>e.date===todayStr()))$('todayDoneBadge').classList.remove('hidden');
+          msg('stuMsg','이 기기에 쓰던 일기 '+sent+'개를 Google 시트에 함께 보냈어요! ✅','ok');
+        }
+        renderStudentDashboard();
+      }
+    }catch(e){}
+    return;
+  }
   let synced=0,lastEntries=null;
   for(const le of loc){
     const ex=myEntries.find(e=>e.date===le.date);
@@ -907,7 +1963,7 @@ async function syncLocalEntries(){
 }
 function enterOnlineStudent(h,entries){localMode=false;myPinHash=h;myEntries=(entries||[]).map(e=>normalizeEntry(e.num||selNum,e.date,e));enterStudent();syncLocalEntries().then(()=>{}).catch(()=>{});}
 
-$('goStudent').onclick=()=>show('studentLogin');
+$('goStudent').onclick=()=>{updateStudentCloudUI();show('studentLogin')};
 $('stuFirstBtn').onclick=()=>{$('registerBox').classList.toggle('hidden')};
 $('regBtn').onclick=async()=>{
   if(authBusy)return;
@@ -918,7 +1974,7 @@ $('regBtn').onclick=async()=>{
   if(!/^\d{4}$/.test(p1)){msg('loginMsg','비밀번호는 숫자 4자리로 정해 주세요.','err');return}
   if(p1!==p2){msg('loginMsg','비밀번호가 서로 달라요. 다시 확인해 주세요.','err');return}
   authBusy=true;showRetry(false);setLoginBusy($('regBtn'),true);
-  msg('loginMsg','선생님 화면에 연결하고 있어요... (최대 8초)','info');
+  msg('loginMsg',loginWaitText(),'info');
   try{
     const h=await pinHash(selNum,p1);
     const r=await askTeacher({type:'register',num:selNum,code,pinHash:h});
@@ -937,7 +1993,7 @@ $('stuLoginBtn').onclick=async()=>{
   const pin=$('stuPin').value.trim();
   if(!/^\d{4}$/.test(pin)){msg('loginMsg','비밀번호 숫자 4자리를 입력해 주세요.','err');return}
   authBusy=true;showRetry(false);setLoginBusy($('stuLoginBtn'),true);
-  msg('loginMsg','선생님 화면에 연결하고 있어요... (최대 8초)','info');
+  msg('loginMsg',loginWaitText(),'info');
   try{
     const h=await pinHash(selNum,pin);
     const r=await askTeacher({type:'login',num:selNum,pinHash:h});
@@ -987,6 +2043,7 @@ function enterStudent(){
   show('studentMain');
   $('stuTitle').textContent=selNum+'번의 마음 일기장'+(localMode?' (이 기기 저장)':'');
   $('localBadge').classList.toggle('hidden', !localMode);
+  updateStudentCloudUI();
   const d=new Date();
   $('todayLabel').textContent=d.getFullYear()+'년 '+(d.getMonth()+1)+'월 '+d.getDate()+'일 '+weekdayKo(todayStr())+' 오늘';
   const today=myEntries.find(e=>e.date===todayStr());
@@ -1197,10 +2254,7 @@ $('teacherPin').addEventListener('keydown',e=>{if(e.key==='Enter')$('teacherLogi
 function enterTeacher(){
   show('teacherMain');
   $('teacherDate').value=todayStr();
-  $('appUrl').textContent=location.origin+location.pathname;
-  if(typeof QRCode!=='undefined'){
-    try{$('qrBox').innerHTML='';new QRCode($('qrBox'),{text:location.origin+location.pathname,width:240,height:240,correctLevel:QRCode.CorrectLevel.M})}catch(e){}
-  }
+  refreshEntryQr();
   const sel=$('resetNum');sel.innerHTML='';
   for(let i=1;i<=CLASS_SIZE;i++){const o=document.createElement('option');o.value=i;o.textContent=i+'번';sel.appendChild(o)}
   updateGeminiUI();
@@ -1208,6 +2262,7 @@ function enterTeacher(){
   updateTeacherStatus();
   renderTeacher();renderCodes();
   if(!myPeer)claimTeacherSlot(0);
+  initSheetOnTeacherEnter().catch(()=>{});
 }
 $('teacherDate').onchange=renderTeacher;
 function entriesByDate(date){return Object.values(state.entries).filter(e=>e.date===date).sort((a,b)=>a.num-b.num)}
@@ -1293,13 +2348,16 @@ function saveFeedback(num,date){
   const key=num+'|'+date,e=state.entries[key];if(!e)return;
   const ta=$('fb-'+num+'-'+date);if(!ta)return;
   e.feedback=ta.value.trim();e.updatedAt=Date.now();saveState();broadcastState();renderTeacher();toast('선생님 한마디를 저장했어요.');
+  pushFeedbackToSheet(num,date,e);
 }
 function applyStamp(num,date,i){
   const key=num+'|'+date,e=state.entries[key];if(!e)return;
   const stamp=STAMPS[i];if(!stamp)return;
+  e.teacherStamp=stamp;
   if(!e.feedback)e.feedback=stamp;
   else if(e.feedback.indexOf(stamp)<0)e.feedback=e.feedback+' '+stamp;
   e.updatedAt=Date.now();saveState();broadcastState();renderTeacher();toast('공감 도장을 찍었어요! 💮');
+  pushFeedbackToSheet(num,date,e);
 }
 function describeGeminiHttpError(status,bodyText){
   let detail='';
@@ -1415,11 +2473,13 @@ function newCode(){return String(Math.floor(100000+Math.random()*900000))}
 $('issueCodesBtn').onclick=()=>{
   for(let i=1;i<=CLASS_SIZE;i++){const s=studentRec(i);if(!s.pinHash){s.regCode=newCode();s.updatedAt=Date.now()}}
   saveState();renderCodes();broadcastState();toast('등록이 필요한 번호의 코드를 발급했어요.');
+  pushSettingsToSheet();
 };
 $('resetBtn').onclick=()=>{
   const num=+$('resetNum').value,s=studentRec(num);
   s.pinHash=null;s.regCode=newCode();s.updatedAt=Date.now();saveState();renderCodes();broadcastState();
   toast(num+'번 비밀번호를 초기화했어요. 새 등록 코드: '+s.regCode);
+  pushSettingsToSheet({resetStudentNo:num});
 };
 
 /* ---------- 교사: 백업 (JSON · CSV) ---------- */
@@ -1752,6 +2812,7 @@ function studentBookOpts(){
   $('bookDlBtn2').onclick=()=>downloadBook(null);
 })();
 
+try{ updateStudentCloudUI(); updateSheetUI(); }catch(e){}
 try{ startRelay(); }catch(e){}
 
 </script>
