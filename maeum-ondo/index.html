@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>🌡️ 학생들 마음의 온도</title>
+<title>우리반 마음의 온도 일기장</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&display=swap" rel="stylesheet">
 <script>/* PeerJS 1.5.4 (MIT) 인라인 내장 */
@@ -19,163 +19,365 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
 </script>
 </head><body>
 <style>
-*{box-sizing:border-box}body{margin:0;font-family:'Gowun Dodum','Malgun Gothic',sans-serif;background:#f4f7f2;color:#26332b;font-size:19px}
-.wrap{max-width:860px;margin:0 auto;padding:20px 16px 60px}
-h1{font-size:34px;margin:10px 0 4px;text-align:center}h2{font-size:26px;margin:8px 0}
-.sub{text-align:center;color:#5b6b60;margin-bottom:20px}
-.card{background:#fff;border:1px solid #dfe8dd;border-radius:18px;padding:22px;margin:14px 0;box-shadow:0 2px 8px rgba(60,90,70,.06)}
-button{font-family:inherit;font-size:20px;font-weight:700;border:0;border-radius:14px;padding:16px 22px;background:#2f7d6b;color:#fff;cursor:pointer}
-button.ghost{background:#e7efe8;color:#2c4a3e}button.warn{background:#f3e2e2;color:#8a3b3b}button:disabled{opacity:.5}
-.big{width:100%;padding:22px;font-size:24px;margin:8px 0}
-.nums{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
-.nums button{background:#e7efe8;color:#2c4a3e;font-size:26px;padding:20px 0}
-.nums button.sel{background:#2f7d6b;color:#fff}
-input,textarea{width:100%;font-family:inherit;font-size:20px;padding:14px;border:2px solid #cfdccf;border-radius:12px;margin:6px 0 14px;background:#fcfefc}
-textarea{min-height:84px;resize:vertical}
-label{font-weight:700;display:block;margin-top:10px}
-.temp{display:flex;align-items:center;gap:14px}.temp b{font-size:34px;min-width:92px;text-align:center;color:#2f7d6b}
-input[type=range]{flex:1;height:44px;accent-color:#2f7d6b}
-.msg{padding:14px;border-radius:12px;margin:12px 0;display:none;line-height:1.5}
-.msg.err{display:block;background:#fbeaea;color:#8a3b3b}.msg.ok{display:block;background:#e6f3ec;color:#25614f}.msg.info{display:block;background:#eef3ee;color:#40534a}
-.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1}
-.entry{border:1px solid #dfe8dd;border-radius:14px;padding:16px;margin:12px 0;background:#fcfefc}
-.entry .meta{color:#5b6b60;font-size:16px}
-.badge{display:inline-block;background:#e7efe8;border-radius:999px;padding:4px 12px;margin:2px 4px 2px 0;font-size:16px}
+*{box-sizing:border-box}
+html,body{overflow-x:hidden}
+body{margin:0;font-family:'Gowun Dodum','Malgun Gothic','Apple SD Gothic Neo',sans-serif;background:linear-gradient(180deg,#eef7f1 0%,#f7f4ea 55%,#fbf1e8 100%);background-attachment:fixed;color:#26332b;font-size:18px;line-height:1.55;-webkit-text-size-adjust:100%}
+.wrap{max-width:900px;margin:0 auto;padding:16px 14px 80px}
+h1{font-size:32px;line-height:1.25;margin:10px 0 4px;text-align:center;letter-spacing:-.5px}
+h2{font-size:23px;margin:4px 0 10px;line-height:1.3}
+h3{font-size:20px;margin:16px 0 8px}
+.sub{text-align:center;color:#5b6b60;margin:0 0 16px;font-size:17px}
+.hero{text-align:center;margin-bottom:6px}
+.hero .logo{font-size:40px;line-height:1}
+.card{background:#fff;border:1px solid #dfe8dd;border-radius:20px;padding:20px;margin:14px 0;box-shadow:0 4px 14px rgba(60,90,70,.07)}
+.card.tight{padding:16px}
+.small{font-size:15px;color:#5b6b60;line-height:1.6}
+.hint{font-size:14px;color:#7d8d82;font-weight:400}
+.center{text-align:center}
+.hidden{display:none!important}
+button{font-family:inherit;font-size:19px;font-weight:700;border:0;border-radius:14px;padding:15px 20px;min-height:50px;background:#2f7d6b;color:#fff;cursor:pointer;transition:transform .08s ease,filter .12s ease;-webkit-tap-highlight-color:transparent}
+button:active{transform:scale(.97);filter:brightness(.95)}
+button.ghost{background:#e7efe8;color:#2c4a3e}
+button.warn{background:#f7e4e2;color:#8a3b3b}
+button.soft{background:#fff4dd;color:#7a5520}
+button:disabled{opacity:.5;cursor:default}
+.big{width:100%;padding:20px;font-size:22px;margin:8px 0}
+.big.ghost{border:2px solid #d6e4d8}
+input,textarea,select{width:100%;font-family:inherit;font-size:18px;padding:13px 14px;border:2px solid #cfdccf;border-radius:13px;margin:6px 0 14px;background:#fcfefc;color:#26332b;-webkit-appearance:none;appearance:none}
+input:focus,textarea:focus,select:focus{outline:3px solid rgba(47,125,107,.25);border-color:#2f7d6b}
+textarea{min-height:96px;resize:vertical;line-height:1.55}
+label{font-weight:700;display:block;margin-top:14px;font-size:17px}
+input[type=date]{min-height:48px}
+.msg{padding:13px 14px;border-radius:12px;margin:12px 0;display:none;line-height:1.5;font-size:16px}
+.msg.err{display:block;background:#fbeaea;color:#8a3b3b}
+.msg.ok{display:block;background:#e6f3ec;color:#25614f}
+.msg.info{display:block;background:#eef3ee;color:#40534a}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.row>*{flex:1 1 140px}
+.row.center{justify-content:center}
+.nums{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:8px 0}
+.nums button{background:#e7efe8;color:#2c4a3e;font-size:24px;padding:18px 0;min-height:60px}
+.nums button.sel{background:#2f7d6b;color:#fff;box-shadow:0 3px 10px rgba(47,125,107,.35)}
+.topbar{display:flex;align-items:center;gap:10px;justify-content:space-between;margin:2px 0 8px;flex-wrap:wrap}
+.topbar .who{font-size:20px;font-weight:700}
+.small-btn{font-size:16px;padding:9px 14px;min-height:42px;border-radius:999px}
+.today-line{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px}
+.today-line .date{font-weight:700;color:#2f4d40}
+.pill{display:inline-flex;align-items:center;background:#2f7d6b;color:#fff;border-radius:999px;padding:3px 12px;font-size:14px;font-weight:700}
+.thermo{border:1px solid #e3ebe3;background:#fbfdfb;border-radius:16px;padding:12px 14px 10px;margin-bottom:6px}
+.thermo-readout{display:flex;align-items:baseline;justify-content:center;gap:12px;flex-wrap:wrap}
+.thermo-readout b{font-size:54px;line-height:1.05;letter-spacing:-1px;transition:color .2s}
+.thermo-readout span{font-size:19px;font-weight:700}
+.temp-range{-webkit-appearance:none;appearance:none;width:100%;height:50px;padding:0;margin:4px 0 0;border:0;background:transparent;accent-color:#2f7d6b}
+.temp-range::-webkit-slider-runnable-track{height:18px;border-radius:999px;background:linear-gradient(90deg,#7ec8f0 0%,#8fd3c7 30%,#f6d365 62%,#f28b5b 100%)}
+.temp-range::-webkit-slider-thumb{-webkit-appearance:none;width:36px;height:36px;margin-top:-9px;border-radius:50%;background:#fff;border:5px solid #2f7d6b;box-shadow:0 2px 8px rgba(0,0,0,.22)}
+.temp-range::-moz-range-track{height:18px;border-radius:999px;background:linear-gradient(90deg,#7ec8f0 0%,#8fd3c7 30%,#f6d365 62%,#f28b5b 100%)}
+.temp-range::-moz-range-thumb{width:30px;height:30px;border-radius:50%;background:#fff;border:5px solid #2f7d6b;box-shadow:0 2px 8px rgba(0,0,0,.22)}
+.thermo-scale{display:flex;justify-content:space-between;font-size:13px;color:#7b8c80;margin-top:-2px}
+.preset-row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:8px 0 2px}
+.preset-row button{font-size:15px;padding:8px 12px;min-height:40px;border-radius:999px;background:#f0f5ef;color:#3c5748;border:2px solid transparent}
+.preset-row button.on{background:#2f7d6b;color:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 4px}
+.chip{display:inline-flex;align-items:center;gap:3px;font-size:16px;font-weight:700;padding:9px 13px;min-height:44px;border-radius:999px;background:#fff;color:#35523f;border:2px solid #d7e3d7;cursor:pointer;line-height:1.2}
+.chip.on{background:#2f7d6b;color:#fff;border-color:#2f7d6b;box-shadow:0 2px 8px rgba(47,125,107,.3)}
+.chip:active{transform:scale(.96)}
+.tag{display:inline-flex;align-items:center;gap:3px;background:#eef4ee;border-radius:999px;padding:3px 11px;font-size:14px;font-weight:700;color:#35523f;margin:2px 4px 2px 0}
+.entry{border:1px solid #dfe8dd;border-radius:16px;padding:15px 16px;margin:12px 0;background:#fcfefc;overflow-wrap:anywhere;scroll-margin-top:14px}
+.entry.flash{animation:flashEntry 1.6s ease}
+@keyframes flashEntry{0%{background:#fff6dc;box-shadow:0 0 0 3px #f0c869}100%{background:#fcfefc;box-shadow:none}}
+.entry-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px}
+.entry-date{font-size:15px;color:#5b6b60;font-weight:700}
+.temp-badge{display:inline-flex;align-items:center;gap:2px;border-radius:999px;padding:3px 11px;font-size:15px;font-weight:700;color:#fff;background:var(--tc,#2f7d6b)}
+.entry-title{font-size:21px;margin:8px 0 6px;line-height:1.35}
+.sec{margin:8px 0}
+.sec>b{display:block;font-size:15px;color:#5a6f62;margin-bottom:2px}
+.sec p{margin:0;white-space:pre-wrap}
+.sec.legacy{background:#f7f9f5;border-radius:10px;padding:8px 10px}
+.fb{background:#fff7e8;border:1px solid #f0dfba;border-radius:12px;padding:12px 14px;margin-top:10px;overflow-wrap:anywhere}
+.fb>b{display:block;font-size:15px;color:#7a5a1e;margin-bottom:3px}
+.fb p{margin:0;white-space:pre-wrap}
+.fb.teacher-fb{background:#eef6ef;border-color:#c9e0cd}
+.fb.teacher-fb>b{color:#25614f}
+.fb.builtin{background:#eef5fb;border-color:#c9def2}
+.fb.builtin>b{color:#2b5c83}
+.safe-box{background:#fff1ee;border:2px solid #ef9c8c;border-radius:14px;padding:14px 16px;margin:12px 0;color:#7a3126}
+.safe-box>b{display:block;font-size:18px;margin-bottom:4px}
+.safe-box p{margin:4px 0}
+.hotlines{list-style:none;display:flex;flex-wrap:wrap;gap:8px;padding:0;margin:8px 0}
+.hotlines li{background:#fff;border:1px solid #efb8ad;border-radius:999px;padding:5px 12px;font-size:15px}
+.stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:8px 0 6px}
+.stat{background:#f5f9f4;border:1px solid #dfe8dd;border-radius:14px;padding:12px 8px;text-align:center}
+.stat b{display:block;font-size:24px;line-height:1.2;color:#2f7d6b;overflow-wrap:anywhere}
+.stat span{font-size:13px;color:#5b6b60}
+.stat b .tag-emoji{font-size:22px}
+.chart-wrap{width:100%;margin:6px 0}
+.chart-wrap svg{display:block;width:100%;height:auto}
+.chart-empty{margin:8px 0}
+.tstat{display:flex;align-items:center;gap:8px;margin:5px 0;font-size:15px}
+.tstat .tl{flex:0 0 102px;font-weight:700;color:#3c5748}
+.tstat .tbar{flex:1;height:14px;background:#edf3ed;border-radius:999px;overflow:hidden}
+.tstat .tbar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#7ec8f0,#2f7d6b)}
+.tstat .tc{flex:0 0 34px;text-align:right;color:#5b6b60;font-size:14px}
+.cal-head{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:8px}
+.cal-head b{font-size:18px}
+.cal-head button{padding:6px 12px;min-height:40px;font-size:17px;border-radius:999px}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.cal-dow{text-align:center;font-size:13px;color:#7d8d82;font-weight:700;padding:2px 0}
+.cal-dow.sun{color:#c96a52}.cal-dow.sat{color:#4a7fb0}
+.cal-cell{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:46px;border-radius:11px;background:#f6f9f5;font-size:14px;font-weight:700;color:#40544a;border:0;padding:2px;line-height:1.1}
+.cal-cell.empty{background:transparent}
+.cal-cell.today{box-shadow:inset 0 0 0 2px #9dcbb8}
+button.cal-cell.has{background:#fff;border:2px solid var(--tc,#2f7d6b);color:var(--tc,#2f7d6b);cursor:pointer;padding:2px}
+button.cal-cell.has .cal-t{font-size:10px;font-weight:700}
+button.cal-cell.has:active{transform:scale(.95)}
+.badge{display:inline-flex;align-items:center;background:#e7efe8;border-radius:999px;padding:5px 13px;margin:2px 4px 2px 0;font-size:15px;font-weight:700;color:#40544a}
 .badge.done{background:#2f7d6b;color:#fff}
-.fb{background:#fff7e8;border:1px solid #f0dfba;border-radius:12px;padding:12px;margin-top:10px}
-.hidden{display:none!important}.center{text-align:center}
-#qrBox{display:flex;justify-content:center;margin:14px 0}#qrBox img,#qrBox canvas{width:280px;height:280px}
-.small{font-size:16px;color:#5b6b60;line-height:1.6}
-table{width:100%;border-collapse:collapse}td,th{padding:10px;border-bottom:1px solid #e3ece3;text-align:left}
+.badge.risk{box-shadow:0 0 0 2px #ef9c8c inset}
+.badge.done.risk{background:#8a4d3e;color:#fff}
+.alert-card{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;width:100%;text-align:left;background:#fff6f1;border:1px solid #f0c6b4;color:#6d3a27;font-weight:700;font-size:15px;padding:10px 13px;border-radius:12px;margin:7px 0;min-height:46px}
+.alert-card.safety{background:#ffecea;border-color:#e58f7f;color:#7a2e22}
+.alert-card .go{margin-left:auto;font-size:13px;color:#7a5a50;font-weight:700}
+.stamp-row{display:flex;flex-wrap:wrap;gap:7px;margin:8px 0 4px}
+.stamp-row .chip{font-size:14px;padding:7px 11px;min-height:40px;background:#fff8ea;border-color:#efd9ac;color:#6f5322}
+.stamp-row .chip:active{transform:scale(.95)}
+.tbl-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px}
+td,th{padding:8px 6px;border-bottom:1px solid #e3ece3;text-align:left;white-space:nowrap}
+.qr-wrap{display:flex;justify-content:center;margin:10px 0}
+#qrBox{display:flex;justify-content:center;align-items:center;background:#fff;padding:8px;border-radius:14px;border:1px solid #e1ebe1}
+#qrBox img,#qrBox canvas{width:240px;height:240px;max-width:100%}
+#toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);background:#24352c;color:#fff;padding:11px 18px;border-radius:999px;font-size:15px;font-weight:700;max-width:88vw;text-align:center;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:120;line-height:1.4}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+.key-status{font-size:14px;color:#5b6b60;margin:-6px 0 10px}
+.key-status.ok{color:#25614f;font-weight:700}
+.divider{height:1px;background:#e5ede5;margin:16px 0}
+.ai-status{font-size:14px;color:#8a3b3b;margin:6px 0 0;display:none}
+.ai-status.show{display:block}
+@media (max-width:520px){
+  .wrap{padding:10px 10px 70px}
+  h1{font-size:25px}
+  h2{font-size:21px}
+  .card{padding:15px;border-radius:18px;margin:11px 0}
+  button{font-size:18px;padding:13px 15px}
+  .big{font-size:21px;padding:18px}
+  .thermo-readout b{font-size:48px}
+  .stat-grid{grid-template-columns:repeat(2,1fr)}
+  .nums{gap:8px}
+  .nums button{font-size:22px;padding:15px 0;min-height:56px}
+  .cal-grid{gap:4px}
+  .cal-cell{min-height:44px;font-size:13px;border-radius:9px}
+  .chip{font-size:15px;padding:8px 12px}
+  .topbar .who{font-size:18px}
+  .entry{padding:13px}
+  .wrap table{font-size:14px}
+}
 </style>
 <div class="wrap">
-<h1>🌡️ 학생들 마음의 온도</h1>
-<div class="sub">오늘 하루, 내 마음의 온도를 적어 보세요</div>
+<header class="hero">
+  <div class="logo" aria-hidden="true">🌡️</div>
+  <h1>우리반 마음의 온도 일기장</h1>
+  <p class="sub">오늘 내 마음은 몇 도였나요? 솔직하게 적어 보세요.</p>
+</header>
 
 <div id="home" class="card">
   <button class="big" id="goStudent">🧒 학생이에요</button>
   <button class="big ghost" id="goTeacher">👩‍🏫 선생님이에요</button>
-  <p class="small center">선생님 화면이 켜져 있어야 기록이 전달돼요.</p>
+  <p class="small center">선생님 화면이 켜져 있어야 일기가 선생님께 전달돼요.</p>
 </div>
 
 <!-- 학생 로그인 -->
 <div id="studentLogin" class="card hidden">
   <h2>내 번호를 골라요</h2>
-  <div class="nums" id="numGrid"></div>
+  <div class="nums" id="numGrid" role="group" aria-label="학생 번호"></div>
   <div id="loginBox" class="hidden">
-    <label>비밀번호 숫자 4자리</label>
-    <input id="stuPin" type="password" inputmode="numeric" maxlength="4" placeholder="••••">
+    <label for="stuPin">비밀번호 숫자 4자리</label>
+    <input id="stuPin" type="password" inputmode="numeric" maxlength="4" placeholder="••••" autocomplete="off">
     <button class="big" id="stuLoginBtn">들어가기</button>
     <button class="big ghost" id="stuFirstBtn">처음이에요 (등록 코드로 시작)</button>
   </div>
   <div id="registerBox" class="hidden">
-    <label>선생님이 알려 준 등록 코드</label>
-    <input id="regCode" inputmode="numeric" maxlength="6" placeholder="숫자 6자리">
-    <label>새 비밀번호 숫자 4자리 정하기</label>
-    <input id="regPin" type="password" inputmode="numeric" maxlength="4" placeholder="••••">
-    <label>비밀번호 한 번 더</label>
-    <input id="regPin2" type="password" inputmode="numeric" maxlength="4" placeholder="••••">
+    <label for="regCode">선생님이 알려 준 등록 코드</label>
+    <input id="regCode" inputmode="numeric" maxlength="6" placeholder="숫자 6자리" autocomplete="off">
+    <label for="regPin">새 비밀번호 숫자 4자리 정하기</label>
+    <input id="regPin" type="password" inputmode="numeric" maxlength="4" placeholder="••••" autocomplete="off">
+    <label for="regPin2">비밀번호 한 번 더</label>
+    <input id="regPin2" type="password" inputmode="numeric" maxlength="4" placeholder="••••" autocomplete="off">
     <button class="big" id="regBtn">등록하고 시작하기</button>
   </div>
   <div class="msg" id="loginMsg"></div>
   <button class="ghost" onclick="show('home')">← 처음으로</button>
 </div>
 
-<!-- 학생 작성 -->
+<!-- 학생 화면 -->
 <div id="studentMain" class="hidden">
-  <div class="card">
-    <h2 id="stuTitle"></h2>
-    <div class="small" id="todayLabel"></div>
-    <label>🗣️ 오늘의 언어의 온도</label>
-    <div class="temp"><span>차갑다</span><input type="range" id="langTemp" min="0" max="40" value="25"><span>따뜻하다</span><b id="langTempVal">25°</b></div>
-    <input id="langReason" placeholder="왜 이 온도를 골랐나요? 한 문장으로 적어 보세요 (예: 친구에게 고맙다고 말했어요)">
-    <label>🤲 오늘의 행동의 온도</label>
-    <div class="temp"><span>차갑다</span><input type="range" id="actTemp" min="0" max="40" value="25"><span>따뜻하다</span><b id="actTempVal">25°</b></div>
-    <input id="actReason" placeholder="왜 이 온도를 골랐나요? 한 문장으로 적어 보세요 (예: 친구가 넘어졌을 때 손을 잡아 줬어요)">
-    <label>📚 오늘 공부한 내용</label>
-    <textarea id="studied" placeholder="오늘 배운 내용을 적어 보세요"></textarea>
-    <label>💬 하고 싶은 말</label>
-    <textarea id="message" placeholder="선생님께 하고 싶은 말을 적어 보세요"></textarea>
-    <div class="msg" id="stuMsg"></div>
-    <button class="big" id="saveBtn">저장하기</button>
-    <button class="ghost" onclick="logout()">나가기</button>
+  <div class="topbar">
+    <button class="ghost small-btn" onclick="logout()">← 나가기</button>
+    <span class="who" id="stuTitle"></span>
   </div>
+
   <div class="card">
-    <h2>내 지난 기록</h2>
+    <div class="today-line"><span class="date" id="todayLabel"></span><span class="pill hidden" id="todayDoneBadge">오늘 일기 완성 ✓</span></div>
+    <label for="mindTemp">🌡️ 오늘의 마음 온도 <span class="hint">(슬라이더를 움직여 보세요)</span></label>
+    <div class="thermo">
+      <div class="thermo-readout"><b id="mindTempVal">25°</b><span id="mindTempDesc">🌷 따뜻해요</span></div>
+      <input type="range" class="temp-range" id="mindTemp" min="0" max="40" step="1" value="25" aria-label="오늘의 마음 온도">
+      <div class="thermo-scale"><span>0° 꽁꽁 얼음</span><span>40° 활활 불꽃</span></div>
+      <div class="preset-row" id="tempPresets" role="group" aria-label="온도 빠른 선택">
+        <button type="button" data-temp="5">🧊 5°</button>
+        <button type="button" data-temp="15">🌬️ 15°</button>
+        <button type="button" data-temp="25">🌤️ 25°</button>
+        <button type="button" data-temp="35">🔥 35°</button>
+      </div>
+    </div>
+
+    <label>🎨 오늘 마음을 가장 잘 나타내는 감정 <span class="hint">(최대 3개까지)</span></label>
+    <div class="chips" id="tagChips" role="group" aria-label="감정 고르기"></div>
+
+    <label for="diaryTitle">✏️ 오늘의 한 줄 제목</label>
+    <input id="diaryTitle" maxlength="40" placeholder="예: 친구와 다시 웃은 날" autocomplete="off">
+
+    <label for="whatHappened">📖 오늘 있었던 일</label>
+    <textarea id="whatHappened" maxlength="1000" placeholder="오늘 있었던 일을 편하게 적어 보세요."></textarea>
+
+    <label for="myThoughts">💭 내 마음에 남은 생각 <span class="hint">(선택)</span></label>
+    <textarea id="myThoughts" maxlength="1000" placeholder="그 일을 겪고 든 생각이나 마음을 적어 보세요."></textarea>
+
+    <label for="toTomorrow">🌙 내일의 나에게 한마디 <span class="hint">(선택)</span></label>
+    <input id="toTomorrow" maxlength="120" placeholder="예: 내일은 조금 더 용기 내 보자!" autocomplete="off">
+
+    <div class="msg" id="stuMsg"></div>
+    <button class="big" id="saveBtn">💾 오늘 일기 저장하기</button>
+  </div>
+
+  <div class="card hidden" id="stuFeedbackCard"></div>
+
+  <div class="card">
+    <h2>📊 내 마음 기록</h2>
+    <div id="stuStats" class="stat-grid"></div>
+    <h3>🌡️ 날짜별 마음 온도</h3>
+    <div id="stuChart"></div>
+    <h3>🎨 감정 분포</h3>
+    <div id="stuTagStats"></div>
+  </div>
+
+  <div class="card">
+    <h2>🗓️ 내 일기 달력</h2>
+    <p class="small">색칠된 날을 누르면 그날 일기로 이동해요.</p>
+    <div id="stuCalendar"></div>
+  </div>
+
+  <div class="card">
+    <h2>📚 내 지난 일기</h2>
     <div id="myEntries"><p class="small">아직 기록이 없어요.</p></div>
   </div>
+
   <div class="card">
-    <h2>📖 내 마음의 온도 책</h2>
+    <h2>📖 내 마음의 온도 일기장 책</h2>
     <p class="small">기록이 쌓이면 책처럼 출력할 수 있어요. 기간을 골라 미리 보고, 인쇄하거나 PDF로 저장해 보세요.</p>
-    <div class="row"><div><label>시작 날짜</label><input type="date" id="stuBookFrom"></div>
-    <div><label>끝 날짜</label><input type="date" id="stuBookTo"></div></div>
+    <div class="row"><div><label for="stuBookFrom">시작 날짜</label><input type="date" id="stuBookFrom"></div>
+    <div><label for="stuBookTo">끝 날짜</label><input type="date" id="stuBookTo"></div></div>
     <div class="row"><button id="stuBookBtn">책 미리보기</button>
     <button class="ghost" id="stuBookDlBtn">책 파일 내려받기</button></div>
   </div>
 </div>
 
-<!-- 교사 -->
+<!-- 교사 로그인 -->
 <div id="teacherLogin" class="card hidden">
   <h2>선생님 화면</h2>
   <div id="teacherSetup" class="hidden">
     <p class="small">처음 설정이에요. 설정 코드와 새 교사 비밀번호(숫자 6자리)를 입력하세요.</p>
-    <label>설정 코드</label><input id="setupCode" inputmode="numeric" maxlength="8">
-    <label>교사 비밀번호 숫자 6자리</label><input id="setupPin" type="password" inputmode="numeric" maxlength="6">
-    <label>비밀번호 한 번 더</label><input id="setupPin2" type="password" inputmode="numeric" maxlength="6">
+    <label for="setupCode">설정 코드</label><input id="setupCode" inputmode="numeric" maxlength="8" autocomplete="off">
+    <label for="setupPin">교사 비밀번호 숫자 6자리</label><input id="setupPin" type="password" inputmode="numeric" maxlength="6" autocomplete="off">
+    <label for="setupPin2">비밀번호 한 번 더</label><input id="setupPin2" type="password" inputmode="numeric" maxlength="6" autocomplete="off">
     <button class="big" id="setupBtn">설정하기</button>
   </div>
   <div id="teacherPinBox" class="hidden">
-    <label>교사 비밀번호 숫자 6자리</label>
-    <input id="teacherPin" type="password" inputmode="numeric" maxlength="6">
+    <label for="teacherPin">교사 비밀번호 숫자 6자리</label>
+    <input id="teacherPin" type="password" inputmode="numeric" maxlength="6" autocomplete="off">
     <button class="big" id="teacherLoginBtn">들어가기</button>
   </div>
   <div class="msg" id="teacherLoginMsg"></div>
   <button class="ghost" onclick="show('home')">← 처음으로</button>
 </div>
 
+<!-- 교사 화면 -->
 <div id="teacherMain" class="hidden">
+  <div class="topbar">
+    <button class="ghost small-btn" onclick="logout()">← 나가기</button>
+    <span class="who">👩‍🏫 선생님 화면</span>
+  </div>
+
   <div class="card">
-    <h2>선생님 화면</h2>
-    <div class="msg info" id="teacherStatus">연결 중...</div>
-    <label>날짜</label><input type="date" id="teacherDate">
+    <div class="msg info" id="teacherStatus" style="display:block">연결 중...</div>
+    <label for="teacherDate">날짜</label><input type="date" id="teacherDate">
     <div id="teacherSummary"></div>
+    <h2 style="margin-top:16px">🚨 살펴볼 마음 신호</h2>
+    <p class="small">마음 온도가 많이 낮거나, 힘든 감정이 이어지거나, 안전이 걱정되는 낱말이 보이면 여기에 표시돼요.</p>
+    <div id="alertPanel"></div>
+    <h2 style="margin-top:18px">📈 학급 평균 마음 온도 추이</h2>
+    <div id="classChart"></div>
+  </div>
+
+  <div class="card">
+    <h2>📝 이 날의 일기</h2>
     <div id="teacherEntries"></div>
   </div>
+
   <div class="card">
-    <h2>학생 등록 코드</h2>
-    <p class="small">각 학생에게 자기 번호 코드만 알려 주세요. 코드를 다시 발급하면 이전 코드는 쓸 수 없어요.</p>
-    <div id="codeList"></div>
+    <h2>💌 공감 도장 · AI 공감 도우미 설정</h2>
+    <p class="small">학생 일기를 외부 AI로 보내지 않아도 내장 공감 도우미가 작동해요. Gemini 키를 넣으면 선생님 화면의 ‘✨ AI 공감 초안’이 더 따뜻한 맞춤 초안을 만들어요. 학생 이름·번호는 AI로 보내지 않아요.</p>
+    <label for="geminiModelSelect">Gemini 모델</label>
+    <select id="geminiModelSelect">
+      <option value="gemini-3.8-flash">gemini-3.8-flash (기본·권장)</option>
+      <option value="gemini-3.6-flash">gemini-3.6-flash</option>
+      <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite</option>
+    </select>
+    <label for="geminiKeyInput">Gemini API 키</label>
+    <input id="geminiKeyInput" type="password" autocomplete="new-password" placeholder="API 키를 붙여넣으세요" spellcheck="false">
+    <div class="key-status" id="geminiKeyStatus"></div>
+    <div class="row"><button id="geminiKeySave">키 저장</button><button class="ghost" id="geminiKeyClear">키 삭제</button></div>
+    <p class="small">키는 이 교사 기기(브라우저)에만 저장되고, 화면·백업 파일·인쇄물에는 절대 표시되지 않아요.</p>
+  </div>
+
+  <div class="card">
+    <h2>📖 A4 일기 모음집 인쇄</h2>
+    <p class="small">일기는 학생 한 명의 기록만 따로 출력할 수 있어요. 학생을 선택하면 그 학생의 일기장만 열립니다. 인쇄 창에서 PDF로 저장할 수도 있어요.</p>
+    <label for="bookWho">출력할 학생을 선택하세요</label>
+    <select id="bookWho"></select>
+    <div class="row"><div><label for="bookFrom">시작 날짜</label><input type="date" id="bookFrom"></div>
+    <div><label for="bookTo">끝 날짜</label><input type="date" id="bookTo"></div></div>
+    <div class="msg" id="bookMsg"></div>
+    <div class="row"><button id="bookBtn">선택한 학생 일기장 미리보기</button>
+    <button class="ghost" id="bookDlBtn">일기장 파일 내려받기</button></div>
+  </div>
+
+  <div class="card">
+    <h2>🔑 학생 등록 코드</h2>
+    <p class="small">각 학생에게 자기 번호의 코드만 알려 주세요. 코드를 다시 발급하면 이전 코드는 쓸 수 없어요.</p>
+    <div class="tbl-wrap" id="codeList"></div>
     <button class="big" id="issueCodesBtn">등록 코드 발급하기</button>
   </div>
+
   <div class="card">
-    <h2>학생 비밀번호 초기화</h2>
-    <div class="row"><select id="resetNum" style="flex:1;font-size:20px;padding:14px;border-radius:12px"></select>
+    <h2>🔄 학생 비밀번호 초기화</h2>
+    <div class="row"><select id="resetNum" aria-label="번호 선택"></select>
     <button class="warn" id="resetBtn">초기화</button></div>
     <p class="small">초기화하면 새 등록 코드가 만들어져요. 학생이 그 코드로 비밀번호를 다시 정합니다.</p>
   </div>
+
   <div class="card">
-    <h2>📖 책으로 출력하기</h2>
-    <p class="small">일기장은 학생 한 명의 기록만 따로 출력할 수 있어요. 학생을 선택하면 그 학생의 책만 열립니다. 인쇄 창에서 PDF로 저장할 수도 있어요.</p>
-    <label>출력할 학생을 선택하세요</label>
-    <select id="bookWho" style="width:100%;font-size:20px;padding:14px;border-radius:12px;margin:6px 0 14px"></select>
-    <div class="row"><div><label>시작 날짜</label><input type="date" id="bookFrom"></div>
-    <div><label>끝 날짜</label><input type="date" id="bookTo"></div></div>
-    <div class="msg" id="bookMsg"></div>
-    <div class="row"><button id="bookBtn">선택한 학생 책 미리보기</button>
-    <button class="ghost" id="bookDlBtn">선택한 학생 책 파일 내려받기</button></div>
+    <h2>💾 백업 · 내보내기</h2>
+    <div class="row"><button class="ghost" id="exportBtn">기록 파일 저장 (JSON)</button>
+    <button class="ghost" id="csvBtn">표로 저장 (CSV)</button>
+    <button class="ghost" id="importBtn">기록 파일 불러오기</button></div>
+    <input type="file" id="importFile" accept=".json,application/json" class="hidden">
+    <p class="small">기록은 이 기기에 저장돼요. 다른 컴퓨터에서 보려면 선생님 화면을 양쪽에 켜 두면 자동으로 동기화되고, 백업 파일로도 옮길 수 있어요.</p>
   </div>
+
   <div class="card center">
     <h2>학생 입장 QR</h2>
-    <div id="qrBox"></div>
-    <div class="small" id="appUrl"></div>
-  </div>
-  <div class="card">
-    <h2>백업</h2>
-    <div class="row"><button class="ghost" id="exportBtn">기록 파일로 저장</button>
-    <button class="ghost" id="importBtn">기록 파일 불러오기</button></div>
-    <input type="file" id="importFile" accept=".json" class="hidden">
-    <p class="small">기록은 이 기기에 저장돼요. 다른 컴퓨터에서 보려면 선생님 화면을 양쪽에 켜 두면 자동으로 동기화되고, 백업 파일로도 옮길 수 있어요.</p>
-    <button class="ghost" onclick="logout()">나가기</button>
+    <div class="qr-wrap"><div id="qrBox"></div></div>
+    <div class="small" id="appUrl" style="overflow-wrap:anywhere"></div>
   </div>
 </div>
 </div>
@@ -185,52 +387,275 @@ table{width:100%;border-collapse:collapse}td,th{padding:10px;border-bottom:1px s
     <button class="ghost" id="bookCloseBtn">← 닫기</button>
     <b id="bookTitleBar"></b>
     <button id="bookPrintBtn">🖨️ 인쇄 / PDF 저장</button>
-    <button class="ghost" id="bookDlBtn2">책 파일 내려받기</button>
+    <button class="ghost" id="bookDlBtn2">일기장 파일 내려받기</button>
   </div>
   <div id="bookPages"></div>
 </div>
+<div id="toast" role="status" aria-live="polite"></div>
 
 <script>
+'use strict';
+/* =========================================================
+   0. 공통 상수 · 도우미
+========================================================= */
 const $=id=>document.getElementById(id);
 const CLASS_SIZE=10, SLOTS=4, PREFIX='maeumondo-haean6-teacher-';
 const SETUP_HASH='5daeafe97eac3eded16af5f5ef7bb6b064d7d800b0cb060f9912184ab5cbf4a3';
-function show(id){['home','studentLogin','studentMain','teacherLogin','teacherMain'].forEach(x=>$(x).classList.toggle('hidden',x!==id));window.scrollTo(0,0)}
-function logout(){location.reload()}
-function todayStr(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
-async function sha(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
-const pinHash=(num,pin)=>sha('maeum-stu:'+num+':'+pin);
-function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function msg(id,text,kind){const e=$(id);e.textContent=text;e.className='msg '+(kind||'err')}
+const STATE_KEY='maeum-state';
+const PENDING_KEY=n=>'maeum-pending-'+n;
+const GEMINI_KEY_STORAGE='maeum-ondo-gemini-key-v1';
+const GEMINI_MODELS=['gemini-3.8-flash','gemini-3.6-flash','gemini-3.5-flash-lite'];
+const DEFAULT_GEMINI_MODEL='gemini-3.8-flash';
+const MAX_TAGS=3, TEMP_MAX=40;
 
-// ---------- 입력 검사 ----------
+const TAGS=[
+  {id:'기쁨',emoji:'😊'},{id:'설렘',emoji:'💓'},{id:'평온',emoji:'😌'},{id:'뿌듯',emoji:'😎'},
+  {id:'고마움',emoji:'🙏'},{id:'신남',emoji:'🎉'},{id:'고민',emoji:'🤔'},{id:'속상',emoji:'😢'},
+  {id:'화남',emoji:'😠'},{id:'불안',emoji:'😰'},{id:'외로움',emoji:'🌧️'},{id:'피곤',emoji:'😴'}
+];
+const TAG_MAP={}; TAGS.forEach(t=>TAG_MAP[t.id]=t);
+const NEG_TAGS=['고민','속상','화남','불안','외로움','피곤'];
+
+const STAMPS=[
+  '💛 오늘 이야기를 들려줘서 고마워.',
+  '🌸 네 마음을 잘 읽었어.',
+  '🤝 선생님은 언제나 네 편이야.',
+  '🌈 내일은 조금 더 따뜻한 하루가 될 거야.',
+  '✨ 오늘 하루도 정말 수고했어.'
+];
+
+// 안전이 걱정되는 낱말 (자해·폭력·따돌림 등) — 이 신호가 보이면 보호 안내를 항상 우선 표시
+const SAFETY_RULES=[
+  {key:'self',re:/(죽고\s*싶|죽고싶|자살|자해|목숨|사라지고\s*싶|사라져\s*버리고|죽어\s*버리|죽을래|죽으면\s*어떡|죽으면\s*어때)/,label:'힘들고 위험한 마음'},
+  {key:'harm',re:/(한테\s*맞았|에게\s*맞았|나를\s*맞았|때렸|때려\s*버|때리고|때리면|폭력|괴롭|왕따|따돌|놀려|협박|뺏겼|뺏어|감금)/,label:'다치거나 괴로운 일'},
+  {key:'runaway',re:/(가출|집을\s*나가|집에\s*가기\s*싫|집에\s*못\s*들어)/,label:'집에서 힘든 일'}
+];
+
 const BAD=['씨발','시발','개새끼','병신','지랄','좆','존나','엿먹','미친놈','미친년','쌍놈','쌍년','개자식','죽어버려','꺼져버려','바보새끼','씨팔','ㅅㅂ','ㅂㅅ','ㅈㄹ'];
 const LAZY=['없음','없어요','몰라요','몰라','그냥','모르겠어요','모르겠다','할말없음','할말없어요','없다','음','어','네','예'];
+
+function todayStr(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function clamp(v,a,b){return Math.max(a,Math.min(b,v))}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function hashStr(s){let h=0;for(let i=0;i<s.length;i++){h=((h<<5)-h+s.charCodeAt(i))|0}return Math.abs(h)}
+function pick(arr,seed){return arr[Math.abs(seed)%arr.length]}
+function weekdayKo(dateStr){const p=String(dateStr||'').split('-');if(p.length!==3)return '';const d=new Date(+p[0],+p[1]-1,+p[2]);return ['일요일','월요일','화요일','수요일','목요일','금요일','토요일'][d.getDay()]||''}
+function fmtDate(dateStr){const p=String(dateStr||'').split('-');return p.length===3?p[0]+'년 '+(+p[1])+'월 '+(+p[2])+'일':String(dateStr||'')}
+function fmtDateShort(dateStr){const p=String(dateStr||'').split('-');return p.length===3?(+p[1])+'월 '+(+p[2])+'일':String(dateStr||'')}
+function weekdayShort(dateStr){const w=weekdayKo(dateStr);return w?'('+w[0]+')':''}
+
+function show(id){['home','studentLogin','studentMain','teacherLogin','teacherMain'].forEach(x=>{const el=$(x);if(el)el.classList.toggle('hidden',x!==id)});window.scrollTo(0,0)}
+function logout(){location.reload()}
+function toast(text){const el=$('toast');if(!el)return;el.textContent=text;el.classList.add('show');clearTimeout(toast._t);toast._t=setTimeout(()=>el.classList.remove('show'),3200)}
+function msg(id,text,kind){const e=$(id);if(!e)return;e.textContent=text||'';e.className='msg '+(text?(kind||'err'):'');if(!text)e.style.display='none';else e.style.display='';}
+
+async function sha(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+const pinHash=(num,pin)=>sha('maeum-stu:'+num+':'+pin);
+
+/* =========================================================
+   1. 마음 온도 · 감정 태그 · 공감 도우미
+========================================================= */
+function tempMeta(t){
+  t=clamp(Math.round(Number(t)||0),0,TEMP_MAX);
+  if(t<=8)return {band:'ice',emoji:'🧊',label:'꽁꽁 얼음 같아요',color:'#3f8fb8'};
+  if(t<=16)return {band:'cool',emoji:'🌬️',label:'썰렁썰렁해요',color:'#4f9fae'};
+  if(t<=24)return {band:'mild',emoji:'🌤️',label:'잔잔해요',color:'#4c9a73'};
+  if(t<=32)return {band:'warm',emoji:'🌷',label:'따뜻해요',color:'#d9952f'};
+  return {band:'hot',emoji:'🔥',label:'뜨끈뜨끈해요',color:'#dd6448'};
+}
+function legacyTemp(e){
+  const l=Number(e.langTemp), a=Number(e.actTemp);
+  const hasL=Number.isFinite(l), hasA=Number.isFinite(a);
+  if(!hasL&&!hasA)return 20;
+  return clamp(Math.round(((hasL?l:20)+(hasA?a:20))/((hasL?1:0)+(hasA?1:0))),0,TEMP_MAX);
+}
+function entryTemp(e){const t=Number(e&&e.temp);return Number.isFinite(t)?clamp(Math.round(t),0,TEMP_MAX):legacyTemp(e||{})}
+function entryTags(e){return Array.isArray(e&&e.tags)?e.tags.filter(t=>TAG_MAP[t]).slice(0,MAX_TAGS):[]}
+function isLegacyEntry(e){return !!e&&(e.langTemp!==undefined||e.actTemp!==undefined||!!e.langReason||!!e.actReason||!!e.message)}
+function entryText(e){
+  if(!e)return '';
+  const parts=[e.title,e.whatHappened,e.myThoughts,e.toTomorrow];
+  if(isLegacyEntry(e))parts.push(e.langReason,e.actReason,e.message);
+  return parts.filter(Boolean).join('\n');
+}
+function detectSafety(e){
+  const text=entryText(e);
+  if(!text)return [];
+  return SAFETY_RULES.filter(r=>r.re.test(text)).map(r=>({key:r.key,label:r.label}));
+}
+function safetyNoticeHtml(){
+  return '<div class="safe-box" role="alert"><b>💛 지금 네 마음이 정말 중요해요.</b>'
+    +'<p>힘들거나 무서운 일이 있었다면 혼자 참지 말고 꼭 믿을 수 있는 어른에게 이야기해 줘요. 선생님도 언제나 네 편이야.</p>'
+    +'<ul class="hotlines"><li><b>학교폭력 신고·상담 117</b></li><li><b>청소년 전화 1388</b></li><li><b>자살예방 상담 109</b></li></ul>'
+    +'<p>위험하거나 급한 일이라면 지금 바로 이 번호로 전화해요.</p></div>';
+}
+function extractQuote(entry){
+  let src=String((entry&&(entry.whatHappened||entry.title))||'').trim();
+  if(!src&&entry){src=String(entry.langReason||entry.actReason||entry.message||'').trim()}
+  if(!src)return '';
+  let s=src.split(/[\n.!?。]/).map(x=>x.trim()).filter(Boolean)[0]||src;
+  if(s.length>26)s=s.slice(0,25)+'…';
+  return s;
+}
+const TAG_LINES={
+  '기쁨':'기쁜 일이 있어서 네 마음도 환하게 빛났겠구나.',
+  '설렘':'가슴이 두근두근 설레는 일이 있었구나!',
+  '평온':'마음이 잔잔하게 가라앉은 하루였구나.',
+  '뿌듯':'스스로가 자랑스러운 순간이 있었나 봐. 정말 멋지다!',
+  '고마움':'고마운 마음이 남았다니, 오늘 누군가가 너에게 참 따뜻했나 봐.',
+  '신남':'에너지가 넘치는 신나는 하루였구나!',
+  '고민':'머릿속에 고민이 맴돌았겠구나. 그런 생각이 드는 건 소중한 마음이 있어서란다.',
+  '속상':'속상한 마음이 아직 남아 있구나. 그 마음, 충분히 그럴 수 있어.',
+  '화남':'화가 나는 일이 있었구나. 화는 내 마음이 다치지 않으려고 보내는 신호란다.',
+  '불안':'마음이 조마조마했겠구나. 불안한 마음은 네가 무언가를 중요하게 여긴다는 뜻이야.',
+  '외로움':'혼자라고 느껴져 마음이 시렸겠다. 선생님은 여기 네 곁에 있어.',
+  '피곤':'오늘 정말 지치고 힘들었구나. 푹 쉬어도 괜찮아.'
+};
+const EMPATHY_OPENERS={
+  ice:['오늘 마음은 {t}°였구나. 꽁꽁 얼어붙을 만큼 힘든 하루였나 봐.','오늘 마음이 {t}°까지 내려갔구나. 차가운 바람이 부는 하루였겠다.'],
+  cool:['오늘 마음은 {t}°, 조금 서늘한 바람이 부는 날이었구나.','오늘 마음이 {t}°였구나. 조금 쓸쓸하고 가라앉은 하루였겠다.'],
+  mild:['오늘 마음은 {t}°, 잔잔한 호수처럼 차분한 하루였구나.','오늘 마음이 {t}°였구나. 고요하고 평온한 기운이 느껴져.'],
+  warm:['오늘 마음은 {t}°, 손난로처럼 따뜻한 기운이 느껴진다.','오늘 마음이 {t}°였구나. 마음속에 포근한 온기가 남아 있는 하루였나 봐.'],
+  hot:['오늘 마음은 {t}°, 활활 타오를 만큼 뜨거운 하루였구나!','오늘 마음이 {t}°까지 올라갔구나! 에너지가 가득한 하루였나 봐.']
+};
+const EMPATHY_QUESTIONS={
+  ice:['오늘 그 차가운 마음을 조금이라도 녹여 준 사람은 누구였어?','내일 아침, 마음을 1도만 올려 줄 작은 일 하나를 고른다면 무엇일까?'],
+  cool:['오늘 너를 조금 따뜻하게 해 준 순간은 언제였어?','내일은 어떤 작은 일이 네 마음을 데워 줄까?'],
+  mild:['오늘 너를 가장 편안하게 해 준 순간은 언제였어?','이 잔잔한 마음을 내일도 이어 가려면 무엇을 해 보면 좋을까?'],
+  warm:['오늘 너를 가장 따뜻하게 해 준 순간은 언제였어?','그 따뜻한 마음을 내일 누구에게 나눠 줄 수 있을까?'],
+  hot:['오늘 너를 가장 신나게 한 순간은 언제였어?','내일도 그 뜨거운 기운을 이어 가려면 무엇을 해 보고 싶어?']
+};
+function buildEmpathy(entry){
+  const t=entryTemp(entry), m=tempMeta(t), tags=entryTags(entry);
+  // 안전이 걱정되는 낱말이 있으면 그 문장을 다시 인용하지 않고, 조용하고 다정한 공감만 건넨다.
+  if(detectSafety(entry).length){
+    return '오늘 마음을 '+t+'°로 적어 줬구나. 힘든 마음을 솔직하게 적어 준 것만으로도 정말 용감했어. 그 마음이 조금 가벼워질 때까지 선생님은 여기 네 곁에 있을게. 지금 너를 가장 힘들게 하는 건 무엇이니?';
+  }
+  const seed=hashStr(String(entry.date||'')+'|'+t+'|'+tags.join(','));
+  let text=pick(EMPATHY_OPENERS[m.band],seed).replace('{t}',t);
+  const q=extractQuote(entry);
+  if(q)text+=' ‘'+q+'’라고 적어 준 문장에서 오늘 네 마음이 잘 느껴졌어.';
+  if(tags.length&&TAG_LINES[tags[0]])text+=' '+TAG_LINES[tags[0]];
+  text+=' '+pick(EMPATHY_QUESTIONS[m.band],seed+1);
+  return text;
+}
+
+/* =========================================================
+   2. 입력 검사
+========================================================= */
+function checkBadWords(label,text){
+  const compact=String(text||'').trim().replace(/[\s.,!?~…·'"()]/g,'');
+  const norm=compact.replace(/[0-9]/g,'').replace(/새끼손가락/g,'');
+  if(BAD.some(w=>norm.includes(w)))return label+' 고운 말로 고쳐서 다시 적어 주세요.';
+  return null;
+}
 function validateField(label,text){
-  const t=(text||'').trim();
+  const t=String(text||'').trim();
   if(!t)return label+' 칸이 비어 있어요. 적어 주세요.';
   const compact=t.replace(/[\s.,!?~…·'"()]/g,'');
   if(compact.length<5)return label+' 조금 더 자세히 적어 보세요. 한 문장으로 써 주세요.';
   if(LAZY.includes(compact))return label+' 조금 더 자세히 적어 보세요.';
   if(/^(.)\1+$/.test(compact))return label+' 같은 글자만 반복하면 안 돼요. 한 문장으로 적어 보세요.';
   if(/^[ㄱ-ㅎㅏ-ㅣ]+$/.test(compact))return label+' 자음·모음만 쓰면 안 돼요. 한 문장으로 적어 보세요.';
-  const norm=compact.replace(/[0-9]/g,'').replace(/새끼손가락/g,'');
-  if(BAD.some(w=>norm.includes(w)))return label+' 고운 말로 고쳐서 다시 적어 주세요.';
+  const bad=checkBadWords(label,compact);
+  if(bad)return bad;
   return null;
 }
 function validateEntry(e){
-  return validateField('언어의 온도 이유',e.langReason)||validateField('행동의 온도 이유',e.actReason)
-    ||validateField('오늘 공부한 내용',e.studied)||validateField('하고 싶은 말',e.message);
+  const t=Number(e&&e.temp);
+  if(!Number.isFinite(t)||t<0||t>TEMP_MAX)return '오늘의 마음 온도를 골라 주세요.';
+  const tags=Array.isArray(e.tags)?e.tags.filter(x=>TAG_MAP[x]):[];
+  if(!tags.length)return '오늘 마음을 나타내는 감정을 한 가지 이상 골라 주세요.';
+  if(tags.length>MAX_TAGS)return '감정은 '+MAX_TAGS+'개까지 고를 수 있어요.';
+  const title=String(e.title||'').trim();
+  if(!title)return '오늘의 한 줄 제목을 적어 주세요.';
+  if(title.replace(/\s/g,'').length<2)return '제목을 조금 더 적어 주세요.';
+  const tb=checkBadWords('제목',title); if(tb)return tb;
+  if(!String(e.whatHappened||'').trim())return '오늘 있었던 일을 적어 주세요.';
+  const w=validateField('오늘 있었던 일',e.whatHappened); if(w)return w;
+  const opt=[['내 마음에 남은 생각',e.myThoughts],['내일의 나에게 한마디',e.toTomorrow]];
+  for(const [label,val] of opt){
+    const v=String(val||'').trim(); if(!v)continue;
+    if(v.replace(/\s/g,'').length>500)return label+'은 조금 짧게 적어 주세요.';
+    const b=checkBadWords(label,v); if(b)return b;
+  }
+  return null;
 }
 
-// ---------- 교사 데이터 (교사 기기에 저장) ----------
+/* =========================================================
+   3. 교사 데이터 (교사 기기에 저장) · 이전 기록 호환
+========================================================= */
+function normalizeGeminiModel(m){return GEMINI_MODELS.indexOf(m)>=0?m:DEFAULT_GEMINI_MODEL}
+function normalizeEntry(num,date,raw){
+  const e=Object.assign({},raw||{});
+  // 예전 기록의 study 필드는 화면·통계·인쇄·내보내기 어디에도 쓰지 않음. 값은 숨긴 채로만 보관.
+  if(e.studied!==undefined){if(e.legacyStudied===undefined&&e.studied)e.legacyStudied=e.studied;delete e.studied}
+  e.num=Number(num);e.date=String(date);
+  e.temp=Number.isFinite(Number(e.temp))?clamp(Math.round(Number(e.temp)),0,TEMP_MAX):legacyTemp(e);
+  e.tags=Array.isArray(e.tags)?[...new Set(e.tags.filter(t=>TAG_MAP[t]))].slice(0,MAX_TAGS):[];
+  e.title=typeof e.title==='string'?e.title:'';
+  e.whatHappened=typeof e.whatHappened==='string'?e.whatHappened:'';
+  e.myThoughts=typeof e.myThoughts==='string'?e.myThoughts:'';
+  e.toTomorrow=typeof e.toTomorrow==='string'?e.toTomorrow:'';
+  e.feedback=typeof e.feedback==='string'?e.feedback:'';
+  if(e.aiFeedback&&typeof e.aiFeedback==='object'){e.aiFeedback={source:String(e.aiFeedback.source||''),text:String(e.aiFeedback.text||''),model:String(e.aiFeedback.model||'')}}else delete e.aiFeedback;
+  e.updatedAt=Number(e.updatedAt)||0;
+  return e;
+}
+function normalizeState(raw){
+  const s=(raw&&typeof raw==='object')?Object.assign({},raw):{};
+  s.teacherPinHash=s.teacherPinHash||null;
+  s.students=(s.students&&typeof s.students==='object')?Object.assign({},s.students):{};
+  for(const k in s.students){const st=s.students[k]||{};if(st.updatedAt==null)st.updatedAt=0;s.students[k]=st}
+  const inEnt=(s.entries&&typeof s.entries==='object')?s.entries:{};
+  const ent={};
+  for(const key in inEnt){
+    const e=inEnt[key];if(!e)continue;
+    const num=Number(e.num)||Number(String(key).split('|')[0]);
+    const date=e.date||String(key).split('|')[1];
+    if(!(num>=1&&num<=CLASS_SIZE)||!date)continue;
+    ent[num+'|'+date]=normalizeEntry(num,date,e);
+  }
+  s.entries=ent;
+  s.settings=(s.settings&&typeof s.settings==='object')?Object.assign({},s.settings):{};
+  s.settings.geminiModel=normalizeGeminiModel(s.settings.geminiModel);
+  s.version=4;
+  return s;
+}
 function loadState(){
-  try{return JSON.parse(localStorage.getItem('maeum-state')||'null')}catch(e){return null}
+  let raw=null;
+  try{raw=JSON.parse(localStorage.getItem(STATE_KEY)||'null')}catch(e){raw=null}
+  return normalizeState(raw);
 }
-let state=loadState()||{teacherPinHash:null,students:{},entries:{}};
-function saveState(){try{localStorage.setItem('maeum-state',JSON.stringify(state))}catch(e){}}
+let state=loadState();
+function saveState(){try{localStorage.setItem(STATE_KEY,JSON.stringify(state))}catch(e){}}
 function studentRec(num){if(!state.students[num])state.students[num]={pinHash:null,regCode:null,updatedAt:0};return state.students[num]}
+// 저장 시 첫 로드 마이그레이션 결과를 바로 반영
+(function persistMigration(){try{if(localStorage.getItem(STATE_KEY))localStorage.setItem(STATE_KEY,JSON.stringify(state))}catch(e){}})();
 
-// ---------- PeerJS 연결 ----------
+function getGeminiKey(){try{return localStorage.getItem(GEMINI_KEY_STORAGE)||''}catch(e){return ''}}
+function getGeminiModel(){return normalizeGeminiModel(state.settings&&state.settings.geminiModel)}
+function mergeState(other){
+  if(!other||typeof other!=='object')return;
+  if(!state.teacherPinHash&&other.teacherPinHash)state.teacherPinHash=other.teacherPinHash;
+  for(const num in (other.students||{})){
+    const cur=state.students[num],inc=other.students[num];if(!inc)continue;
+    if(!cur||(inc.updatedAt||0)>(cur.updatedAt||0))state.students[num]=Object.assign({pinHash:null,regCode:null,updatedAt:0},inc);
+  }
+  const inEnt=other.entries||{};
+  for(const key in inEnt){
+    const inc=inEnt[key];if(!inc)continue;
+    const num=Number(inc.num)||Number(String(key).split('|')[0]);
+    const date=inc.date||String(key).split('|')[1];
+    if(!(num>=1&&num<=CLASS_SIZE)||!date)continue;
+    const k=num+'|'+date, cur=state.entries[k];
+    if(!cur||(inc.updatedAt||0)>(cur.updatedAt||0))state.entries[k]=normalizeEntry(num,date,inc);
+  }
+}
+
+/* =========================================================
+   4. PeerJS 연결 (교사 화면이 중심 · 여러 교사 화면 동기화)
+========================================================= */
 let myPeer=null,teacherConns=new Map();
 function connectToTeacher(){
   return new Promise(resolve=>{
@@ -248,7 +673,7 @@ function connectToTeacher(){
     };
     peer.on('open',trySlot);
     peer.on('error',err=>{
-      if(err&&err.type==='peer-unavailable')return; // 다음 자리 시도 중
+      if(err&&err.type==='peer-unavailable')return;
       if(!done)setTimeout(()=>finish(null),300);
     });
     setTimeout(()=>finish(null),12000);
@@ -266,19 +691,22 @@ async function askTeacher(payload,timeoutMs){
   });
 }
 
-// ---------- 학생 ----------
-let selNum=null,myPinHash=null,myEntries=[];
+/* =========================================================
+   5. 학생 로그인 · 등록
+========================================================= */
+let selNum=null,myPinHash=null,myEntries=[],myTags=[];
 const numGrid=$('numGrid');
 for(let i=1;i<=CLASS_SIZE;i++){
-  const b=document.createElement('button');b.textContent=i+'번';
+  const b=document.createElement('button');b.type='button';b.textContent=i+'번';b.setAttribute('aria-label',i+'번 학생');
   b.onclick=()=>{selNum=i;[...numGrid.children].forEach((x,j)=>x.classList.toggle('sel',j===i-1));
-    $('loginBox').classList.remove('hidden');$('registerBox').classList.add('hidden');msg('loginMsg','','info');$('loginMsg').style.display='none'};
+    $('loginBox').classList.remove('hidden');$('registerBox').classList.add('hidden');
+    msg('loginMsg','','info');};
   numGrid.appendChild(b);
 }
 $('goStudent').onclick=()=>show('studentLogin');
-$('stuFirstBtn').onclick=()=>{$('registerBox').classList.remove('hidden')};
+$('stuFirstBtn').onclick=()=>{$('registerBox').classList.toggle('hidden')};
 $('regBtn').onclick=async()=>{
-  if(!selNum)return;
+  if(!selNum){msg('loginMsg','번호를 먼저 골라 주세요.');return}
   const code=$('regCode').value.trim(),p1=$('regPin').value.trim(),p2=$('regPin2').value.trim();
   if(!/^\d{6}$/.test(code)){msg('loginMsg','등록 코드 숫자 6자리를 입력해 주세요.');return}
   if(!/^\d{4}$/.test(p1)){msg('loginMsg','비밀번호는 숫자 4자리로 정해 주세요.');return}
@@ -288,10 +716,10 @@ $('regBtn').onclick=async()=>{
   const r=await askTeacher({type:'register',num:selNum,code,pinHash:h});
   if(!r){msg('loginMsg','선생님 화면을 찾을 수 없어요. 선생님 화면이 켜져 있는지 여쭤봐 주세요.');return}
   if(!r.ok){msg('loginMsg',r.error||'등록하지 못했어요.');return}
-  myPinHash=h;myEntries=r.entries||[];enterStudent();
+  myPinHash=h;myEntries=(r.entries||[]).map(e=>normalizeEntry(e.num||selNum,e.date,e));enterStudent();
 };
 $('stuLoginBtn').onclick=async()=>{
-  if(!selNum)return;
+  if(!selNum){msg('loginMsg','번호를 먼저 골라 주세요.');return}
   const pin=$('stuPin').value.trim();
   if(!/^\d{4}$/.test(pin)){msg('loginMsg','비밀번호 숫자 4자리를 입력해 주세요.');return}
   msg('loginMsg','선생님 화면에 연결하고 있어요...','info');
@@ -299,69 +727,218 @@ $('stuLoginBtn').onclick=async()=>{
   const r=await askTeacher({type:'login',num:selNum,pinHash:h});
   if(!r){msg('loginMsg','선생님 화면을 찾을 수 없어요. 선생님 화면이 켜져 있는지 여쭤봐 주세요.');return}
   if(!r.ok){msg('loginMsg',r.error||'들어가지 못했어요.');return}
-  myPinHash=h;myEntries=r.entries||[];enterStudent();
+  myPinHash=h;myEntries=(r.entries||[]).map(e=>normalizeEntry(e.num||selNum,e.date,e));enterStudent();
 };
+$('stuPin').addEventListener('keydown',e=>{if(e.key==='Enter')$('stuLoginBtn').click()});
+$('regPin2').addEventListener('keydown',e=>{if(e.key==='Enter')$('regBtn').click()});
+
+/* =========================================================
+   6. 학생 화면 — 마음 일기 쓰기
+========================================================= */
+function renderTagChips(){
+  const box=$('tagChips');
+  box.innerHTML=TAGS.map(t=>'<button type="button" class="chip'+(myTags.includes(t.id)?' on':'')+'" data-tag="'+t.id+'" aria-pressed="'+(myTags.includes(t.id)?'true':'false')+'">'+t.emoji+' '+t.id+'</button>').join('');
+  [...box.children].forEach(b=>{b.onclick=()=>{
+    const id=b.dataset.tag;
+    if(myTags.includes(id))myTags=myTags.filter(x=>x!==id);
+    else if(myTags.length>=MAX_TAGS){toast('감정은 '+MAX_TAGS+'개까지 고를 수 있어요.');return}
+    else myTags.push(id);
+    renderTagChips();
+  }});
+}
+function syncTempUI(){
+  const t=clamp(Math.round(+$('mindTemp').value),0,TEMP_MAX), m=tempMeta(t);
+  $('mindTempVal').textContent=t+'°';
+  $('mindTempVal').style.color=m.color;
+  $('mindTempDesc').textContent=m.emoji+' '+m.label;
+  $('mindTempDesc').style.color=m.color;
+  [...$('tempPresets').children].forEach(b=>b.classList.toggle('on',+b.dataset.temp===t));
+}
+$('mindTemp').oninput=syncTempUI;
+[...$('tempPresets').children].forEach(b=>{b.onclick=()=>{$('mindTemp').value=b.dataset.temp;syncTempUI()}});
+
 function enterStudent(){
   show('studentMain');
-  $('stuTitle').textContent=selNum+'번 마음의 온도';
+  $('stuTitle').textContent=selNum+'번의 마음 일기장';
   const d=new Date();
-  $('todayLabel').textContent=d.getFullYear()+'년 '+(d.getMonth()+1)+'월 '+d.getDate()+'일 오늘 기록';
+  $('todayLabel').textContent=d.getFullYear()+'년 '+(d.getMonth()+1)+'월 '+d.getDate()+'일 '+weekdayKo(todayStr())+' 오늘';
   const today=myEntries.find(e=>e.date===todayStr());
+  myTags=[];$('mindTemp').value=25;$('diaryTitle').value='';$('whatHappened').value='';$('myThoughts').value='';$('toTomorrow').value='';
   if(today){
-    $('langTemp').value=today.langTemp;$('actTemp').value=today.actTemp;
-    $('langReason').value=today.langReason||'';$('actReason').value=today.actReason||'';
-    $('studied').value=today.studied||'';$('message').value=today.message||'';
-    msg('stuMsg','오늘 기록을 이미 썼어요. 고쳐서 다시 저장할 수 있어요.','info');
+    const t=entryTemp(today);
+    $('mindTemp').value=t;myTags=entryTags(today).slice();
+    $('diaryTitle').value=today.title||'';
+    $('whatHappened').value=today.whatHappened||'';
+    $('myThoughts').value=today.myThoughts||'';
+    $('toTomorrow').value=today.toTomorrow||'';
+    // 예전 형식의 오늘 기록이면 그날 적은 내용을 새 일기 칸에 이어서 보여 줌
+    if(!today.whatHappened&&isLegacyEntry(today)){
+      const parts=[];if(today.langReason)parts.push(today.langReason);if(today.actReason)parts.push(today.actReason);if(today.message)parts.push(today.message);
+      if(parts.length)$('whatHappened').value=parts.join(' ');
+    }
+    $('todayDoneBadge').classList.remove('hidden');
+    msg('stuMsg','오늘 일기를 이미 썼어요. 고쳐서 다시 저장할 수 있어요.','info');
+  }else{
+    $('todayDoneBadge').classList.add('hidden');
+    msg('stuMsg','','info');
   }
-  syncTempLabels();renderMyEntries();setBookPeriod($('stuBookFrom'),$('stuBookTo'),myEntries);
-  // 오프라인 때 저장해 둔 기록이 있으면 다시 보내기
+  renderTagChips();syncTempUI();
+  renderStudentDashboard();
   try{
-    const pending=JSON.parse(localStorage.getItem('maeum-pending-'+selNum)||'null');
+    const pending=JSON.parse(localStorage.getItem(PENDING_KEY(selNum))||'null');
     if(pending&&pending.date===todayStr()&&!today)submitEntry(pending,true);
   }catch(e){}
 }
-function syncTempLabels(){$('langTempVal').textContent=$('langTemp').value+'°';$('actTempVal').textContent=$('actTemp').value+'°'}
-$('langTemp').oninput=syncTempLabels;$('actTemp').oninput=syncTempLabels;
-function entryHtml(e){
-  return '<div class="entry"><div class="meta">'+esc(e.date)+'</div>'
-    +'<span class="badge">🗣️ 언어 '+e.langTemp+'°</span> '+esc(e.langReason)+'<br>'
-    +'<span class="badge">🤲 행동 '+e.actTemp+'°</span> '+esc(e.actReason)+'<br>'
-    +'<b>공부한 내용</b> '+esc(e.studied)+'<br><b>하고 싶은 말</b> '+esc(e.message)
-    +(e.feedback?'<div class="fb">👩‍🏫 선생님 피드백: '+esc(e.feedback)+'</div>':'')
+function mySortedEntries(){return [...myEntries].sort((a,b)=>a.date.localeCompare(b.date))}
+function tagStats(entries){
+  const counts={};let total=0;
+  entries.forEach(e=>entryTags(e).forEach(t=>{counts[t]=(counts[t]||0)+1;total++}));
+  return {counts,total};
+}
+function renderStudentDashboard(){
+  const entries=mySortedEntries();
+  const count=entries.length;
+  const avg=count?Math.round(entries.reduce((s,e)=>s+entryTemp(e),0)/count):null;
+  const ts=tagStats(entries);
+  const topId=Object.keys(ts.counts).sort((a,b)=>ts.counts[b]-ts.counts[a])[0];
+  $('stuStats').innerHTML=
+    '<div class="stat"><b>'+count+'일</b><span>기록한 날</span></div>'
+    +'<div class="stat"><b>'+(avg===null?'-':avg+'°')+'</b><span>평균 마음 온도</span></div>'
+    +'<div class="stat"><b>'+(topId?TAG_MAP[topId].emoji:'-')+'</b><span>'+(topId?esc(topId)+' 가장 많음':'가장 많은 감정')+'</span></div>'
+    +'<div class="stat"><b>'+(entries.length&&entries[entries.length-1].toTomorrow?'🌙':entries.length?'🌱':'-')+'</b><span>내일에게 한마디</span></div>';
+  $('stuChart').innerHTML=svgLineChart(entries.map(e=>({date:e.date,value:entryTemp(e)})),{aria:'내 마음 온도 변화 그래프',color:'#2f7d6b',height:210,empty:'일기를 쓰면 날짜별 마음 온도 그래프가 여기에 그려져요.'});
+  // 감정 분포
+  const ids=TAGS.map(t=>t.id).filter(id=>ts.counts[id]).sort((a,b)=>ts.counts[b]-ts.counts[a]);
+  if(!ids.length){$('stuTagStats').innerHTML='<p class="small">감정을 고르고 일기를 쓰면 감정 분포가 여기에 나와요.</p>'}
+  else{
+    const max=Math.max(...ids.map(id=>ts.counts[id]));
+    $('stuTagStats').innerHTML=ids.map(id=>'<div class="tstat"><span class="tl">'+TAG_MAP[id].emoji+' '+esc(id)+'</span><span class="tbar"><i style="width:'+Math.max(8,Math.round(ts.counts[id]/max*100))+'%"></i></span><span class="tc">'+ts.counts[id]+'번</span></div>').join('');
+  }
+  renderCalendar(entries);
+  renderMyEntries();
+  renderStuFeedbackCard();
+  if($('stuBookFrom')&&!$('stuBookFrom').value)setBookPeriod($('stuBookFrom'),$('stuBookTo'),entries);
+}
+function renderStuFeedbackCard(){
+  const box=$('stuFeedbackCard');
+  const today=myEntries.find(e=>e.date===todayStr());
+  if(!today){box.classList.add('hidden');box.innerHTML='';return}
+  box.classList.remove('hidden');
+  let html='<h2>💌 오늘 마음에 보내는 한마디</h2>';
+  if(detectSafety(today).length)html+=safetyNoticeHtml();
+  html+='<div class="fb builtin"><b>🌱 마음 공감 도우미</b><p>'+esc(buildEmpathy(today))+'</p></div>';
+  if(today.feedback)html+='<div class="fb teacher-fb"><b>👩‍🏫 선생님 한마디</b><p>'+esc(today.feedback)+'</p></div>';
+  box.innerHTML=html;
+}
+function badgeHtml(e){const t=entryTemp(e),m=tempMeta(t);return '<span class="temp-badge" style="--tc:'+m.color+'">'+m.emoji+' '+t+'° '+m.label+'</span>'}
+function tagsHtml(e){return entryTags(e).map(id=>'<span class="tag">'+TAG_MAP[id].emoji+' '+esc(id)+'</span>').join('')}
+function legacyHtml(e){
+  let h='';
+  if(e.langTemp!==undefined||e.langReason)h+='<div class="sec legacy"><b>🗣️ 그날의 언어 온도 '+(e.langTemp!==undefined?esc(e.langTemp)+'°':'')+'</b>'+(e.langReason?'<p>'+esc(e.langReason)+'</p>':'')+'</div>';
+  if(e.actTemp!==undefined||e.actReason)h+='<div class="sec legacy"><b>🤲 그날의 행동 온도 '+(e.actTemp!==undefined?esc(e.actTemp)+'°':'')+'</b>'+(e.actReason?'<p>'+esc(e.actReason)+'</p>':'')+'</div>';
+  if(e.message)h+='<div class="sec legacy"><b>💬 그날 하고 싶었던 말</b><p>'+esc(e.message)+'</p></div>';
+  return h;
+}
+function entryBodyHtml(e,opts){
+  opts=opts||{};
+  let h='';
+  if(e.title)h+='<h3 class="entry-title">'+esc(e.title)+'</h3>';
+  if(e.whatHappened)h+='<div class="sec"><b>📖 오늘 있었던 일</b><p>'+esc(e.whatHappened)+'</p></div>';
+  if(e.myThoughts)h+='<div class="sec"><b>💭 내 마음에 남은 생각</b><p>'+esc(e.myThoughts)+'</p></div>';
+  if(e.toTomorrow)h+='<div class="sec"><b>🌙 내일의 나에게 한마디</b><p>'+esc(e.toTomorrow)+'</p></div>';
+  if(isLegacyEntry(e))h+=legacyHtml(e);
+  if(opts.builtin)h+='<div class="fb builtin"><b>🌱 마음 공감 도우미</b><p>'+esc(buildEmpathy(e))+'</p></div>';
+  if(opts.ai&&e.aiFeedback&&e.aiFeedback.text)h+='<div class="fb builtin"><b>✨ AI 공감 초안</b><p>'+esc(e.aiFeedback.text)+'</p></div>';
+  if(e.feedback)h+='<div class="fb teacher-fb"><b>👩‍🏫 선생님 한마디</b><p>'+esc(e.feedback)+'</p></div>';
+  return h;
+}
+function entryCardHtml(e,opts){
+  opts=opts||{};
+  const legacyTag=isLegacyEntry(e)?' <span class="tag">예전에 쓴 일기</span>':'';
+  return '<div class="entry" id="entry-'+esc(e.date)+'">'
+    +'<div class="entry-top"><span class="entry-date">'+esc(fmtDateShort(e.date))+' '+esc(weekdayShort(e.date))+'</span>'+badgeHtml(e)+legacyTag+'</div>'
+    +(entryTags(e).length?'<div>'+tagsHtml(e)+'</div>':'')
+    +entryBodyHtml(e,opts)
     +'</div>';
 }
 function renderMyEntries(){
   const list=[...myEntries].sort((a,b)=>b.date.localeCompare(a.date));
-  $('myEntries').innerHTML=list.length?list.map(entryHtml).join(''):'<p class="small">아직 기록이 없어요.</p>';
+  $('myEntries').innerHTML=list.length?list.map(e=>entryCardHtml(e,{})).join(''):'<p class="small">아직 기록이 없어요. 오늘 첫 일기를 써 보세요! 🌱</p>';
+  bindCalendarJumps();
 }
 async function submitEntry(entry,silent){
   const r=await askTeacher({type:'submit',num:selNum,pinHash:myPinHash,entry});
   if(r&&r.ok){
-    localStorage.removeItem('maeum-pending-'+selNum);
-    myEntries=r.entries||myEntries;renderMyEntries();
+    localStorage.removeItem(PENDING_KEY(selNum));
+    myEntries=(r.entries||myEntries).map(e=>normalizeEntry(e.num||selNum,e.date,e));
+    $('todayDoneBadge').classList.remove('hidden');
     msg('stuMsg','저장됐어요! 오늘 하루도 수고했어요. 🌡️','ok');
+    renderStudentDashboard();
     return true;
   }
-  try{localStorage.setItem('maeum-pending-'+selNum,JSON.stringify(entry))}catch(e){}
-  if(!silent)msg('stuMsg','선생님 화면에 닿지 않았어요. 기록은 이 태블릿에 저장해 뒀으니, 선생님 화면이 켜진 뒤 다시 저장해 주세요.');
+  try{localStorage.setItem(PENDING_KEY(selNum),JSON.stringify(entry))}catch(e){}
+  if(!silent)msg('stuMsg','선생님 화면에 닿지 않았어요. 일기는 이 기기에 잠시 저장해 뒀으니, 선생님 화면이 켜진 뒤 다시 저장해 주세요.','err');
   return false;
 }
 $('saveBtn').onclick=async()=>{
-  const entry={date:todayStr(),langTemp:+$('langTemp').value,actTemp:+$('actTemp').value,
-    langReason:$('langReason').value.trim(),actReason:$('actReason').value.trim(),
-    studied:$('studied').value.trim(),message:$('message').value.trim(),updatedAt:Date.now()};
+  const entry={
+    date:todayStr(),
+    temp:clamp(Math.round(+$('mindTemp').value),0,TEMP_MAX),
+    tags:myTags.slice(0,MAX_TAGS),
+    title:$('diaryTitle').value.trim(),
+    whatHappened:$('whatHappened').value.trim(),
+    myThoughts:$('myThoughts').value.trim(),
+    toTomorrow:$('toTomorrow').value.trim(),
+    updatedAt:Date.now()
+  };
   const err=validateEntry(entry);
-  if(err){msg('stuMsg',err);return}
+  if(err){msg('stuMsg',err,'err');return}
   msg('stuMsg','보내는 중...','info');
   await submitEntry(entry,false);
 };
 
-// ---------- 교사 ----------
+/* ---------- 내 일기 달력 ---------- */
+let calY=null,calM=null;
+function renderCalendar(entries){
+  if(calY===null){const d=new Date();calY=d.getFullYear();calM=d.getMonth()}
+  const map={};entries.forEach(e=>{map[e.date]=entryTemp(e)});
+  const first=new Date(calY,calM,1), startDow=first.getDay(), days=new Date(calY,calM+1,0).getDate();
+  const todayS=todayStr();
+  let cells='';
+  ['일','월','화','수','목','금','토'].forEach((d,i)=>cells+='<div class="cal-dow'+(i===0?' sun':i===6?' sat':'')+'">'+d+'</div>');
+  for(let i=0;i<startDow;i++)cells+='<div class="cal-cell empty"></div>';
+  for(let d=1;d<=days;d++){
+    const ds=calY+'-'+String(calM+1).padStart(2,'0')+'-'+String(d).padStart(2,'0');
+    if(map[ds]!==undefined){
+      const t=map[ds],m=tempMeta(t);
+      cells+='<button type="button" class="cal-cell has" data-date="'+ds+'" style="--tc:'+m.color+'" title="'+esc(ds+' '+t+'° '+m.label)+'" aria-label="'+d+'일 마음 온도 '+t+'도 일기 보기">'+d+'<span class="cal-t">'+t+'°</span></button>';
+    }else{
+      cells+='<div class="cal-cell'+(ds===todayS?' today':'')+'">'+d+'</div>';
+    }
+  }
+  $('stuCalendar').innerHTML='<div class="cal-head"><button type="button" class="ghost" id="calPrev" aria-label="이전 달">‹</button><b>'+calY+'년 '+(calM+1)+'월</b><button type="button" class="ghost" id="calNext" aria-label="다음 달">›</button></div><div class="cal-grid">'+cells+'</div>';
+  $('calPrev').onclick=()=>{calM--;if(calM<0){calM=11;calY--}renderCalendar(mySortedEntries())};
+  $('calNext').onclick=()=>{calM++;if(calM>11){calM=0;calY++}renderCalendar(mySortedEntries())};
+  bindCalendarJumps();
+}
+function bindCalendarJumps(){
+  [...document.querySelectorAll('#stuCalendar button.cal-cell.has')].forEach(b=>{
+    b.onclick=()=>{
+      const ds=b.dataset.date;const el=$('entry-'+ds);
+      if(el){el.scrollIntoView({behavior:'smooth',block:'center'});el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash');}
+    };
+  });
+}
+
+/* =========================================================
+   7. 교사 로그인 · 교사 화면
+========================================================= */
 $('goTeacher').onclick=()=>{
   show('teacherLogin');
   const has=!!state.teacherPinHash;
   $('teacherSetup').classList.toggle('hidden',has);
   $('teacherPinBox').classList.toggle('hidden',!has);
+  msg('teacherLoginMsg','','err');
 };
 $('setupBtn').onclick=async()=>{
   const code=$('setupCode').value.trim(),p1=$('setupPin').value.trim(),p2=$('setupPin2').value.trim();
@@ -375,42 +952,215 @@ $('teacherLoginBtn').onclick=async()=>{
   if(await sha('maeum-teacher:'+pin)!==state.teacherPinHash){msg('teacherLoginMsg','비밀번호가 달라요.');return}
   enterTeacher();
 };
+$('teacherPin').addEventListener('keydown',e=>{if(e.key==='Enter')$('teacherLoginBtn').click()});
+
 function enterTeacher(){
   show('teacherMain');
   $('teacherDate').value=todayStr();
   $('appUrl').textContent=location.origin+location.pathname;
-  if(typeof QRCode!=='undefined'){$('qrBox').innerHTML='';new QRCode($('qrBox'),{text:location.origin+location.pathname,width:280,height:280,correctLevel:QRCode.CorrectLevel.M})}
+  if(typeof QRCode!=='undefined'){
+    try{$('qrBox').innerHTML='';new QRCode($('qrBox'),{text:location.origin+location.pathname,width:240,height:240,correctLevel:QRCode.CorrectLevel.M})}catch(e){}
+  }
   const sel=$('resetNum');sel.innerHTML='';
   for(let i=1;i<=CLASS_SIZE;i++){const o=document.createElement('option');o.value=i;o.textContent=i+'번';sel.appendChild(o)}
+  updateGeminiUI();
   renderTeacher();renderCodes();
   if(!myPeer)claimTeacherSlot(0);
 }
 $('teacherDate').onchange=renderTeacher;
-function entriesOf(date){
-  return Object.values(state.entries).filter(e=>e.date===date).sort((a,b)=>a.num-b.num);
+function entriesByDate(date){return Object.values(state.entries).filter(e=>e.date===date).sort((a,b)=>a.num-b.num)}
+
+/* ---------- 살펴볼 마음 신호 ---------- */
+function computeAlerts(){
+  const alerts=[],seen={};
+  const add=a=>{const k=a.num+'|'+a.date+'|'+a.type;if(seen[k])return;seen[k]=1;alerts.push(a)};
+  const all=Object.values(state.entries).sort((a,b)=>a.date.localeCompare(b.date)||a.num-b.num);
+  all.forEach(e=>{
+    const sh=detectSafety(e);
+    if(sh.length)add({num:e.num,date:e.date,type:'safety',label:'안전 확인 필요 · '+sh.map(x=>x.label).join(', ')+' (117·1388·109 안내)'});
+    const t=entryTemp(e);
+    if(t<=10)add({num:e.num,date:e.date,type:'cold',label:'마음 온도가 '+t+'°로 많이 낮아요'});
+  });
+  for(let num=1;num<=CLASS_SIZE;num++){
+    const list=all.filter(e=>e.num===num);
+    let lowRun=0,negRun=0;
+    list.forEach(e=>{
+      lowRun=entryTemp(e)<=14?lowRun+1:0;
+      if(lowRun>=2)add({num,date:e.date,type:'lowStreak',label:'낮은 마음 온도 '+lowRun+'일 연속 (14° 이하)'});
+      const neg=entryTags(e).filter(t=>NEG_TAGS.includes(t));
+      negRun=neg.length?negRun+1:0;
+      if(negRun>=2)add({num,date:e.date,type:'negStreak',label:'힘든 감정 '+negRun+'일 연속 ('+neg.join('·')+')'});
+    });
+  }
+  alerts.sort((a,b)=>{
+    const pa=a.type==='safety'?0:1, pb=b.type==='safety'?0:1;
+    if(pa!==pb)return pa-pb;
+    if(a.date!==b.date)return a.date<b.date?1:-1;
+    return a.num-b.num;
+  });
+  return alerts;
+}
+function alertsHtml(alerts){
+  if(!alerts.length)return '<p class="small">지금은 살펴볼 신호가 없어요. 🌿</p>';
+  const shown=alerts.slice(0,12);
+  return shown.map(a=>'<button type="button" class="alert-card '+(a.type==='safety'?'safety':'')+'" onclick="jumpToEntry('+a.num+',\''+a.date+'\')">'
+    +'<b>'+a.num+'번 · '+esc(fmtDateShort(a.date))+'</b><span>'+esc(a.label)+'</span><span class="go">일기 보기 →</span></button>').join('')
+    +(alerts.length>12?'<p class="small">외 '+(alerts.length-12)+'건 더 있어요.</p>':'');
+}
+function jumpToEntry(num,date){
+  $('teacherDate').value=date;renderTeacher();
+  setTimeout(()=>{const el=$('t-entry-'+num+'-'+date);if(el){el.scrollIntoView({behavior:'smooth',block:'center'});el.classList.remove('flash');void el.offsetWidth;el.classList.add('flash')}},60);
+}
+function classTrendPoints(){
+  const byDate={};
+  Object.values(state.entries).forEach(e=>{const t=entryTemp(e);(byDate[e.date]=byDate[e.date]||[]).push(t)});
+  return Object.keys(byDate).sort().map(date=>({date,value:Math.round(byDate[date].reduce((s,v)=>s+v,0)/byDate[date].length)}));
 }
 function renderTeacher(){
   const date=$('teacherDate').value||todayStr();
-  const list=entriesOf(date);
+  const list=entriesByDate(date);
   const done=new Set(list.map(e=>e.num));
-  const avg=a=>list.length?(list.reduce((s,e)=>s+e[a],0)/list.length).toFixed(1):'-';
+  const alerts=computeAlerts();
+  const risky=new Set(alerts.map(a=>a.num));
+  const avg=list.length?(list.reduce((s,e)=>s+entryTemp(e),0)/list.length).toFixed(1):'-';
   let badges='';
-  for(let i=1;i<=CLASS_SIZE;i++)badges+='<span class="badge'+(done.has(i)?' done':'')+'">'+i+'번'+(done.has(i)?' ✓':'')+'</span>';
-  $('teacherSummary').innerHTML='<p><b>'+date+' 작성 '+list.length+'/'+CLASS_SIZE+'명</b> · 언어 평균 '+avg('langTemp')+'° · 행동 평균 '+avg('actTemp')+'°</p><p>'+badges+'</p>';
-  $('teacherEntries').innerHTML=list.length?list.map(e=>
-    '<div class="entry"><b>'+e.num+'번</b> <span class="meta">'+esc(e.date)+'</span><br>'
-    +'<span class="badge">🗣️ 언어 '+e.langTemp+'°</span> '+esc(e.langReason)+'<br>'
-    +'<span class="badge">🤲 행동 '+e.actTemp+'°</span> '+esc(e.actReason)+'<br>'
-    +'<b>공부한 내용</b> '+esc(e.studied)+'<br><b>하고 싶은 말</b> '+esc(e.message)
-    +'<label>피드백</label><textarea id="fb-'+e.num+'-'+e.date+'" placeholder="학생에게 남길 말을 적어 주세요">'+esc(e.feedback||'')+'</textarea>'
-    +'<button onclick="saveFeedback('+e.num+',\''+e.date+'\')">피드백 저장</button></div>'
-  ).join(''):'<p class="small">이 날짜 기록이 아직 없어요.</p>';
+  for(let i=1;i<=CLASS_SIZE;i++)badges+='<span class="badge'+(done.has(i)?' done':'')+(risky.has(i)?' risk':'')+'">'+i+'번'+(done.has(i)?' ✓':'')+(risky.has(i)?' ⚠':'')+'</span>';
+  const trend=classTrendPoints();
+  $('teacherSummary').innerHTML='<p><b>'+esc(date)+' 작성 '+list.length+'/'+CLASS_SIZE+'명</b> · 오늘 평균 마음 온도 '+avg+(avg==='-'?'':'°')+(trend.length>1?' · 기록한 날 평균 '+Math.round(trend.reduce((s,p)=>s+p.value,0)/trend.length)+'°':'')+'</p><p>'+badges+'</p>';
+  $('alertPanel').innerHTML=alertsHtml(alerts);
+  $('classChart').innerHTML=svgLineChart(trend.slice(-30),{aria:'학급 평균 마음 온도 추이 그래프',color:'#eb7a59',height:210,empty:'학생들이 일기를 쓰기 시작하면 학급 평균 마음 온도 추이가 여기에 그려져요.'});
+  $('teacherEntries').innerHTML=list.length?list.map(e=>teacherEntryHtml(e)).join(''):'<p class="small">이 날짜에 아직 일기가 없어요.</p>';
+}
+function teacherEntryHtml(e){
+  const safe=detectSafety(e);
+  const fbId='fb-'+e.num+'-'+e.date;
+  return '<div class="entry" id="t-entry-'+e.num+'-'+e.date+'">'
+    +'<div class="entry-top"><span class="entry-date"><b>'+e.num+'번</b> · '+esc(fmtDateShort(e.date))+' '+esc(weekdayShort(e.date))+'</span>'+badgeHtml(e)+(isLegacyEntry(e)?' <span class="tag">예전에 쓴 일기</span>':'')+'</div>'
+    +(entryTags(e).length?'<div>'+tagsHtml(e)+'</div>':'')
+    +(safe.length?safetyNoticeHtml():'')
+    +entryBodyHtml(e,{builtin:true,ai:true})
+    +'<label for="'+fbId+'">✏️ 선생님 한마디</label>'
+    +'<textarea id="'+fbId+'" maxlength="500" placeholder="학생에게 남길 따뜻한 말을 적어 주세요.">'+esc(e.feedback||'')+'</textarea>'
+    +'<div class="stamp-row" role="group" aria-label="원클릭 공감 도장">'+STAMPS.map((s,i)=>'<button type="button" class="chip" onclick="applyStamp('+e.num+',\''+e.date+'\','+i+')">'+esc(s)+'</button>').join('')+'</div>'
+    +'<div class="row"><button type="button" onclick="saveFeedback('+e.num+',\''+e.date+'\')">💾 한마디 저장</button>'
+    +'<button type="button" class="ghost" id="ai-btn-'+e.num+'-'+e.date+'" onclick="fillAiDraft('+e.num+',\''+e.date+'\')">✨ AI 공감 초안</button></div>'
+    +'<p class="ai-status" id="ai-err-'+e.num+'-'+e.date+'"></p>'
+    +'</div>';
 }
 function saveFeedback(num,date){
-  const key=num+'|'+date;const e=state.entries[key];if(!e)return;
-  e.feedback=$('fb-'+num+'-'+date).value.trim();e.updatedAt=Date.now();saveState();
-  broadcastState();renderTeacher();
+  const key=num+'|'+date,e=state.entries[key];if(!e)return;
+  const ta=$('fb-'+num+'-'+date);if(!ta)return;
+  e.feedback=ta.value.trim();e.updatedAt=Date.now();saveState();broadcastState();renderTeacher();toast('선생님 한마디를 저장했어요.');
 }
+function applyStamp(num,date,i){
+  const key=num+'|'+date,e=state.entries[key];if(!e)return;
+  const stamp=STAMPS[i];if(!stamp)return;
+  if(!e.feedback)e.feedback=stamp;
+  else if(e.feedback.indexOf(stamp)<0)e.feedback=e.feedback+' '+stamp;
+  e.updatedAt=Date.now();saveState();broadcastState();renderTeacher();toast('공감 도장을 찍었어요! 💮');
+}
+function describeGeminiHttpError(status,bodyText){
+  let detail='';
+  try{
+    const j=JSON.parse(bodyText),err=j&&j.error;
+    if(err){
+      detail=(err.status?err.status+' · ':'')+(err.message||'');
+      const reasonObj=(err.details||[]).find(d=>d&&d.reason);
+      if(reasonObj)detail+=(detail?' ('+reasonObj.reason+')':reasonObj.reason);
+    }
+  }catch(e){}
+  const hints={400:'API 키가 올바르지 않거나 요청 형식이 맞지 않아요',403:'이 키로는 해당 모델에 접근할 수 없어요. API 사용 설정을 확인해 주세요',404:'선택한 Gemini 모델을 찾을 수 없어요. 모델을 바꿔 보세요',429:'사용 한도를 초과했어요. 잠시 후 다시 시도해 주세요',500:'Gemini 서버가 잠시 불안정해요'};
+  let m='Gemini 오류 (HTTP '+status+')';
+  if(detail)m+=' · '+detail;
+  if(hints[status])m+=' — '+hints[status];
+  return m;
+}
+function buildGeminiPrompt(e){
+  const parts=[];
+  parts.push('당신은 초등학생의 마음 일기를 읽고 따뜻하게 공감해 주는 다정한 선생님입니다.');
+  parts.push('아래 학생의 마음 일기를 읽고 다음을 2~3문장으로 자연스럽게 이어 써 주세요: 1) 일기 속 표현을 하나 인용한 따뜻한 공감 2) 작은 응원의 질문 하나.');
+  parts.push('초등학생이 소리 내어 읽어도 매끄럽게, 짧고 다정한 문장으로 써 주세요. 이모지·제목·번호 없이 답변 본문만 써 주세요.');
+  parts.push('마음 온도: '+entryTemp(e)+'°C'+(entryTags(e).length?' / 감정: '+entryTags(e).join(', '):''));
+  if(e.title)parts.push('제목: '+e.title);
+  if(e.whatHappened)parts.push('오늘 있었던 일: '+e.whatHappened);
+  if(e.myThoughts)parts.push('마음에 남은 생각: '+e.myThoughts);
+  if(e.toTomorrow)parts.push('내일의 나에게: '+e.toTomorrow);
+  return parts.join('\n');
+}
+async function callGeminiDraft(e){
+  const model=getGeminiModel();
+  const key=getGeminiKey();
+  const url='https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(model)+':generateContent?key='+encodeURIComponent(key);
+  const resp=await fetch(url,{
+    method:'POST',headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({contents:[{parts:[{text:buildGeminiPrompt(e)}]}],generationConfig:{temperature:0.7,maxOutputTokens:512,thinkingConfig:{thinkingLevel:'LOW'}}})
+  });
+  if(!resp.ok){let bt='';try{bt=await resp.text()}catch(_){}throw new Error(describeGeminiHttpError(resp.status,bt))}
+  const data=await resp.json();
+  const cand=data&&data.candidates&&data.candidates[0];
+  if(!cand){const br=data&&data.promptFeedback&&data.promptFeedback.blockReason;throw new Error('Gemini 응답 후보가 없어요'+(br?' (차단 사유: '+br+')':''))}
+  const parts=(cand.content&&cand.content.parts)||[];
+  const raw=parts.filter(p=>p&&!p.thought).map(p=>(p&&p.text)||'').join('');
+  const cleaned=String(raw||'').replace(/\*\*/g,'').replace(/\s*\n+\s*/g,' ').replace(/[ \t]{2,}/g,' ').trim();
+  if(!cleaned)throw new Error('Gemini가 빈 응답을 보냈어요'+(cand.finishReason?' (finishReason: '+cand.finishReason+')':''));
+  return {source:'gemini',model,text:cleaned};
+}
+async function fillAiDraft(num,date){
+  const e=state.entries[num+'|'+date];if(!e)return;
+  // 안전 신호가 있는 일기는 AI로 덮어쓰지 않고 보호 안내를 유지
+  if(detectSafety(e).length){
+    toast('안전 확인이 필요한 일기는 보호 안내(117·1388·109)를 유지하도록 AI 초안을 만들지 않아요.');
+    return;
+  }
+  const ta=$('fb-'+num+'-'+date),btn=$('ai-btn-'+num+'-'+date),errEl=$('ai-err-'+num+'-'+date);
+  if(!ta)return;
+  if(errEl){errEl.classList.remove('show');errEl.textContent=''}
+  const key=getGeminiKey();
+  if(!key){
+    ta.value=buildEmpathy(e);ta.focus();
+    toast('내장 공감 도우미로 초안을 채웠어요. 다듬은 뒤 저장해 주세요. 🌱');
+    if(errEl){errEl.textContent='💡 Gemini 키를 저장하면 더 맞춤한 초안을 만들어요. 다듬은 뒤 [한마디 저장]을 눌러 주세요.';errEl.classList.add('show')}
+    return;
+  }
+  const oldLabel=btn?btn.textContent:'';
+  if(btn){btn.disabled=true;btn.textContent='초안 쓰는 중...'}
+  try{
+    const res=await callGeminiDraft(e);
+    ta.value=res.text;ta.focus();
+    toast('Gemini('+res.model+') 초안을 채웠어요. 다듬은 뒤 저장해 주세요. ✨');
+  }catch(err){
+    const m=(err&&err.message)?err.message:'Gemini 연결에 실패했어요';
+    if(errEl){errEl.textContent='⚠️ '+m+' — 내장 공감 도우미는 그대로 쓸 수 있어요.';errEl.classList.add('show')}
+    toast('Gemini 초안을 만들지 못했어요. 내장 공감 도우미는 그대로 쓸 수 있어요.');
+  }finally{
+    if(btn){btn.disabled=false;btn.textContent=oldLabel||'✨ AI 공감 초안'}
+  }
+}
+
+/* ---------- 교사: Gemini 설정 ---------- */
+function updateGeminiUI(){
+  const sel=$('geminiModelSelect');
+  if(sel)sel.value=getGeminiModel();
+  const st=$('geminiKeyStatus');
+  if(st){const has=!!getGeminiKey();st.textContent=has?'현재 키: 저장됨 ✓ (값은 화면에 표시하지 않아요)':'현재 키: 저장 안 됨 — 키가 없어도 내장 공감 도우미가 작동해요.';st.className='key-status'+(has?' ok':'')}
+  const inp=$('geminiKeyInput');if(inp)inp.value='';
+}
+$('geminiModelSelect').onchange=e=>{
+  state.settings.geminiModel=normalizeGeminiModel(e.target.value);saveState();broadcastState();toast('Gemini 모델을 '+getGeminiModel()+'(으)로 저장했어요.');
+};
+$('geminiKeySave').onclick=()=>{
+  const inp=$('geminiKeyInput'),v=(inp.value||'').trim();
+  if(!v){toast('저장할 API 키를 입력해 주세요.');return}
+  if(/\s/.test(v)||v.length<10){toast('API 키 형식을 다시 확인해 주세요. 공백 없이 붙여넣어 주세요.');return}
+  try{localStorage.setItem(GEMINI_KEY_STORAGE,v)}catch(e){toast('이 브라우저에는 키를 저장할 수 없어요.');return}
+  updateGeminiUI();toast('Gemini API 키를 이 기기에만 저장했어요. 🔐');
+};
+$('geminiKeyClear').onclick=()=>{
+  try{localStorage.removeItem(GEMINI_KEY_STORAGE)}catch(e){}
+  updateGeminiUI();toast('저장된 Gemini API 키를 지웠어요.');
+};
+
+/* ---------- 교사: 등록 코드 · 초기화 ---------- */
 function renderCodes(){
   let html='<table><tr><th>번호</th><th>상태</th><th>등록 코드</th></tr>';
   for(let i=1;i<=CLASS_SIZE;i++){
@@ -422,40 +1172,67 @@ function renderCodes(){
 function newCode(){return String(Math.floor(100000+Math.random()*900000))}
 $('issueCodesBtn').onclick=()=>{
   for(let i=1;i<=CLASS_SIZE;i++){const s=studentRec(i);if(!s.pinHash){s.regCode=newCode();s.updatedAt=Date.now()}}
-  saveState();renderCodes();broadcastState();
+  saveState();renderCodes();broadcastState();toast('등록이 필요한 번호의 코드를 발급했어요.');
 };
 $('resetBtn').onclick=()=>{
-  const num=+$('resetNum').value;const s=studentRec(num);
+  const num=+$('resetNum').value,s=studentRec(num);
   s.pinHash=null;s.regCode=newCode();s.updatedAt=Date.now();saveState();renderCodes();broadcastState();
-  alert(num+'번 비밀번호를 초기화했어요. 새 등록 코드: '+s.regCode);
+  toast(num+'번 비밀번호를 초기화했어요. 새 등록 코드: '+s.regCode);
 };
+
+/* ---------- 교사: 백업 (JSON · CSV) ---------- */
+function exportEntry(e){
+  const out={num:e.num,date:e.date,temp:entryTemp(e),tags:entryTags(e),title:e.title,whatHappened:e.whatHappened,myThoughts:e.myThoughts,toTomorrow:e.toTomorrow,feedback:e.feedback,updatedAt:e.updatedAt};
+  if(isLegacyEntry(e)){if(e.langTemp!==undefined)out.langTemp=e.langTemp;if(e.actTemp!==undefined)out.actTemp=e.actTemp;if(e.langReason)out.langReason=e.langReason;if(e.actReason)out.actReason=e.actReason;if(e.message)out.message=e.message}
+  return out;
+}
+function exportableState(){
+  const entries={};
+  for(const k in state.entries)entries[k]=exportEntry(state.entries[k]);
+  return {app:'maeum-ondo',version:4,exportedAt:new Date().toISOString(),teacherPinHash:state.teacherPinHash,students:state.students,entries,settings:{geminiModel:getGeminiModel()}};
+}
+function downloadFile(name,content,type){
+  const blob=new Blob([content],{type:type||'application/octet-stream'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+}
 $('exportBtn').onclick=()=>{
-  const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'});
-  const a=document.createElement('a');a.href=URL.createObjectURL(blob);
-  a.download='마음의온도-백업-'+todayStr()+'.json';a.click();
+  downloadFile('마음의온도-백업-'+todayStr()+'.json',JSON.stringify(exportableState(),null,2),'application/json');
+  toast('백업 파일을 내려받았어요.');
+};
+function csvCell(v){const s=String(v==null?'':v);return '"'+s.replace(/"/g,'""')+'"'}
+function csvRow(arr){return arr.map(csvCell).join(',')}
+function csvText(e){
+  const head=['번호','날짜','마음온도','감정태그','제목','오늘 있었던 일','내 마음에 남은 생각','내일의 나에게','선생님 피드백'];
+  const rows=[csvRow(head)];
+  Object.values(state.entries).sort((a,b)=>a.date.localeCompare(b.date)||a.num-b.num).forEach(e=>{
+    let what=e.whatHappened||'',thoughts=e.myThoughts||'',tom=e.toTomorrow||'',title=e.title||'';
+    if(isLegacyEntry(e)){title=title||'예전에 쓴 일기';const parts=[];if(e.langReason)parts.push(e.langReason);if(e.actReason)parts.push(e.actReason);if(e.message)parts.push(e.message);what=what||parts.join(' / ')}
+    rows.push(csvRow([e.num,e.date,entryTemp(e),entryTags(e).join(' '),title,what,thoughts,tom,e.feedback||'']));
+  });
+  return '\ufeff'+rows.join('\r\n');
+}
+$('csvBtn').onclick=()=>{
+  downloadFile('마음의온도-기록-'+todayStr()+'.csv',csvText(),'text/csv;charset=utf-8');
+  toast('CSV 표 파일을 내려받았어요.');
 };
 $('importBtn').onclick=()=>$('importFile').click();
 $('importFile').onchange=async ev=>{
   const f=ev.target.files[0];if(!f)return;
-  try{const data=JSON.parse(await f.text());mergeState(data);saveState();renderTeacher();renderCodes();broadcastState();alert('불러왔어요.')}
-  catch(e){alert('파일을 읽지 못했어요.')}
+  try{
+    const data=JSON.parse(await f.text());
+    mergeState(data);saveState();renderTeacher();renderCodes();broadcastState();
+    toast('기록을 불러왔어요.');
+  }catch(e){toast('파일을 읽지 못했어요. 백업 파일을 확인해 주세요.')}
+  ev.target.value='';
 };
 
-// ---------- 교사 화면 동기화 ----------
-function mergeState(other){
-  if(!other)return;
-  if(!state.teacherPinHash&&other.teacherPinHash)state.teacherPinHash=other.teacherPinHash;
-  for(const num in (other.students||{})){
-    const cur=state.students[num],inc=other.students[num];
-    if(!cur||(inc.updatedAt||0)>(cur.updatedAt||0))state.students[num]=inc;
-  }
-  for(const key in (other.entries||{})){
-    const cur=state.entries[key],inc=other.entries[key];
-    if(!cur||(inc.updatedAt||0)>(cur.updatedAt||0))state.entries[key]=inc;
-  }
-}
+/* =========================================================
+   8. 교사 화면 동기화 · 학생 요청 처리
+========================================================= */
 function broadcastState(){
   teacherConns.forEach(c=>{try{c.send({type:'state',state})}catch(e){}});
+  // 열려 있는 학생 연결에도 최신 기록을 알려 주기 위해 교사 상태를 보관
 }
 let mySlot=null;
 function claimTeacherSlot(slot){
@@ -464,8 +1241,7 @@ function claimTeacherSlot(slot){
   const peer=new Peer(PREFIX+slot);myPeer=peer;
   peer.on('open',()=>{
     mySlot=slot;
-    $('teacherStatus').textContent='✅ 연결됐어요. 학생 기록을 기다리는 중이에요. 이 화면을 켜 두세요.';
-    // 다른 선생님 화면과 동기화 (낮은 자리가 높은 자리로 연결)
+    $('teacherStatus').textContent='✅ 연결됐어요. 학생 일기를 기다리는 중이에요. 이 화면을 켜 두세요.';
     for(let s=slot+1;s<SLOTS;s++){
       try{const c=peer.connect(PREFIX+s,{reliable:true});handleTeacherConn(c)}catch(e){}
     }
@@ -479,6 +1255,35 @@ function claimTeacherSlot(slot){
 function myEntriesOf(num){
   return Object.values(state.entries).filter(e=>e.num===num).sort((a,b)=>a.date.localeCompare(b.date));
 }
+function handleStudentRequest(d, reply){
+  const num=+d.num;
+  if(!(num>=1&&num<=CLASS_SIZE)){reply({ok:false,error:'번호를 확인해 주세요.'});return}
+  const s=studentRec(num);
+  if(d.type==='register'){
+    if(s.pinHash){reply({ok:false,error:'이미 등록된 번호예요. 비밀번호로 들어가 주세요.'});return}
+    if(!s.regCode||String(d.code)!==String(s.regCode)){reply({ok:false,error:'등록 코드가 달라요. 선생님께 확인해 주세요.'});return}
+    s.pinHash=d.pinHash;s.regCode=null;s.updatedAt=Date.now();saveState();renderCodes();broadcastState();
+    reply({ok:true,entries:myEntriesOf(num)});
+  }else if(d.type==='login'){
+    if(!s.pinHash){reply({ok:false,error:'아직 등록 전이에요. "처음이에요"로 시작해 주세요.'});return}
+    if(s.pinHash!==d.pinHash){reply({ok:false,error:'비밀번호가 달라요.'});return}
+    reply({ok:true,entries:myEntriesOf(num)});
+  }else if(d.type==='submit'){
+    if(!s.pinHash||s.pinHash!==d.pinHash){reply({ok:false,error:'비밀번호가 달라요.'});return}
+    const raw=d.entry||{};
+    const date=String(raw.date||'');
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(date)){reply({ok:false,error:'날짜를 확인해 주세요.'});return}
+    const clean={temp:clamp(Math.round(Number(raw.temp)),0,TEMP_MAX),tags:Array.isArray(raw.tags)?[...new Set(raw.tags.filter(t=>TAG_MAP[t]))].slice(0,MAX_TAGS):[],title:String(raw.title||'').trim(),whatHappened:String(raw.whatHappened||'').trim(),myThoughts:String(raw.myThoughts||'').trim(),toTomorrow:String(raw.toTomorrow||'').trim()};
+    const err=validateEntry(clean);
+    if(err){reply({ok:false,error:err});return}
+    const key=num+'|'+date;const prev=state.entries[key];
+    state.entries[key]=normalizeEntry(num,date,{temp:clean.temp,tags:clean.tags,title:clean.title,whatHappened:clean.whatHappened,myThoughts:clean.myThoughts,toTomorrow:clean.toTomorrow,feedback:prev?(prev.feedback||''):'',updatedAt:Date.now()});
+    saveState();renderTeacher();broadcastState();
+    reply({ok:true,entries:myEntriesOf(num)});
+  }else{
+    reply({ok:false,error:'알 수 없는 요청이에요.'});
+  }
+}
 function handleTeacherConn(conn){
   const isTeacher=typeof conn.peer==='string'&&conn.peer.startsWith(PREFIX);
   conn.on('open',()=>{
@@ -488,155 +1293,149 @@ function handleTeacherConn(conn){
     if(!d)return;
     if(d.type==='state'&&isTeacher){mergeState(d.state);saveState();renderTeacher();renderCodes();return}
     const reply=v=>{try{conn.send(v)}catch(e){}};
-    const num=+d.num;
-    if(!(num>=1&&num<=CLASS_SIZE)){reply({ok:false,error:'번호를 확인해 주세요.'});return}
-    const s=studentRec(num);
-    if(d.type==='register'){
-      if(s.pinHash){reply({ok:false,error:'이미 등록된 번호예요. 비밀번호로 들어가 주세요.'});return}
-      if(!s.regCode||String(d.code)!==String(s.regCode)){reply({ok:false,error:'등록 코드가 달라요. 선생님께 확인해 주세요.'});return}
-      s.pinHash=d.pinHash;s.regCode=null;s.updatedAt=Date.now();saveState();renderCodes();broadcastState();
-      reply({ok:true,entries:myEntriesOf(num)});
-    }else if(d.type==='login'){
-      if(!s.pinHash){reply({ok:false,error:'아직 등록 전이에요. "처음이에요"로 시작해 주세요.'});return}
-      if(s.pinHash!==d.pinHash){reply({ok:false,error:'비밀번호가 달라요.'});return}
-      reply({ok:true,entries:myEntriesOf(num)});
-    }else if(d.type==='submit'){
-      if(!s.pinHash||s.pinHash!==d.pinHash){reply({ok:false,error:'비밀번호가 달라요.'});return}
-      const e=d.entry||{};
-      const err=validateEntry(e);
-      if(err){reply({ok:false,error:err});return}
-      const key=num+'|'+e.date;const prev=state.entries[key];
-      state.entries[key]={num,date:e.date,langTemp:+e.langTemp,actTemp:+e.actTemp,
-        langReason:e.langReason,actReason:e.actReason,studied:e.studied,message:e.message,
-        feedback:prev?prev.feedback||'':'',updatedAt:Date.now()};
-      saveState();renderTeacher();broadcastState();
-      reply({ok:true,entries:myEntriesOf(num)});
-    }
+    if(d.type==='register'||d.type==='login'||d.type==='submit')handleStudentRequest(d,reply);
   });
   conn.on('close',()=>teacherConns.delete(conn.peer));
   conn.on('error',()=>teacherConns.delete(conn.peer));
 }
 
-// ---------- 책 출력 ----------
+/* =========================================================
+   9. 그래프 (SVG) · A4 책 출력
+========================================================= */
+function svgLineChart(points,opts){
+  opts=opts||{};
+  const W=640,H=opts.height||210,L=38,R=16,T=18,B=34;
+  if(!points||!points.length)return '<p class="small chart-empty">'+esc(opts.empty||'아직 그래프로 보여 줄 기록이 없어요.')+'</p>';
+  const maxV=opts.max||TEMP_MAX, n=points.length, color=opts.color||'#2f7d6b';
+  const x=i=>n===1?(L+W-R)/2:L+i*(W-L-R)/(n-1);
+  const y=v=>T+(1-clamp(v,0,maxV)/maxV)*(H-T-B);
+  let grid='';
+  [0,10,20,30,40].forEach(v=>{if(v>maxV)return;
+    grid+='<line x1="'+L+'" y1="'+y(v).toFixed(1)+'" x2="'+(W-R)+'" y2="'+y(v).toFixed(1)+'" stroke="#e3ece3" stroke-width="1"/>'
+      +'<text x="'+(L-6)+'" y="'+(y(v)+4).toFixed(1)+'" font-size="11" text-anchor="end" fill="#6b7c70">'+v+'°</text>';
+  });
+  const pts=points.map((p,i)=>[+x(i).toFixed(1),+y(p.value).toFixed(1)]);
+  const line=pts.map(p=>p[0]+','+p[1]).join(' ');
+  const area=n>1?(L+','+y(0).toFixed(1)+' '+line+' '+(W-R)+','+y(0).toFixed(1)):'';
+  const dots=points.map((p,i)=>'<circle cx="'+pts[i][0]+'" cy="'+pts[i][1]+'" r="'+(n>24?3:4.5)+'" fill="'+color+'" stroke="#fff" stroke-width="1.5"><title>'+esc(p.date+' · '+p.value+'°')+'</title></circle>').join('');
+  const step=Math.ceil(n/7);
+  const labels=points.map((p,i)=>{if(!(n<=8||i%step===0||i===n-1))return '';const lbl=(p.label!=null?p.label:p.date.slice(5).replace('-','/'));return '<text x="'+pts[i][0]+'" y="'+(H-12)+'" font-size="11" text-anchor="middle" fill="#6b7c70">'+esc(lbl)+'</text>'}).join('');
+  const valLabels=(opts.showValues!==false&&n<=8)?points.map((p,i)=>'<text x="'+pts[i][0]+'" y="'+(pts[i][1]-9)+'" font-size="11" text-anchor="middle" font-weight="700" fill="'+color+'">'+p.value+'°</text>').join(''):'';
+  return '<div class="chart-wrap"><svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+esc(opts.aria||'마음 온도 변화 그래프')+'">'+grid
+    +(area?'<polygon points="'+area+'" fill="'+color+'" opacity="0.10"/>':'')
+    +'<polyline points="'+line+'" fill="none" stroke="'+color+'" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/>'
+    +dots+valLabels+labels+'</svg>'+(opts.legend?'<p class="small">'+opts.legend+'</p>':'')+'</div>';
+}
+
 const BOOK_CSS=`
-#bookView{position:fixed;inset:0;overflow:auto;background:#e9efe7;z-index:50;padding:16px}
+#bookView{position:fixed;inset:0;overflow:auto;background:#e9efe7;z-index:50;padding:16px;-webkit-overflow-scrolling:touch}
 #bookToolbar{max-width:210mm;margin:0 auto 14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-#bookToolbar b{flex:1;text-align:center;font-size:20px}
-.book-page{background:#fff;max-width:210mm;margin:0 auto 18px;padding:18mm 16mm;min-height:250mm;box-shadow:0 4px 18px rgba(60,90,70,.18);border-radius:6px;color:#26332b;font-family:'Gowun Dodum','Malgun Gothic',sans-serif;font-size:17px;line-height:1.65}
+#bookToolbar b{flex:1;text-align:center;font-size:20px;min-width:120px}
+.book-page{background:#fff;max-width:210mm;margin:0 auto 18px;padding:18mm 16mm;min-height:250mm;box-shadow:0 4px 18px rgba(60,90,70,.18);border-radius:6px;color:#26332b;font-family:'Gowun Dodum','Malgun Gothic',sans-serif;font-size:17px;line-height:1.7;overflow-wrap:anywhere}
 .book-cover{text-align:center;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:14px;background:linear-gradient(160deg,#fdf6ec,#eef6ef)}
 .book-cover .cover-emoji{font-size:84px}
 .book-cover h1{font-size:42px;margin:0}
 .book-cover .cover-who{font-size:30px;font-weight:700;color:#2f7d6b}
 .book-cover .cover-period{font-size:19px;color:#5b6b60}
 .book-page h2{font-size:26px;margin:0 0 6px}
-.book-page .book-date{color:#5b6b60;margin-bottom:16px}
-.book-temp{margin:14px 0}
-.book-temp .book-temp-head{display:flex;justify-content:space-between;font-weight:700}
-.book-bar{height:20px;background:#e7efe8;border-radius:999px;overflow:hidden;margin:6px 0}
-.book-bar i{display:block;height:100%;border-radius:999px}
-.book-bar .lang{background:linear-gradient(90deg,#7fb8d8,#2f7d6b)}
-.book-bar .act{background:linear-gradient(90deg,#f2c94c,#eb7a59)}
-.book-reason{color:#40534a}
-.book-sec{margin:16px 0}
-.book-sec b{display:block;margin-bottom:4px}
-.book-fb{background:#fff7e8;border:1px solid #f0dfba;border-radius:12px;padding:14px;margin-top:16px}
-.book-stats{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin:16px 0}
-.book-stat{background:#f4f7f2;border:1px solid #dfe8dd;border-radius:14px;padding:16px;text-align:center}
-.book-stat b{display:block;font-size:30px;color:#2f7d6b}
+.book-page .book-date{color:#5b6b60;margin-bottom:10px}
+.book-temp-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:4px 0}
+.book-temp-big{font-size:34px;font-weight:700}
+.book-temp-label{font-size:20px;font-weight:700}
+.book-bar{height:16px;background:#eef3ee;border-radius:999px;overflow:hidden;margin:8px 0 12px}
+.book-bar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#7ec8f0,#8fd3c7,#f6d365,#f28b5b)}
+.book-tags{margin:4px 0 6px;color:#40534a}
+.book-title{font-size:25px;margin:12px 0 8px;line-height:1.35}
+.book-sec{margin:12px 0}
+.book-sec b{display:block;margin-bottom:2px;color:#4c6356;font-size:15px}
+.book-sec p{margin:0;white-space:pre-wrap}
+.book-fb{background:#fff7e8;border:1px solid #f0dfba;border-radius:12px;padding:12px 14px;margin-top:14px}
+.book-fb.teacher{background:#eef6ef;border-color:#c9e0cd}
+.book-small{font-size:13px;color:#5b6b60;margin:8px 0 0}
+.book-stats{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin:14px 0}
+.book-stat{background:#f4f7f2;border:1px solid #dfe8dd;border-radius:14px;padding:14px;text-align:center}
+.book-stat b{display:block;font-size:28px;color:#2f7d6b}
 .book-empty{text-align:center;color:#5b6b60;padding:40px 0}
+.book-chart svg{display:block;width:100%;height:auto}
+.book-tagbar{display:flex;align-items:center;gap:8px;margin:6px 0;font-size:15px}
+.book-tagbar span:first-child{flex:0 0 100px;font-weight:700}
+.book-tagbar .bb{flex:1;height:12px;background:#edf3ed;border-radius:999px;overflow:hidden}
+.book-tagbar .bb i{display:block;height:100%;background:linear-gradient(90deg,#7ec8f0,#2f7d6b);border-radius:999px}
 @page{size:A4;margin:12mm}
 @media print{
-  body{background:#fff}
+  body{background:#fff!important}
   .wrap{display:none!important}
   #bookToolbar{display:none!important}
   #bookView{position:static;overflow:visible;background:#fff;padding:0}
-  .book-page{box-shadow:none;border-radius:0;max-width:none;min-height:auto;margin:0;padding:6mm 4mm;page-break-after:always}
-  .book-page:last-child{page-break-after:auto}
+  .book-page{box-shadow:none;border-radius:0;max-width:none;min-height:auto;margin:0;padding:6mm 4mm;page-break-after:always;break-after:page}
+  .book-page:last-child{page-break-after:auto;break-after:auto}
   .book-cover{min-height:240mm}
-}`;
+}
+`;
 (function(){const st=document.createElement('style');st.textContent=BOOK_CSS;document.head.appendChild(st)})();
 let currentBook=null;
-function fmtDate(d){const p=String(d||'').split('-');return p.length===3?p[0]+'년 '+ +p[1]+'월 '+ +p[2]+'일':esc(d)}
 function inPeriod(e,from,to){return(!from||e.date>=from)&&(!to||e.date<=to)}
 function bookPeriodLabel(from,to,list){
   if(from&&to)return fmtDate(from)+' ~ '+fmtDate(to);
   if(list.length)return fmtDate(list[0].date)+' ~ '+fmtDate(list[list.length-1].date);
   return '아직 기록이 없어요';
 }
-function tempBarHtml(label,emoji,temp,reason,cls){
-  const t=Math.max(0,Math.min(40,+temp||0));
-  return '<div class="book-temp"><div class="book-temp-head"><span>'+emoji+' '+label+'</span><span>'+t+'°</span></div>'
-    +'<div class="book-bar"><i class="'+cls+'" style="width:'+(t/40*100)+'%"></i></div>'
-    +(reason?'<div class="book-reason">“'+esc(reason)+'”</div>':'')+'</div>';
+function bookLegacyPage(e){
+  const rows=[];
+  if(e.langTemp!==undefined||e.langReason)rows.push('<div class="book-sec"><b>🗣️ 그날의 언어 온도 '+(e.langTemp!==undefined?esc(e.langTemp)+'°':'')+'</b>'+(e.langReason?'<p>'+esc(e.langReason)+'</p>':'')+'</div>');
+  if(e.actTemp!==undefined||e.actReason)rows.push('<div class="book-sec"><b>🤲 그날의 행동 온도 '+(e.actTemp!==undefined?esc(e.actTemp)+'°':'')+'</b>'+(e.actReason?'<p>'+esc(e.actReason)+'</p>':'')+'</div>');
+  if(e.message)rows.push('<div class="book-sec"><b>💬 그날 하고 싶었던 말</b><p>'+esc(e.message)+'</p></div>');
+  return rows.join('');
 }
 function bookEntryPage(e){
-  return '<section class="book-page"><h2>'+fmtDate(e.date)+'</h2>'
+  const t=entryTemp(e),m=tempMeta(t);
+  let h='<section class="book-page">'
+    +'<h2>'+esc(fmtDate(e.date))+' '+esc(weekdayKo(e.date))+'</h2>'
     +'<div class="book-date">마음의 온도 일기</div>'
-    +tempBarHtml('언어의 온도','🗣️',e.langTemp,e.langReason,'lang')
-    +tempBarHtml('행동의 온도','🤲',e.actTemp,e.actReason,'act')
-    +'<div class="book-sec"><b>📚 오늘 공부한 내용</b>'+esc(e.studied)+'</div>'
-    +'<div class="book-sec"><b>💬 하고 싶은 말</b>'+esc(e.message)+'</div>'
-    +(e.feedback?'<div class="book-fb"><b>👩‍🏫 선생님 말씀</b><br>'+esc(e.feedback)+'</div>':'')
-    +'</section>';
-}
-function bookGraphHtml(list){
-  // 날짜별 평균 온도 그래프 (SVG)
-  const byDate={};
-  list.forEach(e=>{if(!byDate[e.date])byDate[e.date]=[];byDate[e.date].push(e)});
-  const dates=Object.keys(byDate).sort();
-  if(!dates.length)return '<p class="book-empty">그래프로 보여 줄 기록이 아직 없어요.</p>';
-  const pts=dates.map(d=>{const a=byDate[d];return{date:d,
-    lang:a.reduce((s,e)=>s+ +e.langTemp,0)/a.length,
-    act:a.reduce((s,e)=>s+ +e.actTemp,0)/a.length}});
-  const W=640,H=240,L=44,R=16,T=16,B=36;
-  const x=i=>pts.length===1?(L+W-R)/2:L+i*(W-L-R)/(pts.length-1);
-  const y=v=>T+(40-v)/40*(H-T-B);
-  const line=key=>pts.map((p,i)=>x(i).toFixed(1)+','+y(p[key]).toFixed(1)).join(' ');
-  const dots=(key,color)=>pts.map((p,i)=>'<circle cx="'+x(i).toFixed(1)+'" cy="'+y(p[key]).toFixed(1)+'" r="4" fill="'+color+'"/>').join('');
-  let grid='';
-  [0,10,20,30,40].forEach(v=>{grid+='<line x1="'+L+'" y1="'+y(v)+'" x2="'+(W-R)+'" y2="'+y(v)+'" stroke="#e3ece3"/>'
-    +'<text x="'+(L-6)+'" y="'+(y(v)+4)+'" font-size="12" text-anchor="end" fill="#5b6b60">'+v+'°</text>'});
-  const labels=pts.map((p,i)=>(pts.length<=8||i%Math.ceil(pts.length/8)===0||i===pts.length-1)
-    ?'<text x="'+x(i).toFixed(1)+'" y="'+(H-12)+'" font-size="11" text-anchor="middle" fill="#5b6b60">'+p.date.slice(5).replace('-','/')+'</text>':'').join('');
-  return '<svg viewBox="0 0 '+W+' '+H+'" style="width:100%;height:auto" role="img" aria-label="온도 변화 그래프">'+grid
-    +'<polyline points="'+line('lang')+'" fill="none" stroke="#2f7d6b" stroke-width="3"/>'
-    +'<polyline points="'+line('act')+'" fill="none" stroke="#eb7a59" stroke-width="3"/>'
-    +dots('lang','#2f7d6b')+dots('act','#eb7a59')+labels+'</svg>'
-    +'<p><span style="color:#2f7d6b">●</span> 언어의 온도 &nbsp; <span style="color:#eb7a59">●</span> 행동의 온도</p>';
+    +'<div class="book-temp-row"><span class="book-temp-big" style="color:'+m.color+'">🌡️ '+t+'°</span><span class="book-temp-label" style="color:'+m.color+'">'+m.emoji+' '+esc(m.label)+'</span></div>'
+    +'<div class="book-bar"><i style="width:'+Math.round(t/TEMP_MAX*100)+'%"></i></div>'
+    +(entryTags(e).length?'<div class="book-tags">'+entryTags(e).map(id=>TAG_MAP[id].emoji+' '+esc(id)).join(' · ')+'</div>':'')
+    +(e.title?'<h3 class="book-title">'+esc(e.title)+'</h3>':'');
+  if(e.whatHappened)h+='<div class="book-sec"><b>📖 오늘 있었던 일</b><p>'+esc(e.whatHappened)+'</p></div>';
+  if(e.myThoughts)h+='<div class="book-sec"><b>💭 내 마음에 남은 생각</b><p>'+esc(e.myThoughts)+'</p></div>';
+  if(e.toTomorrow)h+='<div class="book-sec"><b>🌙 내일의 나에게 한마디</b><p>'+esc(e.toTomorrow)+'</p></div>';
+  if(isLegacyEntry(e))h+='<div class="book-small">예전에 쓴 일기</div>'+bookLegacyPage(e);
+  if(e.feedback)h+='<div class="book-fb teacher"><b>👩‍🏫 선생님 한마디</b><br>'+esc(e.feedback)+'</div>';
+  return h+'</section>';
 }
 function bookSummaryHtml(list){
-  const avg=key=>list.length?(list.reduce((s,e)=>s+ +e[key],0)/list.length).toFixed(1)+'°':'-';
-  const days=new Set(list.map(e=>e.date)).size;
-  const fbCount=list.filter(e=>e.feedback).length;
-  let html='<section class="book-page"><h2>🌈 한 학기 요약</h2><div class="book-date">기록을 모아 보니 이런 모습이에요</div>'
+  const count=list.length;
+  const avg=count?Math.round(list.reduce((s,e)=>s+entryTemp(e),0)/count):null;
+  const ts=tagStats(list);
+  const ids=TAGS.map(t=>t.id).filter(id=>ts.counts[id]).sort((a,b)=>ts.counts[b]-ts.counts[a]);
+  const topId=ids[0];
+  let html='<section class="book-page"><h2>🌈 마음 일기 요약</h2><div class="book-date">기록을 모아 보니 이런 모습이에요</div>'
     +'<div class="book-stats">'
-    +'<div class="book-stat"><b>'+days+'일</b>기록한 날</div>'
-    +'<div class="book-stat"><b>'+list.length+'건</b>전체 기록</div>'
-    +'<div class="book-stat"><b>'+avg('langTemp')+'</b>언어의 온도 평균</div>'
-    +'<div class="book-stat"><b>'+avg('actTemp')+'</b>행동의 온도 평균</div>'
-    +'<div class="book-stat"><b>'+fbCount+'건</b>선생님 피드백</div>'
-    +'</div><h3>온도 변화</h3>'+bookGraphHtml(list);
+    +'<div class="book-stat"><b>'+count+'일</b>기록한 날</div>'
+    +'<div class="book-stat"><b>'+(avg===null?'-':avg+'°')+'</b>평균 마음 온도</div>'
+    +'<div class="book-stat"><b>'+(topId?TAG_MAP[topId].emoji+' '+esc(topId):'-')+'</b>가장 많은 감정</div>'
+    +'<div class="book-stat"><b>'+list.filter(e=>e.feedback).length+'개</b>선생님 한마디</div>'
+    +'</div><h3>날짜별 마음 온도</h3><div class="book-chart">'+svgLineChart(list.map(e=>({date:e.date,value:entryTemp(e)})),{aria:'날짜별 마음 온도 그래프',color:'#2f7d6b',height:210,empty:'그래프로 보여 줄 기록이 아직 없어요.'})+'</div>';
+  if(ids.length){
+    const max=Math.max(...ids.map(id=>ts.counts[id]));
+    html+='<h3>감정 분포</h3>'+ids.map(id=>'<div class="book-tagbar"><span>'+TAG_MAP[id].emoji+' '+esc(id)+'</span><span class="bb"><i style="width:'+Math.round(ts.counts[id]/max*100)+'%"></i></span><span>'+ts.counts[id]+'번</span></div>').join('');
+  }
   return html+'</section>';
 }
 function buildBook(opts){
-  // opts: {who: student number, entries:[...], from, to}
-  // A diary book is always for exactly one student. Filter here as a final
-  // guard so records from another student can never be mixed into the book,
-  // preview, printout, or downloaded file.
   const who=Number(opts&&opts.who);
   if(!Number.isInteger(who)||who<1||who>CLASS_SIZE)return null;
   const list=[...(opts.entries||[])]
     .filter(e=>Number(e.num)===who&&inPeriod(e,opts.from,opts.to))
     .sort((a,b)=>a.date.localeCompare(b.date));
   const whoLabel=who+'번';
-  const title='마음의 온도 책';
+  const title='마음의 온도 일기장';
   let pages='<section class="book-page book-cover"><div class="cover-emoji">🌡️</div>'
     +'<h1>'+title+'</h1><div class="cover-who">'+esc(whoLabel)+'</div>'
     +'<div class="cover-period">'+esc(bookPeriodLabel(opts.from,opts.to,list))+'</div>'
-    +'<p>오늘 하루, 내 마음의 온도를 적어 보세요</p></section>';
+    +'<p>오늘 내 마음은 몇 도였나요?</p></section>';
   if(!list.length){
-    pages+='<section class="book-page"><h2>아직 기록이 없어요</h2>'
-      +'<p class="book-empty">이 기간에는 기록이 없어요.<br>기록이 쌓이면 이 책에 날짜순으로 담겨요. 🌱</p></section>';
+    pages+='<section class="book-page"><h2>아직 기록이 없어요</h2><p class="book-empty">이 기간에는 일기가 없어요.<br>일기가 쌓이면 이 책에 날짜순으로 담겨요. 🌱</p></section>';
   }else{
     pages+=list.map(e=>bookEntryPage(e)).join('');
   }
@@ -658,12 +1457,8 @@ function downloadBook(opts){
   const html='<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8">'
     +'<meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(book.title)+'</title>'
     +'<link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&display=swap" rel="stylesheet">'
-    +'<style>body{margin:0;background:#e9efe7;padding:16px}'+BOOK_CSS
-    +'@media print{body{background:#fff;padding:0}}</style></head><body>'+book.pages+'</body></html>';
-  const blob=new Blob([html],{type:'text/html'});
-  const a=document.createElement('a');a.href=URL.createObjectURL(blob);
-  a.download=book.title.replace(/\s+/g,'-')+'-'+todayStr()+'.html';a.click();
-  setTimeout(()=>URL.revokeObjectURL(a.href),4000);
+    +'<style>body{margin:0;background:#e9efe7;padding:16px;font-family:\'Gowun Dodum\',\'Malgun Gothic\',sans-serif}'+BOOK_CSS+'@media print{body{background:#fff;padding:0}}</style></head><body>'+book.pages+'</body></html>';
+  downloadFile(book.title.replace(/\s+/g,'-')+'-'+todayStr()+'.html',html,'text/html;charset=utf-8');
   return true;
 }
 function setBookPeriod(fromEl,toEl,list){
@@ -674,19 +1469,17 @@ function setBookPeriod(fromEl,toEl,list){
 function teacherBookOpts(){
   const who=Number($('bookWho').value);
   if(!Number.isInteger(who)||who<1||who>CLASS_SIZE)return null;
-  return {who,entries:Object.values(state.entries).filter(e=>Number(e.num)===who),
-    from:$('bookFrom').value,to:$('bookTo').value};
+  return {who,entries:Object.values(state.entries).filter(e=>Number(e.num)===who),from:$('bookFrom').value,to:$('bookTo').value};
 }
 function studentBookOpts(){
   const who=Number(selNum);
   if(!Number.isInteger(who)||who<1||who>CLASS_SIZE)return null;
-  return {who,entries:myEntries.filter(e=>Number(e.num)===who),
-    from:$('stuBookFrom').value,to:$('stuBookTo').value};
+  return {who,entries:myEntries.filter(e=>Number(e.num)===who),from:$('stuBookFrom').value,to:$('stuBookTo').value};
 }
 (function initBook(){
   const who=$('bookWho');
   who.innerHTML='<option value="">학생을 선택하세요</option>'
-    +Array.from({length:CLASS_SIZE},(_,i)=>'<option value="'+(i+1)+'">'+(i+1)+'번 학생 책</option>').join('');
+    +Array.from({length:CLASS_SIZE},(_,i)=>'<option value="'+(i+1)+'">'+(i+1)+'번 학생 일기장</option>').join('');
   setBookPeriod($('bookFrom'),$('bookTo'),[]);
   who.onchange=()=>{
     const opts=teacherBookOpts();
@@ -695,12 +1488,12 @@ function studentBookOpts(){
   };
   $('bookBtn').onclick=()=>{
     const opts=teacherBookOpts();
-    if(!opts){msg('bookMsg','출력할 학생을 먼저 선택하세요.');who.focus();return}
+    if(!opts){msg('bookMsg','출력할 학생을 먼저 선택하세요.','err');who.focus();return}
     msg('bookMsg','','info');openBook(opts);
   };
   $('bookDlBtn').onclick=()=>{
     const opts=teacherBookOpts();
-    if(!opts){msg('bookMsg','출력할 학생을 먼저 선택하세요.');who.focus();return}
+    if(!opts){msg('bookMsg','출력할 학생을 먼저 선택하세요.','err');who.focus();return}
     msg('bookMsg','','info');downloadBook(opts);
   };
   $('stuBookBtn').onclick=()=>openBook(studentBookOpts());
@@ -709,5 +1502,6 @@ function studentBookOpts(){
   $('bookPrintBtn').onclick=()=>window.print();
   $('bookDlBtn2').onclick=()=>downloadBook(null);
 })();
+
 </script>
 </body></html>
