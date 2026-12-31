@@ -2,98 +2,220 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>단원 시작 배경지식 포스트잇 보드</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>단원 시작 포스트잇 보드</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&family=Noto+Sans+KR:wght@400;500;700;800&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/mqtt/5.10.1/mqtt.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <style>
   *{box-sizing:border-box}
+  html,body{overflow-x:hidden}
   body{margin:0;font-family:"Noto Sans KR",sans-serif;color:#1f2937;background:#fbfaf7;
-    background-image:radial-gradient(rgba(100,116,139,.20) 1.3px,transparent 1.3px);background-size:24px 24px}
-  header{background:#fffdf5;border-bottom:3px solid #f5c542;padding:14px 18px;position:sticky;top:0;z-index:20}
-  h1{margin:0;font-size:clamp(20px,4vw,30px);font-weight:800}
-  #question{margin:4px 0 0;color:#475569;font-size:clamp(14px,2.6vw,18px)}
+    background-image:radial-gradient(rgba(100,116,139,.18) 1.3px,transparent 1.3px);background-size:24px 24px;-webkit-text-size-adjust:100%}
+  .hidden{display:none!important}
+  header{background:#fffdf5;border-bottom:3px solid #f5c542;padding:10px 14px 8px;position:sticky;top:0;z-index:20;box-shadow:0 2px 10px rgba(15,23,42,.06)}
+  .brand{display:flex;align-items:center;gap:10px;min-width:0}
+  .brand .logo{font-size:28px;line-height:1}
+  .brand h1{margin:0;font-size:clamp(18px,4.4vw,26px);font-weight:800;line-height:1.2}
+  .brand .sub{margin:2px 0 0;font-size:12px;color:#64748b}
   .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
   .spacer{flex:1}
   button{font:inherit;font-weight:700;border:2px solid #1f2937;background:#fff;border-radius:12px;
-    padding:8px 14px;cursor:pointer;box-shadow:2px 2px 0 #1f2937}
+    padding:9px 14px;min-height:44px;cursor:pointer;box-shadow:2px 2px 0 #1f2937;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
   button:active{transform:translate(1px,1px);box-shadow:1px 1px 0 #1f2937}
   button.primary{background:#f5c542}
-  button.on{background:#1f2937;color:#fff}
+  button.ghost{background:#f8fafc;border-color:#cbd5e1;box-shadow:1px 1px 0 #cbd5e1}
+  button.danger{background:#fee2e2;border-color:#b91c1c;color:#991b1b}
+  button.small{min-height:38px;padding:6px 11px;font-size:13px;border-radius:10px}
   button:disabled{opacity:.45;cursor:not-allowed}
-  #status{font-size:13px;font-weight:700}
-  .dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:#f59e0b;margin-right:5px}
+  #status{font-size:12px;font-weight:700;white-space:nowrap}
+  .dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:#f59e0b;margin-right:5px;vertical-align:-1px}
   .dot.ok{background:#22c55e}.dot.bad{background:#ef4444}
-  main{max-width:1200px;margin:0 auto;padding:16px}
-  .panel{background:#fff;border:2px solid #e5e7eb;border-radius:16px;padding:16px;margin-bottom:16px}
-  .panel h2{margin:0 0 10px;font-size:18px}
+  .head-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-left:auto}
+  .mode-switch{display:inline-flex;border:2px solid #1f2937;border-radius:999px;overflow:hidden;box-shadow:2px 2px 0 #1f2937}
+  .mode-switch button{border:0;border-radius:0;box-shadow:none;min-height:40px;padding:6px 12px;font-size:14px;background:#fff}
+  .mode-switch button.on{background:#1f2937;color:#fff}
+  .mode-switch button:active{transform:none;box-shadow:none}
+  .unit-bar{margin-top:8px}
+  .unit-tabs{display:flex;gap:7px;overflow-x:auto;padding:2px 1px 4px;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
+  .unit-tab{flex:0 0 auto;white-space:nowrap;border:2px solid #cbd5e1;background:#fff;box-shadow:1px 1px 0 #cbd5e1;border-radius:999px;min-height:38px;padding:6px 12px;font-size:13px;font-weight:700;color:#334155}
+  .unit-tab.on{background:#1f2937;color:#fff;border-color:#1f2937}
+  .unit-tab.static{cursor:default;box-shadow:none}
+  .unit-tab .tab-count{display:inline-block;background:rgba(255,255,255,.25);border-radius:999px;padding:0 6px;font-size:11px;margin-left:3px}
+  .unit-tab:not(.on) .tab-count{background:#e2e8f0;color:#475569}
+  main{max-width:1200px;margin:0 auto;padding:14px 12px 70px}
+  .unit-hero{background:linear-gradient(135deg,#fffbeb,#eef9ff);border:2px solid #e2e8f0;border-radius:20px;padding:18px 18px 14px;margin-bottom:14px;overflow-wrap:anywhere}
+  .hero-top{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:4px}
+  .subject-pill{display:inline-block;background:#1f2937;color:#fff;border-radius:999px;padding:3px 12px;font-size:13px;font-weight:800}
+  .viewing-pill{display:inline-block;border-radius:999px;padding:3px 12px;font-size:13px;font-weight:800}
+  .viewing-pill.now{background:#dcfce7;color:#166534}
+  .viewing-pill.past{background:#e0e7ff;color:#3730a3}
+  .unit-hero h2{margin:6px 0 4px;font-size:clamp(24px,6vw,40px);line-height:1.2;font-weight:800;letter-spacing:-.5px}
+  .unit-hero .hero-q{margin:4px 0 8px;font-size:clamp(16px,3.8vw,21px);color:#334155;font-weight:700;line-height:1.45;white-space:pre-wrap}
+  .legend{display:flex;flex-wrap:wrap;gap:7px;margin-top:8px}
+  .legend-chip{display:inline-flex;align-items:center;gap:6px;background:#fff;border:1.5px solid #cbd5e1;border-radius:999px;padding:5px 12px;font-size:14px;font-weight:700;color:#334155}
+  .legend-chip .ldot{width:16px;height:16px;border-radius:5px;background:var(--lc,#fff3a3);border:1px solid rgba(0,0,0,.15);display:inline-block}
+  .panel{background:#fff;border:2px solid #e5e7eb;border-radius:18px;padding:16px;margin-bottom:14px}
+  .panel h2{margin:0 0 10px;font-size:19px;font-weight:800}
+  .panel h3{margin:18px 0 8px;font-size:16px}
   label{font-weight:700;font-size:14px;display:block;margin:10px 0 4px}
-  input[type=text],input[type=password],input[type=number],textarea{width:100%;font:inherit;padding:10px 12px;
-    border:2px solid #cbd5e1;border-radius:10px;background:#fff}
-  textarea{resize:vertical;min-height:64px}
-  .grid2{display:grid;grid-template-columns:110px 1fr;gap:10px}
-  .colors{display:flex;gap:8px;margin:6px 0}
-  .swatch{width:38px;height:38px;border-radius:10px;border:3px solid transparent;cursor:pointer;padding:0;box-shadow:none}
-  .swatch.sel{border-color:#1f2937}
-  #board{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:18px;padding:8px 2px 40px}
-  .note{font-family:"Gowun Dodum","Noto Sans KR",sans-serif;border-radius:4px 4px 18px 4px;padding:16px 14px 12px;
-    box-shadow:0 6px 14px rgba(0,0,0,.18);position:relative;min-height:170px;display:flex;flex-direction:column}
+  input[type=text],input[type=password],input[type=number],textarea,select{width:100%;font:inherit;font-size:16px;padding:11px 12px;
+    border:2px solid #cbd5e1;border-radius:11px;background:#fff;color:#1f2937;-webkit-appearance:none;appearance:none}
+  input:focus,textarea:focus,select:focus{outline:3px solid rgba(245,197,66,.45);border-color:#1f2937}
+  textarea{resize:vertical;min-height:70px;line-height:1.5}
+  .name-row{display:grid;grid-template-columns:96px 1fr;gap:10px}
+  .name-row label{margin-top:6px}
+  .chips{display:flex;flex-wrap:wrap;gap:7px;margin:2px 0 6px;align-items:center}
+  .name-chip{min-height:38px;padding:5px 12px;font-size:13px;border-radius:999px;background:#f1f5f9;border:2px solid #cbd5e1;box-shadow:none;color:#334155}
+  .cat-label{display:flex;align-items:center;gap:7px;margin-top:12px;font-size:15px}
+  .cat-dot{width:18px;height:18px;border-radius:6px;border:1px solid rgba(0,0,0,.15);display:inline-block}
+  .cat-text{background:#fffef7}
+  .hint{color:#64748b;font-size:13px;margin-top:6px;line-height:1.5}
+  .notice{background:#fff7ed;border:2px solid #fdba74;border-radius:12px;padding:11px 13px;font-weight:700;color:#9a3412;font-size:14px;margin:4px 0 8px}
+  .checks{display:flex;flex-wrap:wrap;gap:6px 16px;margin:10px 0 4px}
+  .check{display:flex;gap:8px;align-items:center;font-weight:700;margin:6px 0;font-size:14px;cursor:pointer}
+  .check input{width:20px;height:20px;margin:0;accent-color:#1f2937}
+  #board{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:16px;padding:6px 2px 30px}
+  .note{font-family:"Gowun Dodum","Noto Sans KR",sans-serif;border-radius:4px 4px 18px 4px;padding:15px 13px 11px;
+    box-shadow:0 6px 14px rgba(0,0,0,.18);position:relative;min-height:160px;display:flex;flex-direction:column;border:1px solid rgba(0,0,0,.05);overflow-wrap:anywhere}
   .note::before{content:"";position:absolute;top:-9px;left:50%;transform:translateX(-50%) rotate(-2deg);
-    width:74px;height:20px;background:rgba(255,255,255,.55);border:1px solid rgba(0,0,0,.06)}
-  .note .who{font-weight:800;font-size:14px;margin-bottom:6px}
-  .note .sec{font-size:12px;font-weight:800;opacity:.65;margin-top:6px}
-  .note .txt{font-size:17px;line-height:1.45;white-space:pre-wrap;word-break:break-word}
+    width:70px;height:18px;background:rgba(255,255,255,.55);border:1px solid rgba(0,0,0,.06)}
+  .note .who{font-weight:800;font-size:14px;margin-bottom:4px}
+  .note .sec{font-size:12px;font-weight:800;opacity:.68;margin-top:7px}
+  .note .txt{font-size:16px;line-height:1.45;white-space:pre-wrap;word-break:break-word}
   .note .foot{margin-top:auto;padding-top:10px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
-  .note .foot button{padding:3px 9px;font-size:13px;border-width:1.5px;box-shadow:1px 1px 0 #1f2937;background:rgba(255,255,255,.75)}
+  .note .foot button{padding:4px 9px;font-size:13px;border-width:1.5px;box-shadow:1px 1px 0 #1f2937;background:rgba(255,255,255,.78);min-height:36px;border-radius:9px}
   .pin{position:absolute;top:8px;right:10px;font-size:18px}
-  .empty{text-align:center;color:#64748b;padding:60px 10px;font-size:18px;font-weight:700}
-  .hidden{display:none!important}
-  .hint{color:#64748b;font-size:13px;margin-top:6px}
-  .modal{position:fixed;inset:0;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;z-index:50;padding:16px}
-  .modal .box{background:#fff;border-radius:16px;padding:18px;max-width:720px;width:100%;max-height:90vh;overflow:auto}
+  .empty{text-align:center;color:#64748b;padding:50px 10px;font-size:17px;font-weight:700;line-height:1.6}
+  .board-head{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;margin:4px 2px 2px}
+  #countLabel{font-size:17px}
+  #statsLabel{font-size:13px;color:#475569;font-weight:700}
+  .modal{position:fixed;inset:0;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;z-index:50;padding:12px}
+  .modal .box{background:#fff;border-radius:16px;padding:16px;max-width:760px;width:100%;max-height:92vh;overflow:auto}
+  .modal .box.print-box{max-width:1000px}
+  #geminiText{min-height:260px;font-size:13px}
   #qrBox{display:flex;justify-content:center;padding:10px}
-  .check{display:flex;gap:8px;align-items:center;font-weight:700;margin:10px 0}
-  .check input{width:20px;height:20px}
-  @media(max-width:560px){.grid2{grid-template-columns:84px 1fr}}
+  .qr-modal-box{max-width:420px!important;text-align:center}
+  /* teacher units */
+  .unit-card{border:2px solid #e2e8f0;border-radius:14px;padding:12px 13px;margin:8px 0;background:#fcfdfe}
+  .unit-card.active{border-color:#16a34a;background:#f0fdf4}
+  .unit-card .uc-top{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:4px}
+  .unit-card .uc-title{font-weight:800;font-size:16px}
+  .pill{display:inline-block;border-radius:999px;padding:2px 9px;font-size:12px;font-weight:800}
+  .pill.now{background:#16a34a;color:#fff}
+  .pill.past{background:#e2e8f0;color:#475569}
+  .pill.open{background:#fff7ed;color:#9a3412;border:1px solid #fdba74}
+  .pill.closed{background:#f1f5f9;color:#64748b;border:1px solid #cbd5e1}
+  .uc-meta{font-size:13px;color:#475569;line-height:1.55;margin:2px 0 6px;overflow-wrap:anywhere}
+  .uc-actions{display:flex;flex-wrap:wrap;gap:6px}
+  .cat-row{display:grid;grid-template-columns:48px 1fr 84px 24px 38px;gap:6px;align-items:center;margin:6px 0}
+  .cat-row input,.cat-row select{margin:0}
+  .cat-row .c-emoji{text-align:center;padding:9px 4px;font-size:18px}
+  .cat-row .c-label{padding:10px 10px}
+  .cat-row .c-color{padding:9px 4px;font-size:13px}
+  .cat-row .c-preview{width:24px;height:30px;border-radius:7px;border:1px solid rgba(0,0,0,.15);display:block}
+  .cat-row .c-del{min-height:34px;padding:0;font-size:14px;border-radius:8px;box-shadow:none;border-color:#cbd5e1}
+  .grid-form{display:grid;grid-template-columns:150px 1fr;gap:10px}
+  hr.soft{border:0;border-top:2px dashed #e2e8f0;margin:18px 0}
+  .table-wrap{overflow-x:auto}
+  #toast{position:fixed;left:50%;bottom:18px;transform:translate(-50%,16px);background:#1f2937;color:#fff;padding:10px 16px;border-radius:999px;font-size:14px;font-weight:700;max-width:88vw;text-align:center;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:120;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+  #toast.show{opacity:1;transform:translate(-50%,0)}
+  /* ---------- print sheet (preview + @media print) ---------- */
+  .p-sheet{background:#fff;color:#111827;font-family:"Noto Sans KR",sans-serif;padding:8mm;width:210mm;max-width:100%;margin:0 auto;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .p-head{border-bottom:3px solid #1f2937;padding-bottom:8px;margin-bottom:8px}
+  .p-kicker{font-size:12px;font-weight:800;color:#b45309;letter-spacing:.5px}
+  .p-head h1{margin:4px 0;font-size:24px;line-height:1.25;font-weight:800}
+  .p-q{margin:2px 0 4px;font-size:15px;font-weight:700;color:#334155}
+  .p-meta{font-size:12px;color:#475569}
+  .p-legend{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 8px}
+  .p-chip{display:inline-flex;align-items:center;gap:4px;border:1px solid #cbd5e1;border-radius:999px;padding:2px 9px;font-size:11px;font-weight:700}
+  .p-chip i{width:11px;height:11px;border-radius:3px;border:1px solid rgba(0,0,0,.15);display:inline-block}
+  .p-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:4mm}
+  .p-note{border:1px solid rgba(0,0,0,.14);border-radius:3px 3px 12px 3px;padding:7px 8px 8px;min-height:28mm;break-inside:avoid;page-break-inside:avoid;overflow-wrap:anywhere}
+  .p-who{font-weight:800;font-size:12px;margin-bottom:2px}
+  .p-sec{font-size:10px;font-weight:800;color:#475569;margin-top:4px}
+  .p-txt{font-size:12px;line-height:1.45;white-space:pre-wrap}
+  .p-empty{text-align:center;color:#64748b;padding:30mm 0;font-size:15px;font-weight:700}
+  .p-foot{margin-top:8px;border-top:1px solid #e2e8f0;padding-top:4px;font-size:10px;color:#94a3b8;text-align:right}
+  #printArea{display:none}
+  #printPreview{background:#e5e7eb;padding:10px;border-radius:10px;overflow:auto}
+  #printPreview .p-sheet{box-shadow:0 4px 18px rgba(0,0,0,.2);width:210mm;max-width:100%}
+  @page{size:A4;margin:10mm}
+  @media print{
+    html,body{background:#fff!important}
+    body > *{display:none!important}
+    #printArea{display:block!important}
+    #printArea .p-sheet{width:auto;max-width:none;padding:0;margin:0;box-shadow:none}
+    #printArea .p-sheet.p-break{page-break-before:always}
+  }
+  @media (max-width:600px){
+    .grid-form{grid-template-columns:1fr}
+    .cat-row{grid-template-columns:42px 1fr 70px 20px 34px;gap:5px}
+    #board{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+    .note{padding:12px 10px 9px;min-height:140px}
+    .note .txt{font-size:15px}
+    .unit-hero{padding:14px 13px 12px;border-radius:16px}
+    .panel{padding:13px;border-radius:16px}
+    button{padding:8px 11px;font-size:14px}
+    .head-actions{gap:6px}
+    #status{font-size:11px}
+  }
 </style>
 </head>
 <body>
 <header>
   <div class="row">
-    <div>
-      <h1 id="unitTitle">단원 시작 포스트잇 보드</h1>
-      <p id="question">선생님이 단원명을 정하면 여기에 나와요.</p>
+    <div class="brand">
+      <span class="logo" aria-hidden="true">📌</span>
+      <div>
+        <h1>단원 시작 포스트잇 보드</h1>
+        <p class="sub">단원마다 따로 쌓이는 배경지식 포스트잇</p>
+      </div>
     </div>
-    <div class="spacer"></div>
-    <span id="status"><span class="dot" id="statusDot"></span><span id="statusText">연결 중…</span></span>
-    <button id="modeStudent" class="on">🧒 학생</button>
-    <button id="modeTeacher">👩‍🏫 교사</button>
+    <div class="head-actions">
+      <span id="status"><span class="dot" id="statusDot"></span><span id="statusText">연결 중…</span></span>
+      <div class="mode-switch" role="group" aria-label="화면 모드">
+        <button id="modeStudent" class="on" type="button">🧒 학생</button>
+        <button id="modeTeacher" type="button">👩‍🏫 교사</button>
+      </div>
+    </div>
   </div>
+  <div class="unit-bar hidden" id="unitBar"></div>
 </header>
 
 <main>
+  <section class="unit-hero" id="unitHero" aria-live="polite">
+    <div class="hero-top">
+      <span class="subject-pill" id="heroSubject">단원 준비 중</span>
+      <span class="viewing-pill hidden" id="heroPill"></span>
+    </div>
+    <h2 id="heroUnit">아직 열린 단원이 없어요</h2>
+    <p class="hero-q" id="heroQuestion">선생님이 단원을 열면 여기에 단원명과 핵심 질문이 보여요.</p>
+    <div class="legend" id="legend"></div>
+  </section>
+
+  <!-- 학생 -->
   <section class="panel" id="studentPanel">
     <h2>📌 내 포스트잇 붙이기</h2>
-    <div id="closedMsg" class="hint hidden">지금은 붙이기가 닫혀 있어요. 선생님이 열어 주면 붙일 수 있어요.</div>
-    <div class="grid2">
-      <div><label for="num">번호</label><input type="number" id="num" min="1" max="99" placeholder="예: 7"></div>
-      <div><label for="name">이름</label><input type="text" id="name" maxlength="20" placeholder="이름을 적어요"></div>
-    </div>
-    <label for="know">💡 이 단원에 대해 알고 있는 것</label>
-    <textarea id="know" maxlength="300" placeholder="알고 있는 것을 자유롭게 적어요"></textarea>
-    <label for="wonder">❓ 궁금한 점</label>
-    <textarea id="wonder" maxlength="300" placeholder="궁금한 것을 적어요"></textarea>
-    <label>포스트잇 색상</label>
-    <div class="colors" id="colors"></div>
-    <div class="row">
-      <button class="primary" id="submitBtn">보드에 붙이기</button>
-      <button id="cancelEditBtn" class="hidden">수정 취소</button>
-      <span class="hint" id="submitHint"></span>
+    <div id="closedMsg" class="notice hidden">지금은 붙이기가 닫혀 있어요. 선생님이 열어 주면 붙일 수 있어요.</div>
+    <div id="pastMsg" class="notice hidden">지난 단원이에요. 포스트잇은 보기만 할 수 있어요.</div>
+    <div id="studentForm">
+      <div class="name-row">
+        <div><label for="num">번호</label><input type="number" id="num" min="1" max="99" inputmode="numeric" placeholder="7"></div>
+        <div><label for="name">✏️ 내 이름</label><input type="text" id="name" maxlength="20" placeholder="이름을 적어요" autocomplete="off"></div>
+      </div>
+      <div class="chips" id="recentNames"></div>
+      <div id="catFields"></div>
+      <div class="row" style="margin-top:10px">
+        <button class="primary" id="submitBtn" type="button">보드에 붙이기</button>
+        <button id="cancelEditBtn" type="button" class="hidden">수정 취소</button>
+        <span class="hint" id="submitHint"></span>
+      </div>
     </div>
   </section>
 
+  <!-- 교사 -->
   <section class="panel hidden" id="teacherPanel">
     <h2>👩‍🏫 교사 모드</h2>
     <div id="teacherLock">
@@ -104,43 +226,81 @@
         <label for="newPw">교사 비밀번호</label>
         <input type="password" id="newPw" autocomplete="new-password">
         <div style="height:10px"></div>
-        <button class="primary" id="setupBtn">비밀번호 정하고 시작하기</button>
+        <button class="primary" id="setupBtn" type="button">비밀번호 정하고 시작하기</button>
       </div>
       <div id="loginBox" class="hidden">
         <label for="pw">교사 비밀번호</label>
         <input type="password" id="pw" autocomplete="current-password">
         <div style="height:10px"></div>
-        <button class="primary" id="loginBtn">들어가기</button>
+        <button class="primary" id="loginBtn" type="button">들어가기</button>
       </div>
       <p class="hint" id="lockHint"></p>
     </div>
 
     <div id="teacherTools" class="hidden">
-      <label for="unitInput">단원명</label>
-      <input type="text" id="unitInput" maxlength="60" placeholder="예: 3. 인권과 존중">
-      <label for="questionInput">안내 질문</label>
-      <input type="text" id="questionInput" maxlength="120" placeholder="예: 이 단원에 대해 알고 있는 것과 궁금한 점을 적어 보세요">
-      <label class="check"><input type="checkbox" id="openCheck"> 학생 붙이기 열기</label>
-      <label class="check"><input type="checkbox" id="showNamesCheck" checked> 학생 이름 보여 주기</label>
-      <div class="row">
-        <button class="primary" id="saveConfigBtn">보드에 표시하기</button>
-        <button id="geminiBtn">✨ Gemini 분석 요청 복사</button>
-        <button id="csvBtn">CSV 내려받기</button>
-        <button id="clearBtn">모두 비우기</button>
-        <button id="qrBtn">학생 QR 보기</button>
-        <button id="logoutBtn">교사 모드 나가기</button>
+      <h2 style="margin-bottom:4px">🗂️ 단원 보관함</h2>
+      <p class="hint">‘현재 단원’은 학생 화면 맨 위에 크게 보여요. 지난 단원을 눌러 그때의 보드와 통계를 다시 열어 볼 수 있어요.</p>
+      <div id="unitList"></div>
+
+      <hr class="soft">
+      <h2 id="unitFormTitle">➕ 새 단원 열기</h2>
+      <div class="grid-form">
+        <div><label for="subjectInput">과목</label><input type="text" id="subjectInput" maxlength="20" placeholder="예: 도덕"></div>
+        <div><label for="unitInput">단원명</label><input type="text" id="unitInput" maxlength="60" placeholder="예: 3. 인권과 존중"></div>
       </div>
-      <p class="hint" id="teacherHint"></p>
+      <label for="questionInput">단원 핵심 질문 (학생 화면에 크게 보여요)</label>
+      <textarea id="questionInput" maxlength="200" placeholder="예: 이 단원에서 알고 있는 것과 궁금한 점, 해 보고 싶은 것을 적어 보세요."></textarea>
+      <label>포스트잇 색상 · 카테고리 안내</label>
+      <div id="catEditor"></div>
+      <button type="button" class="ghost small" id="addCatBtn">+ 카테고리 추가</button>
+      <div class="checks">
+        <label class="check"><input type="checkbox" id="openCheck" checked> 학생 붙이기 열기</label>
+        <label class="check"><input type="checkbox" id="showNamesCheck" checked> 학생 이름 보여 주기</label>
+        <label class="check"><input type="checkbox" id="allowArchiveCheck" checked> 학생도 지난 단원 보기 허용</label>
+      </div>
+      <div class="row" style="margin-top:8px">
+        <button class="primary" id="saveUnitBtn" type="button">💾 단원 저장하고 열기</button>
+        <button id="newUnitBtn" type="button" class="ghost">새 단원 작성으로 초기화</button>
+        <button id="cancelEditUnitBtn" type="button" class="ghost hidden">편집 취소</button>
+      </div>
+      <p class="hint" id="unitHint"></p>
+
+      <hr class="soft">
+      <h2>🖨️ 인쇄 · 내보내기 · 백업</h2>
+      <p class="hint" id="exportScope"></p>
+      <div class="row">
+        <button id="printBtn" type="button">🖨️ 이 단원 A4 인쇄 미리보기</button>
+        <button id="csvBtn" type="button" class="ghost">📊 이 단원 CSV</button>
+        <button id="unitJsonBtn" type="button" class="ghost">📦 이 단원 JSON</button>
+        <button id="allJsonBtn" type="button" class="ghost">💾 전체 단원 백업(JSON)</button>
+        <button id="importBtn" type="button" class="ghost">📥 백업 불러오기</button>
+        <input type="file" id="importFile" accept=".json,application/json" class="hidden">
+      </div>
+      <p class="hint" id="exportHint"></p>
+
+      <hr class="soft">
+      <h2>✨ Gemini 분석 요청 복사</h2>
+      <p class="hint">이 단원 포스트잇을 분석할 프롬프트를 복사해 Gemini에 붙여넣어요. (기본 모델 <b>gemini-3.8-flash</b> · 키 없이 복사만 해요)</p>
+      <button id="geminiBtn" type="button">✨ Gemini 분석 요청 복사</button>
+
+      <hr class="soft">
+      <div class="row">
+        <button id="qrBtn" type="button">📱 학생 QR 보기</button>
+        <button id="clearBtn" type="button" class="danger">🧹 이 단원 비우기</button>
+        <button id="logoutBtn" type="button" class="ghost">교사 모드 나가기</button>
+      </div>
       <label for="changePw">비밀번호 바꾸기</label>
       <div class="row">
-        <input type="password" id="changePw" style="flex:1;min-width:180px" autocomplete="new-password" placeholder="새 비밀번호 (6자 이상)">
-        <button id="changePwBtn">바꾸기</button>
+        <input type="password" id="changePw" style="flex:1;min-width:170px" autocomplete="new-password" placeholder="새 비밀번호 (6자 이상)">
+        <button id="changePwBtn" type="button">바꾸기</button>
       </div>
+      <p class="hint" id="teacherHint"></p>
     </div>
   </section>
 
-  <div class="row" style="margin:4px 2px">
+  <div class="board-head">
     <strong id="countLabel">포스트잇 0장</strong>
+    <span id="statsLabel"></span>
     <div class="spacer"></div>
     <span class="hint">친구 포스트잇에 하트를 눌러 줄 수 있어요 ❤️</span>
   </div>
@@ -148,28 +308,46 @@
   <div class="empty hidden" id="emptyMsg">아직 포스트잇이 없어요.<br>첫 포스트잇을 붙여 보세요! 📌</div>
 </main>
 
-<div class="modal hidden" id="geminiModal">
+<!-- Gemini prompt modal -->
+<div class="modal hidden" id="geminiModal" role="dialog" aria-label="Gemini 분석 요청 프롬프트">
   <div class="box">
-    <h2 style="margin-top:0">✨ Gemini 분석 요청 프롬프트</h2>
+    <h2 style="margin-top:0">✨ Gemini 분석 요청 프롬프트 <span style="font-size:13px;color:#64748b">gemini-3.8-flash</span></h2>
     <p class="hint">아래 프롬프트가 복사됐어요. Gemini를 열어 붙여넣으면 분석해 줘요.</p>
-    <textarea id="geminiText" style="min-height:280px"></textarea>
+    <textarea id="geminiText"></textarea>
     <div class="row" style="margin-top:12px">
-      <button class="primary" id="geminiCopyBtn">다시 복사하기</button>
-      <button id="geminiOpenBtn">Gemini 열기</button>
+      <button class="primary" id="geminiCopyBtn" type="button">다시 복사하기</button>
+      <button id="geminiOpenBtn" type="button">Gemini 열기</button>
       <div class="spacer"></div>
-      <button id="geminiCloseBtn">닫기</button>
+      <button id="geminiCloseBtn" type="button">닫기</button>
     </div>
   </div>
 </div>
 
-<div class="modal hidden" id="qrModal">
-  <div class="box" style="max-width:420px;text-align:center">
+<!-- QR modal -->
+<div class="modal hidden" id="qrModal" role="dialog" aria-label="학생 입장 QR">
+  <div class="box qr-modal-box">
     <h2 style="margin-top:0">학생 입장 QR</h2>
     <div id="qrBox"></div>
     <p class="hint" id="qrUrl" style="word-break:break-all"></p>
-    <button id="qrCloseBtn">닫기</button>
+    <button id="qrCloseBtn" type="button">닫기</button>
   </div>
 </div>
+
+<!-- Print preview modal -->
+<div class="modal hidden" id="printModal" role="dialog" aria-label="A4 인쇄 미리보기">
+  <div class="box print-box">
+    <div class="row">
+      <h2 style="margin:0">🖨️ A4 인쇄 미리보기</h2>
+      <div class="spacer"></div>
+      <button class="primary" id="printGoBtn" type="button">🖨️ 인쇄 / PDF 저장</button>
+      <button id="printCloseBtn" type="button">닫기</button>
+    </div>
+    <div id="printPreview"></div>
+  </div>
+</div>
+
+<div id="printArea"></div>
+<div id="toast" role="status" aria-live="polite"></div>
 
 <script>
 'use strict';
@@ -177,6 +355,12 @@ var BASE = 'muse-postit-8bcf6062c2da';
 var BROKER = 'wss://broker.emqx.io:8084/mqtt';
 var SETUP_CODE_HASH = '94cb7b3965421492d854efddf83e46eadb2e9711ed90f1a0e2009a7de6c7baa3';
 var COLORS = ['#fff3a3','#ffd6e0','#c8f2d0','#bfe3ff','#e3d4ff','#ffe0b8'];
+var COLOR_NAMES = {'#fff3a3':'노랑','#ffd6e0':'분홍','#c8f2d0':'초록','#bfe3ff':'하늘','#e3d4ff':'보라','#ffe0b8':'주황'};
+var LEGACY_CATS = [
+  {id:'know',label:'알고 있는 것',emoji:'💡',color:'#fff3a3'},
+  {id:'wonder',label:'궁금한 점',emoji:'❓',color:'#bfe3ff'}
+];
+var MAX_CATS = 5;
 var $ = function(id){ return document.getElementById(id); };
 
 var clientId = localStorage.getItem('postit-client-id');
@@ -188,27 +372,118 @@ var teacherAuthed = sessionStorage.getItem('postit-teacher') === '1';
 var selectedColor = COLORS[0];
 var editingId = null;
 var connected = false;
+var viewUnitId = null;      // null이면 현재 활성 단원을 따라감
+var editingUnitId = null;
+var catDraft = [];
+var catSeq = 3;
+var formRenderKey = '';
+var lastFormUnit = null;
+var formInit = false;
+var recentNames = [];
 
+try{ recentNames = JSON.parse(localStorage.getItem('postit-names') || '[]') || []; }catch(e){ recentNames = []; }
+if(!Array.isArray(recentNames)) recentNames = [];
+
+/* =========================================================
+   데이터 정규화 · 이전(v3) 데이터 마이그레이션
+========================================================= */
+function clampNum(v,a,b){ return Math.max(a, Math.min(b, v)); }
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function normalizeUnit(u){
+  if(!u || !u.id) return null;
+  var cats = (Array.isArray(u.categories) && u.categories.length) ? u.categories.map(function(c, ci){
+    return { id:String(c.id || ('c' + (ci+1))), label:String(c.label || '').slice(0,30), emoji:String(c.emoji || '📝').slice(0,4), color: COLORS.indexOf(c.color) >= 0 ? c.color : COLORS[ci % COLORS.length] };
+  }) : LEGACY_CATS.map(function(c){ return Object.assign({}, c); });
+  return { id:String(u.id), subject:String(u.subject || '').slice(0,30), unit:String(u.unit || '').slice(0,80), question:String(u.question || '').slice(0,300),
+    categories:cats, open:!!u.open, createdAt:+u.createdAt || 0, updatedAt:+u.updatedAt || 0, legacy:!!u.legacy };
+}
+function migrateConfig(raw){
+  if(!raw || typeof raw !== 'object') return null;
+  if(Array.isArray(raw.units)){
+    var units = [];
+    raw.units.forEach(function(u){ var nu = normalizeUnit(u); if(nu) units.push(nu); });
+    var active = raw.activeUnitId || (units.length ? units[units.length-1].id : null);
+    if(active && !units.some(function(u){ return u.id === active; })) active = units.length ? units[units.length-1].id : null;
+    return { version:4, activeUnitId:active, units:units, showNames:raw.showNames !== false, allowArchive:raw.allowArchive !== false,
+      pwSalt:raw.pwSalt || '', pwHash:raw.pwHash || '', updatedAt:+raw.updatedAt || 0 };
+  }
+  // v3 이전 형식: 단일 보드 config {unit, question, open, showNames, pwSalt, pwHash, updatedAt}
+  var legacyUnit = normalizeUnit({ id:'u-legacy', subject:'', unit:(String(raw.unit || '').trim() || '지난 단원'), question:raw.question || '',
+    categories:LEGACY_CATS, open:!!raw.open, createdAt:+raw.updatedAt || 0, updatedAt:+raw.updatedAt || 0, legacy:true });
+  return { version:4, activeUnitId:'u-legacy', units:[legacyUnit], showNames:raw.showNames !== false, allowArchive:true,
+    pwSalt:raw.pwSalt || '', pwHash:raw.pwHash || '', updatedAt:+raw.updatedAt || 0 };
+}
+function normalizeNote(raw){
+  if(!raw || !raw.id) return null;
+  var n = Object.assign({}, raw);
+  n.id = String(n.id);
+  n.unitId = String(n.unitId || 'u-legacy');
+  if(!n.answers || typeof n.answers !== 'object'){
+    n.answers = {};
+    if(n.know) n.answers.know = String(n.know);
+    if(n.wonder) n.answers.wonder = String(n.wonder);
+  }
+  n.num = String(n.num == null ? '' : n.num).replace(/[^0-9]/g,'').slice(0,2);
+  n.name = String(n.name || '').replace(/\s+/g,' ').trim().slice(0,20);
+  n.color = COLORS.indexOf(n.color) >= 0 ? n.color : COLORS[0];
+  n.hearts = Array.isArray(n.hearts) ? n.hearts.slice() : [];
+  n.pinned = !!n.pinned; n.deleted = !!n.deleted;
+  n.ownerId = n.ownerId || '';
+  n.createdAt = +n.createdAt || 0; n.updatedAt = +n.updatedAt || 0;
+  return n;
+}
+function unitById(id){ if(!config || !Array.isArray(config.units)) return null; for(var i=0;i<config.units.length;i++){ if(config.units[i].id === id) return config.units[i]; } return null; }
+function activeUnit(){ return config ? unitById(config.activeUnitId) : null; }
+function viewedUnit(){ if(!config) return null; var id = viewUnitId || config.activeUnitId; return unitById(id) || activeUnit() || null; }
+function viewedIsActive(){ var u = viewedUnit(); return !!u && !!config && u.id === config.activeUnitId; }
+function unitLabel(u){ if(!u) return ''; return (u.subject ? u.subject + ' · ' : '') + (u.unit || '이름 없는 단원'); }
+function notesOfUnit(unitId){
+  return Object.keys(notes).map(function(k){ return notes[k]; }).filter(function(n){ return n && !n.deleted && n.unitId === unitId; })
+    .sort(function(a,b){ return (b.pinned?1:0)-(a.pinned?1:0) || a.createdAt - b.createdAt; });
+}
+function allActiveNotes(){ return Object.keys(notes).map(function(k){ return notes[k]; }).filter(function(n){ return n && !n.deleted; }); }
+function ensureUnitsForNotes(){
+  var missing = {};
+  allActiveNotes().forEach(function(n){ if(!unitById(n.unitId)) missing[n.unitId] = 1; });
+  Object.keys(missing).forEach(function(uid){
+    if(!config) config = { version:4, activeUnitId:uid, units:[], showNames:true, allowArchive:true, pwSalt:'', pwHash:'', updatedAt:Date.now() };
+    config.units.push({ id:uid, subject:'', unit:'지난 단원', question:'', categories:LEGACY_CATS.map(function(c){ return Object.assign({},c); }), open:false, createdAt:0, updatedAt:0, legacy:(uid === 'u-legacy') });
+    if(!config.activeUnitId) config.activeUnitId = uid;
+  });
+}
+
+/* 초기 캐시 로드 + 마이그레이션 */
 try{
   var cached = JSON.parse(localStorage.getItem('postit-cache') || '{}');
   if(cached.notes) notes = cached.notes;
   if(cached.config) config = cached.config;
 }catch(e){}
+config = migrateConfig(config);
+(function(){
+  var norm = {};
+  Object.keys(notes).forEach(function(id){ var nn = normalizeNote(notes[id]); if(nn) norm[nn.id] = nn; });
+  notes = norm;
+})();
+ensureUnitsForNotes();
 function saveCache(){
   try{ localStorage.setItem('postit-cache', JSON.stringify({config:config, notes:notes})); }catch(e){}
 }
+saveCache();
 
+/* =========================================================
+   MQTT 실시간 공유 (기존 BASE 주제 그대로 · v4 config/notes 호환)
+========================================================= */
 function sha256(text){
   return crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)).then(function(buf){
     return Array.from(new Uint8Array(buf)).map(function(b){ return b.toString(16).padStart(2,'0'); }).join('');
   });
 }
-
 var client = mqtt.connect(BROKER, { clientId: 'pb-' + clientId, clean: true, reconnectPeriod: 3000, connectTimeout: 10000 });
 client.on('connect', function(){
   connected = true; setStatus(true, '연결됨 · 실시간 공유 중');
   client.subscribe(BASE + '/#', {qos:1});
-  Object.values(notes).forEach(function(n){ if(n.ownerId === clientId && !n.deleted) publishNote(n); });
+  Object.keys(notes).forEach(function(id){ var n = notes[id]; if(n.ownerId === clientId && !n.deleted) publishNote(n); });
+  if(teacherAuthed && config) publishConfig();
 });
 client.on('reconnect', function(){ setStatus(false, '다시 연결 중…'); });
 client.on('offline', function(){ connected = false; setStatus(false, '연결 끊김 · 자동으로 다시 연결해요'); });
@@ -218,10 +493,18 @@ client.on('message', function(topic, payload){
   if(!text) return;
   var data; try{ data = JSON.parse(text); }catch(e){ return; }
   if(topic === BASE + '/config'){
-    if(!config || (data.updatedAt||0) >= (config.updatedAt||0)){ config = data; saveCache(); render(); }
+    var inc = migrateConfig(data);
+    if(!inc) return;
+    if(!config || (inc.updatedAt || 0) >= (config.updatedAt || 0)){
+      config = inc; ensureUnitsForNotes(); saveCache(); render();
+    }
   } else if(topic.indexOf(BASE + '/notes/') === 0){
-    var cur = notes[data.id];
-    if(!cur || (data.updatedAt||0) >= (cur.updatedAt||0)){ notes[data.id] = data; saveCache(); render(); }
+    var nn = normalizeNote(data);
+    if(!nn) return;
+    var cur = notes[nn.id];
+    if(!cur || (nn.updatedAt || 0) >= (cur.updatedAt || 0)){
+      notes[nn.id] = nn; ensureUnitsForNotes(); saveCache(); render();
+    }
   }
 });
 function setStatus(ok, text){
@@ -229,105 +512,228 @@ function setStatus(ok, text){
   $('statusText').textContent = text;
 }
 function publish(topic, obj){
-  if(client.connected) client.publish(topic, JSON.stringify(obj), {qos:1, retain:true});
+  if(!connected || !client.connected) return;
+  client.publish(topic, JSON.stringify(obj), {qos:1, retain:true});
 }
 function publishNote(n){ publish(BASE + '/notes/' + n.id, n); }
-function publishConfig(){ publish(BASE + '/config', config); }
+function publishConfig(){
+  if(!config) return;
+  // 이전 v3 클라이언트가 읽어도 최소한 제목/질문은 보이게 활성 단원 값을 함께 넣어 둠
+  var a = activeUnit();
+  var out = Object.assign({}, config);
+  if(a){ out.unit = a.unit; out.question = a.question; out.open = !!a.open; }
+  publish(BASE + '/config', out);
+}
 
-function esc(s){ return String(s||'').replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
-function visibleNotes(){
-  return Object.values(notes).filter(function(n){ return !n.deleted; })
-    .sort(function(a,b){ return (b.pinned?1:0)-(a.pinned?1:0) || a.createdAt-b.createdAt; });
+/* =========================================================
+   공통 UI
+========================================================= */
+function toast(text){
+  var el = $('toast'); if(!el) return;
+  el.textContent = text; el.classList.add('show');
+  clearTimeout(toast._t); toast._t = setTimeout(function(){ el.classList.remove('show'); }, 2800);
+}
+function descOrderUnits(){
+  if(!config) return [];
+  return config.units.slice().sort(function(a,b){ return (b.createdAt||0)-(a.createdAt||0); });
+}
+function canSeeAllUnits(){
+  if(mode === 'teacher' && teacherAuthed) return true;
+  return !!(config && config.allowArchive !== false);
+}
+function renderHeaderHero(){
+  var u = viewedUnit();
+  var isPast = !!(u && config && u.id !== config.activeUnitId);
+  if(!u){
+    $('heroSubject').textContent = '단원 준비 중';
+    $('heroUnit').textContent = '아직 열린 단원이 없어요';
+    $('heroQuestion').textContent = (mode === 'teacher' && teacherAuthed) ? '아래 교사 도구에서 첫 단원을 만들어 주세요. 단원명·핵심 질문·카테고리를 넣으면 학생 화면에 바로 보여요.' : '선생님이 단원을 열면 여기에 단원명과 핵심 질문이 보여요.';
+    $('heroPill').classList.add('hidden');
+    $('legend').innerHTML = '';
+    return;
+  }
+  $('heroSubject').textContent = u.subject || '단원 시작';
+  $('heroUnit').textContent = u.unit || '단원';
+  $('heroQuestion').textContent = u.question || '이 단원에 대해 알고 있는 것과 궁금한 것을 포스트잇에 적어 보세요.';
+  $('heroPill').textContent = isPast ? '🗂️ 지난 단원 보기' : '📌 현재 단원';
+  $('heroPill').className = 'viewing-pill ' + (isPast ? 'past' : 'now');
+  $('heroPill').classList.remove('hidden');
+  $('legend').innerHTML = (u.categories || []).map(function(c){
+    return '<span class="legend-chip"><span class="ldot" style="background:'+esc(c.color)+'"></span>'+esc(c.emoji)+' '+esc(c.label)+'</span>';
+  }).join('');
+}
+function renderUnitBar(){
+  var bar = $('unitBar');
+  if(!config || !config.units.length){ bar.classList.add('hidden'); bar.innerHTML = ''; return; }
+  var cur = viewedUnit();
+  var curId = cur ? cur.id : null;
+  var act = activeUnit();
+  var items = [];
+  if(canSeeAllUnits()){
+    if(act) items.push('<button type="button" class="unit-tab' + (curId === act.id ? ' on' : '') + '" data-uid="' + esc(act.id) + '" data-active="1">🟢 현재 단원 · ' + esc(unitLabel(act)) + ' <span class="tab-count">' + notesOfUnit(act.id).length + '</span></button>');
+    descOrderUnits().forEach(function(u){
+      if(act && u.id === act.id) return;
+      items.push('<button type="button" class="unit-tab' + (curId === u.id ? ' on' : '') + '" data-uid="' + esc(u.id) + '">🗂️ ' + esc(unitLabel(u)) + ' <span class="tab-count">' + notesOfUnit(u.id).length + '</span></button>');
+    });
+  } else if(act){
+    items.push('<span class="unit-tab static on">🟢 ' + esc(unitLabel(act)) + ' <span class="tab-count">' + notesOfUnit(act.id).length + '</span></span>');
+  }
+  bar.innerHTML = '<div class="unit-tabs" role="tablist" aria-label="단원 선택">' + items.join('') + '</div>';
+  bar.classList.remove('hidden');
+  Array.prototype.forEach.call(bar.querySelectorAll('button.unit-tab'), function(b){
+    b.onclick = function(){
+      viewUnitId = (b.dataset.active === '1') ? null : b.dataset.uid;
+      editingId = null; formRenderKey = '';
+      render(); window.scrollTo({top:0, behavior:'smooth'});
+    };
+  });
 }
 function render(){
-  $('unitTitle').textContent = config && config.unit ? config.unit : '단원 시작 포스트잇 보드';
-  $('question').textContent = config && config.question ? config.question : '선생님이 단원명을 정하면 여기에 나와요.';
-  var isOpen = !!(config && config.open);
-  $('closedMsg').classList.toggle('hidden', isOpen);
-  $('submitBtn').disabled = !isOpen && !editingId;
+  if(mode === 'student' && config && config.allowArchive === false) viewUnitId = null;
+  if(viewUnitId && config && !unitById(viewUnitId)) viewUnitId = null;
+  renderHeaderHero();
+  renderUnitBar();
+  renderStudentPanel();
+  renderBoard();
+  renderTeacherState();
+  if(teacherAuthed){ renderUnitList(); renderExportScope(); }
+}
 
-  var list = visibleNotes();
-  $('countLabel').textContent = '포스트잇 ' + list.length + '장';
-  $('emptyMsg').classList.toggle('hidden', list.length > 0);
-  var showNames = !config || config.showNames !== false;
-  $('board').innerHTML = list.map(function(n, i){
-    var rot = ((i * 37) % 5) - 2;
-    var who = showNames || mode === 'teacher' ? esc(n.num) + '번 ' + esc(n.name) : esc(n.num) + '번 친구';
-    var mine = n.ownerId === clientId;
-    var hearted = (n.hearts||[]).indexOf(clientId) >= 0;
-    var btns = '<button data-act="heart" data-id="' + n.id + '">' + (hearted ? '❤️' : '🤍') + ' ' + (n.hearts||[]).length + '</button>';
-    if(mine) btns += '<button data-act="edit" data-id="' + n.id + '">고치기</button><button data-act="del" data-id="' + n.id + '">떼기</button>';
-    if(mode === 'teacher' && teacherAuthed)
-      btns += '<button data-act="pin" data-id="' + n.id + '">' + (n.pinned ? '고정 풀기' : '고정') + '</button><button data-act="tdel" data-id="' + n.id + '">삭제</button>';
-    return '<article class="note" style="background:' + esc(n.color || COLORS[0]) + ';transform:rotate(' + rot + 'deg)">'
-      + (n.pinned ? '<span class="pin">📌</span>' : '')
-      + '<div class="who">' + who + '</div>'
-      + (n.know ? '<div class="sec">💡 알고 있는 것</div><div class="txt">' + esc(n.know) + '</div>' : '')
-      + (n.wonder ? '<div class="sec">❓ 궁금한 점</div><div class="txt">' + esc(n.wonder) + '</div>' : '')
-      + '<div class="foot">' + btns + '</div></article>';
+/* =========================================================
+   학생 화면
+========================================================= */
+function renderRecentNames(){
+  var box = $('recentNames'); if(!box) return;
+  if(!recentNames.length){ box.innerHTML = ''; return; }
+  box.innerHTML = '<span class="hint" style="margin:0">최근에 쓴 이름:</span>' + recentNames.map(function(it, i){
+    return '<button type="button" class="name-chip" data-idx="' + i + '">' + esc(it.num) + '번 ' + esc(it.name) + '</button>';
   }).join('');
-
-  var hasPw = !!(config && config.pwHash);
-  $('setupBox').classList.toggle('hidden', hasPw);
-  $('loginBox').classList.toggle('hidden', !hasPw);
-  $('teacherLock').classList.toggle('hidden', teacherAuthed);
-  $('teacherTools').classList.toggle('hidden', !teacherAuthed);
-  if(teacherAuthed && config && document.activeElement !== $('unitInput') && document.activeElement !== $('questionInput')){
-    $('unitInput').value = config.unit || '';
-    $('questionInput').value = config.question || '';
-    $('openCheck').checked = !!config.open;
-    $('showNamesCheck').checked = config.showNames !== false;
+  Array.prototype.forEach.call(box.querySelectorAll('.name-chip'), function(b){
+    b.onclick = function(){
+      var it = recentNames[+b.dataset.idx]; if(!it) return;
+      $('num').value = it.num; $('name').value = it.name;
+    };
+  });
+}
+function rememberName(num, name){
+  var list = [{num:num, name:name}].concat((recentNames || []).filter(function(x){ return !(x.num === num && x.name === name); })).slice(0, 8);
+  recentNames = list;
+  try{ localStorage.setItem('postit-names', JSON.stringify(recentNames)); }catch(e){}
+  renderRecentNames();
+}
+function renderStudentPanel(){
+  var u = viewedUnit(), isActive = viewedIsActive();
+  var form = $('studentForm'), pastMsg = $('pastMsg'), closedMsg = $('closedMsg');
+  if(u && lastFormUnit !== u.id){ lastFormUnit = u.id; editingId = null; formRenderKey = ''; }
+  if(!u || !isActive){
+    form.classList.add('hidden'); closedMsg.classList.add('hidden'); pastMsg.classList.remove('hidden');
+    pastMsg.textContent = u ? '🗂️ 지난 단원이에요. 포스트잇은 보기만 할 수 있어요.' : '아직 열린 단원이 없어요. 선생님이 단원을 열면 여기에 적을 수 있어요.';
+    return;
+  }
+  pastMsg.classList.add('hidden');
+  form.classList.remove('hidden');
+  var isOpen = !!u.open || !!editingId;
+  closedMsg.classList.toggle('hidden', isOpen);
+  $('submitBtn').disabled = !isOpen;
+  $('cancelEditBtn').classList.toggle('hidden', !editingId);
+  $('submitBtn').textContent = editingId ? '고쳐서 다시 붙이기' : '보드에 붙이기';
+  var key = (u.id || '') + '|' + (editingId || '');
+  if(key !== formRenderKey){
+    formRenderKey = key;
+    var html = '';
+    (u.categories || []).forEach(function(c){
+      var val = '';
+      if(editingId && notes[editingId] && notes[editingId].answers) val = notes[editingId].answers[c.id] || '';
+      html += '<label class="cat-label" for="cat-' + esc(c.id) + '"><span class="cat-dot" style="background:' + esc(c.color) + '"></span>' + esc(c.emoji) + ' ' + esc(c.label) + '</label>'
+        + '<textarea class="cat-text" id="cat-' + esc(c.id) + '" data-cat="' + esc(c.id) + '" maxlength="300" style="border-left:8px solid ' + esc(c.color) + '" placeholder="' + esc(c.label) + '에 대해 적어 보세요.">' + esc(val) + '</textarea>';
+    });
+    $('catFields').innerHTML = html;
   }
 }
-
-$('colors').innerHTML = COLORS.map(function(c){
-  return '<button type="button" class="swatch' + (c===selectedColor?' sel':'') + '" data-color="' + c + '" style="background:' + c + '" aria-label="색상"></button>';
-}).join('');
-$('colors').addEventListener('click', function(e){
-  var b = e.target.closest('[data-color]'); if(!b) return;
-  selectedColor = b.dataset.color;
-  document.querySelectorAll('.swatch').forEach(function(s){ s.classList.toggle('sel', s.dataset.color === selectedColor); });
-});
-
-function setMode(m){
-  mode = m;
-  $('modeStudent').classList.toggle('on', m === 'student');
-  $('modeTeacher').classList.toggle('on', m === 'teacher');
-  $('studentPanel').classList.toggle('hidden', m !== 'student');
-  $('teacherPanel').classList.toggle('hidden', m !== 'teacher');
-  render();
+function renderBoard(){
+  var u = viewedUnit();
+  var list = u ? notesOfUnit(u.id) : [];
+  $('countLabel').textContent = '포스트잇 ' + list.length + '장';
+  // 통계: 참여 인원 · 하트 · 카테고리별 수
+  var people = {}; var hearts = 0; var catCount = {};
+  list.forEach(function(n){ people[n.num + '|' + n.name] = 1; hearts += (n.hearts || []).length;
+    Object.keys(n.answers || {}).forEach(function(k){ if(n.answers[k]) catCount[k] = (catCount[k] || 0) + 1; }); });
+  var statParts = ['참여 ' + Object.keys(people).length + '명', '❤️ ' + hearts + '개'];
+  if(u && u.categories) u.categories.forEach(function(c){ if(catCount[c.id]) statParts.push(c.emoji + ' ' + c.label + ' ' + catCount[c.id]); });
+  $('statsLabel').textContent = list.length ? '· ' + statParts.join(' · ') : '';
+  $('emptyMsg').classList.toggle('hidden', list.length > 0);
+  var showNames = !config || config.showNames !== false;
+  var isActive = viewedIsActive();
+  $('board').innerHTML = list.map(function(n, i){
+    var rot = ((i * 37) % 5) - 2;
+    var who = (showNames || (mode === 'teacher' && teacherAuthed)) ? esc(n.num) + '번 ' + esc(n.name) : esc(n.num) + '번 친구';
+    var mine = n.ownerId === clientId;
+    var hearted = (n.hearts || []).indexOf(clientId) >= 0;
+    var btns = '<button type="button" data-act="heart" data-id="' + esc(n.id) + '">' + (hearted ? '❤️' : '🤍') + ' ' + (n.hearts || []).length + '</button>';
+    if(mine && isActive) btns += '<button type="button" data-act="edit" data-id="' + esc(n.id) + '">고치기</button><button type="button" data-act="del" data-id="' + esc(n.id) + '">떼기</button>';
+    if(mode === 'teacher' && teacherAuthed) btns += '<button type="button" data-act="pin" data-id="' + esc(n.id) + '">' + (n.pinned ? '고정 풀기' : '고정') + '</button><button type="button" data-act="tdel" data-id="' + esc(n.id) + '">삭제</button>';
+    return '<article class="note" style="background:' + esc(n.color || COLORS[0]) + ';transform:rotate(' + rot + 'deg)">'
+      + (n.pinned ? '<span class="pin" aria-label="고정됨">📌</span>' : '')
+      + '<div class="who">' + who + '</div>'
+      + noteAnswersHtml(n, u)
+      + '<div class="foot">' + btns + '</div></article>';
+  }).join('');
 }
-$('modeStudent').onclick = function(){ setMode('student'); };
-$('modeTeacher').onclick = function(){ setMode('teacher'); };
-
-$('submitBtn').onclick = function(){
-  var num = $('num').value.trim(), name = $('name').value.trim();
-  var know = $('know').value.trim(), wonder = $('wonder').value.trim();
-  if(!num || !name){ $('submitHint').textContent = '번호와 이름을 적어 주세요.'; return; }
-  if(!know && !wonder){ $('submitHint').textContent = '알고 있는 것이나 궁금한 점 중 하나는 적어 주세요.'; return; }
-  localStorage.setItem('postit-me', JSON.stringify({num:num, name:name}));
+function noteAnswersHtml(n, u){
+  var cats = (u && u.categories) || [];
+  var shown = {}, html = '';
+  cats.forEach(function(c){
+    var v = n.answers && n.answers[c.id];
+    if(v){ shown[c.id] = 1; html += '<div class="sec">' + esc(c.emoji) + ' ' + esc(c.label) + '</div><div class="txt">' + esc(v) + '</div>'; }
+  });
+  Object.keys(n.answers || {}).forEach(function(k){
+    if(shown[k] || !n.answers[k]) return;
+    var label = (k === 'know') ? '알고 있는 것' : (k === 'wonder') ? '궁금한 점' : '기타';
+    html += '<div class="sec">📝 ' + esc(label) + '</div><div class="txt">' + esc(n.answers[k]) + '</div>';
+  });
+  if(!html) html = '<div class="txt" style="opacity:.6">(내용 없음)</div>';
+  return html;
+}
+function clearHint(){ $('submitHint').textContent = ''; }
+function submitNote(){
+  var u = viewedUnit(); if(!u || !viewedIsActive()) return;
+  var num = String($('num').value || '').replace(/[^0-9]/g,'');
+  var name = String($('name').value || '').replace(/\s+/g,' ').trim();
+  if(!num || +num < 1 || +num > 99){ $('submitHint').textContent = '번호를 1~99 사이 숫자로 적어 주세요.'; $('num').focus(); return; }
+  if(!name){ $('submitHint').textContent = '이름을 적어 주세요.'; $('name').focus(); return; }
+  var answers = {}, firstColor = null;
+  (u.categories || []).forEach(function(c){
+    var ta = $('cat-' + c.id); if(!ta) return;
+    var v = String(ta.value || '').replace(/[ \t]+/g,' ').trim();
+    if(v){ answers[c.id] = v.slice(0, 400); if(!firstColor) firstColor = c.color; }
+  });
+  if(!Object.keys(answers).length){ $('submitHint').textContent = '카테고리 중 한 곳에는 내용을 적어 주세요.'; return; }
   var now = Date.now();
+  try{ localStorage.setItem('postit-me', JSON.stringify({num:num, name:name})); }catch(e){}
+  rememberName(num, name);
   if(editingId && notes[editingId]){
     var n = notes[editingId];
-    n.num = num; n.name = name; n.know = know; n.wonder = wonder; n.color = selectedColor; n.updatedAt = now;
-    publishNote(n); editingId = null;
-    $('submitBtn').textContent = '보드에 붙이기'; $('cancelEditBtn').classList.add('hidden');
+    n.num = num; n.name = name; n.answers = answers; n.unitId = u.id; n.color = firstColor || n.color || u.categories[0].color; n.updatedAt = now;
+    publishNote(n);
+    editingId = null; formRenderKey = '';
     $('submitHint').textContent = '고쳤어요! ✅';
+    saveCache(); render();
+    Array.prototype.forEach.call(document.querySelectorAll('.cat-text'), function(t){ t.value = ''; });
   } else {
-    var note = { id:'n' + now.toString(36) + Math.random().toString(36).slice(2,7),
-      num:num, name:name, know:know, wonder:wonder, color:selectedColor,
+    var note = { id:'n' + now.toString(36) + Math.random().toString(36).slice(2,7), unitId:u.id, num:num, name:name,
+      answers:answers, color:firstColor || (u.categories[0] && u.categories[0].color) || COLORS[0],
       hearts:[], pinned:false, ownerId:clientId, createdAt:now, updatedAt:now, deleted:false };
     notes[note.id] = note; publishNote(note);
     $('submitHint').textContent = connected ? '붙였어요! 🎉' : '저장했어요. 연결되면 자동으로 올라가요.';
+    saveCache(); render();
+    Array.prototype.forEach.call(document.querySelectorAll('.cat-text'), function(t){ t.value = ''; });
+    $('num').value = num; $('name').value = name;
   }
-  $('know').value = ''; $('wonder').value = '';
-  saveCache(); render();
-};
-$('cancelEditBtn').onclick = function(){
-  editingId = null; $('know').value = ''; $('wonder').value = '';
-  $('submitBtn').textContent = '보드에 붙이기'; $('cancelEditBtn').classList.add('hidden'); render();
-};
-
+}
+$('submitBtn').onclick = submitNote;
+$('cancelEditBtn').onclick = function(){ editingId = null; formRenderKey = ''; $('submitHint').textContent = ''; render(); };
+$('name').onblur = function(){ this.value = this.value.replace(/\s+/g,' ').trim(); };
+$('num').onblur = function(){ this.value = String(this.value || '').replace(/[^0-9]/g,''); };
 $('board').addEventListener('click', function(e){
   var b = e.target.closest('[data-act]'); if(!b) return;
   var n = notes[b.dataset.id]; if(!n) return;
@@ -335,15 +741,15 @@ $('board').addEventListener('click', function(e){
   if(act === 'heart'){
     n.hearts = n.hearts || [];
     var i = n.hearts.indexOf(clientId);
-    if(i >= 0) n.hearts.splice(i,1); else n.hearts.push(clientId);
+    if(i >= 0) n.hearts.splice(i, 1); else n.hearts.push(clientId);
     n.updatedAt = Date.now(); publishNote(n);
   } else if(act === 'edit'){
-    editingId = n.id;
-    $('num').value = n.num; $('name').value = n.name; $('know').value = n.know || ''; $('wonder').value = n.wonder || '';
-    selectedColor = n.color || COLORS[0];
-    document.querySelectorAll('.swatch').forEach(function(s){ s.classList.toggle('sel', s.dataset.color === selectedColor); });
-    $('submitBtn').textContent = '고쳐서 다시 붙이기'; $('cancelEditBtn').classList.remove('hidden');
-    setMode('student'); window.scrollTo({top:0, behavior:'smooth'});
+    if(!viewedIsActive()) return;
+    editingId = n.id; formRenderKey = '';
+    setMode('student');
+    render();
+    $('studentPanel').scrollIntoView({behavior:'smooth', block:'start'});
+    return;
   } else if(act === 'del' || act === 'tdel'){
     if(!confirm('이 포스트잇을 뗄까요?')) return;
     n.deleted = true; n.updatedAt = Date.now(); publishNote(n);
@@ -353,6 +759,28 @@ $('board').addEventListener('click', function(e){
   saveCache(); render();
 });
 
+/* =========================================================
+   모드 전환 · 교사 인증
+========================================================= */
+function setMode(m){
+  mode = m;
+  $('modeStudent').classList.toggle('on', m === 'student');
+  $('modeTeacher').classList.toggle('on', m === 'teacher');
+  $('studentPanel').classList.toggle('hidden', m !== 'student');
+  $('teacherPanel').classList.toggle('hidden', m !== 'teacher');
+  if(m === 'teacher' && teacherAuthed && !formInit){ formInit = true; resetUnitForm(); }
+  render();
+}
+$('modeStudent').onclick = function(){ setMode('student'); };
+$('modeTeacher').onclick = function(){ setMode('teacher'); };
+
+function renderTeacherState(){
+  var hasPw = !!(config && config.pwHash);
+  $('setupBox').classList.toggle('hidden', hasPw);
+  $('loginBox').classList.toggle('hidden', !hasPw);
+  $('teacherLock').classList.toggle('hidden', teacherAuthed);
+  $('teacherTools').classList.toggle('hidden', !teacherAuthed);
+}
 $('setupBtn').onclick = function(){
   var code = $('setupCode').value.trim(), pw = $('newPw').value;
   if(pw.length < 6){ $('lockHint').textContent = '비밀번호는 6자 이상으로 정해 주세요.'; return; }
@@ -360,10 +788,13 @@ $('setupBtn').onclick = function(){
     if(h !== SETUP_CODE_HASH){ $('lockHint').textContent = '설정 코드가 맞지 않아요.'; return; }
     var salt = Math.random().toString(36).slice(2,10);
     return sha256(salt + ':' + pw).then(function(pwHash){
-      config = { unit:'', question:'', open:false, showNames:true, pwSalt:salt, pwHash:pwHash, updatedAt:Date.now() };
+      config = { version:4, activeUnitId:null, units:[], showNames:true, allowArchive:true, pwSalt:salt, pwHash:pwHash, updatedAt:Date.now() };
+      if(Object.keys(notes).length){ ensureUnitsForNotes(); }
       publishConfig(); saveCache();
       teacherAuthed = true; sessionStorage.setItem('postit-teacher','1');
-      $('lockHint').textContent = ''; render();
+      $('lockHint').textContent = '';
+      formInit = true; resetUnitForm();
+      render();
     });
   });
 };
@@ -375,7 +806,8 @@ function tryLogin(){
       teacherAuthed = true; sessionStorage.setItem('postit-teacher','1');
       $('lockHint').textContent = '';
       publishConfig();
-      Object.values(notes).forEach(function(n){ publishNote(n); });
+      Object.keys(notes).forEach(function(id){ publishNote(notes[id]); });
+      if(!formInit){ formInit = true; resetUnitForm(); }
       render();
     } else $('lockHint').textContent = '비밀번호가 맞지 않아요.';
   });
@@ -386,65 +818,228 @@ $('logoutBtn').onclick = function(){
   teacherAuthed = false; sessionStorage.removeItem('postit-teacher'); setMode('student');
 };
 
-$('saveConfigBtn').onclick = function(){
+/* =========================================================
+   교사 — 단원 설정 · 보관함 · 편집
+========================================================= */
+function defaultCats(){
+  return [
+    {id:'c1', label:'알고 있는 것', emoji:'💡', color:'#fff3a3'},
+    {id:'c2', label:'궁금한 것', emoji:'❓', color:'#bfe3ff'},
+    {id:'c3', label:'해 보고 싶은 것', emoji:'🛠️', color:'#c8f2d0'}
+  ];
+}
+function renderCatEditor(){
+  $('catEditor').innerHTML = catDraft.map(function(c, i){
+    return '<div class="cat-row" data-i="' + i + '">'
+      + '<input class="c-emoji" maxlength="4" value="' + esc(c.emoji) + '" aria-label="카테고리 이모지">'
+      + '<input class="c-label" maxlength="24" value="' + esc(c.label) + '" placeholder="카테고리 이름 (예: 알고 있는 것)" aria-label="카테고리 이름">'
+      + '<select class="c-color" aria-label="포스트잇 색상">' + COLORS.map(function(col){ return '<option value="' + col + '"' + (col === c.color ? ' selected' : '') + '>' + COLOR_NAMES[col] + '</option>'; }).join('') + '</select>'
+      + '<span class="c-preview" style="background:' + esc(c.color) + '" aria-hidden="true"></span>'
+      + '<button type="button" class="c-del" aria-label="이 카테고리 지우기"' + (catDraft.length <= 1 ? ' disabled' : '') + '>✕</button>'
+      + '</div>';
+  }).join('');
+}
+function syncCatFromRow(row){
+  var i = +row.dataset.i, c = catDraft[i]; if(!c) return;
+  var em = row.querySelector('.c-emoji'), lb = row.querySelector('.c-label'), co = row.querySelector('.c-color'), pv = row.querySelector('.c-preview');
+  if(em) c.emoji = em.value;
+  if(lb) c.label = lb.value;
+  if(co) c.color = co.value;
+  if(pv) pv.style.background = c.color;
+}
+$('catEditor').addEventListener('input', function(e){ var row = e.target.closest('.cat-row'); if(row) syncCatFromRow(row); });
+$('catEditor').addEventListener('change', function(e){ var row = e.target.closest('.cat-row'); if(row) syncCatFromRow(row); });
+$('catEditor').addEventListener('click', function(e){
+  var del = e.target.closest('.c-del'); if(!del) return;
+  var row = del.closest('.cat-row'); if(!row) return;
+  var i = +row.dataset.i;
+  if(catDraft.length <= 1) return;
+  syncCatFromRow(row);
+  catDraft.splice(i, 1);
+  renderCatEditor();
+});
+$('addCatBtn').onclick = function(){
+  if(catDraft.length >= MAX_CATS){ $('unitHint').textContent = '카테고리는 최대 ' + MAX_CATS + '개까지 만들 수 있어요.'; return; }
+  catSeq++;
+  catDraft.push({id:'c' + catSeq, label:'', emoji:'📝', color:COLORS[catDraft.length % COLORS.length]});
+  renderCatEditor();
+  var rows = $('catEditor').querySelectorAll('.cat-row');
+  var last = rows[rows.length - 1];
+  if(last) last.querySelector('.c-label').focus();
+};
+function resetUnitForm(){
+  editingUnitId = null; catSeq = 3; catDraft = defaultCats();
+  $('subjectInput').value = ''; $('unitInput').value = ''; $('questionInput').value = '';
+  $('openCheck').checked = true;
+  $('showNamesCheck').checked = !config || config.showNames !== false;
+  $('allowArchiveCheck').checked = !config || config.allowArchive !== false;
+  $('unitFormTitle').textContent = '➕ 새 단원 열기';
+  $('saveUnitBtn').textContent = '💾 단원 저장하고 열기';
+  $('cancelEditUnitBtn').classList.add('hidden');
+  $('unitHint').textContent = '';
+  renderCatEditor();
+}
+function loadUnitToForm(u){
+  editingUnitId = u.id; catSeq = 50;
+  $('subjectInput').value = u.subject || '';
+  $('unitInput').value = u.unit || '';
+  $('questionInput').value = u.question || '';
+  catDraft = (u.categories || LEGACY_CATS).map(function(c){ return {id:c.id, label:c.label, emoji:c.emoji, color:c.color}; });
+  $('openCheck').checked = !!u.open;
+  $('showNamesCheck').checked = !config || config.showNames !== false;
+  $('allowArchiveCheck').checked = !config || config.allowArchive !== false;
+  $('unitFormTitle').textContent = '✏️ 단원 편집 · ' + (u.unit || '');
+  $('saveUnitBtn').textContent = '💾 단원 수정 저장';
+  $('cancelEditUnitBtn').classList.remove('hidden');
+  $('unitHint').textContent = '';
+  renderCatEditor();
+}
+$('newUnitBtn').onclick = function(){ resetUnitForm(); };
+$('cancelEditUnitBtn').onclick = function(){ resetUnitForm(); };
+$('saveUnitBtn').onclick = function(){
   if(!config) return;
-  config.unit = $('unitInput').value.trim();
-  config.question = $('questionInput').value.trim();
-  config.open = $('openCheck').checked;
-  config.showNames = $('showNamesCheck').checked;
-  config.updatedAt = Date.now();
-  publishConfig(); saveCache(); render();
-  $('teacherHint').textContent = '보드에 표시했어요. 학생 화면에도 바로 나와요. ✅';
-};
-$('clearBtn').onclick = function(){
-  if(!confirm('포스트잇을 모두 비울까요? 되돌릴 수 없어요.')) return;
-  Object.values(notes).forEach(function(n){
-    if(!n.deleted){ n.deleted = true; n.updatedAt = Date.now(); publishNote(n); }
+  var subject = String($('subjectInput').value || '').replace(/\s+/g,' ').trim();
+  var unitName = String($('unitInput').value || '').replace(/\s+/g,' ').trim();
+  var question = String($('questionInput').value || '').replace(/[ \t]+/g,' ').trim();
+  if(!unitName){ $('unitHint').textContent = '단원명을 꼭 적어 주세요.'; $('unitInput').focus(); return; }
+  var seen = {};
+  var cats = [];
+  catDraft.forEach(function(c, i){
+    var label = String(c.label || '').replace(/\s+/g,' ').trim();
+    if(!label) return;
+    var id = String(c.id || ('c' + (i+1)));
+    if(seen[id]) id = id + '_' + (i+1);
+    seen[id] = 1;
+    cats.push({id:id, label:label.slice(0,30), emoji:(String(c.emoji || '').trim() || '📝').slice(0,4), color:COLORS.indexOf(c.color) >= 0 ? c.color : COLORS[i % COLORS.length]});
   });
-  saveCache(); render();
+  if(!cats.length){ $('unitHint').textContent = '카테고리 이름을 한 개 이상 적어 주세요.'; return; }
+  var now = Date.now();
+  var showNames = $('showNamesCheck').checked, allowArchive = $('allowArchiveCheck').checked, open = $('openCheck').checked;
+  config.showNames = showNames; config.allowArchive = allowArchive;
+  if(editingUnitId && unitById(editingUnitId)){
+    var u = unitById(editingUnitId);
+    u.subject = subject; u.unit = unitName; u.question = question; u.categories = cats; u.open = open; u.updatedAt = now;
+    config.updatedAt = now;
+    viewUnitId = u.id;
+    publishConfig(); saveCache(); resetUnitForm(); render();
+    $('teacherHint').textContent = '단원을 수정했어요. ✅';
+  } else {
+    var id2 = 'u' + now.toString(36) + Math.random().toString(36).slice(2,5);
+    config.units.push({id:id2, subject:subject, unit:unitName, question:question, categories:cats, open:open, createdAt:now, updatedAt:now});
+    config.activeUnitId = id2; config.updatedAt = now;
+    viewUnitId = null; editingId = null;
+    publishConfig(); saveCache(); resetUnitForm(); render();
+    $('teacherHint').textContent = '새 단원을 열었어요! 이제 학생 화면에 이 단원이 보여요. ✅';
+  }
 };
-$('changePwBtn').onclick = function(){
-  var pw = $('changePw').value;
-  if(pw.length < 6){ $('teacherHint').textContent = '새 비밀번호는 6자 이상으로 정해 주세요.'; return; }
-  var salt = Math.random().toString(36).slice(2,10);
-  sha256(salt + ':' + pw).then(function(pwHash){
-    config.pwSalt = salt; config.pwHash = pwHash; config.updatedAt = Date.now();
-    publishConfig(); saveCache(); $('changePw').value = '';
-    $('teacherHint').textContent = '비밀번호를 바꿨어요. ✅';
-  });
-};
-$('csvBtn').onclick = function(){
-  var rows = [['번호','이름','알고 있는 것','궁금한 점','하트']];
-  visibleNotes().forEach(function(n){ rows.push([n.num, n.name, n.know||'', n.wonder||'', (n.hearts||[]).length]); });
-  var csv = '\ufeff' + rows.map(function(r){
-    return r.map(function(c){ return '"' + String(c).replace(/"/g,'""') + '"'; }).join(',');
-  }).join('\n');
-  var a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([csv], {type:'text/csv'}));
-  a.download = '포스트잇보드.csv'; a.click(); URL.revokeObjectURL(a.href);
-};
+function renderUnitList(){
+  if(!config || !config.units.length){
+    $('unitList').innerHTML = '<p class="hint">아직 만든 단원이 없어요. 아래에서 첫 단원을 만들어 보세요.</p>';
+    return;
+  }
+  var cur = viewedUnit();
+  $('unitList').innerHTML = descOrderUnits().map(function(u){
+    var isActive = u.id === config.activeUnitId;
+    var cnt = notesOfUnit(u.id).length;
+    var catLine = (u.categories || []).map(function(c){ return esc(c.emoji) + ' ' + esc(c.label); }).join(' · ');
+    return '<div class="unit-card' + (isActive ? ' active' : '') + '">'
+      + '<div class="uc-top">'
+      + (u.subject ? '<span class="subject-pill">' + esc(u.subject) + '</span>' : '')
+      + '<span class="uc-title">' + esc(u.unit || '이름 없는 단원') + '</span>'
+      + (isActive ? '<span class="pill now">현재 단원</span>' : '<span class="pill past">지난 단원</span>')
+      + '<span class="pill ' + (u.open ? 'open">붙이기 열림' : 'closed">붙이기 닫힘') + '</span>'
+      + (cur && cur.id === u.id ? '<span class="pill past">보고 있음</span>' : '')
+      + '</div>'
+      + '<div class="uc-meta">' + (u.question ? '❓ ' + esc(u.question) + '<br>' : '') + '🏷️ ' + catLine + '<br>📝 포스트잇 ' + cnt + '장</div>'
+      + '<div class="uc-actions">'
+      + '<button type="button" class="small ghost" data-ua="view" data-uid="' + esc(u.id) + '">보기</button>'
+      + '<button type="button" class="small ghost" data-ua="edit" data-uid="' + esc(u.id) + '">편집</button>'
+      + (isActive ? '' : '<button type="button" class="small primary" data-ua="activate" data-uid="' + esc(u.id) + '">현재 단원으로 전환</button>')
+      + '<button type="button" class="small ghost" data-ua="toggle" data-uid="' + esc(u.id) + '">' + (u.open ? '붙이기 닫기' : '붙이기 열기') + '</button>'
+      + '<button type="button" class="small ghost" data-ua="print" data-uid="' + esc(u.id) + '">🖨️ 인쇄</button>'
+      + '</div></div>';
+  }).join('');
+}
+$('unitList').addEventListener('click', function(e){
+  var b = e.target.closest('[data-ua]'); if(!b) return;
+  var u = unitById(b.dataset.uid); if(!u) return;
+  var act = b.dataset.ua;
+  if(act === 'view'){
+    viewUnitId = u.id; editingId = null; formRenderKey = '';
+    render(); window.scrollTo({top:0, behavior:'smooth'});
+  } else if(act === 'edit'){
+    loadUnitToForm(u); $('unitFormTitle').scrollIntoView({behavior:'smooth', block:'center'});
+  } else if(act === 'activate'){
+    config.activeUnitId = u.id; config.updatedAt = Date.now(); viewUnitId = null; editingId = null; formRenderKey = '';
+    publishConfig(); saveCache(); render();
+    $('teacherHint').textContent = '현재 단원을 "' + (u.unit || '') + '"(으)로 바꿨어요. 학생 화면에 바로 보여요. ✅';
+  } else if(act === 'toggle'){
+    u.open = !u.open; u.updatedAt = Date.now(); config.updatedAt = Date.now();
+    if(editingUnitId === u.id) $('openCheck').checked = u.open;
+    publishConfig(); saveCache(); render();
+    $('teacherHint').textContent = u.unit + ' — 학생 붙이기를 ' + (u.open ? '열었어요.' : '닫았어요.');
+  } else if(act === 'print'){
+    openPrint(u.id);
+  }
+});
+function renderExportScope(){
+  var u = viewedUnit();
+  $('exportScope').innerHTML = u ? '대상: <b>' + esc(unitLabel(u)) + '</b>' + (u.id === config.activeUnitId ? ' (현재 단원)' : ' (지난 단원)') + ' · 포스트잇 ' + notesOfUnit(u.id).length + '장' : '대상 단원이 없어요.';
+}
 
+/* =========================================================
+   Gemini 분석 프롬프트 (기본 모델 gemini-3.8-flash · 안전 보호)
+========================================================= */
+var SAFETY_RULES = [
+  { re:/(죽고\s*싶|죽고싶|자살|자해|목숨|사라지고\s*싶|죽을래)/, label:'힘들고 위험한 마음' },
+  { re:/(한테\s*맞았|에게\s*맞았|나를\s*맞았|때렸|때려\s*버|때리고|폭력|괴롭|왕따|따돌|놀려|협박|뺏겼|감금)/, label:'다치거나 괴로운 일' }
+];
+function detectSafety(text){
+  text = String(text || '');
+  var out = [];
+  SAFETY_RULES.forEach(function(r){ if(r.re.test(text)) out.push(r.label); });
+  return out;
+}
 function buildGeminiPrompt(){
-  var list = visibleNotes();
+  var u = viewedUnit();
+  var list = u ? notesOfUnit(u.id) : [];
+  var cats = (u && u.categories) || [];
   var lines = list.map(function(n){
-    return '- ' + n.num + '번 ' + n.name + ' / 알고 있는 것: ' + (n.know||'(없음)') + ' / 궁금한 점: ' + (n.wonder||'(없음)');
+    var ans = Object.keys(n.answers || {}).filter(function(k){ return n.answers[k]; }).map(function(k){
+      var cat = null; cats.forEach(function(c){ if(c.id === k) cat = c; });
+      return (cat ? cat.label : (k === 'know' ? '알고 있는 것' : k === 'wonder' ? '궁금한 점' : '기타')) + ': ' + n.answers[k];
+    }).join(' / ');
+    return '- ' + n.num + '번 ' + n.name + ' / ' + (ans || '(내용 없음)');
   }).join('\n');
-  return '초등학교 수업의 단원 시작 배경지식 포스트잇을 분석해 주세요.\n\n'
-    + '단원명: ' + (config && config.unit ? config.unit : '(미정)') + '\n'
-    + '안내 질문: ' + (config && config.question ? config.question : '(없음)') + '\n'
-    + '학생 포스트잇 ' + list.length + '장:\n' + lines + '\n\n'
-    + '다음 4가지로 분석해 주세요. 학생 응답에 없는 내용은 지어내지 마세요.\n'
-    + '1) 알고 있는 것 / 오개념·보충 필요 포인트 / 궁금한 점으로 분류해 요약하고, 근거가 된 학생 응답을 함께 적어 주세요.\n'
-    + '2) 공통 주제와 자주 나타나는 표현을 정리해 주세요.\n'
-    + '3) 수업 호기심을 이끌 핵심 질문 Top 3와 선정 이유를 적어 주세요.\n'
-    + '4) 도입 발문 2~3개와 모둠 편성·수업 활용 제안을 해 주세요.';
+  var safetyHits = [];
+  list.forEach(function(n){ Object.keys(n.answers || {}).forEach(function(k){ detectSafety(n.answers[k]).forEach(function(l){ if(safetyHits.indexOf(l) < 0) safetyHits.push(l); }); }); });
+  var out = [];
+  if(safetyHits.length){
+    out.push('⚠️ 안전 보호 우선: 아래 포스트잇 중 안전이 걱정되는 내용(' + safetyHits.join(', ') + ')이 포함되어 있어요. 해당 학생의 글은 분석·평가의 대상으로 삼지 말고 보호가 우선임을 안내해 주세요. 담임 선생님이 조용한 공간에서 직접 살펴보실 수 있도록 권고하고, 학교폭력 신고·상담 117 · 청소년 전화 1388 · 자살예방 상담 109 안내를 반드시 포함해 주세요.');
+    out.push('');
+  }
+  out.push('초등학교 수업의 단원 시작 배경지식 포스트잇을 분석해 주세요. (기본 모델: gemini-3.8-flash)');
+  out.push('');
+  out.push('과목: ' + (u && u.subject ? u.subject : '(미정)'));
+  out.push('단원명: ' + (u && u.unit ? u.unit : '(미정)'));
+  out.push('단원 핵심 질문: ' + (u && u.question ? u.question : '(없음)'));
+  if(cats.length) out.push('카테고리: ' + cats.map(function(c){ return c.label; }).join(', '));
+  out.push('학생 포스트잇 ' + list.length + '장:\n' + (lines || '(없음)'));
+  out.push('');
+  out.push('다음 4가지로 분석해 주세요. 학생 응답에 없는 내용은 지어내지 마세요.');
+  out.push('1) 카테고리별로 요약하고, 근거가 된 학생 응답을 함께 적어 주세요.');
+  out.push('2) 공통 주제와 자주 나타나는 표현, 오개념·보충이 필요한 지점을 정리해 주세요.');
+  out.push('3) 수업 호기심을 이끌 핵심 질문 Top 3와 선정 이유를 적어 주세요.');
+  out.push('4) 도입 발문 2~3개와 모둠 편성·수업 활용 제안을 해 주세요.');
+  return out.join('\n');
 }
 function copyText(text){
   if(navigator.clipboard && navigator.clipboard.writeText) return navigator.clipboard.writeText(text);
   return Promise.reject(new Error('no clipboard'));
 }
 $('geminiBtn').onclick = function(){
-  if(visibleNotes().length === 0){ $('teacherHint').textContent = '아직 포스트잇이 없어요. 학생들이 붙인 뒤에 분석해 주세요.'; return; }
+  var u = viewedUnit();
+  if(!u || notesOfUnit(u.id).length === 0){ $('teacherHint').textContent = '아직 포스트잇이 없어요. 학생들이 붙인 뒤에 분석해 주세요.'; return; }
   var prompt = buildGeminiPrompt();
   $('geminiText').value = prompt;
   $('geminiModal').classList.remove('hidden');
@@ -452,24 +1047,191 @@ $('geminiBtn').onclick = function(){
 };
 $('geminiCopyBtn').onclick = function(){
   copyText($('geminiText').value).then(function(){ $('geminiCopyBtn').textContent = '복사됐어요 ✅'; })
-    .catch(function(){ $('geminiText').select(); document.execCommand('copy'); });
+    .catch(function(){ $('geminiText').select(); try{ document.execCommand('copy'); }catch(e){} });
 };
 $('geminiOpenBtn').onclick = function(){ window.open('https://gemini.google.com/', '_blank'); };
 $('geminiCloseBtn').onclick = function(){ $('geminiModal').classList.add('hidden'); };
 
+/* =========================================================
+   인쇄 (A4 · 선택한 단원) · CSV · JSON 백업/복원
+========================================================= */
+function todayLabel(){ var d = new Date(); return d.getFullYear() + '년 ' + (d.getMonth()+1) + '월 ' + d.getDate() + '일'; }
+function todayFile(){ var d = new Date(); return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0'); }
+function fmtStamp(ms){ if(!ms) return ''; var d = new Date(ms); return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0') + ' ' + String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0'); }
+function buildPrintHtml(unit){
+  var list = notesOfUnit(unit.id);
+  var showNames = !config || config.showNames !== false;
+  var people = {}; list.forEach(function(n){ people[n.num + '|' + n.name] = 1; });
+  var totalHearts = list.reduce(function(s, n){ return s + (n.hearts || []).length; }, 0);
+  var isPast = config && config.activeUnitId !== unit.id;
+  var cats = unit.categories || [];
+  var html = '<div class="p-sheet">'
+    + '<div class="p-head"><div class="p-kicker">단원 시작 배경지식 포스트잇</div>'
+    + '<h1>' + esc((unit.subject ? unit.subject + ' · ' : '') + (unit.unit || '단원')) + '</h1>'
+    + (unit.question ? '<p class="p-q">' + esc(unit.question) + '</p>' : '')
+    + '<div class="p-meta">' + esc(todayLabel()) + ' · 포스트잇 ' + list.length + '장 · 참여 ' + Object.keys(people).length + '명 · ❤️ ' + totalHearts + '개' + (isPast ? ' · 지난 단원' : '') + '</div></div>'
+    + '<div class="p-legend">' + cats.map(function(c){ return '<span class="p-chip"><i style="background:' + esc(c.color) + '"></i>' + esc(c.emoji) + ' ' + esc(c.label) + '</span>'; }).join('') + '</div>';
+  if(!list.length){
+    html += '<p class="p-empty">아직 포스트잇이 없어요.</p>';
+  } else {
+    html += '<div class="p-grid">' + list.map(function(n){
+      var who = showNames ? (esc(n.num) + '번 ' + esc(n.name)) : (esc(n.num) + '번 친구');
+      var shown = {}, ans = '';
+      cats.forEach(function(c){ var v = n.answers && n.answers[c.id]; if(v){ shown[c.id] = 1; ans += '<div class="p-sec">' + esc(c.emoji) + ' ' + esc(c.label) + '</div><div class="p-txt">' + esc(v) + '</div>'; } });
+      Object.keys(n.answers || {}).forEach(function(k){
+        if(shown[k] || !n.answers[k]) return;
+        var label = (k === 'know') ? '알고 있는 것' : (k === 'wonder') ? '궁금한 점' : '기타';
+        ans += '<div class="p-sec">📝 ' + esc(label) + '</div><div class="p-txt">' + esc(n.answers[k]) + '</div>';
+      });
+      if(!ans) ans = '<div class="p-txt">(내용 없음)</div>';
+      return '<article class="p-note" style="background:' + esc(n.color || COLORS[0]) + '"><div class="p-who">' + who + '</div>' + ans + '</article>';
+    }).join('') + '</div>';
+  }
+  html += '<div class="p-foot">우리 반 단원 시작 포스트잇 보드 · ' + esc(unit.unit || '') + '</div></div>';
+  return html;
+}
+function openPrint(unitId){
+  var u = unitId ? unitById(unitId) : viewedUnit();
+  if(!u){ $('teacherHint').textContent = '인쇄할 단원이 없어요. 먼저 단원을 만들어 주세요.'; return; }
+  var html = buildPrintHtml(u);
+  $('printPreview').innerHTML = html;
+  $('printArea').innerHTML = html;
+  $('printModal').classList.remove('hidden');
+}
+$('printBtn').onclick = function(){ openPrint(viewedUnit() ? viewedUnit().id : null); };
+$('printGoBtn').onclick = function(){ window.print(); };
+$('printCloseBtn').onclick = function(){ $('printModal').classList.add('hidden'); };
+
+function downloadFile(name, content, type){
+  var blob = new Blob([content], {type: type || 'application/octet-stream'});
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
+}
+function safeFileName(s){ return String(s || '단원').replace(/[\\/:*?"<>|\s]+/g, '_').slice(0, 40); }
+function csvCell(v){ return '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"'; }
+function csvRow(arr){ return arr.map(csvCell).join(','); }
+function csvRowsForUnit(unit){
+  var rows = [csvRow(['과목','단원명','번호','이름','카테고리','내용','하트','작성시각'])];
+  var cats = unit.categories || [];
+  notesOfUnit(unit.id).forEach(function(n){
+    var keys = Object.keys(n.answers || {}).filter(function(k){ return n.answers[k]; });
+    if(!keys.length){ rows.push(csvRow([unit.subject, unit.unit, n.num, n.name, '', '', (n.hearts || []).length, fmtStamp(n.createdAt)])); return; }
+    keys.forEach(function(k){
+      var label = '기타'; cats.forEach(function(c){ if(c.id === k) label = c.label; });
+      if(label === '기타' && k === 'know') label = '알고 있는 것';
+      if(k === 'wonder') label = '궁금한 점';
+      rows.push(csvRow([unit.subject, unit.unit, n.num, n.name, label, n.answers[k], (n.hearts || []).length, fmtStamp(n.createdAt)]));
+    });
+  });
+  return '\ufeff' + rows.join('\r\n');
+}
+$('csvBtn').onclick = function(){
+  var u = viewedUnit(); if(!u){ $('exportHint').textContent = '내보낼 단원이 없어요.'; return; }
+  downloadFile('포스트잇_' + safeFileName(u.unit) + '_' + todayFile() + '.csv', csvRowsForUnit(u), 'text/csv;charset=utf-8');
+  $('exportHint').textContent = '이 단원 CSV를 내려받았어요. (' + notesOfUnit(u.id).length + '장)';
+};
+function exportNotesOfUnit(unitId){
+  return Object.keys(notes).map(function(k){ return notes[k]; }).filter(function(n){ return n && !n.deleted && n.unitId === unitId; });
+}
+$('unitJsonBtn').onclick = function(){
+  var u = viewedUnit(); if(!u){ $('exportHint').textContent = '내보낼 단원이 없어요.'; return; }
+  var data = {app:'unit-postit-board', version:4, exportedAt:new Date().toISOString(), type:'unit', unit:u, notes:exportNotesOfUnit(u.id)};
+  downloadFile('포스트잇_' + safeFileName(u.unit) + '_' + todayFile() + '.json', JSON.stringify(data, null, 2), 'application/json');
+  $('exportHint').textContent = '이 단원 JSON을 내려받았어요.';
+};
+$('allJsonBtn').onclick = function(){
+  var data = {app:'unit-postit-board', version:4, exportedAt:new Date().toISOString(), type:'all', config:config, notes:Object.keys(notes).map(function(k){ return notes[k]; }).filter(function(n){ return n && !n.deleted; })};
+  downloadFile('포스트잇보드_전체백업_' + todayFile() + '.json', JSON.stringify(data, null, 2), 'application/json');
+  $('exportHint').textContent = '전체 단원 백업(JSON)을 내려받았어요.';
+};
+$('importBtn').onclick = function(){ $('importFile').click(); };
+function upsertUnit(u){
+  if(!u) return;
+  var cur = unitById(u.id);
+  if(!cur){ config.units.push(u); return; }
+  if((u.updatedAt || 0) >= (cur.updatedAt || 0)){ Object.assign(cur, u); }
+}
+function mergeBackupConfig(inc){
+  if(!config) config = { version:4, activeUnitId:inc.activeUnitId || null, units:[], showNames:inc.showNames !== false, allowArchive:inc.allowArchive !== false, pwSalt:inc.pwSalt || '', pwHash:inc.pwHash || '', updatedAt:0 };
+  else {
+    if(!config.pwHash && inc.pwHash){ config.pwHash = inc.pwHash; config.pwSalt = inc.pwSalt; }
+    if(!config.units.length){ config.showNames = inc.showNames; config.allowArchive = inc.allowArchive; }
+  }
+  (inc.units || []).forEach(function(u){ upsertUnit(normalizeUnit(u)); });
+  if(!config.activeUnitId) config.activeUnitId = inc.activeUnitId || (config.units[0] && config.units[0].id) || null;
+}
+function importData(data){
+  if(!data || typeof data !== 'object') throw new Error('bad');
+  if(!config) config = { version:4, activeUnitId:null, units:[], showNames:true, allowArchive:true, pwSalt:'', pwHash:'', updatedAt:0 };
+  if(data.config){ var inc = migrateConfig(data.config); if(inc) mergeBackupConfig(inc); }
+  if(data.unit){ var uu = normalizeUnit(data.unit); if(uu) upsertUnit(uu); }
+  var inNotes = data.notes || [];
+  if(!Array.isArray(inNotes)) inNotes = Object.keys(inNotes).map(function(k){ return inNotes[k]; });
+  var nAdded = 0;
+  inNotes.forEach(function(raw){
+    var nn = normalizeNote(raw); if(!nn) return;
+    if(!notes[nn.id] || (nn.updatedAt || 0) >= (notes[nn.id].updatedAt || 0)){ notes[nn.id] = nn; publishNote(nn); nAdded++; }
+  });
+  ensureUnitsForNotes();
+  if(!config.activeUnitId && config.units.length) config.activeUnitId = config.units[config.units.length - 1].id;
+  config.updatedAt = Date.now();
+  publishConfig(); saveCache(); render();
+  $('exportHint').textContent = '백업을 불러왔어요 · 단원 ' + config.units.length + '개 · 포스트잇 ' + Object.keys(notes).length + '장이에요. ✅';
+  toast('백업을 불러왔어요.');
+}
+$('importFile').onchange = function(ev){
+  var f = ev.target.files[0]; if(!f) return;
+  var r = new FileReader();
+  r.onload = function(){ try{ importData(JSON.parse(r.result)); }catch(e){ $('exportHint').textContent = '백업 파일을 읽지 못했어요. JSON 파일인지 확인해 주세요.'; } };
+  r.readAsText(f);
+  ev.target.value = '';
+};
+
+/* 이 단원 비우기 · 비밀번호 변경 · QR */
+$('clearBtn').onclick = function(){
+  var u = viewedUnit(); if(!u) return;
+  var list = notesOfUnit(u.id);
+  if(!list.length){ $('teacherHint').textContent = '이 단원에는 비울 포스트잇이 없어요.'; return; }
+  if(!confirm('이 단원(' + (u.unit || '') + ')의 포스트잇 ' + list.length + '장을 모두 비울까요? 되돌릴 수 없어요.')) return;
+  list.forEach(function(n){ n.deleted = true; n.updatedAt = Date.now(); publishNote(n); });
+  saveCache(); render(); $('teacherHint').textContent = '이 단원 포스트잇을 비웠어요. (다른 단원은 그대로예요)';
+};
+$('changePwBtn').onclick = function(){
+  var pw = $('changePw').value;
+  if(pw.length < 6){ $('teacherHint').textContent = '새 비밀번호는 6자 이상으로 정해 주세요.'; return; }
+  if(!config) return;
+  var salt = Math.random().toString(36).slice(2,10);
+  sha256(salt + ':' + pw).then(function(pwHash){
+    config.pwSalt = salt; config.pwHash = pwHash; config.updatedAt = Date.now();
+    publishConfig(); saveCache(); $('changePw').value = '';
+    $('teacherHint').textContent = '비밀번호를 바꿨어요. ✅';
+  });
+};
 $('qrBtn').onclick = function(){
   var url = location.href.split('#')[0];
   $('qrUrl').textContent = url;
   $('qrBox').innerHTML = '';
-  new QRCode($('qrBox'), { text:url, width:260, height:260, correctLevel:QRCode.CorrectLevel.M });
+  try{ new QRCode($('qrBox'), { text:url, width:240, height:240, correctLevel:QRCode.CorrectLevel.M }); }catch(e){}
   $('qrModal').classList.remove('hidden');
 };
 $('qrCloseBtn').onclick = function(){ $('qrModal').classList.add('hidden'); };
 
+/* =========================================================
+   시작
+========================================================= */
 try{
   var me = JSON.parse(localStorage.getItem('postit-me') || 'null');
   if(me){ $('num').value = me.num || ''; $('name').value = me.name || ''; }
 }catch(e){}
+renderRecentNames();
+if(mode === 'teacher' && teacherAuthed){
+  $('modeStudent').classList.remove('on'); $('modeTeacher').classList.add('on');
+  $('studentPanel').classList.add('hidden'); $('teacherPanel').classList.remove('hidden');
+  formInit = true;
+  $('subjectInput').value=''; $('unitInput').value='';
+  resetUnitForm();
+}
 render();
 </script>
 </body>
