@@ -1,0 +1,4630 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+<title>도덕 배움 숲: 우리 반 프로젝트 기록장</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #FAF8F3;
+    --surface: #FFFFFF;
+    --surface-soft: #F5F1E8;
+    --ink: #2C2A26;
+    --ink-sub: #666057;
+    --ink-muted: #8C857A;
+    --border: #E8E1D3;
+    --border-strong: #D5CBB8;
+
+    --forest: #2E6B52;
+    --forest-dark: #21513D;
+    --forest-soft: #E8F3ED;
+    --amber: #D98A2B;
+    --amber-soft: #FFF4E3;
+    --danger: #C94A4A;
+    --danger-soft: #FDECEC;
+
+    /* 4 Core Column Palettes */
+    --c-feel-bg: #FFF2EC;
+    --c-feel-border: #F5C9B6;
+    --c-feel-accent: #DF6B4A;
+    --c-feel-badge: #FCE1D5;
+
+    --c-learn-bg: #ECF5FD;
+    --c-learn-border: #BEDCF5;
+    --c-learn-accent: #2E7FC1;
+    --c-learn-badge: #D8ECFB;
+
+    --c-wonder-bg: #F3EEFB;
+    --c-wonder-border: #D5C4EE;
+    --c-wonder-accent: #7A52BA;
+    --c-wonder-badge: #E6DCF6;
+
+    --c-act-bg: #EAF7F0;
+    --c-act-border: #B8DFCA;
+    --c-act-accent: #2C8A61;
+    --c-act-badge: #D4EFE0;
+
+    --shadow-sm: 0 2px 6px rgba(60, 48, 30, 0.05);
+    --shadow-md: 0 8px 20px rgba(60, 48, 30, 0.08);
+    --shadow-lg: 0 18px 40px rgba(45, 38, 25, 0.14);
+
+    --radius-sm: 10px;
+    --radius-md: 16px;
+    --radius-lg: 22px;
+    --radius-pill: 999px;
+
+    --font-main: 'Gowun Dodum', 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', sans-serif;
+    --font-hand: 'Gaegu', 'Gowun Dodum', 'Apple SD Gothic Neo', cursive;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-main);
+    font-size: 15px;
+    line-height: 1.6;
+    word-break: keep-all;
+    overflow-wrap: break-word;
+    text-align: left;
+  }
+
+  body {
+    min-height: 100vh;
+    background-image:
+      radial-gradient(circle at 12% 8%, rgba(232, 243, 237, 0.7) 0%, transparent 32%),
+      radial-gradient(circle at 88% 12%, rgba(255, 242, 236, 0.65) 0%, transparent 30%),
+      radial-gradient(circle at 70% 90%, rgba(243, 238, 251, 0.55) 0%, transparent 32%);
+    background-attachment: fixed;
+  }
+
+  button, input, select, textarea {
+    font-family: var(--font-main);
+    font-size: inherit;
+    color: inherit;
+  }
+
+  button {
+    cursor: pointer;
+    border: none;
+    background: none;
+    padding: 0;
+  }
+
+  /* Header */
+  .app-header {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    background: rgba(250, 248, 243, 0.92);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .header-inner {
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: 12px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    cursor: pointer;
+  }
+
+  .brand-mark {
+    width: 42px;
+    height: 42px;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #3A8363 0%, #2E6B52 100%);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 4px 10px rgba(46, 107, 82, 0.25);
+    flex-shrink: 0;
+  }
+
+  .brand-text h1 {
+    margin: 0;
+    font-size: 19px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--forest-dark);
+    line-height: 1.25;
+  }
+
+  .brand-sub {
+    margin: 1px 0 0;
+    font-size: 12px;
+    color: var(--ink-sub);
+  }
+
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  /* Nav Tabs */
+  .nav-bar {
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: 0 20px 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .nav-tabs {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    overflow-x: auto;
+    padding-bottom: 2px;
+    max-width: 100%;
+  }
+
+  .nav-tabs::-webkit-scrollbar {
+    display: none;
+  }
+
+  .nav-tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 14px;
+    border-radius: var(--radius-pill);
+    font-size: 14px;
+    color: var(--ink-sub);
+    background: transparent;
+    border: 1px solid transparent;
+    white-space: nowrap;
+    transition: all 0.16s ease;
+  }
+
+  .nav-tab:hover {
+    background: var(--surface-soft);
+    color: var(--ink);
+  }
+
+  .nav-tab.active {
+    background: var(--surface);
+    color: var(--forest-dark);
+    border-color: var(--border-strong);
+    box-shadow: var(--shadow-sm);
+    font-weight: 700;
+  }
+
+  .nav-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    border-radius: var(--radius-pill);
+    font-size: 11px;
+    font-weight: 700;
+    background: var(--danger);
+    color: #fff;
+  }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 9px 15px;
+    border-radius: var(--radius-pill);
+    font-size: 13.5px;
+    font-weight: 700;
+    transition: all 0.16s ease;
+    white-space: nowrap;
+    border: 1px solid transparent;
+  }
+
+  .btn-primary {
+    background: var(--forest);
+    color: #fff;
+    box-shadow: 0 4px 12px rgba(46, 107, 82, 0.22);
+  }
+
+  .btn-primary:hover {
+    background: var(--forest-dark);
+    transform: translateY(-1px);
+  }
+
+  .btn-secondary {
+    background: var(--surface);
+    color: var(--ink);
+    border-color: var(--border-strong);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .btn-secondary:hover {
+    background: var(--surface-soft);
+  }
+
+  .btn-soft {
+    background: var(--forest-soft);
+    color: var(--forest-dark);
+    border-color: #C7E0D3;
+  }
+
+  .btn-soft:hover {
+    background: #D8ECDF;
+  }
+
+  .btn-amber {
+    background: var(--amber-soft);
+    color: #965B10;
+    border-color: #F0CFA0;
+  }
+
+  .btn-amber:hover {
+    background: #FCE6C4;
+  }
+
+  .btn-danger {
+    background: var(--danger-soft);
+    color: var(--danger);
+    border-color: #F3C4C4;
+  }
+
+  .btn-danger:hover {
+    background: #F9D7D7;
+  }
+
+  .btn-sm {
+    padding: 6px 11px;
+    font-size: 12.5px;
+  }
+
+  .btn-xs {
+    padding: 4px 9px;
+    font-size: 12px;
+  }
+
+  .mode-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 12px;
+    border-radius: var(--radius-pill);
+    font-size: 12.5px;
+    font-weight: 700;
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--ink-sub);
+  }
+
+  .mode-pill.teacher {
+    background: #FEF3D9;
+    border-color: #E7BF6D;
+    color: #7D520A;
+  }
+
+  .mode-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #3DA575;
+  }
+
+  .mode-pill.teacher .mode-dot {
+    background: #D98A2B;
+  }
+
+  /* Main Container */
+  .app-main {
+    max-width: 1440px;
+    margin: 0 auto;
+    padding: 18px 20px 60px;
+  }
+
+  /* Notice Banner */
+  .status-banner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding: 11px 16px;
+    border-radius: var(--radius-md);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow-sm);
+    margin-bottom: 16px;
+    font-size: 13.5px;
+  }
+
+  .status-banner.safety {
+    background: var(--danger-soft);
+    border-color: #F2BABA;
+    color: #8C2626;
+  }
+
+  .status-banner-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  /* Filter Toolbar */
+  .filter-panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 14px 16px;
+    margin-bottom: 18px;
+    box-shadow: var(--shadow-sm);
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+  }
+
+  .filter-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .filter-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .select-control, .input-control {
+    padding: 7px 12px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-strong);
+    background: #FCFBF8;
+    color: var(--ink);
+    font-size: 13.5px;
+    outline: none;
+    transition: border-color 0.15s;
+  }
+
+  .select-control:focus, .input-control:focus, .textarea-control:focus {
+    border-color: var(--forest);
+    background: #fff;
+  }
+
+  .chip-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .chip-label {
+    font-size: 12px;
+    color: var(--ink-muted);
+    font-weight: 700;
+    margin-right: 2px;
+  }
+
+  .lens-chip {
+    padding: 4px 11px;
+    border-radius: var(--radius-pill);
+    font-size: 12.5px;
+    border: 1px solid var(--border);
+    background: var(--surface-soft);
+    color: var(--ink-sub);
+    transition: all 0.14s ease;
+  }
+
+  .lens-chip:hover {
+    border-color: var(--border-strong);
+    color: var(--ink);
+  }
+
+  .lens-chip.active {
+    background: var(--forest);
+    color: #fff;
+    border-color: var(--forest);
+    font-weight: 700;
+  }
+
+  /* Mobile Column Jump */
+  .col-jump {
+    display: none;
+    gap: 6px;
+    overflow-x: auto;
+    padding-bottom: 8px;
+    margin-bottom: 6px;
+  }
+
+  .col-jump::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* 4-Column Padlet Board */
+  .board-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+    align-items: start;
+  }
+
+  .board-col {
+    border-radius: var(--radius-lg);
+    padding: 13px;
+    border: 1.5px solid var(--border);
+    min-height: 260px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .board-col[data-cat="느낀점"] {
+    background: var(--c-feel-bg);
+    border-color: var(--c-feel-border);
+  }
+
+  .board-col[data-cat="알게 된점"] {
+    background: var(--c-learn-bg);
+    border-color: var(--c-learn-border);
+  }
+
+  .board-col[data-cat="궁금한점"] {
+    background: var(--c-wonder-bg);
+    border-color: var(--c-wonder-border);
+  }
+
+  .board-col[data-cat="생활에서 실천한점"] {
+    background: var(--c-act-bg);
+    border-color: var(--c-act-border);
+  }
+
+  .col-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 4px 2px 6px;
+    border-bottom: 1.5px dashed rgba(0, 0, 0, 0.08);
+  }
+
+  .col-title-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  /* Styled Regular Digit Circular Badge (NO Unicode circled numbers!) */
+  .num-badge {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 13px;
+    font-weight: 700;
+    color: #fff;
+    flex-shrink: 0;
+    line-height: 1;
+  }
+
+  .board-col[data-cat="느낀점"] .num-badge { background: var(--c-feel-accent); }
+  .board-col[data-cat="알게 된점"] .num-badge { background: var(--c-learn-accent); }
+  .board-col[data-cat="궁금한점"] .num-badge { background: var(--c-wonder-accent); }
+  .board-col[data-cat="생활에서 실천한점"] .num-badge { background: var(--c-act-accent); }
+
+  .col-title {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+
+  .col-desc {
+    margin: 3px 0 0;
+    font-size: 12px;
+    color: var(--ink-sub);
+  }
+
+  .col-count {
+    font-size: 12px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: var(--radius-pill);
+    background: rgba(255, 255, 255, 0.8);
+    color: var(--ink-sub);
+    flex-shrink: 0;
+  }
+
+  .col-add-btn {
+    width: 100%;
+    padding: 8px 10px;
+    border-radius: var(--radius-sm);
+    border: 1.5px dashed rgba(0, 0, 0, 0.14);
+    background: rgba(255, 255, 255, 0.55);
+    color: var(--ink-sub);
+    font-size: 13px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    transition: all 0.15s ease;
+  }
+
+  .col-add-btn:hover {
+    background: rgba(255, 255, 255, 0.95);
+    color: var(--ink);
+    border-color: rgba(0, 0, 0, 0.25);
+  }
+
+  /* Post Card */
+  .post-card {
+    background: var(--surface);
+    border-radius: var(--radius-md);
+    border: 1px solid rgba(44, 42, 38, 0.08);
+    padding: 13px 14px;
+    box-shadow: var(--shadow-sm);
+    transition: transform 0.16s ease, box-shadow 0.16s ease;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    position: relative;
+  }
+
+  .post-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+  }
+
+  .post-card.picked {
+    border: 2px solid #E5A93B;
+    box-shadow: 0 6px 18px rgba(217, 138, 43, 0.14);
+  }
+
+  .post-card.pending {
+    border: 1.5px dashed #B5A894;
+    background: #FFFDF8;
+  }
+
+  .post-card.flagged {
+    border: 2px solid var(--danger);
+    background: #FFF9F9;
+  }
+
+  .post-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .author-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    text-align: left;
+    min-width: 0;
+  }
+
+  .author-btn:hover .author-name {
+    color: var(--forest-dark);
+    text-decoration: underline;
+  }
+
+  .avatar {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    font-weight: 700;
+    flex-shrink: 0;
+    border: 1.5px solid rgba(255, 255, 255, 0.9);
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+  }
+
+  .avatar-lg {
+    width: 58px;
+    height: 58px;
+    font-size: 26px;
+  }
+
+  .author-meta {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .author-name {
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1.2;
+  }
+
+  .post-date {
+    font-size: 11.5px;
+    color: var(--ink-muted);
+  }
+
+  .post-badges {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex-wrap: wrap;
+  }
+
+  .tag-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    padding: 2px 8px;
+    border-radius: var(--radius-pill);
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .tag-pick {
+    background: #FFF0C8;
+    color: #8A5608;
+    border: 1px solid #EBC66C;
+  }
+
+  .tag-pending {
+    background: #EFECE5;
+    color: #6B6256;
+  }
+
+  .tag-safety {
+    background: var(--danger);
+    color: #fff;
+  }
+
+  .tag-lens {
+    background: #F4F1EA;
+    color: #544E45;
+    border: 1px solid #E2DACB;
+  }
+
+  .tag-unit {
+    background: var(--forest-soft);
+    color: var(--forest-dark);
+  }
+
+  .tag-stamp {
+    font-family: var(--font-hand);
+    font-size: 13.5px;
+    font-weight: 700;
+    background: #FFF4E1;
+    color: #A15A10;
+    border: 1px solid #F0CFA0;
+    padding: 1px 8px;
+    border-radius: var(--radius-pill);
+  }
+
+  .post-body {
+    margin: 0;
+    font-size: 14.5px;
+    line-height: 1.62;
+    color: var(--ink);
+    cursor: pointer;
+    word-break: keep-all;
+    overflow-wrap: break-word;
+    text-align: left;
+  }
+
+  .post-feedback-strip {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    cursor: pointer;
+  }
+
+  .mini-note {
+    font-size: 12.5px;
+    padding: 7px 10px;
+    border-radius: 10px;
+    line-height: 1.45;
+    text-align: left;
+    word-break: keep-all;
+  }
+
+  .mini-note.teacher {
+    background: #FFF9EE;
+    border: 1px solid #F1DEC0;
+    color: #5E4320;
+    font-family: var(--font-hand);
+    font-size: 15px;
+  }
+
+  .mini-note.ai {
+    background: #F1F8F5;
+    border: 1px solid #CEE5D8;
+    color: #275340;
+  }
+
+  .mini-note-label {
+    font-family: var(--font-main);
+    font-size: 11px;
+    font-weight: 700;
+    margin-right: 4px;
+    opacity: 0.85;
+  }
+
+  .post-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding-top: 6px;
+    border-top: 1px solid #F0ECE3;
+    flex-wrap: wrap;
+  }
+
+  .reaction-row {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex-wrap: wrap;
+  }
+
+  .react-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    padding: 3px 7px;
+    border-radius: var(--radius-pill);
+    font-size: 11.5px;
+    background: #F7F4ED;
+    color: var(--ink-sub);
+    border: 1px solid transparent;
+    transition: all 0.14s ease;
+  }
+
+  .react-btn:hover {
+    background: #EFEADF;
+    color: var(--ink);
+  }
+
+  .react-btn.active {
+    background: var(--forest-soft);
+    border-color: #B4D7C5;
+    color: var(--forest-dark);
+    font-weight: 700;
+  }
+
+  .card-action-btns {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .icon-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    padding: 4px 7px;
+    border-radius: 8px;
+    font-size: 12px;
+    color: var(--ink-sub);
+    background: transparent;
+    transition: background 0.14s;
+  }
+
+  .icon-btn:hover {
+    background: var(--surface-soft);
+    color: var(--ink);
+  }
+
+  .btn-del-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    padding: 3px 9px;
+    border-radius: var(--radius-pill);
+    background: #FDECEC;
+    color: #B93232;
+    border: 1px solid #F3B8B8;
+    font-size: 11.5px;
+    font-weight: 700;
+    white-space: nowrap;
+    flex-shrink: 0;
+    transition: all 0.14s ease;
+  }
+
+  .btn-del-pill:hover {
+    background: #F9D2D2;
+    border-color: #E58C8C;
+    color: #8F1F1F;
+  }
+
+  .empty-col {
+    padding: 24px 12px;
+    text-align: center;
+    color: var(--ink-muted);
+    font-size: 13px;
+  }
+
+  /* Student Personal Space */
+  .student-picker {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    overflow-x: auto;
+    padding: 4px 2px 10px;
+    margin-bottom: 12px;
+  }
+
+  .student-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 7px 13px;
+    border-radius: var(--radius-pill);
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    font-size: 13.5px;
+    color: var(--ink-sub);
+    white-space: nowrap;
+    box-shadow: var(--shadow-sm);
+    transition: all 0.15s;
+  }
+
+  .student-chip:hover {
+    border-color: var(--forest);
+    color: var(--ink);
+  }
+
+  .student-chip.active {
+    background: var(--forest);
+    color: #fff;
+    border-color: var(--forest);
+    font-weight: 700;
+  }
+
+  .profile-banner {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 20px 22px;
+    box-shadow: var(--shadow-sm);
+    margin-bottom: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    flex-wrap: wrap;
+  }
+
+  .profile-left {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .profile-left h2 {
+    margin: 0;
+    font-size: 22px;
+    color: var(--forest-dark);
+  }
+
+  .profile-stats {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .mini-stat {
+    background: var(--surface-soft);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 10px 14px;
+    min-width: 92px;
+    text-align: center;
+  }
+
+  .mini-stat-num {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--forest-dark);
+    line-height: 1.1;
+  }
+
+  .mini-stat-label {
+    font-size: 11.5px;
+    color: var(--ink-sub);
+    margin-top: 3px;
+  }
+
+  /* Timeline */
+  .timeline {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    position: relative;
+    padding-left: 20px;
+  }
+
+  .timeline::before {
+    content: "";
+    position: absolute;
+    left: 7px;
+    top: 8px;
+    bottom: 8px;
+    width: 2px;
+    background: var(--border-strong);
+  }
+
+  .timeline-item {
+    position: relative;
+  }
+
+  .timeline-dot {
+    position: absolute;
+    left: -20px;
+    top: 16px;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    border: 2.5px solid #fff;
+    box-shadow: 0 0 0 1.5px var(--border-strong);
+  }
+
+  /* Dashboard */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+
+  .kpi-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 16px;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .kpi-label {
+    font-size: 12.5px;
+    color: var(--ink-sub);
+  }
+
+  .kpi-value {
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--forest-dark);
+    margin-top: 4px;
+    line-height: 1.1;
+  }
+
+  .kpi-card.warn .kpi-value {
+    color: var(--danger);
+  }
+
+  .kpi-card.amber .kpi-value {
+    color: var(--amber);
+  }
+
+  .dash-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    margin-bottom: 18px;
+  }
+
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 18px 20px;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .panel-title {
+    margin: 0 0 12px;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--ink);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .panel-sub {
+    font-size: 12.5px;
+    color: var(--ink-sub);
+    margin: -6px 0 12px;
+  }
+
+  .svg-chart-wrap {
+    width: 100%;
+    overflow-x: auto;
+  }
+
+  .svg-chart-wrap svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  /* Table */
+  .table-wrap {
+    overflow-x: auto;
+  }
+
+  table.data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13.5px;
+    text-align: left;
+  }
+
+  table.data-table th,
+  table.data-table td {
+    padding: 10px 10px;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+
+  table.data-table th {
+    background: var(--surface-soft);
+    color: var(--ink-sub);
+    font-weight: 700;
+    font-size: 12.5px;
+  }
+
+  /* Queue Items */
+  .queue-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .queue-item {
+    padding: 12px 14px;
+    border-radius: var(--radius-sm);
+    background: var(--surface-soft);
+    border: 1px solid var(--border);
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .queue-item.safety {
+    background: var(--danger-soft);
+    border-color: #F2BABA;
+  }
+
+  /* Settings Grid */
+  .settings-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    margin-bottom: 18px;
+  }
+
+  .field-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+
+  .field-label {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+
+  .field-hint {
+    font-size: 12px;
+    color: var(--ink-muted);
+    line-height: 1.45;
+  }
+
+  .textarea-control {
+    width: 100%;
+    min-height: 108px;
+    padding: 11px 13px;
+    border-radius: var(--radius-sm);
+    border: 1.5px solid var(--border-strong);
+    background: #FCFBF8;
+    resize: vertical;
+    line-height: 1.6;
+    outline: none;
+    text-align: left;
+    word-break: keep-all;
+  }
+
+  /* Toggle Switch */
+  .toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 12px;
+    border-radius: var(--radius-sm);
+    background: var(--surface-soft);
+    border: 1px solid var(--border);
+    margin-bottom: 10px;
+  }
+
+  .switch {
+    position: relative;
+    width: 44px;
+    height: 24px;
+    flex-shrink: 0;
+  }
+
+  .switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+  }
+
+  .slider {
+    position: absolute;
+    inset: 0;
+    background: #CFC7B8;
+    border-radius: var(--radius-pill);
+    cursor: pointer;
+    transition: 0.2s;
+  }
+
+  .slider::before {
+    content: "";
+    position: absolute;
+    height: 18px;
+    width: 18px;
+    left: 3px;
+    top: 3px;
+    background: #fff;
+    border-radius: 50%;
+    transition: 0.2s;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+  }
+
+  .switch input:checked + .slider {
+    background: var(--forest);
+  }
+
+  .switch input:checked + .slider::before {
+    transform: translateX(20px);
+  }
+
+  /* QR Box */
+  .qr-card {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+    padding: 12px;
+    background: var(--surface-soft);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+  }
+
+  .qr-frame {
+    width: 136px;
+    height: 136px;
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .qr-frame svg {
+    width: 100%;
+    height: 100%;
+  }
+
+  /* Modal */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(35, 31, 24, 0.52);
+    backdrop-filter: blur(4px);
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    overflow-y: auto;
+  }
+
+  .modal-backdrop.hidden {
+    display: none;
+  }
+
+  .modal-box {
+    width: 100%;
+    max-width: 660px;
+    max-height: 92vh;
+    overflow-y: auto;
+    background: var(--surface);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-lg);
+    border: 1px solid var(--border);
+    padding: 22px;
+    position: relative;
+  }
+
+  .modal-box.wide {
+    max-width: 820px;
+  }
+
+  .modal-box.narrow {
+    max-width: 420px;
+  }
+
+  .modal-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  .modal-header h2 {
+    margin: 0;
+    font-size: 19px;
+    color: var(--forest-dark);
+  }
+
+  .close-btn {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: var(--surface-soft);
+    color: var(--ink-sub);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+
+  .close-btn:hover {
+    background: var(--border);
+    color: var(--ink);
+  }
+
+  /* Category Selector inside Composer */
+  .cat-select-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .cat-option {
+    padding: 10px 12px;
+    border-radius: var(--radius-sm);
+    border: 1.5px solid var(--border);
+    background: var(--surface-soft);
+    text-align: left;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: all 0.14s;
+  }
+
+  .cat-option.active[data-cat="느낀점"] {
+    background: var(--c-feel-bg);
+    border-color: var(--c-feel-accent);
+    color: #933A22;
+    font-weight: 700;
+  }
+
+  .cat-option.active[data-cat="알게 된점"] {
+    background: var(--c-learn-bg);
+    border-color: var(--c-learn-accent);
+    color: #1B5585;
+    font-weight: 700;
+  }
+
+  .cat-option.active[data-cat="궁금한점"] {
+    background: var(--c-wonder-bg);
+    border-color: var(--c-wonder-accent);
+    color: #52308A;
+    font-weight: 700;
+  }
+
+  .cat-option.active[data-cat="생활에서 실천한점"] {
+    background: var(--c-act-bg);
+    border-color: var(--c-act-accent);
+    color: #1D6143;
+    font-weight: 700;
+  }
+
+  .starter-chip {
+    padding: 5px 10px;
+    border-radius: var(--radius-pill);
+    background: var(--surface-soft);
+    border: 1px solid var(--border-strong);
+    font-size: 12.5px;
+    color: var(--ink-sub);
+    text-align: left;
+    transition: all 0.14s;
+  }
+
+  .starter-chip:hover {
+    background: var(--forest-soft);
+    border-color: #B4D7C5;
+    color: var(--forest-dark);
+  }
+
+  /* AI Chat Bubble Box */
+  .ai-chat-panel {
+    background: #F4F9F6;
+    border: 1px solid #CCE2D5;
+    border-radius: var(--radius-md);
+    padding: 14px;
+    margin-top: 12px;
+  }
+
+  .ai-chat-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+  }
+
+  .ai-bot-title {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-weight: 700;
+    color: var(--forest-dark);
+    font-size: 14px;
+  }
+
+  .chat-bubble {
+    background: #fff;
+    border: 1px solid #DCEBE2;
+    border-radius: 14px;
+    padding: 12px 14px;
+    font-size: 14px;
+    line-height: 1.65;
+    color: var(--ink);
+    margin-bottom: 8px;
+    text-align: left;
+    word-break: keep-all;
+  }
+
+  .chat-bubble.user {
+    background: #E8F3ED;
+    border-color: #C3DFCF;
+    margin-left: 28px;
+    font-size: 13px;
+  }
+
+  .chat-bubble-meta {
+    font-size: 11px;
+    color: var(--ink-muted);
+    margin-bottom: 4px;
+    font-weight: 700;
+  }
+
+  .safety-card {
+    background: var(--danger-soft);
+    border: 1.5px solid #ECAAAA;
+    border-radius: var(--radius-sm);
+    padding: 12px 14px;
+    margin-top: 10px;
+    color: #7D1E1E;
+    font-size: 13.5px;
+    line-height: 1.6;
+  }
+
+  /* Teacher Feedback Box inside Detail Modal */
+  .teacher-note-box {
+    background: #FFF9EE;
+    border: 1.5px solid #F0D9B5;
+    border-radius: var(--radius-md);
+    padding: 14px;
+    margin-top: 12px;
+  }
+
+  .teacher-hand-text {
+    font-family: var(--font-hand);
+    font-size: 19px;
+    line-height: 1.5;
+    color: #5A3D17;
+    margin: 4px 0 0;
+  }
+
+  .comment-item {
+    background: var(--surface-soft);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 9px 12px;
+    font-size: 13.5px;
+  }
+
+  /* Interactive Whiteboard / Big Presentation Mode */
+  .board-present {
+    position: fixed;
+    inset: 0;
+    z-index: 140;
+    background: #FAF8F3;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 24px 32px;
+  }
+
+  .board-present.hidden {
+    display: none;
+  }
+
+  .present-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .present-stage {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px 0;
+    overflow-y: auto;
+  }
+
+  .present-card {
+    width: 100%;
+    max-width: 980px;
+    background: #fff;
+    border-radius: 28px;
+    padding: 36px 42px;
+    box-shadow: var(--shadow-lg);
+    border: 2px solid var(--border);
+  }
+
+  .present-text {
+    font-size: clamp(22px, 3vw, 34px);
+    line-height: 1.6;
+    color: var(--ink);
+    margin: 20px 0;
+    word-break: keep-all;
+    text-align: left;
+  }
+
+  .present-subbox {
+    margin-top: 16px;
+    padding: 16px 20px;
+    border-radius: 16px;
+    font-size: clamp(16px, 1.8vw, 21px);
+    line-height: 1.55;
+  }
+
+  .present-nav {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+
+  /* Toast */
+  .toast-container {
+    position: fixed;
+    bottom: 22px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 200;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    pointer-events: none;
+    width: max-content;
+    max-width: calc(100vw - 32px);
+  }
+
+  .toast {
+    background: #2C2A26;
+    color: #fff;
+    padding: 10px 18px;
+    border-radius: var(--radius-pill);
+    font-size: 13.5px;
+    box-shadow: var(--shadow-md);
+    text-align: center;
+    animation: fadeUp 0.2s ease;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .hidden {
+    display: none !important;
+  }
+
+  /* Print Portfolio Area (Hidden on screen, visible on A4 print) */
+  #printPortfolioArea {
+    display: none;
+  }
+
+  @media print {
+    @page {
+      size: A4 portrait;
+      margin: 12mm;
+    }
+
+    body {
+      background: #fff !important;
+      -webkit-print-color-adjust: exact !important;
+      print-color-adjust: exact !important;
+    }
+
+    .app-header,
+    .app-main,
+    .modal-backdrop,
+    .board-present,
+    .toast-container {
+      display: none !important;
+    }
+
+    #printPortfolioArea {
+      display: block !important;
+      font-family: var(--font-main);
+      color: #2C2A26;
+    }
+
+    .print-header {
+      border: 2px solid #2E6B52;
+      background: #E8F3ED;
+      border-radius: 16px;
+      padding: 16px 20px;
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .print-header h1 {
+      margin: 0;
+      font-size: 20px;
+      color: #21513D;
+    }
+
+    .print-stats-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .print-stat-box {
+      border: 1px solid #D5CBB8;
+      border-radius: 10px;
+      padding: 8px 10px;
+      text-align: center;
+      background: #FAF8F3;
+    }
+
+    .print-col-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .print-col-box {
+      border-radius: 12px;
+      padding: 10px 12px;
+      border: 1.5px solid #D5CBB8;
+      break-inside: avoid;
+      margin-bottom: 4px;
+    }
+
+    .print-entry {
+      background: #fff;
+      border: 1px solid rgba(0, 0, 0, 0.1);
+      border-radius: 8px;
+      padding: 8px 10px;
+      margin-top: 7px;
+      font-size: 12px;
+      line-height: 1.5;
+      break-inside: avoid;
+    }
+
+    .print-footer-sign {
+      margin-top: 16px;
+      border-top: 1.5px dashed #B5A894;
+      padding-top: 10px;
+      display: flex;
+      justify-content: space-between;
+      font-size: 12.5px;
+    }
+  }
+
+  /* Responsive */
+  @media (max-width: 1180px) {
+    .board-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .kpi-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 760px) {
+    .header-inner {
+      padding: 10px 14px;
+    }
+    .nav-bar {
+      padding: 0 14px 10px;
+    }
+    .app-main {
+      padding: 14px 12px 60px;
+    }
+    .brand-text h1 {
+      font-size: 16.5px;
+    }
+    .board-grid {
+      grid-template-columns: 1fr;
+    }
+    .col-jump {
+      display: flex;
+    }
+    .kpi-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .dash-grid,
+    .settings-grid,
+    .cat-select-grid {
+      grid-template-columns: 1fr;
+    }
+    .present-card {
+      padding: 22px 20px;
+    }
+    .board-present {
+      padding: 14px 14px;
+    }
+    .modal-box {
+      padding: 16px;
+    }
+  }
+</style>
+</head>
+<body>
+
+<header class="app-header">
+  <div class="header-inner">
+    <div class="brand" id="brandHomeBtn" title="우리 반 보드로 이동">
+      <div class="brand-mark" aria-hidden="true">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 22v-8"/>
+          <path d="M12 14c-4.5 0-7.5-3-7.5-7 3.5 0 6.5 2 7.5 5 1-3 4-5 7.5-5 0 4-3 7-7.5 7z"/>
+          <path d="M9 22h6"/>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <h1>도덕 배움 숲: 우리 반 프로젝트 기록장</h1>
+        <p class="brand-sub" id="headerSubtitle">2022 개정 도덕과 탐구·실천 누적 기록 패들렛</p>
+      </div>
+    </div>
+
+    <div class="header-actions">
+      <button type="button" class="mode-pill" id="modeToggleBtn" title="교사 모드 전환">
+        <span class="mode-dot"></span>
+        <span id="modePillLabel">학생 모드</span>
+      </button>
+      <button type="button" class="btn btn-soft btn-sm" id="openPresentBtn">
+        <span>전자칠판 크게 보기</span>
+      </button>
+      <button type="button" class="btn btn-primary btn-sm" id="openComposerBtn">
+        <span>+ 기록 남기기</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="nav-bar">
+    <nav class="nav-tabs" aria-label="주요 메뉴">
+      <button type="button" class="nav-tab active" data-view="board">우리 반 보드</button>
+      <button type="button" class="nav-tab" data-view="student">배움 서재</button>
+      <button type="button" class="nav-tab" data-view="dashboard" id="dashboardTab">
+        교사 대시보드
+        <span class="nav-badge hidden" id="pendingNavBadge">0</span>
+      </button>
+    </nav>
+    <div style="display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--ink-sub);" id="activeUnitSummary"></div>
+  </div>
+</header>
+
+<main class="app-main">
+  <!-- View 1: Class 4-Column Board -->
+  <section id="viewBoard">
+    <div id="boardTopNotice"></div>
+
+    <div class="filter-panel">
+      <div class="filter-row">
+        <div class="filter-group">
+          <select class="select-control" id="filterUnit" aria-label="프로젝트 단원 선택"></select>
+          <select class="select-control" id="filterStudent" aria-label="학생 필터"></select>
+          <input type="text" class="input-control" id="filterSearch" placeholder="생각이나 낱말 찾기" aria-label="기록 검색" style="min-width:170px;">
+        </div>
+        <div class="filter-group">
+          <button type="button" class="lens-chip" id="togglePickOnly">수업 나눔 PICK만</button>
+          <button type="button" class="btn btn-secondary btn-xs" id="resetFilterBtn">필터 초기화</button>
+        </div>
+      </div>
+
+      <div class="chip-row" id="lensFilterRow"></div>
+    </div>
+
+    <div class="col-jump" id="mobileColJump"></div>
+
+    <div class="board-grid" id="boardGrid"></div>
+  </section>
+
+  <!-- View 2: Individual Student Library / Personal Growth Space -->
+  <section id="viewStudent" class="hidden">
+    <div class="student-picker" id="studentPicker"></div>
+    <div id="studentProfileBanner"></div>
+
+    <div class="filter-row" style="margin-bottom:14px;">
+      <div class="filter-group">
+        <button type="button" class="btn btn-sm btn-primary" id="studentModeBoardBtn">4유목 누적 보드</button>
+        <button type="button" class="btn btn-sm btn-secondary" id="studentModeTimelineBtn">차시별 성장 타임라인</button>
+      </div>
+      <div class="filter-group">
+        <select class="select-control" id="studentUnitFilter" aria-label="학생 서재 단원 필터"></select>
+        <button type="button" class="btn btn-amber btn-sm" id="printPortfolioBtn">나의 도덕 배움 성장장 A4 인쇄</button>
+      </div>
+    </div>
+
+    <div id="studentContentArea"></div>
+  </section>
+
+  <!-- View 3: Teacher Dashboard & Research Competition Artifacts -->
+  <section id="viewDashboard" class="hidden">
+    <div id="dashboardLockView" class="panel" style="max-width:460px;margin:40px auto;text-align:center;">
+      <div style="font-size:38px;margin-bottom:8px;">🔒</div>
+      <h2 style="margin:0 0 6px;color:var(--forest-dark);">교사 전용 대시보드</h2>
+      <p style="margin:0 0 16px;font-size:13.5px;color:var(--ink-sub);">승인 관리 및 통계 확인을 위해 교사 비밀번호를 입력해 주세요</p>
+      <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
+        <input type="password" inputmode="numeric" maxlength="10" id="dashPinInput" class="input-control" placeholder="비밀번호 (기본 1234)" style="width:170px;text-align:center;">
+        <button type="button" class="btn btn-primary" id="dashPinSubmit">열기</button>
+      </div>
+    </div>
+
+    <div id="dashboardContent" class="hidden">
+      <div class="kpi-grid" id="dashKpiGrid"></div>
+
+      <div class="dash-grid">
+        <div class="panel">
+          <h3 class="panel-title">4개 유목별 누적 기록 분포</h3>
+          <p class="panel-sub">우리 반 전체 기록이 어느 생각 영역에 쌓였는지 한눈에 확인합니다</p>
+          <div class="svg-chart-wrap" id="chartCategory"></div>
+        </div>
+
+        <div class="panel">
+          <h3 class="panel-title">프로젝트 차시별 기록 증가 추이</h3>
+          <p class="panel-sub">단원 차시가 진행되면서 누적 성찰 기록이 어떻게 늘었는지 보여 줍니다</p>
+          <div class="svg-chart-wrap" id="chartTrend"></div>
+        </div>
+      </div>
+
+      <div class="dash-grid">
+        <div class="panel">
+          <h3 class="panel-title">IB 개념안경 활용 분포</h3>
+          <p class="panel-sub">학생들이 질문과 성찰에서 자주 사용한 개념 렌즈입니다</p>
+          <div class="svg-chart-wrap" id="chartLens"></div>
+        </div>
+
+        <div class="panel">
+          <h3 class="panel-title">
+            승인 대기 및 안전 확인 관리함
+            <button type="button" class="btn btn-soft btn-xs" id="approveAllBtn">대기 글 모두 승인</button>
+          </h3>
+          <div id="moderationQueueArea"></div>
+        </div>
+      </div>
+
+      <div class="panel" style="margin-bottom:18px;">
+        <h3 class="panel-title">학생별 참여 및 실천 현황표</h3>
+        <p class="panel-sub">학생 이름을 누르면 해당 학생의 개인 배움 서재로 바로 이동합니다</p>
+        <div class="table-wrap" id="studentSummaryTable"></div>
+      </div>
+
+      <div class="settings-grid">
+        <div class="panel">
+          <h3 class="panel-title">단원 및 차시 관리</h3>
+          <div id="unitListArea" style="display:flex;flex-direction:column;gap:8px;margin-bottom:12px;"></div>
+          <div style="border-top:1px dashed var(--border-strong);padding-top:12px;">
+            <div class="field-group">
+              <label class="field-label" for="newUnitTitle">새 프로젝트 단원 추가</label>
+              <input type="text" id="newUnitTitle" class="input-control" placeholder="예: 자연과 함께 숨 쉬는 우리">
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <input type="number" id="newUnitSessions" class="input-control" min="1" max="12" value="3" style="width:90px;" aria-label="차시 수">
+              <button type="button" class="btn btn-primary btn-sm" id="addUnitBtn">단원 추가</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <h3 class="panel-title">수업 운영 및 안전 설정</h3>
+
+          <div class="toggle-row">
+            <div>
+              <div style="font-size:13.5px;font-weight:700;">교사 승인 후 공유 모드</div>
+              <div style="font-size:12px;color:var(--ink-sub);">켜면 교사가 확인한 뒤 우리 반 보드에 공개됩니다</div>
+            </div>
+            <label class="switch">
+              <input type="checkbox" id="moderationToggle">
+              <span class="slider"></span>
+            </label>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="newPinInput">교사 비밀번호 변경</label>
+            <div style="display:flex;gap:8px;">
+              <input type="password" id="newPinInput" class="input-control" placeholder="새 비밀번호 (4자리 이상)" style="flex:1;">
+              <button type="button" class="btn btn-secondary btn-sm" id="savePinBtn">변경</button>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="geminiKeyInput">선택: 교사 전용 Gemini API 키</label>
+            <div style="display:flex;gap:8px;">
+              <input type="password" id="geminiKeyInput" class="input-control" placeholder="브라우저 localStorage에만 안전 저장" style="flex:1;">
+              <button type="button" class="btn btn-soft btn-sm" id="saveGeminiKeyBtn">저장</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="clearGeminiKeyBtn">삭제</button>
+            </div>
+            <div class="field-hint">키를 넣지 않아도 내장 AI 피드백 엔진이 완벽하게 작동합니다 키는 학생 모드에 절대 노출되지 않습니다</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="settings-grid">
+        <div class="panel">
+          <h3 class="panel-title">연구대회 실증 데이터 내보내기</h3>
+          <p class="panel-sub">실명 가명화 분석 요청과 엑셀 호환 CSV 및 JSON 백업을 지원합니다</p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+            <button type="button" class="btn btn-primary btn-sm" id="exportCsvBtn">CSV 다운로드</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="exportJsonBtn">JSON 백업</button>
+            <label class="btn btn-secondary btn-sm" style="cursor:pointer;">
+              JSON 복원
+              <input type="file" id="importJsonInput" accept=".json,application/json" style="display:none;">
+            </label>
+            <button type="button" class="btn btn-amber btn-sm" id="copyAnalysisPromptBtn">Gemini 수업 분석 요청 복사</button>
+          </div>
+          <button type="button" class="btn btn-soft btn-xs" id="loadSampleBtn">예시 데이터 체험하기</button>
+        </div>
+
+        <div class="panel">
+          <h3 class="panel-title">학생 접속 QR 코드 (학생 모드 전용)</h3>
+          <div class="qr-card">
+            <div class="qr-frame" id="qrSvgBox" aria-label="학생 접속 QR 코드"></div>
+            <div style="flex:1;min-width:190px;">
+              <div style="font-size:13px;font-weight:700;margin-bottom:4px;">수업 시간 바로 접속 주소</div>
+              <div style="font-size:11.5px;color:var(--ink-sub);word-break:break-all;margin-bottom:8px;" id="studentUrlText"></div>
+              <button type="button" class="btn btn-soft btn-sm" id="copyStudentUrlBtn">학생 접속 주소 복사</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- Modal: Composer (Write New Post) -->
+<div class="modal-backdrop hidden" id="composerModal" role="dialog" aria-modal="true" aria-labelledby="composerModalTitle">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h2 id="composerModalTitle">배움 기록 남기기</h2>
+      <button type="button" class="close-btn" data-close="composerModal" aria-label="닫기">×</button>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;">
+      <div class="field-group" style="margin-bottom:0;">
+        <label class="field-label" for="compStudentSelect">작성 학생</label>
+        <select id="compStudentSelect" class="select-control"></select>
+      </div>
+      <div class="field-group" style="margin-bottom:0;">
+        <label class="field-label" for="compNewStudent">새 이름 직접 입력 (선택)</label>
+        <input type="text" id="compNewStudent" class="input-control" placeholder="예: 한지우">
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1.5fr 0.7fr 0.9fr;gap:10px;margin-bottom:12px;">
+      <div class="field-group" style="margin-bottom:0;">
+        <label class="field-label" for="compUnit">프로젝트 단원</label>
+        <select id="compUnit" class="select-control"></select>
+      </div>
+      <div class="field-group" style="margin-bottom:0;">
+        <label class="field-label" for="compSession">차시</label>
+        <select id="compSession" class="select-control"></select>
+      </div>
+      <div class="field-group" style="margin-bottom:0;">
+        <label class="field-label" for="compDate">날짜</label>
+        <input type="date" id="compDate" class="input-control">
+      </div>
+    </div>
+
+    <div class="field-group">
+      <label class="field-label">기록 유목 고르기</label>
+      <div class="cat-select-grid" id="compCatGrid"></div>
+    </div>
+
+    <div class="field-group">
+      <label class="field-label">IB 개념안경 (선택)</label>
+      <div class="chip-row" id="compLensRow"></div>
+    </div>
+
+    <div class="field-group">
+      <label class="field-label">시작 문장 도움</label>
+      <div class="chip-row" id="compStarterRow"></div>
+    </div>
+
+    <div class="field-group">
+      <label class="field-label" for="compText">나의 생각과 배움 기록</label>
+      <textarea id="compText" class="textarea-control" placeholder="오늘 도덕 수업에서 느낀 점이나 생활 속 실천을 편하게 적어 보세요"></textarea>
+      <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--ink-muted);">
+        <span>쉼표 없이도 자연스럽게 읽히도록 정돈해 드려요</span>
+        <span id="compCharCount">0자</span>
+      </div>
+    </div>
+
+    <div class="toggle-row" style="margin-bottom:16px;">
+      <div>
+        <div style="font-size:13.5px;font-weight:700;">배움 도우미 AI 피드백 바로 받기</div>
+        <div style="font-size:12px;color:var(--ink-sub);">내 글에 어울리는 따뜻한 응원과 생각 질문을 즉시 보여 줍니다</div>
+      </div>
+      <label class="switch">
+        <input type="checkbox" id="compWantAi" checked>
+        <span class="slider"></span>
+      </label>
+    </div>
+
+    <div style="display:flex;justify-content:flex-end;gap:8px;">
+      <button type="button" class="btn btn-secondary" data-close="composerModal">취소</button>
+      <button type="button" class="btn btn-primary" id="submitPostBtn">기록 올리기</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Post Detail + Peer Sharing + Teacher Feedback + AI Chatbot -->
+<div class="modal-backdrop hidden" id="detailModal" role="dialog" aria-modal="true">
+  <div class="modal-box wide" id="detailModalBody"></div>
+</div>
+
+<!-- Modal: Teacher PIN Login -->
+<div class="modal-backdrop hidden" id="pinModal" role="dialog" aria-modal="true">
+  <div class="modal-box narrow">
+    <div class="modal-header">
+      <h2>교사 모드 전환</h2>
+      <button type="button" class="close-btn" data-close="pinModal" aria-label="닫기">×</button>
+    </div>
+    <p style="margin:0 0 12px;font-size:13.5px;color:var(--ink-sub);">선생님 비밀번호를 입력하면 승인 관리와 피드백 및 대시보드를 사용할 수 있습니다</p>
+    <div class="field-group">
+      <input type="password" inputmode="numeric" id="pinModalInput" class="input-control" placeholder="기본 비밀번호: 1234" style="text-align:center;font-size:18px;letter-spacing:0.2em;">
+    </div>
+    <div style="display:flex;justify-content:flex-end;gap:8px;">
+      <button type="button" class="btn btn-secondary" data-close="pinModal">취소</button>
+      <button type="button" class="btn btn-primary" id="pinModalConfirm">확인</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: In-page Confirm Dialog -->
+<div class="modal-backdrop hidden" id="confirmModal" role="dialog" aria-modal="true">
+  <div class="modal-box narrow">
+    <div class="modal-header">
+      <h2 id="confirmTitle">확인</h2>
+      <button type="button" class="close-btn" data-close="confirmModal" aria-label="닫기">×</button>
+    </div>
+    <p id="confirmMessage" style="margin:0 0 18px;font-size:14px;color:var(--ink-sub);line-height:1.55;"></p>
+    <div style="display:flex;justify-content:flex-end;gap:8px;">
+      <button type="button" class="btn btn-secondary" data-close="confirmModal">취소</button>
+      <button type="button" class="btn btn-danger" id="confirmOkBtn">확인</button>
+    </div>
+  </div>
+</div>
+
+<!-- Interactive Whiteboard Presentation Overlay -->
+<div class="board-present hidden" id="presentOverlay">
+  <div class="present-top">
+    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+      <span class="tag-pill tag-unit" style="font-size:13px;padding:4px 10px;">전자칠판 나눔 모드</span>
+      <select class="select-control" id="presentSourceSelect" aria-label="발표 대상 선택">
+        <option value="picked">수업 나눔 PICK 모음</option>
+        <option value="all">현재 필터된 전체 기록</option>
+        <option value="느낀점">1 느낀점</option>
+        <option value="알게 된점">2 알게 된점</option>
+        <option value="궁금한점">3 궁금한점</option>
+        <option value="생활에서 실천한점">4 생활에서 실천한점</option>
+      </select>
+      <button type="button" class="btn btn-soft btn-sm" id="presentToggleHintBtn">질문 함께 보기</button>
+    </div>
+    <button type="button" class="btn btn-secondary btn-sm" id="closePresentBtn">나가기 (ESC)</button>
+  </div>
+
+  <div class="present-stage" id="presentStage"></div>
+
+  <div class="present-nav">
+    <button type="button" class="btn btn-secondary" id="presentPrevBtn">이전 기록</button>
+    <span id="presentCounter" style="font-weight:700;color:var(--ink-sub);min-width:74px;text-align:center;">0 / 0</span>
+    <button type="button" class="btn btn-primary" id="presentNextBtn">다음 기록</button>
+  </div>
+</div>
+
+<!-- Print A4 Portfolio Area -->
+<div id="printPortfolioArea"></div>
+
+<!-- Toast Container -->
+<div class="toast-container" id="toastContainer"></div>
+
+<script>
+(function() {
+  'use strict';
+
+  /* =========================================================
+     CONSTANTS & HELPERS
+  ========================================================= */
+  const STORAGE_KEY = 'moral_learning_forest_v2';
+  const TEACHER_KEY_STORAGE = 'moral_learning_forest_gemini_key_v1';
+
+  const CATEGORIES = [
+    { id: '느낀점', num: '1', short: '느낀점', desc: '수업이나 일상을 겪으며 든 마음', accent: '#DF6B4A', soft: '#FFF2EC', border: '#F5C9B6' },
+    { id: '알게 된점', num: '2', short: '알게 된점', desc: '새로 깨달은 도덕적 뜻과 원리', accent: '#2E7FC1', soft: '#ECF5FD', border: '#BEDCF5' },
+    { id: '궁금한점', num: '3', short: '궁금한점', desc: '더 알고 싶고 토의하고 싶은 질문', accent: '#7A52BA', soft: '#F3EEFB', border: '#D5C4EE' },
+    { id: '생활에서 실천한점', num: '4', short: '생활에서 실천한점', desc: '교실과 가정에서 직접 해 본 행동', accent: '#2C8A61', soft: '#EAF7F0', border: '#B8DFCA' }
+  ];
+
+  const LENSES = ['형태', '기능', '인과', '변화', '연결', '관점', '책임'];
+
+  const REACTIONS = [
+    { key: 'warm', label: '따뜻해요', emoji: '💛' },
+    { key: 'learn', label: '배웠어요', emoji: '📘' },
+    { key: 'wonder', label: '궁금해요', emoji: '🤔' },
+    { key: 'cool', label: '멋져요', emoji: '👏' }
+  ];
+
+  const TEACHER_STAMPS = ['칭찬 도장', '생각 쑥쑥', '실천 최고'];
+
+  const PEER_STARTERS = [
+    '그랬구나 나도 비슷하게 생각했어',
+    '네 실천이 정말 멋지다',
+    '나도 그 점이 궁금했는데 같이 찾아보자',
+    '네 이야기를 들으니 마음이 따뜻해져'
+  ];
+
+  const COMPOSER_STARTERS = {
+    '느낀점': [
+      '오늘 친구의 이야기를 들으며 내 마음이',
+      '영상 속 장면을 보면서 나는',
+      '우리 반 활동을 하며 가장 기억에 남은 감정은'
+    ],
+    '알게 된점': [
+      '이번 차시를 통해 새롭게 알게 된 것은',
+      '상대방의 입장에서 생각해 보니',
+      '작은 행동이 큰 변화를 만든다는 점은'
+    ],
+    '궁금한점': [
+      '생활 속에서 이런 상황이 오면 어떻게 해야 할까',
+      '만약 친구와 생각이 다를 때에는',
+      '우리 반이 더 잘 지키려면 무엇이 필요할까'
+    ],
+    '생활에서 실천한점': [
+      '오늘 나는 학교에서 먼저',
+      '집에서 가족에게 마음을 표현하기 위해',
+      '디지털 공간에서 예절을 지키려고 내가 한 일은'
+    ]
+  };
+
+  const AVATAR_COLORS = [
+    { bg: '#FDE4DC', fg: '#9A3F25', emoji: '🌸' },
+    { bg: '#DCEEFB', fg: '#235E8F', emoji: '🐳' },
+    { bg: '#E6DCF7', fg: '#533587', emoji: '🦋' },
+    { bg: '#D8F1E4', fg: '#1F6344', emoji: '🌿' },
+    { bg: '#FEF0C7', fg: '#85580A', emoji: '🌻' },
+    { bg: '#FCE0EE', fg: '#8A2D5C', emoji: '🍓' },
+    { bg: '#E2E8F0', fg: '#334155', emoji: '🐧' }
+  ];
+
+  const SAFETY_KEYWORDS = [
+    '따돌림', '왕따', '폭력', '괴롭힘', '괴롭혀', '자해', '죽고', '죽을래', '무서워', '때려', '맞았어', '협박', '자살', '혼자 있고 싶어'
+  ];
+
+  function stripCommas(str) {
+    if (typeof str !== 'string') return '';
+    return str.replace(/,/g, ' ').replace(/[ ]{2,}/g, ' ').trim();
+  }
+
+  function escapeHtml(str) {
+    return String(str == null ? '' : str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function genId(prefix) {
+    return prefix + '_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
+  }
+
+  function todayStr() {
+    const d = new Date();
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return y + '-' + m + '-' + day;
+  }
+
+  function detectSafety(text) {
+    const clean = String(text || '');
+    const matched = SAFETY_KEYWORDS.filter(k => clean.includes(k));
+    return matched;
+  }
+
+  function showToast(msg) {
+    const wrap = document.getElementById('toastContainer');
+    const el = document.createElement('div');
+    el.className = 'toast';
+    el.textContent = stripCommas(msg);
+    wrap.appendChild(el);
+    setTimeout(() => {
+      el.style.opacity = '0';
+      el.style.transition = 'opacity 0.25s';
+      setTimeout(() => el.remove(), 260);
+    }, 2600);
+  }
+
+  function copyTextSafe(text, successMsg) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(() => {
+        showToast(successMsg || '복사했어요');
+      }).catch(() => fallbackCopy(text, successMsg));
+    } else {
+      fallbackCopy(text, successMsg);
+    }
+  }
+
+  function fallbackCopy(text, successMsg) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.left = '-9999px';
+    document.body.appendChild(ta);
+    ta.select();
+    try {
+      document.execCommand('copy');
+      showToast(successMsg || '복사했어요');
+    } catch (e) {
+      showToast('복사 권한이 없어 직접 선택해 복사해 주세요');
+    }
+    ta.remove();
+  }
+
+  /* =========================================================
+     SMART LOCAL KOREAN MORAL EDUCATION FEEDBACK ENGINE (Layer 1)
+     Weighted multi-intent matching + zero commas + 4 column styles
+  ========================================================= */
+  const MORAL_THEMES = [
+    {
+      id: 'digital',
+      label: '디지털 윤리',
+      keywords: [
+        ['디지털', 3], ['온라인', 3], ['댓글', 3], ['악플', 4], ['가짜뉴스', 4],
+        ['사이버', 4], ['개인정보', 4], ['저작권', 4], ['단톡', 3], ['단톡방', 4],
+        ['채팅', 2], ['스마트폰', 2], ['게임', 2], ['유튜브', 2], ['인터넷', 2],
+        ['게시글', 3], ['비밀번호', 3], ['사진', 1], ['공유', 1], ['출처', 3]
+      ],
+      prompts: {
+        '느낀점': {
+          praise: '화면 너머에도 살아 있는 친구의 마음이 있다는 점을 따뜻하게 느낀 성찰이 참 깊어요',
+          question: '만약 내가 온라인에서 속상한 말을 보게 된다면 가장 먼저 어떤 마음으로 반응하면 좋을까요',
+          tip: '전송 버튼을 누르기 전에 소리 내어 한 번 읽어 보고 따뜻한 말로 다듬어 보세요'
+        },
+        '알게 된점': {
+          praise: '디지털 공간에서 지켜야 할 소중한 약속과 사실 확인의 중요성을 분명하게 깨달았네요',
+          question: '내가 본 정보가 진짜인지 가짜인지 헷갈릴 때 확인할 수 있는 방법은 무엇일까요',
+          tip: '오늘 배운 확인 습관을 떠올리며 출처가 없는 글은 바로 옮기지 않아 보세요'
+        },
+        '궁금한점': {
+          praise: '온라인 세상을 더 안전하고 건강하게 만드는 좋은 질문을 스스로 찾아냈어요',
+          question: '우리 반이 함께 정한 디지털 약속이 잘 지켜지려면 어떤 도움이 있으면 좋을까요',
+          tip: '모둠 친구들과 겪었던 온라인 경험을 나누며 우리 반 해결 카드를 만들어 보세요'
+        },
+        '생활에서 실천한점': {
+          praise: '디지털 예절을 머리로만 알지 않고 직접 행동으로 옮긴 점이 정말 믿음직스러워요',
+          question: '오늘 해 본 디지털 실천 중에서 앞으로도 계속 이어 가고 싶은 약속은 무엇인가요',
+          tip: '하루에 한 번씩 친구의 글에 고운 응원의 한마디를 남겨 보는 습관을 이어 가 보세요'
+        }
+      }
+    },
+    {
+      id: 'family',
+      label: '가족 사랑',
+      keywords: [
+        ['가족', 4], ['부모님', 4], ['엄마', 3], ['아빠', 3], ['할머니', 3],
+        ['할아버지', 3], ['동생', 3], ['언니', 2], ['오빠', 2], ['누나', 2],
+        ['형', 2], ['효도', 4], ['화해', 3], ['집안일', 3], ['설거지', 3],
+        ['신발', 2], ['안마', 3], ['고맙', 2], ['사랑', 2], ['저녁', 1]
+      ],
+      prompts: {
+        '느낀점': {
+          praise: '가족을 향한 고마움과 따뜻한 사랑을 진솔하게 담아낸 글이라 읽는 마음도 환해져요',
+          question: '가족에게 고마웠던 순간을 떠올렸을 때 가장 먼저 건네고 싶은 한마디는 무엇인가요',
+          tip: '오늘 집에 돌아가서 가족의 눈을 바라보며 짧은 감사 인사를 직접 전해 보세요'
+        },
+        '알게 된점': {
+          praise: '가족이 서로를 아끼는 마음이 일상 속 작은 행동과 대화로 이어진다는 점을 잘 발견했어요',
+          question: '가족 구성원이 서로 편하게 마음을 나누려면 어떤 태도가 가장 중요할까요',
+          tip: '가족이 먼저 말 걸어 주기를 기다리지 말고 오늘 나의 하루를 먼저 들려주어 보세요'
+        },
+        '궁금한점': {
+          praise: '가족 관계를 더 따뜻하게 가꾸고 싶은 깊은 마음이 질문 속에 고스란히 담겼어요',
+          question: '가족과 의견이 다를 때 마음을 상하게 하지 않으면서 이야기하는 좋은 방법은 무엇일까요',
+          tip: '내 마음을 말하기 전에 가족의 이야기를 끝까지 들어 주는 연습을 해 보세요'
+        },
+        '생활에서 실천한점': {
+          praise: '가족을 위해 스스로 작은 일을 찾아 실천한 모습이 정말 기특하고 든든해요',
+          question: '그 행동을 했을 때 가족의 표정과 나의 마음은 어떻게 달라졌나요',
+          tip: '일주일 동안 나만의 가족 사랑 약속을 하나 정해 꾸준히 이어 가 보세요'
+        }
+      }
+    },
+    {
+      id: 'friendship',
+      label: '친구 배려와 공감',
+      keywords: [
+        ['친구', 3], ['배려', 4], ['공감', 4], ['경청', 4], ['사과', 3],
+        ['용서', 3], ['나눔', 3], ['양보', 3], ['협동', 3], ['칭찬', 3],
+        ['위로', 3], ['친절', 3], ['인사', 2], ['존중', 3], ['짝', 2],
+        ['모둠', 2], ['소외', 3], ['기다려', 2], ['도와', 2]
+      ],
+      prompts: {
+        '느낀점': {
+          praise: '친구의 마음을 내 마음처럼 헤아리려는 따뜻한 공감력이 글에서 잘 느껴져요',
+          question: '내가 누군가에게 배려를 받았을 때 가장 기분이 좋았던 순간은 언제였나요',
+          tip: '오늘 수업이 끝나고 고마운 친구 한 명에게 진심이 담긴 짧은 인사를 전해 보세요'
+        },
+        '알게 된점': {
+          praise: '서로 존중하고 경청할 때 우리 반이 더 편안하고 행복한 교실이 된다는 원리를 잘 정리했어요',
+          question: '말을 잘 들어 주는 사람과 그렇지 않은 사람의 가장 큰 차이는 무엇이라고 생각하나요',
+          tip: '대화할 때 고개를 끄덕이며 친구가 말을 마칠 때까지 차분히 기다려 보세요'
+        },
+        '궁금한점': {
+          praise: '친구와 더 오래 건강하게 지내기 위한 지혜로운 탐구 질문이에요',
+          question: '친구의 기분이 상했을 때 어떤 말투로 다가가면 마음이 더 쉽게 열릴까요',
+          tip: '혼자 고민하기보다 나도 힘들었던 때를 떠올리며 공감의 첫 문장을 만들어 보세요'
+        },
+        '생활에서 실천한점': {
+          praise: '친구를 위해 기꺼이 손을 내밀고 마음을 쓴 실천이 우리 반을 환하게 빛내 주었어요',
+          question: '작은 배려 하나가 친구와 우리 반 분위기에 어떤 변화를 가져왔나요',
+          tip: '앞으로도 먼저 인사하고 양보하는 따뜻한 모습을 한 걸음씩 이어 가 보세요'
+        }
+      }
+    },
+    {
+      id: 'honesty',
+      label: '정직과 약속',
+      keywords: [
+        ['정직', 4], ['거짓말', 4], ['솔직', 3], ['약속', 4], ['규칙', 3],
+        ['질서', 3], ['양심', 4], ['신뢰', 4], ['책임', 3], ['지키', 2],
+        ['지각', 2], ['시간', 2], ['거스름돈', 3], ['실수', 2], ['맡은', 2]
+      ],
+      prompts: {
+        '느낀점': {
+          praise: '마음속 양심의 소리에 귀를 기울이며 솔직하게 돌아본 용기가 정말 빛나요',
+          question: '솔직하게 말하기 망설여질 때 나에게 힘을 주는 생각은 무엇일까요',
+          tip: '작은 실수라도 숨기지 않고 바로 이야기하면 마음이 훨씬 가벼워진다는 걸 기억해 보세요'
+        },
+        '알게 된점': {
+          praise: '작은 약속을 지키는 일이 서로를 믿게 만드는 단단한 바탕임을 잘 깨달았네요',
+          question: '한 번 깨진 믿음을 다시 쌓으려면 어떤 꾸준한 노력이 필요할까요',
+          tip: '오늘 내가 지킬 수 있는 작은 약속 한 가지를 적어 두고 저녁에 꼭 확인해 보세요'
+        },
+        '궁금한점': {
+          praise: '정직함과 배려 사이에서 고민하는 깊이 있는 도덕적 질문이 참 좋아요',
+          question: '솔직하게 말하는 일이 친구를 다치게 하지 않으려면 어떤 표현을 골라야 할까요',
+          tip: '사실을 정확히 전하되 부드러운 말투로 마음을 함께 담아 보는 연습을 해 보세요'
+        },
+        '생활에서 실천한점': {
+          praise: '누가 보지 않아도 스스로 약속을 지켜 낸 정직한 행동이 정말 멋져요',
+          question: '약속을 지키고 난 뒤에 내 마음속 자부심이 얼마나 커졌는지 돌아보았나요',
+          tip: '내일도 시간 약속이나 교실 규칙 중 한 가지를 골라 끝까지 지켜 보세요'
+        }
+      }
+    },
+    {
+      id: 'rights',
+      label: '인권과 존중',
+      keywords: [
+        ['인권', 4], ['차별', 4], ['편견', 4], ['공정', 4], ['평등', 4],
+        ['다름', 3], ['다르다', 2], ['장애', 3], ['다문화', 3], ['존엄', 4],
+        ['고정관념', 4], ['외모', 2], ['남자', 2], ['여자', 2], ['모두', 1]
+      ],
+      prompts: {
+        '느낀점': {
+          praise: '누구나 소중하게 대우받아야 한다는 따뜻한 시선으로 세상을 바라본 점이 아름다워요',
+          question: '서로 다르기 때문에 오히려 우리 반이 더 풍요로워지는 점은 무엇일까요',
+          tip: '나와 다른 생각이나 모습을 만나면 먼저 궁금해하며 존중하는 마음을 열어 보세요'
+        },
+        '알게 된점': {
+          praise: '차별과 편견이 어디서 시작되는지 짚어 내고 공정의 가치를 잘 이해했어요',
+          question: '우리 주변에서 놓치기 쉬운 작은 차별이나 편견에는 어떤 것이 있을까요',
+          tip: '누군가를 겉모습이나 소문으로 판단하려 할 때 잠시 멈추고 다시 살펴보세요'
+        },
+        '궁금한점': {
+          praise: '모두가 공평하고 편안하게 생활할 수 있는 방법을 탐구하는 훌륭한 질문이에요',
+          question: '다르다는 이유로 어려움을 겪는 친구가 있을 때 우리는 어떻게 함께할 수 있을까요',
+          tip: '친구 한 명 한 명의 강점을 찾아 서로 소개해 주는 활동을 떠올려 보세요'
+        },
+        '생활에서 실천한점': {
+          praise: '다름을 인정하고 존중으로 이어 간 멋진 실천이 우리 반의 좋은 본보기가 되었어요',
+          question: '공정한 태도로 행동했을 때 모둠 분위기가 어떻게 좋아졌나요',
+          tip: '모두의 의견이 골고루 들릴 수 있도록 조용한 친구의 말에도 먼저 귀를 기울여 보세요'
+        }
+      }
+    },
+    {
+      id: 'eco',
+      label: '환경과 생명 보호',
+      keywords: [
+        ['환경', 4], ['지구', 4], ['쓰레기', 3], ['분리배출', 4], ['플라스틱', 3],
+        ['아껴', 2], ['절약', 3], ['전기', 3], ['물', 1], ['동물', 4],
+        ['생명', 4], ['자연', 3], ['나무', 2], ['기후', 4], ['재활용', 4],
+        ['텀블러', 3], ['일회용', 3]
+      ],
+      prompts: {
+        '느낀점': {
+          praise: '자연과 생명을 아끼는 다정한 마음이 글 속에 듬뿍 담겨 있어요',
+          question: '지구나 동물의 입장에서 우리의 하루를 바라본다면 어떤 마음이 들 것 같나요',
+          tip: '오늘 하루 동안 내가 줄일 수 있는 작은 자원 낭비 하나를 찾아보세요'
+        },
+        '알게 된점': {
+          praise: '우리의 작은 생활 습관이 지구 환경과 생명 보호로 연결된다는 점을 잘 알았어요',
+          question: '학교와 가정에서 가장 먼저 바꾸면 효과가 큰 친환경 습관은 무엇일까요',
+          tip: '쓰레기를 버리기 전에 재활용할 수 있는지 한 번 더 확인해 보세요'
+        },
+        '궁금한점': {
+          praise: '지구의 내일을 걱정하고 해결책을 찾는 책임감 있는 질문이에요',
+          question: '우리 반 친구들이 함께 참여할 수 있는 즐거운 환경 캠페인은 무엇이 있을까요',
+          tip: '작은 포스터나 알림 문구로 친구들과 실천 아이디어를 모아 보세요'
+        },
+        '생활에서 실천한점': {
+          praise: '지구와 생명을 지키는 소중한 발걸음을 직접 내디딘 점이 정말 멋져요',
+          question: '그 실천을 매일 이어 가기 위해 기억하기 쉬운 나만의 방법은 무엇인가요',
+          tip: '실천할 때마다 스스로에게 칭찬 도장을 찍으며 즐거운 습관으로 만들어 보세요'
+        }
+      }
+    },
+    {
+      id: 'self',
+      label: '자기 조절과 감정',
+      keywords: [
+        ['감정', 3], ['화', 2], ['짜증', 3], ['참다', 2], ['조절', 4],
+        ['집중', 3], ['계획', 3], ['습관', 3], ['노력', 2], ['용기', 3],
+        ['자신감', 3], ['마음', 1], ['다짐', 3], ['반성', 3], ['호흡', 3],
+        ['차분', 3], ['화내지', 3], ['멈추', 2]
+      ],
+      prompts: {
+        '느낀점': {
+          praise: '내 안의 감정을 솔직하게 알아차리고 차분히 바라본 성찰이 정말 성숙해요',
+          question: '마음이 크게 흔들리거나 답답할 때 나를 가장 잘 달래 주는 방법은 무엇인가요',
+          tip: '화가 올라올 때 천천히 숨을 세 번 들이쉬고 내쉬며 잠시 멈추어 보세요'
+        },
+        '알게 된점': {
+          praise: '감정을 무조건 누르기보다 건강하게 표현하고 조절하는 힘을 잘 깨달았네요',
+          question: '나를 화나게 하는 상황에서도 차분한 말로 마음을 전하려면 어떤 표현이 좋을까요',
+          tip: '네 탓이라는 말 대신 나는 이래서 속상해라고 나의 마음으로 말해 보세요'
+        },
+        '궁금한점': {
+          praise: '스스로를 더 잘 돌보고 성장하고 싶은 마음이 담긴 귀한 질문이에요',
+          question: '좋은 습관이 중간에 흔들릴 때 다시 일어설 수 있는 나만의 응원 문장은 무엇일까요',
+          tip: '완벽하지 않아도 어제보다 한 걸음 나아간 점을 먼저 칭찬해 주세요'
+        },
+        '생활에서 실천한점': {
+          praise: '감정과 행동을 스스로 조절하며 해낸 경험이 큰 힘이 될 거예요',
+          question: '스스로 마음을 다스린 뒤에 어떤 점이 가장 뿌듯했나요',
+          tip: '다음에도 마음이 급해질 때 오늘 성공했던 방법을 떠올리며 다시 해 보세요'
+        }
+      }
+    }
+  ];
+
+  const LENS_ENCOURAGEMENT = {
+    '형태': '모습과 특징을 꼼꼼히 살핀 시선이 좋아요',
+    '기능': '역할과 쓰임을 정확히 짚어 낸 생각이 돋보여요',
+    '인과': '원인과 결과의 흐름을 깊이 이어 보았네요',
+    '변화': '시간과 행동에 따른 변화를 잘 포착했어요',
+    '연결': '나와 주변을 따뜻한 관계로 연결해 주었어요',
+    '관점': '다른 사람의 입장에서 바라본 시각이 훌륭해요',
+    '책임': '나의 몫을 스스로 챙기는 태도가 믿음직스러워요'
+  };
+
+  const DEFAULT_BY_CAT = {
+    '느낀점': {
+      praise: '수업에서 느낀 감정을 꾸밈없이 진솔하게 표현해 주어서 마음이 따뜻하게 다가와요',
+      question: '오늘 가장 크게 마음속에 남았던 순간은 언제였고 그 까닭은 무엇인가요',
+      tip: '그 감정을 떠올리며 오늘 주변 사람에게 따뜻한 말 한마디를 건네 보세요'
+    },
+    '알게 된점': {
+      praise: '배운 내용을 자기만의 말로 정리하면서 생각이 한 뼘 더 자라났어요',
+      question: '오늘 알게 된 내용을 우리 반 생활에 바로 적용한다면 어떤 모습일까요',
+      tip: '핵심 낱말 두 가지를 떠올려 친구나 가족에게 짧게 설명해 보세요'
+    },
+    '궁금한점': {
+      praise: '당연하게 지나칠 수 있는 일에 좋은 물음표를 던진 탐구 자세가 멋져요',
+      question: '이 질문의 답을 찾기 위해 가장 먼저 살펴보고 싶은 단서는 무엇인가요',
+      tip: '다음 수업 때 친구들과 이 질문을 함께 나누며 여러 생각을 비교해 보세요'
+    },
+    '생활에서 실천한점': {
+      praise: '배움을 실제 생활 속 행동으로 옮겨 본 소중한 기록이라 정말 반가워요',
+      question: '직접 해 보면서 느낀 점과 다음번에 더 잘 해 보고 싶은 점은 무엇인가요',
+      tip: '내일도 같은 약속을 한 번 더 실천하며 나만의 좋은 습관으로 키워 보세요'
+    }
+  };
+
+  function scoreTheme(text) {
+    let bestTheme = null;
+    let bestScore = 0;
+    const clean = String(text || '');
+    for (const theme of MORAL_THEMES) {
+      let score = 0;
+      for (const [kw, weight] of theme.keywords) {
+        if (clean.includes(kw)) score += weight;
+      }
+      if (score > bestScore) {
+        bestScore = score;
+        bestTheme = theme;
+      }
+    }
+    return bestScore >= 2 ? bestTheme : null;
+  }
+
+  function generateLocalAiFeedback(post) {
+    const text = String(post.text || '');
+    const cat = post.category || '느낀점';
+    const safetyHits = detectSafety(text);
+
+    if (safetyHits.length > 0) {
+      const msg = [
+        '어려운 마음을 혼자 품지 않고 용기 있게 적어 주어서 정말 고마워요',
+        '너의 안전과 마음이 무엇보다 가장 소중하니까 선생님이나 믿을 수 있는 어른께 꼭 바로 이야기해 보아요',
+        '언제든 학교폭력 상담전화 117이나 청소년 전화 1388에서도 너의 이야기를 따뜻하게 들어 준답니다'
+      ].join(' ');
+      return {
+        theme: '안전 보호 안내',
+        text: stripCommas(msg),
+        question: stripCommas('지금 당장 마음이 편안해지도록 선생님이 어떤 도움을 드리면 좋을까요'),
+        tip: stripCommas('혼자 해결하려 애쓰지 말고 바로 담임 선생님과 안전한 곳에서 이야기를 나누어 보세요'),
+        source: 'local',
+        safety: true
+      };
+    }
+
+    const theme = scoreTheme(text);
+    const tpl = theme ? (theme.prompts[cat] || DEFAULT_BY_CAT[cat]) : DEFAULT_BY_CAT[cat];
+    const lensLine = post.lens && LENS_ENCOURAGEMENT[post.lens] ? ' ' + LENS_ENCOURAGEMENT[post.lens] : '';
+    const extraCue = text.length >= 60
+      ? ' 생각의 까닭까지 차근차근 풀어 써 주어서 이야기가 훨씬 생생해요'
+      : '';
+
+    const summary = stripCommas(tpl.praise + lensLine + extraCue);
+    const question = stripCommas(tpl.question);
+    const tip = stripCommas(tpl.tip);
+    return {
+      theme: theme ? theme.label : '도덕 성찰',
+      text: stripCommas(summary + ' 다음 생각 질문: ' + question + ' 실천 도움: ' + tip),
+      question: question,
+      tip: tip,
+      source: 'local',
+      safety: false
+    };
+  }
+
+  function generateChatFollowUp(post, intentKey) {
+    const theme = scoreTheme(post.text || '');
+    const label = theme ? theme.label : '우리 반 도덕 약속';
+    if (intentKey === 'practice') {
+      if (theme && theme.id === 'digital') {
+        return stripCommas('1 글이나 댓글을 쓰기 전에 3초 멈추기 2 상대 표정을 떠올려 부드러운 말 고르기 3 출처가 불분명한 정보는 공유 멈추기 중 오늘 한 가지를 골라 실천해 보세요');
+      }
+      if (theme && theme.id === 'family') {
+        return stripCommas('오늘 저녁에 눈 맞추며 고마워요라고 먼저 인사하거나 신발을 가지런히 정리하는 것처럼 1분 안에 끝낼 수 있는 작은 가족 사랑 실천부터 시작해 보세요');
+      }
+      if (theme && theme.id === 'eco') {
+        return stripCommas('빈 교실 불 끄기나 물 컵 아껴 쓰기처럼 오늘 당장 학교에서 해 볼 수 있는 실천 하나를 정해 친구와 함께 인증해 보세요');
+      }
+      return stripCommas(label + '을 위해 오늘 할 수 있는 아주 작은 행동 하나를 정해 보세요 말투를 한 번 부드럽게 바꾸거나 먼저 인사하는 것처럼 쉬운 일부터 시작하면 오래 이어 갈 수 있어요');
+    }
+    if (intentKey === 'question') {
+      if (theme && theme.id === 'friendship') {
+        return stripCommas('만약 내가 먼저 양보했는데도 친구가 고마워하지 않는다면 나는 어떤 마음으로 대할 수 있을까요 모둠 친구와 생각을 나누어 보세요');
+      }
+      if (theme && theme.id === 'honesty') {
+        return stripCommas('약속을 지키는 일이 나에게 조금 불리하게 느껴질 때도 끝까지 지키려는 까닭은 무엇일까요');
+      }
+      if (theme && theme.id === 'rights') {
+        return stripCommas('우리 반 모든 친구가 기분 좋게 참여하려면 놀이 규칙이나 대화 규칙을 어떻게 바꾸면 좋을까요');
+      }
+      return stripCommas('오늘의 기록을 일주일 뒤의 내가 다시 읽는다면 어떤 점이 가장 성장했다고 말하고 싶을까요');
+    }
+    return stripCommas('마음이 담긴 기록을 꾸준히 남기는 것만으로도 너의 도덕 숲은 무럭무럭 자라고 있어요 오늘도 용기 있게 생각하고 실천한 너를 진심으로 응원해요');
+  }
+
+  /* =========================================================
+     DEFAULT SAMPLE DATA (Zero commas! Rich realistic data!)
+  ========================================================= */
+  function createDefaultState() {
+    return {
+      settings: {
+        teacherPin: '1234',
+        moderationRequired: true,
+        activeUnitId: 'u1'
+      },
+      units: [
+        { id: 'u1', title: '디지털 세상에서 살아가기', sessions: 3 },
+        { id: 'u2', title: '마음으로 잇는 가족', sessions: 2 },
+        { id: 'u3', title: '존중과 배려의 교실', sessions: 3 }
+      ],
+      students: [],
+      posts: []
+    };
+  }
+
+  function createSampleState() {
+    const units = [
+      { id: 'u1', title: '디지털 세상에서 살아가기', sessions: 3 },
+      { id: 'u2', title: '마음으로 잇는 가족', sessions: 2 },
+      { id: 'u3', title: '존중과 배려의 교실', sessions: 3 }
+    ];
+
+    const students = [
+      { id: 's1', name: '김서연', avatarIdx: 0 },
+      { id: 's2', name: '박지훈', avatarIdx: 1 },
+      { id: 's3', name: '이민지', avatarIdx: 2 },
+      { id: 's4', name: '정우진', avatarIdx: 3 },
+      { id: 's5', name: '최하은', avatarIdx: 4 }
+    ];
+
+    const rawPosts = [
+      {
+        id: 'p1', studentId: 's1', unitId: 'u1', session: 1, date: '2026-12-10',
+        category: '느낀점', lens: '관점',
+        text: '단톡방에서 장난으로 쓴 짧은 댓글 하나가 친구 마음을 크게 다치게 할 수 있다는 걸 떠올리니 가슴이 철렁했다 화면 너머에도 똑같이 느끼는 사람이 있다는 걸 꼭 기억하고 싶다',
+        status: 'approved', picked: true,
+        stamps: ['칭찬 도장', '생각 쑥쑥'],
+        teacherNote: '상대방의 마음을 자기 일처럼 헤아린 따뜻한 성찰이 정말 돋보였어',
+        reactions: { warm: ['s2', 's3', 's5'], learn: ['s4'], wonder: [], cool: ['s2'] },
+        comments: [
+          { id: 'c1', author: '이민지', text: '그랬구나 나도 비슷하게 생각했어 앞으로 더 조심해야겠다' }
+        ]
+      },
+      {
+        id: 'p2', studentId: 's2', unitId: 'u1', session: 1, date: '2026-12-10',
+        category: '알게 된점', lens: '기능',
+        text: '유튜브나 온라인 글에 올라온 소식 중에는 사실을 확인하지 않고 만든 가짜뉴스가 많다는 걸 알게 되었다 친구에게 보내기 전에 믿을 만한 출처인지 두 번 확인하는 습관이 중요하다',
+        status: 'approved', picked: false,
+        stamps: ['생각 쑥쑥'],
+        teacherNote: '출처를 확인하는 똑똑한 디지털 시민의 태도를 잘 정리해 주었네',
+        reactions: { warm: [], learn: ['s1', 's3', 's4'], wonder: ['s5'], cool: [] },
+        comments: [
+          { id: 'c2', author: '정우진', text: '나도 출처 확인하는 방법을 더 잘 익혀야겠어' }
+        ]
+      },
+      {
+        id: 'p3', studentId: 's3', unitId: 'u1', session: 2, date: '2026-12-14',
+        category: '궁금한점', lens: '책임',
+        text: '게임 채팅에서 누군가 먼저 나쁜 말을 쓰며 화를 낼 때 똑같이 화내지 않고 슬기롭게 멈추게 하는 말은 무엇일까 우리 반만의 대응 약속을 함께 정해 보고 싶다',
+        status: 'approved', picked: true,
+        stamps: ['생각 쑥쑥'],
+        teacherNote: '다음 차시 모둠 토의 주제로 딱 어울리는 멋진 질문이야 고마워',
+        reactions: { warm: ['s1'], learn: [], wonder: ['s1', 's2', 's4', 's5'], cool: ['s2'] },
+        comments: [
+          { id: 'c3', author: '최하은', text: '나도 그 점이 궁금했는데 같이 찾아보자' }
+        ]
+      },
+      {
+        id: 'p4', studentId: 's4', unitId: 'u1', session: 2, date: '2026-12-14',
+        category: '생활에서 실천한점', lens: '변화',
+        text: '오늘 모둠 온라인 게시판을 쓸 때 글 올리기 전에 소리 내어 한 번 읽었다 장난처럼 보일 수 있는 말을 따뜻한 응원 문장으로 고쳐서 올렸더니 친구가 웃으며 고맙다고 말해 주었다',
+        status: 'approved', picked: true,
+        stamps: ['실천 최고', '칭찬 도장'],
+        teacherNote: '배운 내용을 바로 생활 속 행동으로 옮긴 점이 정말 믿음직스러워',
+        reactions: { warm: ['s1', 's3'], learn: ['s2'], wonder: [], cool: ['s1', 's3', 's5'] },
+        comments: [
+          { id: 'c4', author: '김서연', text: '네 실천이 정말 멋지다 나도 따라 해 볼래' }
+        ]
+      },
+      {
+        id: 'p5', studentId: 's5', unitId: 'u1', session: 3, date: '2026-12-17',
+        category: '알게 된점', lens: '인과',
+        text: '친구 사진을 허락 없이 올리면 개인정보가 퍼져서 친구가 불편해질 수 있다는 원인과 결과를 알았다 사진을 올릴 때는 꼭 먼저 물어보는 게 진짜 배려다',
+        status: 'approved', picked: false,
+        stamps: ['칭찬 도장'],
+        teacherNote: '인과 관계로 설명해 주니까 친구들도 한눈에 이해하기 쉬웠어',
+        reactions: { warm: ['s2'], learn: ['s1', 's2', 's4'], wonder: [], cool: ['s3'] },
+        comments: []
+      },
+      {
+        id: 'p6', studentId: 's2', unitId: 'u1', session: 3, date: '2026-12-17',
+        category: '생활에서 실천한점', lens: '책임',
+        text: '숙제 자료를 찾을 때 다른 사람이 만든 글과 그림을 내 것처럼 쓰지 않고 맨 아래에 출처를 적었다 처음에는 번거로웠지만 다 쓰고 나니 마음이 떳떳했다',
+        status: 'approved', picked: false,
+        stamps: ['실천 최고'],
+        teacherNote: '저작권을 지키는 정직한 습관을 스스로 만들어 가고 있구나',
+        reactions: { warm: [], learn: ['s1', 's3'], wonder: [], cool: ['s4', 's5'] },
+        comments: []
+      },
+      {
+        id: 'p7', studentId: 's1', unitId: 'u1', session: 3, date: '2026-12-18',
+        category: '궁금한점', lens: '연결',
+        text: 'AI가 그린 그림이나 써 준 문장은 누가 만든 것으로 존중해야 할까 앞으로 우리가 디지털 도구를 올바르게 쓰려면 어떤 기준이 더 필요할지 궁금하다',
+        status: 'approved', picked: false,
+        stamps: ['생각 쑥쑥'],
+        teacherNote: '시대에 꼭 맞는 깊은 탐구 질문이네 함께 자료를 찾아보자',
+        reactions: { warm: [], learn: ['s2'], wonder: ['s2', 's3', 's4'], cool: ['s5'] },
+        comments: []
+      },
+      {
+        id: 'p8', studentId: 's3', unitId: 'u2', session: 1, date: '2026-12-21',
+        category: '느낀점', lens: '연결',
+        text: '매일 당연하게 먹던 저녁밥이 엄마 아빠가 퇴근하고 지친 몸으로 차려 주신 사랑이라는 걸 떠올리니 코끝이 찡하고 고마운 마음이 크게 차올랐다',
+        status: 'approved', picked: true,
+        stamps: ['칭찬 도장'],
+        teacherNote: '일상 속 감사를 마음으로 깊게 발견한 글이라 참 따뜻하다',
+        reactions: { warm: ['s1', 's2', 's4', 's5'], learn: [], wonder: [], cool: ['s1'] },
+        comments: [
+          { id: 'c5', author: '최하은', text: '네 이야기를 들으니 마음이 따뜻해져' }
+        ]
+      },
+      {
+        id: 'p9', studentId: 's4', unitId: 'u2', session: 1, date: '2026-12-21',
+        category: '생활에서 실천한점', lens: '책임',
+        text: '오늘 집에 가자마자 아무도 시키지 않았는데 현관 신발을 가지런히 정리하고 할머니께 어깨 안마를 해 드렸다 할머니가 활짝 웃으셔서 나도 덩달아 기분이 좋았다',
+        status: 'approved', picked: false,
+        stamps: ['실천 최고'],
+        teacherNote: '스스로 찾아서 한 효도 실천이라 더 값지고 기특하네',
+        reactions: { warm: ['s1', 's3', 's5'], learn: [], wonder: [], cool: ['s2', 's3', 's5'] },
+        comments: [
+          { id: 'c6', author: '박지훈', text: '네 실천이 정말 멋지다 나도 오늘 신발 정리해 볼래' }
+        ]
+      },
+      {
+        id: 'p10', studentId: 's5', unitId: 'u2', session: 1, date: '2026-12-22',
+        category: '알게 된점', lens: '형태',
+        text: '효도는 거창한 선물이 아니라 웃으며 인사하기와 내 방 스스로 치우기처럼 매일 할 수 있는 작은 마음 표현이라는 걸 새롭게 깨달았다',
+        status: 'approved', picked: false,
+        stamps: ['생각 쑥쑥'],
+        teacherNote: '효도의 의미를 자기 생활에 맞게 아주 쉽게 잘 풀어 주었구나',
+        reactions: { warm: ['s1'], learn: ['s2', 's3', 's4'], wonder: [], cool: [] },
+        comments: []
+      },
+      {
+        id: 'p11', studentId: 's2', unitId: 'u2', session: 2, date: '2026-12-24',
+        category: '느낀점', lens: '변화',
+        text: '동생과 장난감 때문에 다투고 먼저 미안하다고 말하기가 부끄러웠는데 사과하고 나니 내 마음속 불편했던 응어리가 눈 녹듯 사라졌다',
+        status: 'approved', picked: false,
+        stamps: ['칭찬 도장'],
+        teacherNote: '먼저 손을 내미는 용기가 정말 멋져 마음도 한 뼘 더 자랐을 거야',
+        reactions: { warm: ['s1', 's3', 's4'], learn: [], wonder: [], cool: ['s5'] },
+        comments: []
+      },
+      {
+        id: 'p12', studentId: 's1', unitId: 'u2', session: 2, date: '2026-12-24',
+        category: '생활에서 실천한점', lens: '연결',
+        text: '저녁 식사 시간에 휴대폰을 내려놓고 가족과 오늘 학교에서 재미있었던 일을 번갈아 이야기했다 전보다 웃음소리가 훨씬 많아졌다',
+        status: 'approved', picked: false,
+        stamps: ['실천 최고'],
+        teacherNote: '디지털 배움과 가족 사랑을 하나로 멋지게 연결해 주었구나',
+        reactions: { warm: ['s2', 's3'], learn: ['s4'], wonder: [], cool: ['s2', 's4', 's5'] },
+        comments: []
+      },
+      {
+        id: 'p13', studentId: 's5', unitId: 'u2', session: 2, date: '2026-12-26',
+        category: '궁금한점', lens: '관점',
+        text: '부모님이 바쁘셔서 같이 놀 시간이 적을 때 서운한 마음을 짜증 대신 어떤 말로 표현하면 서로 기분이 좋아질까',
+        status: 'approved', picked: false,
+        stamps: ['생각 쑥쑥'],
+        teacherNote: '서로의 입장을 생각하며 소통하려는 따뜻한 질문이네',
+        reactions: { warm: ['s3'], learn: [], wonder: ['s1', 's2', 's3'], cool: [] },
+        comments: []
+      },
+      {
+        id: 'p14', studentId: 's4', unitId: 'u2', session: 2, date: '2026-12-28',
+        category: '느낀점', lens: '변화',
+        text: '가족에게 고마운 일을 하루에 한 가지씩 적어 보니 내가 얼마나 많은 사랑을 받으며 자라고 있는지 새삼스럽게 느껴졌다',
+        status: 'pending', picked: false,
+        stamps: [],
+        teacherNote: '',
+        reactions: { warm: [], learn: [], wonder: [], cool: [] },
+        comments: []
+      }
+    ];
+
+    const posts = rawPosts.map(p => ({
+      id: p.id,
+      studentId: p.studentId,
+      unitId: p.unitId,
+      session: p.session,
+      date: p.date,
+      category: p.category,
+      lens: p.lens,
+      text: stripCommas(p.text),
+      status: p.status,
+      picked: p.picked,
+      stamps: p.stamps,
+      teacherNote: stripCommas(p.teacherNote),
+      reactions: p.reactions,
+      comments: p.comments.map(c => ({ id: c.id, author: c.author, text: stripCommas(c.text) })),
+      safetyFlags: detectSafety(p.text),
+      aiFeedback: generateLocalAiFeedback(p),
+      chatHistory: []
+    }));
+
+    return {
+      settings: {
+        teacherPin: '1234',
+        moderationRequired: true,
+        activeUnitId: 'u1'
+      },
+      units: units,
+      students: students,
+      posts: posts
+    };
+  }
+
+  /* =========================================================
+     STATE MANAGEMENT
+  ========================================================= */
+  let state = loadState();
+  let ui = {
+    view: 'board', // 'board' | 'student' | 'dashboard'
+    isTeacher: false,
+    currentStudentId: '',
+    studentSubMode: 'board', // 'board' | 'timeline'
+    studentUnitFilter: 'all',
+    filterUnit: 'all',
+    filterStudent: 'all',
+    filterLens: 'all',
+    filterSearch: '',
+    pickOnly: false,
+    composerCat: '느낀점',
+    composerLens: '',
+    detailPostId: null,
+    presentSource: 'picked',
+    presentIdx: 0,
+    presentShowHint: true
+  };
+
+  let confirmCallback = null;
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && Array.isArray(parsed.units) && Array.isArray(parsed.students) && Array.isArray(parsed.posts)) {
+          return parsed;
+        }
+      }
+    } catch (e) {
+      // fallback to default
+    }
+    return createDefaultState();
+  }
+
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch (e) {
+      // storage unavailable in restricted iframe
+    }
+  }
+
+  function getGeminiKey() {
+    try {
+      return localStorage.getItem(TEACHER_KEY_STORAGE) || '';
+    } catch (e) {
+      return '';
+    }
+  }
+
+  function setGeminiKey(key) {
+    try {
+      if (key) localStorage.setItem(TEACHER_KEY_STORAGE, key);
+      else localStorage.removeItem(TEACHER_KEY_STORAGE);
+    } catch (e) {}
+  }
+
+  function getStudentById(id) {
+    return state.students.find(s => s.id === id) || { id: id || '', name: '우리 반 친구', avatarIdx: 0 };
+  }
+
+  function getUnitById(id) {
+    return state.units.find(u => u.id === id) || { id: id, title: '기타 단원', sessions: 3 };
+  }
+
+  function getAvatarHtml(student, large) {
+    const info = AVATAR_COLORS[Math.abs(student.avatarIdx || 0) % AVATAR_COLORS.length];
+    return '<span class="avatar' + (large ? ' avatar-lg' : '') + '" style="background:' + info.bg + ';color:' + info.fg + ';" aria-hidden="true">' + info.emoji + '</span>';
+  }
+
+  /* =========================================================
+     REAL PURE-JS QR CODE GENERATOR (SVG, ISO/IEC 18004 Byte Mode)
+     Supports Versions 1 to 6, Error Correction Level L (up to 134 bytes)
+  ========================================================= */
+  const QRGen = (function() {
+    // GF(256) exp & log tables (poly 0x11d)
+    const EXP = new Uint8Array(512);
+    const LOG = new Uint8Array(256);
+    let x = 1;
+    for (let i = 0; i < 255; i++) {
+      EXP[i] = x;
+      LOG[x] = i;
+      x <<= 1;
+      if (x & 0x100) x ^= 0x11d;
+    }
+    for (let i = 255; i < 512; i++) EXP[i] = EXP[i - 255];
+
+    function gfMul(a, b) {
+      return a && b ? EXP[LOG[a] + LOG[b]] : 0;
+    }
+
+    function rsGenPoly(deg) {
+      let poly = [1];
+      for (let i = 0; i < deg; i++) {
+        const next = new Array(poly.length + 1).fill(0);
+        for (let j = 0; j < poly.length; j++) {
+          next[j] ^= poly[j];
+          next[j + 1] ^= gfMul(poly[j], EXP[i]);
+        }
+        poly = next;
+      }
+      return poly;
+    }
+
+    function rsEncode(data, ecLen) {
+      const gen = rsGenPoly(ecLen);
+      const res = new Uint8Array(ecLen);
+      for (let i = 0; i < data.length; i++) {
+        const factor = data[i] ^ res[0];
+        res.copyWithin(0, 1);
+        res[ecLen - 1] = 0;
+        for (let j = 0; j < ecLen; j++) {
+          res[j] ^= gfMul(gen[j + 1], factor);
+        }
+      }
+      return res;
+    }
+
+    // Version specs for EC Level L: [size, dataBytes, ecBytesPerBlock, numBlocks, alignPositions]
+    const VER_L = [
+      null,
+      [21, 19, 7, 1, []],
+      [25, 34, 10, 1, [6, 18]],
+      [29, 55, 15, 1, [6, 22]],
+      [33, 80, 20, 1, [6, 26]],
+      [37, 108, 26, 1, [6, 30]],
+      [41, 136, 18, 2, [6, 34]]
+    ];
+
+    function utf8Bytes(str) {
+      const out = [];
+      for (let i = 0; i < str.length; i++) {
+        let c = str.charCodeAt(i);
+        if (c < 0x80) out.push(c);
+        else if (c < 0x800) {
+          out.push(0xc0 | (c >> 6), 0x80 | (c & 0x3f));
+        } else {
+          out.push(0xe0 | (c >> 12), 0x80 | ((c >> 6) & 0x3f), 0x80 | (c & 0x3f));
+        }
+      }
+      return out;
+    }
+
+    function toSvg(text) {
+      const bytes = utf8Bytes(text);
+      let ver = 1;
+      while (ver <= 6 && bytes.length + 2 > VER_L[ver][1]) ver++;
+      if (ver > 6) {
+        // Fallback truncated notice badge if URL is extremely long
+        return '<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg"><rect width="120" height="120" fill="#fff"/><text x="60" y="56" text-anchor="middle" font-size="11" fill="#2E6B52" font-weight="bold">주소가 길어요</text><text x="60" y="74" text-anchor="middle" font-size="10" fill="#666">아래 버튼으로 복사</text></svg>';
+      }
+      const spec = VER_L[ver];
+      const size = spec[0];
+      const totalData = spec[1];
+      const ecLen = spec[2];
+      const blocks = spec[3];
+      const aligns = spec[4];
+
+      // Build bit stream: Byte mode 0100 + 8-bit length + data + terminator
+      const bits = [];
+      const pushBits = (val, n) => {
+        for (let i = n - 1; i >= 0; i--) bits.push((val >>> i) & 1);
+      };
+      pushBits(4, 4);
+      pushBits(bytes.length, 8);
+      for (const b of bytes) pushBits(b, 8);
+      pushBits(0, Math.min(4, totalData * 8 - bits.length));
+      while (bits.length % 8 !== 0) bits.push(0);
+
+      const dataCodewords = [];
+      for (let i = 0; i < bits.length; i += 8) {
+        let v = 0;
+        for (let j = 0; j < 8; j++) v = (v << 1) | bits[i + j];
+        dataCodewords.push(v);
+      }
+      const pads = [0xec, 0x11];
+      let pi = 0;
+      while (dataCodewords.length < totalData) {
+        dataCodewords.push(pads[pi++ % 2]);
+      }
+
+      // Split into blocks & compute EC
+      const blkLen = totalData / blocks;
+      const dBlocks = [];
+      const eBlocks = [];
+      for (let b = 0; b < blocks; b++) {
+        const chunk = dataCodewords.slice(b * blkLen, (b + 1) * blkLen);
+        dBlocks.push(chunk);
+        eBlocks.push(Array.from(rsEncode(chunk, ecLen)));
+      }
+      const finalStream = [];
+      for (let i = 0; i < blkLen; i++) for (let b = 0; b < blocks; b++) finalStream.push(dBlocks[b][i]);
+      for (let i = 0; i < ecLen; i++) for (let b = 0; b < blocks; b++) finalStream.push(eBlocks[b][i]);
+
+      // Create matrix
+      const mat = Array.from({ length: size }, () => new Int8Array(size).fill(-1));
+      const func = Array.from({ length: size }, () => new Uint8Array(size));
+
+      const setFunc = (r, c, v) => {
+        if (r >= 0 && r < size && c >= 0 && c < size) {
+          mat[r][c] = v ? 1 : 0;
+          func[r][c] = 1;
+        }
+      };
+
+      const placeFinder = (r0, c0) => {
+        for (let r = -1; r <= 7; r++) {
+          for (let c = -1; c <= 7; c++) {
+            const rr = r0 + r, cc = c0 + c;
+            if (rr < 0 || rr >= size || cc < 0 || cc >= size) continue;
+            const onBorder = r === 0 || r === 6 || c === 0 || c === 6;
+            const inCore = r >= 2 && r <= 4 && c >= 2 && c <= 4;
+            const isGap = r === -1 || r === 7 || c === -1 || c === 7;
+            setFunc(rr, cc, !isGap && (onBorder || inCore));
+          }
+        }
+      };
+      placeFinder(0, 0);
+      placeFinder(0, size - 7);
+      placeFinder(size - 7, 0);
+
+      // Timing
+      for (let i = 8; i < size - 8; i++) {
+        if (!func[6][i]) setFunc(6, i, i % 2 === 0);
+        if (!func[i][6]) setFunc(i, 6, i % 2 === 0);
+      }
+
+      // Alignment patterns
+      for (const r of aligns) {
+        for (const c of aligns) {
+          if (func[r][c]) continue;
+          for (let dr = -2; dr <= 2; dr++) {
+            for (let dc = -2; dc <= 2; dc++) {
+              const edge = Math.abs(dr) === 2 || Math.abs(dc) === 2;
+              const center = dr === 0 && dc === 0;
+              setFunc(r + dr, c + dc, edge || center);
+            }
+          }
+        }
+      }
+
+      // Dark module & reserve format info
+      setFunc(size - 8, 8, 1);
+      for (let i = 0; i < 9; i++) {
+        if (!func[8][i]) setFunc(8, i, 0);
+        if (!func[i][8]) setFunc(i, 8, 0);
+      }
+      for (let i = 0; i < 8; i++) {
+        if (!func[8][size - 1 - i]) setFunc(8, size - 1 - i, 0);
+        if (!func[size - 1 - i][8]) setFunc(size - 1 - i, 8, 0);
+      }
+
+      // Place data bits with zigzag
+      const streamBits = [];
+      for (const byte of finalStream) {
+        for (let i = 7; i >= 0; i--) streamBits.push((byte >>> i) & 1);
+      }
+      let bi = 0;
+      let up = true;
+      for (let col = size - 1; col >= 1; col -= 2) {
+        if (col === 6) col--;
+        for (let step = 0; step < size; step++) {
+          const r = up ? size - 1 - step : step;
+          for (let dc = 0; dc < 2; dc++) {
+            const c = col - dc;
+            if (!func[r][c]) {
+              const bit = bi < streamBits.length ? streamBits[bi++] : 0;
+              // Apply mask 0: (r + c) % 2 == 0
+              mat[r][c] = bit ^ (((r + c) % 2 === 0) ? 1 : 0);
+            }
+          }
+        }
+        up = !up;
+      }
+
+      // Compute format bits for EC Level L (01) and Mask 0 (000) -> 01000
+      const fmtData = (1 << 3) | 0; // 01000
+      let rem = fmtData << 10;
+      const fmtPoly = 0x537;
+      for (let i = 14; i >= 10; i--) {
+        if (rem & (1 << i)) rem ^= fmtPoly << (i - 10);
+      }
+      const fmt = ((fmtData << 10) | rem) ^ 0x5412;
+      const fbit = (i) => (fmt >>> i) & 1;
+
+      // Place format bits
+      for (let i = 0; i <= 5; i++) mat[8][i] = fbit(14 - i);
+      mat[8][7] = fbit(8);
+      mat[8][8] = fbit(7);
+      mat[7][8] = fbit(6);
+      for (let i = 9; i < 15; i++) mat[14 - i][8] = fbit(14 - i);
+
+      for (let i = 0; i < 8; i++) mat[size - 1 - i][8] = fbit(14 - i);
+      for (let i = 0; i < 8; i++) mat[8][size - 8 + i] = fbit(7 - i);
+
+      // Render SVG
+      const margin = 2;
+      const dim = size + margin * 2;
+      let path = '';
+      for (let r = 0; r < size; r++) {
+        for (let c = 0; c < size; c++) {
+          if (mat[r][c] === 1) {
+            path += 'M' + (c + margin) + ',' + (r + margin) + 'h1v1h-1z';
+          }
+        }
+      }
+      return '<svg viewBox="0 0 ' + dim + ' ' + dim + '" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges"><rect width="' + dim + '" height="' + dim + '" fill="#FFFFFF"/><path d="' + path + '" fill="#21513D"/></svg>';
+    }
+
+    return { toSvg: toSvg };
+  })();
+
+  /* =========================================================
+     FILTERING & RENDER HELPERS
+  ========================================================= */
+  function getVisiblePosts(includePendingForTeacher) {
+    return state.posts.filter(p => {
+      if (p.status === 'pending' && !(includePendingForTeacher && ui.isTeacher)) {
+        return false;
+      }
+      if (ui.filterUnit !== 'all' && p.unitId !== ui.filterUnit) return false;
+      if (ui.filterStudent !== 'all' && p.studentId !== ui.filterStudent) return false;
+      if (ui.filterLens !== 'all' && p.lens !== ui.filterLens) return false;
+      if (ui.pickOnly && !p.picked) return false;
+      if (ui.filterSearch.trim()) {
+        const q = ui.filterSearch.trim().toLowerCase();
+        const stName = getStudentById(p.studentId).name.toLowerCase();
+        if (!p.text.toLowerCase().includes(q) && !stName.includes(q) && !(p.lens || '').toLowerCase().includes(q)) {
+          return false;
+        }
+      }
+      return true;
+    }).sort((a, b) => {
+      if (a.picked !== b.picked) return a.picked ? -1 : 1;
+      if (a.date !== b.date) return b.date.localeCompare(a.date);
+      return b.id.localeCompare(a.id);
+    });
+  }
+
+  function renderHeaderState() {
+    const modeBtn = document.getElementById('modeToggleBtn');
+    const modeLabel = document.getElementById('modePillLabel');
+    if (ui.isTeacher) {
+      modeBtn.classList.add('teacher');
+      modeLabel.textContent = '교사 모드 (ON)';
+    } else {
+      modeBtn.classList.remove('teacher');
+      modeLabel.textContent = '학생 모드';
+    }
+
+    const pendingCount = state.posts.filter(p => p.status === 'pending').length;
+    const badge = document.getElementById('pendingNavBadge');
+    if (pendingCount > 0) {
+      badge.textContent = String(pendingCount);
+      badge.classList.remove('hidden');
+    } else {
+      badge.classList.add('hidden');
+    }
+
+    const activeUnit = getUnitById(state.settings.activeUnitId);
+    const totalShared = state.posts.filter(p => p.status === 'approved').length;
+    document.getElementById('activeUnitSummary').textContent =
+      '진행 단원: ' + activeUnit.title + ' · 공유 기록 ' + totalShared + '개';
+
+    document.querySelectorAll('.nav-tab').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.view === ui.view);
+    });
+
+    document.getElementById('viewBoard').classList.toggle('hidden', ui.view !== 'board');
+    document.getElementById('viewStudent').classList.toggle('hidden', ui.view !== 'student');
+    document.getElementById('viewDashboard').classList.toggle('hidden', ui.view !== 'dashboard');
+  }
+
+  /* =========================================================
+     RENDER VIEW 1: 4-COLUMN PADLET BOARD
+  ========================================================= */
+  function renderFilters() {
+    const unitSel = document.getElementById('filterUnit');
+    unitSel.innerHTML = '<option value="all">전체 프로젝트 단원</option>' +
+      state.units.map(u => '<option value="' + escapeHtml(u.id) + '"' + (ui.filterUnit === u.id ? ' selected' : '') + '>' + escapeHtml(u.title) + '</option>').join('');
+
+    const stuSel = document.getElementById('filterStudent');
+    stuSel.innerHTML = '<option value="all">전체 학생</option>' +
+      state.students.map(s => '<option value="' + escapeHtml(s.id) + '"' + (ui.filterStudent === s.id ? ' selected' : '') + '>' + escapeHtml(s.name) + '</option>').join('');
+
+    document.getElementById('filterSearch').value = ui.filterSearch;
+    document.getElementById('togglePickOnly').classList.toggle('active', ui.pickOnly);
+
+    const lensRow = document.getElementById('lensFilterRow');
+    lensRow.innerHTML = '<span class="chip-label">IB 개념안경</span>' +
+      '<button type="button" class="lens-chip' + (ui.filterLens === 'all' ? ' active' : '') + '" data-lens="all">전체</button>' +
+      LENSES.map(l => '<button type="button" class="lens-chip' + (ui.filterLens === l ? ' active' : '') + '" data-lens="' + l + '">' + l + '</button>').join('');
+
+    lensRow.querySelectorAll('.lens-chip').forEach(btn => {
+      btn.addEventListener('click', () => {
+        ui.filterLens = btn.dataset.lens;
+        renderBoard();
+      });
+    });
+  }
+
+  function renderPostCardHtml(post, opts) {
+    const student = getStudentById(post.studentId);
+    const unit = getUnitById(post.unitId);
+    const showUnit = opts && opts.showUnit;
+    const isSafety = post.safetyFlags && post.safetyFlags.length > 0;
+    const hasTeacher = post.teacherNote && post.teacherNote.trim().length > 0;
+    const commentCount = post.comments ? post.comments.length : 0;
+
+    let cardClass = 'post-card';
+    if (post.picked) cardClass += ' picked';
+    if (post.status === 'pending') cardClass += ' pending';
+    if (isSafety && ui.isTeacher) cardClass += ' flagged';
+
+    const badges = [];
+    if (post.picked) badges.push('<span class="tag-pill tag-pick">수업 나눔 PICK</span>');
+    if (post.status === 'pending') badges.push('<span class="tag-pill tag-pending">승인 대기</span>');
+    if (isSafety && ui.isTeacher) badges.push('<span class="tag-pill tag-safety">교사 긴급 확인</span>');
+    if (post.lens) badges.push('<span class="tag-pill tag-lens">' + escapeHtml(post.lens) + '</span>');
+    if (showUnit) badges.push('<span class="tag-pill tag-unit">' + escapeHtml(unit.title) + '</span>');
+    (post.stamps || []).forEach(st => {
+      badges.push('<span class="tag-stamp">' + escapeHtml(st) + '</span>');
+    });
+
+    const reactionHtml = REACTIONS.map(r => {
+      const list = (post.reactions && post.reactions[r.key]) || [];
+      const active = list.includes(ui.currentStudentId);
+      return '<button type="button" class="react-btn' + (active ? ' active' : '') + '" data-react="' + r.key + '" data-post="' + post.id + '" title="' + r.label + '">' +
+        '<span>' + r.emoji + '</span>' +
+        '<span>' + (list.length > 0 ? list.length : r.label) + '</span>' +
+      '</button>';
+    }).join('');
+
+    const aiPreview = post.aiFeedback && post.aiFeedback.question
+      ? '<div class="mini-note ai" data-open-detail="' + post.id + '"><span class="mini-note-label">배움 도우미</span>' + escapeHtml(post.aiFeedback.question) + '</div>'
+      : '';
+
+    const teacherPreview = hasTeacher
+      ? '<div class="mini-note teacher" data-open-detail="' + post.id + '"><span class="mini-note-label">선생님</span>' + escapeHtml(post.teacherNote) + '</div>'
+      : '';
+
+    return '' +
+      '<article class="' + cardClass + '" data-card-id="' + post.id + '">' +
+        '<div class="post-top">' +
+          '<button type="button" class="author-btn" data-open-student="' + student.id + '" title="' + escapeHtml(student.name) + '의 배움 서재 열기">' +
+            getAvatarHtml(student, false) +
+            '<span class="author-meta">' +
+              '<span class="author-name">' + escapeHtml(student.name) + '</span>' +
+              '<span class="post-date">' + post.session + '차시 · ' + escapeHtml(post.date) + '</span>' +
+            '</span>' +
+          '</button>' +
+          '<div style="display:flex;align-items:center;gap:4px;flex-shrink:0;">' +
+            '<button type="button" class="icon-btn" data-present-one="' + post.id + '" title="전자칠판으로 크게 보기">🔍</button>' +
+            (ui.isTeacher ? '<button type="button" class="btn-del-pill" data-delete-post="' + post.id + '" title="이 글 삭제">🗑 삭제</button>' : '') +
+          '</div>' +
+        '</div>' +
+        (badges.length ? '<div class="post-badges">' + badges.join('') + '</div>' : '') +
+        '<p class="post-body" data-open-detail="' + post.id + '">' + escapeHtml(post.text) + '</p>' +
+        ((teacherPreview || aiPreview) ? '<div class="post-feedback-strip">' + teacherPreview + aiPreview + '</div>' : '') +
+        '<div class="post-footer">' +
+          '<div class="reaction-row">' + reactionHtml + '</div>' +
+          '<div class="card-action-btns">' +
+            '<button type="button" class="icon-btn" data-open-detail="' + post.id + '" title="응원 댓글 및 피드백 보기">' +
+              '💬 ' + (commentCount > 0 ? commentCount : '응원') +
+            '</button>' +
+          '</div>' +
+        '</div>' +
+      '</article>';
+  }
+
+  function bindCardEvents(container) {
+    container.querySelectorAll('[data-open-student]').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        ui.currentStudentId = btn.dataset.openStudent;
+        ui.view = 'student';
+        renderAll();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+    });
+
+    container.querySelectorAll('[data-open-detail]').forEach(el => {
+      el.addEventListener('click', () => {
+        openDetailModal(el.dataset.openDetail);
+      });
+    });
+
+    container.querySelectorAll('[data-react]').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        toggleReaction(btn.dataset.post, btn.dataset.react);
+      });
+    });
+
+    container.querySelectorAll('[data-present-one]').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        openPresentSingle(btn.dataset.presentOne);
+      });
+    });
+
+    container.querySelectorAll('[data-delete-post]').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const pid = btn.dataset.deletePost;
+        openConfirm('기록 삭제', '이 글을 정말 삭제할까요', () => {
+          state.posts = state.posts.filter(x => x.id !== pid);
+          saveState();
+          renderAll();
+          showToast('기록을 삭제했어요');
+        });
+      });
+    });
+  }
+
+  function toggleReaction(postId, reactKey) {
+    const post = state.posts.find(p => p.id === postId);
+    if (!post) return;
+    if (!post.reactions) post.reactions = { warm: [], learn: [], wonder: [], cool: [] };
+    if (!post.reactions[reactKey]) post.reactions[reactKey] = [];
+    const arr = post.reactions[reactKey];
+    const who = ui.currentStudentId || 's1';
+    const idx = arr.indexOf(who);
+    if (idx >= 0) arr.splice(idx, 1);
+    else arr.push(who);
+    saveState();
+    renderAll();
+    if (ui.detailPostId === postId) renderDetailModalBody(postId);
+  }
+
+  function renderBoard() {
+    renderFilters();
+
+    const pendingCount = state.posts.filter(p => p.status === 'pending').length;
+    const safetyCount = state.posts.filter(p => p.safetyFlags && p.safetyFlags.length > 0 && p.status !== 'dismissed').length;
+    const noticeArea = document.getElementById('boardTopNotice');
+
+    if (ui.isTeacher && safetyCount > 0) {
+      noticeArea.innerHTML = '<div class="status-banner safety"><div class="status-banner-left"><strong>안전 확인 필요 기록이 ' + safetyCount + '건 있습니다</strong><span>117 또는 1388 안내와 함께 학생의 상태를 바로 살펴 주세요</span></div><button type="button" class="btn btn-danger btn-xs" id="jumpDashSafety">대시보드에서 확인</button></div>';
+      const jb = document.getElementById('jumpDashSafety');
+      if (jb) jb.addEventListener('click', () => { ui.view = 'dashboard'; renderAll(); });
+    } else if (ui.isTeacher && pendingCount > 0) {
+      noticeArea.innerHTML = '<div class="status-banner"><div class="status-banner-left"><span>교사 승인 대기 중인 기록이 <strong>' + pendingCount + '건</strong> 있습니다</span></div><button type="button" class="btn btn-soft btn-xs" id="jumpDashPending">승인 관리 열기</button></div>';
+      const jb = document.getElementById('jumpDashPending');
+      if (jb) jb.addEventListener('click', () => { ui.view = 'dashboard'; renderAll(); });
+    } else if (!ui.isTeacher && state.settings.moderationRequired) {
+      noticeArea.innerHTML = '<div class="status-banner"><div class="status-banner-left"><span>친구들의 이름을 누르면 개인 <strong>배움 서재</strong>로 이동해요 새 기록은 선생님 확인 후 우리 반 보드에 올라가요</span></div><button type="button" class="btn btn-soft btn-xs" id="goMyShelfBtn">배움 서재 보기</button></div>';
+      const gm = document.getElementById('goMyShelfBtn');
+      if (gm) gm.addEventListener('click', () => { ui.view = 'student'; renderAll(); });
+    } else {
+      noticeArea.innerHTML = '';
+    }
+
+    const posts = getVisiblePosts(true);
+    const grid = document.getElementById('boardGrid');
+    const jump = document.getElementById('mobileColJump');
+
+    jump.innerHTML = CATEGORIES.map(c =>
+      '<button type="button" class="lens-chip" data-jump-col="col_' + c.id + '">' + c.num + ' ' + c.short + '</button>'
+    ).join('');
+    jump.querySelectorAll('[data-jump-col]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const el = document.getElementById(btn.dataset.jumpCol);
+        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      });
+    });
+
+    grid.innerHTML = CATEGORIES.map(cat => {
+      const catPosts = posts.filter(p => p.category === cat.id);
+      const cardsHtml = catPosts.length
+        ? catPosts.map(p => renderPostCardHtml(p, { showUnit: ui.filterUnit === 'all' })).join('')
+        : '<div class="empty-col">아직 ' + cat.id + '이 없어요.<br>첫 배움을 남겨보세요!</div>';
+
+      return '' +
+        '<div class="board-col" data-cat="' + cat.id + '" id="col_' + cat.id + '">' +
+          '<div class="col-header">' +
+            '<div>' +
+              '<div class="col-title-wrap">' +
+                '<span class="num-badge">' + cat.num + '</span>' +
+                '<h2 class="col-title">' + cat.id + '</h2>' +
+              '</div>' +
+              '<p class="col-desc">' + cat.desc + '</p>' +
+            '</div>' +
+            '<span class="col-count">' + catPosts.length + '</span>' +
+          '</div>' +
+          '<button type="button" class="col-add-btn" data-quick-add="' + cat.id + '">+ ' + cat.id + ' 쓰기</button>' +
+          cardsHtml +
+        '</div>';
+    }).join('');
+
+    grid.querySelectorAll('[data-quick-add]').forEach(btn => {
+      btn.addEventListener('click', () => openComposerModal(btn.dataset.quickAdd));
+    });
+    bindCardEvents(grid);
+  }
+
+  /* =========================================================
+     RENDER VIEW 2: STUDENT PERSONAL SPACE (배움 서재)
+  ========================================================= */
+  function renderStudentSpace() {
+    const picker = document.getElementById('studentPicker');
+    if (state.students.length === 0) {
+      picker.innerHTML = '';
+      document.getElementById('studentProfileBanner').innerHTML =
+        '<div class="panel" style="text-align:center;padding:42px 20px;">' +
+          '<div style="font-size:40px;margin-bottom:10px;">🌱</div>' +
+          '<h2 style="margin:0 0 8px;color:var(--forest-dark);">아직 배움 서재에 기록한 학생이 없어요</h2>' +
+          '<p style="margin:0 0 18px;font-size:14px;color:var(--ink-sub);">첫 배움 기록을 남기면 학생별 개인 배움 서재가 자동으로 만들어집니다</p>' +
+          '<button type="button" class="btn btn-primary" id="emptySpaceWriteBtn">+ 첫 기록 남기기</button>' +
+        '</div>';
+      document.getElementById('studentContentArea').innerHTML = '';
+      const eb = document.getElementById('emptySpaceWriteBtn');
+      if (eb) eb.addEventListener('click', () => openComposerModal('느낀점'));
+      return;
+    }
+    if (!state.students.some(s => s.id === ui.currentStudentId)) {
+      ui.currentStudentId = state.students[0].id;
+    }
+    picker.innerHTML = state.students.map(s =>
+      '<button type="button" class="student-chip' + (s.id === ui.currentStudentId ? ' active' : '') + '" data-pick-stu="' + s.id + '">' +
+        getAvatarHtml(s, false) +
+        '<span>' + escapeHtml(s.name) + '</span>' +
+      '</button>'
+    ).join('');
+    picker.querySelectorAll('[data-pick-stu]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        ui.currentStudentId = btn.dataset.pickStu;
+        renderStudentSpace();
+      });
+    });
+
+    const student = getStudentById(ui.currentStudentId);
+    const allStuPosts = state.posts.filter(p => p.studentId === student.id && (p.status === 'approved' || ui.isTeacher));
+    const filteredPosts = allStuPosts.filter(p => ui.studentUnitFilter === 'all' || p.unitId === ui.studentUnitFilter);
+    const actCount = allStuPosts.filter(p => p.category === '생활에서 실천한점').length;
+    const totalReactions = allStuPosts.reduce((sum, p) => {
+      return sum + REACTIONS.reduce((s, r) => s + ((p.reactions && p.reactions[r.key]) ? p.reactions[r.key].length : 0), 0);
+    }, 0);
+    const sessionSet = new Set(allStuPosts.map(p => p.unitId + '_' + p.session));
+
+    document.getElementById('studentProfileBanner').innerHTML = '' +
+      '<div class="profile-banner">' +
+        '<div class="profile-left">' +
+          getAvatarHtml(student, true) +
+          '<div>' +
+            '<h2>' + escapeHtml(student.name) + '의 도덕 배움 서재</h2>' +
+            '<p style="margin:3px 0 0;font-size:13.5px;color:var(--ink-sub);">차시마다 차곡차곡 쌓인 마음과 실천의 발자취예요</p>' +
+          '</div>' +
+        '</div>' +
+        '<div class="profile-stats">' +
+          '<div class="mini-stat"><div class="mini-stat-num">' + allStuPosts.length + '</div><div class="mini-stat-label">누적 기록</div></div>' +
+          '<div class="mini-stat"><div class="mini-stat-num">' + actCount + '</div><div class="mini-stat-label">생활 실천</div></div>' +
+          '<div class="mini-stat"><div class="mini-stat-num">' + sessionSet.size + '</div><div class="mini-stat-label">참여 차시</div></div>' +
+          '<div class="mini-stat"><div class="mini-stat-num">' + totalReactions + '</div><div class="mini-stat-label">받은 공감</div></div>' +
+        '</div>' +
+      '</div>';
+
+    const unitSel = document.getElementById('studentUnitFilter');
+    unitSel.innerHTML = '<option value="all">전체 단원</option>' +
+      state.units.map(u => '<option value="' + u.id + '"' + (ui.studentUnitFilter === u.id ? ' selected' : '') + '>' + escapeHtml(u.title) + '</option>').join('');
+
+    document.getElementById('studentModeBoardBtn').className = 'btn btn-sm ' + (ui.studentSubMode === 'board' ? 'btn-primary' : 'btn-secondary');
+    document.getElementById('studentModeTimelineBtn').className = 'btn btn-sm ' + (ui.studentSubMode === 'timeline' ? 'btn-primary' : 'btn-secondary');
+
+    const area = document.getElementById('studentContentArea');
+    if (ui.studentSubMode === 'board') {
+      area.innerHTML = '<div class="board-grid">' + CATEGORIES.map(cat => {
+        const list = filteredPosts.filter(p => p.category === cat.id);
+        return '' +
+          '<div class="board-col" data-cat="' + cat.id + '">' +
+            '<div class="col-header">' +
+              '<div class="col-title-wrap">' +
+                '<span class="num-badge">' + cat.num + '</span>' +
+                '<h3 class="col-title">' + cat.id + '</h3>' +
+              '</div>' +
+              '<span class="col-count">' + list.length + '</span>' +
+            '</div>' +
+            (list.length ? list.map(p => renderPostCardHtml(p, { showUnit: true })).join('') : '<div class="empty-col">아직 기록이 없어요</div>') +
+          '</div>';
+      }).join('') + '</div>';
+    } else {
+      const sorted = [...filteredPosts].sort((a, b) => a.date.localeCompare(b.date) || a.session - b.session);
+      if (!sorted.length) {
+        area.innerHTML = '<div class="panel" style="text-align:center;color:var(--ink-muted);">선택한 단원에 아직 기록이 없어요</div>';
+      } else {
+        area.innerHTML = '<div class="timeline">' + sorted.map(p => {
+          const catInfo = CATEGORIES.find(c => c.id === p.category) || CATEGORIES[0];
+          return '<div class="timeline-item"><span class="timeline-dot" style="background:' + catInfo.accent + ';"></span>' +
+            '<div style="margin-bottom:5px;font-size:12.5px;font-weight:700;color:' + catInfo.accent + ';">' + escapeHtml(getUnitById(p.unitId).title) + ' · ' + p.session + '차시 · ' + p.category + '</div>' +
+            renderPostCardHtml(p, { showUnit: false }) +
+          '</div>';
+        }).join('') + '</div>';
+      }
+    }
+    bindCardEvents(area);
+  }
+
+  /* =========================================================
+     A4 PRINT PORTFOLIO (나의 도덕 배움 성장장)
+  ========================================================= */
+  function printStudentPortfolio() {
+    const student = getStudentById(ui.currentStudentId);
+    const posts = state.posts.filter(p => p.studentId === student.id && (p.status === 'approved' || ui.isTeacher));
+    const actCount = posts.filter(p => p.category === '생활에서 실천한점').length;
+    const printDate = todayStr();
+
+    const colsHtml = CATEGORIES.map(cat => {
+      const list = posts.filter(p => p.category === cat.id);
+      const items = list.length
+        ? list.map(p =>
+            '<div class="print-entry">' +
+              '<div style="font-weight:700;font-size:11px;color:#666057;margin-bottom:3px;">' + escapeHtml(getUnitById(p.unitId).title) + ' · ' + p.session + '차시 · ' + escapeHtml(p.date) + (p.lens ? ' · ' + escapeHtml(p.lens) : '') + '</div>' +
+              '<div>' + escapeHtml(p.text) + '</div>' +
+              (p.teacherNote ? '<div style="margin-top:4px;font-size:11.5px;color:#7D520A;">선생님: ' + escapeHtml(p.teacherNote) + '</div>' : '') +
+            '</div>'
+          ).join('')
+        : '<div class="print-entry" style="color:#8C857A;">기록된 내용이 없습니다</div>';
+
+      return '<div class="print-col-box" style="background:' + cat.soft + ';border-color:' + cat.border + ';">' +
+        '<div style="font-weight:700;font-size:14px;color:' + cat.accent + ';">' + cat.num + ' ' + cat.id + ' (' + list.length + '건)</div>' +
+        items +
+      '</div>';
+    }).join('');
+
+    document.getElementById('printPortfolioArea').innerHTML = '' +
+      '<div class="print-header">' +
+        '<div>' +
+          '<h1>나의 도덕 배움 성장장</h1>' +
+          '<div style="font-size:12.5px;color:#476355;margin-top:3px;">도덕 배움 숲: 우리 반 프로젝트 기록장</div>' +
+        '</div>' +
+        '<div style="text-align:right;font-size:13px;">' +
+          '<div><strong>이름:</strong> ' + escapeHtml(student.name) + '</div>' +
+          '<div><strong>출력일:</strong> ' + printDate + '</div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="print-stats-row">' +
+        '<div class="print-stat-box"><div style="font-size:18px;font-weight:700;color:#21513D;">' + posts.length + '건</div><div style="font-size:11px;color:#666;">전체 누적 기록</div></div>' +
+        '<div class="print-stat-box"><div style="font-size:18px;font-weight:700;color:#2C8A61;">' + actCount + '건</div><div style="font-size:11px;color:#666;">생활 실천 기록</div></div>' +
+        '<div class="print-stat-box"><div style="font-size:18px;font-weight:700;color:#7A52BA;">' + new Set(posts.map(p => p.unitId)).size + '개</div><div style="font-size:11px;color:#666;">참여 프로젝트</div></div>' +
+        '<div class="print-stat-box"><div style="font-size:18px;font-weight:700;color:#DF6B4A;">' + posts.filter(p => p.teacherNote).length + '건</div><div style="font-size:11px;color:#666;">교사 피드백</div></div>' +
+      '</div>' +
+      '<div class="print-col-grid">' + colsHtml + '</div>' +
+      '<div class="print-footer-sign">' +
+        '<span>가정 확인: ________________ (인)</span>' +
+        '<span>담임 교사 확인: ________________ (인)</span>' +
+      '</div>';
+
+    setTimeout(() => window.print(), 120);
+  }
+
+  /* =========================================================
+     RENDER VIEW 3: TEACHER DASHBOARD + INLINE SVG CHARTS
+  ========================================================= */
+  function renderDashboard() {
+    const lock = document.getElementById('dashboardLockView');
+    const content = document.getElementById('dashboardContent');
+    if (!ui.isTeacher) {
+      lock.classList.remove('hidden');
+      content.classList.add('hidden');
+      return;
+    }
+    lock.classList.add('hidden');
+    content.classList.remove('hidden');
+
+    const total = state.posts.length;
+    const pending = state.posts.filter(p => p.status === 'pending');
+    const safety = state.posts.filter(p => p.safetyFlags && p.safetyFlags.length > 0 && p.status !== 'dismissed');
+    const picked = state.posts.filter(p => p.picked).length;
+    const actCount = state.posts.filter(p => p.category === '생활에서 실천한점').length;
+    const actPct = total > 0 ? Math.round((actCount / total) * 100) : 0;
+
+    document.getElementById('dashKpiGrid').innerHTML = '' +
+      '<div class="kpi-card"><div class="kpi-label">총 누적 기록</div><div class="kpi-value">' + total + '건</div></div>' +
+      '<div class="kpi-card"><div class="kpi-label">실천 기록 비율</div><div class="kpi-value">' + actPct + '%</div></div>' +
+      '<div class="kpi-card amber"><div class="kpi-label">수업 나눔 PICK</div><div class="kpi-value">' + picked + '건</div></div>' +
+      '<div class="kpi-card"><div class="kpi-label">승인 대기</div><div class="kpi-value">' + pending.length + '건</div></div>' +
+      '<div class="kpi-card' + (safety.length > 0 ? ' warn' : '') + '"><div class="kpi-label">안전 확인 필요</div><div class="kpi-value">' + safety.length + '건</div></div>';
+
+    // Chart 1: Category Bar Chart (inline SVG)
+    const catCounts = CATEGORIES.map(c => ({
+      label: c.short,
+      count: state.posts.filter(p => p.category === c.id).length,
+      color: c.accent
+    }));
+    const maxCat = Math.max(1, ...catCounts.map(c => c.count));
+    const barsSvg = catCounts.map((c, idx) => {
+      const x = 44 + idx * 102;
+      const h = Math.round((c.count / maxCat) * 125);
+      const y = 155 - h;
+      const labelShort = c.label.length > 7 ? '생활 실천' : c.label;
+      return '' +
+        '<rect x="' + x + '" y="' + y + '" width="58" height="' + h + '" rx="8" fill="' + c.color + '" opacity="0.9"/>' +
+        '<text x="' + (x + 29) + '" y="' + (y - 6) + '" text-anchor="middle" font-size="13" font-weight="700" fill="#2C2A26">' + c.count + '건</text>' +
+        '<text x="' + (x + 29) + '" y="176" text-anchor="middle" font-size="12" fill="#544E45">' + labelShort + '</text>';
+    }).join('');
+    document.getElementById('chartCategory').innerHTML =
+      '<svg viewBox="0 0 460 195" xmlns="http://www.w3.org/2000/svg">' +
+      '<line x1="26" y1="155" x2="438" y2="155" stroke="#DED6C7" stroke-width="1.5"/>' +
+      barsSvg + '</svg>';
+
+    // Chart 2: Cumulative Trend by Session
+    const sessionKeys = [];
+    state.units.forEach(u => {
+      for (let s = 1; s <= u.sessions; s++) {
+        if (state.posts.some(p => p.unitId === u.id && p.session === s)) {
+          sessionKeys.push({ key: u.id + '_' + s, label: u.title.slice(0, 3) + ' ' + s + '차', unitId: u.id, session: s });
+        }
+      }
+    });
+    if (sessionKeys.length === 0) {
+      document.getElementById('chartTrend').innerHTML = '<div style="padding:36px;text-align:center;color:var(--ink-muted);font-size:13px;">차시별 기록이 쌓이면 증가 추이가 표시됩니다</div>';
+    } else {
+      let running = 0;
+      const pts = sessionKeys.map(sk => {
+        running += state.posts.filter(p => p.unitId === sk.unitId && p.session === sk.session).length;
+        return { label: sk.label, val: running };
+      });
+      const maxVal = Math.max(1, running);
+      const stepX = pts.length > 1 ? 370 / (pts.length - 1) : 0;
+      const coords = pts.map((pt, i) => ({
+        x: pts.length > 1 ? 45 + i * stepX : 230,
+        y: 150 - Math.round((pt.val / maxVal) * 112),
+        val: pt.val,
+        label: pt.label
+      }));
+      const linePath = coords.map((c, i) => (i === 0 ? 'M' : 'L') + c.x + ' ' + c.y).join(' ');
+      const areaPath = linePath + ' L' + coords[coords.length - 1].x + ' 150 L' + coords[0].x + ' 150 Z';
+      document.getElementById('chartTrend').innerHTML =
+        '<svg viewBox="0 0 460 195" xmlns="http://www.w3.org/2000/svg">' +
+        '<line x1="26" y1="150" x2="438" y2="150" stroke="#DED6C7" stroke-width="1.5"/>' +
+        '<path d="' + areaPath + '" fill="#2E6B52" opacity="0.12"/>' +
+        '<path d="' + linePath + '" fill="none" stroke="#2E6B52" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>' +
+        coords.map(c =>
+          '<circle cx="' + c.x + '" cy="' + c.y + '" r="5" fill="#fff" stroke="#2E6B52" stroke-width="2.5"/>' +
+          '<text x="' + c.x + '" y="' + (c.y - 10) + '" text-anchor="middle" font-size="11.5" font-weight="700" fill="#21513D">' + c.val + '</text>' +
+          '<text x="' + c.x + '" y="172" text-anchor="middle" font-size="11" fill="#666057">' + c.label + '</text>'
+        ).join('') +
+        '</svg>';
+    }
+
+    // Chart 3: IB Concept Lens Distribution
+    const lensCounts = LENSES.map(l => ({ label: l, count: state.posts.filter(p => p.lens === l).length }));
+    const maxLens = Math.max(1, ...lensCounts.map(l => l.count));
+    const lensSvg = lensCounts.map((l, i) => {
+      const y = 18 + i * 26;
+      const w = Math.round((l.count / maxLens) * 310);
+      return '' +
+        '<text x="48" y="' + (y + 13) + '" text-anchor="end" font-size="12.5" font-weight="700" fill="#544E45">' + l.label + '</text>' +
+        '<rect x="60" y="' + y + '" width="310" height="17" rx="8" fill="#F2EDE3"/>' +
+        '<rect x="60" y="' + y + '" width="' + w + '" height="17" rx="8" fill="#7A52BA" opacity="0.85"/>' +
+        '<text x="380" y="' + (y + 13) + '" font-size="12" font-weight="700" fill="#2C2A26">' + l.count + '건</text>';
+    }).join('');
+    document.getElementById('chartLens').innerHTML =
+      '<svg viewBox="0 0 440 212" xmlns="http://www.w3.org/2000/svg">' + lensSvg + '</svg>';
+
+    // Moderation & Safety Queue
+    const qArea = document.getElementById('moderationQueueArea');
+    const items = [];
+    safety.forEach(p => {
+      items.push('<div class="queue-item safety">' +
+        '<div style="flex:1;min-width:190px;">' +
+          '<div style="font-size:12px;font-weight:700;color:var(--danger);margin-bottom:3px;">안전 확인 필요 · ' + escapeHtml(getStudentById(p.studentId).name) + ' · 키워드: ' + escapeHtml(p.safetyFlags.join(' ')) + '</div>' +
+          '<div style="font-size:13px;">' + escapeHtml(p.text.slice(0, 72)) + (p.text.length > 72 ? '...' : '') + '</div>' +
+        '</div>' +
+        '<div style="display:flex;gap:5px;flex-wrap:wrap;">' +
+          '<button type="button" class="btn btn-secondary btn-xs" data-q-detail="' + p.id + '">바로 보기</button>' +
+          '<button type="button" class="btn-del-pill" data-q-delete="' + p.id + '">🗑 삭제</button>' +
+        '</div>' +
+      '</div>');
+    });
+    pending.forEach(p => {
+      items.push('<div class="queue-item">' +
+        '<div style="flex:1;min-width:190px;">' +
+          '<div style="font-size:12px;font-weight:700;color:var(--ink-sub);margin-bottom:3px;">승인 대기 · ' + escapeHtml(getStudentById(p.studentId).name) + ' · ' + escapeHtml(p.category) + '</div>' +
+          '<div style="font-size:13px;">' + escapeHtml(p.text.slice(0, 72)) + (p.text.length > 72 ? '...' : '') + '</div>' +
+        '</div>' +
+        '<div style="display:flex;gap:5px;">' +
+          '<button type="button" class="btn btn-primary btn-xs" data-q-approve="' + p.id + '">승인</button>' +
+          '<button type="button" class="btn btn-secondary btn-xs" data-q-detail="' + p.id + '">상세</button>' +
+          '<button type="button" class="btn-del-pill" data-q-delete="' + p.id + '">🗑 삭제</button>' +
+        '</div>' +
+      '</div>');
+    });
+    qArea.innerHTML = items.length
+      ? '<div class="queue-list">' + items.join('') + '</div>'
+      : '<div style="padding:26px;text-align:center;color:var(--ink-muted);font-size:13.5px;background:var(--surface-soft);border-radius:12px;">대기 중인 글이나 안전 확인 항목이 없습니다</div>';
+
+    qArea.querySelectorAll('[data-q-detail]').forEach(b => b.addEventListener('click', () => openDetailModal(b.dataset.qDetail)));
+    qArea.querySelectorAll('[data-q-approve]').forEach(b => b.addEventListener('click', () => {
+      const p = state.posts.find(x => x.id === b.dataset.qApprove);
+      if (p) { p.status = 'approved'; saveState(); renderAll(); showToast('우리 반 보드에 공유했어요'); }
+    }));
+    qArea.querySelectorAll('[data-q-delete]').forEach(b => b.addEventListener('click', () => {
+      const pid = b.dataset.qDelete;
+      openConfirm('기록 삭제', '이 글을 정말 삭제할까요', () => {
+        state.posts = state.posts.filter(x => x.id !== pid);
+        saveState();
+        renderAll();
+        showToast('기록을 삭제했어요');
+      });
+    }));
+
+    // Student Summary Table
+    const rows = state.students.map(s => {
+      const sp = state.posts.filter(p => p.studentId === s.id);
+      const c1 = sp.filter(p => p.category === '느낀점').length;
+      const c2 = sp.filter(p => p.category === '알게 된점').length;
+      const c3 = sp.filter(p => p.category === '궁금한점').length;
+      const c4 = sp.filter(p => p.category === '생활에서 실천한점').length;
+      const pick = sp.filter(p => p.picked).length;
+      return '<tr>' +
+        '<td><button type="button" style="font-weight:700;color:var(--forest-dark);text-decoration:underline;" data-tbl-stu="' + s.id + '">' + escapeHtml(s.name) + '</button></td>' +
+        '<td><strong>' + sp.length + '</strong></td>' +
+        '<td>' + c1 + '</td><td>' + c2 + '</td><td>' + c3 + '</td><td>' + c4 + '</td>' +
+        '<td>' + (pick > 0 ? '⭐ ' + pick : '-') + '</td>' +
+      '</tr>';
+    }).join('');
+    document.getElementById('studentSummaryTable').innerHTML =
+      '<table class="data-table"><thead><tr><th>학생</th><th>총 기록</th><th>느낀점</th><th>알게 된점</th><th>궁금한점</th><th>생활 실천</th><th>PICK</th></tr></thead><tbody>' + rows + '</tbody></table>';
+    document.querySelectorAll('[data-tbl-stu]').forEach(b => b.addEventListener('click', () => {
+      ui.currentStudentId = b.dataset.tblStu;
+      ui.view = 'student';
+      renderAll();
+    }));
+
+    // Unit Manager
+    document.getElementById('unitListArea').innerHTML = state.units.map(u => {
+      const active = state.settings.activeUnitId === u.id;
+      return '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 11px;border-radius:10px;background:' + (active ? 'var(--forest-soft)' : 'var(--surface-soft)') + ';border:1px solid ' + (active ? '#B5D7C5' : 'var(--border)') + ';">' +
+        '<div style="font-size:13.5px;"><strong>' + escapeHtml(u.title) + '</strong> <span style="font-size:12px;color:var(--ink-sub);">(' + u.sessions + '차시)</span></div>' +
+        '<div style="display:flex;gap:5px;">' +
+          (active ? '<span class="tag-pill tag-unit">진행 중</span>' : '<button type="button" class="btn btn-secondary btn-xs" data-set-unit="' + u.id + '">진행 단원</button>') +
+          (state.units.length > 1 ? '<button type="button" class="btn btn-danger btn-xs" data-del-unit="' + u.id + '">삭제</button>' : '') +
+        '</div>' +
+      '</div>';
+    }).join('');
+    document.querySelectorAll('[data-set-unit]').forEach(b => b.addEventListener('click', () => {
+      state.settings.activeUnitId = b.dataset.setUnit;
+      saveState();
+      renderAll();
+      showToast('진행 단원을 변경했어요');
+    }));
+    document.querySelectorAll('[data-del-unit]').forEach(b => b.addEventListener('click', () => {
+      openConfirm('단원 삭제', '이 단원을 목록에서 삭제할까요 기록은 유지됩니다', () => {
+        state.units = state.units.filter(u => u.id !== b.dataset.delUnit);
+        if (state.settings.activeUnitId === b.dataset.delUnit && state.units.length) {
+          state.settings.activeUnitId = state.units[0].id;
+        }
+        saveState();
+        renderAll();
+      });
+    }));
+
+    // Settings Controls
+    document.getElementById('moderationToggle').checked = !!state.settings.moderationRequired;
+    const savedKey = getGeminiKey();
+    document.getElementById('geminiKeyInput').value = savedKey;
+
+    // QR Code
+    let baseUrl = '';
+    try {
+      const u = new URL(window.location.href);
+      u.searchParams.set('mode', 'student');
+      baseUrl = u.toString();
+    } catch (e) {
+      baseUrl = 'https://example.github.io/moral-forest/?mode=student';
+    }
+    if (baseUrl.startsWith('blob:') || baseUrl.startsWith('about:') || baseUrl.startsWith('data:')) {
+      baseUrl = 'https://moral-forest.example/?mode=student';
+    }
+    document.getElementById('studentUrlText').textContent = baseUrl;
+    document.getElementById('qrSvgBox').innerHTML = QRGen.toSvg(baseUrl);
+  }
+
+  /* =========================================================
+     COMPOSER MODAL
+  ========================================================= */
+  function openComposerModal(presetCat) {
+    ui.composerCat = presetCat || '느낀점';
+    ui.composerLens = '';
+
+    document.getElementById('compStudentSelect').innerHTML = state.students.length
+      ? state.students.map(s =>
+          '<option value="' + s.id + '"' + (s.id === ui.currentStudentId ? ' selected' : '') + '>' + escapeHtml(s.name) + '</option>'
+        ).join('')
+      : '<option value="">오른쪽에 이름을 입력하세요</option>';
+    document.getElementById('compNewStudent').value = '';
+
+    const unitSel = document.getElementById('compUnit');
+    unitSel.innerHTML = state.units.map(u =>
+      '<option value="' + u.id + '"' + (u.id === state.settings.activeUnitId ? ' selected' : '') + '>' + escapeHtml(u.title) + '</option>'
+    ).join('');
+    populateComposerSessions(unitSel.value);
+
+    document.getElementById('compDate').value = todayStr();
+    document.getElementById('compText').value = '';
+    document.getElementById('compCharCount').textContent = '0자';
+    document.getElementById('compWantAi').checked = true;
+
+    renderComposerChips();
+    document.getElementById('composerModal').classList.remove('hidden');
+  }
+
+  function populateComposerSessions(unitId) {
+    const unit = getUnitById(unitId);
+    const sel = document.getElementById('compSession');
+    let html = '';
+    for (let i = 1; i <= (unit.sessions || 3); i++) {
+      html += '<option value="' + i + '">' + i + '차시</option>';
+    }
+    sel.innerHTML = html;
+  }
+
+  function renderComposerChips() {
+    const catGrid = document.getElementById('compCatGrid');
+    catGrid.innerHTML = CATEGORIES.map(c =>
+      '<button type="button" class="cat-option' + (ui.composerCat === c.id ? ' active' : '') + '" data-cat="' + c.id + '">' +
+        '<span class="num-badge" style="background:' + c.accent + ';width:20px;height:20px;font-size:11.5px;">' + c.num + '</span>' +
+        '<span>' + c.id + '</span>' +
+      '</button>'
+    ).join('');
+    catGrid.querySelectorAll('.cat-option').forEach(b => {
+      b.addEventListener('click', () => {
+        ui.composerCat = b.dataset.cat;
+        renderComposerChips();
+      });
+    });
+
+    const lensRow = document.getElementById('compLensRow');
+    lensRow.innerHTML = '<button type="button" class="lens-chip' + (ui.composerLens === '' ? ' active' : '') + '" data-clens="">선택 안 함</button>' +
+      LENSES.map(l => '<button type="button" class="lens-chip' + (ui.composerLens === l ? ' active' : '') + '" data-clens="' + l + '">' + l + '</button>').join('');
+    lensRow.querySelectorAll('.lens-chip').forEach(b => {
+      b.addEventListener('click', () => {
+        ui.composerLens = b.dataset.clens;
+        renderComposerChips();
+      });
+    });
+
+    const starters = COMPOSER_STARTERS[ui.composerCat] || [];
+    const stRow = document.getElementById('compStarterRow');
+    stRow.innerHTML = starters.map(txt =>
+      '<button type="button" class="starter-chip" data-starter="' + escapeHtml(txt) + '">' + escapeHtml(txt) + '...</button>'
+    ).join('');
+    stRow.querySelectorAll('.starter-chip').forEach(b => {
+      b.addEventListener('click', () => {
+        const ta = document.getElementById('compText');
+        const cur = ta.value.trim();
+        ta.value = cur ? cur + ' ' + b.dataset.starter + ' ' : b.dataset.starter + ' ';
+        document.getElementById('compCharCount').textContent = ta.value.length + '자';
+        ta.focus();
+      });
+    });
+  }
+
+  function submitNewPost() {
+    const newName = stripCommas(document.getElementById('compNewStudent').value);
+    let studentId = document.getElementById('compStudentSelect').value;
+
+    if (newName) {
+      const existing = state.students.find(s => s.name === newName);
+      if (existing) {
+        studentId = existing.id;
+      } else {
+        const ns = { id: genId('s'), name: newName, avatarIdx: state.students.length % AVATAR_COLORS.length };
+        state.students.push(ns);
+        studentId = ns.id;
+      }
+    } else if (!studentId) {
+      showToast('작성할 학생 이름을 입력해 주세요');
+      document.getElementById('compNewStudent').focus();
+      return;
+    }
+    ui.currentStudentId = studentId;
+
+    const textRaw = document.getElementById('compText').value;
+    const text = stripCommas(textRaw);
+    if (text.length < 4) {
+      showToast('생각을 조금 더 적어 주세요');
+      document.getElementById('compText').focus();
+      return;
+    }
+
+    const wantAi = document.getElementById('compWantAi').checked;
+    const safetyFlags = detectSafety(text);
+    const unitId = document.getElementById('compUnit').value;
+    const session = parseInt(document.getElementById('compSession').value, 10) || 1;
+    const date = document.getElementById('compDate').value || todayStr();
+
+    const post = {
+      id: genId('p'),
+      studentId: studentId,
+      unitId: unitId,
+      session: session,
+      date: date,
+      category: ui.composerCat,
+      lens: ui.composerLens,
+      text: text,
+      status: (!ui.isTeacher && state.settings.moderationRequired) ? 'pending' : 'approved',
+      picked: false,
+      stamps: [],
+      teacherNote: '',
+      reactions: { warm: [], learn: [], wonder: [], cool: [] },
+      comments: [],
+      safetyFlags: safetyFlags,
+      aiFeedback: wantAi ? generateLocalAiFeedback({ text: text, category: ui.composerCat, lens: ui.composerLens }) : null,
+      chatHistory: []
+    };
+
+    state.posts.unshift(post);
+    saveState();
+    document.getElementById('composerModal').classList.add('hidden');
+    renderAll();
+
+    if (safetyFlags.length > 0) {
+      showToast('소중한 기록이 저장되었어요 보호 안내를 함께 보여 드려요');
+      openDetailModal(post.id);
+    } else if (post.status === 'pending') {
+      showToast('기록을 올렸어요 선생님 확인 후 우리 반 보드에 공개돼요');
+      if (wantAi) openDetailModal(post.id);
+    } else {
+      showToast('배움 기록이 우리 반 보드에 올라갔어요');
+      if (wantAi) openDetailModal(post.id);
+    }
+  }
+
+  /* =========================================================
+     DETAIL MODAL + PEER SHARING + TEACHER FEEDBACK + AI CHAT
+  ========================================================= */
+  function openDetailModal(postId) {
+    ui.detailPostId = postId;
+    renderDetailModalBody(postId);
+    document.getElementById('detailModal').classList.remove('hidden');
+  }
+
+  function renderDetailModalBody(postId) {
+    const post = state.posts.find(p => p.id === postId);
+    if (!post) return;
+    const student = getStudentById(post.studentId);
+    const unit = getUnitById(post.unitId);
+    const catInfo = CATEGORIES.find(c => c.id === post.category) || CATEGORIES[0];
+    const isSafety = post.safetyFlags && post.safetyFlags.length > 0;
+
+    const reactionHtml = REACTIONS.map(r => {
+      const list = (post.reactions && post.reactions[r.key]) || [];
+      const active = list.includes(ui.currentStudentId);
+      return '<button type="button" class="react-btn' + (active ? ' active' : '') + '" data-d-react="' + r.key + '" style="font-size:13px;padding:5px 11px;">' +
+        '<span>' + r.emoji + '</span><span>' + r.label + '</span><strong>' + list.length + '</strong>' +
+      '</button>';
+    }).join('');
+
+    const aiHtml = post.aiFeedback
+      ? '<div class="chat-bubble"><div class="chat-bubble-meta">배움 도우미 · ' + escapeHtml(post.aiFeedback.theme || '도덕 성찰') + (post.aiFeedback.source === 'gemini' ? ' · Gemini' : '') + '</div>' + escapeHtml(post.aiFeedback.text) + '</div>'
+      : '<div style="font-size:13px;color:var(--ink-sub);margin-bottom:8px;">아직 생성된 AI 피드백이 없어요 아래 버튼을 눌러 바로 받아 보세요</div>';
+
+    const chatHtml = (post.chatHistory || []).map(m =>
+      '<div class="chat-bubble' + (m.role === 'user' ? ' user' : '') + '">' +
+        '<div class="chat-bubble-meta">' + (m.role === 'user' ? '나의 질문' : '배움 도우미') + '</div>' +
+        escapeHtml(m.text) +
+      '</div>'
+    ).join('');
+
+    const teacherSection = ui.isTeacher
+      ? '<div class="teacher-note-box">' +
+          '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px;">' +
+            '<strong style="font-size:14px;color:#7D520A;">교사 직접 피드백 및 관리</strong>' +
+            '<div style="display:flex;gap:5px;flex-wrap:wrap;">' +
+              (post.status === 'pending' ? '<button type="button" class="btn btn-primary btn-xs" id="dApproveBtn">보드에 승인</button>' : '<button type="button" class="btn btn-secondary btn-xs" id="dHideBtn">승인 대기로 이동</button>') +
+              '<button type="button" class="btn btn-amber btn-xs" id="dPickBtn">' + (post.picked ? 'PICK 해제' : '수업 나눔 PICK') + '</button>' +
+              '<button type="button" class="btn btn-danger btn-xs" id="dDeleteBtn">삭제</button>' +
+            '</div>' +
+          '</div>' +
+          '<div class="chip-row" style="margin-bottom:8px;">' +
+            TEACHER_STAMPS.map(st => {
+              const on = (post.stamps || []).includes(st);
+              return '<button type="button" class="lens-chip' + (on ? ' active' : '') + '" data-d-stamp="' + st + '">' + st + '</button>';
+            }).join('') +
+          '</div>' +
+          '<textarea id="dTeacherNoteInput" class="textarea-control" style="min-height:76px;background:#fff;" placeholder="따뜻한 선생님 응원 한마디를 남겨 주세요">' + escapeHtml(post.teacherNote || '') + '</textarea>' +
+          '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap;">' +
+            '<button type="button" class="btn btn-soft btn-xs" id="dCopyGeminiPromptBtn">Gemini 피드백 프롬프트 복사 (가명)</button>' +
+            '<button type="button" class="btn btn-primary btn-sm" id="dSaveTeacherNoteBtn">피드백 저장</button>' +
+          '</div>' +
+        '</div>'
+      : (post.teacherNote || (post.stamps && post.stamps.length))
+        ? '<div class="teacher-note-box">' +
+            '<div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:4px;">' +
+              '<strong style="font-size:13px;color:#7D520A;">선생님의 따뜻한 한마디</strong>' +
+              (post.stamps || []).map(st => '<span class="tag-stamp">' + escapeHtml(st) + '</span>').join('') +
+            '</div>' +
+            (post.teacherNote ? '<p class="teacher-hand-text">' + escapeHtml(post.teacherNote) + '</p>' : '') +
+          '</div>'
+        : '';
+
+    const commentListHtml = (post.comments || []).length
+      ? post.comments.map(c =>
+          '<div class="comment-item" style="display:flex;align-items:center;justify-content:space-between;gap:8px;">' +
+            '<div><strong>' + escapeHtml(c.author) + '</strong> <span style="margin-left:6px;">' + escapeHtml(c.text) + '</span></div>' +
+            (ui.isTeacher ? '<button type="button" class="btn-del-pill" data-del-comment="' + c.id + '" title="이 댓글 삭제">🗑 삭제</button>' : '') +
+          '</div>'
+        ).join('')
+      : '<div style="font-size:12.5px;color:var(--ink-muted);">첫 번째 응원 한 줄을 남겨 보세요</div>';
+
+    document.getElementById('detailModalBody').innerHTML = '' +
+      '<div class="modal-header">' +
+        '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">' +
+          getAvatarHtml(student, false) +
+          '<div>' +
+            '<h2 style="font-size:17px;">' + escapeHtml(student.name) + '의 ' + escapeHtml(post.category) + '</h2>' +
+            '<div style="font-size:12px;color:var(--ink-sub);">' + escapeHtml(unit.title) + ' · ' + post.session + '차시 · ' + escapeHtml(post.date) + (post.lens ? ' · ' + escapeHtml(post.lens) : '') + '</div>' +
+          '</div>' +
+        '</div>' +
+        '<button type="button" class="close-btn" id="dCloseBtn" aria-label="닫기">×</button>' +
+      '</div>' +
+
+      '<div style="padding:16px 18px;border-radius:16px;background:' + catInfo.soft + ';border:1.5px solid ' + catInfo.border + ';font-size:16px;line-height:1.68;color:var(--ink);">' +
+        escapeHtml(post.text) +
+      '</div>' +
+
+      (isSafety
+        ? '<div class="safety-card"><strong>따뜻한 보호 안내</strong><br>어려운 상황이나 무서운 일이 있다면 절대 혼자 견디지 말고 지금 바로 선생님께 알려 주세요<br>학교폭력 상담전화 <strong>117</strong> · 청소년 전화 <strong>1388</strong> (언제든 무료 상담)</div>'
+        : '') +
+
+      '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:12px;">' +
+        '<div class="reaction-row">' + reactionHtml + '</div>' +
+        '<button type="button" class="btn btn-soft btn-xs" id="dPresentBtn">전자칠판 크게 보기</button>' +
+      '</div>' +
+
+      teacherSection +
+
+      '<div class="ai-chat-panel">' +
+        '<div class="ai-chat-head">' +
+          '<span class="ai-bot-title">🌱 똑똑한 배움 도우미 질문하기</span>' +
+          '<div style="display:flex;gap:5px;flex-wrap:wrap;">' +
+            '<button type="button" class="btn btn-secondary btn-xs" id="dRegenLocalAiBtn">피드백 다시 받기</button>' +
+            (ui.isTeacher ? '<button type="button" class="btn btn-soft btn-xs" id="dGeminiApiBtn">✨ Gemini 피드백 다시 쓰기</button>' : '') +
+          '</div>' +
+        '</div>' +
+        aiHtml +
+        chatHtml +
+        '<div class="chip-row" style="margin-top:8px;">' +
+          '<button type="button" class="starter-chip" data-chat-q="practice">실천 방법을 더 알려줘</button>' +
+          '<button type="button" class="starter-chip" data-chat-q="question">다음 질문을 하나 더 줘</button>' +
+          '<button type="button" class="starter-chip" data-chat-q="cheer">마음을 다잡는 응원 해줘</button>' +
+        '</div>' +
+      '</div>' +
+
+      '<div style="margin-top:14px;">' +
+        '<div style="font-size:14px;font-weight:700;margin-bottom:8px;">또래 응원 한 줄 댓글</div>' +
+        '<div style="display:flex;flex-direction:column;gap:6px;margin-bottom:10px;">' + commentListHtml + '</div>' +
+        '<div class="chip-row" style="margin-bottom:8px;">' +
+          PEER_STARTERS.map(s => '<button type="button" class="starter-chip" data-peer-chip="' + escapeHtml(s) + '">' + escapeHtml(s) + '</button>').join('') +
+        '</div>' +
+        '<div style="display:flex;gap:8px;flex-wrap:wrap;">' +
+          '<select class="select-control" id="dCommentAuthor" style="width:110px;">' +
+            (ui.isTeacher ? '<option value="선생님">선생님</option>' : '') +
+            (state.students.length
+              ? state.students.map(s => '<option value="' + escapeHtml(s.name) + '"' + (s.id === ui.currentStudentId && !ui.isTeacher ? ' selected' : '') + '>' + escapeHtml(s.name) + '</option>').join('')
+              : '<option value="친구">친구</option>') +
+          '</select>' +
+          '<input type="text" id="dCommentInput" class="input-control" style="flex:1;min-width:160px;" placeholder="따뜻한 응원 한 줄을 적어 주세요">' +
+          '<button type="button" class="btn btn-primary btn-sm" id="dCommentSendBtn">남기기</button>' +
+        '</div>' +
+      '</div>';
+
+    // Wire events
+    document.getElementById('dCloseBtn').addEventListener('click', () => {
+      document.getElementById('detailModal').classList.add('hidden');
+      ui.detailPostId = null;
+    });
+    document.getElementById('dPresentBtn').addEventListener('click', () => {
+      document.getElementById('detailModal').classList.add('hidden');
+      openPresentSingle(post.id);
+    });
+    document.querySelectorAll('[data-d-react]').forEach(b => b.addEventListener('click', () => toggleReaction(post.id, b.dataset.dReact)));
+
+    document.getElementById('dRegenLocalAiBtn').addEventListener('click', () => {
+      post.aiFeedback = generateLocalAiFeedback(post);
+      saveState();
+      renderDetailModalBody(post.id);
+      renderAll();
+      showToast('배움 도우미가 새 피드백을 적었어요');
+    });
+
+    document.querySelectorAll('[data-chat-q]').forEach(b => {
+      b.addEventListener('click', () => {
+        const key = b.dataset.chatQ;
+        const userLabel = b.textContent;
+        const reply = generateChatFollowUp(post, key);
+        if (!post.chatHistory) post.chatHistory = [];
+        post.chatHistory.push({ role: 'user', text: stripCommas(userLabel) });
+        post.chatHistory.push({ role: 'bot', text: stripCommas(reply) });
+        saveState();
+        renderDetailModalBody(post.id);
+      });
+    });
+
+    document.querySelectorAll('[data-peer-chip]').forEach(b => {
+      b.addEventListener('click', () => {
+        document.getElementById('dCommentInput').value = b.dataset.peerChip;
+        document.getElementById('dCommentInput').focus();
+      });
+    });
+
+    document.getElementById('dCommentSendBtn').addEventListener('click', () => {
+      const txt = stripCommas(document.getElementById('dCommentInput').value);
+      if (!txt) { showToast('응원 문장을 입력해 주세요'); return; }
+      const author = document.getElementById('dCommentAuthor').value || '친구';
+      if (!post.comments) post.comments = [];
+      post.comments.push({ id: genId('c'), author: author, text: txt });
+      saveState();
+      renderDetailModalBody(post.id);
+      renderAll();
+      showToast('응원 한 줄을 남겼어요');
+    });
+
+    if (ui.isTeacher) {
+      const approveBtn = document.getElementById('dApproveBtn');
+      if (approveBtn) approveBtn.addEventListener('click', () => {
+        post.status = 'approved'; saveState(); renderDetailModalBody(post.id); renderAll(); showToast('보드에 공유했어요');
+      });
+      const hideBtn = document.getElementById('dHideBtn');
+      if (hideBtn) hideBtn.addEventListener('click', () => {
+        post.status = 'pending'; saveState(); renderDetailModalBody(post.id); renderAll(); showToast('승인 대기로 옮겼어요');
+      });
+      document.getElementById('dPickBtn').addEventListener('click', () => {
+        post.picked = !post.picked; saveState(); renderDetailModalBody(post.id); renderAll();
+        showToast(post.picked ? '수업 나눔 PICK으로 지정했어요' : 'PICK 지정을 해제했어요');
+      });
+      document.querySelectorAll('[data-del-comment]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const cid = btn.dataset.delComment;
+          openConfirm('댓글 삭제', '이 글을 정말 삭제할까요', () => {
+            post.comments = (post.comments || []).filter(c => c.id !== cid);
+            saveState();
+            renderDetailModalBody(post.id);
+            renderAll();
+            showToast('댓글을 삭제했어요');
+          });
+        });
+      });
+      document.getElementById('dDeleteBtn').addEventListener('click', () => {
+        openConfirm('기록 삭제', '이 글을 정말 삭제할까요', () => {
+          state.posts = state.posts.filter(x => x.id !== post.id);
+          saveState();
+          document.getElementById('detailModal').classList.add('hidden');
+          ui.detailPostId = null;
+          renderAll();
+          showToast('기록을 삭제했어요');
+        });
+      });
+      document.querySelectorAll('[data-d-stamp]').forEach(b => b.addEventListener('click', () => {
+        const st = b.dataset.dStamp;
+        if (!post.stamps) post.stamps = [];
+        const idx = post.stamps.indexOf(st);
+        if (idx >= 0) post.stamps.splice(idx, 1); else post.stamps.push(st);
+        saveState();
+        renderDetailModalBody(post.id);
+        renderAll();
+      }));
+      document.getElementById('dSaveTeacherNoteBtn').addEventListener('click', () => {
+        post.teacherNote = stripCommas(document.getElementById('dTeacherNoteInput').value);
+        saveState();
+        renderDetailModalBody(post.id);
+        renderAll();
+        showToast('선생님 피드백을 저장했어요');
+      });
+      document.getElementById('dCopyGeminiPromptBtn').addEventListener('click', () => {
+        const prompt = buildGeminiFeedbackPrompt(post);
+        copyTextSafe(prompt, '가명 처리된 Gemini 피드백 프롬프트를 복사했어요');
+      });
+      document.getElementById('dGeminiApiBtn').addEventListener('click', () => {
+        callGeminiForPost(post);
+      });
+    }
+  }
+
+  function buildGeminiFeedbackPrompt(post) {
+    const unit = getUnitById(post.unitId);
+    return stripCommas(
+      '당신은 따뜻한 초등 도덕 선생님입니다 아래 학생A의 기록을 읽고 쉼표를 전혀 사용하지 않고 3문장 이내로 다정하게 답해 주세요 1 구체적인 칭찬 2 부드러운 생각 질문 1개 3 내일 해 볼 작은 실천 제안 1개를 자연스럽게 이어 써 주세요 ' +
+      '단원: ' + unit.title + ' / 유목: ' + post.category + (post.lens ? ' / 개념안경: ' + post.lens : '') +
+      ' / 학생 기록: ' + post.text
+    );
+  }
+
+  async function callGeminiForPost(post) {
+    const apiKey = getGeminiKey();
+    if (!apiKey) {
+      showToast('교사 대시보드에 Gemini API 키를 넣으면 바로 쓸 수 있어요');
+      return;
+    }
+    const btn = document.getElementById('dGeminiApiBtn');
+    if (btn) { btn.disabled = true; btn.textContent = '작성 중...'; }
+    try {
+      const prompt = buildGeminiFeedbackPrompt(post);
+      const url = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=' + encodeURIComponent(apiKey);
+      const resp = await fetch(url, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig: { temperature: 0.7, maxOutputTokens: 280 }
+        })
+      });
+      if (!resp.ok) throw new Error('API 오류 ' + resp.status);
+      const data = await resp.json();
+      const raw = data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0] ? data.candidates[0].content.parts[0].text : '';
+      const cleaned = stripCommas(raw.replace(/\n+/g, ' '));
+      if (!cleaned) throw new Error('빈 응답');
+      post.aiFeedback = {
+        theme: 'Gemini 맞춤 피드백',
+        text: cleaned,
+        question: '',
+        tip: '',
+        source: 'gemini',
+        safety: false
+      };
+      saveState();
+      renderDetailModalBody(post.id);
+      renderAll();
+      showToast('Gemini 피드백을 새로 적었어요');
+    } catch (e) {
+      showToast('Gemini 연결에 실패했어요 내장 피드백은 그대로 사용할 수 있어요');
+      if (btn) { btn.disabled = false; btn.textContent = '✨ Gemini 피드백 다시 쓰기'; }
+    }
+  }
+
+  /* =========================================================
+     INTERACTIVE WHITEBOARD PRESENTATION MODE
+  ========================================================= */
+  function getPresentList() {
+    const src = ui.presentSource;
+    const base = state.posts.filter(p => p.status === 'approved' || ui.isTeacher);
+    if (src === 'picked') return base.filter(p => p.picked);
+    if (src === 'all') return getVisiblePosts(true);
+    return base.filter(p => p.category === src);
+  }
+
+  function openPresentModal() {
+    ui.presentSource = 'picked';
+    if (getPresentList().length === 0) ui.presentSource = 'all';
+    ui.presentIdx = 0;
+    document.getElementById('presentSourceSelect').value = ui.presentSource;
+    document.getElementById('presentOverlay').classList.remove('hidden');
+    renderPresentStage();
+  }
+
+  function openPresentSingle(postId) {
+    ui.presentSource = 'all';
+    document.getElementById('presentSourceSelect').value = 'all';
+    const list = getPresentList();
+    const idx = list.findIndex(p => p.id === postId);
+    ui.presentIdx = idx >= 0 ? idx : 0;
+    document.getElementById('presentOverlay').classList.remove('hidden');
+    renderPresentStage();
+  }
+
+  function renderPresentStage() {
+    const list = getPresentList();
+    const stage = document.getElementById('presentStage');
+    const counter = document.getElementById('presentCounter');
+    if (!list.length) {
+      counter.textContent = '0 / 0';
+      stage.innerHTML = '<div class="present-card" style="text-align:center;"><div class="present-text" style="text-align:center;">표시할 기록이 없습니다<br>다른 보기를 선택해 주세요</div></div>';
+      return;
+    }
+    if (ui.presentIdx >= list.length) ui.presentIdx = 0;
+    if (ui.presentIdx < 0) ui.presentIdx = list.length - 1;
+    const p = list[ui.presentIdx];
+    const student = getStudentById(p.studentId);
+    const cat = CATEGORIES.find(c => c.id === p.category) || CATEGORIES[0];
+    const unit = getUnitById(p.unitId);
+
+    counter.textContent = (ui.presentIdx + 1) + ' / ' + list.length;
+    stage.innerHTML = '' +
+      '<div class="present-card" style="border-color:' + cat.border + ';">' +
+        '<div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">' +
+          '<div style="display:flex;align-items:center;gap:12px;">' +
+            getAvatarHtml(student, true) +
+            '<div>' +
+              '<div style="font-size:22px;font-weight:700;">' + escapeHtml(student.name) + '</div>' +
+              '<div style="font-size:15px;color:var(--ink-sub);">' + escapeHtml(unit.title) + ' · ' + p.session + '차시 · ' + escapeHtml(p.date) + '</div>' +
+            '</div>' +
+          '</div>' +
+          '<div style="display:flex;gap:8px;flex-wrap:wrap;">' +
+            '<span class="tag-pill" style="background:' + cat.soft + ';color:' + cat.accent + ';border:1px solid ' + cat.border + ';font-size:15px;padding:6px 14px;">' + cat.num + ' ' + cat.id + '</span>' +
+            (p.lens ? '<span class="tag-pill tag-lens" style="font-size:15px;padding:6px 14px;">' + escapeHtml(p.lens) + '</span>' : '') +
+            (p.picked ? '<span class="tag-pill tag-pick" style="font-size:15px;padding:6px 14px;">수업 나눔 PICK</span>' : '') +
+          '</div>' +
+        '</div>' +
+        '<div class="present-text">' + escapeHtml(p.text) + '</div>' +
+        (ui.presentShowHint && p.teacherNote
+          ? '<div class="present-subbox" style="background:#FFF9EE;border:1.5px solid #F0D9B5;color:#5E4320;font-family:var(--font-hand);">선생님 한마디: ' + escapeHtml(p.teacherNote) + '</div>'
+          : '') +
+        (ui.presentShowHint && p.aiFeedback && p.aiFeedback.question
+          ? '<div class="present-subbox" style="background:#EEF7F2;border:1.5px solid #C8E2D4;color:#21513D;">함께 생각해 보기: ' + escapeHtml(p.aiFeedback.question) + '</div>'
+          : '') +
+      '</div>';
+  }
+
+  /* =========================================================
+     EXPORT / IMPORT / GEMINI CLASS ANALYSIS
+  ========================================================= */
+  function exportCsv() {
+    const header = ['날짜', '단원', '차시', '학생', '유목', '개념안경', '상태', 'PICK', '내용', '선생님피드백', 'AI피드백', '공감수'];
+    const escapeCsv = (v) => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
+    const rows = state.posts.map(p => {
+      const reactSum = REACTIONS.reduce((s, r) => s + ((p.reactions && p.reactions[r.key]) ? p.reactions[r.key].length : 0), 0);
+      return [
+        p.date, getUnitById(p.unitId).title, p.session, getStudentById(p.studentId).name,
+        p.category, p.lens || '', p.status === 'approved' ? '공유' : '대기', p.picked ? 'Y' : 'N',
+        p.text, p.teacherNote || '', p.aiFeedback ? p.aiFeedback.text : '', reactSum
+      ].map(escapeCsv).join(',');
+    });
+    const bom = '\uFEFF';
+    const blob = new Blob([bom + header.join(',') + '\n' + rows.join('\n')], { type: 'text/csv;charset=utf-8;' });
+    triggerDownload(blob, '도덕배움숲_누적기록_' + todayStr() + '.csv');
+    showToast('CSV 파일을 내려받았어요');
+  }
+
+  function exportJson() {
+    const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json;charset=utf-8;' });
+    triggerDownload(blob, '도덕배움숲_백업_' + todayStr() + '.json');
+    showToast('JSON 백업 파일을 내려받았어요');
+  }
+
+  function triggerDownload(blob, filename) {
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  function copyClassAnalysisPrompt() {
+    const anonMap = {};
+    let seq = 0;
+    const labels = 'ABCDEFGHIJKLMNOPQRSTUVWX';
+    const getAnon = (sid) => {
+      if (!anonMap[sid]) {
+        anonMap[sid] = '학생' + (labels[seq % labels.length] || (seq + 1));
+        seq++;
+      }
+      return anonMap[sid];
+    };
+    const lines = state.posts.map(p =>
+      '[' + getUnitById(p.unitId).title + ' ' + p.session + '차시 / ' + p.category + (p.lens ? ' / ' + p.lens : '') + '] ' +
+      getAnon(p.studentId) + ': ' + stripCommas(p.text)
+    ).join('\n');
+
+    const prompt = stripCommas(
+      '당신은 초등 도덕과 수업연구 전문가입니다 아래 우리 반 프로젝트 누적 기록을 가명 처리해 전달합니다 쉼표를 전혀 사용하지 말고 1 전체 배움 흐름 요약 2 학생들이 가장 많이 고민한 핵심 쟁점 3 다음 차시 발문 및 활동 제안 3가지를 연구 보고서용으로 간결하게 정리해 주세요'
+    ) + '\n\n' + lines;
+    copyTextSafe(prompt, '실명이 가려진 수업 분석 요청을 복사했어요');
+  }
+
+  /* =========================================================
+     CONFIRM MODAL HELPER
+  ========================================================= */
+  function openConfirm(title, message, onOk) {
+    document.getElementById('confirmTitle').textContent = title;
+    document.getElementById('confirmMessage').textContent = message;
+    confirmCallback = onOk;
+    document.getElementById('confirmModal').classList.remove('hidden');
+  }
+
+  /* =========================================================
+     MASTER RENDER & INIT
+  ========================================================= */
+  function renderAll() {
+    renderHeaderState();
+    if (ui.view === 'board') renderBoard();
+    else if (ui.view === 'student') renderStudentSpace();
+    else if (ui.view === 'dashboard') renderDashboard();
+  }
+
+  function bindGlobalEvents() {
+    // Brand Home
+    document.getElementById('brandHomeBtn').addEventListener('click', () => {
+      ui.view = 'board';
+      renderAll();
+    });
+
+    // Nav Tabs
+    document.querySelectorAll('.nav-tab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        ui.view = btn.dataset.view;
+        renderAll();
+      });
+    });
+
+    // Mode Toggle
+    document.getElementById('modeToggleBtn').addEventListener('click', () => {
+      if (ui.isTeacher) {
+        ui.isTeacher = false;
+        renderAll();
+        showToast('학생 모드로 전환했어요');
+      } else {
+        document.getElementById('pinModalInput').value = '';
+        document.getElementById('pinModal').classList.remove('hidden');
+        setTimeout(() => document.getElementById('pinModalInput').focus(), 80);
+      }
+    });
+
+    // PIN Modal
+    const handlePinConfirm = () => {
+      const val = document.getElementById('pinModalInput').value.trim();
+      if (val === state.settings.teacherPin) {
+        ui.isTeacher = true;
+        document.getElementById('pinModal').classList.add('hidden');
+        renderAll();
+        showToast('교사 모드가 열렸어요');
+      } else {
+        showToast('비밀번호가 맞지 않아요 (기본 1234)');
+      }
+    };
+    document.getElementById('pinModalConfirm').addEventListener('click', handlePinConfirm);
+    document.getElementById('pinModalInput').addEventListener('keydown', e => { if (e.key === 'Enter') handlePinConfirm(); });
+
+    // Dashboard PIN Gate
+    const handleDashPin = () => {
+      const val = document.getElementById('dashPinInput').value.trim();
+      if (val === state.settings.teacherPin) {
+        ui.isTeacher = true;
+        document.getElementById('dashPinInput').value = '';
+        renderAll();
+        showToast('교사 대시보드를 열었어요');
+      } else {
+        showToast('비밀번호가 맞지 않아요 (기본 1234)');
+      }
+    };
+    document.getElementById('dashPinSubmit').addEventListener('click', handleDashPin);
+    document.getElementById('dashPinInput').addEventListener('keydown', e => { if (e.key === 'Enter') handleDashPin(); });
+
+    // Composer Open & Submit
+    document.getElementById('openComposerBtn').addEventListener('click', () => openComposerModal('느낀점'));
+    document.getElementById('compUnit').addEventListener('change', e => populateComposerSessions(e.target.value));
+    document.getElementById('compText').addEventListener('input', e => {
+      document.getElementById('compCharCount').textContent = e.target.value.length + '자';
+    });
+    document.getElementById('submitPostBtn').addEventListener('click', submitNewPost);
+
+    // Filter Controls
+    document.getElementById('filterUnit').addEventListener('change', e => { ui.filterUnit = e.target.value; renderBoard(); });
+    document.getElementById('filterStudent').addEventListener('change', e => { ui.filterStudent = e.target.value; renderBoard(); });
+    document.getElementById('filterSearch').addEventListener('input', e => { ui.filterSearch = e.target.value; renderBoard(); });
+    document.getElementById('togglePickOnly').addEventListener('click', () => { ui.pickOnly = !ui.pickOnly; renderBoard(); });
+    document.getElementById('resetFilterBtn').addEventListener('click', () => {
+      ui.filterUnit = 'all'; ui.filterStudent = 'all'; ui.filterLens = 'all'; ui.filterSearch = ''; ui.pickOnly = false;
+      renderBoard();
+    });
+
+    // Student Space Controls
+    document.getElementById('studentModeBoardBtn').addEventListener('click', () => { ui.studentSubMode = 'board'; renderStudentSpace(); });
+    document.getElementById('studentModeTimelineBtn').addEventListener('click', () => { ui.studentSubMode = 'timeline'; renderStudentSpace(); });
+    document.getElementById('studentUnitFilter').addEventListener('change', e => { ui.studentUnitFilter = e.target.value; renderStudentSpace(); });
+    document.getElementById('printPortfolioBtn').addEventListener('click', printStudentPortfolio);
+
+    // Present Mode
+    document.getElementById('openPresentBtn').addEventListener('click', openPresentModal);
+    document.getElementById('closePresentBtn').addEventListener('click', () => document.getElementById('presentOverlay').classList.add('hidden'));
+    document.getElementById('presentSourceSelect').addEventListener('change', e => { ui.presentSource = e.target.value; ui.presentIdx = 0; renderPresentStage(); });
+    document.getElementById('presentPrevBtn').addEventListener('click', () => { ui.presentIdx--; renderPresentStage(); });
+    document.getElementById('presentNextBtn').addEventListener('click', () => { ui.presentIdx++; renderPresentStage(); });
+    document.getElementById('presentToggleHintBtn').addEventListener('click', e => {
+      ui.presentShowHint = !ui.presentShowHint;
+      e.target.textContent = ui.presentShowHint ? '질문 함께 보기' : '본문만 크게 보기';
+      renderPresentStage();
+    });
+
+    // Dashboard Actions
+    document.getElementById('approveAllBtn').addEventListener('click', () => {
+      let n = 0;
+      state.posts.forEach(p => { if (p.status === 'pending') { p.status = 'approved'; n++; } });
+      saveState(); renderAll();
+      showToast(n > 0 ? n + '건을 모두 승인했어요' : '대기 중인 기록이 없어요');
+    });
+    document.getElementById('addUnitBtn').addEventListener('click', () => {
+      const title = stripCommas(document.getElementById('newUnitTitle').value);
+      const sessions = Math.min(12, Math.max(1, parseInt(document.getElementById('newUnitSessions').value, 10) || 3));
+      if (!title) { showToast('단원 이름을 입력해 주세요'); return; }
+      const u = { id: genId('u'), title: title, sessions: sessions };
+      state.units.push(u);
+      state.settings.activeUnitId = u.id;
+      document.getElementById('newUnitTitle').value = '';
+      saveState(); renderAll();
+      showToast('새 프로젝트 단원을 추가했어요');
+    });
+    document.getElementById('moderationToggle').addEventListener('change', e => {
+      state.settings.moderationRequired = e.target.checked;
+      saveState();
+      showToast(e.target.checked ? '교사 승인 후 공유 모드를 켰어요' : '즉시 공유 모드로 전환했어요');
+    });
+    document.getElementById('savePinBtn').addEventListener('click', () => {
+      const np = document.getElementById('newPinInput').value.trim();
+      if (np.length < 4) { showToast('비밀번호는 4자리 이상으로 입력해 주세요'); return; }
+      state.settings.teacherPin = np;
+      document.getElementById('newPinInput').value = '';
+      saveState();
+      showToast('교사 비밀번호를 변경했어요');
+    });
+    document.getElementById('saveGeminiKeyBtn').addEventListener('click', () => {
+      const k = document.getElementById('geminiKeyInput').value.trim();
+      setGeminiKey(k);
+      showToast(k ? 'Gemini API 키를 브라우저에 저장했어요' : '키를 입력해 주세요');
+    });
+    document.getElementById('clearGeminiKeyBtn').addEventListener('click', () => {
+      setGeminiKey('');
+      document.getElementById('geminiKeyInput').value = '';
+      showToast('저장된 Gemini API 키를 지웠어요');
+    });
+    document.getElementById('exportCsvBtn').addEventListener('click', exportCsv);
+    document.getElementById('exportJsonBtn').addEventListener('click', exportJson);
+    document.getElementById('importJsonInput').addEventListener('change', e => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const parsed = JSON.parse(String(reader.result));
+          if (!parsed.units || !parsed.students || !parsed.posts) throw new Error('bad');
+          state = parsed;
+          saveState();
+          renderAll();
+          showToast('백업 데이터를 복원했어요');
+        } catch (err) {
+          showToast('올바른 JSON 백업 파일이 아니에요');
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    });
+    document.getElementById('copyAnalysisPromptBtn').addEventListener('click', copyClassAnalysisPrompt);
+    document.getElementById('copyStudentUrlBtn').addEventListener('click', () => {
+      copyTextSafe(document.getElementById('studentUrlText').textContent, '학생 접속 주소를 복사했어요');
+    });
+    document.getElementById('loadSampleBtn').addEventListener('click', () => {
+      openConfirm('예시 데이터 체험하기', '현재 기록 대신 체험용 예시 데이터를 불러올까요', () => {
+        state = createSampleState();
+        ui.currentStudentId = state.students.length ? state.students[0].id : '';
+        saveState();
+        renderAll();
+        showToast('예시 데이터를 불러왔어요');
+      });
+    });
+
+    // Confirm Modal OK
+    document.getElementById('confirmOkBtn').addEventListener('click', () => {
+      document.getElementById('confirmModal').classList.add('hidden');
+      if (typeof confirmCallback === 'function') {
+        const fn = confirmCallback;
+        confirmCallback = null;
+        fn();
+      }
+    });
+
+    // Generic Close Buttons & Backdrop Close
+    document.querySelectorAll('[data-close]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.getElementById(btn.dataset.close).classList.add('hidden');
+      });
+    });
+    document.querySelectorAll('.modal-backdrop').forEach(bd => {
+      bd.addEventListener('click', e => {
+        if (e.target === bd) bd.classList.add('hidden');
+      });
+    });
+
+    // Keyboard shortcuts
+    document.addEventListener('keydown', e => {
+      const pres = document.getElementById('presentOverlay');
+      if (!pres.classList.contains('hidden')) {
+        if (e.key === 'Escape') pres.classList.add('hidden');
+        if (e.key === 'ArrowRight') { ui.presentIdx++; renderPresentStage(); }
+        if (e.key === 'ArrowLeft') { ui.presentIdx--; renderPresentStage(); }
+      } else if (e.key === 'Escape') {
+        document.querySelectorAll('.modal-backdrop').forEach(m => m.classList.add('hidden'));
+      }
+    });
+  }
+
+  function init() {
+    // Support ?mode=student URL param
+    try {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('mode') === 'student') {
+        ui.isTeacher = false;
+      }
+    } catch (e) {}
+
+    bindGlobalEvents();
+    renderAll();
+  }
+
+  init();
+})();
+</script>
+</body>
+</html>
