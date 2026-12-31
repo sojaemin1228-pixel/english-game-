@@ -260,6 +260,39 @@ textarea{resize:vertical;line-height:28px;min-height:90px;
 .fb-stamp-text{font-weight:900;font-size:12.5px;letter-spacing:-.02em;margin-top:2px;white-space:nowrap}
 .fb-text{flex:1 1 180px;font-size:15px;line-height:1.6;font-weight:600;color:#4A3A10;white-space:pre-wrap;overflow-wrap:anywhere}
 .fb-wait{border:1.5px dashed #DCCFAF;border-radius:14px;padding:10px 13px;font-size:13px;color:var(--muted);background:rgba(255,253,248,.7)}
+
+/* ---------- AI 배움 도우미 피드백 ---------- */
+.ai-toggle-row{display:flex;align-items:flex-start;gap:10px;background:var(--sage-l);border:1.5px solid #B9D2B8;border-radius:14px;padding:11px 13px;cursor:pointer;color:var(--sage-d);line-height:1.45}
+.ai-toggle-row input{width:18px;height:18px;flex:0 0 auto;margin:2px 0 0;accent-color:var(--sage)}
+.ai-toggle-row b{display:block;font-size:14px;font-weight:900}
+.ai-toggle-row small{font-weight:700;opacity:.86;font-size:12.5px}
+.success-ai{width:100%;text-align:left;background:#fff;border:1.5px solid #B9D2B8;border-radius:16px;padding:12px 14px;box-shadow:var(--shadow-sm);display:flex;flex-direction:column;gap:6px}
+.success-ai .sa-head{font-size:12.5px;font-weight:900;color:#2B6A61}
+.ai-note{position:relative;background:linear-gradient(180deg,#F3FAF7,#E8F5EF);border:1px solid #B9D9CC;border-radius:16px;padding:12px 14px;box-shadow:0 6px 14px rgba(60,120,100,.10);margin-top:4px}
+.ai-note.safety{background:linear-gradient(180deg,#FFF5F3,#FCE6E2);border-color:#F0B7AE}
+.ai-note-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.ai-label{font-size:12.5px;font-weight:900;color:#2B6A61;letter-spacing:.02em}
+.ai-when{font-size:11.5px;color:#5F8B80;font-weight:700;display:inline-flex;align-items:center;gap:5px;flex-wrap:wrap}
+.ai-model{font-size:11px;font-weight:800;background:#EDE7FA;color:#5B3E9A;border:1px solid #CDBFF0;border-radius:999px;padding:1px 7px;white-space:nowrap}
+.tag-safety{font-size:11px;font-weight:900;background:#FDECEA;color:#8A3B2E;border:1px solid #F0B7AE;border-radius:999px;padding:1px 7px;white-space:nowrap}
+.ai-praise{font-size:14.5px;line-height:1.65;color:#22423D;font-weight:700;white-space:pre-wrap;overflow-wrap:anywhere}
+.ai-row{display:flex;align-items:flex-start;gap:8px;margin-top:7px;font-size:13.5px;line-height:1.55}
+.ai-row-lab{flex:0 0 auto;font-weight:900;color:#2B6A61;font-size:12px;background:#DDF0E8;border-radius:999px;padding:2px 8px;white-space:nowrap}
+.ai-row-txt{color:#2F4B46;font-weight:600;overflow-wrap:anywhere;min-width:0}
+.ai-follow-row{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.ai-follow-chip,.ai-chip-btn{border:1.5px solid #A9CFC0;background:#fff;border-radius:999px;padding:5px 11px;font-size:12.5px;font-weight:800;color:#2B6A61}
+.ai-follow-chip:hover,.ai-chip-btn:hover{background:#EAF6F1}
+.ai-chat{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.ai-bubble{border-radius:12px;padding:8px 11px;font-size:13px;line-height:1.55;overflow-wrap:anywhere}
+.ai-bubble.user{background:#fff;border:1px dashed #B9D9CC;color:#3F6A60;font-weight:800;align-self:flex-end;max-width:90%}
+.ai-bubble.bot{background:#fff;border:1px solid #B9D9CC;color:#22423D}
+.ai-b-label{display:block;font-size:11px;font-weight:900;color:#2B6A61;margin-bottom:2px}
+.ai-empty{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;border-style:dashed;background:rgba(243,250,247,.75)}
+.ai-err{margin-top:8px;background:#FDECEA;border:1px solid #F5C2BC;border-radius:10px;padding:8px 10px;font-size:12.5px;color:#8A3B2E;font-weight:700;word-break:break-word}
+.safety-card{background:linear-gradient(180deg,#FFF0EE,#FCE3DF);border:1.5px solid #F0B7AE;border-radius:16px;padding:12px 14px;color:#8A3B2E;font-size:13.5px;line-height:1.6;margin-top:4px}
+.safety-card .sc-title{display:block;font-size:14px;font-weight:900;margin-bottom:2px}
+.safety-card p{margin:3px 0;overflow-wrap:anywhere}
+.ai-note + .fb-note,.ai-note + .fb-wait,.safety-card + .ai-note,.safety-card + .fb-note,.safety-card + .fb-wait{margin-top:10px}
 .log-actions{display:flex;justify-content:flex-end;gap:6px;margin-top:12px}
 .empty-card{background:#fff;border:1px dashed #D8C7A6;border-radius:22px;padding:36px 22px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:8px;box-shadow:var(--shadow-sm)}
 .empty-card .em{font-size:42px}
@@ -315,8 +348,17 @@ textarea{resize:vertical;line-height:28px;min-height:90px;
 .t-fb{margin-top:8px;background:var(--gold-l);border:1px solid #EAD08A;border-radius:11px;padding:7px 10px;font-size:13px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .stamp-chip{font-weight:900;color:var(--rose);white-space:nowrap}
 .t-fb-text{color:#5E4A12;font-weight:600}
-.t-actions{display:flex;justify-content:flex-end;margin-top:10px}
+.t-actions{display:flex;justify-content:flex-end;align-items:center;gap:6px;flex-wrap:wrap;margin-top:10px}
 .t-actions .primary{padding:8px 15px;font-size:13.5px;border-radius:12px}
+.amber{background:linear-gradient(135deg,#F4C85C,#E0A63A);color:#5B3B00;border:none;border-radius:12px;padding:8px 14px;font-weight:900;font-size:13px;box-shadow:0 4px 10px rgba(224,166,58,.25)}
+.amber:disabled{opacity:.7;cursor:wait}
+.t-ai{margin-top:8px;background:#F1F9F5;border:1px solid #B9D9CC;border-radius:11px;padding:7px 10px;font-size:13px;display:flex;flex-direction:column;gap:2px}
+.t-ai.safety{background:#FDECEA;border-color:#F0B7AE}
+.t-ai-head{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-weight:900;color:#2B6A61;font-size:12.5px}
+.t-ai-text{color:#22423D;font-weight:600;overflow-wrap:anywhere}
+.t-ai-sub{font-size:12.5px;color:#3F6A60;overflow-wrap:anywhere}
+.t-ai-safe{font-size:12px;font-weight:800;color:#8A3B2E}
+.tool-box select{background:#fff;padding:9px 11px;font-size:14px}
 .t-empty{background:#fff;border:1px dashed #D8C7A6;border-radius:18px;padding:30px 20px;text-align:center;color:var(--ink2);font-size:14px}
 
 /* tools */
@@ -636,6 +678,9 @@ textarea{resize:vertical;line-height:28px;min-height:90px;
   .sub-tabs button{justify-content:center;padding:9px 6px}
   .acct-actions{justify-content:stretch}
   .acct-btn{flex:1 1 auto}
+  .ai-row{flex-direction:column;gap:4px}
+  .t-actions{justify-content:flex-start}
+  .t-actions .primary,.t-actions .amber,.t-actions .ghost.small{flex:1 1 auto}
   .session-bar{padding:8px 10px}
   .logout-btn{padding:8px 11px;font-size:12.5px}
 }
@@ -747,6 +792,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
         <div id="submitSuccess" class="success-card hidden">
           <div class="success-stamp">🌟</div>
           <div class="success-text"><b>배움공책에 남겼어요!</b><span id="successSub"></span></div>
+          <div id="successAi" class="success-ai hidden"></div>
           <div class="success-btns">
             <button type="button" id="goMineBtn" class="primary">📒 내 공책 보기</button>
             <button type="button" id="writeMoreBtn" class="ghost">✏️ 한 과목 더 쓰기</button>
@@ -865,6 +911,11 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
             </div>
           </div>
 
+          <label class="ai-toggle-row" for="fWantAi">
+            <input type="checkbox" id="fWantAi" checked>
+            <span><b>🤖 배움 도우미 피드백 받기</b><small> 내가 쓴 글을 읽고 칭찬 · 생각 질문 · 다음 도전을 바로 알려줘요</small></span>
+          </label>
+
           <div id="formErr" class="form-err hidden"></div>
           <button type="submit" id="submitBtn" class="submit-btn">📓 배움공책에 남기기</button>
         </form>
@@ -903,7 +954,6 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
           <button type="submit" id="pinBtn">열기</button>
         </form>
         <div id="pinErr" class="form-err hidden">PIN이 맞지 않아요. 다시 해 보세요.</div>
-        <p id="pinHint" class="muted small">처음에는 <b>1234</b>로 열 수 있어요. 들어가서 꼭 바꿔 주세요.</p>
       </div>
 
       <div id="teacherDash" class="hidden">
@@ -993,6 +1043,27 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
               <button type="button" id="saveRoom">반 코드 바꾸기</button>
               <label>새 선생님 PIN (숫자 4~8자리) <input id="setPin" type="password" inputmode="numeric" maxlength="8" autocomplete="off" placeholder="••••"></label>
               <button type="button" id="savePin">PIN 바꾸기</button>
+            </div>
+
+            <div class="tool-box" id="aiToolBox">
+              <h3>🤖 AI 배움 도우미 · Gemini</h3>
+              <p class="muted small" style="margin:0">API 키가 없어도 국어·수학·사회·과학 배움공책마다 <b>배움 도우미 피드백</b>이 바로 붙어요. 키를 넣으면 선생님 화면에서 <b>✨ Gemini 피드백 다시 쓰기</b>로 더 똑똑하게 다듬을 수 있어요.</p>
+              <label for="geminiKeyInput">교사 전용 Gemini API 키 (선택)
+                <input type="password" id="geminiKeyInput" autocomplete="off" placeholder="AIza… — 이 브라우저에만 저장돼요">
+              </label>
+              <div class="btn-row">
+                <button type="button" id="saveGeminiKeyBtn">키 저장</button>
+                <button type="button" id="clearGeminiKeyBtn">키 지우기</button>
+              </div>
+              <div id="geminiKeyState" class="muted small"></div>
+              <label for="geminiModelSelect">Gemini 모델
+                <select id="geminiModelSelect">
+                  <option value="gemini-3.8-flash" selected>gemini-3.8-flash (기본·권장)</option>
+                  <option value="gemini-3.6-flash">gemini-3.6-flash (이전 세대)</option>
+                  <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (경량·빠름)</option>
+                </select>
+              </label>
+              <p class="muted small" style="margin:0">🔒 키는 이 기기 브라우저(localStorage)에만 저장되고 학생 화면·공유 링크에는 나오지 않아요. Gemini에 보낼 때 학생 이름과 번호는 보내지 않아요.</p>
             </div>
 
             <div class="tool-box">
@@ -1114,7 +1185,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
    상수 · 설정
    ============================================================ */
 var DEFAULT_ROOM = '4-9';
-var LS = {cid:'sn_cid_v1', id:'sn_id_v1', data:'sn_data_v1', pin:'sn_pin_v1', sync:'sn_sync_v1', room:'sn_room_v1', guard:'sn_guard_v1', sharedPref:'sn_shared_v1'};
+var LS = {cid:'sn_cid_v1', id:'sn_id_v1', data:'sn_data_v1', pin:'sn_pin_v1', sync:'sn_sync_v1', room:'sn_room_v1', guard:'sn_guard_v1', sharedPref:'sn_shared_v1', geminiKey:'study_notebook_gemini_key_v1', geminiModel:'study_notebook_gemini_model_v1'};
 var PIN_MAX_TRIES = 5;          /* PIN 연속 5번 틀리면 잠시 멈춤 */
 var PIN_COOLDOWN_MS = 30000;    /* 30초 쉬어요 (테스트에서는 window.__SN_COOLDOWN_MS 로 줄여 확인) */
 var PIN_HASH_ITER = 64;         /* 솔트 + 반복 SHA-256 */
@@ -1238,6 +1309,22 @@ function migrateLegacySubjects(){
   if(changed){ try{ saveStore(); }catch(e){} }
   return changed;
 }
+function migrateEntrySafetyFlags(){
+  var changed = false, rooms = (STORE && STORE.rooms) || {};
+  Object.keys(rooms).forEach(function(rk){
+    var d = rooms[rk]; if(!d || !d.entries || typeof d.entries !== 'object') return;
+    Object.keys(d.entries).forEach(function(id){
+      var e = d.entries[id];
+      if(!e || !validSubject(e.subject)) return;
+      var hits = detectSafety(entryPlainText(e));
+      if(!hits.length) return;
+      if(e.safety !== true){ e.safety = true; changed = true; }
+      if(!e.aiFeedback || !e.aiFeedback.safety){ e.aiFeedback = generateLocalAiFeedback(e); changed = true; }
+    });
+  });
+  if(changed){ try{ saveStore(); }catch(e){} }
+  return changed;
+}
 function subjOrder(id){ for(var i=0;i<SUBJECTS.length;i++) if(SUBJECTS[i].id === id) return i; return 9; }
 function undById(id){ for(var i=0;i<UND.length;i++) if(UND[i].id === id) return UND[i]; return UND[0]; }
 function stampById(id){ for(var i=0;i<STAMPS.length;i++) if(STAMPS[i].id === id) return STAMPS[i]; return null; }
@@ -1256,6 +1343,392 @@ function toast(msg){
   t.textContent = msg; t.classList.add('show');
   clearTimeout(toast._t); toast._t = setTimeout(function(){ t.classList.remove('show'); }, 2400);
 }
+
+/* ============================================================
+   AI 배움 도우미 — 과목별 맞춤 피드백 (API 키 없이 내장 동작)
+   ============================================================ */
+var AI_SAFETY_KEYWORDS = ['따돌림','왕따','폭력','괴롭힘','괴롭혀','괴롭','자해','죽고','죽을래','무서워','때려','때렸','맞았어','맞고','협박','자살','혼자 있고 싶어'];
+function detectSafety(text){
+  var clean = String(text || '');
+  return AI_SAFETY_KEYWORDS.filter(function(k){ return clean.indexOf(k) >= 0; });
+}
+
+var AI_ENGINE = {
+  korean: {
+    primary: ['think','line','concept'],
+    praise: {
+      concept: [
+        '오늘 배운 개념을 내 말로 정리한 부분이 정확해요. %Q 적어 준 것이 특히 눈에 띄어요.',
+        '핵심을 한 문장으로 잡아낸 정리가 깔끔해요. %Q 남긴 한 줄이 큰 힘이 돼요.'
+      ],
+      line: [
+        '기억에 남는 표현을 콕 집어 적어 둔 것이 참 좋아요. %Q 적어 준 문장이 마음에 와닿아요.',
+        '마음에 드는 문장을 골라낸 눈이 반짝여요. %Q 남긴 표현이 오래 기억에 남을 거예요.'
+      ],
+      think: [
+        '배운 내용을 내 생각과 경험에 이어 붙인 것이 참 좋아요. %Q 적어 준 생각이 참신해요.',
+        '내 생각을 솔직하게 써 내려간 부분이 돋보여요. %Q 남긴 생각이 한 뼘 더 자랐어요.'
+      ]
+    },
+    bridge: '개념·표현·생각을 차곡차곡 연결해 적어 둔 것도 멋져요.',
+    missing: {
+      concept: '다음에는 오늘 배운 개념을 내 말로 한 문장 정리해 보세요.',
+      line: '다음에는 기억에 남는 표현이나 문장을 그대로 하나 적어 보세요.',
+      think: '다음에는 그 표현이 왜 마음에 남았는지 내 생각을 한두 줄 더 이어 써 보세요.'
+    },
+    questions: {
+      concept: [
+        '이 개념을 우리 생활 속에서 찾아본다면 어디에서 볼 수 있을까요?',
+        '오늘 배운 개념이 없었다면 글을 읽을 때 무엇을 놓치게 될까요?'
+      ],
+      line: [
+        '이 표현이 없었다면 글의 느낌이 어떻게 달라졌을까요?',
+        '작가는 왜 이 표현을 골랐을지 친구는 어떻게 생각하나요?'
+      ],
+      think: [
+        '비슷한 느낌이나 경험을 겪었던 순간을 하나 더 떠올려 볼까요?',
+        '내 생각과 반대되는 입장에서 본다면 어떻게 말할 수 있을까요?'
+      ],
+      general: [
+        '오늘 배운 내용 중에서 가장 기억에 남는 까닭은 무엇인가요?',
+        '이 내용을 일주일 뒤의 내가 다시 읽으면 어떤 점을 덧붙이고 싶을까요?'
+      ]
+    },
+    tips: [
+      '내일은 기억에 남는 표현을 내 문장으로 한 번 바꿔 써 보세요.',
+      '오늘 배운 개념을 쓰는 글에 한 번 넣어 써 먹어 보세요.',
+      '내 생각과 비슷했던 친구의 기록을 하나 찾아 비교해 보세요.'
+    ],
+    keywordTips: [
+      {keys:['인물','주인공'], text:'인물의 마음을 짐작할 때는 말·행동·표정을 단서로 삼아요.'},
+      {keys:['비유','비교'], text:'비유한 표현을 찾으면 글쓴이의 마음이 더 또렷하게 보여요.'},
+      {keys:['중심','요약','제목'], text:'중심 내용은 처음·가운데·끝 문단에서 가장 중요한 문장을 골라 보면 찾기 쉬워요.'}
+    ],
+    follow: {
+      example: '%Q 적어 준 것에서 이어서 비슷한 표현이나 장면을 하나 더 찾아보세요. 오늘 읽은 글에서 같은 느낌을 주는 문장을 골라 밑줄 그어 보면 어휘가 쑥 늘어요.',
+      tip: '국어는 읽기 → 한 문장 정리 → 내 생각 순서로 적으면 배운 내용이 오래 기억에 남아요. 오늘 기록도 이 세 칸으로 나눠 적어 보세요.',
+      check: '오늘 배운 내용을 친구에게 30초 동안 설명한다면 가장 먼저 무슨 말을 하겠어요?'
+    }
+  },
+  math: {
+    primary: ['mistake','core'],
+    praise: {
+      core: [
+        '오늘 배운 핵심을 한눈에 들어오게 정리했어요. %Q 적어 준 것이 깔끔해요.',
+        '수식으로 핵심을 표현해 낸 부분이 멋져요. %Q 정리한 것이 한눈에 들어와요.'
+      ],
+      mistake: [
+        '내 실수를 스스로 찾아 적은 태도가 정말 멋져요. %Q 적어 둔 것이 다음에 큰 보물이 돼요.',
+        '틀린 까닭을 적어 둔 것은 다음에 같은 실수를 막아 주는 지도예요. %Q 남긴 한 줄이 특히 좋아요.'
+      ]
+    },
+    bridge: '핵심과 실수까지 함께 남긴 습관이 수학 실력을 차곡차곡 키워요.',
+    missing: {
+      core: '다음에는 오늘 배운 핵심을 한 줄 정리나 수식으로 남겨 보세요.',
+      mistake: '가장 아쉬웠던 한 문제를 골라 무엇을 잘못했는지 한 줄 적어 보세요.'
+    },
+    questions: {
+      core: [
+        '왜 그런 답이 나오는지 풀이 순서대로 친구에게 설명해 볼 수 있나요?',
+        '오늘 배운 방법을 숫자만 바꿔서 다시 풀면 답은 어떻게 될까요?'
+      ],
+      mistake: [
+        '다음에 비슷한 문제를 만나면 계산 전에 무엇을 먼저 확인하면 좋을까요?',
+        '그 실수가 다시 나지 않게 풀이의 어느 부분에 표시를 남겨 두면 좋을까요?'
+      ],
+      general: [
+        '오늘 배운 방법이 들어간 문제를 하나 직접 만들어 볼 수 있나요?',
+        '어림해서 계산한 값과 실제 답이 비슷한지 어떻게 확인할 수 있을까요?'
+      ]
+    },
+    tips: [
+      '오늘 배운 핵심을 문제 하나에 직접 써 먹어 보세요. 풀이 과정은 모눈에 차분히 적어요.',
+      '풀이 뒤에는 반대로 계산하거나 어림해 보며 답이 맞는지 꼭 확인해 보세요.',
+      '틀린 문제를 다시 풀 때는 어디서 멈췄는지 한 줄로 표시해 두면 좋아요.'
+    ],
+    keywordTips: [
+      {keys:['분수'], text:'분수는 전체를 똑같이 나눈 것 중의 몇 조각인지 생각하면 쉬워요.'},
+      {keys:['나눗셈','몫','나머지'], text:'나눗셈은 (몫) × (나눗수) + (나머지) = (나눌 수)로 검산할 수 있어요.'},
+      {keys:['곱셈'], text:'곱셈은 같은 수를 몇 번 더한 것이라는 점을 기억하면 원리가 잘 보여요.'},
+      {keys:['각도','삼각형','사각형'], text:'도형 문제는 주어진 조건과 구하려는 것을 먼저 표시하면 길이 잡기 쉬워요.'}
+    ],
+    follow: {
+      example: '%Q 적어 준 것과 비슷한 예를 하나 직접 만들어 보세요. 숫자만 바꿔 같은 방법으로 풀면 원리가 더 잘 보여요.',
+      tip: '수학은 식 → 계산 → 확인 세 단계로 적을 때 가장 오래 남아요. 오늘 풀이도 이 순서로 나눠 적어 보세요.',
+      check: '오늘 배운 방법을 동생에게 가르친다면 어떤 순서로 설명하겠어요?'
+    }
+  },
+  social: {
+    primary: ['why','life','concept'],
+    praise: {
+      concept: [
+        '오늘 배운 핵심 개념을 내 말로 정리한 부분이 정확해요. %Q 적어 준 것이 특히 눈에 띄어요.',
+        '중요한 낱말을 꼭 짚어 적은 것이 좋아요. %Q 남긴 한 줄이 핵심을 딱 잡았어요.'
+      ],
+      why: [
+        '원인과 영향을 따져 본 생각이 깊어요. %Q 적어 준 것이 인상적이에요.',
+        '왜 그런 일이 일어났는지 생각해 낸 점이 훌륭해요. %Q 남긴 까닭이 잘 드러나요.'
+      ],
+      life: [
+        '배운 내용을 내 생활과 연결한 눈이 참 좋아요. %Q 적어 준 것이 실생활과 잘 이어져요.',
+        '실생활에서 어디에 쓰이는지 찾아낸 것이 돋보여요. %Q 남긴 예가 참 좋아요.'
+      ]
+    },
+    bridge: '개념·까닭·생활을 함께 적어 사회를 이해하는 큰 지도를 그렸네요.',
+    missing: {
+      concept: '다음에는 오늘 배운 핵심 개념을 한 문장으로 정리해 보세요.',
+      why: '왜 그런 일이 일어났을지 원인과 영향을 한 줄 써 보세요.',
+      life: '오늘 배운 내용이 내 생활 어디에 있는지 찾아 적어 보세요.'
+    },
+    questions: {
+      concept: [
+        '이 개념이 옛날에도 있었을까요? 지금 달라진 점이 있다면 무엇일까요?',
+        '이 개념을 모르면 우리 생활에서 어떤 일이 생길까요?'
+      ],
+      why: [
+        '만약 그 원인이 없었다면 결과는 어떻게 달라졌을까요?',
+        '그 일이 일어난 까닭을 다른 사람은 어떻게 설명할까요?'
+      ],
+      life: [
+        '우리 지역에서 이와 비슷한 모습을 찾는다면 어디에서 볼 수 있을까요?',
+        '내가 살고 있는 동네를 더 좋게 바꾸려면 무엇부터 해야 할까요?'
+      ],
+      general: [
+        '이 일에 대해 서로 다른 생각을 가진 사람은 왜 그렇게 생각했을까요?',
+        '오늘 배운 내용을 가족에게 설명한다면 어떤 예를 들어 말해 주고 싶나요?'
+      ]
+    },
+    tips: [
+      '오늘 배운 내용을 지도나 사진에서 찾아 그려 보며 정리해 보세요.',
+      '원인과 결과를 화살표로 이어 쓰면 긴 내용도 한눈에 들어와요.',
+      '신문이나 가족과의 대화에서 오늘 배운 내용과 비슷한 예를 하나 찾아보세요.'
+    ],
+    keywordTips: [
+      {keys:['문화유산','유산'], text:'문화유산은 조상의 삶과 마음이 담긴 소중한 자산이라는 점을 기억해요.'},
+      {keys:['지역','우리 동네','마을','도시','촌락'], text:'우리 지역의 모습은 사람들이 어떻게 모여 살고 무엇을 하며 지내는지와 이어져 있어요.'},
+      {keys:['시장','교통','예산','의회'], text:'생활에 꼭 필요한 시설과 제도는 여러 사람이 함께 결정하고 나누어 맡는다는 점을 기억해요.'}
+    ],
+    follow: {
+      example: '%Q 적어 준 것처럼 오늘 배운 내용을 설명하는 예를 하나 더 찾아보세요. 가족이나 뉴스에서 본 일과 이어 보면 좋아요.',
+      tip: '사회는 개념 → 원인과 결과 → 내 생활 순서로 적으면 지금·과거·나를 한 줄로 이어 볼 수 있어요.',
+      check: '우리 지역의 일을 바꾸고 싶다면 가장 먼저 무엇을 알아봐야 할까요?'
+    }
+  },
+  science: {
+    primary: ['fact','question','more'],
+    praise: {
+      question: [
+        '궁금증을 품고 실험을 떠올린 탐구 자세가 멋져요. %Q 적어 준 질문이 날카로워요.',
+        '무엇이 궁금했는지 분명히 적은 점이 좋아요. %Q 남긴 질문으로 탐구가 시작됐네요.'
+      ],
+      fact: [
+        '실험에서 알게 된 사실을 정확히 적었어요. %Q 적어 준 것이 관찰을 잘 담았어요.',
+        '관찰한 내용과 원리를 함께 정리한 것이 훌륭해요. %Q 남긴 사실이 분명해요.'
+      ],
+      more: [
+        '새로운 궁금증이 또 생긴 것이 과학자의 마음이에요. %Q 적어 준 질문이 참 좋아요.',
+        '더 알고 싶은 점을 남긴 것이 참 좋아요. %Q 남긴 물음표가 다음 탐구를 기다려요.'
+      ]
+    },
+    bridge: '질문·사실·새 궁금증을 차례대로 적어 탐구 노트다운 기록이에요.',
+    missing: {
+      question: '다음에는 오늘의 탐구 질문이나 실험 내용을 한 줄 적어 보세요.',
+      fact: '실험에서 알게 된 사실을 한 문장으로 정리해 보세요.',
+      more: '실험 뒤에 새로 생긴 궁금한 점을 하나 남겨 보세요.'
+    },
+    questions: {
+      question: [
+        '그 실험에서 조건을 하나만 바꾸면 결과는 어떻게 달라질까요?',
+        '왜 그런 결과가 나왔을지 내 생각을 먼저 말해 볼까요?'
+      ],
+      fact: [
+        '그렇게 되는 까닭을 한 문장으로 설명해 볼 수 있나요?',
+        '실험에서 본 사실과 내가 미리 생각한 것은 무엇이 달랐나요?'
+      ],
+      more: [
+        '그 궁금증을 풀려면 어떤 실험이나 조사를 해 보면 좋을까요?',
+        '오늘의 실험을 다시 한다면 무엇을 더 자세히 관찰해 보고 싶나요?'
+      ],
+      general: [
+        '오늘 실험 결과를 친구에게 설명해 볼까요?',
+        '같은 현상이 우리 집이나 학교에서는 어디에서 일어나고 있을까요?'
+      ]
+    },
+    tips: [
+      '내일은 오늘의 궁금증을 확인할 수 있는 작은 실험이나 조사를 계획해 보세요.',
+      '관찰한 사실과 내 생각을 “알게 된 사실 / 왜 그럴까”로 나눠 적으면 더 깔끔해요.',
+      '비슷한 실험을 해 본 경험과 비교해 무엇이 같고 달랐는지 적어 보세요.'
+    ],
+    keywordTips: [
+      {keys:['상태 변화','고체','액체','기체','녹','증발','응결'], text:'상태 변화는 열을 받거나 잃을 때 일어난다는 점을 기억해요.'},
+      {keys:['용해'], text:'용해는 물질이 물에 녹아 섞이는 현상이에요.'},
+      {keys:['전기','자석'], text:'전기와 자석은 서로 닿지 않아도 작용할 수 있어요.'},
+      {keys:['식물','동물'], text:'식물과 동물은 사는 곳에 맞게 몸의 생김새와 생활 방식이 달라요.'}
+    ],
+    follow: {
+      example: '%Q 적어 준 것과 비슷한 예를 주변에서 찾아보세요. 집이나 학교에서 같은 원리가 쓰이는 물건을 찾으면 재미있어요.',
+      tip: '과학은 궁금증 → 실험과 관찰 → 알게 된 원리 순서로 적을 때 가장 잘 기억돼요.',
+      check: '오늘 실험을 다시 한다면 여기서 무엇을 더 자세히 관찰해 보고 싶나요?'
+    }
+  }
+};
+function aiHasBatchim(str){
+  var t = String(str || '').replace(/[\s"'”’)\]]+$/,'');
+  if(!t) return false;
+  var code = t.charCodeAt(t.length - 1);
+  return (code >= 0xAC00 && code <= 0xD7A3) ? ((code - 0xAC00) % 28) !== 0 : false;
+}
+function aiQuoteLab(s){ return '“' + s + '”' + (aiHasBatchim(s) ? '이라고' : '라고'); }
+function aiPick(arr, seed){
+  if(!arr || !arr.length) return '';
+  var h = 0, s = String(seed || '');
+  for(var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
+  return arr[h % arr.length];
+}
+function aiSnippet(text, max){
+  var t = String(text == null ? '' : text).replace(/\s+/g,' ').trim();
+  if(!t) return '';
+  var s = t;
+  var m = s.match(/^.{2,}?[.!?。？！](?=\s|$)/);
+  if(m && m[0].length >= 4) s = m[0];
+  s = s.replace(/[.!?。？！]+$/,'').trim();
+  if(s.length > (max || 26)) s = s.slice(0, max || 26).trim() + '…';
+  return s;
+}
+function entryPlainParts(e){
+  if(!e || !e.fields) return [];
+  var sd = subjById(e.subject); var out = [];
+  sd.prompts.forEach(function(p){
+    var v = e.fields[p.key]; if(v == null) return;
+    var t = p.rich ? richText(v) : String(v);
+    t = String(t || '').replace(/\s+/g,' ').trim();
+    if(t) out.push({key:p.key, label:p.label, text:t});
+  });
+  return out;
+}
+function entryPlainText(e){ return entryPlainParts(e).map(function(p){ return p.label + ': ' + p.text; }).join(' '); }
+function entrySafetyHits(e){
+  var hits = detectSafety(entryPlainText(e));
+  if(!hits.length && e && (e.safety === true || (e.aiFeedback && e.aiFeedback.safety))) hits = ['안전'];
+  return hits;
+}
+function entryIsSafety(e){ return entrySafetyHits(e).length > 0; }
+
+function generateLocalAiFeedback(entry){
+  var subject = (entry && entry.subject) || 'korean';
+  var sd = subjById(subject);
+  var cfg = AI_ENGINE[sd.id] || AI_ENGINE.korean;
+  var parts = entryPlainParts(entry);
+  var allText = parts.map(function(p){ return p.text; }).join(' ');
+  var hits = detectSafety(allText);
+  var now = Date.now();
+  if(hits.length > 0){
+    return {
+      theme: '안전 보호 안내',
+      text: '어려운 마음을 혼자 품지 않고 용기 있게 적어 주어서 정말 고마워요. 너의 안전과 마음이 무엇보다 가장 소중해요.',
+      question: '지금 당장 마음이 편안해지도록 선생님이 어떤 도움을 드리면 좋을까요?',
+      tip: '혼자 해결하려 애쓰지 말고 바로 담임 선생님이나 믿을 수 있는 어른께 이야기해 보세요. 학교폭력 상담전화 117 · 청소년 전화 1388에서도 언제든 무료로 상담해 줘요.',
+      source: 'local', model: '', safety: true, updatedAt: now
+    };
+  }
+  var byKey = {};
+  parts.forEach(function(p){ byKey[p.key] = p.text; });
+  var chosen = null;
+  cfg.primary.forEach(function(k){ if(!chosen && byKey[k]) chosen = {key:k, text:byKey[k]}; });
+  if(!chosen && parts.length) chosen = parts[0];
+  var seed = String(entry.id || '') + '|' + String(entry.title || '') + '|' + (chosen ? chosen.text : '');
+  var praise = '';
+  if(chosen && cfg.praise[chosen.key]){
+    var tpl = aiPick(cfg.praise[chosen.key], seed);
+    praise = tpl.replace('%Q', aiQuoteLab(aiSnippet(chosen.text, 26)));
+  } else {
+    praise = '오늘 ' + sd.name + ' 배움을 성실히 기록해 주어서 참 좋아요.';
+  }
+  if(parts.length >= 2) praise += ' ' + cfg.bridge;
+  else if(chosen && chosen.text.length >= 60) praise += ' 생각의 까닭까지 길게 풀어 써서 읽는 재미가 있었어요.';
+  var kwLine = '';
+  cfg.keywordTips.forEach(function(k){
+    if(kwLine) return;
+    for(var i = 0; i < k.keys.length; i++){ if(allText.indexOf(k.keys[i]) >= 0){ kwLine = k.text; break; } }
+  });
+  if(kwLine) praise += ' ' + kwLine;
+  var qKey = chosen ? chosen.key : 'general';
+  var qList = (cfg.questions && (cfg.questions[qKey] || cfg.questions.general)) || ['오늘 배운 내용 중 가장 기억에 남는 점은 무엇인가요?'];
+  var question = aiPick(qList, seed + '|q');
+  var tip = '';
+  sd.prompts.forEach(function(p){
+    if(tip || byKey[p.key]) return;
+    if(cfg.missing && cfg.missing[p.key]) tip = cfg.missing[p.key];
+  });
+  if(!tip) tip = aiPick(cfg.tips, seed + '|t');
+  return {
+    theme: sd.name + ' 배움 도우미',
+    text: praise.replace(/\s+/g,' ').trim(),
+    question: question,
+    tip: tip,
+    source: 'local', model: '', safety: false, updatedAt: now
+  };
+}
+
+function aiFollowUp(entry, intent){
+  var sd = subjById(entry && entry.subject);
+  var cfg = AI_ENGINE[sd.id] || AI_ENGINE.korean;
+  var parts = entryPlainParts(entry);
+  var byKey = {}; parts.forEach(function(p){ byKey[p.key] = p.text; });
+  var chosen = null;
+  cfg.primary.forEach(function(k){ if(!chosen && byKey[k]) chosen = {key:k, text:byKey[k]}; });
+  if(!chosen && parts.length) chosen = parts[0];
+  var snip = chosen ? aiSnippet(chosen.text, 18) : (entry && entry.title) || '오늘 배운 내용';
+  if(intent === 'example') return cfg.follow.example.replace('%Q', aiQuoteLab(snip));
+  if(intent === 'tip') return cfg.follow.tip;
+  if(intent === 'check') return cfg.follow.check;
+  return cfg.follow.tip;
+}
+function aiFollowLabel(intent){
+  if(intent === 'example') return '📝 예시 더 보기';
+  if(intent === 'tip') return '🧹 정리 팁';
+  if(intent === 'check') return '❓ 확인 질문';
+  return '질문';
+}
+
+function sanitizeAiFeedback(a){
+  if(!a || typeof a !== 'object') return null;
+  var text = String(a.text == null ? '' : a.text).replace(/\s+/g,' ').trim().slice(0, 1400);
+  if(!text) return null;
+  return {
+    theme: String(a.theme == null ? '' : a.theme).slice(0, 60),
+    text: text,
+    question: String(a.question == null ? '' : a.question).replace(/\s+/g,' ').trim().slice(0, 300),
+    tip: String(a.tip == null ? '' : a.tip).replace(/\s+/g,' ').trim().slice(0, 300),
+    source: a.source === 'gemini' ? 'gemini' : 'local',
+    model: String(a.model == null ? '' : a.model).slice(0, 60),
+    safety: !!a.safety,
+    updatedAt: +a.updatedAt || Date.now()
+  };
+}
+
+/* ---------- Gemini 설정 (교사 브라우저 localStorage 전용) ---------- */
+var DEFAULT_GEMINI_MODEL = 'gemini-3.8-flash';
+var GEMINI_MODELS = ['gemini-3.8-flash', 'gemini-3.6-flash', 'gemini-3.5-flash-lite'];
+function normalizeGeminiModel(m){ return GEMINI_MODELS.indexOf(String(m || '')) >= 0 ? String(m) : DEFAULT_GEMINI_MODEL; }
+function migrateGeminiModel(){
+  try{
+    var raw = localStorage.getItem(LS.geminiModel);
+    var next = normalizeGeminiModel(raw);
+    if(raw !== next) localStorage.setItem(LS.geminiModel, next);
+  }catch(e){}
+}
+function getGeminiModel(){
+  var raw = ''; try{ raw = localStorage.getItem(LS.geminiModel) || ''; }catch(e){}
+  return normalizeGeminiModel(raw);
+}
+function setGeminiModel(m){
+  var next = normalizeGeminiModel(m);
+  try{ localStorage.setItem(LS.geminiModel, next); }catch(e){}
+  return next;
+}
+function getGeminiKey(){ try{ return localStorage.getItem(LS.geminiKey) || ''; }catch(e){ return ''; } }
+function setGeminiKey(k){ try{ if(k) localStorage.setItem(LS.geminiKey, k); else localStorage.removeItem(LS.geminiKey); }catch(e){} }
 
 /* ---------- 저장소 ---------- */
 function db(){
@@ -1690,10 +2163,12 @@ function sanitizeEntry(e){
   var sem = (String(e.semester) === '1' || String(e.semester) === '2') ? String(e.semester) : semFromDate(e.date);
   var und = undById(e.understanding).id;
   var sk = (typeof e.sketch === 'string' && /^data:image\/(jpeg|jpg|png|webp);base64,/.test(e.sketch) && e.sketch.length <= 150000) ? e.sketch : '';
+  var ai = sanitizeAiFeedback(e.aiFeedback);
   return {
     id: String(e.id).slice(0,40), room: S.room, no: String(e.no==null?'':e.no).slice(0,3), nick: String(e.nick || e.name || '').slice(0,12),
     cid: String(e.cid||'').slice(0,40), subject: subject, semester: sem, date: String(e.date||'').slice(0,10),
     title: String(e.title||'').slice(0,70), fields: cleanFields(subject, e.fields), understanding: und, sketch: sk,
+    safety: !!(e.safety === true || (ai && ai.safety)), aiFeedback: ai,
     createdAt: +e.createdAt || Date.now(), updatedAt: +e.updatedAt || +e.createdAt || Date.now()
   };
 }
@@ -2135,6 +2610,8 @@ function resetForm(){
   S.mathRange = null;
   $('#fTitle').value = '';
   $('#fDate').value = ymdToday();
+  var wantAiEl = $('#fWantAi'); if(wantAiEl) wantAiEl.checked = true;
+  var succAi = $('#successAi'); if(succAi){ succAi.innerHTML = ''; succAi.classList.add('hidden'); }
   $('#editBanner').classList.add('hidden');
   $('#submitBtn').textContent = '📓 배움공책에 남기기';
   $('#formErr').classList.add('hidden');
@@ -2168,17 +2645,29 @@ function onSubmitEntry(ev){
     room: S.room, no: String(S.me.no), nick: S.me.nick, cid: S.cid, subject: S.subject, semester: S.semester, date: date,
     title: title.slice(0,70), fields: fields, understanding: S.understanding, sketch: sketch
   };
+  var wantAi = $('#fWantAi') ? !!$('#fWantAi').checked : true;
+  var applyLocalAi = function(target){
+    var hits = detectSafety(entryPlainText(target));
+    if(hits.length > 0){ target.aiFeedback = generateLocalAiFeedback(target); target.safety = true; }
+    else if(wantAi){ target.aiFeedback = generateLocalAiFeedback(target); target.safety = false; }
+    return target;
+  };
   if(S.editingId && d.entries[S.editingId] && (isMine(d.entries[S.editingId]) || S.teacherUnlocked)){
     var cur = d.entries[S.editingId];
-    var fixed = sanitizeEntry(Object.assign({}, base, {id:cur.id, no:cur.no, nick:cur.nick, cid:cur.cid, createdAt:cur.createdAt, updatedAt:now}));
+    var editBase = Object.assign({}, base, {id:cur.id, no:cur.no, nick:cur.nick, cid:cur.cid, createdAt:cur.createdAt, updatedAt:now});
+    var keepAi = (!wantAi && !detectSafety(entryPlainText(editBase)).length);
+    if(keepAi){ editBase.aiFeedback = cur.aiFeedback || null; editBase.safety = !!cur.safety; }
+    else applyLocalAi(editBase);
+    var fixed = sanitizeEntry(editBase);
     d.entries[fixed.id] = fixed; saveStore();
     Relay.publish({t:'entry', e:fixed});
     resetForm(); renderAll();
-    toast('✏️ 배움을 고쳤어요');
+    toast(keepAi ? '✏️ 배움을 고쳤어요' : '✏️ 배움을 고치고 🤖 배움 도우미 피드백도 새로 붙였어요');
     switchTab('mine');
     return;
   }
   base.id = uid('e_'); base.createdAt = now; base.updatedAt = now;
+  applyLocalAi(base);
   var entry = sanitizeEntry(base);
   d.entries[entry.id] = entry; saveStore();
   Relay.publish({t:'entry', e:entry});
@@ -2186,9 +2675,22 @@ function onSubmitEntry(ev){
   resetForm();
   $('#entryForm').classList.add('hidden');
   $('#submitSuccess').classList.remove('hidden');
-  $('#successSub').innerHTML = sd.emoji + ' 「' + esc(entry.title) + '」 — 선생님이 피드백을 남기면 <b>내 공책</b>에서 바로 볼 수 있어요.';
+  var successMsg = sd.emoji + ' 「' + esc(entry.title) + '」 — ';
+  if(entry.aiFeedback) successMsg += entry.aiFeedback.safety ? '🛡️ 안전 보호 안내와 함께 저장했어요. <b>내 공책</b>에서 확인해요.' : '🤖 <b>배움 도우미 피드백</b>이 바로 붙었어요. <b>내 공책</b>에서 선생님 피드백과 함께 볼 수 있어요.';
+  else successMsg += '선생님이 피드백을 남기면 <b>내 공책</b>에서 바로 볼 수 있어요.';
+  $('#successSub').innerHTML = successMsg;
+  var succAi = $('#successAi');
+  if(succAi){
+    if(entry.aiFeedback && !entry.aiFeedback.safety){
+      succAi.innerHTML = '<div class="sa-head">🤖 배움 도우미 피드백 · ' + esc(entry.aiFeedback.theme || sd.name) + '</div>' + aiBodyHTML(entry.aiFeedback);
+      succAi.classList.remove('hidden');
+    } else if(entry.aiFeedback && entry.aiFeedback.safety){
+      succAi.innerHTML = safetyCardHTML(entry);
+      succAi.classList.remove('hidden');
+    } else { succAi.innerHTML = ''; succAi.classList.add('hidden'); }
+  }
   try{ window.scrollTo({top:0, behavior:'smooth'}); }catch(e){ window.scrollTo(0,0); }
-  toast('📓 배움공책에 남겼어요!');
+  toast(entry.aiFeedback && entry.aiFeedback.safety ? '📓 소중한 기록이 저장되었어요 — 보호 안내를 함께 보여 드려요' : '📓 배움공책에 남겼어요!');
 }
 function startEdit(id){
   var e = db().entries[id]; if(!e || !isMine(e) || !validSubject(e.subject)) return;
@@ -2246,6 +2748,53 @@ function fbNoteHTML(entry){
   }
   return '<div class="fb-wait">⏳ 선생님 피드백을 기다리고 있어요</div>';
 }
+function safetyCardHTML(e){
+  if(!entryIsSafety(e)) return '';
+  return '<div class="safety-card" role="note">'
+    + '<strong class="sc-title">🛡️ 따뜻한 보호 안내</strong>'
+    + '<p>어려운 상황이나 무서운 일이 있다면 절대 혼자 견디지 말고 지금 바로 선생님이나 믿을 수 있는 어른께 알려 주세요.</p>'
+    + '<p>학교폭력 상담전화 <strong>117</strong> · 청소년 전화 <strong>1388</strong> (언제든 무료 상담)</p></div>';
+}
+function aiBodyHTML(a){
+  if(!a) return '';
+  var h = '<p class="ai-praise">'+esc(a.text)+'</p>';
+  if(a.question) h += '<div class="ai-row"><span class="ai-row-lab">💭 생각 질문</span><span class="ai-row-txt">'+esc(a.question)+'</span></div>';
+  if(a.tip) h += '<div class="ai-row"><span class="ai-row-lab">🚀 다음 도전</span><span class="ai-row-txt">'+esc(a.tip)+'</span></div>';
+  return h;
+}
+function aiChatHTML(e){
+  var arr = (S.aiChat && S.aiChat[e.id]) || [];
+  if(!arr.length) return '';
+  return '<div class="ai-chat">' + arr.map(function(m){
+    return '<div class="ai-bubble user"><span class="ai-b-label">'+esc(m.qLabel)+'</span>'+esc(m.q)+'</div>'
+      + '<div class="ai-bubble bot"><span class="ai-b-label">🤖 배움 도우미</span>'+esc(m.a)+'</div>';
+  }).join('') + '</div>';
+}
+function aiBlockHTML(e, mode){
+  var a = e.aiFeedback;
+  var safe = entryIsSafety(e);
+  var html = '';
+  if(safe) html += safetyCardHTML(e);
+  if(a){
+    var isGem = a.source === 'gemini';
+    html += '<div class="ai-note' + ((safe || a.safety) ? ' safety' : '') + '" data-ai-block="'+esc(e.id)+'">'
+      + '<div class="ai-note-head"><span class="ai-label">🤖 배움 도우미 피드백' + (isGem ? ' · 선생님 Gemini' : '') + '</span>'
+      + '<span class="ai-when">' + (isGem && a.model ? '<span class="ai-model">✨ '+esc(a.model)+'</span>' : '') + esc(fmtDateShort(a.updatedAt)) + '</span></div>'
+      + aiBodyHTML(a);
+    if(mode === 'mine' && !safe){
+      html += '<div class="ai-follow-row">'
+        + '<button type="button" class="ai-follow-chip" data-ai-follow="example" data-ai-id="'+esc(e.id)+'">📝 예시 더 보기</button>'
+        + '<button type="button" class="ai-follow-chip" data-ai-follow="tip" data-ai-id="'+esc(e.id)+'">🧹 정리 팁</button>'
+        + '<button type="button" class="ai-follow-chip" data-ai-follow="check" data-ai-id="'+esc(e.id)+'">❓ 확인 질문</button></div>';
+      html += aiChatHTML(e);
+    }
+    html += '</div>';
+  } else if(mode === 'mine'){
+    html += '<div class="ai-note ai-empty"><span><span class="ai-label">🤖 배움 도우미 피드백</span> <span class="muted small">아직 붙지 않았어요</span></span>'
+      + '<button type="button" class="ai-chip-btn" data-ai-get="'+esc(e.id)+'">피드백 받기</button></div>';
+  }
+  return html;
+}
 function myCardHTML(e){
   var sd = subjById(e.subject), und = undById(e.understanding);
   return '<article class="log-card" data-id="'+esc(e.id)+'" style="--c:'+sd.c+';--cl:'+sd.cl+';--cd:'+sd.cd+'">'
@@ -2257,6 +2806,7 @@ function myCardHTML(e){
     + '</div>'
     + '<h3 class="log-title">'+esc(e.title)+'</h3>'
     + '<div class="log-body">'+entryFieldsHTML(e)+'</div>'
+    + aiBlockHTML(e, 'mine')
     + fbNoteHTML(e)
     + '<div class="log-actions"><button type="button" class="ghost small" data-edit="'+esc(e.id)+'">✏️ 고치기</button>'
     + '<button type="button" class="ghost small danger" data-del="'+esc(e.id)+'">🗑️ 지우기</button></div>'
@@ -2314,9 +2864,23 @@ function renderMyBookCta(cnt){
    렌더 — 선생님
    ============================================================ */
 function updatePinHint(){
-  var pin = localStorage.getItem(LS.pin);
-  var isDefault = !pin || pin === '1234';
-  $('#pinHint').classList.toggle('hidden', !isDefault);
+  var el = $('#pinHint'); if(!el) return;
+  el.textContent = ''; el.classList.add('hidden');
+}
+function renderGeminiSettings(){
+  var hasKey = !!getGeminiKey();
+  var model = getGeminiModel();
+  var keyInp = $('#geminiKeyInput');
+  if(keyInp){
+    keyInp.value = '';
+    keyInp.placeholder = hasKey ? '저장됨 🔒 — 바꿀 때만 새 키를 입력하세요' : 'AIza… — 이 브라우저에만 저장돼요';
+  }
+  var sel = $('#geminiModelSelect');
+  if(sel) sel.value = model;
+  var st = $('#geminiKeyState');
+  if(st) st.textContent = hasKey
+    ? ('🔑 Gemini API 키 저장됨 · 모델 ' + model + ' — 각 기록의 ✨ Gemini 피드백 다시 쓰기를 누르면 더 똑똑한 피드백을 써요')
+    : '아직 API 키가 없어요 — 지금도 내장 배움 도우미 피드백이 모든 기록에 바로 붙어요';
 }
 function showTeacherCd(){
   var btn = $('#pinBtn'), inp = $('#pinInput');
@@ -2382,11 +2946,29 @@ function teacherFiltered(){
   list.sort(function(a,b){ return (b.createdAt||0)-(a.createdAt||0); });
   return list;
 }
+function teacherAiHTML(e){
+  var a = e.aiFeedback; var safe = entryIsSafety(e);
+  if(!a && !safe) return '';
+  var isGem = a && a.source === 'gemini';
+  var h = '<div class="t-ai'+(safe?' safety':'')+'">';
+  h += '<div class="t-ai-head"><span>'+(isGem ? '✨ 선생님 Gemini 피드백' : (safe && !a ? '🛡️ 안전 보호 안내' : '🤖 배움 도우미 피드백'))+'</span>'
+    + (isGem && a.model ? '<span class="ai-model">'+esc(a.model)+'</span>' : '')
+    + (safe ? '<span class="tag-safety">🛡️ 안전 확인 필요</span>' : '') + '</div>';
+  if(a){
+    h += '<div class="t-ai-text">'+esc(a.text)+'</div>';
+    if(a.question || a.tip) h += '<div class="t-ai-sub">'+(a.question ? '💭 생각 질문: '+esc(a.question) : '')+(a.question && a.tip ? ' · ' : '')+(a.tip ? '🚀 다음 도전: '+esc(a.tip) : '')+'</div>';
+  }
+  if(safe) h += '<div class="t-ai-safe">보호 안내 유지 · 117 · 1388 · Gemini로 덮어쓰지 않아요</div>';
+  h += '</div>';
+  return h;
+}
 function teacherCardHTML(e){
   var d = db(); var fb = d.feedback[e.id];
   var sd = subjById(e.subject), und = undById(e.understanding);
   var st = fb ? stampById(fb.stamp) : null;
-  return '<article class="t-card '+(fb?'done':'pending')+'" data-id="'+esc(e.id)+'" style="--c:'+sd.c+';--cl:'+sd.cl+';--cd:'+sd.cd+'">'
+  var safe = entryIsSafety(e);
+  var eid = esc(e.id);
+  return '<article class="t-card '+(fb?'done':'pending')+'" data-id="'+eid+'" style="--c:'+sd.c+';--cl:'+sd.cl+';--cd:'+sd.cd+'">'
     + '<div class="t-top"><div class="t-who"><span class="no-badge">'+esc(e.no)+'</span><b>'+esc(e.nick)+'</b>'
     + '<span class="subj-chip-sm">'+sd.emoji+' '+esc(sd.name)+'</span>'
     + '<span class="t-when">'+esc(fmtDate(e.date))+' · '+esc(semText(e))+'</span>'
@@ -2394,8 +2976,13 @@ function teacherCardHTML(e){
     + '<span class="status-chip '+(fb?'done':'pending')+'">'+(fb?'✅ 피드백 완료':'⏳ 피드백 대기')+'</span></div>'
     + '<h3 class="t-title"><span class="tt-emoji">'+sd.emoji+'</span>'+esc(e.title)+'</h3>'
     + '<div class="t-body">'+entryFieldsHTML(e)+'</div>'
+    + teacherAiHTML(e)
     + (fb ? '<div class="t-fb">'+(st ? '<span class="stamp-chip">'+st.emoji+' '+esc(st.label)+'</span>' : '')+(fb.text ? '<span class="t-fb-text">“'+esc(fb.text)+'”</span>' : '')+'</div>' : '')
-    + '<div class="t-actions"><button type="button" class="primary" data-fb="'+esc(e.id)+'">'+(fb?'✏️ 피드백 고치기':'💌 피드백 남기기')+'</button></div>'
+    + '<div class="t-actions">'
+    + '<button type="button" class="ghost small" data-ai-local="'+eid+'">🤖 내장 피드백 다시 받기</button>'
+    + '<button type="button" class="amber" data-gemini="'+eid+'"'+(safe?' title="안전 보호 안내가 있는 기록은 Gemini로 덮어쓰지 않아요"':'')+'>✨ Gemini 피드백 다시 쓰기</button>'
+    + '<button type="button" class="primary" data-fb="'+eid+'">'+(fb?'✏️ 피드백 고치기':'💌 피드백 남기기')+'</button></div>'
+    + '<div class="ai-err hidden" data-gemini-err="'+eid+'"></div>'
     + '</article>';
 }
 function renderTeacherList(){
@@ -2442,7 +3029,13 @@ function renderTeacher(){
   var unlocked = S.teacherUnlocked;
   $('#teacherGate').classList.toggle('hidden', unlocked);
   $('#teacherDash').classList.toggle('hidden', !unlocked);
-  if(!unlocked){ updatePinHint(); if(guardGet('teacher').until > Date.now()) showTeacherCd(); return; }
+  if(!unlocked){
+    updatePinHint();
+    var lockedKeyInp = $('#geminiKeyInput');
+    if(lockedKeyInp){ lockedKeyInp.value = ''; lockedKeyInp.placeholder = 'AIza… — 이 브라우저에만 저장돼요'; }
+    if(guardGet('teacher').until > Date.now()) showTeacherCd();
+    return;
+  }
   var d = db();
   var all = Object.keys(d.entries).map(function(k){ return d.entries[k]; });
   var done = all.filter(function(e){ return !!d.feedback[e.id]; }).length;
@@ -2475,6 +3068,7 @@ function renderTeacher(){
   renderRelayInfo();
   setTeacherSub(S.teacherSub);
   renderAccounts();
+  renderGeminiSettings();
 }
 
 /* ============================================================
@@ -2618,12 +3212,13 @@ function renderStampRow(){
     return '<button type="button" class="stamp-btn'+(S.fbStamp===s.id?' on':'')+'" data-stamp="'+s.id+'" aria-pressed="'+(S.fbStamp===s.id?'true':'false')+'"><span class="sb-emoji">'+s.emoji+'</span><span>'+esc(s.label)+'</span></button>';
   }).join('');
 }
-function openFbModal(id){
-  var e = db().entries[id]; if(!e) return;
-  S.fbTargetId = id;
-  var fb = db().feedback[id] || null;
-  S.fbStamp = fb ? fb.stamp : '';
+function renderFbEntryView(e){
+  var fb = db().feedback[e.id] || null;
   var sd = subjById(e.subject), und = undById(e.understanding);
+  var safe = entryIsSafety(e);
+  var a = e.aiFeedback;
+  var isGem = a && a.source === 'gemini';
+  var eid = esc(e.id);
   $('#fbEntryView').innerHTML = '<div class="fb-modal-entry" style="--c:'+sd.c+';--cl:'+sd.cl+';--cd:'+sd.cd+'">'
     + '<div class="t-top"><div class="t-who"><span class="no-badge">'+esc(e.no)+'</span><b>'+esc(e.nick)+'</b>'
     + '<span class="subj-chip-sm">'+sd.emoji+' '+esc(sd.name)+'</span><span class="t-when">'+esc(fmtDate(e.date))+' · '+esc(semText(e))+'</span>'
@@ -2631,7 +3226,25 @@ function openFbModal(id){
     + '<span class="status-chip '+(fb?'done':'pending')+'">'+(fb?'✅ 피드백 완료':'⏳ 피드백 대기')+'</span></div>'
     + '<h3 class="log-title">'+esc(e.title)+'</h3>'
     + '<div class="log-body">'+entryFieldsHTML(e)+'</div>'
+    + '</div>'
+    + '<div class="ai-note'+(safe?' safety':'')+'" style="margin-top:10px">'
+    + '<div class="ai-note-head"><span class="ai-label">🤖 배움 도우미 피드백'+(isGem?' · 선생님 Gemini':'')+'</span>'
+    + (isGem && a.model ? '<span class="ai-model">✨ '+esc(a.model)+'</span>' : '') + '</div>'
+    + (a ? aiBodyHTML(a) : '<p class="muted small">아직 배움 도우미 피드백이 없어요. 아래 내장 피드백 버튼으로 바로 붙일 수 있어요.</p>')
+    + (safe ? '<div class="t-ai-safe" style="margin-top:6px">🛡️ 안전 확인이 필요한 기록이라 보호 안내(117·1388)가 유지됩니다. Gemini로 덮어쓰지 않아요.</div>' : '')
+    + '<div class="ai-follow-row">'
+    + '<button type="button" class="ghost small" data-ai-local="'+eid+'">🤖 내장 피드백 다시 받기</button>'
+    + '<button type="button" class="amber" data-gemini="'+eid+'"'+(safe?' title="안전 보호 안내가 있는 기록은 Gemini로 덮어쓰지 않아요"':'')+'>✨ Gemini 피드백 다시 쓰기</button>'
+    + '</div>'
+    + '<div class="ai-err hidden" data-gemini-err="'+eid+'"></div>'
     + '</div>';
+}
+function openFbModal(id){
+  var e = db().entries[id]; if(!e) return;
+  S.fbTargetId = id;
+  var fb = db().feedback[id] || null;
+  S.fbStamp = fb ? fb.stamp : '';
+  renderFbEntryView(e);
   $('#fbText').value = fb ? fb.text : '';
   renderStampRow();
   $('#fbModal').classList.remove('hidden');
@@ -2653,6 +3266,160 @@ function saveFeedback(){
   closeFbModal();
   renderAll();
   toast('💌 피드백을 보냈어요!');
+}
+
+/* ============================================================
+   AI 배움 도우미 · 교사 전용 Gemini 피드백 다시 쓰기
+   ============================================================ */
+function setGeminiErr(entryId, msg){
+  $$('[data-gemini-err]').forEach(function(el){
+    if(el.getAttribute('data-gemini-err') !== entryId) return;
+    if(msg){ el.textContent = '⚠️ ' + msg; el.classList.remove('hidden'); }
+    else { el.textContent = ''; el.classList.add('hidden'); }
+  });
+}
+function geminiButtons(entryId){
+  return $$('[data-gemini]').filter(function(b){ return b.getAttribute('data-gemini') === entryId; });
+}
+function buildGeminiFeedbackPrompt(entry){
+  var sd = subjById(entry.subject);
+  var parts = entryPlainParts(entry);
+  var guides = {
+    korean: '국어 학습 조언: 오늘 배운 개념을 바르게 이해했는지 살피고, 기억에 남는 표현을 음미하며, 내 생각이나 경험과 이어 보도록 이끌어 주세요.',
+    math: '수학 학습 조언: 오늘 배운 개념과 수식이 왜 그렇게 되는지, 풀이 전략, 그리고 계산 확인·조건 확인 같은 실수 점검을 자연스럽게 짚어 주세요.',
+    social: '사회 학습 조언: 핵심 개념을 바르게 이해했는지, 원인과 영향이나 여러 관점을 생각했는지, 실생활과 연결해 보도록 이끌어 주세요.',
+    science: '과학 학습 조언: 관찰한 사실과 실험 내용을 칭찬하고, 왜 그런 일이 일어났는지 추리하고 가설을 세워 더 탐구하도록 이끌어 주세요.'
+  };
+  var lines = [
+    '당신은 초등학교 4학년 담임 선생님입니다. 아래 학생의 ' + sd.name + ' 배움공책 기록을 읽고, 초등학생이 소리 내어 읽어도 쉽고 다정하게 피드백을 써 주세요.',
+    guides[entry.subject] || guides.korean,
+    '조건: 1) 학생이 쓴 내용 중 구체적인 부분을 짚어 칭찬하기 2) 생각을 넓히는 질문 1개 3) 다음에 해 볼 학습 도전 1개를 자연스럽게 이어 쓴 4~6문장. 제목·이모지·번호 목록 없이 본문만 써 주세요. 초등학생에게 친근한 존댓말(~해요)로 써 주세요.',
+    '단원: ' + (entry.title || ''),
+    '배움 날짜: ' + (entry.date || ''),
+    '학생이 쓴 내용:'
+  ];
+  parts.forEach(function(p){ lines.push('- ' + p.label + ': ' + p.text); });
+  return lines.join('\n');
+}
+function describeGeminiHttpError(status, bodyText){
+  var detail = '';
+  try{
+    var j = JSON.parse(bodyText);
+    var err = j && j.error;
+    if(err){
+      detail = (err.status ? err.status + ' · ' : '') + (err.message || '');
+      var reasonObj = (err.details || []).filter(function(d){ return d && d.reason; })[0];
+      if(reasonObj) detail += (detail ? ' (' + reasonObj.reason + ')' : reasonObj.reason);
+    }
+  }catch(e){}
+  var hints = {
+    400: 'API 키가 올바르지 않거나 요청 형식이 맞지 않아요',
+    403: '이 키로는 해당 모델에 접근할 수 없어요. API 사용 설정을 확인해 주세요',
+    404: '선택한 Gemini 모델을 찾을 수 없어요. 모델을 바꿔 보세요',
+    429: '사용 한도를 초과했어요. 잠시 후 다시 시도해 주세요',
+    500: 'Gemini 서버가 잠시 불안정해요'
+  };
+  var msg = 'Gemini 오류 (HTTP ' + status + ')';
+  if(detail) msg += ' · ' + detail;
+  if(hints[status]) msg += ' — ' + hints[status];
+  return msg;
+}
+async function callGeminiForEntry(entryId){
+  if(!S.teacherUnlocked) return;
+  var d = db();
+  var entry = d.entries[entryId];
+  if(!entry) return;
+  var safeHits = entrySafetyHits(entry);
+  if(safeHits.length > 0){
+    var curSafe = sanitizeEntry(Object.assign({}, entry, { safety: true, aiFeedback: (entry.aiFeedback && entry.aiFeedback.safety) ? entry.aiFeedback : generateLocalAiFeedback(entry), updatedAt: Date.now() }));
+    d.entries[entryId] = curSafe; saveStore(); Relay.publish({t:'entry', e:curSafe});
+    renderAll();
+    if($('#fbModal') && !$('#fbModal').classList.contains('hidden') && S.fbTargetId === entryId) renderFbEntryView(curSafe);
+    toast('🛡️ 안전 확인이 필요한 기록은 보호 안내(117·1388)를 유지하도록 Gemini로 덮어쓰지 않아요');
+    return;
+  }
+  var apiKey = getGeminiKey();
+  if(!apiKey){ toast('선생님 도구의 AI 배움 도우미에서 Gemini API 키를 먼저 저장해 주세요'); return; }
+  var model = getGeminiModel();
+  var btns = geminiButtons(entryId);
+  btns.forEach(function(b){ b.disabled = true; b.textContent = '작성 중…'; });
+  setGeminiErr(entryId, '');
+  try{
+    var prompt = buildGeminiFeedbackPrompt(entry);
+    var url = 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent?key=' + encodeURIComponent(apiKey);
+    var payload = {
+      contents: [{ parts: [{ text: prompt }] }],
+      generationConfig: { temperature: 0.7, maxOutputTokens: 512, thinkingConfig: { thinkingLevel: 'LOW' } }
+    };
+    var resp = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+    if(resp.status === 400){
+      var body400 = ''; try{ body400 = await resp.text(); }catch(e){}
+      if(/temperature|sampling|top_?p/i.test(body400)){
+        var retryPayload = { contents: payload.contents, generationConfig: { maxOutputTokens: 512, thinkingConfig: { thinkingLevel: 'LOW' } } };
+        resp = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(retryPayload) });
+      } else {
+        throw new Error(describeGeminiHttpError(400, body400));
+      }
+    }
+    if(!resp.ok){
+      var bodyText = ''; try{ bodyText = await resp.text(); }catch(e){}
+      throw new Error(describeGeminiHttpError(resp.status, bodyText));
+    }
+    var data = await resp.json();
+    var cand = data && data.candidates && data.candidates[0];
+    if(!cand){
+      var blockReason = data && data.promptFeedback && data.promptFeedback.blockReason;
+      throw new Error('Gemini 응답 후보가 없어요' + (blockReason ? ' (차단 사유: ' + blockReason + ')' : ''));
+    }
+    var parts = (cand.content && cand.content.parts) || [];
+    var raw = parts.filter(function(p){ return p && !p.thought; }).map(function(p){ return (p && p.text) || ''; }).join('');
+    var cleaned = String(raw || '').replace(/\*\*/g,'').replace(/^\s*[#•\-]\s*/gm,'').replace(/\s*\n+\s*/g,' ').replace(/[ \t]{2,}/g,' ').trim();
+    if(!cleaned) throw new Error('Gemini가 빈 응답을 보냈어요' + (cand.finishReason ? ' (finishReason: ' + cand.finishReason + ')' : ''));
+    var sd = subjById(entry.subject);
+    var next = sanitizeEntry(Object.assign({}, entry, {
+      aiFeedback: { theme: sd.name + ' · Gemini 맞춤 피드백', text: cleaned, question: '', tip: '', source: 'gemini', model: model, safety: false, updatedAt: Date.now() },
+      safety: false, updatedAt: Date.now()
+    }));
+    d.entries[entryId] = next;
+    saveStore();
+    Relay.publish({t:'entry', e:next});
+    renderAll();
+    if($('#fbModal') && !$('#fbModal').classList.contains('hidden') && S.fbTargetId === entryId) renderFbEntryView(next);
+    toast('✨ Gemini(' + model + ')가 ' + sd.name + ' 피드백을 새로 적었어요');
+  }catch(err){
+    var msg = (err && err.message) ? err.message : 'Gemini 연결에 실패했어요';
+    var failText = msg + ' · 내장 배움 도우미 피드백은 그대로 사용할 수 있어요';
+    setGeminiErr(entryId, failText);
+    toast('⚠️ ' + failText);
+  }finally{
+    geminiButtons(entryId).forEach(function(b){ b.disabled = false; b.textContent = '✨ Gemini 피드백 다시 쓰기'; });
+  }
+}
+function regenLocalAiForEntry(entryId){
+  var d = db();
+  var cur = d.entries[entryId];
+  if(!cur) return;
+  var sd = subjById(cur.subject);
+  var a = generateLocalAiFeedback(cur);
+  var next = sanitizeEntry(Object.assign({}, cur, { aiFeedback: a, safety: !!a.safety, updatedAt: Date.now() }));
+  d.entries[entryId] = next;
+  saveStore();
+  Relay.publish({t:'entry', e:next});
+  renderAll();
+  if($('#fbModal') && !$('#fbModal').classList.contains('hidden') && S.fbTargetId === entryId) renderFbEntryView(next);
+  setGeminiErr(entryId, '');
+  toast(a.safety ? '🛡️ 안전 보호 안내를 붙였어요' : '🤖 ' + sd.name + ' 배움 도우미 피드백을 새로 붙였어요');
+}
+function askAiFollow(entryId, intent){
+  var e = db().entries[entryId];
+  if(!e || !e.aiFeedback || entryIsSafety(e)) return;
+  var qLabel = aiFollowLabel(intent);
+  var answer = aiFollowUp(e, intent);
+  S.aiChat = S.aiChat || {};
+  var arr = (S.aiChat[entryId] || []).filter(function(m){ return m.intent !== intent; });
+  arr.push({ intent: intent, qLabel: '나의 질문', q: qLabel, a: answer });
+  S.aiChat[entryId] = arr;
+  renderMine();
 }
 
 /* ============================================================
@@ -3569,6 +4336,8 @@ function bindEvents(){
   $('#myList').addEventListener('click', function(ev){
     var ed = ev.target.closest('[data-edit]'); if(ed){ startEdit(ed.getAttribute('data-edit')); return; }
     var dl = ev.target.closest('[data-del]'); if(dl){ deleteEntry(dl.getAttribute('data-del')); return; }
+    var af = ev.target.closest('[data-ai-follow]'); if(af){ askAiFollow(af.getAttribute('data-ai-id'), af.getAttribute('data-ai-follow')); return; }
+    var ag = ev.target.closest('[data-ai-get]'); if(ag){ regenLocalAiForEntry(ag.getAttribute('data-ai-get')); return; }
     if(ev.target.closest('[data-gowrite]')) switchTab('write');
     if(ev.target.closest('[data-gojoin]')){ S.teacherView = false; showJoinView(); }
   });
@@ -3592,12 +4361,20 @@ function bindEvents(){
   $('#filterUnd').addEventListener('change', function(){ S.tFilter.und = $('#filterUnd').value; renderTeacherList(); });
   $('#filterNo').addEventListener('change', function(){ S.tFilter.no = $('#filterNo').value; renderTeacherList(); });
   $('#filterQuery').addEventListener('input', function(){ S.tFilter.q = $('#filterQuery').value; renderTeacherList(); });
-  $('#teacherList').addEventListener('click', function(ev){ var b = ev.target.closest('[data-fb]'); if(b) openFbModal(b.getAttribute('data-fb')); });
+  $('#teacherList').addEventListener('click', function(ev){
+    var b = ev.target.closest('[data-fb]'); if(b){ openFbModal(b.getAttribute('data-fb')); return; }
+    var gm = ev.target.closest('[data-gemini]'); if(gm){ callGeminiForEntry(gm.getAttribute('data-gemini')); return; }
+    var al = ev.target.closest('[data-ai-local]'); if(al){ regenLocalAiForEntry(al.getAttribute('data-ai-local')); return; }
+  });
 
   /* ---------- feedback modal ---------- */
   $('#fbClose').addEventListener('click', closeFbModal);
   $('#fbCancel').addEventListener('click', closeFbModal);
-  $('#fbModal').addEventListener('click', function(ev){ if(ev.target.closest('[data-close]')) closeFbModal(); });
+  $('#fbModal').addEventListener('click', function(ev){
+    if(ev.target.closest('[data-close]')){ closeFbModal(); return; }
+    var gm = ev.target.closest('[data-gemini]'); if(gm){ callGeminiForEntry(gm.getAttribute('data-gemini')); return; }
+    var al = ev.target.closest('[data-ai-local]'); if(al){ regenLocalAiForEntry(al.getAttribute('data-ai-local')); return; }
+  });
   $('#stampRow').addEventListener('click', function(ev){ var b = ev.target.closest('[data-stamp]'); if(!b) return; var id = b.getAttribute('data-stamp'); S.fbStamp = (S.fbStamp === id) ? '' : id; renderStampRow(); });
   $('#quickRow').addEventListener('click', function(ev){ var b = ev.target.closest('[data-quick]'); if(!b) return; var ta = $('#fbText'); var p = b.getAttribute('data-quick'); ta.value = (ta.value.trim() ? ta.value.replace(/\s+$/,'') + ' ' : '') + p; ta.focus(); });
   $('#fbSave').addEventListener('click', saveFeedback);
@@ -3644,6 +4421,26 @@ function bindEvents(){
     if(S.syncOn) relayStart(); else { Relay.stop(); S.syncStatus = 'local'; renderSyncBadge(); renderRelayInfo(); }
   });
 
+  /* ---------- AI 배움 도우미 · Gemini 교사 설정 ---------- */
+  $('#saveGeminiKeyBtn').addEventListener('click', function(){
+    var k = ($('#geminiKeyInput').value || '').trim();
+    if(!k){ toast('저장할 Gemini API 키를 입력해 주세요'); return; }
+    setGeminiKey(k);
+    renderGeminiSettings();
+    toast('🔑 Gemini API 키를 이 브라우저에만 저장했어요');
+  });
+  $('#clearGeminiKeyBtn').addEventListener('click', function(){
+    setGeminiKey('');
+    renderGeminiSettings();
+    toast('Gemini API 키를 지웠어요');
+  });
+  $('#geminiModelSelect').addEventListener('change', function(ev){
+    var m = setGeminiModel(ev.target.value);
+    ev.target.value = m;
+    renderGeminiSettings();
+    toast('Gemini 모델을 ' + m + '로 바꿨어요');
+  });
+
   document.addEventListener('visibilitychange', function(){
     if(!document.hidden && S.syncOn && S.syncStatus === 'online') sendHello();
   });
@@ -3676,6 +4473,8 @@ function init(){
   STORE = loadJSON(LS.data, {rooms:{}});
   if(!STORE || typeof STORE !== 'object' || !STORE.rooms) STORE = {rooms:{}};
   migrateLegacySubjects();   /* 예전 저장본의 4과목 밖 과목 코드 기록은 legacy 보관소로 조용히 옮긴다 */
+  migrateEntrySafetyFlags(); /* 예전 기록에 안전 키워드가 있으면 보호 안내를 붙이고 safety 표시를 남긴다 */
+  migrateGeminiModel();      /* 예전 Gemini 모델 설정(2.0/1.5/2.5 등)은 기본(3.8 Flash)으로 자동 이전 */
 
   S.semester = autoSemester();
 
