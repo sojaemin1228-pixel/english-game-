@@ -913,6 +913,73 @@
     font-weight: 700;
   }
 
+  .cat-count-strip {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+
+  .cat-count-tile {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 12px;
+    border-radius: 14px;
+    border: 1.5px solid var(--border);
+    background: var(--surface);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .cat-count-name {
+    flex: 1;
+    min-width: 0;
+    font-size: 12.5px;
+    font-weight: 700;
+    line-height: 1.25;
+  }
+
+  .cat-count-num {
+    font-size: 19px;
+    font-weight: 700;
+    color: var(--forest-dark);
+    line-height: 1.1;
+  }
+
+  .student-pending-note {
+    background: var(--amber-soft);
+    border: 1px solid #F0D9B5;
+    color: #6E4A12;
+    border-radius: 12px;
+    padding: 9px 13px;
+    font-size: 13px;
+    margin-bottom: 14px;
+  }
+
+  .timeline-group {
+    margin-bottom: 4px;
+  }
+
+  .timeline-group-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin: 4px 0 10px;
+    padding: 8px 12px;
+    background: var(--forest-soft);
+    border: 1px solid #CBE3D5;
+    border-radius: 12px;
+    font-size: 13.5px;
+    color: var(--forest-dark);
+  }
+
+  .timeline-group-head .tl-meta {
+    font-size: 12px;
+    color: var(--ink-sub);
+    font-weight: 400;
+  }
+
   .profile-banner {
     background: var(--surface);
     border: 1px solid var(--border);
@@ -1158,6 +1225,45 @@
     font-size: 12px;
     color: var(--ink-muted);
     line-height: 1.45;
+  }
+
+  .name-input {
+    width: 100%;
+    font-size: 16px;
+    padding: 10px 13px;
+  }
+
+  .name-suggest {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .name-suggest:empty {
+    display: none;
+  }
+
+  .name-chip {
+    padding: 5px 12px;
+    border-radius: var(--radius-pill);
+    border: 1.5px solid var(--border-strong);
+    background: var(--surface-soft);
+    font-family: inherit;
+    font-size: 13px;
+    color: var(--ink-sub);
+    transition: all 0.14s;
+  }
+
+  .name-chip:hover {
+    border-color: var(--forest);
+    color: var(--ink);
+  }
+
+  .name-chip.active {
+    background: var(--forest);
+    color: #fff;
+    border-color: var(--forest);
+    font-weight: 700;
   }
 
   .textarea-control {
@@ -1732,6 +1838,19 @@
     .modal-box {
       padding: 16px;
     }
+    .cat-count-strip {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .name-chip {
+      padding: 7px 13px;
+      font-size: 14px;
+    }
+    .comp-unit-row {
+      grid-template-columns: 1fr 1fr !important;
+    }
+    .comp-unit-row > .field-group:first-child {
+      grid-column: 1 / -1;
+    }
   }
 </style>
 </head>
@@ -1814,7 +1933,7 @@
     <div class="filter-row" style="margin-bottom:14px;">
       <div class="filter-group">
         <button type="button" class="btn btn-sm btn-primary" id="studentModeBoardBtn">4유목 누적 보드</button>
-        <button type="button" class="btn btn-sm btn-secondary" id="studentModeTimelineBtn">차시별 성장 타임라인</button>
+        <button type="button" class="btn btn-sm btn-secondary" id="studentModeTimelineBtn">단원별 성장 타임라인</button>
       </div>
       <div class="filter-group">
         <select class="select-control" id="studentUnitFilter" aria-label="학생 서재 단원 필터"></select>
@@ -1976,18 +2095,14 @@
       <button type="button" class="close-btn" data-close="composerModal" aria-label="닫기">×</button>
     </div>
 
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;">
-      <div class="field-group" style="margin-bottom:0;">
-        <label class="field-label" for="compStudentSelect">작성 학생</label>
-        <select id="compStudentSelect" class="select-control"></select>
-      </div>
-      <div class="field-group" style="margin-bottom:0;">
-        <label class="field-label" for="compNewStudent">새 이름 직접 입력 (선택)</label>
-        <input type="text" id="compNewStudent" class="input-control" placeholder="예: 한지우">
-      </div>
+    <div class="field-group" style="margin-bottom:12px;">
+      <label class="field-label" for="compStudentName">✏️ 작성 학생 이름</label>
+      <input type="text" id="compStudentName" class="input-control name-input" placeholder="이름을 입력하거나 아래에서 골라 주세요 (예: 한지우)" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="20">
+      <div class="name-suggest" id="compStudentSuggest" role="group" aria-label="우리 반 학생 이름"></div>
+      <div class="field-hint" id="compStudentHint">이름을 입력하거나 아래 명단에서 골라 주세요</div>
     </div>
 
-    <div style="display:grid;grid-template-columns:1.5fr 0.7fr 0.9fr;gap:10px;margin-bottom:12px;">
+    <div class="comp-unit-row" style="display:grid;grid-template-columns:1.5fr 0.7fr 0.9fr;gap:10px;margin-bottom:12px;">
       <div class="field-group" style="margin-bottom:0;">
         <label class="field-label" for="compUnit">프로젝트 단원</label>
         <select id="compUnit" class="select-control"></select>
@@ -2090,10 +2205,10 @@
       <select class="select-control" id="presentSourceSelect" aria-label="발표 대상 선택">
         <option value="picked">수업 나눔 PICK 모음</option>
         <option value="all">현재 필터된 전체 기록</option>
-        <option value="느낀점">1 느낀점</option>
-        <option value="알게 된점">2 알게 된점</option>
-        <option value="궁금한점">3 궁금한점</option>
-        <option value="생활에서 실천한점">4 생활에서 실천한점</option>
+        <option value="느낀점">1 느낀 점</option>
+        <option value="알게 된점">2 알게 된 점</option>
+        <option value="궁금한점">3 궁금한 점</option>
+        <option value="생활에서 실천한점">4 생활에서 실천한 점</option>
       </select>
       <button type="button" class="btn btn-soft btn-sm" id="presentToggleHintBtn">질문 함께 보기</button>
     </div>
@@ -2123,6 +2238,7 @@
      CONSTANTS & HELPERS
   ========================================================= */
   const STORAGE_KEY = 'moral_learning_forest_v2';
+  const LAST_STUDENT_KEY = 'moral_learning_forest_last_student_v1';
   const TEACHER_KEY_STORAGE = 'moral_learning_forest_gemini_key_v1';
   const GEMINI_MODELS = ['gemini-2.5-flash', 'gemini-3.8-flash', 'gemini-3.5-flash-lite'];
   const DEFAULT_GEMINI_MODEL = 'gemini-2.5-flash';
@@ -2131,11 +2247,22 @@
   }
 
   const CATEGORIES = [
-    { id: '느낀점', num: '1', short: '느낀점', desc: '수업이나 일상을 겪으며 든 마음', accent: '#DF6B4A', soft: '#FFF2EC', border: '#F5C9B6' },
-    { id: '알게 된점', num: '2', short: '알게 된점', desc: '새로 깨달은 도덕적 뜻과 원리', accent: '#2E7FC1', soft: '#ECF5FD', border: '#BEDCF5' },
-    { id: '궁금한점', num: '3', short: '궁금한점', desc: '더 알고 싶고 토의하고 싶은 질문', accent: '#7A52BA', soft: '#F3EEFB', border: '#D5C4EE' },
-    { id: '생활에서 실천한점', num: '4', short: '생활에서 실천한점', desc: '교실과 가정에서 직접 해 본 행동', accent: '#2C8A61', soft: '#EAF7F0', border: '#B8DFCA' }
+    { id: '느낀점', num: '1', short: '느낀 점', desc: '수업이나 일상을 겪으며 든 마음', accent: '#DF6B4A', soft: '#FFF2EC', border: '#F5C9B6' },
+    { id: '알게 된점', num: '2', short: '알게 된 점', desc: '새로 깨달은 도덕적 뜻과 원리', accent: '#2E7FC1', soft: '#ECF5FD', border: '#BEDCF5' },
+    { id: '궁금한점', num: '3', short: '궁금한 점', desc: '더 알고 싶고 토의하고 싶은 질문', accent: '#7A52BA', soft: '#F3EEFB', border: '#D5C4EE' },
+    { id: '생활에서 실천한점', num: '4', short: '생활에서 실천한 점', desc: '교실과 가정에서 직접 해 본 행동', accent: '#2C8A61', soft: '#EAF7F0', border: '#B8DFCA' }
   ];
+
+  // 저장 데이터의 유목 키(id)는 그대로 두고, 화면에 보여 줄 때만 맞춤법에 맞는 띄어쓰기를 씁니다
+  const CAT_LABELS = {
+    '느낀점': '느낀 점',
+    '알게 된점': '알게 된 점',
+    '궁금한점': '궁금한 점',
+    '생활에서 실천한점': '생활에서 실천한 점'
+  };
+  function catLabel(id) {
+    return CAT_LABELS[id] || id || '';
+  }
 
   const LENSES = ['형태', '기능', '인과', '변화', '연결', '관점', '책임'];
 
@@ -2918,6 +3045,30 @@
     return state.students.find(s => s.id === id) || { id: id || '', name: '우리 반 친구', avatarIdx: 0 };
   }
 
+  /* 마지막으로 쓴 학생 이름 기억 (같은 기기에서 다시 들어와도 자기 배움 서재가 바로 열림) */
+  function getLastStudent() {
+    try {
+      const raw = localStorage.getItem(LAST_STUDENT_KEY);
+      if (!raw) return null;
+      const j = JSON.parse(raw);
+      if (j && (j.id || j.name)) return j;
+    } catch (e) {}
+    return null;
+  }
+
+  function resolveLastStudent() {
+    const last = getLastStudent();
+    if (!last) return null;
+    return state.students.find(s => s.id === last.id) || state.students.find(s => s.name === last.name) || null;
+  }
+
+  function rememberStudent(student) {
+    if (!student || !student.id) return;
+    try {
+      localStorage.setItem(LAST_STUDENT_KEY, JSON.stringify({ id: student.id, name: student.name }));
+    } catch (e) {}
+  }
+
   function getUnitById(id) {
     return state.units.find(u => u.id === id) || { id: id, title: '기타 단원', sessions: 3 };
   }
@@ -3428,7 +3579,7 @@
       const catPosts = posts.filter(p => p.category === cat.id);
       const cardsHtml = catPosts.length
         ? catPosts.map(p => renderPostCardHtml(p, { showUnit: ui.filterUnit === 'all' })).join('')
-        : '<div class="empty-col">아직 ' + cat.id + '이 없어요.<br>첫 배움을 남겨보세요!</div>';
+        : '<div class="empty-col">아직 ' + catLabel(cat.id) + '이 없어요.<br>첫 배움을 남겨보세요!</div>';
 
       return '' +
         '<div class="board-col" data-cat="' + cat.id + '" id="col_' + cat.id + '">' +
@@ -3436,13 +3587,13 @@
             '<div>' +
               '<div class="col-title-wrap">' +
                 '<span class="num-badge">' + cat.num + '</span>' +
-                '<h2 class="col-title">' + cat.id + '</h2>' +
+                '<h2 class="col-title">' + catLabel(cat.id) + '</h2>' +
               '</div>' +
               '<p class="col-desc">' + cat.desc + '</p>' +
             '</div>' +
             '<span class="col-count">' + catPosts.length + '</span>' +
           '</div>' +
-          '<button type="button" class="col-add-btn" data-quick-add="' + cat.id + '">+ ' + cat.id + ' 쓰기</button>' +
+          '<button type="button" class="col-add-btn" data-quick-add="' + cat.id + '">+ ' + catLabel(cat.id) + ' 쓰기</button>' +
           cardsHtml +
         '</div>';
     }).join('');
@@ -3473,7 +3624,8 @@
       return;
     }
     if (!state.students.some(s => s.id === ui.currentStudentId)) {
-      ui.currentStudentId = state.students[0].id;
+      const lastStu = resolveLastStudent();
+      ui.currentStudentId = lastStu ? lastStu.id : state.students[0].id;
     }
     picker.innerHTML = state.students.map(s =>
       '<button type="button" class="student-chip' + (s.id === ui.currentStudentId ? ' active' : '') + '" data-pick-stu="' + s.id + '">' +
@@ -3484,35 +3636,60 @@
     picker.querySelectorAll('[data-pick-stu]').forEach(btn => {
       btn.addEventListener('click', () => {
         ui.currentStudentId = btn.dataset.pickStu;
+        rememberStudent(getStudentById(btn.dataset.pickStu));
         renderStudentSpace();
       });
     });
 
     const student = getStudentById(ui.currentStudentId);
-    const allStuPosts = state.posts.filter(p => p.studentId === student.id && (p.status === 'approved' || ui.isTeacher));
+    // 내 배움 서재에는 내가 쓴 기록(선생님 확인 대기 포함)을 모두 보여 주고, 다른 친구의 대기 기록은 보이지 않습니다
+    const allStuPosts = state.posts.filter(p => p.studentId === student.id && (p.status === 'approved' || p.status === 'pending' || ui.isTeacher));
     const filteredPosts = allStuPosts.filter(p => ui.studentUnitFilter === 'all' || p.unitId === ui.studentUnitFilter);
     const actCount = allStuPosts.filter(p => p.category === '생활에서 실천한점').length;
     const totalReactions = allStuPosts.reduce((sum, p) => {
       return sum + REACTIONS.reduce((s, r) => s + ((p.reactions && p.reactions[r.key]) ? p.reactions[r.key].length : 0), 0);
     }, 0);
     const sessionSet = new Set(allStuPosts.map(p => p.unitId + '_' + p.session));
+    const unitSet = new Set(allStuPosts.map(p => p.unitId));
+    const daySet = new Set(allStuPosts.map(p => p.date));
+    const pendingOwnCount = allStuPosts.filter(p => p.status === 'pending').length;
+    const catCountHtml = CATEGORIES.map(cat => {
+      const n = allStuPosts.filter(p => p.category === cat.id).length;
+      return '<div class="cat-count-tile" style="background:' + cat.soft + ';border-color:' + cat.border + ';">' +
+        '<span class="num-badge" style="background:' + cat.accent + ';">' + cat.num + '</span>' +
+        '<span class="cat-count-name" style="color:' + cat.accent + ';">' + catLabel(cat.id) + '</span>' +
+        '<span class="cat-count-num">' + n + '</span>' +
+      '</div>';
+    }).join('');
 
     document.getElementById('studentProfileBanner').innerHTML = '' +
       '<div class="profile-banner">' +
         '<div class="profile-left">' +
           getAvatarHtml(student, true) +
           '<div>' +
-            '<h2>' + escapeHtml(student.name) + '의 도덕 배움 서재</h2>' +
-            '<p style="margin:3px 0 0;font-size:13.5px;color:var(--ink-sub);">차시마다 차곡차곡 쌓인 마음과 실천의 발자취예요</p>' +
+            '<h2>' + escapeHtml(student.name) + '의 배움 나무 🌳</h2>' +
+            '<p style="margin:3px 0 0;font-size:13.5px;color:var(--ink-sub);">' + (!ui.isTeacher ? '<span class="tag-pill tag-unit" style="margin-right:6px;">내 누적 기록</span>' : '') + '차시마다 차곡차곡 쌓인 마음과 실천의 발자취예요</p>' +
           '</div>' +
         '</div>' +
         '<div class="profile-stats">' +
           '<div class="mini-stat"><div class="mini-stat-num">' + allStuPosts.length + '</div><div class="mini-stat-label">누적 기록</div></div>' +
-          '<div class="mini-stat"><div class="mini-stat-num">' + actCount + '</div><div class="mini-stat-label">생활 실천</div></div>' +
-          '<div class="mini-stat"><div class="mini-stat-num">' + sessionSet.size + '</div><div class="mini-stat-label">참여 차시</div></div>' +
+          '<div class="mini-stat"><div class="mini-stat-num">' + unitSet.size + '</div><div class="mini-stat-label">참여 단원</div></div>' +
+          '<div class="mini-stat"><div class="mini-stat-num">' + daySet.size + '</div><div class="mini-stat-label">활동한 날</div></div>' +
           '<div class="mini-stat"><div class="mini-stat-num">' + totalReactions + '</div><div class="mini-stat-label">받은 공감</div></div>' +
         '</div>' +
-      '</div>';
+      '</div>' +
+      '<div class="cat-count-strip" id="studentCatCounts">' + catCountHtml + '</div>' +
+      (pendingOwnCount > 0
+        ? '<div class="student-pending-note">⏳ 선생님 확인을 기다리는 기록이 ' + pendingOwnCount + '개 있어요 선생님이 확인하면 우리 반 보드에도 공개돼요</div>'
+        : '') +
+      (allStuPosts.length === 0
+        ? '<div class="panel" style="text-align:center;padding:20px;margin-bottom:14px;">' +
+            '<p style="margin:0 0 12px;font-size:14px;color:var(--ink-sub);">아직 쌓인 배움 기록이 없어요 첫 기록을 남기면 여기에 차곡차곡 쌓여요</p>' +
+            '<button type="button" class="btn btn-primary" id="studentFirstWriteBtn">+ 첫 기록 남기기</button>' +
+          '</div>'
+        : '');
+    const firstWriteBtn = document.getElementById('studentFirstWriteBtn');
+    if (firstWriteBtn) firstWriteBtn.addEventListener('click', () => openComposerModal('느낀점'));
 
     const unitSel = document.getElementById('studentUnitFilter');
     unitSel.innerHTML = '<option value="all">전체 단원</option>' +
@@ -3530,7 +3707,7 @@
             '<div class="col-header">' +
               '<div class="col-title-wrap">' +
                 '<span class="num-badge">' + cat.num + '</span>' +
-                '<h3 class="col-title">' + cat.id + '</h3>' +
+                '<h3 class="col-title">' + catLabel(cat.id) + '</h3>' +
               '</div>' +
               '<span class="col-count">' + list.length + '</span>' +
             '</div>' +
@@ -3538,17 +3715,36 @@
           '</div>';
       }).join('') + '</div>';
     } else {
-      const sorted = [...filteredPosts].sort((a, b) => a.date.localeCompare(b.date) || a.session - b.session);
-      if (!sorted.length) {
+      if (!filteredPosts.length) {
         area.innerHTML = '<div class="panel" style="text-align:center;color:var(--ink-muted);">선택한 단원에 아직 기록이 없어요</div>';
       } else {
-        area.innerHTML = '<div class="timeline">' + sorted.map(p => {
-          const catInfo = CATEGORIES.find(c => c.id === p.category) || CATEGORIES[0];
-          return '<div class="timeline-item"><span class="timeline-dot" style="background:' + catInfo.accent + ';"></span>' +
-            '<div style="margin-bottom:5px;font-size:12.5px;font-weight:700;color:' + catInfo.accent + ';">' + escapeHtml(getUnitById(p.unitId).title) + ' · ' + p.session + '차시 · ' + p.category + '</div>' +
-            renderPostCardHtml(p, { showUnit: false }) +
+        const groups = [];
+        state.units.forEach(u => {
+          const list = filteredPosts.filter(p => p.unitId === u.id)
+            .sort((a, b) => a.session - b.session || a.date.localeCompare(b.date));
+          if (list.length) groups.push({ unitId: u.id, list: list });
+        });
+        const known = new Set(state.units.map(u => u.id));
+        const unknown = filteredPosts.filter(p => !known.has(p.unitId));
+        if (unknown.length) groups.push({ unitId: unknown[0].unitId, list: unknown });
+        area.innerHTML = groups.map(g => {
+          const unit = getUnitById(g.unitId);
+          const sessSet = new Set(g.list.map(p => p.session));
+          return '<div class="timeline-group">' +
+            '<div class="timeline-group-head">' +
+              '<span class="tag-pill tag-unit">' + escapeHtml(unit.title) + '</span>' +
+              '<strong>' + g.list.length + '개 기록</strong>' +
+              '<span class="tl-meta">참여 차시 ' + sessSet.size + '/' + (unit.sessions || 3) + '</span>' +
+            '</div>' +
+            '<div class="timeline">' + g.list.map(p => {
+              const catInfo = CATEGORIES.find(c => c.id === p.category) || CATEGORIES[0];
+              return '<div class="timeline-item"><span class="timeline-dot" style="background:' + catInfo.accent + ';"></span>' +
+                '<div style="margin-bottom:5px;font-size:12.5px;font-weight:700;color:' + catInfo.accent + ';">' + p.session + '차시 · ' + escapeHtml(p.date) + ' · ' + escapeHtml(catLabel(p.category)) + '</div>' +
+                renderPostCardHtml(p, { showUnit: false }) +
+              '</div>';
+            }).join('') + '</div>' +
           '</div>';
-        }).join('') + '</div>';
+        }).join('');
       }
     }
     bindCardEvents(area);
@@ -3559,7 +3755,7 @@
   ========================================================= */
   function printStudentPortfolio() {
     const student = getStudentById(ui.currentStudentId);
-    const posts = state.posts.filter(p => p.studentId === student.id && (p.status === 'approved' || ui.isTeacher));
+    const posts = state.posts.filter(p => p.studentId === student.id && (p.status === 'approved' || p.status === 'pending' || ui.isTeacher));
     const actCount = posts.filter(p => p.category === '생활에서 실천한점').length;
     const printDate = todayStr();
 
@@ -3576,7 +3772,7 @@
         : '<div class="print-entry" style="color:#8C857A;">기록된 내용이 없습니다</div>';
 
       return '<div class="print-col-box" style="background:' + cat.soft + ';border-color:' + cat.border + ';">' +
-        '<div style="font-weight:700;font-size:14px;color:' + cat.accent + ';">' + cat.num + ' ' + cat.id + ' (' + list.length + '건)</div>' +
+        '<div style="font-weight:700;font-size:14px;color:' + cat.accent + ';">' + cat.num + ' ' + catLabel(cat.id) + ' (' + list.length + '건)</div>' +
         items +
       '</div>';
     }).join('');
@@ -3730,7 +3926,7 @@
     pending.forEach(p => {
       items.push('<div class="queue-item">' +
         '<div style="flex:1;min-width:190px;">' +
-          '<div style="font-size:12px;font-weight:700;color:var(--ink-sub);margin-bottom:3px;">승인 대기 · ' + escapeHtml(getStudentById(p.studentId).name) + ' · ' + escapeHtml(p.category) + '</div>' +
+          '<div style="font-size:12px;font-weight:700;color:var(--ink-sub);margin-bottom:3px;">승인 대기 · ' + escapeHtml(getStudentById(p.studentId).name) + ' · ' + escapeHtml(catLabel(p.category)) + '</div>' +
           '<div style="font-size:13px;">' + escapeHtml(p.text.slice(0, 72)) + (p.text.length > 72 ? '...' : '') + '</div>' +
         '</div>' +
         '<div style="display:flex;gap:5px;">' +
@@ -3775,7 +3971,7 @@
       '</tr>';
     }).join('');
     document.getElementById('studentSummaryTable').innerHTML =
-      '<table class="data-table"><thead><tr><th>학생</th><th>총 기록</th><th>느낀점</th><th>알게 된점</th><th>궁금한점</th><th>생활 실천</th><th>PICK</th></tr></thead><tbody>' + rows + '</tbody></table>';
+      '<table class="data-table"><thead><tr><th>학생</th><th>총 기록</th><th>느낀 점</th><th>알게 된 점</th><th>궁금한 점</th><th>생활 실천</th><th>PICK</th></tr></thead><tbody>' + rows + '</tbody></table>';
     document.querySelectorAll('[data-tbl-stu]').forEach(b => b.addEventListener('click', () => {
       ui.currentStudentId = b.dataset.tblStu;
       ui.view = 'student';
@@ -3836,16 +4032,45 @@
   /* =========================================================
      COMPOSER MODAL
   ========================================================= */
+  function renderComposerStudentSuggest(query) {
+    const box = document.getElementById('compStudentSuggest');
+    const hint = document.getElementById('compStudentHint');
+    const typed = String(query || '').trim();
+    const exactMatch = state.students.some(s => s.name === typed);
+    const q = exactMatch ? '' : typed.toLowerCase().replace(/\s+/g, '');
+    const list = state.students.filter(s => !q || s.name.toLowerCase().replace(/\s+/g, '').includes(q));
+    box.innerHTML = list.map(s =>
+      '<button type="button" class="name-chip' + (s.name === typed ? ' active' : '') + '" data-name="' + escapeHtml(s.name) + '">' + escapeHtml(s.name) + '</button>'
+    ).join('');
+    box.querySelectorAll('.name-chip').forEach(b => {
+      b.addEventListener('click', () => {
+        const inp = document.getElementById('compStudentName');
+        inp.value = b.dataset.name;
+        renderComposerStudentSuggest(b.dataset.name);
+      });
+    });
+    if (hint) {
+      if (!typed) {
+        hint.textContent = state.students.length ? '이름을 입력하거나 아래 명단에서 골라 주세요' : '이름을 입력해 주세요 (처음 쓰는 이름도 자동으로 등록돼요)';
+      } else if (state.students.some(s => s.name === typed)) {
+        hint.textContent = '“' + typed + '” 이름으로 이어서 기록해요';
+      } else if (list.length) {
+        hint.textContent = '명단에서 이름을 고르거나 새 이름 “' + typed + '”으로 처음 등록돼요';
+      } else {
+        hint.textContent = '새 이름 “' + typed + '”으로 처음 등록돼요';
+      }
+    }
+  }
+
   function openComposerModal(presetCat) {
     ui.composerCat = presetCat || '느낀점';
     ui.composerLens = '';
 
-    document.getElementById('compStudentSelect').innerHTML = state.students.length
-      ? state.students.map(s =>
-          '<option value="' + s.id + '"' + (s.id === ui.currentStudentId ? ' selected' : '') + '>' + escapeHtml(s.name) + '</option>'
-        ).join('')
-      : '<option value="">오른쪽에 이름을 입력하세요</option>';
-    document.getElementById('compNewStudent').value = '';
+    const lastStu = resolveLastStudent();
+    const curStu = state.students.find(s => s.id === ui.currentStudentId);
+    const prefillName = curStu ? curStu.name : (lastStu ? lastStu.name : '');
+    document.getElementById('compStudentName').value = prefillName;
+    renderComposerStudentSuggest(prefillName);
 
     const unitSel = document.getElementById('compUnit');
     unitSel.innerHTML = state.units.map(u =>
@@ -3877,7 +4102,7 @@
     catGrid.innerHTML = CATEGORIES.map(c =>
       '<button type="button" class="cat-option' + (ui.composerCat === c.id ? ' active' : '') + '" data-cat="' + c.id + '">' +
         '<span class="num-badge" style="background:' + c.accent + ';width:20px;height:20px;font-size:11.5px;">' + c.num + '</span>' +
-        '<span>' + c.id + '</span>' +
+        '<span>' + catLabel(c.id) + '</span>' +
       '</button>'
     ).join('');
     catGrid.querySelectorAll('.cat-option').forEach(b => {
@@ -3914,24 +4139,25 @@
   }
 
   function submitNewPost() {
-    const newName = stripCommas(document.getElementById('compNewStudent').value);
-    let studentId = document.getElementById('compStudentSelect').value;
-
-    if (newName) {
-      const existing = state.students.find(s => s.name === newName);
-      if (existing) {
-        studentId = existing.id;
-      } else {
-        const ns = { id: genId('s'), name: newName, avatarIdx: state.students.length % AVATAR_COLORS.length };
-        state.students.push(ns);
-        studentId = ns.id;
-      }
-    } else if (!studentId) {
+    const nameInput = document.getElementById('compStudentName');
+    const nameRaw = stripCommas(nameInput.value).replace(/\s+/g, ' ').trim();
+    if (!nameRaw) {
       showToast('작성할 학생 이름을 입력해 주세요');
-      document.getElementById('compNewStudent').focus();
+      nameInput.focus();
       return;
     }
+    let student = state.students.find(s => s.name === nameRaw)
+      || state.students.find(s => s.name.replace(/\s+/g, '') === nameRaw.replace(/\s+/g, ''));
+    let studentId;
+    if (student) {
+      studentId = student.id;
+    } else {
+      student = { id: genId('s'), name: nameRaw, avatarIdx: state.students.length % AVATAR_COLORS.length };
+      state.students.push(student);
+      studentId = student.id;
+    }
     ui.currentStudentId = studentId;
+    rememberStudent(student);
 
     const textRaw = document.getElementById('compText').value;
     const text = stripCommas(textRaw);
@@ -3972,14 +4198,15 @@
     document.getElementById('composerModal').classList.add('hidden');
     renderAll();
 
+    const myCount = state.posts.filter(p => p.studentId === studentId).length;
     if (safetyFlags.length > 0) {
       showToast('소중한 기록이 저장되었어요 보호 안내를 함께 보여 드려요');
       openDetailModal(post.id);
     } else if (post.status === 'pending') {
-      showToast('기록을 올렸어요 선생님 확인 후 우리 반 보드에 공개돼요');
+      showToast(student.name + '의 누적 기록 ' + myCount + '개 · 선생님 확인 후 우리 반 보드에 공개돼요');
       if (wantAi) openDetailModal(post.id);
     } else {
-      showToast('배움 기록이 우리 반 보드에 올라갔어요');
+      showToast(student.name + '의 배움 나무에 쌓였어요 · 누적 기록 ' + myCount + '개');
       if (wantAi) openDetailModal(post.id);
     }
   }
@@ -4066,7 +4293,7 @@
         '<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">' +
           getAvatarHtml(student, false) +
           '<div>' +
-            '<h2 style="font-size:17px;">' + escapeHtml(student.name) + '의 ' + escapeHtml(post.category) + '</h2>' +
+            '<h2 style="font-size:17px;">' + escapeHtml(student.name) + '의 ' + escapeHtml(catLabel(post.category)) + '</h2>' +
             '<div style="font-size:12px;color:var(--ink-sub);">' + escapeHtml(unit.title) + ' · ' + post.session + '차시 · ' + escapeHtml(post.date) + (post.lens ? ' · ' + escapeHtml(post.lens) : '') + '</div>' +
           '</div>' +
         '</div>' +
@@ -4243,7 +4470,7 @@
       '당신은 따뜻한 초등 도덕 선생님입니다 아래 학생A의 배움 기록을 읽고 다정하게 답해 주세요',
       '조건 1) 구체적인 칭찬 2) 부드러운 생각 질문 1개 3) 내일 해 볼 작은 실천 제안 1개를 3문장 이내로 자연스럽게 이어 써 주세요',
       '초등학생이 소리 내어 읽어도 매끄럽도록 쉼표는 꼭 필요한 곳에만 최소한으로 쓰고 짧고 다정한 문장으로 또박또박 써 주세요 이모지와 제목 없이 답변 본문만 써 주세요',
-      '단원: ' + unit.title + ' / 유목: ' + post.category + (post.lens ? ' / 개념안경: ' + post.lens : ''),
+      '단원: ' + unit.title + ' / 유목: ' + catLabel(post.category) + (post.lens ? ' / 개념안경: ' + post.lens : ''),
       '학생 기록: ' + post.text
     ].join('\n');
   }
@@ -4400,7 +4627,7 @@
             '</div>' +
           '</div>' +
           '<div style="display:flex;gap:8px;flex-wrap:wrap;">' +
-            '<span class="tag-pill" style="background:' + cat.soft + ';color:' + cat.accent + ';border:1px solid ' + cat.border + ';font-size:15px;padding:6px 14px;">' + cat.num + ' ' + cat.id + '</span>' +
+            '<span class="tag-pill" style="background:' + cat.soft + ';color:' + cat.accent + ';border:1px solid ' + cat.border + ';font-size:15px;padding:6px 14px;">' + cat.num + ' ' + catLabel(cat.id) + '</span>' +
             (p.lens ? '<span class="tag-pill tag-lens" style="font-size:15px;padding:6px 14px;">' + escapeHtml(p.lens) + '</span>' : '') +
             (p.picked ? '<span class="tag-pill tag-pick" style="font-size:15px;padding:6px 14px;">수업 나눔 PICK</span>' : '') +
           '</div>' +
@@ -4425,7 +4652,7 @@
       const reactSum = REACTIONS.reduce((s, r) => s + ((p.reactions && p.reactions[r.key]) ? p.reactions[r.key].length : 0), 0);
       return [
         p.date, getUnitById(p.unitId).title, p.session, getStudentById(p.studentId).name,
-        p.category, p.lens || '', p.status === 'approved' ? '공유' : '대기', p.picked ? 'Y' : 'N',
+        catLabel(p.category), p.lens || '', p.status === 'approved' ? '공유' : '대기', p.picked ? 'Y' : 'N',
         p.text, p.teacherNote || '', p.aiFeedback ? p.aiFeedback.text : '', reactSum
       ].map(escapeCsv).join(',');
     });
@@ -4464,7 +4691,7 @@
       return anonMap[sid];
     };
     const lines = state.posts.map(p =>
-      '[' + getUnitById(p.unitId).title + ' ' + p.session + '차시 / ' + p.category + (p.lens ? ' / ' + p.lens : '') + '] ' +
+      '[' + getUnitById(p.unitId).title + ' ' + p.session + '차시 / ' + catLabel(p.category) + (p.lens ? ' / ' + p.lens : '') + '] ' +
       getAnon(p.studentId) + ': ' + stripCommas(p.text)
     ).join('\n');
 
@@ -4512,6 +4739,8 @@
     document.getElementById('modeToggleBtn').addEventListener('click', () => {
       if (ui.isTeacher) {
         ui.isTeacher = false;
+        const lastStu = resolveLastStudent();
+        if (lastStu) ui.currentStudentId = lastStu.id;
         renderAll();
         showToast('학생 모드로 전환했어요');
       } else {
@@ -4553,6 +4782,7 @@
 
     // Composer Open & Submit
     document.getElementById('openComposerBtn').addEventListener('click', () => openComposerModal('느낀점'));
+    document.getElementById('compStudentName').addEventListener('input', e => renderComposerStudentSuggest(e.target.value));
     document.getElementById('compUnit').addEventListener('change', e => populateComposerSessions(e.target.value));
     document.getElementById('compText').addEventListener('input', e => {
       document.getElementById('compCharCount').textContent = e.target.value.length + '자';
@@ -4714,6 +4944,10 @@
         ui.isTeacher = false;
       }
     } catch (e) {}
+
+    // 같은 기기에서 마지막으로 쓴 학생 이름으로 내 배움 서재를 바로 열어 줍니다
+    const lastStu = resolveLastStudent();
+    if (lastStu) ui.currentStudentId = lastStu.id;
 
     bindGlobalEvents();
     renderAll();
