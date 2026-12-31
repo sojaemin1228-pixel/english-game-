@@ -514,6 +514,7 @@
     .pill-status-ready { background: var(--sky-soft); color: #2D628E; }
     .pill-status-handed { background: var(--sage-soft); color: var(--sage-dark); }
     .pill-urgent { background: var(--urgent); color: #fff; font-weight: 800; }
+    .pill-sample { background: #EEF1F7; color: #4B5C7A; border: 1px dashed #A9B8D2; font-weight: 800; }
 
     .triad-box { display: grid; gap: 8px; }
     .triad-item { border-radius: 12px; padding: 10px 12px; font-size: 0.91rem; line-height: 1.5; white-space: pre-wrap; word-break: break-word; }
@@ -917,7 +918,7 @@
                   <input type="password" id="new-pin-input" class="text-input" style="flex:1;min-width:130px;" inputmode="numeric" maxlength="6" placeholder="새 PIN (숫자 4~6자리)" />
                   <button type="button" class="btn btn-amber btn-sm" onclick="changeTeacherPin()">변경하기</button>
                 </div>
-                <div style="font-size:0.76rem;color:var(--text-muted);margin-top:6px;">기본 PIN은 <strong>1234</strong>입니다.</div>
+                <div style="font-size:0.76rem;color:var(--text-muted);margin-top:6px;">교사만 아는 PIN으로 바꿔 두면 학생이 교사 모드를 열 수 없어요.</div>
               </div>
               <div style="display:flex;gap:8px;flex-wrap:wrap;">
                 <button type="button" class="btn btn-outline-sky btn-sm" style="flex:1;" onclick="loadSampleDataPrompt()">📚 예시 데이터 넣기</button>
@@ -941,10 +942,10 @@
             </div>
             <div class="input-row" style="align-items:center;">
               <input type="password" id="gemini-api-key-input" class="text-input" style="flex:2;min-width:220px;" placeholder="AIza... (비워두면 내장 분석기 + 복사 모드 사용)" />
-              <select id="gemini-model-select" class="select-input" style="flex:1;min-width:170px;">
-                <option value="gemini-2.0-flash">gemini-2.0-flash (빠름)</option>
-                <option value="gemini-2.5-flash">gemini-2.5-flash (추천)</option>
-                <option value="gemini-1.5-flash">gemini-1.5-flash</option>
+              <select id="gemini-model-select" class="select-input" style="flex:1;min-width:190px;">
+                <option value="gemini-2.5-flash">gemini-2.5-flash (기본·권장)</option>
+                <option value="gemini-3.8-flash">gemini-3.8-flash (최신)</option>
+                <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (경량)</option>
               </select>
               <button type="button" class="btn btn-outline-lavender" onclick="saveGeminiKey()">저장</button>
               <button type="button" class="btn btn-soft" onclick="clearGeminiKey()">지우기</button>
@@ -991,7 +992,7 @@
         <h3 id="pin-modal-title" class="modal-title">🔐 교사 모드 PIN 입력</h3>
         <button type="button" class="icon-btn" onclick="closeModal('modal-pin')" aria-label="닫기">✕</button>
       </div>
-      <p style="font-size:0.88rem;color:var(--text-sub);text-align:center;">교사 확인용 PIN 번호를 입력하세요. (기본값: <strong>1234</strong>)</p>
+      <p style="font-size:0.88rem;color:var(--text-sub);text-align:center;">교사 확인용 PIN 번호를 입력하세요.</p>
       <div id="pin-dots" class="pin-display"></div>
       <div id="pin-error" style="text-align:center;color:#9C3A41;font-size:0.84rem;font-weight:700;min-height:20px;margin-bottom:8px;"></div>
       <div class="pin-pad">
@@ -1079,6 +1080,12 @@
        Constants & Pedagogical Definitions
        ===================================================================== */
     const STORAGE_KEY = 'mind_mailbox_private_v3';
+    const GEMINI_MODELS = ['gemini-2.5-flash', 'gemini-3.8-flash', 'gemini-3.5-flash-lite'];
+    const DEFAULT_GEMINI_MODEL = 'gemini-2.5-flash';
+    const SAMPLE_IDS = ['w-101', 'w-102', 'w-103', 'w-104', 'w-105'];
+    function normalizeGeminiModel(m) {
+      return GEMINI_MODELS.indexOf(m) >= 0 ? m : DEFAULT_GEMINI_MODEL;
+    }
 
     const CATEGORIES = [
       { id: '친구 관계', label: '친구 관계', icon: '🤝', color: '#C86D73', css: '친구관계' },
@@ -2124,6 +2131,7 @@
       const samples = [
         {
           id: 'w-101',
+          isSample: true,
           studentName: '김민수',
           category: '친구 관계',
           event: '급식 시간에 항상 같이 먹던 단짝이 오늘은 다른 친구랑 먼저 가버려서 혼자 먹었어요.',
@@ -2134,6 +2142,7 @@
         },
         {
           id: 'w-102',
+          isSample: true,
           studentName: '박서연',
           category: '학교 생활',
           event: '모둠 발표 준비를 열심히 했는데, 내 의견은 하나도 안 들어가고 지나가 버렸어요.',
@@ -2144,6 +2153,7 @@
         },
         {
           id: 'w-103',
+          isSample: true,
           studentName: '이준호',
           category: '디지털/온라인',
           event: '반 단톡방에 질문을 올렸는데 아무도 답장을 안 하고 읽씹해서 내가 실수한 건지 걱정돼요.',
@@ -2154,6 +2164,7 @@
         },
         {
           id: 'w-104',
+          isSample: true,
           studentName: '최지우',
           category: '가족',
           event: '동생이 내 필통과 물건을 자꾸 만지는데 엄마는 나한테만 참으라고 하셔서 화가 났어요.',
@@ -2164,6 +2175,7 @@
         },
         {
           id: 'w-105',
+          isSample: true,
           studentName: '정하은',
           category: '친구 관계',
           event: '쉬는 시간마다 한 친구가 내 필통을 숨기고 계속 놀리면서 선생님께는 비밀로 하라고 해서 무서워요.',
@@ -2183,6 +2195,7 @@
         }
         return {
           ...s,
+          isSample: true,
           safetyFlag: risk.isUrgent,
           safetyHits: risk.hits,
           analysis: analyzeWorry(s),
@@ -2197,7 +2210,7 @@
           pin: '1234',
           soundEnabled: true,
           geminiApiKey: '',
-          geminiModel: 'gemini-2.0-flash'
+          geminiModel: DEFAULT_GEMINI_MODEL
         },
         worries: createSampleData()
       };
@@ -2209,15 +2222,21 @@
         if (!raw) return defaultState();
         const parsed = JSON.parse(raw);
         if (!parsed || !Array.isArray(parsed.worries)) return defaultState();
-        return {
+        const prevModel = parsed.settings && typeof parsed.settings.geminiModel === 'string' ? parsed.settings.geminiModel : '';
+        const nextModel = normalizeGeminiModel(prevModel);
+        const migrated = prevModel !== nextModel;
+        const worries = parsed.worries.map(w => (w && SAMPLE_IDS.indexOf(w.id) >= 0 && !w.isSample) ? { ...w, isSample: true } : w);
+        const state = {
           settings: {
             pin: (parsed.settings && typeof parsed.settings.pin === 'string' && parsed.settings.pin.length >= 4) ? parsed.settings.pin : '1234',
             soundEnabled: parsed.settings && typeof parsed.settings.soundEnabled === 'boolean' ? parsed.settings.soundEnabled : true,
             geminiApiKey: (parsed.settings && typeof parsed.settings.geminiApiKey === 'string') ? parsed.settings.geminiApiKey : '',
-            geminiModel: (parsed.settings && typeof parsed.settings.geminiModel === 'string') ? parsed.settings.geminiModel : 'gemini-2.0-flash'
+            geminiModel: nextModel
           },
-          worries: parsed.worries
+          worries
         };
+        if (migrated) { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {} }
+        return state;
       } catch (e) {
         return defaultState();
       }
@@ -2450,7 +2469,7 @@
                 <input type="checkbox" class="batch-print-check" value="${esc(w.id)}" ${w.status === 'ready' ? 'checked' : ''} style="width:18px;height:18px;" />
                 <span style="font-size:1.25rem;">${t.icon}</span>
                 <div style="flex:1;min-width:0;">
-                  <div style="font-weight:800;font-size:0.9rem;">${esc(w.studentName)}</div>
+                  <div style="font-weight:800;font-size:0.9rem;">${w.isSample ? '[예시] ' : ''}${esc(w.studentName)}</div>
                   <div style="font-size:0.78rem;color:var(--text-sub);">${esc(t.label)} · ${esc(w.category)} · ${w.status === 'handed' ? '전달 완료' : '출력 대기'}</div>
                 </div>
               </label>
@@ -2882,11 +2901,12 @@
             <div class="worry-author">
               <div class="avatar-stamp">${esc(getInitial(w.studentName))}</div>
               <div>
-                <div class="author-name">${esc(w.studentName)}</div>
+                <div class="author-name">${w.isSample ? '<span class="pill pill-sample" style="margin-right:6px;">[예시]</span>' : ''}${esc(w.studentName)}</div>
                 <div class="author-meta">${formatDate(w.createdAt)}</div>
               </div>
             </div>
             <div class="tag-row">
+              ${w.isSample ? '<span class="pill pill-sample">[예시] 데모 데이터</span>' : ''}
               ${w.safetyFlag ? '<span class="pill pill-urgent">⚠ 주의</span>' : ''}
               <span class="pill pill-cat-${cat.css}">${cat.icon} ${esc(cat.label)}</span>
               ${statusPill}
@@ -2967,7 +2987,7 @@
       if (!w.postcard) w.postcard = generateAutoPostcard(w);
       uiState.reviewWorryId = worryId;
       uiState.reviewDraft = JSON.parse(JSON.stringify(w.postcard));
-      document.getElementById('pc-review-title').textContent = `📮 엽서 검토 · 편집 · 확정 (${w.studentName})`;
+      document.getElementById('pc-review-title').textContent = `📮 엽서 검토 · 편집 · 확정 (${w.isSample ? '[예시] ' : ''}${w.studentName})`;
       renderPostcardReviewBody(w);
       openModal('modal-postcard-review');
     }
@@ -3121,7 +3141,7 @@
       const w = appState.worries.find(item => item.id === uiState.reviewWorryId);
       if (!w) return;
       const prompt = [
-        '당신은 초등학교 4학년 학생을 따뜻하게 돕는 도덕과 담임선생님입니다.',
+        '당신은 초등학생을 따뜻하게 돕는 초등 도덕과 담임선생님입니다.',
         '아래 고민(개인정보·실명 제외)을 읽고 학생에게 건넬 따뜻한 「마음 엽서」 문구를 작성해 주세요.',
         '',
         `- 카테고리: ${w.category}`,
@@ -3130,7 +3150,7 @@
         `- 욕구·바람: ${w.wish}`,
         '',
         '[작성 조건]',
-        '1. 초등 4학년이 읽기 편한 다정하고 자연스러운 말투로 3~5문장.',
+        '1. 초등학생이 읽기 편한 다정하고 자연스러운 말투로 3~5문장.',
         '2. 먼저 "그랬구나, ~했겠다"처럼 감정을 충분히 인정해 주세요.',
         '3. ABC 생각 바꾸기 응원 한 줄과 오늘 해볼 수 있는 작은 행동 1~2가지를 포함해 주세요.',
         '4. 쉼표(,)를 절대 쓰지 말고 짧은 문장과 마침표로 담임선생님이 직접 적은 것처럼 따뜻하고 자연스럽게 써 주세요.',
@@ -3181,7 +3201,8 @@
        ===================================================================== */
     function saveGeminiKey() {
       const key = (document.getElementById('gemini-api-key-input').value || '').trim();
-      const model = document.getElementById('gemini-model-select').value || 'gemini-2.0-flash';
+      const modelSel = document.getElementById('gemini-model-select');
+      const model = normalizeGeminiModel(modelSel ? modelSel.value : appState.settings.geminiModel);
       appState.settings.geminiApiKey = key;
       appState.settings.geminiModel = model;
       saveState(); renderTeacherSettings();
@@ -3192,6 +3213,70 @@
       saveState(); renderTeacherSettings();
       showToast('저장된 API 키를 삭제했어요.');
     }
+
+    function describeGeminiHttpError(status, bodyText) {
+      let detail = '';
+      try {
+        const j = JSON.parse(bodyText);
+        const err = j && j.error;
+        if (err) {
+          detail = (err.status ? err.status + ' · ' : '') + (err.message || '');
+          const reasonObj = (err.details || []).find(d => d && d.reason);
+          if (reasonObj) detail += (detail ? ' (' + reasonObj.reason + ')' : reasonObj.reason);
+        }
+      } catch (e) {}
+      const hints = {
+        400: 'API 키가 올바르지 않거나 요청 형식이 맞지 않아요',
+        403: '이 키로는 해당 모델에 접근할 수 없어요 API 사용 설정을 확인해 주세요',
+        404: '선택한 Gemini 모델을 찾을 수 없어요 모델을 바꿔 보세요',
+        429: '사용 한도를 초과했어요 잠시 후 다시 시도해 주세요',
+        500: 'Gemini 서버가 잠시 불안정해요'
+      };
+      let msg = 'Gemini 오류 (HTTP ' + status + ')';
+      if (detail) msg += ' · ' + detail;
+      if (hints[status]) msg += ' — ' + hints[status];
+      return msg;
+    }
+
+    function parseGeminiJson(rawText) {
+      if (!rawText || !String(rawText).trim()) throw new Error('Gemini가 빈 응답을 보냈어요');
+      let t = String(rawText).trim();
+      // 1) ```json ... ``` 코드 펜스 제거
+      t = t.replace(/^```[a-zA-Z0-9_-]*\s*/, '').replace(/\s*```\s*$/, '').trim();
+      // 2) 앞뒤에 섞인 설명 문장이 있으면 가장 바깥 중괄호만 추출
+      const start = t.indexOf('{');
+      const end = t.lastIndexOf('}');
+      if (start >= 0 && end > start) t = t.slice(start, end + 1);
+      // 3) 흔한 실수인 끝쉼표 정리
+      t = t.replace(/,\s*([}\]])/g, '$1');
+      let obj = null;
+      try {
+        obj = JSON.parse(t);
+      } catch (e1) {
+        // 4) 둥근 따옴표·문자열 안 줄바꿈 보정 후 재시도
+        const loosened = t
+          .replace(/[\u201C\u201D]/g, '"')
+          .replace(/[\u2018\u2019]/g, "'")
+          .replace(/"(?:[^"\\]|\\.)*"/g, m => m.replace(/\r/g, '\\r').replace(/\n/g, '\\n').replace(/\t/g, '\\t'));
+        try {
+          obj = JSON.parse(loosened);
+        } catch (e2) {
+          throw new Error('JSON 형식을 해석하지 못했어요 (' + (e1 && e1.message ? e1.message : 'parse error') + ')');
+        }
+      }
+      if (!obj || typeof obj !== 'object' || Array.isArray(obj)) throw new Error('JSON 객체 형식이 아니에요');
+      const toText = geminiFieldToText;
+      const required = ['empathy', 'summary', 'reframe', 'actions'];
+      const missing = required.filter(k => !toText(obj[k]).trim());
+      if (missing.length) throw new Error('응답에 필수 항목이 빠졌어요: ' + missing.join(', '));
+      return obj;
+    }
+
+    function geminiFieldToText(v, sep) {
+      if (Array.isArray(v)) return v.filter(x => x != null).map(x => String(x).trim()).filter(Boolean).join(sep || ' ');
+      return typeof v === 'string' ? v : '';
+    }
+
     async function rewriteWithGeminiAPI() {
       if (uiState.mode !== 'teacher' || !uiState.teacherUnlocked) return;
       const apiKey = (appState.settings.geminiApiKey || '').trim();
@@ -3202,10 +3287,10 @@
       const oldText = btn ? btn.textContent : '';
       if (btn) { btn.disabled = true; btn.textContent = '작성 중…'; }
       try {
-        const model = appState.settings.geminiModel || 'gemini-2.0-flash';
+        const model = normalizeGeminiModel(appState.settings.geminiModel);
         // Privacy: Never include student's real name in external API call!
         const prompt = [
-          '당신은 초등학교 4학년 학생을 따뜻하게 돕는 도덕과 상담 선생님입니다.',
+          '당신은 초등학생을 따뜻하게 돕는 초등 도덕과 상담 선생님입니다.',
           '아래 익명 고민을 읽고 비판단적 공감 대화와 ABC 생각 바꾸기를 담은 맞춤 마음 엽서를 JSON으로만 응답해 주세요. 쉼표(,)를 절대 쓰지 말고 짧은 문장과 마침표로 담임선생님이 직접 적은 것처럼 따뜻하고 자연스럽게 써 주세요.',
           `카테고리: ${w.category}`,
           `감정: ${(w.emotions || []).join(', ')}`,
@@ -3218,19 +3303,35 @@
         const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { temperature: 0.7 } })
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: prompt }] }],
+            generationConfig: { temperature: 0.7, responseMimeType: 'application/json' }
+          })
         });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        if (!res.ok) {
+          let bodyText = '';
+          try { bodyText = await res.text(); } catch (e) {}
+          throw new Error(describeGeminiHttpError(res.status, bodyText));
+        }
         const data = await res.json();
-        const rawText = data?.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('') || '';
-        const m = rawText.match(/\{[\s\S]*\}/);
-        if (!m) throw new Error('JSON parse failed');
-        const parsed = JSON.parse(m[0]);
-        if (parsed.empathy) uiState.reviewDraft.empathy = stripCommas(parsed.empathy);
-        if (parsed.summary) uiState.reviewDraft.summary = stripCommas(parsed.summary);
-        if (parsed.reframe) uiState.reviewDraft.reframe = stripCommas(parsed.reframe);
-        if (parsed.actions) uiState.reviewDraft.actions = stripCommas(parsed.actions);
-        if (parsed.stamp) uiState.reviewDraft.stamp = stripCommas(parsed.stamp);
+        const cand = data && data.candidates && data.candidates[0];
+        if (!cand) {
+          const br = data && data.promptFeedback && data.promptFeedback.blockReason;
+          throw new Error('Gemini 응답 후보가 없어요' + (br ? ' (차단 사유: ' + br + ')' : ''));
+        }
+        const rawText = ((cand.content && cand.content.parts) || []).map(p => (p && p.text) || '').join('');
+        const parsed = parseGeminiJson(rawText);
+        const empathy = stripCommas(geminiFieldToText(parsed.empathy));
+        const summary = stripCommas(geminiFieldToText(parsed.summary));
+        const reframe = stripCommas(geminiFieldToText(parsed.reframe));
+        const actions = stripCommas(geminiFieldToText(parsed.actions, '\n'));
+        const stamp = stripCommas(geminiFieldToText(parsed.stamp));
+        if (!empathy || !summary || !reframe || !actions) throw new Error('필수 항목이 비어 있어 반영하지 않았어요');
+        uiState.reviewDraft.empathy = empathy;
+        uiState.reviewDraft.summary = summary;
+        uiState.reviewDraft.reframe = reframe;
+        uiState.reviewDraft.actions = actions;
+        if (stamp) uiState.reviewDraft.stamp = stamp;
         if (parsed.theme && POSTCARD_THEMES.some(t => t.id === parsed.theme)) {
           const gt = getThemeMeta(parsed.theme);
           uiState.reviewDraft.theme = gt.id;
@@ -3241,14 +3342,16 @@
         }
         if (parsed.fontMood && FONT_MOODS.some(f => f.id === parsed.fontMood)) uiState.reviewDraft.fontMood = parsed.fontMood;
         if (parsed.bgPattern && BG_PATTERNS.some(p => p.id === parsed.bgPattern)) uiState.reviewDraft.bgPattern = parsed.bgPattern;
-        if (parsed.stampLabel) uiState.reviewDraft.stampLabel = String(parsed.stampLabel).trim().slice(0, 10);
+        if (parsed.stampLabel) uiState.reviewDraft.stampLabel = geminiFieldToText(parsed.stampLabel).trim().slice(0, 10);
         const validHex = sanitizeHexColor(parsed.accentColor);
         if (validHex) uiState.reviewDraft.accentColor = validHex;
         uiState.reviewDraft.source = 'teacher-gemini';
         renderPostcardReviewBody(w);
-        showToast('Gemini가 내용과 어울리는 문구·색상·글자체·배경 디자인을 함께 추천했어요!', 'success');
+        showToast('Gemini(' + model + ')가 내용과 어울리는 문구·색상·글자체·배경 디자인을 함께 추천했어요!', 'success');
       } catch (err) {
-        showToast('Gemini 연결에 실패했어요. 인터넷·API 키를 확인하거나 프롬프트 복사 버튼을 이용해 주세요.', 'error');
+        const detail = err && err.message ? err.message : '알 수 없는 오류';
+        console.warn('Gemini error:', detail);
+        showToast('Gemini 연결 실패 · ' + detail, 'error');
       } finally {
         if (btn) { btn.disabled = false; btn.textContent = oldText; }
       }
@@ -3325,9 +3428,9 @@
       const gm = document.getElementById('gemini-model-select');
       const gs = document.getElementById('gemini-key-status');
       if (gk) gk.value = appState.settings.geminiApiKey || '';
-      if (gm) gm.value = appState.settings.geminiModel || 'gemini-2.0-flash';
+      if (gm) gm.value = normalizeGeminiModel(appState.settings.geminiModel);
       if (gs) gs.textContent = appState.settings.geminiApiKey
-        ? `연결됨 (${appState.settings.geminiModel || 'gemini-2.0-flash'}) · 엽서 검토 창에 [Gemini로 엽서 다시 쓰기] 버튼이 표시됩니다.`
+        ? `연결됨 (${normalizeGeminiModel(appState.settings.geminiModel)}) · 엽서 검토 창에 [Gemini로 엽서 다시 쓰기] 버튼이 표시됩니다.`
         : '현재 키가 저장되어 있지 않습니다. 내장 분석기와 프롬프트 복사 모드로 동작합니다.';
       const urlInput = document.getElementById('qr-url-input');
       if (urlInput && !urlInput.dataset.initialized) {
@@ -3381,9 +3484,9 @@
               pin: (parsed.settings && /^\d{4,6}$/.test(parsed.settings.pin)) ? parsed.settings.pin : appState.settings.pin,
               soundEnabled: parsed.settings && typeof parsed.settings.soundEnabled === 'boolean' ? parsed.settings.soundEnabled : appState.settings.soundEnabled,
               geminiApiKey: (parsed.settings && typeof parsed.settings.geminiApiKey === 'string') ? parsed.settings.geminiApiKey : '',
-              geminiModel: (parsed.settings && typeof parsed.settings.geminiModel === 'string') ? parsed.settings.geminiModel : 'gemini-2.0-flash'
+              geminiModel: normalizeGeminiModel(parsed.settings && parsed.settings.geminiModel)
             },
-            worries: parsed.worries
+            worries: parsed.worries.map(w => (w && SAMPLE_IDS.indexOf(w.id) >= 0 && !w.isSample) ? { ...w, isSample: true } : w)
           };
           saveState(); renderAll(); showToast('백업 데이터를 불러왔어요.', 'success');
         } catch (err) {

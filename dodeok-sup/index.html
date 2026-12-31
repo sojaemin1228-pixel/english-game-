@@ -1832,7 +1832,7 @@
       <h2 style="margin:0 0 6px;color:var(--forest-dark);">교사 전용 대시보드</h2>
       <p style="margin:0 0 16px;font-size:13.5px;color:var(--ink-sub);">승인 관리 및 통계 확인을 위해 교사 비밀번호를 입력해 주세요</p>
       <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
-        <input type="password" inputmode="numeric" maxlength="10" id="dashPinInput" class="input-control" placeholder="비밀번호 (기본 1234)" style="width:170px;text-align:center;">
+        <input type="password" inputmode="numeric" maxlength="10" id="dashPinInput" class="input-control" placeholder="교사 비밀번호" style="width:170px;text-align:center;">
         <button type="button" class="btn btn-primary" id="dashPinSubmit">열기</button>
       </div>
     </div>
@@ -1922,6 +1922,16 @@
               <button type="button" class="btn btn-secondary btn-sm" id="clearGeminiKeyBtn">삭제</button>
             </div>
             <div class="field-hint">키를 넣지 않아도 내장 AI 피드백 엔진이 완벽하게 작동합니다 키는 학생 모드에 절대 노출되지 않습니다</div>
+          </div>
+
+          <div class="field-group" style="margin-top:10px;">
+            <label class="field-label" for="geminiModelSelect">Gemini 모델 선택</label>
+            <select id="geminiModelSelect" class="select-control">
+              <option value="gemini-2.5-flash">gemini-2.5-flash (기본·권장)</option>
+              <option value="gemini-3.8-flash">gemini-3.8-flash (최신)</option>
+              <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (경량)</option>
+            </select>
+            <div class="field-hint">기본 모델은 Gemini 2.5 Flash입니다 필요하면 최신 모델로 바꿔 쓸 수 있어요</div>
           </div>
         </div>
       </div>
@@ -2048,7 +2058,7 @@
     </div>
     <p style="margin:0 0 12px;font-size:13.5px;color:var(--ink-sub);">선생님 비밀번호를 입력하면 승인 관리와 피드백 및 대시보드를 사용할 수 있습니다</p>
     <div class="field-group">
-      <input type="password" inputmode="numeric" id="pinModalInput" class="input-control" placeholder="기본 비밀번호: 1234" style="text-align:center;font-size:18px;letter-spacing:0.2em;">
+      <input type="password" inputmode="numeric" id="pinModalInput" class="input-control" placeholder="교사 비밀번호" style="text-align:center;font-size:18px;letter-spacing:0.2em;">
     </div>
     <div style="display:flex;justify-content:flex-end;gap:8px;">
       <button type="button" class="btn btn-secondary" data-close="pinModal">취소</button>
@@ -2114,6 +2124,11 @@
   ========================================================= */
   const STORAGE_KEY = 'moral_learning_forest_v2';
   const TEACHER_KEY_STORAGE = 'moral_learning_forest_gemini_key_v1';
+  const GEMINI_MODELS = ['gemini-2.5-flash', 'gemini-3.8-flash', 'gemini-3.5-flash-lite'];
+  const DEFAULT_GEMINI_MODEL = 'gemini-2.5-flash';
+  function normalizeGeminiModel(m) {
+    return GEMINI_MODELS.indexOf(m) >= 0 ? m : DEFAULT_GEMINI_MODEL;
+  }
 
   const CATEGORIES = [
     { id: '느낀점', num: '1', short: '느낀점', desc: '수업이나 일상을 겪으며 든 마음', accent: '#DF6B4A', soft: '#FFF2EC', border: '#F5C9B6' },
@@ -2606,7 +2621,8 @@
       settings: {
         teacherPin: '1234',
         moderationRequired: true,
-        activeUnitId: 'u1'
+        activeUnitId: 'u1',
+        geminiModel: DEFAULT_GEMINI_MODEL
       },
       units: [
         { id: 'u1', title: '디지털 세상에서 살아가기', sessions: 3 },
@@ -2812,7 +2828,8 @@
       settings: {
         teacherPin: '1234',
         moderationRequired: true,
-        activeUnitId: 'u1'
+        activeUnitId: 'u1',
+        geminiModel: DEFAULT_GEMINI_MODEL
       },
       units: units,
       students: students,
@@ -2851,6 +2868,16 @@
       if (raw) {
         const parsed = JSON.parse(raw);
         if (parsed && Array.isArray(parsed.units) && Array.isArray(parsed.students) && Array.isArray(parsed.posts)) {
+          let migrated = false;
+          if (!parsed.settings || typeof parsed.settings !== 'object') { parsed.settings = {}; migrated = true; }
+          const prevModel = parsed.settings.geminiModel;
+          const nextModel = normalizeGeminiModel(prevModel);
+          if (prevModel !== nextModel) { parsed.settings.geminiModel = nextModel; migrated = true; }
+          if (!Array.isArray(parsed.posts)) parsed.posts = [];
+          parsed.posts.forEach(p => {
+            if (!Array.isArray(p.safetyFlags)) { p.safetyFlags = detectSafety(p.text); migrated = true; }
+          });
+          if (migrated) { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed)); } catch (e) {} }
           return parsed;
         }
       }
@@ -2874,6 +2901,10 @@
     } catch (e) {
       return '';
     }
+  }
+
+  function getGeminiModel() {
+    return normalizeGeminiModel(state && state.settings ? state.settings.geminiModel : '');
   }
 
   function setGeminiKey(key) {
@@ -3783,6 +3814,8 @@
     document.getElementById('moderationToggle').checked = !!state.settings.moderationRequired;
     const savedKey = getGeminiKey();
     document.getElementById('geminiKeyInput').value = savedKey;
+    const modelSelectEl = document.getElementById('geminiModelSelect');
+    if (modelSelectEl) modelSelectEl.value = getGeminiModel();
 
     // QR Code
     let baseUrl = '';
@@ -4060,10 +4093,12 @@
           '<span class="ai-bot-title">🌱 똑똑한 배움 도우미 질문하기</span>' +
           '<div style="display:flex;gap:5px;flex-wrap:wrap;">' +
             '<button type="button" class="btn btn-secondary btn-xs" id="dRegenLocalAiBtn">피드백 다시 받기</button>' +
-            (ui.isTeacher ? '<button type="button" class="btn btn-soft btn-xs" id="dGeminiApiBtn">✨ Gemini 피드백 다시 쓰기</button>' : '') +
+            (ui.isTeacher ? '<button type="button" class="btn btn-soft btn-xs" id="dGeminiApiBtn"' + (isSafety ? ' title="안전 보호 안내가 있는 기록은 Gemini로 덮어쓰지 않아요"' : '') + '>✨ Gemini 피드백 다시 쓰기</button>' : '') +
           '</div>' +
         '</div>' +
+        (isSafety ? '<div style="font-size:12.5px;color:#8A3B2E;background:#FDECEA;border:1px solid #F5C2BC;border-radius:10px;padding:7px 10px;margin-bottom:8px;">🛡️ 안전 확인이 필요한 기록이라 보호 안내(117·1388)가 유지됩니다 Gemini로 덮어쓰지 않아요</div>' : '') +
         aiHtml +
+        '<div id="dGeminiError" style="display:none;font-size:12.5px;color:#8A3B2E;background:#FDECEA;border:1px solid #F5C2BC;border-radius:10px;padding:7px 10px;margin-bottom:8px;word-break:break-word;"></div>' +
         chatHtml +
         '<div class="chip-row" style="margin-top:8px;">' +
           '<button type="button" class="starter-chip" data-chat-q="practice">실천 방법을 더 알려줘</button>' +
@@ -4204,39 +4239,92 @@
 
   function buildGeminiFeedbackPrompt(post) {
     const unit = getUnitById(post.unitId);
-    return stripCommas(
-      '당신은 따뜻한 초등 도덕 선생님입니다 아래 학생A의 기록을 읽고 쉼표를 전혀 사용하지 않고 3문장 이내로 다정하게 답해 주세요 1 구체적인 칭찬 2 부드러운 생각 질문 1개 3 내일 해 볼 작은 실천 제안 1개를 자연스럽게 이어 써 주세요 ' +
-      '단원: ' + unit.title + ' / 유목: ' + post.category + (post.lens ? ' / 개념안경: ' + post.lens : '') +
-      ' / 학생 기록: ' + post.text
-    );
+    return [
+      '당신은 따뜻한 초등 도덕 선생님입니다 아래 학생A의 배움 기록을 읽고 다정하게 답해 주세요',
+      '조건 1) 구체적인 칭찬 2) 부드러운 생각 질문 1개 3) 내일 해 볼 작은 실천 제안 1개를 3문장 이내로 자연스럽게 이어 써 주세요',
+      '초등학생이 소리 내어 읽어도 매끄럽도록 쉼표는 꼭 필요한 곳에만 최소한으로 쓰고 짧고 다정한 문장으로 또박또박 써 주세요 이모지와 제목 없이 답변 본문만 써 주세요',
+      '단원: ' + unit.title + ' / 유목: ' + post.category + (post.lens ? ' / 개념안경: ' + post.lens : ''),
+      '학생 기록: ' + post.text
+    ].join('\n');
+  }
+
+  function describeGeminiHttpError(status, bodyText) {
+    let detail = '';
+    try {
+      const j = JSON.parse(bodyText);
+      const err = j && j.error;
+      if (err) {
+        detail = (err.status ? err.status + ' · ' : '') + (err.message || '');
+        const reasonObj = (err.details || []).find(d => d && d.reason);
+        if (reasonObj) detail += (detail ? ' (' + reasonObj.reason + ')' : reasonObj.reason);
+      }
+    } catch (e) {}
+    const hints = {
+      400: 'API 키가 올바르지 않거나 요청 형식이 맞지 않아요',
+      403: '이 키로는 해당 모델에 접근할 수 없어요 API 사용 설정을 확인해 주세요',
+      404: '선택한 Gemini 모델을 찾을 수 없어요 모델을 바꿔 보세요',
+      429: '사용 한도를 초과했어요 잠시 후 다시 시도해 주세요',
+      500: 'Gemini 서버가 잠시 불안정해요'
+    };
+    let msg = 'Gemini 오류 (HTTP ' + status + ')';
+    if (detail) msg += ' · ' + detail;
+    if (hints[status]) msg += ' — ' + hints[status];
+    return msg;
   }
 
   async function callGeminiForPost(post) {
+    // Safety protection: safety-flagged posts keep the 117/1388 protection notice
+    const safetyHits = (Array.isArray(post.safetyFlags) && post.safetyFlags.length ? post.safetyFlags : detectSafety(post.text));
+    if (safetyHits.length > 0) {
+      if (!Array.isArray(post.safetyFlags) || !post.safetyFlags.length) post.safetyFlags = safetyHits;
+      if (!post.aiFeedback || !post.aiFeedback.safety) post.aiFeedback = generateLocalAiFeedback(post);
+      saveState();
+      renderDetailModalBody(post.id);
+      renderAll();
+      showToast('안전 확인이 필요한 기록은 보호 안내(117·1388)를 유지하도록 Gemini로 덮어쓰지 않아요');
+      return;
+    }
     const apiKey = getGeminiKey();
     if (!apiKey) {
       showToast('교사 대시보드에 Gemini API 키를 넣으면 바로 쓸 수 있어요');
       return;
     }
+    const model = getGeminiModel();
     const btn = document.getElementById('dGeminiApiBtn');
     if (btn) { btn.disabled = true; btn.textContent = '작성 중...'; }
+    const showGeminiError = (msg) => {
+      showToast(msg);
+      const box = document.getElementById('dGeminiError');
+      if (box) { box.textContent = '⚠️ ' + msg; box.style.display = 'block'; }
+    };
     try {
       const prompt = buildGeminiFeedbackPrompt(post);
-      const url = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=' + encodeURIComponent(apiKey);
+      const url = 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(model) + ':generateContent?key=' + encodeURIComponent(apiKey);
       const resp = await fetch(url, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           contents: [{ parts: [{ text: prompt }] }],
-          generationConfig: { temperature: 0.7, maxOutputTokens: 280 }
+          generationConfig: { temperature: 0.7, maxOutputTokens: 512 }
         })
       });
-      if (!resp.ok) throw new Error('API 오류 ' + resp.status);
+      if (!resp.ok) {
+        let bodyText = '';
+        try { bodyText = await resp.text(); } catch (e) {}
+        throw new Error(describeGeminiHttpError(resp.status, bodyText));
+      }
       const data = await resp.json();
-      const raw = data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0] ? data.candidates[0].content.parts[0].text : '';
-      const cleaned = stripCommas(raw.replace(/\n+/g, ' '));
-      if (!cleaned) throw new Error('빈 응답');
+      const cand = data && data.candidates && data.candidates[0];
+      if (!cand) {
+        const blockReason = data && data.promptFeedback && data.promptFeedback.blockReason;
+        throw new Error('Gemini 응답 후보가 없어요' + (blockReason ? ' (차단 사유: ' + blockReason + ')' : ''));
+      }
+      const parts = (cand.content && cand.content.parts) || [];
+      const raw = parts.map(p => (p && p.text) || '').join('');
+      const cleaned = String(raw || '').replace(/\*\*/g, '').replace(/\s*\n+\s*/g, ' ').replace(/[ \t]{2,}/g, ' ').trim();
+      if (!cleaned) throw new Error('Gemini가 빈 응답을 보냈어요' + (cand.finishReason ? ' (finishReason: ' + cand.finishReason + ')' : ''));
       post.aiFeedback = {
-        theme: 'Gemini 맞춤 피드백',
+        theme: 'Gemini 맞춤 피드백 · ' + model,
         text: cleaned,
         question: '',
         tip: '',
@@ -4246,9 +4334,10 @@
       saveState();
       renderDetailModalBody(post.id);
       renderAll();
-      showToast('Gemini 피드백을 새로 적었어요');
+      showToast('Gemini(' + model + ') 피드백을 새로 적었어요');
     } catch (e) {
-      showToast('Gemini 연결에 실패했어요 내장 피드백은 그대로 사용할 수 있어요');
+      const msg = (e && e.message) ? e.message : 'Gemini 연결에 실패했어요';
+      showGeminiError(msg + ' 내장 피드백은 그대로 사용할 수 있어요');
       if (btn) { btn.disabled = false; btn.textContent = '✨ Gemini 피드백 다시 쓰기'; }
     }
   }
@@ -4379,9 +4468,8 @@
       getAnon(p.studentId) + ': ' + stripCommas(p.text)
     ).join('\n');
 
-    const prompt = stripCommas(
-      '당신은 초등 도덕과 수업연구 전문가입니다 아래 우리 반 프로젝트 누적 기록을 가명 처리해 전달합니다 쉼표를 전혀 사용하지 말고 1 전체 배움 흐름 요약 2 학생들이 가장 많이 고민한 핵심 쟁점 3 다음 차시 발문 및 활동 제안 3가지를 연구 보고서용으로 간결하게 정리해 주세요'
-    ) + '\n\n' + lines;
+    const prompt = 
+      '당신은 초등 도덕과 수업연구 전문가입니다 아래 우리 반 프로젝트 누적 기록을 가명 처리해 전달합니다 1 전체 배움 흐름 요약 2 학생들이 가장 많이 고민한 핵심 쟁점 3 다음 차시 발문 및 활동 제안 3가지를 연구 보고서용으로 읽기 쉽고 간결하게 정리해 주세요' + '\n\n' + lines;
     copyTextSafe(prompt, '실명이 가려진 수업 분석 요청을 복사했어요');
   }
 
@@ -4442,7 +4530,7 @@
         renderAll();
         showToast('교사 모드가 열렸어요');
       } else {
-        showToast('비밀번호가 맞지 않아요 (기본 1234)');
+        showToast('비밀번호가 맞지 않아요');
       }
     };
     document.getElementById('pinModalConfirm').addEventListener('click', handlePinConfirm);
@@ -4457,7 +4545,7 @@
         renderAll();
         showToast('교사 대시보드를 열었어요');
       } else {
-        showToast('비밀번호가 맞지 않아요 (기본 1234)');
+        showToast('비밀번호가 맞지 않아요');
       }
     };
     document.getElementById('dashPinSubmit').addEventListener('click', handleDashPin);
@@ -4535,6 +4623,14 @@
       setGeminiKey(k);
       showToast(k ? 'Gemini API 키를 브라우저에 저장했어요' : '키를 입력해 주세요');
     });
+    const geminiModelSelectEl = document.getElementById('geminiModelSelect');
+    if (geminiModelSelectEl) {
+      geminiModelSelectEl.addEventListener('change', e => {
+        state.settings.geminiModel = normalizeGeminiModel(e.target.value);
+        saveState();
+        showToast('Gemini 모델을 ' + state.settings.geminiModel + '(으)로 바꿨어요');
+      });
+    }
     document.getElementById('clearGeminiKeyBtn').addEventListener('click', () => {
       setGeminiKey('');
       document.getElementById('geminiKeyInput').value = '';
