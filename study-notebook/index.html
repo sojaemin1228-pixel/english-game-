@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#FFF9EF">
 <title>과목별 배움공책 · 실시간 피드백</title>
-<meta name="description" content="초등 교실 과목별 배움공책 웹앱 — 국어·수학·사회·과학·도덕 배움을 쌓고, 수식·분수와 손글씨 풀이로 표현하고, 선생님의 칭찬 도장과 피드백을 받아 학기별 책자로 인쇄해요.">
+<meta name="description" content="초등 교실 과목별 배움공책 웹앱 — 국어·수학·사회·과학 네 과목 배움을 쌓고, 수식·분수와 손글씨 풀이로 표현하고, 선생님의 칭찬 도장과 피드백을 받아 학기별 책자로 인쇄해요.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%93%93%3C/text%3E%3C/svg%3E">
 <style>
 /* ============================================================
@@ -129,7 +129,7 @@ textarea{resize:vertical;line-height:28px;min-height:90px;
 .seg{display:inline-flex;background:var(--cream2);border:1px solid var(--line);border-radius:13px;padding:3px;gap:2px}
 .seg button{border:none;background:transparent;border-radius:10px;padding:6px 12px;font-size:13px;font-weight:800;color:var(--ink2);white-space:nowrap}
 .seg button.on{background:#fff;color:var(--sage-d);box-shadow:0 2px 6px rgba(120,90,40,.14)}
-.subj-row{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.subj-row{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 .subj-chip{--c:#666;--cl:#eee;--cd:#333;border:2px solid var(--line);background:var(--paper2);border-radius:16px;padding:10px 4px 9px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:13.5px;font-weight:900;color:var(--ink2);transition:all .12s;line-height:1.2}
 .subj-chip .sc-emoji{font-size:22px;line-height:1.1}
 .subj-chip:hover{border-color:var(--c)}
@@ -657,7 +657,7 @@ var QRCode;!function(){function a(a){this.mode=c.MODE_8BIT_BYTE,this.data=a,this
     <div class="join-brand">
       <div class="brand-mark">📓</div>
       <h1>과목별 배움공책</h1>
-      <p>국어 · 수학 · 사회 · 과학 · 도덕을 오늘의 배움으로 채워요</p>
+      <p>국어 · 수학 · 사회 · 과학을 오늘의 배움으로 채워요</p>
     </div>
     <form id="joinForm" class="join-form" novalidate>
       <div id="joinStep1" class="join-step">
@@ -1149,16 +1149,12 @@ var SUBJECTS = [
      {key:'question', label:'탐구 질문 · 실험 내용', ph:'무엇이 궁금했고, 어떤 실험을 했나요?'},
      {key:'fact', label:'알게 된 사실 · 원리', ph:'실험에서 알게 된 사실과 그 원리를 적어 보세요.'},
      {key:'more', label:'더 궁금한 점', ph:'더 알고 싶은 점이나 새로 생긴 질문을 적어 보세요.'}
-   ]},
-  {id:'moral', name:'도덕', emoji:'💛', c:'#B2922B', cl:'#F7F2DB', cd:'#6E5A12',
-   hint:'오늘의 가치를 생각하고, 내가라면 어떻게 할지 다짐해요',
-   titlePh:'예: 2. 정직한 삶',
-   prompts:[
-     {key:'value', label:'오늘의 가치 · 주제', ph:'오늘 배운 가치나 주제를 적어 보세요.'},
-     {key:'case', label:'나라면 어떻게 할까? (사례 · 생각)', ph:'이런 상황이라면 나는 어떻게 할까요? 왜 그렇게 생각하나요?'},
-     {key:'promise', label:'실천 다짐', ph:'오늘부터 내가 실천할 수 있는 작은 약속을 적어 보세요.'}
    ]}
 ];
+/* 배움공책은 4과목(국어·수학·사회·과학)만 다룬다. 예전 저장본·백업에 남아 있는 4과목 밖 과목 코드의 기록은
+   화면·통계에서 빠지고 legacyEntries에 조용히 보관된다. */
+var SUBJECT_IDS = SUBJECTS.map(function(s){ return s.id; });
+function validSubject(id){ return SUBJECT_IDS.indexOf(String(id == null ? '' : id)) >= 0; }
 var UND = [
   {id:'good', emoji:'😊', label:'완벽!', cls:'good'},
   {id:'ok', emoji:'🤔', label:'조금 헷갈려', cls:'ok'},
@@ -1223,6 +1219,25 @@ function fmtDate(ds){
 function fmtDateShort(ts){ if(!ts) return ''; var d = new Date(ts); return (d.getMonth()+1)+'월 '+d.getDate()+'일'; }
 function fmtDateTime(ts){ if(!ts) return ''; var d = new Date(ts); return (d.getMonth()+1)+'.'+d.getDate()+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'); }
 function subjById(id){ for(var i=0;i<SUBJECTS.length;i++) if(SUBJECTS[i].id === id) return SUBJECTS[i]; return SUBJECTS[0]; }
+function migrateLegacySubjects(){
+  var changed = false, rooms = (STORE && STORE.rooms) || {};
+  Object.keys(rooms).forEach(function(rk){
+    var d = rooms[rk]; if(!d || typeof d !== 'object' || !d.entries || typeof d.entries !== 'object') return;
+    Object.keys(d.entries).forEach(function(id){
+      var e = d.entries[id];
+      if(e && validSubject(e.subject)) return;
+      if(!d.legacyEntries || typeof d.legacyEntries !== 'object') d.legacyEntries = {};
+      d.legacyEntries[id] = e;
+      if(d.feedback && d.feedback[id]){
+        if(!d.legacyFeedback || typeof d.legacyFeedback !== 'object') d.legacyFeedback = {};
+        d.legacyFeedback[id] = d.feedback[id]; delete d.feedback[id];
+      }
+      delete d.entries[id]; changed = true;
+    });
+  });
+  if(changed){ try{ saveStore(); }catch(e){} }
+  return changed;
+}
 function subjOrder(id){ for(var i=0;i<SUBJECTS.length;i++) if(SUBJECTS[i].id === id) return i; return 9; }
 function undById(id){ for(var i=0;i<UND.length;i++) if(UND[i].id === id) return UND[i]; return UND[0]; }
 function stampById(id){ for(var i=0;i<STAMPS.length;i++) if(STAMPS[i].id === id) return STAMPS[i]; return null; }
@@ -1656,6 +1671,7 @@ function skExport(){
    병합 규칙 (last-write-wins)
    ============================================================ */
 function cleanFields(subject, f){
+  if(!validSubject(subject)) return {};
   var sd = subjById(subject); var out = {};
   if(!f || typeof f !== 'object') return out;
   sd.prompts.forEach(function(p){
@@ -1669,7 +1685,8 @@ function cleanFields(subject, f){
   return out;
 }
 function sanitizeEntry(e){
-  var subject = subjById(e.subject).id;
+  if(!e || !validSubject(e.subject)) return null;
+  var subject = String(e.subject);
   var sem = (String(e.semester) === '1' || String(e.semester) === '2') ? String(e.semester) : semFromDate(e.date);
   var und = undById(e.understanding).id;
   var sk = (typeof e.sketch === 'string' && /^data:image\/(jpeg|jpg|png|webp);base64,/.test(e.sketch) && e.sketch.length <= 150000) ? e.sketch : '';
@@ -1682,10 +1699,11 @@ function sanitizeEntry(e){
 }
 function mergeEntry(e){
   if(!e || !e.id || !e.title || !e.subject) return false;
-  if(!subjById(e.subject) || !e.fields) return false;
+  if(!validSubject(e.subject) || !e.fields) return false;   /* 4과목 밖 과목 코드의 기록은 받지 않는다 */
   var d = db();
   if(d.tombs[e.id] && d.tombs[e.id] >= (+e.updatedAt||0)) return false;
   var s = sanitizeEntry(e);
+  if(!s) return false;
   if(!Object.keys(s.fields).length && !s.sketch) return false;
   var cur = d.entries[s.id];
   if(!cur || s.updatedAt > (+cur.updatedAt||0)){ d.entries[s.id] = s; return true; }
@@ -2043,7 +2061,7 @@ function syncGridBtn(){
   b.setAttribute('aria-pressed', Sk.grid ? 'true' : 'false');
 }
 function loadSubjectUI(subj){
-  if(!subjById(subj)) subj = 'korean';
+  if(!validSubject(subj)) subj = 'korean';
   S.subject = subj;
   var sd = subjById(subj);
   $$('#subjRow .subj-chip').forEach(function(b){
@@ -2091,7 +2109,7 @@ function collectFieldValues(){
   return S.fieldsBySubj[S.subject] || {};
 }
 function changeSubject(id){
-  if(!subjById(id) || id === S.subject) return;
+  if(!validSubject(id) || id === S.subject) return;
   saveDraftFields(); saveDraftSketch();
   S.mathRange = null;
   loadSubjectUI(id);
@@ -2173,7 +2191,7 @@ function onSubmitEntry(ev){
   toast('📓 배움공책에 남겼어요!');
 }
 function startEdit(id){
-  var e = db().entries[id]; if(!e || !isMine(e)) return;
+  var e = db().entries[id]; if(!e || !isMine(e) || !validSubject(e.subject)) return;
   S.editingId = id;
   S.fieldsBySubj = {}; S.fieldsBySubj[e.subject] = e.fields || {};
   S.sketchBySubj = {}; S.sketchBySubj[e.subject] = {url: e.sketch || '', grid: true};
@@ -2667,6 +2685,9 @@ function exportJson(){
   var payload = {app:'study-notebook', version:2, room:S.room, exportedAt:new Date().toISOString(),
     entries:Object.keys(d.entries).map(function(k){ return d.entries[k]; }), feedback:d.feedback, tombs:d.tombs,
     accounts:Object.keys(d.accounts).map(function(k){ return d.accounts[k]; }), acctTombs:d.acctTombs};
+  if(d.legacyEntries && Object.keys(d.legacyEntries).length){
+    payload.legacyEntries = d.legacyEntries; payload.legacyFeedback = d.legacyFeedback || {};
+  }
   downloadBlob(JSON.stringify(payload, null, 2), '배움공책_백업_'+S.room+'_'+ymdToday()+'.json', 'application/json');
   toast('🗂️ 백업 파일을 만들었어요');
 }
@@ -2680,18 +2701,41 @@ function importJsonFile(file){
       var added = 0, merged = 0, addedList = [];
       items.forEach(function(e){
         if(!e || !e.id || !e.title || !e.subject) return;
+        if(!validSubject(e.subject)){
+          /* 4과목 밖 과목 코드의 옛 기록은 화면·통계에 넣지 않고 legacy 보관소에만 둔다 */
+          var ldi = db(); if(!ldi.legacyEntries) ldi.legacyEntries = {};
+          if(!ldi.legacyEntries[e.id]) ldi.legacyEntries[e.id] = e;
+          return;
+        }
         var existed = !!db().entries[e.id];
         if(mergeEntry(e)){ if(existed) merged++; else { added++; addedList.push(e.id); } }
       });
       var fbMerged = 0, acctMerged = 0;
       if(obj.feedback && typeof obj.feedback === 'object'){
-        Object.keys(obj.feedback).forEach(function(id){ if(mergeFb(id, obj.feedback[id])) fbMerged++; });
+        Object.keys(obj.feedback).forEach(function(id){
+          var ldf = db();
+          if(ldf.legacyEntries && ldf.legacyEntries[id]){
+            if(!ldf.legacyFeedback) ldf.legacyFeedback = {};
+            if(!ldf.legacyFeedback[id]) ldf.legacyFeedback[id] = obj.feedback[id];
+            return;
+          }
+          if(mergeFb(id, obj.feedback[id])) fbMerged++;
+        });
       }
       if(Array.isArray(obj.accounts)){
         obj.accounts.forEach(function(a){ if(mergeAccount(a)) acctMerged++; });
       }
       if(obj.acctTombs && typeof obj.acctTombs === 'object'){
         Object.keys(obj.acctTombs).forEach(function(k){ var t = +obj.acctTombs[k] || 0; if(t > (db().acctTombs[k] || 0)){ db().acctTombs[k] = t; if(db().accounts[k] && t >= (db().accounts[k].updatedAt||0)) delete db().accounts[k]; } });
+      }
+      /* 예전 4과목 밖 과목 코드의 기록은 화면에 올리지 않고 legacy 보관소에만 합쳐 둔다 */
+      if(obj.legacyEntries && typeof obj.legacyEntries === 'object'){
+        var ld = db(); if(!ld.legacyEntries) ld.legacyEntries = {};
+        Object.keys(obj.legacyEntries).forEach(function(k){ if(!ld.legacyEntries[k]) ld.legacyEntries[k] = obj.legacyEntries[k]; });
+        if(obj.legacyFeedback && typeof obj.legacyFeedback === 'object'){
+          if(!ld.legacyFeedback) ld.legacyFeedback = {};
+          Object.keys(obj.legacyFeedback).forEach(function(k){ if(!ld.legacyFeedback[k]) ld.legacyFeedback[k] = obj.legacyFeedback[k]; });
+        }
       }
       saveStore();
       addedList.forEach(function(id){ Relay.publish({t:'entry', e: db().entries[id]}); });
@@ -3244,7 +3288,7 @@ function bookDefaultTitle(b){
 function renderBookOptions(){
   var b = S.book; if(!b) return;
   $$('#bkSemSeg button').forEach(function(x){ x.classList.toggle('on', x.getAttribute('data-bsem') === String(b.semester)); });
-  var chips = '<button type="button" data-bsubj="all" class="'+(b.subjects.length === SUBJECTS.length ? 'on' : '')+'">전체 5과목</button>';
+  var chips = '<button type="button" data-bsubj="all" class="'+(b.subjects.length === SUBJECTS.length ? 'on' : '')+'">전체 ' + SUBJECTS.length + '과목</button>';
   chips += SUBJECTS.map(function(sd){
     var on = b.subjects.indexOf(sd.id) >= 0;
     return '<button type="button" data-bsubj="'+sd.id+'" class="'+(on?'on':'')+'" style="--c:'+sd.c+';--cl:'+sd.cl+';--cd:'+sd.cd+'">'+sd.emoji+' '+esc(sd.name)+'</button>';
@@ -3270,7 +3314,7 @@ function rebuildBook(){
   b.semLabel = b.semester === 'all' ? '전체 학기' : (yr + '학년도 ' + b.semester + '학기');
   buildBookInto(pg, b);
   fitBookPreview();
-  var subjNames = b.subjects.length === SUBJECTS.length ? '전체 5과목' : b.subjects.map(function(id){ return subjById(id).name; }).join('·');
+  var subjNames = b.subjects.length === SUBJECTS.length ? ('전체 ' + SUBJECTS.length + '과목') : b.subjects.map(function(id){ return subjById(id).name; }).join('·');
   $('#bkNote').textContent = '📓 ' + (b.semester === 'all' ? '전체 학기' : b.semester + '학기') + ' · ' + subjNames + ' — ' + sorted.length + '개 배움이 실려요. 차례의 쪽수는 본문 쪽수예요.';
 }
 var _bkT = null;
@@ -3329,6 +3373,7 @@ function toggleBookSubject(id){
   var b = S.book; if(!b) return;
   if(id === 'all'){ b.subjects = SUBJECTS.map(function(sd){ return sd.id; }); }
   else {
+    if(!validSubject(id)) return;
     var i = b.subjects.indexOf(id);
     if(i >= 0){
       if(b.subjects.length === 1){ toast('책자에는 한 과목 이상 골라야 해요'); return; }
@@ -3630,6 +3675,7 @@ function init(){
 
   STORE = loadJSON(LS.data, {rooms:{}});
   if(!STORE || typeof STORE !== 'object' || !STORE.rooms) STORE = {rooms:{}};
+  migrateLegacySubjects();   /* 예전 저장본의 4과목 밖 과목 코드 기록은 legacy 보관소로 조용히 옮긴다 */
 
   S.semester = autoSemester();
 
