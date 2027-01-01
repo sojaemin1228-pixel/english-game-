@@ -621,6 +621,69 @@
       .comment-form-row { flex-wrap: wrap; }
       .filter-bar select.input-select { max-width: 100%; }
     }
+
+    /* ================= v3 추가 스타일: 교사 중재형 제미나이 워크플로우 ================= */
+    @media (min-width: 1025px) {
+      .stats-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+    }
+    .stat-card.stat-prompt { background: #fbf1dc; border-color: #e0c27a; }
+    .stat-card.stat-prompt .stat-num { color: #7d5c18; }
+    .field-help { font-size: 0.76rem; color: var(--muted); margin-top: 5px; line-height: 1.45; }
+
+    /* 진행 단계 안내 */
+    .flow-steps { display: flex; align-items: stretch; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+    .flow-step { flex: 1; min-width: 200px; display: flex; gap: 10px; align-items: center; background: var(--card); border: 1.5px solid var(--line); border-radius: 12px; padding: 10px 13px; font-size: 0.82rem; color: var(--muted); line-height: 1.4; }
+    .flow-step b { color: var(--ink); font-size: 0.88rem; }
+    .fs-num { flex: 0 0 26px; width: 26px; height: 26px; border-radius: 999px; background: var(--ink); color: #fffdf9; display: inline-flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.85rem; }
+    .fs-arrow { align-self: center; color: #b8a98e; font-weight: 700; }
+
+    /* 제미나이 프롬프트 실시간 미리보기 */
+    .gemini-preview-summary { background: #fbf7ef; border: 1.5px solid #e3d6be; border-radius: 12px; padding: 11px 13px; margin-bottom: 10px; font-size: 0.86rem; }
+    .gsum-line { font-weight: 700; color: var(--ink); line-height: 1.5; }
+    .gsum-line.muted { font-weight: 400; color: var(--muted); }
+    .gsum-sub { color: var(--muted); font-size: 0.8rem; margin-top: 4px; line-height: 1.5; word-break: break-word; }
+    .gsum-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .gemini-prompt-box { background: #2b241d; color: #f8f2e6; padding: 12px 14px; border-radius: 12px; font-size: 0.8rem; line-height: 1.62; white-space: pre-wrap; overflow-wrap: anywhere; word-break: break-word; max-height: 260px; overflow-y: auto; border: 2px solid #b38938; }
+    .gemini-prompt-box.empty { color: #cfc4b2; font-size: 0.82rem; border-style: dashed; border-color: #7a6a55; }
+
+    details.secondary-tools > summary { cursor: pointer; font-weight: 700; font-size: 0.94rem; color: var(--ink); list-style: none; }
+    details.secondary-tools > summary::-webkit-details-marker { display: none; }
+    details.secondary-tools > summary::before { content: '▸ '; color: var(--gold); }
+    details.secondary-tools[open] > summary::before { content: '▾ '; }
+
+    /* 빈 학생 액자 캔버스 (출품 현황 · 교사 드롭존) */
+    .frame-empty { width: 100%; height: 100%; aspect-ratio: var(--art-ratio, 4 / 3); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; text-align: center; padding: 10px 8px; background: repeating-linear-gradient(45deg, #f5efe1, #f5efe1 14px, #ede3d0 14px, #ede3d0 28px); border: 2px dashed #c9b58c; border-radius: 6px; color: #7a6848; line-height: 1.35; overflow: hidden; }
+    .frame-empty .fe-icon { font-size: 1.55rem; line-height: 1; }
+    .frame-empty .fe-title { font-family: 'Gowun Batang', serif; font-weight: 700; color: #5b4a33; font-size: 0.93rem; }
+    .frame-empty .fe-sub { font-size: 0.73rem; color: #7a6848; }
+    .teacher-dropzone { cursor: pointer; transition: background .15s ease, border-color .15s ease, box-shadow .15s ease, transform .15s ease; }
+    .teacher-dropzone:hover, .teacher-dropzone:focus { outline: none; border-color: var(--gold); background: repeating-linear-gradient(45deg, #fbf4e2, #fbf4e2 14px, #f3e8cf 14px, #f3e8cf 28px); }
+    .teacher-dropzone.active { border-color: var(--gold); box-shadow: 0 0 0 4px rgba(179, 137, 56, .22); }
+    .teacher-dropzone.drag-over { background: #fdf1cf; border-color: #8f6920; box-shadow: 0 0 0 6px rgba(179, 137, 56, .3); transform: scale(1.01); }
+    .status-wait-canvas { cursor: default; }
+
+    .preview-ribbon { position: absolute; top: 12px; left: 12px; z-index: 3; background: rgba(28, 22, 17, .82); color: #fff8ea; font-size: 0.72rem; font-weight: 700; padding: 3px 9px; border-radius: 999px; backdrop-filter: blur(3px); }
+    .prompt-card.active-target, .review-card.active-target { box-shadow: 0 0 0 3px rgba(179, 137, 56, .35); }
+    .review-card.replacing { border-color: var(--gold); }
+    .frame-replace-overlay { position: absolute; inset: 0; z-index: 4; display: flex; align-items: center; justify-content: center; text-align: center; padding: 14px; background: rgba(28, 22, 17, .62); color: #fff8ea; font-weight: 700; font-size: 0.9rem; cursor: pointer; border-radius: 4px; }
+    .frame-replace-overlay:hover, .frame-replace-overlay:focus, .frame-replace-overlay.active { background: rgba(28, 22, 17, .78); outline: none; box-shadow: inset 0 0 0 4px #e6c25b; }
+    .frame-replace-overlay.drag-over { background: rgba(143, 105, 32, .86); }
+
+    .prompt-copy-area { font-size: 0.78rem !important; line-height: 1.55 !important; background: #fffaf0 !important; color: #3a2f22; min-height: 110px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    .upload-hint { font-size: 0.8rem; color: var(--muted); line-height: 1.55; background: #f7f1e5; border: 1px dashed #d3c3a6; border-radius: 10px; padding: 9px 11px; margin-top: 4px; }
+    .upload-info { font-size: 0.82rem; color: #1d4d38; line-height: 1.5; background: var(--sage-soft); border: 1px solid #96c7ae; border-radius: 10px; padding: 9px 11px; margin-top: 4px; }
+
+    .status-frame-col, .prompt-frame-col { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+    .status-card .museum-frame, .prompt-card .museum-frame, .review-card .prompt-frame-col .museum-frame { max-width: 340px; width: 100%; margin: 0 auto; }
+    .museum-plaque { text-align: center; }
+    .status-flow { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 0.76rem; }
+    .sf-node { padding: 4px 9px; border-radius: 999px; background: var(--wall-deep); color: var(--muted); border: 1px solid var(--line); }
+    .sf-node.done { background: var(--sage-soft); color: var(--sage); border-color: #96c7ae; font-weight: 700; }
+    .sf-node.active { background: #fbf1dc; color: #6b4e14; border-color: #e0c27a; font-weight: 700; }
+    .sf-arrow { color: #b8a98e; }
+    .status-prompt-details summary { cursor: pointer; font-size: 0.82rem; font-weight: 700; color: var(--muted); padding: 4px 0; }
+
+    .prompt-guide { background: linear-gradient(180deg, #fbf4e2, #f7ecd4); border-color: #e0c27a; }
   </style>
 </head>
 <body>
@@ -705,14 +768,22 @@
       <div id="gallery-container"></div>
     </section>
 
-    <!-- 2. 학생용 가이드 프롬프트 작성실 -->
+    <!-- 2. 학생용 아틀리에: 상상 문장 → 제미나이용 프롬프트 → 선생님께 제출 -->
     <section id="view-studio" class="view-section">
       <div class="section-banner">
         <div>
           <h2>작품 만들기 아틀리에</h2>
-          <p>글로 장면을 자세하게 설명하면 결제나 키 없이 무료 AI 명화가 바로 완성됩니다. 화풍·화질·액자 비율을 고르면 아트 디렉터가 멋진 명화 프롬프트로 번역해 그려요.</p>
+          <p>상상한 장면을 문장으로 적고 화풍·액자를 고르면 <b>제미나이용 고품질 명화 프롬프트</b>가 바로 완성됩니다. <b>[선생님께 프롬프트 제출하기]</b>를 누르면 나만의 명화 액자가 생기고, 선생님이 제미나이로 완성한 그림이 그 액자에 걸려 전시관에 전시돼요.</p>
         </div>
         <button class="btn btn-outline" id="btn-studio-reset" type="button">새로 작성하기</button>
+      </div>
+
+      <div class="flow-steps">
+        <div class="flow-step"><span class="fs-num">1</span><div><b>문장 쓰기</b><br/>작가·제목·장면·화풍·액자 비율</div></div>
+        <div class="fs-arrow">→</div>
+        <div class="flow-step"><span class="fs-num">2</span><div><b>선생님께 프롬프트 제출</b><br/>제미나이용 아트 디렉션이 전달돼요</div></div>
+        <div class="fs-arrow">→</div>
+        <div class="flow-step"><span class="fs-num">3</span><div><b>선생님이 완성 · 전시</b><br/>제미나이 명화가 내 액자에 걸려요</div></div>
       </div>
 
       <div class="studio-layout">
@@ -722,12 +793,14 @@
             <div class="panel-title">1. 작가 정보와 작품 이름</div>
             <div class="form-grid-2">
               <div>
-                <label class="field-label" for="stu-name">이름 (실명)</label>
-                <input id="stu-name" class="input-text" type="text" maxlength="20" placeholder="예: 김민준" />
+                <label class="field-label" for="stu-name">작가명 (번호 · 닉네임)</label>
+                <input id="stu-name" class="input-text" type="text" maxlength="20" placeholder="예: 3번 별빛" />
+                <div class="field-help">실명은 쓰지 않아요. 번호나 닉네임으로 액자 명판에 표시돼요.</div>
               </div>
               <div>
                 <label class="field-label" for="stu-title">작품 제목</label>
                 <input id="stu-title" class="input-text" type="text" maxlength="40" placeholder="예: 노을빛 바다 위 작은 배" />
+                <div class="field-help">액자 명판에 크게 걸릴 제목이에요.</div>
               </div>
             </div>
           </div>
@@ -746,7 +819,7 @@
 
           <div class="panel">
             <div class="panel-title">
-              <span>3. 그림 장면 설명하기 (프롬프트)</span>
+              <span>3. 상상한 장면을 문장으로 적어요</span>
               <span style="font-size:0.78rem; color:var(--muted); font-weight:400;">6가지 요소가 담길수록 멋져져요</span>
             </div>
 
@@ -759,39 +832,60 @@
               <div id="hint-container"></div>
             </div>
 
-            <div style="display:flex; gap:10px; flex-wrap:wrap; margin-top:14px;">
-              <button class="btn btn-navy" id="btn-analyze" type="button">🤖 AI 프롬프트 분석하기</button>
-              <button class="btn btn-primary" id="btn-generate" type="button">🎨 무료 AI 명화 바로 생성하기</button>
+            <div class="option-block" style="margin-top:14px;">
+              <div class="field-label" style="font-size:0.84rem; margin-bottom:6px;">액자 비율 (그림과 액자 비율을 똑같이 맞춰요)</div>
+              <div class="chip-group" id="ratio-chips"></div>
             </div>
           </div>
 
           <div id="analysis-result-area" style="display:none;"></div>
         </div>
 
-        <!-- 오른쪽 미리보기 & 실전 대안 구역 -->
+        <!-- 오른쪽: 제미나이 프롬프트 미리보기 + 제출 -->
         <div class="studio-sticky">
           <div class="panel">
             <div class="panel-title">
-              <span>미리보기 액자</span>
+              <span>제미나이용 완성 프롬프트 미리보기</span>
               <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
-                <span class="api-status-pill on" id="studio-api-pill">100% 무료 생성</span>
                 <span class="tag gold" id="preview-style-badge">고흐 유화</span>
+                <span class="tag sage">제미나이 · 박물관 걸작 화질</span>
               </div>
             </div>
 
-            <div class="museum-frame frame-vangogh" id="preview-frame">
+            <div class="gemini-preview-summary" id="gemini-preview-summary"></div>
+            <div class="gemini-prompt-box empty" id="gemini-prompt-preview"></div>
+
+            <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-top:10px;">
+              <button class="btn btn-outline btn-sm" id="btn-preview-copy" type="button">📋 프롬프트만 복사</button>
+              <button class="btn btn-navy btn-sm" id="btn-analyze" type="button">🤖 AI 미술 선생님 분석</button>
+            </div>
+
+            <button class="btn btn-primary btn-block" id="btn-submit-prompt" type="button" style="margin-top:14px; padding:15px 16px; font-size:1.06rem;">
+              🎨 선생님께 프롬프트 제출하기
+            </button>
+            <p style="font-size:0.8rem; color:var(--muted); text-align:center; margin-top:8px; line-height:1.55;">
+              제출하면 <b>「출품 현황」</b>에 나만의 빈 명화 액자(제목 · 작가명 · 장르/화풍 명판)가 생겨요.<br/>
+              선생님이 제미나이로 완성한 그림을 액자에 넣으면 <b>✨ 전시 완료</b>로 바뀹니다.
+            </p>
+            <div class="test-result-box" id="prompt-submit-status"></div>
+          </div>
+
+          <!-- 보조 도구: 무료 AI 직접 생성 · 완성 그림 첨부 (기본은 접힘) -->
+          <details class="panel secondary-tools" id="studio-secondary">
+            <summary>🛠️ 보조 도구 — 무료 AI로 직접 그려 보기 · 완성 그림 첨부 (선택)</summary>
+            <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap; margin-top:8px;">
+              <span class="api-status-pill on" id="studio-api-pill">100% 무료 생성</span>
+              <span class="mini-hint" style="margin-top:0;">선생님께 프롬프트를 제출하지 않고 이 기기에서 바로 그림을 만들어 출품하고 싶을 때만 펼쳐 주세요. 무료 서버는 같은 인터넷에서 45초에 1장만 그려져요.</span>
+            </div>
+
+            <div class="museum-frame frame-vangogh" id="preview-frame" style="margin-top:12px;">
               <div class="museum-mat art-frame-wrap">
-                <!-- 생성 전 깔끔한 전시 안내 프레임 -->
                 <div class="frame-placeholder" id="studio-placeholder">
                   <div class="frame-placeholder-icon">🖼️</div>
-                  <div class="frame-placeholder-title">여기에 고화질 명화가 담깁니다</div>
-                  <div class="frame-placeholder-sub" id="placeholder-sub-text">장면 설명을 쓰고 AI 명화 완성하기 버튼을 누르거나 아래 방법으로 멋진 작품을 액자에 올려 보세요.</div>
+                  <div class="frame-placeholder-title">여기에 완성한 그림이 담깁니다</div>
+                  <div class="frame-placeholder-sub" id="placeholder-sub-text">장면 설명을 쓰고 무료 AI 명화 생성하기 버튼을 누르거나, 완성 그림 첨부로 멋진 작품을 액자에 올려 보세요.</div>
                 </div>
-
-                <!-- 실제 AI 생성 또는 첨부된 고화질 이미지 -->
                 <img id="studio-preview-img" alt="완성된 명화 작품" style="display:none;" />
-
-                <!-- 로딩 오버레이 -->
                 <div class="frame-loading" id="frame-loading">
                   <div class="spinner"></div>
                   <div class="serif" style="font-size:1.1rem; font-weight:700;" id="frame-loading-title">명화를 그리는 중입니다...</div>
@@ -800,26 +894,20 @@
               </div>
             </div>
 
-            <!-- 무료 명화 화질 프리셋 -->
             <div class="option-block">
               <div class="field-label" style="font-size:0.8rem; margin-bottom:5px;">명화 화질 프리셋</div>
               <div class="chip-group" id="quality-preset-chips"></div>
-            </div>
-            <!-- 액자 비율 -->
-            <div class="option-block">
-              <div class="field-label" style="font-size:0.8rem; margin-bottom:5px;">액자 비율 (그림과 액자 비율을 똑같이 맞춰요)</div>
-              <div class="chip-group" id="ratio-chips"></div>
             </div>
 
             <div id="render-mode-caption" style="font-size:0.81rem; color:var(--muted); text-align:center; margin-top:9px;">
               결제와 API 키 없이 바로 그리는 무료 AI 명화 모드 (Pollinations 무료 엔진 · 2027-01 기준 sana 자동)
             </div>
 
-            <!-- 메인 생성 버튼 -->
             <div style="margin-top:10px; display:flex; flex-direction:column; gap:8px;">
               <button class="btn btn-primary btn-block" id="btn-generate-main" type="button" style="padding:13px 16px; font-size:1rem;">
                 🎨 무료 AI 명화 바로 생성하기
               </button>
+              <button class="btn btn-outline btn-block" id="btn-generate" type="button" style="display:none;">🎨 무료 AI 명화 바로 생성하기</button>
               <div style="display:flex; gap:8px; flex-wrap:wrap;">
                 <button class="btn btn-outline btn-sm" id="btn-reroll-seed" type="button" style="flex:1; display:none;">🔄 다른 구도로 다시 그리기</button>
                 <button class="btn btn-outline btn-sm" id="btn-save-art-png" type="button" style="flex:1; display:none;">💾 그림만 저장 (고화질 PNG)</button>
@@ -827,12 +915,10 @@
               </div>
             </div>
 
-            <!-- 45초 제한 안내 -->
             <div style="margin-top:10px; padding:9px 12px; border-radius:10px; background:#f7f1e5; border:1px solid #dfd1b8; font-size:0.79rem; color:var(--muted); line-height:1.48; text-align:center;">
-              무료 서버는 같은 인터넷(공유기)에서 45초에 1장만 생성됩니다. 수업에서 여러 명이 동시에 만들 때는 아래 제미나이 프롬프트 복사 후 그림 첨부를 이용해 주세요.
+              무료 서버는 같은 인터넷(공유기)에서 45초에 1장만 생성됩니다. 급할 때는 제미나이 프롬프트 복사 후 그림 첨부를 이용해 주세요.
             </div>
 
-            <!-- 제미나이 열기 + 완성 그림 첨부 -->
             <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap;">
               <button class="btn btn-navy btn-sm" id="btn-open-gemini-web" type="button" style="flex:1; min-width:140px;">📋 프롬프트 복사 + 제미나이 열기</button>
               <label class="btn btn-dark btn-sm" style="flex:1; min-width:140px; cursor:pointer;">
@@ -841,25 +927,23 @@
               </label>
             </div>
 
-            <!-- 생성 상태 안내 박스 -->
             <div class="test-result-box" id="studio-gen-status"></div>
 
-            <!-- 조용한 보조 링크 -->
             <div class="helper-links" style="margin-top:9px; justify-content:center;">
               <button class="helper-link" id="btn-retry-free" type="button" style="display:none;">다시 시도하기</button>
               <button class="helper-link" id="btn-quick-teacher-api" type="button">교사 유료 API · 시트 연동 설정</button>
             </div>
 
-            <!-- 출품 버튼 -->
             <div style="margin-top:12px;">
               <button class="btn btn-sage btn-block" id="btn-submit-artwork" type="button">
-                🏛️ 선생님께 검토 요청하기 (작품 출품하기)
+                🏛️ 완성한 그림이 있을 때 바로 출품하기
               </button>
               <p style="font-size:0.78rem; color:var(--muted); text-align:center; margin-top:7px;">
-                출품한 작품은 바로 공개되지 않으며 선생님 승인 뒤에 전시관에 걸립니다. Google 시트를 연동하면 승인된 작품이 모든 태블릿의 전시관에 차곡차곡 쌓입니다.
+                이 버튼은 이 기기에서 그림까지 만든 경우에만 씁니다. (선생님 승인 뒤 전시관에 걸려요)
               </p>
             </div>
-          </div>
+          </details>
+
         </div>
       </div>
     </section>
@@ -869,7 +953,7 @@
       <div class="section-banner">
         <div>
           <h2>내 작품 출품 현황</h2>
-          <p>선생님 승인 대기 중인 작품과 수정 요청을 받은 작품을 확인할 수 있습니다.</p>
+          <p>제출한 프롬프트로 만들어진 <b>내 명화 액자</b>가 여기에 보입니다. 선생님이 제미나이로 그림을 넣어 주시면 <b>✨ 전시 완료</b>로 바뀌며, 20초마다 자동으로 새로 고쳐져요.</p>
         </div>
         <button class="btn btn-primary" data-goto="studio" type="button">🖌️ 새 작품 만들기</button>
       </div>
@@ -881,7 +965,7 @@
       <div class="section-banner">
         <div>
           <h2>교사 관리 아틀리에</h2>
-          <p>학생 작품과 감상평을 검토·승인하고, Google 시트 공유 미술관과 AI 이미지 연결을 설정할 수 있습니다.</p>
+          <p>학생이 제출한 프롬프트를 복사해 제미나이에서 완성한 그림을 <b>학생 액자에 넣어 전시</b>하세요. 이미 게시된 액자의 그림 교체, 감상평 관리, Google 시트 설정도 여기서 합니다.</p>
         </div>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
           <button class="btn btn-outline btn-sm" id="btn-load-samples" type="button">🖼️ 예시 작품(샘플) 보기</button>
@@ -897,7 +981,8 @@
       <div class="stats-grid" id="teacher-stats-grid"></div>
 
       <div class="teacher-tabs">
-        <button class="t-tab active" data-ttab="pending" type="button">승인 대기함 <span id="tab-pending-count">0</span></button>
+        <button class="t-tab active" data-ttab="prompt" type="button">🎨 프롬프트 제작 대기 <span id="tab-prompt-count">0</span></button>
+        <button class="t-tab" data-ttab="pending" type="button">그림 도착 · 승인 대기 <span id="tab-pending-count">0</span></button>
         <button class="t-tab" data-ttab="published" type="button">전시 중인 작품 <span id="tab-published-count">0</span></button>
         <button class="t-tab" data-ttab="revision" type="button">수정 요청함 <span id="tab-revision-count">0</span></button>
         <button class="t-tab" data-ttab="comments" type="button">💬 감상평 관리 <span id="tab-comments-count">0</span></button>
@@ -989,8 +1074,17 @@
 
   <!-- Google Apps Script 원본 (교사 모드 복사/내려받기용) -->
   <script id="gs-source" type="text/plain">/**
- * 우리 반 AI 명화 아틀리에 — Google 시트 + Drive 공유 백엔드 (Google Apps Script v1)
+ * 우리 반 AI 명화 아틀리에 — Google 시트 + Drive 공유 백엔드 (Google Apps Script v2)
  * =====================================================================
+ * v2 (2027-01-01) — 교사 중재형 제미나이 워크플로우
+ *  · 학생은 그림 없이 「제미나이용 프롬프트」만 제출합니다. → submitArt 가 id·prompt 만 있어도
+ *    imageUrl '' · status 'prompt_pending' 으로 행을 만들어 줍니다.
+ *  · 교사는 제미나이에서 만든 그림을 학생 액자에 올리고 uploadArtImage 로 Drive 저장 +
+ *    시트(imageUrl · imageFileId · status 'published' · sourceLabel 'Gemini 교사 업로드')를 갱신합니다.
+ *  · 이미 게시된 작품의 그림 교체도 같은 uploadArtImage 로 처리합니다. (예전 Drive 파일은 휴지통으로)
+ *  · Artworks 시트에 geminiPrompt 열이 추가됩니다. 예전 시트는 첫 줄 헤더만 자동으로 넓혀 줍니다.
+ *  · 해외/구버전 호환: status 'approved' 는 'published' 와 같게 취급합니다.
+ *
  * 사용 방법 (선생님 컴퓨터에서 딱 한 번)
  *  1) 새 Google 스프레드시트를 만들고 메뉴 [확장 프로그램 > Apps Script]를 엽니다.
  *  2) 기본 코드를 모두 지우고 이 코드를 그대로 붙여넣은 뒤 저장(💾)합니다.
@@ -999,13 +1093,21 @@
  *       · 액세스 권한이 있는 사용자: 모든 사용자
  *     로 배포하고, 나온 웹 앱 URL(…/exec)을 아틀리에 교사 모드의
  *     「☁️ Google 시트 연동」 칸에 붙여넣습니다.
+ *  ※ 이미 배포한 웹 앱의 코드만 바꿀 때는 [배포 관리 → 연필(수정) → 버전: 새 버전 → 배포].
+ *     '새 배포'를 만들면 주소(exec URL)가 바뀌어 학생 링크·QR이 깨집니다.
  *
  * 자동으로 만들어지는 시트(없으면 생성 + 첫 줄 헤더):
  *  · Artworks : id, title, studentName, genre, style, prompt, imageUrl, imageFileId,
  *               sourceLabel, aiScore, status, teacherComment, rejectReason, likes,
- *               stampsJson, docent, seed, model, aspect, createdAt, updatedAt
+ *               stampsJson, docent, seed, model, aspect, createdAt, updatedAt, geminiPrompt
  *  · Comments : commentId, artId, author, text, createdAt, status
  *  · Meta     : key, value, updatedAt   (교사 PIN 해시·소금값, 생성일)
+ *
+ * 상태(status) 값
+ *  · prompt_pending : 학생이 프롬프트만 제출 · 선생님 제작 대기
+ *  · pending        : 그림은 있고 선생님 확인 대기
+ *  · published      : 전시관에 게시됨 ('approved' 도 같은 뜻으로 읽습니다)
+ *  · revision       : 선생님이 수정 요청
  *
  * 저장 구조 요약
  *  · 무료(Pollinations)로 만든 그림은 이미지 주소(URL)만 시트에 저장합니다. (셀 용량 걱정 없음)
@@ -1018,7 +1120,7 @@
  */
 
 var APP_ID = 'ai-art-atelier';
-var APP_VERSION = 1;
+var APP_VERSION = 2;
 var ART_SHEET = 'Artworks';
 var CMT_SHEET = 'Comments';
 var META_SHEET = 'Meta';
@@ -1027,7 +1129,7 @@ var DEFAULT_PIN = '1234';
 var MAX_DATAURL_IN_CELL = 45000;
 var ALLOWED_STAMPS = { color: 1, imagination: 1, warm: 1, thought: 1, effort: 1 };
 
-var ART_HEADERS = ['id', 'title', 'studentName', 'genre', 'style', 'prompt', 'imageUrl', 'imageFileId', 'sourceLabel', 'aiScore', 'status', 'teacherComment', 'rejectReason', 'likes', 'stampsJson', 'docent', 'seed', 'model', 'aspect', 'createdAt', 'updatedAt'];
+var ART_HEADERS = ['id', 'title', 'studentName', 'genre', 'style', 'prompt', 'imageUrl', 'imageFileId', 'sourceLabel', 'aiScore', 'status', 'teacherComment', 'rejectReason', 'likes', 'stampsJson', 'docent', 'seed', 'model', 'aspect', 'createdAt', 'updatedAt', 'geminiPrompt'];
 var CMT_HEADERS = ['commentId', 'artId', 'author', 'text', 'createdAt', 'status'];
 var META_HEADERS = ['key', 'value', 'updatedAt'];
 
@@ -1085,6 +1187,7 @@ function dispatch_(action, d) {
     case 'getMuseum': return getMuseum_(d);
     case 'getTeacherData': return getTeacherData_(d);
     case 'submitArt': return withLock_(function () { return submitArt_(d); });
+    case 'uploadArtImage': return withLock_(function () { return uploadArtImage_(d); });
     case 'approveArt': return withLock_(function () { return approveArt_(d); });
     case 'rejectArt': return withLock_(function () { return rejectArt_(d); });
     case 'deleteArt': return withLock_(function () { return deleteArt_(d); });
@@ -1122,8 +1225,25 @@ function getSheet_(name, headers) {
   if (!existing.length || String(existing[0]) !== String(headers[0])) {
     // 헤더가 다른 시트면 우리 헤더를 첫 줄에 다시 씁니다. (빈 시트로 간주)
     if (sh.getLastRow() <= 1) sh.getRange(1, 1, 1, headers.length).setValues([headers]);
+    return sh;
+  }
+  // 예전 버전에서 만든 시트(열이 더 적음)라면 첫 줄 헤더를 새 열까지 넓혀 줍니다. (v2: geminiPrompt)
+  var same = true;
+  for (var i = 0; i < headers.length; i++) {
+    if (String(existing[i] === undefined ? '' : existing[i]) !== String(headers[i])) { same = false; break; }
+  }
+  if (!same && String(existing[0]) === String(headers[0])) {
+    sh.getRange(1, 1, 1, headers.length).setValues([headers]);
+    sh.setFrozenRows(1);
   }
   return sh;
+}
+
+function normalizeStatus_(s) {
+  var v = String(s === undefined || s === null ? '' : s).trim();
+  if (!v) return 'pending';
+  if (v === 'approved') return 'published';
+  return v;
 }
 
 function readObjects_(sh, headers) {
@@ -1168,6 +1288,7 @@ function withLock_(fn) {
 
 function invalidateMuseumCache_() {
   try { CacheService.getScriptCache().remove('museum_v1'); } catch (e) {}
+  try { CacheService.getScriptCache().remove('museum_v2'); } catch (e) {}
 }
 
 /* =========================================================
@@ -1259,11 +1380,12 @@ function rowToArtwork_(row, isPublic) {
     genre: String(row.genre || 'landscape'),
     style: String(row.style || 'vangogh'),
     prompt: String(row.prompt || ''),
+    geminiPrompt: String(row.geminiPrompt || ''),
     imageData: img,
     imageUrl: img,
     sourceLabel: String(row.sourceLabel || ''),
     aiScore: Number(row.aiScore || 0),
-    status: String(row.status || 'pending'),
+    status: normalizeStatus_(row.status),
     teacherComment: String(row.teacherComment || ''),
     rejectReason: String(row.rejectReason || ''),
     likes: Number(row.likes || 0),
@@ -1279,6 +1401,8 @@ function rowToArtwork_(row, isPublic) {
   if (isPublic) {
     delete art.imageFileId;
     // 승인 전 작품의 수정 요청 사유 등은 공개 목록에 넣지 않습니다. (statuses에서 본인 확인용으로만 제공)
+  } else {
+    art.imageFileId = String(row.imageFileId || '');
   }
   return art;
 }
@@ -1293,6 +1417,7 @@ function artworkToRow_(art, existing) {
     genre: String(pick('genre', 'landscape')),
     style: String(pick('style', 'vangogh')),
     prompt: String(pick('prompt', '')),
+    geminiPrompt: String(pick('geminiPrompt', '')),
     imageUrl: String(pick('imageUrl', '')),
     imageFileId: String(pick('imageFileId', '')),
     sourceLabel: String(pick('sourceLabel', '')),
@@ -1347,14 +1472,15 @@ function ping_(d) {
   return {
     ok: true, app: APP_ID, version: APP_VERSION, serverTime: nowMs_(),
     counts: { artworks: Math.max(0, artSh.getLastRow() - 1), comments: Math.max(0, cmtSh.getLastRow() - 1) },
-    pinInitialized: !!meta.teacherPinHash
+    pinInitialized: !!meta.teacherPinHash,
+    features: { promptPending: true, uploadArtImage: true }
   };
 }
 
 function getMuseum_(d) {
   var cache = null;
   try {
-    var cached = CacheService.getScriptCache().get('museum_v1');
+    var cached = CacheService.getScriptCache().get('museum_v2');
     if (cached) cache = cached;
   } catch (e) {}
   if (cache) {
@@ -1368,12 +1494,14 @@ function getMuseum_(d) {
   var publishedIds = {};
   rows.forEach(function (r) {
     if (!r.id) return;
-    var st = String(r.status || 'pending');
+    var st = normalizeStatus_(r.status);
+    var img = String(r.imageUrl || '').trim();
     statuses.push({
       id: String(r.id), status: st, teacherComment: String(r.teacherComment || ''),
-      rejectReason: String(r.rejectReason || ''), likes: Number(r.likes || 0), updatedAt: Number(r.updatedAt || 0)
+      rejectReason: String(r.rejectReason || ''), likes: Number(r.likes || 0), updatedAt: Number(r.updatedAt || 0),
+      hasImage: !!img
     });
-    if (st === 'published') {
+    if (st === 'published' && img) {
       publishedIds[String(r.id)] = 1;
       artworks.push(rowToArtwork_(r, true));
     }
@@ -1391,7 +1519,7 @@ function getMuseum_(d) {
   var res = { ok: true, artworks: artworks, comments: comments, statuses: statuses, serverTime: nowMs_() };
   try {
     var text = JSON.stringify(res);
-    if (text.length < 90000) CacheService.getScriptCache().put('museum_v1', text, 12);
+    if (text.length < 90000) CacheService.getScriptCache().put('museum_v2', text, 12);
   } catch (e) {}
   return res;
 }
@@ -1423,6 +1551,20 @@ function submitArt_(d) {
       return { ok: true, id: id, already: true, status: String(existing.status), imageUrl: String(existing.imageUrl || '') };
     }
   }
+  // 그림 없이 「제미나이용 프롬프트」만 제출하는 경우 (교사 중재형 워크플로우)
+  var hasImage = !!(String(art.imageUrl || '').trim() || String(art.imageData || '').trim() || String(art.imageFileId || '').trim());
+  if (!hasImage) {
+    var hasPrompt = !!(String(art.prompt || '').trim() || String(art.geminiPrompt || '').trim());
+    if (!hasPrompt) return { ok: false, error: '그림도 없고 프롬프트도 비어 있어요. 학생이 쓴 장면 설명이 필요합니다.' };
+    var promptRow = artworkToRow_(art, null);
+    promptRow.imageUrl = '';
+    promptRow.imageFileId = '';
+    promptRow.status = 'prompt_pending';
+    if (!String(promptRow.sourceLabel || '').trim()) promptRow.sourceLabel = '제미나이 프롬프트 제출';
+    writeArtRow_(sh, rowIndex, promptRow);
+    invalidateMuseumCache_();
+    return { ok: true, id: id, status: 'prompt_pending', promptOnly: true, imageUrl: '', serverTime: nowMs_() };
+  }
   var img = resolveImageForSave_(art, id);
   if (img.error) return { ok: false, error: img.error };
   var rowData = artworkToRow_(art, null);
@@ -1432,6 +1574,53 @@ function submitArt_(d) {
   writeArtRow_(sh, rowIndex, rowData);
   invalidateMuseumCache_();
   return { ok: true, id: id, imageUrl: img.imageUrl, driveSaved: !!img.imageFileId, serverTime: nowMs_() };
+}
+
+/* 교사가 학생 액자에 그림(제미나이 결과)을 업로드·게시·교체할 때 */
+function uploadArtImage_(d) {
+  if (!checkPin_(d)) return { ok: false, code: 'BAD_PIN', error: '교사 PIN이 시트와 맞지 않습니다. PIN을 확인해 주세요.' };
+  var id = String(d.id || '').trim();
+  if (!id) return { ok: false, error: '작품 번호가 없습니다.' };
+  var sh = getSheet_(ART_SHEET, ART_HEADERS);
+  var rowIndex = findRow_(sh, ART_HEADERS, 'id', id);
+  if (rowIndex < 2) return { ok: false, code: 'NOT_FOUND', error: '시트에서 이 작품을 찾지 못했어요. 먼저 새로고침해 주세요.' };
+  var vals = sh.getRange(rowIndex, 1, 1, ART_HEADERS.length).getValues()[0];
+  var obj = {};
+  ART_HEADERS.forEach(function (h, i) { obj[h] = vals[i]; });
+
+  var dataUrl = String(d.imageDataUrl || d.imageData || d.imageUrl || '').trim();
+  var newFileId = '';
+  var newUrl = '';
+  if (/^data:image\//i.test(dataUrl)) {
+    var saved = saveDataUrlToDrive_(dataUrl, 'art_' + id + '_' + nowMs_());
+    if (!saved) return { ok: false, error: '이미지를 Drive에 저장하지 못했어요. 잠시 뒤 다시 시도해 주세요.' };
+    newFileId = saved.fileId;
+    newUrl = saved.url;
+  } else if (/^https?:\/\//i.test(dataUrl)) {
+    newUrl = dataUrl;
+  } else {
+    return { ok: false, error: '올바른 이미지가 아닙니다. PNG · JPG · WEBP 그림을 올려 주세요.' };
+  }
+
+  var oldFileId = String(obj.imageFileId || '');
+  obj.imageUrl = newUrl;
+  obj.imageFileId = newFileId;
+  var publish = (d.publish === true || d.publish === 'true' || d.publish === 1 || d.publish === '1');
+  var cur = normalizeStatus_(obj.status);
+  if (typeof d.teacherComment === 'string') obj.teacherComment = d.teacherComment.slice(0, 300);
+  if (typeof d.sourceLabel === 'string' && d.sourceLabel.trim()) obj.sourceLabel = d.sourceLabel.trim().slice(0, 60);
+  else if (!String(obj.sourceLabel || '').trim() || cur === 'prompt_pending') obj.sourceLabel = 'Gemini 교사 업로드';
+  if (publish) {
+    obj.status = 'published';
+    obj.rejectReason = '';
+  } else {
+    obj.status = (cur === 'published') ? 'published' : 'pending';
+  }
+  obj.updatedAt = nowMs_();
+  writeArtRow_(sh, rowIndex, obj);
+  if (oldFileId && oldFileId !== newFileId) { try { DriveApp.getFileById(oldFileId).setTrashed(true); } catch (e) {} }
+  invalidateMuseumCache_();
+  return { ok: true, id: id, status: obj.status, imageUrl: newUrl, imageFileId: newFileId, replaced: !!oldFileId, serverTime: nowMs_() };
 }
 
 function upsertArtFromPayload_(art, forceStatus) {
@@ -1615,10 +1804,13 @@ function setTeacherPin_(d) {
       'use strict';
 
       /* ================================================================
-         우리 반 AI 명화 아틀리에 — 고퀄리티판 (2027-01-01)
+         우리 반 AI 명화 아틀리에 — v2 교사 중재형 제미나이 워크플로우 (2027-01-01)
+         · 학생: 상상 문장 → 제미나이용 아트 디렉션 프롬프트 실시간 미리보기 → 선생님께 제출
+           (status 'prompt_pending' · 그림 없이 시트에 기록)
+         · 교사: 「프롬프트 제작 대기」에서 학생 액자에 제미나이 그림을 끌어다 놓기 →
+           Drive 저장 + 시트 갱신 + 전시관·전자칠판에 바로 게시 / 그림 교체
          · 아트 디렉션 프롬프트 엔진(한국어→영어 명화 프롬프트)
-         · Pollinations 무료 생성 최적화 + 재시도/폴백 + 워터마크 정리 크롭
-         · Gemini/나노바나나 최신 모델 + 프롬프트 고도화
+         · Pollinations 무료 생성·Gemini 유료 API는 보조 도구(접이식)로 유지
          · Google 시트 + Drive 공유 미술관(Apps Script) 누적 전시
          · 친구 감상평(댓글)·공감(하트)·도슨트 설명·전자칠판
          ================================================================ */
@@ -1641,6 +1833,14 @@ function setTeacherPin_(d) {
       const AUTHOR_MAX = 16;
       const POLL_HOST = 'image.pollinations.ai';
       const AUTO_SYNC_MS = 20000;
+      const ST_PROMPT = 'prompt_pending';   // 학생이 프롬프트만 제출 · 선생님 제작 대기
+      const ST_PENDING = 'pending';         // 그림은 있고 선생님 확인 대기
+      const ST_PUBLISHED = 'published';     // 전시관에 게시됨
+      const ST_REVISION = 'revision';       // 선생님 수정 요청
+      const GEMINI_URL = 'https://gemini.google.com/app';
+      const UPLOAD_SOURCE_LABEL = 'Gemini 교사 업로드';
+      const UPLOAD_MAX_EDGE = 1600;
+      const UPLOAD_JPEG_QUALITY = 0.9;
 
       /* 최신 이미지 생성 모델 (2027-01-01 Google Gemini API 문서 기준 · Imagen 계열은 종료됨) */
       const MODEL_OPTIONS = [
@@ -1729,7 +1929,11 @@ function setTeacherPin_(d) {
       let autoSyncTimer = null;
       let currentView = 'gallery';
       let isTeacher = false;
-      let teacherTab = 'pending';
+      let teacherTab = 'prompt';
+      let pendingUploads = {};        // { [artId]: { dataUrl, width, height, bytes, mime, name, originalBytes } }
+      let promptCommentDrafts = {};   // 교사가 카드에 적던 「교사 한마디」 초안 (재렌더링에도 유지)
+      let activeUploadTargetId = null; // Ctrl+V 붙여넣기를 받을 학생 액자
+      let replaceTargetId = null;      // 「전시 중」 카드에서 그림 바꾸기 중인 작품
       let selectedGenre = 'landscape';
       let selectedStyle = 'vangogh';
       let currentImageDataUrl = null;   // 저장용(URL 또는 dataURL)
@@ -1806,6 +2010,27 @@ function setTeacherPin_(d) {
       function getQualityObj(id) { return QUALITY_PRESETS.find(function (q) { return q.id === id; }) || QUALITY_PRESETS[1]; }
       function getRatioObj(id) { return RATIOS.find(function (r) { return r.id === id; }) || RATIOS[0]; }
       function getAngleRatioCss(aspect) { return (RATIOS.find(function (r) { return r.id === aspect; }) || RATIOS[0]).css; }
+
+      function normalizeStatus(s) {
+        const v = String(s == null ? '' : s).trim();
+        if (!v) return ST_PENDING;
+        if (v === 'approved') return ST_PUBLISHED;
+        return v;
+      }
+      function statusLabelKo(s) {
+        const v = normalizeStatus(s);
+        if (v === ST_PROMPT) return '🎨 선생님 제작 대기 중';
+        if (v === ST_PUBLISHED) return '✨ 전시 완료';
+        if (v === ST_REVISION) return '✏️ 수정 요청됨';
+        return '🖼️ 그림 도착 · 선생님 확인 대기 중';
+      }
+      function statusLabelTeacher(s) {
+        const v = normalizeStatus(s);
+        if (v === ST_PROMPT) return '🎨 프롬프트 제작 대기';
+        if (v === ST_PUBLISHED) return '✨ 전시 중';
+        if (v === ST_REVISION) return '✏️ 수정 요청';
+        return '🖼️ 승인 대기';
+      }
 
       function getTeacherPin() { return safeGetItem(PIN_KEY) || DEFAULT_PIN; }
       function setTeacherPinLocal(p) { safeSetItem(PIN_KEY, String(p)); }
@@ -1944,6 +2169,34 @@ function setTeacherPin_(d) {
           genre.art + '. ' + preset.boosters + '. ' + ENGINE.tail + ' ' + ENGINE.guard;
       }
 
+      /* 제미나이(나노바나나)용 자연어 아트 디렉션 프롬프트 — 키워드 나열이 아니라 한 편의 그림 주문서.
+         Create a museum-quality … / Style: … / Composition & lighting: … / Canvas: … / No text, no watermark, no frame. */
+      function buildGeminiPrompt(text, genreId, styleId, ratioId) {
+        const style = getStyleObj(styleId);
+        const genre = getGenreObj(genreId);
+        const ratio = getRatioObj(ratioId || selectedRatio);
+        const preset = getQualityObj('masterpiece');
+        const hits = matchKoEn(text);
+        const scene = buildSceneEn(text, hits);
+        const koText = String(text || '').replace(/\s+/g, ' ').trim();
+        return 'Create a museum-quality ' + genre.eng + ' of this scene: ' + scene + '. ' +
+          'Style: ' + style.master + '; ' + style.palette + '; ' + style.light + '; ' + style.texture + '. ' +
+          'Composition & lighting: ' + genre.art + '; ' + preset.boosters + '. ' +
+          'Canvas: ' + ratio.gemini + ' aspect ratio, one single full-bleed painting that fills the whole canvas edge to edge. ' +
+          'Stay faithful to every detail of the student\'s idea' + (koText ? ' (original Korean sentence: ' + koText + ')' : '') + '. ' +
+          'No text, no letters, no words, no watermark, no signature, no logo, no frame, no border, no collage, no split panels, no blurry faces, no deformed hands.';
+      }
+
+      function buildGeminiSummaryKo(title, text, genreId, styleId, ratioId) {
+        const style = getStyleObj(styleId);
+        const genre = getGenreObj(genreId);
+        const ratio = getRatioObj(ratioId || selectedRatio);
+        const t = String(text || '').replace(/\s+/g, ' ').trim();
+        if (!t) return '';
+        return '「' + (String(title || '').trim() || '제목 없음') + '」 — ' + genre.label + ' · ' + style.name + ' · ' + ratio.label.split(' · ')[0] + ' 액자.\n' +
+          '제미나이가 이 장면을 ' + style.name + ' 화풍의 박물관 걸작으로 그리도록 한 편의 영어 아트 디렉션을 만들었어요.';
+      }
+
       function buildDocentKo(promptText, genreId, styleId) {
         const style = getStyleObj(styleId);
         const genre = getGenreObj(genreId);
@@ -2013,6 +2266,7 @@ function setTeacherPin_(d) {
 
         const korOptimized = sanitizeNoComma(genre.label + ' · ' + style.name + ' 화풍 · ' + txt + ' · ' + style.docent + ' 풍부한 빛과 색감 · 정교한 붓터치 · 미술관 전시작 품질 · 글자 없는 순수 그림');
         const engOptimized = buildEngPrompt(txt, genreId, styleId, selectedQuality);
+        const geminiPrompt = buildGeminiPrompt(txt, genreId, styleId, selectedRatio);
         const docent = buildDocentKo(txt, genreId, styleId);
 
         let gradeLabel = '새싹 화가';
@@ -2023,7 +2277,7 @@ function setTeacherPin_(d) {
         return {
           total: total, gradeLabel: gradeLabel, metrics: metrics,
           praise: praised.slice(0, 2).join(' '), question: questions[0],
-          korOptimized: korOptimized, engOptimized: engOptimized, docent: docent
+          korOptimized: korOptimized, engOptimized: engOptimized, geminiPrompt: geminiPrompt, docent: docent
         };
       }
 
@@ -2101,6 +2355,57 @@ function setTeacherPin_(d) {
             img.dataset.cleanState = 'done';
           });
         });
+      }
+
+      /* 교사가 올린 제미나이 그림을 전시용으로 가볍고 선명하게 최적화 (긴 변 1600px · JPEG 0.90)
+         Apps Script로 보내 Drive에 저장하므로 전송이 끊기지 않도록 용량을 안정적으로 맞칩니다. */
+      function readFileAsDataUrl(file) {
+        return new Promise(function (resolve, reject) {
+          const r = new FileReader();
+          r.onload = function () { resolve(String(r.result || '')); };
+          r.onerror = function () { reject(new Error('파일을 읽지 못했어요.')); };
+          r.readAsDataURL(file);
+        });
+      }
+
+      function formatBytes(n) {
+        n = Number(n) || 0;
+        if (n >= 1024 * 1024) return (n / (1024 * 1024)).toFixed(1) + 'MB';
+        if (n >= 1024) return Math.round(n / 1024) + 'KB';
+        return n + 'B';
+      }
+
+      async function optimizeArtworkImage(file) {
+        const src = await readFileAsDataUrl(file);
+        if (!/^data:image\//i.test(src)) throw new Error('이미지 파일(PNG/JPG/WEBP)만 올릴 수 있어요.');
+        const img = await loadImageElement(src);
+        const w0 = img.naturalWidth || img.width, h0 = img.naturalHeight || img.height;
+        if (!w0 || !h0) throw new Error('이미지를 읽지 못했어요.');
+        async function encode(canvas, q) {
+          const out = canvas.toDataURL('image/jpeg', q);
+          return out;
+        }
+        let scale = Math.min(1, UPLOAD_MAX_EDGE / Math.max(w0, h0));
+        let q = UPLOAD_JPEG_QUALITY;
+        let out = ''; let w = 0; let h = 0;
+        for (let step = 0; step < 4; step++) {
+          w = Math.max(1, Math.round(w0 * scale)); h = Math.max(1, Math.round(h0 * scale));
+          const c = document.createElement('canvas'); c.width = w; c.height = h;
+          const ctx = c.getContext('2d');
+          ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+          ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, w, h);
+          ctx.drawImage(img, 0, 0, w, h);
+          out = await encode(c, q);
+          if (out.length <= 2400000) break;
+          if (q > 0.78) q = Math.max(0.76, q - 0.06);
+          else scale = scale * 0.8;
+        }
+        const b64 = out.replace(/^data:image\/jpeg;base64,/, '');
+        return {
+          dataUrl: out, width: w, height: h, mime: 'image/jpeg',
+          bytes: Math.round(b64.length * 3 / 4), originalBytes: file.size || 0,
+          name: file.name || ('gemini_art_' + Date.now() + '.jpg')
+        };
       }
 
       function applyRatioToPreviewFrame() {
@@ -2417,6 +2722,8 @@ function setTeacherPin_(d) {
             cloud.artworks = Array.isArray(res.artworks) ? res.artworks : [];
             cloud.statuses = Array.isArray(res.statuses) ? res.statuses : [];
             cloud.comments = Array.isArray(res.comments) ? res.comments : [];
+            cloud.artworks.forEach(function (a) { a.status = normalizeStatus(a.status); });
+            cloud.statuses.forEach(function (s) { s.status = normalizeStatus(s.status); });
             cloud.lastSync = Date.now();
             reconcileLocalStatuses();
             const pushed = await pushUnsyncedLocal();
@@ -2426,7 +2733,10 @@ function setTeacherPin_(d) {
                 cloud.artworks = Array.isArray(res2.artworks) ? res2.artworks : [];
                 cloud.statuses = Array.isArray(res2.statuses) ? res2.statuses : [];
                 cloud.comments = Array.isArray(res2.comments) ? res2.comments : [];
+                cloud.artworks.forEach(function (a) { a.status = normalizeStatus(a.status); });
+                cloud.statuses.forEach(function (s) { s.status = normalizeStatus(s.status); });
                 cloud.lastSync = Date.now();
+                reconcileLocalStatuses();
               }
             }
             if (isTeacher) await cloudSyncTeacher(true);
@@ -2476,14 +2786,25 @@ function setTeacherPin_(d) {
         if (!cloud.statuses.length) return;
         const map = {};
         cloud.statuses.forEach(function (s) { map[s.id] = s; });
+        const pubMap = {};
+        cloud.artworks.forEach(function (x) { pubMap[x.id] = x; });
         let changed = false;
         artworks.forEach(function (a) {
           const s = map[a.id];
           if (!s) return;
-          if (s.status && a.status !== s.status) { a.status = s.status; changed = true; }
+          if (s.status && a.status !== s.status) { a.status = normalizeStatus(s.status); changed = true; }
           if (typeof s.teacherComment === 'string' && a.teacherComment !== s.teacherComment) { a.teacherComment = s.teacherComment; changed = true; }
-          if (s.status === 'revision' && a.rejectReason !== (s.rejectReason || '')) { a.rejectReason = s.rejectReason || ''; changed = true; }
+          if (normalizeStatus(s.status) === ST_REVISION && a.rejectReason !== (s.rejectReason || '')) { a.rejectReason = s.rejectReason || ''; changed = true; }
           if (typeof s.likes === 'number' && s.likes > (a.likes || 0)) { a.likes = s.likes; changed = true; }
+          // 선생님이 액자에 그림을 넣어 게시하면 그 그림 주소를 이 기기의 작품에도 채워 둡니다.
+          const pub = pubMap[a.id];
+          if (pub) {
+            const img = pub.imageData || pub.imageUrl || '';
+            if (img && a.imageData !== img) { a.imageData = img; changed = true; }
+            if (pub.imageUrl && a.imageUrl !== pub.imageUrl) { a.imageUrl = pub.imageUrl; changed = true; }
+            if (!a.geminiPrompt && pub.geminiPrompt) { a.geminiPrompt = pub.geminiPrompt; changed = true; }
+            if (pub.teacherComment && a.teacherComment !== pub.teacherComment) { a.teacherComment = pub.teacherComment; changed = true; }
+          }
           if (!a.synced) { a.synced = true; changed = true; }
         });
         if (changed) saveArtworks();
@@ -2491,11 +2812,14 @@ function setTeacherPin_(d) {
 
       function serializeArtForCloud(art) {
         const img = String(art.imageData || '');
+        let gp = art.geminiPrompt || '';
+        if (!gp && art.prompt) gp = buildGeminiPrompt(art.prompt, art.genre, art.style, art.aspect || '4:3');
         return {
           id: art.id, title: art.title, studentName: art.studentName, genre: art.genre, style: art.style, prompt: art.prompt,
+          geminiPrompt: gp,
           imageUrl: /^https?:\/\//i.test(img) ? img : (art.imageUrl || ''),
           imageData: /^data:image/i.test(img) ? img : '',
-          sourceLabel: art.sourceLabel || '', aiScore: art.aiScore || 0, status: art.status || 'pending',
+          sourceLabel: art.sourceLabel || '', aiScore: art.aiScore || 0, status: normalizeStatus(art.status || 'pending'),
           teacherComment: art.teacherComment || '', rejectReason: art.rejectReason || '', likes: art.likes || 0,
           stamps: art.stamps || {}, docent: art.docent || '', seed: art.seed || 0, model: art.model || '',
           aspect: art.aspect || '4:3', createdAt: art.createdAt || Date.now()
@@ -2518,8 +2842,8 @@ function setTeacherPin_(d) {
           }
           try {
             let r = null;
-            if (art.status === 'published') r = await cloudCall('approveArt', { pin: getTeacherPin(), artwork: serializeArtForCloud(art) });
-            else if (art.status === 'pending') r = await cloudCall('submitArt', { artwork: serializeArtForCloud(art) });
+            if (art.status === ST_PUBLISHED && (art.imageData || art.imageUrl)) r = await cloudCall('approveArt', { pin: getTeacherPin(), artwork: serializeArtForCloud(art) });
+            else if (art.status === ST_PENDING || art.status === ST_PROMPT) r = await cloudCall('submitArt', { artwork: serializeArtForCloud(art) });
             if (r && r.ok) {
               art.synced = true;
               pushedCount++;
@@ -2545,7 +2869,7 @@ function setTeacherPin_(d) {
             if (copy.imageData || copy.imageUrl) map.set(copy.id, copy);
           });
         }
-        artworks.filter(function (a) { return a.status === 'published'; }).forEach(function (a) {
+        artworks.filter(function (a) { return normalizeStatus(a.status) === ST_PUBLISHED && (a.imageData || a.imageUrl); }).forEach(function (a) {
           if (!map.has(a.id)) map.set(a.id, a);
         });
         return Array.from(map.values());
@@ -2556,6 +2880,7 @@ function setTeacherPin_(d) {
         artworks.forEach(function (a) { map.set(a.id, a); });
         if (cloudOn()) {
           cloud.teacherArtworks.forEach(function (a) {
+            a.status = normalizeStatus(a.status);
             if (!a.imageData && a.imageUrl) a.imageData = a.imageUrl;
             map.set(a.id, a);
           });
@@ -2566,12 +2891,17 @@ function setTeacherPin_(d) {
       function findLocalArtwork(id) { return artworks.find(function (a) { return a.id === id; }); }
 
       function findAnyArtwork(id) {
-        let a = findLocalArtwork(id);
-        if (a) return a;
-        a = cloud.artworks.find(function (x) { return x.id === id; });
-        if (a) return a;
-        a = cloud.teacherArtworks.find(function (x) { return x.id === id; });
-        if (a) return a;
+        const local = findLocalArtwork(id);
+        let remote = cloud.artworks.find(function (x) { return x.id === id; }) || cloud.teacherArtworks.find(function (x) { return x.id === id; }) || null;
+        if (local) {
+          // 게시된 그림 주소가 시트에서 막 도착했다면 이 기기의 작품에도 채워 줍니다.
+          const img = remote ? (remote.imageData || remote.imageUrl || '') : '';
+          if (img && !local.imageData) local.imageData = img;
+          if (img && !local.imageUrl) local.imageUrl = remote.imageUrl || img;
+          if (!local.geminiPrompt && remote && remote.geminiPrompt) local.geminiPrompt = remote.geminiPrompt;
+          return local;
+        }
+        if (remote) { remote.status = normalizeStatus(remote.status); return remote; }
         if (String(id).indexOf('sample_') === 0) return getSampleArtworks().find(function (x) { return x.id === id; });
         return null;
       }
@@ -2786,38 +3116,85 @@ function setTeacherPin_(d) {
       }
 
       /* ================= 출품 현황 ================= */
+
+      /* ================= 출품 현황 (학생의 명화 액자) ================= */
       function renderStatusList() {
         const wrap = document.getElementById('status-list-container');
-        const list = artworks.filter(function (a) { return a.status !== 'published'; });
+        const list = artworks.slice().sort(function (a, b) { return (b.createdAt || 0) - (a.createdAt || 0); });
         if (list.length === 0) {
-          wrap.innerHTML = '<div class="empty-hall"><div class="empty-icon">📬</div><h3 class="serif">대기 중인 작품이 없습니다</h3><p>새 작품을 출품하면 여기에서 승인 대기 상태와 선생님 말씀을 볼 수 있습니다.</p></div>';
+          wrap.innerHTML = '<div class="empty-hall"><div class="empty-icon">📬</div><h3 class="serif">아직 제출한 작품이 없습니다</h3>' +
+            '<p>「작품 만들기」에서 상상한 장면을 적으면 제미나이용 프롬프트가 완성되고, [선생님께 프롬프트 제출하기]를 누르면 <b>나만의 명화 액자</b>가 이곳에 생겨요.<br/>선생님이 제미나이로 완성한 그림을 액자에 넣어 주시면 <b>✨ 전시 완료</b>로 바뀝니다.</p>' +
+            '<button type="button" class="btn btn-primary" id="btn-status-empty-studio">🖌️ 첫 작품 만들러 가기</button>' +
+            '<div class="cloud-tip">출품 현황은 ' + Math.round(AUTO_SYNC_MS / 1000) + '초마다 자동으로 새로 고쳐져요.</div></div>';
+          const b = document.getElementById('btn-status-empty-studio');
+          if (b) b.addEventListener('click', function () { switchView('studio'); });
           return;
         }
-        wrap.innerHTML = list.map(function (art) {
-          const s = getStyleObj(art.style);
-          const g = getGenreObj(art.genre);
-          const isRev = art.status === 'revision';
-          return '<div class="review-card">' +
-            '<div class="museum-frame ' + s.frameClass + '" style="--art-ratio:' + getAngleRatioCss(art.aspect) + '"><div class="museum-mat art-frame-wrap"><img src="' + escapeAttr(art.imageData || art.imageUrl) + '" data-clean="1" alt="' + escapeAttr(art.title) + '" /></div></div>' +
-            '<div style="display:flex; flex-direction:column; gap:10px;">' +
-              '<div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">' +
-                '<h3 class="serif" style="font-size:1.3rem;">' + escapeHtml(art.title) + '</h3>' +
-                '<div style="display:flex; gap:6px; flex-wrap:wrap;">' +
-                  '<span class="tag ' + (isRev ? 'crimson' : 'gold') + '">' + (isRev ? '수정 요청됨' : '선생님 승인 대기 중') + '</span>' +
-                  (cloudOn() ? '<span class="tag">' + (art.synced ? '☁️ 시트에 전달됨' : '⏳ 시트 전달 대기') + '</span>' : '') +
-                '</div>' +
-              '</div>' +
-              '<div style="font-size:0.9rem; color:var(--muted);">' + escapeHtml(art.studentName) + ' · ' + g.label + ' · ' + s.name + ' · AI 분석 ' + (art.aiScore || 0) + '점</div>' +
-              '<div class="feedback-bubble"><strong>작성한 문장:</strong> ' + escapeHtml(art.prompt) + '</div>' +
-              (isRev ? '<div class="feedback-bubble question" style="border-left-color:var(--crimson); background:var(--crimson-soft);"><strong>선생님 수정 안내:</strong> ' + escapeHtml(art.rejectReason || '내용을 조금 더 다듬어 다시 출품해 보세요.') + '</div>' : '') +
-              (isTeacher ? '<div style="margin-top:auto;"><button type="button" class="btn btn-danger btn-sm" data-del-art="' + escapeAttr(art.id) + '">삭제</button></div>' : '') +
-            '</div>' +
-          '</div>';
-        }).join('');
+        wrap.innerHTML = list.map(renderStatusCard).join('');
         wrap.querySelectorAll('[data-del-art]').forEach(function (el) {
           el.addEventListener('click', function () { askDeleteArtwork(el.getAttribute('data-del-art')); });
         });
+        wrap.querySelectorAll('[data-open-detail]').forEach(function (el) {
+          el.addEventListener('click', function () { openDetailModal(el.getAttribute('data-open-detail')); });
+        });
+        wrap.querySelectorAll('[data-goto]').forEach(function (el) {
+          el.addEventListener('click', function () { switchView(el.getAttribute('data-goto')); });
+        });
         upgradeCleanImages(wrap);
+      }
+
+      function renderStatusCard(art) {
+        const s = getStyleObj(art.style);
+        const g = getGenreObj(art.genre);
+        const st = normalizeStatus(art.status);
+        const isRev = st === ST_REVISION;
+        const isPub = st === ST_PUBLISHED;
+        const img = art.imageData || art.imageUrl || '';
+        const gp = art.geminiPrompt || '';
+        const badgeClass = isPub ? 'sage' : (isRev ? 'crimson' : 'gold');
+        let emptyIcon = '🎨', emptyTitle = '선생님 제작 대기 중', emptySub = '선생님이 제미나이로 완성한 그림이<br/>이 액자에 걸려요.';
+        if (isRev) { emptyIcon = '✏️'; emptyTitle = '수정 요청을 받았어요'; emptySub = '선생님 안내를 읽고 다시 제출해 보세요.'; }
+        else if (isPub) { emptyIcon = '🖼️'; emptyTitle = '전시 완료'; emptySub = '전시관에서 그림을 불러오는 중이에요.'; }
+        else if (st === ST_PENDING) { emptyIcon = '🖼️'; emptyTitle = '그림 도착 · 확인 대기 중'; emptySub = '선생님이 그림을 확인하면 전시관에 걸려요.'; }
+        const frameHtml = '<div class="museum-frame ' + s.frameClass + '" style="--art-ratio:' + getAngleRatioCss(art.aspect) + '">' +
+          '<div class="museum-mat art-frame-wrap">' +
+            (img
+              ? '<img src="' + escapeAttr(img) + '" data-clean="1" alt="' + escapeAttr(art.title) + '" />'
+              : '<div class="frame-empty status-wait-canvas"><div class="fe-icon">' + emptyIcon + '</div><div class="fe-title">' + emptyTitle + '</div><div class="fe-sub">' + emptySub + '</div></div>') +
+          '</div>' +
+        '</div>';
+        const plaqueHtml = '<div class="museum-plaque">' +
+          '<div class="plaque-title">' + escapeHtml(art.title) + '</div>' +
+          '<div class="plaque-artist">' + escapeHtml(art.studentName) + ' 작가 · ' + formatDate(art.createdAt) + '</div>' +
+          '<div class="tag-row"><span class="tag">' + g.label + '</span><span class="tag">' + s.name + '</span><span class="tag gold">' + escapeHtml(getRatioObj(art.aspect).id) + ' 액자</span></div>' +
+        '</div>';
+        const flowHtml = '<div class="status-flow">' +
+          '<span class="sf-node done">1 문장 제출</span><span class="sf-arrow">→</span>' +
+          '<span class="sf-node' + ((st === ST_PROMPT || isRev) ? ' active' : ((st === ST_PENDING || isPub) ? ' done' : '')) + '">2 선생님 제미나이 제작</span><span class="sf-arrow">→</span>' +
+          '<span class="sf-node' + (isPub ? ' active done' : '') + '">3 전시 완료</span>' +
+        '</div>';
+        return '<div class="review-card status-card" data-status-card="' + escapeAttr(art.id) + '">' +
+          '<div class="status-frame-col">' + frameHtml + plaqueHtml + '</div>' +
+          '<div style="display:flex; flex-direction:column; gap:10px; min-width:0;">' +
+            '<div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">' +
+              '<h3 class="serif" style="font-size:1.3rem;">' + escapeHtml(art.title) + '</h3>' +
+              '<div style="display:flex; gap:6px; flex-wrap:wrap;">' +
+                '<span class="tag ' + badgeClass + '" data-status-badge="' + escapeAttr(st) + '">' + statusLabelKo(st) + '</span>' +
+                (cloudOn() ? '<span class="tag">' + (art.synced ? '☁️ 시트에 전달됨' : '⏳ 시트 전달 대기') + '</span>' : '') +
+              '</div>' +
+            '</div>' +
+            flowHtml +
+            '<div class="feedback-bubble"><strong>내가 쓴 상상 문장:</strong> ' + escapeHtml(art.prompt) + '</div>' +
+            (isRev ? '<div class="feedback-bubble question" style="border-left-color:var(--crimson); background:var(--crimson-soft);"><strong>선생님 수정 안내:</strong> ' + escapeHtml(art.rejectReason || '내용을 조금 더 다듬어 다시 제출해 보세요.') + '</div>' : '') +
+            (art.teacherComment ? '<div class="feedback-bubble" style="border-left-color:var(--sage); background:var(--sage-soft);"><strong>선생님 한마디:</strong> ' + escapeHtml(art.teacherComment) + '</div>' : '') +
+            (gp ? '<details class="status-prompt-details"><summary>제출한 제미나이용 프롬프트 보기</summary><div class="prompt-output">' + escapeHtml(gp) + '</div></details>' : '') +
+            '<div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:auto;">' +
+              (isPub ? '<button type="button" class="btn btn-sage btn-sm" data-open-detail="' + escapeAttr(art.id) + '">🏛️ 전시관에서 내 액자 보기</button>' : '') +
+              (isRev ? '<button type="button" class="btn btn-primary btn-sm" data-goto="studio">✏️ 고쳐서 다시 제출하기</button>' : '') +
+              (isTeacher ? '<button type="button" class="btn btn-danger btn-sm" data-del-art="' + escapeAttr(art.id) + '">삭제</button>' : '') +
+            '</div>' +
+          '</div>' +
+        '</div>';
       }
 
       /* ================================================================
@@ -3276,45 +3653,53 @@ function setTeacherPin_(d) {
       /* ================================================================
          교사 대시보드
          ================================================================ */
+
       function renderTeacherView() {
         const all = getTeacherArtworks();
-        const pending = all.filter(function (a) { return a.status === 'pending'; });
-        const published = all.filter(function (a) { return a.status === 'published'; });
-        const revision = all.filter(function (a) { return a.status === 'revision'; });
+        all.forEach(function (a) { a.status = normalizeStatus(a.status); });
+        const promptWaiting = all.filter(function (a) { return a.status === ST_PROMPT; });
+        const pending = all.filter(function (a) { return a.status === ST_PENDING; });
+        const published = all.filter(function (a) { return a.status === ST_PUBLISHED; });
+        const revision = all.filter(function (a) { return a.status === ST_REVISION; });
         const allComments = getAllCommentsForTeacher('__all__');
-        const avgScore = all.length ? Math.round(all.reduce(function (s, a) { return s + (a.aiScore || 0); }, 0) / all.length) : 0;
 
         document.getElementById('teacher-stats-grid').innerHTML =
-          '<div class="stat-card"><div class="stat-num">' + pending.length + '</div><div class="stat-label">승인 대기 작품</div></div>' +
+          '<div class="stat-card stat-prompt"><div class="stat-num">' + promptWaiting.length + '</div><div class="stat-label">🎨 프롬프트 제작 대기</div></div>' +
+          '<div class="stat-card"><div class="stat-num">' + pending.length + '</div><div class="stat-label">그림 도착 · 승인 대기</div></div>' +
           '<div class="stat-card"><div class="stat-num">' + published.length + '</div><div class="stat-label">전시 중인 명화</div></div>' +
           '<div class="stat-card"><div class="stat-num">' + revision.length + '</div><div class="stat-label">수정 요청 작품</div></div>' +
           '<div class="stat-card"><div class="stat-num">' + allComments.length + '</div><div class="stat-label">친구 감상평</div></div>';
 
-        document.getElementById('tab-pending-count').textContent = pending.length;
-        document.getElementById('tab-published-count').textContent = published.length;
-        document.getElementById('tab-revision-count').textContent = revision.length;
+        const cntPrompt = document.getElementById('tab-prompt-count');
+        if (cntPrompt) cntPrompt.textContent = String(promptWaiting.length);
+        document.getElementById('tab-pending-count').textContent = String(pending.length);
+        document.getElementById('tab-published-count').textContent = String(published.length);
+        document.getElementById('tab-revision-count').textContent = String(revision.length);
         const tcEl = document.getElementById('tab-comments-count');
-        if (tcEl) tcEl.textContent = allComments.length;
+        if (tcEl) tcEl.textContent = String(allComments.length);
 
         document.querySelectorAll('.t-tab').forEach(function (t) {
           t.classList.toggle('active', t.getAttribute('data-ttab') === teacherTab);
         });
 
         const body = document.getElementById('teacher-tab-body');
-        if (teacherTab === 'pending') {
+        if (teacherTab === 'prompt') {
+          renderTeacherPromptTab(body, promptWaiting);
+        } else if (teacherTab === 'pending') {
           if (pending.length === 0) {
-            body.innerHTML = '<div class="empty-hall"><div class="empty-icon">✅</div><h3 class="serif">검토를 기다리는 작품이 없습니다</h3><p>학생들이 작품을 출품하면 이곳에 모입니다. (Google 시트 연결 시 모든 태블릿의 출품작이 자동으로 모여요)</p></div>';
+            body.innerHTML = '<div class="empty-hall"><div class="empty-icon">✅</div><h3 class="serif">승인을 기다리는 그림이 없습니다</h3><p>학생이 그림까지 만들어 출품하거나, 「프롬프트 제작 대기」에서 [이미지 저장만(검토 대기)]으로 올린 그림이 이곳에 모입니다.</p></div>';
             return;
           }
           body.innerHTML = pending.map(renderTeacherReviewCard).join('');
           bindTeacherCardActions(body);
         } else if (teacherTab === 'published') {
           if (published.length === 0) {
-            body.innerHTML = '<div class="empty-hall"><div class="empty-icon">🖼️</div><h3 class="serif">전시 중인 작품이 아직 없습니다</h3><p>승인 대기함에서 작품을 확인하고 전시하기 버튼을 눌러 보세요.</p></div>';
+            body.innerHTML = '<div class="empty-hall"><div class="empty-icon">🖼️</div><h3 class="serif">전시 중인 작품이 아직 없습니다</h3><p>「프롬프트 제작 대기」에서 학생 액자에 그림을 넣고 [이 액자로 전시관에 게시]를 누르면 이곳에 걸립니다.</p></div>';
             return;
           }
           body.innerHTML = published.slice().sort(function (a, b) { return (b.createdAt || 0) - (a.createdAt || 0); }).map(renderTeacherPublishedCard).join('');
           bindTeacherCardActions(body);
+          bindTeacherUploadEvents(body);
         } else if (teacherTab === 'revision') {
           if (revision.length === 0) {
             body.innerHTML = '<div class="empty-hall"><div class="empty-icon">✏️</div><h3 class="serif">수정 요청한 작품이 없습니다</h3><p>학생에게 다듬을 방향을 안내하면 이곳에 기록됩니다.</p></div>';
@@ -3359,25 +3744,65 @@ function setTeacherPin_(d) {
         '</div>';
       }
 
+
       function renderTeacherPublishedCard(art) {
         const s = getStyleObj(art.style);
         const g = getGenreObj(art.genre);
+        const ratio = getRatioObj(art.aspect);
         const comments = getAllCommentsForTeacher(art.id);
-        return '<div class="review-card">' +
-          '<div class="museum-frame ' + s.frameClass + '" style="--art-ratio:' + getAngleRatioCss(art.aspect) + '"><div class="museum-mat art-frame-wrap"><img src="' + escapeAttr(art.imageData || art.imageUrl) + '" data-clean="1" alt="' + escapeAttr(art.title) + '" /></div></div>' +
+        const up = pendingUploads[art.id];
+        const replacing = replaceTargetId === art.id;
+        const isActive = activeUploadTargetId === art.id;
+        const origImg = art.imageData || art.imageUrl || '';
+        let frameInner;
+        if (up) {
+          frameInner = '<img src="' + escapeAttr(up.dataUrl) + '" alt="' + escapeAttr(art.title) + ' 새 그림 미리보기" />' +
+            '<span class="preview-ribbon">새 그림 미리보기 · 아직 저장 전</span>';
+        } else if (replacing) {
+          frameInner = '<img src="' + escapeAttr(origImg) + '" data-clean="1" alt="' + escapeAttr(art.title) + '" />' +
+            '<div class="frame-replace-overlay' + (isActive ? ' active' : '') + '" data-upload-zone="' + escapeAttr(art.id) + '" tabindex="0" role="button">↻ 새 그림을 여기에 끌어다 놓거나 클릭 · Ctrl+V</div>';
+        } else {
+          frameInner = '<img src="' + escapeAttr(origImg) + '" data-clean="1" alt="' + escapeAttr(art.title) + '" />';
+        }
+        let replaceBlock = '';
+        if (replacing) {
+          if (up) {
+            replaceBlock = '<div class="upload-info">✅ 새 그림 <b>' + escapeHtml(up.name) + '</b> · ' + up.width + '×' + up.height + 'px · ' + formatBytes(up.bytes) + '</div>' +
+              '<div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:8px;">' +
+                '<button type="button" class="btn btn-sage btn-sm" data-upload-publish="' + escapeAttr(art.id) + '">🖼️ 이 액자로 교체 게시</button>' +
+                '<button type="button" class="btn btn-outline btn-sm" data-upload-cancel="' + escapeAttr(art.id) + '">고른 그림 빼기</button>' +
+              '</div>';
+          } else {
+            replaceBlock = '<div class="upload-hint">이미 게시된 액자의 그림을 바꾸는 중이에요. 새 그림을 <b>액자에 끌어다 놓기 · 액자 클릭 · Ctrl+V</b> 해 주세요.</div>' +
+              '<div style="margin-top:8px;"><button type="button" class="btn btn-outline btn-sm" data-replace-cancel="' + escapeAttr(art.id) + '">교체 그만두기</button></div>';
+          }
+        }
+        return '<div class="review-card' + (replacing ? ' replacing' : '') + (isActive ? ' active-target' : '') + '" data-published-card="' + escapeAttr(art.id) + '">' +
+          '<div class="prompt-frame-col">' +
+            '<div class="museum-frame ' + s.frameClass + '" style="--art-ratio:' + getAngleRatioCss(art.aspect) + '" data-frame-for="' + escapeAttr(art.id) + '"><div class="museum-mat art-frame-wrap">' + frameInner + '</div></div>' +
+            '<div class="museum-plaque">' +
+              '<div class="plaque-title">' + escapeHtml(art.title) + '</div>' +
+              '<div class="plaque-artist">' + escapeHtml(art.studentName) + ' 작가 · ' + formatDate(art.createdAt) + '</div>' +
+              '<div class="tag-row"><span class="tag">' + g.label + '</span><span class="tag">' + s.name + '</span><span class="tag gold">' + escapeAttr(ratio.id) + ' 액자</span></div>' +
+            '</div>' +
+          '</div>' +
           '<div style="display:flex; flex-direction:column; gap:10px; min-width:0;">' +
             '<div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">' +
               '<h3 class="serif" style="font-size:1.3rem;">' + escapeHtml(art.title) + '</h3>' +
-              '<div style="display:flex; gap:6px; flex-wrap:wrap;"><span class="tag sage">전시 중</span>' + (art.remote ? '<span class="tag">☁️ 시트</span>' : '') + '</div>' +
+              '<div style="display:flex; gap:6px; flex-wrap:wrap;"><span class="tag sage">✨ 전시 중</span>' + (art.remote ? '<span class="tag">☁️ 시트</span>' : '') + '</div>' +
             '</div>' +
-            '<div style="font-size:0.88rem; color:var(--muted);">작가 ' + escapeHtml(art.studentName) + ' · ' + g.label + ' · ' + s.name + ' · AI ' + (art.aiScore || 0) + '점 · 💗 ' + (art.likes || 0) + ' · 💬 ' + comments.length + '</div>' +
+            '<div style="font-size:0.88rem; color:var(--muted);">작가 ' + escapeHtml(art.studentName) + ' · ' + g.label + ' · ' + s.name + ' · AI ' + (art.aiScore || 0) + '점 · 💗 ' + (art.likes || 0) + ' · 💬 ' + comments.length + ' · ' + (art.sourceLabel ? escapeHtml(art.sourceLabel) : '') + '</div>' +
             '<div style="font-size:0.88rem;">' + escapeHtml(art.prompt) + '</div>' +
             '<div style="display:flex; gap:8px; flex-wrap:wrap;">' +
+              '<button type="button" class="btn btn-navy btn-sm" data-replace-image="' + escapeAttr(art.id) + '">🖼️ 그림 바꾸기 / 교체 업로드</button>' +
               '<button type="button" class="btn btn-outline btn-sm" data-open-detail="' + escapeAttr(art.id) + '">큰 액자 보기</button>' +
               '<button type="button" class="btn btn-outline btn-sm" data-print-art="' + escapeAttr(art.id) + '">🖨️ A4 인쇄</button>' +
               '<button type="button" class="btn btn-outline btn-sm" data-png-art="' + escapeAttr(art.id) + '">💾 PNG 저장</button>' +
               '<button type="button" class="btn btn-danger btn-sm" data-del-art="' + escapeAttr(art.id) + '">삭제</button>' +
             '</div>' +
+            replaceBlock +
+            '<input type="file" accept="image/png,image/jpeg,image/webp,image/*" data-upload-input="' + escapeAttr(art.id) + '" style="display:none;" />' +
+            '<div class="test-result-box" id="upload-result-' + escapeAttr(art.id) + '"></div>' +
             (comments.length > 0 ? '<div style="margin-top:6px; padding-top:8px; border-top:1px solid var(--line);">' +
               '<div style="font-size:0.82rem; font-weight:700; margin-bottom:4px;">친구 감상평 (' + comments.length + '건)</div>' +
               comments.map(function (c) {
@@ -3392,6 +3817,470 @@ function setTeacherPin_(d) {
             '</div>' : '') +
           '</div>' +
         '</div>';
+      }
+
+      /* ================================================================
+         🎨 프롬프트 제작 대기 — 학생 명화 액자에 제미나이 그림 넣기
+         ================================================================ */
+      function getGeminiPromptFor(art) {
+        if (!art) return '';
+        return art.geminiPrompt || buildGeminiPrompt(art.prompt, art.genre, art.style, art.aspect || '4:3');
+      }
+
+      function renderTeacherPromptTab(body, list) {
+        const intro = '<div class="panel prompt-guide" style="margin-bottom:14px; display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">' +
+          '<div style="font-size:0.88rem; color:var(--muted); line-height:1.65; min-width:240px; flex:1;">' +
+            '<b style="color:var(--ink);">🎨 프롬프트 제작 대기</b> — 학생이 제출한 프롬프트로 <b>그 학생만의 빈 명화 액자</b>가 만들어졌어요.<br/>' +
+            '① <b>[복사하고 제미나이 열기 ↗]</b> → 제미나이 채팅창에 붙여넣고 그림을 받으세요. &nbsp;② 받은 그림을 <b>학생 액자에 끌어다 놓기 · 클릭해서 파일 선택 · Ctrl+V</b>. &nbsp;③ <b>[이 액자로 전시관에 게시]</b> → Drive 저장 + 전시관·전자칠판에 바로 게시.' +
+          '</div>' +
+          '<button type="button" class="btn btn-outline btn-sm" id="btn-teacher-refresh-prompts">🔄 새로고침</button></div>';
+        if (!list.length) {
+          body.innerHTML = intro + '<div class="empty-hall"><div class="empty-icon">🎨</div><h3 class="serif">제작을 기다리는 프롬프트가 없습니다</h3><p>학생이 「작품 만들기」에서 상상 문장을 쓰고 [선생님께 프롬프트 제출하기]를 누르면, 그 학생의 빈 액자가 이곳에 나타납니다.</p></div>';
+        } else {
+          body.innerHTML = intro + list.slice().sort(function (a, b) { return (a.createdAt || 0) - (b.createdAt || 0); }).map(renderTeacherPromptCard).join('');
+        }
+        const rb = document.getElementById('btn-teacher-refresh-prompts');
+        if (rb) rb.addEventListener('click', function () { cloudSyncMuseum(false); });
+        bindTeacherCardActions(body);
+        bindTeacherUploadEvents(body);
+      }
+
+      function renderTeacherPromptCard(art) {
+        const s = getStyleObj(art.style);
+        const g = getGenreObj(art.genre);
+        const ratio = getRatioObj(art.aspect);
+        const gp = getGeminiPromptFor(art);
+        const up = pendingUploads[art.id];
+        const draft = promptCommentDrafts[art.id] !== undefined ? promptCommentDrafts[art.id] : (art.teacherComment || '');
+        const isActive = activeUploadTargetId === art.id;
+        let frameInner;
+        if (up) {
+          frameInner = '<img src="' + escapeAttr(up.dataUrl) + '" alt="' + escapeAttr(art.title) + ' 미리보기" />' +
+            '<span class="preview-ribbon">미리보기 · 아직 게시 전</span>';
+        } else {
+          frameInner = '<div class="frame-empty teacher-dropzone' + (isActive ? ' active' : '') + '" data-upload-zone="' + escapeAttr(art.id) + '" tabindex="0" role="button" aria-label="' + escapeAttr(art.title) + ' 액자에 그림 올리기">' +
+            '<div class="fe-icon">🖼️</div>' +
+            '<div class="fe-title">여기에 그림을 끌어다 놓으세요</div>' +
+            '<div class="fe-sub">클릭해서 파일 선택<br/>이 액자를 누른 뒤 <b>Ctrl+V</b> 붙여넣기</div>' +
+          '</div>';
+        }
+        const uploadInfo = up
+          ? '<div class="upload-info">✅ <b>' + escapeHtml(up.name) + '</b> · ' + up.width + '×' + up.height + 'px · ' + formatBytes(up.bytes) + ' (원본 ' + formatBytes(up.originalBytes) + ') · 액자 비율 ' + escapeAttr(ratio.id) + '에 맞춰 미리 보여요.</div>' +
+            '<div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:8px;">' +
+              '<button type="button" class="btn btn-sage btn-block" style="flex:1; min-width:220px;" data-upload-publish="' + escapeAttr(art.id) + '">🖼️ 이 액자로 전시관에 게시</button>' +
+              '<button type="button" class="btn btn-outline btn-sm" data-upload-review="' + escapeAttr(art.id) + '">💾 이미지 저장만 (검토 대기)</button>' +
+              '<button type="button" class="btn btn-outline btn-sm" data-upload-cancel="' + escapeAttr(art.id) + '">그림 빼기</button>' +
+            '</div>'
+          : '<div class="upload-hint">제미나이에서 그림을 내려받아(PNG/JPG/WEBP) <b>왼쪽 학생 액자에 드래그</b>하거나, 액자를 클릭해 파일을 고르세요. 액자를 누른 상태에서 <b>Ctrl+V</b>로도 붙여넣을 수 있어요.</div>';
+        return '<article class="review-card prompt-card' + (isActive ? ' active-target' : '') + '" data-prompt-card="' + escapeAttr(art.id) + '">' +
+          '<div class="prompt-frame-col">' +
+            '<div class="museum-frame ' + s.frameClass + '" style="--art-ratio:' + getAngleRatioCss(art.aspect) + '" data-frame-for="' + escapeAttr(art.id) + '"><div class="museum-mat art-frame-wrap">' + frameInner + '</div></div>' +
+            '<div class="museum-plaque">' +
+              '<div class="plaque-title">' + escapeHtml(art.title) + '</div>' +
+              '<div class="plaque-artist">' + escapeHtml(art.studentName) + ' 작가 · ' + formatDate(art.createdAt) + '</div>' +
+              '<div class="tag-row"><span class="tag">' + g.label + '</span><span class="tag">' + s.name + '</span><span class="tag gold">' + escapeAttr(ratio.id) + ' 액자</span></div>' +
+            '</div>' +
+          '</div>' +
+          '<div style="display:flex; flex-direction:column; gap:10px; min-width:0;">' +
+            '<div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">' +
+              '<h3 class="serif" style="font-size:1.3rem;">' + escapeHtml(art.title) + '</h3>' +
+              '<div style="display:flex; gap:6px; flex-wrap:wrap;"><span class="tag gold">🎨 프롬프트 제작 대기</span><span class="tag">' + escapeHtml(art.studentName) + '</span><span class="tag">' + g.label + '</span><span class="tag">' + s.name + '</span><span class="tag gold">' + escapeAttr(ratio.id) + '</span>' + (art.remote ? '<span class="tag sage">☁️ 시트 출품</span>' : '') + '</div>' +
+            '</div>' +
+            '<div class="feedback-bubble"><strong>학생이 쓴 상상 문장:</strong> ' + escapeHtml(art.prompt) + '</div>' +
+            '<div>' +
+              '<div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:4px;">' +
+                '<label class="field-label" style="margin:0;" for="gp-' + escapeAttr(art.id) + '">제미나이용 완성 프롬프트 (영어 아트 디렉션)</label>' +
+                '<div style="display:flex; gap:6px; flex-wrap:wrap;">' +
+                  '<button type="button" class="btn btn-primary btn-sm" data-copy-gemini="' + escapeAttr(art.id) + '">📋 복사하고 제미나이 열기 ↗</button>' +
+                  '<button type="button" class="btn btn-outline btn-sm" data-copy-prompt="' + escapeAttr(art.id) + '">📋 프롬프트만 복사</button>' +
+                '</div>' +
+              '</div>' +
+              '<textarea id="gp-' + escapeAttr(art.id) + '" class="input-textarea prompt-copy-area" rows="5" readonly>' + escapeHtml(gp) + '</textarea>' +
+              '<div class="mini-hint">복사가 안 되면 위 칸을 눌러 전체 선택(Ctrl+A) 후 복사(Ctrl+C)해 주세요.</div>' +
+            '</div>' +
+            '<div><label class="field-label" for="tc-' + escapeAttr(art.id) + '">교사 한마디 (선택 · 전시 카드에 함께 표시됩니다)</label>' +
+              '<input id="tc-' + escapeAttr(art.id) + '" class="input-text" type="text" data-comment-draft="' + escapeAttr(art.id) + '" value="' + escapeAttr(draft) + '" placeholder="예: 따뜻한 색감과 세심한 관찰력이 돋보이는 멋진 명화예요." /></div>' +
+            uploadInfo +
+            '<input type="file" accept="image/png,image/jpeg,image/webp,image/*" data-upload-input="' + escapeAttr(art.id) + '" style="display:none;" />' +
+            '<div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:2px;">' +
+              '<button type="button" class="btn btn-outline btn-sm" data-reject="' + escapeAttr(art.id) + '">✏️ 수정 요청</button>' +
+              '<button type="button" class="btn btn-danger btn-sm" data-del-art="' + escapeAttr(art.id) + '">삭제</button>' +
+            '</div>' +
+            '<div class="test-result-box" id="upload-result-' + escapeAttr(art.id) + '"></div>' +
+          '</div>' +
+        '</article>';
+      }
+
+      /* ---------- 학생 액자 업로드(드래그&드롭 · 파일 선택 · Ctrl+V) ---------- */
+      function setActiveUploadTarget(id, silent) {
+        activeUploadTargetId = id;
+        document.querySelectorAll('.teacher-dropzone.active, .frame-replace-overlay.active').forEach(function (el) { el.classList.remove('active'); });
+        document.querySelectorAll('[data-upload-zone="' + id + '"]').forEach(function (el) { el.classList.add('active'); });
+        document.querySelectorAll('.review-card.active-target').forEach(function (el) { el.classList.remove('active-target'); });
+        const card = document.querySelector('[data-prompt-card="' + id + '"], [data-published-card="' + id + '"]');
+        if (card) card.classList.add('active-target');
+        if (!silent) showToast('이 액자가 붙여넣기 대상이에요. 이제 Ctrl+V로 제미나이 그림을 붙여넣어 보세요.');
+      }
+
+      function triggerFilePicker(id) {
+        const inp = document.querySelector('[data-upload-input="' + id + '"]');
+        if (inp) inp.click();
+      }
+
+      function pickImageFileFromDataTransfer(dt) {
+        if (!dt) return null;
+        if (dt.files && dt.files.length) {
+          for (let i = 0; i < dt.files.length; i++) {
+            const f = dt.files[i];
+            if (!f.type || f.type.indexOf('image/') === 0) return f;
+          }
+        }
+        if (dt.items && dt.items.length) {
+          for (let i = 0; i < dt.items.length; i++) {
+            const it = dt.items[i];
+            if (it.kind === 'file' && (!it.type || it.type.indexOf('image/') === 0)) { const f = it.getAsFile(); if (f) return f; }
+          }
+        }
+        return null;
+      }
+
+      function handleGlobalPaste(ev) {
+        if (!isTeacher || currentView !== 'teacher') return;
+        const tgt = ev.target;
+        if (tgt && (tgt.tagName === 'INPUT' || tgt.tagName === 'TEXTAREA')) return;
+        if (teacherTab !== 'prompt' && teacherTab !== 'published') return;
+        const dt = ev.clipboardData;
+        if (!dt) return;
+        const file = pickImageFileFromDataTransfer(dt);
+        if (!file) return;
+        let ids = [];
+        if (teacherTab === 'prompt') {
+          document.querySelectorAll('[data-prompt-card]').forEach(function (el) { ids.push(el.getAttribute('data-prompt-card')); });
+        } else if (replaceTargetId) {
+          ids = [replaceTargetId];
+        }
+        if (!ids.length) return;
+        let id = activeUploadTargetId;
+        if (ids.indexOf(id) === -1) {
+          if (ids.length === 1) id = ids[0];
+          else { showToast('그림을 넣을 학생 액자를 먼저 클릭해 선택한 뒤 Ctrl+V 해 주세요.', 'error'); return; }
+        }
+        ev.preventDefault();
+        handleTeacherArtFile(id, file);
+      }
+
+      function bindTeacherUploadEvents(container) {
+        container.querySelectorAll('[data-comment-draft]').forEach(function (inp) {
+          inp.addEventListener('input', function () { promptCommentDrafts[inp.getAttribute('data-comment-draft')] = inp.value; });
+        });
+        container.querySelectorAll('[data-upload-input]').forEach(function (inp) {
+          inp.addEventListener('change', function () {
+            const id = inp.getAttribute('data-upload-input');
+            const f = inp.files && inp.files[0];
+            inp.value = '';
+            if (f) handleTeacherArtFile(id, f);
+          });
+        });
+        container.querySelectorAll('[data-upload-zone]').forEach(function (zone) {
+          const id = zone.getAttribute('data-upload-zone');
+          zone.addEventListener('click', function () { setActiveUploadTarget(id, true); triggerFilePicker(id); });
+          zone.addEventListener('keydown', function (ev) {
+            if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); setActiveUploadTarget(id, true); triggerFilePicker(id); }
+          });
+          zone.addEventListener('dragenter', function (ev) { ev.preventDefault(); zone.classList.add('drag-over'); setActiveUploadTarget(id, true); });
+          zone.addEventListener('dragover', function (ev) { ev.preventDefault(); try { ev.dataTransfer.dropEffect = 'copy'; } catch (e) {} zone.classList.add('drag-over'); });
+          zone.addEventListener('dragleave', function (ev) { ev.preventDefault(); zone.classList.remove('drag-over'); });
+          zone.addEventListener('drop', function (ev) {
+            ev.preventDefault(); ev.stopPropagation(); zone.classList.remove('drag-over');
+            const f = pickImageFileFromDataTransfer(ev.dataTransfer);
+            if (f) handleTeacherArtFile(id, f);
+            else showToast('이미지 파일(PNG/JPG/WEBP)을 끌어다 놓아 주세요.', 'error');
+          });
+        });
+        container.querySelectorAll('[data-copy-gemini]').forEach(function (btn) {
+          btn.addEventListener('click', function () { copyGeminiAndOpen(btn.getAttribute('data-copy-gemini')); });
+        });
+        container.querySelectorAll('[data-copy-prompt]').forEach(function (btn) {
+          btn.addEventListener('click', function () { copyGeminiPromptOnly(btn.getAttribute('data-copy-prompt')); });
+        });
+        container.querySelectorAll('[data-upload-publish]').forEach(function (btn) {
+          btn.addEventListener('click', function () { uploadArtImageFor(btn.getAttribute('data-upload-publish'), true); });
+        });
+        container.querySelectorAll('[data-upload-review]').forEach(function (btn) {
+          btn.addEventListener('click', function () { uploadArtImageFor(btn.getAttribute('data-upload-review'), false); });
+        });
+        container.querySelectorAll('[data-upload-cancel]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            const id = btn.getAttribute('data-upload-cancel');
+            delete pendingUploads[id];
+            if (replaceTargetId === id && !(findAnyArtwork(id) || {}).imageData) replaceTargetId = null;
+            renderTeacherView();
+            showToast('올린 그림을 뺐습니다.');
+          });
+        });
+        container.querySelectorAll('[data-replace-cancel]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            const id = btn.getAttribute('data-replace-cancel');
+            delete pendingUploads[id]; replaceTargetId = null; activeUploadTargetId = null;
+            renderTeacherView();
+          });
+        });
+        container.querySelectorAll('[data-replace-image]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            const id = btn.getAttribute('data-replace-image');
+            replaceTargetId = id;
+            delete pendingUploads[id];
+            activeUploadTargetId = id;
+            renderTeacherView();
+            showToast('이 액자의 그림을 바꿀 수 있어요. 새 그림을 액자에 끌어다 놓거나 클릭·Ctrl+V 해 주세요.');
+          });
+        });
+      }
+
+      function copyTextToClipboard(text) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          return navigator.clipboard.writeText(text).then(function () { return true; }).catch(function () { return fallbackCopyBool(text); });
+        }
+        return Promise.resolve(fallbackCopyBool(text));
+      }
+      function fallbackCopyBool(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text; ta.style.position = 'fixed'; ta.style.top = '0'; ta.style.left = '0'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.focus(); ta.select();
+        let ok = false;
+        try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+        ta.remove();
+        return ok;
+      }
+
+      function copyGeminiAndOpen(id) {
+        const art = findAnyArtwork(id);
+        if (!art) { showToast('작품을 찾지 못했어요. 새로고침해 주세요.', 'error'); return; }
+        const gp = getGeminiPromptFor(art);
+        let win = null;
+        try { win = window.open(GEMINI_URL, '_blank'); if (win) { try { win.opener = null; } catch (e) {} } } catch (e) { win = null; }
+        copyTextToClipboard(gp).then(function (ok) {
+          if (ok) showToast('프롬프트가 복사됐어요! 제미나이 채팅창에 Ctrl+V 해 주세요', 'success');
+          else {
+            showToast('클립보드 복사가 막혔어요. 카드의 프롬프트 칸을 눌러 Ctrl+A → Ctrl+C로 복사해 주세요.', 'error');
+            const ta = document.getElementById('gp-' + id);
+            if (ta) { ta.focus(); ta.select(); }
+          }
+          if (!win) { try { const w2 = window.open(GEMINI_URL, '_blank'); if (w2) { try { w2.opener = null; } catch (e) {} } } catch (e) {} }
+        });
+      }
+
+      function copyGeminiPromptOnly(id) {
+        const art = findAnyArtwork(id);
+        if (!art) { showToast('작품을 찾지 못했어요. 새로고침해 주세요.', 'error'); return; }
+        const gp = getGeminiPromptFor(art);
+        copyTextToClipboard(gp).then(function (ok) {
+          if (ok) showToast('제미나이용 프롬프트를 복사했습니다.', 'success');
+          else {
+            showToast('클립보드 복사가 막혔어요. 프롬프트 칸을 눌러 Ctrl+A → Ctrl+C로 복사해 주세요.', 'error');
+            const ta = document.getElementById('gp-' + id);
+            if (ta) { ta.focus(); ta.select(); }
+          }
+        });
+      }
+
+      async function handleTeacherArtFile(id, file) {
+        if (!file) return;
+        if (file.type && file.type.indexOf('image/') !== 0 && !/\.(png|jpe?g|webp|gif|bmp)$/i.test(file.name || '')) {
+          showToast('이미지 파일(PNG/JPG/WEBP)만 올릴 수 있어요.', 'error'); return;
+        }
+        showToast('그림을 학생 액자에 맞게 다듬고 있어요...');
+        try {
+          const up = await optimizeArtworkImage(file);
+          pendingUploads[id] = up;
+          activeUploadTargetId = id;
+          const art = findAnyArtwork(id);
+          if (art && normalizeStatus(art.status) === ST_PUBLISHED) replaceTargetId = id;
+          if (isTeacher && currentView === 'teacher') renderTeacherView();
+          showToast('액자에 그림을 넣었어요! [이 액자로 전시관에 게시]를 눌러 주세요.', 'success');
+        } catch (e) {
+          showToast('그림을 읽지 못했어요: ' + ((e && e.message) || e), 'error');
+        }
+      }
+
+      function findAnyInMemory(id) {
+        return findLocalArtwork(id)
+          || cloud.artworks.find(function (x) { return x.id === id; })
+          || cloud.teacherArtworks.find(function (x) { return x.id === id; })
+          || null;
+      }
+
+      async function uploadArtImageFor(id, publish) {
+        const up = pendingUploads[id];
+        if (!up) { showToast('먼저 그림을 학생 액자에 넣어 주세요.', 'error'); return; }
+        const art = findAnyInMemory(id) || findAnyArtwork(id);
+        const title = art ? art.title : '이 작품';
+        const draftEl = document.getElementById('tc-' + id);
+        if (draftEl) promptCommentDrafts[id] = draftEl.value;
+        const comment = sanitizeNoComma(String(draftEl ? draftEl.value : (promptCommentDrafts[id] || '')).trim());
+        const resultId = 'upload-result-' + id;
+        const btns = document.querySelectorAll('[data-upload-publish="' + id + '"], [data-upload-review="' + id + '"]');
+        btns.forEach(function (b) { b.disabled = true; });
+
+        if (cloudOn() && cloud.connected) {
+          setResultBox(resultId, 'info', '「' + title + '」 액자에 그림을 넣어 Google Drive에 저장하고 시트에 게시하고 있어요... (' + formatBytes(up.bytes) + ')');
+          try {
+            const res = await cloudCall('uploadArtImage', {
+              pin: getTeacherPin(), id: id, imageDataUrl: up.dataUrl, publish: !!publish,
+              teacherComment: comment, sourceLabel: UPLOAD_SOURCE_LABEL
+            }, { timeout: 60000 });
+            if (res && res.ok) { applyUploadedArtwork(id, res, up, comment, publish); return; }
+            const msg = (res && res.error) || '시트 응답을 확인하지 못했어요.';
+            btns.forEach(function (b) { b.disabled = false; });
+            setResultBox(resultId, 'err', '❌ 게시하지 못했어요: ' + msg);
+            showToast('게시하지 못했어요: ' + msg, 'error');
+          } catch (e) {
+            const msg = (e && e.message) || String(e);
+            btns.forEach(function (b) { b.disabled = false; });
+            setResultBox(resultId, 'err', '❌ 시트·Drive 연결에 실패했어요: ' + msg + ' · 그림은 이 화면에 그대로 남아 있으니 잠시 뒤 다시 시도해 주세요.');
+            showToast('업로드에 실패했어요. 잠시 뒤 다시 시도해 주세요.', 'error');
+          }
+          return;
+        }
+        // 시트 미연결: 이 기기에서만 전시
+        applyUploadedArtwork(id, { ok: true, status: publish ? ST_PUBLISHED : ST_PENDING, imageUrl: '' }, up, comment, publish);
+      }
+
+      function applyUploadedArtwork(id, res, up, comment, publish) {
+        const newStatus = normalizeStatus(res.status || (publish ? ST_PUBLISHED : ST_PENDING));
+        const imgUrl = res.imageUrl || up.dataUrl;
+        const local = findLocalArtwork(id);
+        if (local) {
+          local.imageData = imgUrl;
+          local.imageUrl = res.imageUrl || local.imageUrl || '';
+          local.status = newStatus;
+          local.sourceLabel = UPLOAD_SOURCE_LABEL;
+          if (comment) local.teacherComment = comment;
+          local.synced = true;
+          saveArtworks();
+        }
+        const caches = [].concat(cloud.teacherArtworks || [], cloud.artworks || []);
+        caches.forEach(function (a) {
+          if (a.id !== id) return;
+          a.imageData = imgUrl; a.imageUrl = res.imageUrl || a.imageUrl || imgUrl; a.status = newStatus;
+          a.sourceLabel = UPLOAD_SOURCE_LABEL;
+          if (comment) a.teacherComment = comment;
+        });
+        if (newStatus === ST_PUBLISHED && !cloud.artworks.some(function (a) { return a.id === id; })) {
+          const base = (cloud.teacherArtworks || []).find(function (a) { return a.id === id; }) || local || { id: id };
+          cloud.artworks.unshift(Object.assign({}, base, { imageData: imgUrl, imageUrl: res.imageUrl || imgUrl, status: ST_PUBLISHED, remote: true }));
+        }
+        (cloud.statuses || []).forEach(function (s) { if (s.id === id) { s.status = newStatus; if (comment) s.teacherComment = comment; } });
+        const title = (findAnyInMemory(id) || {}).title || '';
+        delete pendingUploads[id];
+        delete promptCommentDrafts[id];
+        if (replaceTargetId === id) replaceTargetId = null;
+        if (activeUploadTargetId === id) activeUploadTargetId = null;
+        showToast(publish
+          ? '✨ 「' + title + '」 액자에 그림을 걸어 전시관에 게시했습니다. 모든 태블릿·전자칠판에 곧 나타나요.'
+          : '💾 「' + title + '」 액자의 그림을 저장했습니다. 「그림 도착 · 승인 대기」 탭에서 확인 후 전시할 수 있어요.', 'success');
+        if (currentView === 'teacher') renderTeacherView();
+        renderCloudIndicators();
+        if (cloudOn() && cloud.connected) setTimeout(function () { cloudSyncMuseum(true); }, 120);
+      }
+
+      /* ================================================================
+         학생 스튜디오 — 제미나이용 프롬프트 실시간 미리보기 · 선생님께 제출
+         ================================================================ */
+      function updateGeminiPreview() {
+        const titleEl = document.getElementById('stu-title');
+        const promptEl = document.getElementById('stu-prompt');
+        const box = document.getElementById('gemini-prompt-preview');
+        const sum = document.getElementById('gemini-preview-summary');
+        const badge = document.getElementById('preview-style-badge');
+        if (!titleEl || !promptEl || !box || !sum) return;
+        const title = sanitizeNoComma(titleEl.value.trim());
+        const prompt = sanitizeNoComma(promptEl.value.trim());
+        const s = getStyleObj(selectedStyle), g = getGenreObj(selectedGenre), r = getRatioObj(selectedRatio);
+        if (badge) badge.textContent = s.name;
+        if (!prompt) {
+          sum.innerHTML = '<div class="gsum-line muted">상상한 장면을 문장으로 적으면 제미나이에 붙여넣을 <b>고품질 아트 디렉션 프롬프트</b>가 여기에 바로 만들어져요.</div>' +
+            '<div class="gsum-tags"><span class="tag">' + g.label + '</span><span class="tag">' + s.name + '</span><span class="tag gold">' + escapeHtml(r.id) + ' 액자</span><span class="tag sage">박물관 걸작 화질</span></div>';
+          box.textContent = '아직 문장이 비어 있어요. 예) 해질녘 잔잔한 바다 위에 붉은 돛단배 한 척이 떠 있고 주황빛과 보라빛 하늘 아래 갈매기가 평화롭게 날아가는 모습';
+          box.classList.add('empty');
+          return;
+        }
+        box.classList.remove('empty');
+        const gp = buildGeminiPrompt(prompt, selectedGenre, selectedStyle, selectedRatio);
+        box.textContent = gp;
+        const sumLine = '「' + (title || '제목 없음') + '」 — ' + g.label + ' · ' + s.name + ' · ' + r.label.split(' · ')[0] + ' 액자';
+        sum.innerHTML = '<div class="gsum-line">' + escapeHtml(sumLine) + '</div>' +
+          '<div class="gsum-sub">' + escapeHtml('학생 문장: ' + prompt) + '</div>' +
+          '<div class="gsum-tags"><span class="tag">' + g.label + '</span><span class="tag">' + s.name + '</span><span class="tag gold">' + escapeHtml(r.id) + ' 액자</span><span class="tag sage">박물관 걸작 화질</span><span class="tag">' + gp.length + '자 영어 아트 디렉션</span></div>';
+      }
+
+      function copyStudioPreviewPrompt() {
+        const promptEl = document.getElementById('stu-prompt');
+        const prompt = promptEl ? sanitizeNoComma(promptEl.value.trim()) : '';
+        if (!prompt) { showToast('먼저 그림에 담을 상상 문장을 적어 주세요.', 'error'); return; }
+        const gp = buildGeminiPrompt(prompt, selectedGenre, selectedStyle, selectedRatio);
+        copyTextToClipboard(gp).then(function (ok) {
+          if (ok) showToast('제미나이용 프롬프트를 복사했습니다.', 'success');
+          else showToast('복사가 막혔어요. 미리보기 칸의 글을 직접 선택해 복사해 주세요.', 'error');
+        });
+      }
+
+      async function submitPromptToTeacher() {
+        const nameEl = document.getElementById('stu-name');
+        const titleEl = document.getElementById('stu-title');
+        const promptEl = document.getElementById('stu-prompt');
+        const name = sanitizeNoComma(String(nameEl.value || '').trim());
+        const title = sanitizeNoComma(String(titleEl.value || '').trim());
+        const prompt = sanitizeNoComma(String(promptEl.value || '').trim());
+        if (!name) { showToast('작가명(번호나 닉네임)을 적어 주세요. 실명은 쓰지 않아요.', 'error'); nameEl.focus(); return; }
+        if (!title) { showToast('작품 제목을 적어 주세요.', 'error'); titleEl.focus(); return; }
+        if (!prompt) { showToast('그림에 담을 상상 문장을 먼저 적어 주세요.', 'error'); promptEl.focus(); return; }
+        if (!checkPromptSafetyUi()) { showToast('따뜻하고 안전한 표현으로 바꾼 뒤 제출해 주세요.', 'error'); return; }
+        const btn = document.getElementById('btn-submit-prompt');
+        if (btn && btn.disabled) return;
+        if (btn) { btn.disabled = true; btn.textContent = '선생님께 전달하고 있어요...'; }
+
+        currentAnalysis = analyzePrompt(prompt, selectedGenre, selectedStyle);
+        const geminiPrompt = buildGeminiPrompt(prompt, selectedGenre, selectedStyle, selectedRatio);
+        const art = {
+          id: makeId('art'),
+          studentName: name, title: title, genre: selectedGenre, style: selectedStyle,
+          prompt: prompt, geminiPrompt: geminiPrompt,
+          imageData: '', imageUrl: '',
+          sourceLabel: '제미나이 프롬프트 제출',
+          aiScore: currentAnalysis.total, aiAnalysis: currentAnalysis,
+          docent: currentAnalysis.docent || buildDocentKo(prompt, selectedGenre, selectedStyle),
+          status: ST_PROMPT, teacherComment: '', rejectReason: '',
+          stamps: {}, comments: [], likes: 0,
+          seed: 0, model: 'gemini-prompt', aspect: selectedRatio,
+          synced: false, createdAt: Date.now()
+        };
+        artworks.unshift(art);
+        saveArtworks();
+        titleEl.value = ''; promptEl.value = '';
+        document.getElementById('analysis-result-area').style.display = 'none';
+        currentAnalysis = null;
+        updateGeminiPreview();
+        switchView('status');
+        showToast('선생님께 프롬프트를 제출했습니다. 나만의 액자가 생겼어요!', 'success');
+        updateBadges();
+
+        if (cloudOn()) {
+          try {
+            const res = await cloudCall('submitArt', { artwork: serializeArtForCloud(art) });
+            if (res && res.ok) {
+              art.synced = true; saveArtworks();
+              if (currentView === 'status') renderStatusList();
+              showToast('프롬프트를 Google 시트로 선생님께 전달했습니다.', 'success');
+              cloudSyncMuseum(true);
+            } else if (res && res.error) {
+              showToast('시트 전달 대기: ' + res.error, 'error');
+            }
+          } catch (e) {
+            showToast('지금은 시트에 전달하지 못해 이 기기에 저장했어요. 연결되면 자동으로 전달됩니다.', 'error');
+          }
+        }
+        if (btn) { btn.disabled = false; btn.textContent = '🎨 선생님께 프롬프트 제출하기'; }
       }
 
       function renderTeacherCommentsTab(body, all, allComments) {
@@ -3839,11 +4728,13 @@ function setTeacherPin_(d) {
         return true;
       }
 
+
       function renderAnalysisBox(analysis) {
         const area = document.getElementById('analysis-result-area');
         area.style.display = 'block';
         const r = 28; const circ = 2 * Math.PI * r;
         const offset = circ * (1 - analysis.total / 100);
+        const geminiText = analysis.geminiPrompt || buildGeminiPrompt(document.getElementById('stu-prompt').value.trim(), selectedGenre, selectedStyle, selectedRatio);
         area.innerHTML =
           '<div class="analysis-card">' +
             '<div class="score-header">' +
@@ -3871,21 +4762,21 @@ function setTeacherPin_(d) {
             '<div class="docent-card"><div class="docent-title">🧑‍🏫 완성되면 이런 도슨트 설명이 붙어요</div>' + escapeHtml(analysis.docent) + '</div>' +
             '<div style="margin-top:12px;">' +
               '<div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">' +
-                '<strong style="font-size:0.84rem;">한국어 최적화 프롬프트</strong>' +
+                '<strong style="font-size:0.84rem;">한국어 설명 문장</strong>' +
                 '<button type="button" class="btn btn-outline btn-sm" id="btn-copy-kor">한국어 복사</button>' +
               '</div>' +
               '<div class="prompt-output">' + escapeHtml(analysis.korOptimized) + '</div>' +
             '</div>' +
             '<div style="margin-top:10px;">' +
               '<div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">' +
-                '<strong style="font-size:0.84rem;">영어 명화 프롬프트 (아트 디렉션 엔진 · 제미나이/외부 AI 활용용)</strong>' +
+                '<strong style="font-size:0.84rem;">제미나이용 아트 디렉션 프롬프트 (영어)</strong>' +
                 '<button type="button" class="btn btn-outline btn-sm" id="btn-copy-eng">영어 복사</button>' +
               '</div>' +
-              '<div class="prompt-output">' + escapeHtml(analysis.engOptimized) + '</div>' +
+              '<div class="prompt-output">' + escapeHtml(geminiText) + '</div>' +
             '</div>' +
           '</div>';
         document.getElementById('btn-copy-kor').addEventListener('click', function () { copyToClipboard(analysis.korOptimized); });
-        document.getElementById('btn-copy-eng').addEventListener('click', function () { copyToClipboard(analysis.engOptimized); });
+        document.getElementById('btn-copy-eng').addEventListener('click', function () { copyToClipboard(geminiText); });
       }
 
       /* ================================================================
@@ -3910,14 +4801,18 @@ function setTeacherPin_(d) {
         else if (currentView === 'teacher') renderTeacherView();
       }
 
+
       function updateBadges() {
         const pub = getPublicArtworks().length;
         const pubEl = document.getElementById('nav-published-count');
         if (pubEl) pubEl.textContent = pub;
-        let pen = artworks.filter(function (a) { return a.status === 'pending'; }).length;
+        let pen = artworks.filter(function (a) { const st = normalizeStatus(a.status); return st === ST_PENDING || st === ST_PROMPT; }).length;
         if (cloudOn() && cloud.statuses.length) {
           const localIds = artworks.map(function (a) { return a.id; });
-          pen += cloud.statuses.filter(function (s) { return s.status === 'pending' && localIds.indexOf(s.id) === -1; }).length;
+          pen += cloud.statuses.filter(function (s) {
+            const st = normalizeStatus(s.status);
+            return (st === ST_PENDING || st === ST_PROMPT) && localIds.indexOf(s.id) === -1;
+          }).length;
         }
         const dot = document.getElementById('nav-pending-badge');
         if (dot) {
@@ -4230,6 +5125,7 @@ function setTeacherPin_(d) {
           selectedGenre = btn.getAttribute('data-genre');
           genreWrap.querySelectorAll('.chip').forEach(function (c) { c.classList.remove('selected'); });
           btn.classList.add('selected');
+          updateGeminiPreview();
         });
         styleWrap.addEventListener('click', function (e) {
           const btn = e.target.closest('[data-style]'); if (!btn) return;
@@ -4237,6 +5133,7 @@ function setTeacherPin_(d) {
           styleWrap.querySelectorAll('.style-card').forEach(function (c) { c.classList.remove('selected'); });
           btn.classList.add('selected');
           updatePreviewFrameStyle();
+          updateGeminiPreview();
         });
         hintWrap.addEventListener('click', function (e) {
           const btn = e.target.closest('[data-hint]'); if (!btn) return;
@@ -4264,10 +5161,12 @@ function setTeacherPin_(d) {
           btn.classList.add('selected');
           applyRatioToPreviewFrame();
           updateApiStatusIndicators();
+          updateGeminiPreview();
         });
 
         updatePreviewFrameStyle();
         updateApiStatusIndicators();
+        updateGeminiPreview();
       }
 
       function bindEvents() {
@@ -4297,7 +5196,8 @@ function setTeacherPin_(d) {
           const val = document.getElementById('pin-input').value.trim();
           if (val === getTeacherPin()) {
             isTeacher = true;
-            if (jumpToSettingsAfterPin) teacherTab = 'settings';
+            teacherTab = jumpToSettingsAfterPin ? 'settings' : 'prompt';
+            pendingUploads = {}; replaceTargetId = null; activeUploadTargetId = null;
             jumpToSettingsAfterPin = false;
             document.getElementById('modal-pin').classList.remove('open');
             updateBadges();
@@ -4321,7 +5221,9 @@ function setTeacherPin_(d) {
 
         document.querySelectorAll('.t-tab').forEach(function (tab) {
           tab.addEventListener('click', function () {
-            teacherTab = tab.getAttribute('data-ttab');
+            const nextTab = tab.getAttribute('data-ttab');
+            if (nextTab !== teacherTab) { pendingUploads = {}; replaceTargetId = null; activeUploadTargetId = null; }
+            teacherTab = nextTab;
             renderTeacherView();
             if (teacherTab === 'settings' && cloudOn()) { cloudSyncTeacher(true).then(renderTeacherView); }
           });
@@ -4374,8 +5276,11 @@ function setTeacherPin_(d) {
           if (cloudOn()) cloudSyncMuseum(false); else { renderGallery(); showToast('전시관을 새로 고쳤습니다.'); }
         });
 
-        document.getElementById('stu-prompt').addEventListener('input', checkPromptSafetyUi);
-        document.getElementById('stu-title').addEventListener('input', checkPromptSafetyUi);
+        document.getElementById('stu-prompt').addEventListener('input', function () { checkPromptSafetyUi(); updateGeminiPreview(); });
+        document.getElementById('stu-title').addEventListener('input', function () { checkPromptSafetyUi(); updateGeminiPreview(); });
+        document.getElementById('btn-submit-prompt').addEventListener('click', submitPromptToTeacher);
+        document.getElementById('btn-preview-copy').addEventListener('click', copyStudioPreviewPrompt);
+        document.addEventListener('paste', handleGlobalPaste);
 
         document.getElementById('btn-analyze').addEventListener('click', function () {
           const prompt = document.getElementById('stu-prompt').value.trim();
@@ -4442,6 +5347,7 @@ function setTeacherPin_(d) {
           document.getElementById('safety-alert').classList.remove('show');
           currentAnalysis = null;
           clearStudioImage(); setStudioStatusBox('', '');
+          updateGeminiPreview();
           showToast('작성실을 깨끗하게 비웠습니다.');
         });
 
@@ -4515,17 +5421,23 @@ function setTeacherPin_(d) {
 
       /* 테스트/디버그용 훅 */
       window.__atelier = {
-        version: '2027-01-01-hq',
+        version: '2027-01-01-v2-gemini-teacher',
         engine: ENGINE,
         buildEngPrompt: buildEngPrompt,
+        buildGeminiPrompt: buildGeminiPrompt,
         matchKoEn: matchKoEn,
         buildDocentKo: buildDocentKo,
         analyzePrompt: analyzePrompt,
-        state: function () { return { artworks: artworks, settings: settings, cloud: cloud, selectedRatio: selectedRatio, selectedQuality: selectedQuality }; },
+        state: function () { return { artworks: artworks, settings: settings, cloud: cloud, selectedRatio: selectedRatio, selectedQuality: selectedQuality, teacherTab: teacherTab, pendingUploads: pendingUploads, replaceTargetId: replaceTargetId, activeUploadTargetId: activeUploadTargetId }; },
         openDetailModal: openDetailModal,
         renderGallery: renderGallery,
         renderTeacherView: renderTeacherView,
         cloudSyncMuseum: cloudSyncMuseum,
+        submitPromptToTeacher: submitPromptToTeacher,
+        uploadArtImageFor: uploadArtImageFor,
+        handleTeacherArtFile: handleTeacherArtFile,
+        updateGeminiPreview: updateGeminiPreview,
+        setTeacherTab: function (t) { teacherTab = t; },
         setTeacherFlag: function (v) { isTeacher = !!v; updateBadges(); }
       };
     })();
