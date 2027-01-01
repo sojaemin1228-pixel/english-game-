@@ -2121,6 +2121,36 @@ function setTeacherPin_(d) {
       /* ================================================================
          아트 디렉션 프롬프트 엔진 (한국어 → 영어 명화 프롬프트)
          ================================================================ */
+      /* 한 글자 사전 항목은 다른 낱말에 우연히 들어가기 쉽습니다. (예: '환하게'의 '게'→게, '완성'의 '성'→성,
+         '새로운'의 '새'→새, '강한'의 '강'→강). 한 글자 항목은 낱말 첫머리일 때만, 그리고 말 이어짐이
+         명백히 다른 낱말이면 건너뛰도록 합니다. */
+      const HANGUL_RE = /[\uAC00-\uD7A3]/;
+      const SHORT_KO_BAD_NEXT = {
+        '게': '*',
+        '새': ['로', '것'],
+        '산': ['뜻', '들', '책'],
+        '성': ['장', '공', '적', '실', '인', '북', '당', '숙'],
+        '말': ['하', '했', '해', '씀'],
+        '집': ['중', '착', '게', '요'],
+        '달': ['라', '래', '력', '콤'],
+        '별': ['로', '써'],
+        '밤': ['새'],
+        '용': ['감', '기', '서', '수', '인', '해', '량', '맥', '돈', '의', '어'],
+        '강': ['한', '조', '력', '렬', '당', '인', '제'],
+        '섬': ['세', '뜻', '광'],
+        '비': ['교', '하', '싸', '판', '밀', '행', '용', '서']
+      };
+
+      function isShortKoAllowed(text, at, ko) {
+        if (ko.length !== 1) return true;
+        if (at > 0 && HANGUL_RE.test(text.charAt(at - 1))) return false; // 낱말 중간에 들어간 글자
+        const bad = SHORT_KO_BAD_NEXT[ko];
+        if (!bad) return true;
+        if (bad === '*') return false;
+        const next = text.charAt(at + 1);
+        return bad.indexOf(next) === -1;
+      }
+
       function matchKoEn(text) {
         const spans = [];
         const hits = [];
@@ -2132,6 +2162,7 @@ function setTeacherPin_(d) {
             const at = text.indexOf(ko, start);
             if (at < 0) break;
             start = at + 1;
+            if (!isShortKoAllowed(text, at, ko)) continue;
             const a = at, b = at + ko.length;
             let overlap = false;
             for (let j = 0; j < spans.length; j++) {
