@@ -793,9 +793,9 @@
             <div class="panel-title">1. 작가 정보와 작품 이름</div>
             <div class="form-grid-2">
               <div>
-                <label class="field-label" for="stu-name">작가명 (번호 · 닉네임)</label>
-                <input id="stu-name" class="input-text" type="text" maxlength="20" placeholder="예: 3번 별빛" />
-                <div class="field-help">실명은 쓰지 않아요. 번호나 닉네임으로 액자 명판에 표시돼요.</div>
+                <label class="field-label" for="stu-name">작가 이름</label>
+                <input id="stu-name" class="input-text" type="text" maxlength="20" placeholder="예: 홍길동 또는 5번 홍길동" />
+                <div class="field-help">우리 반 액자 명판과 전시관에 표시될 이름이에요. 이름을 적어 주세요.</div>
               </div>
               <div>
                 <label class="field-label" for="stu-title">작품 제목</label>
@@ -864,7 +864,7 @@
               🎨 선생님께 프롬프트 제출하기
             </button>
             <p style="font-size:0.8rem; color:var(--muted); text-align:center; margin-top:8px; line-height:1.55;">
-              제출하면 <b>「출품 현황」</b>에 나만의 빈 명화 액자(제목 · 작가명 · 장르/화풍 명판)가 생겨요.<br/>
+              제출하면 <b>「출품 현황」</b>에 나만의 빈 명화 액자(제목 · 작가 이름 · 장르/화풍 명판)가 생겨요.<br/>
               선생님이 제미나이로 완성한 그림을 액자에 넣으면 <b>✨ 전시 완료</b>로 바뀹니다.
             </p>
             <div class="test-result-box" id="prompt-submit-status"></div>
@@ -3033,7 +3033,7 @@ function setTeacherPin_(d) {
             '<div class="museum-plaque">' +
               '<div class="plaque-title">' + escapeHtml(art.title) + '</div>' +
               '<div class="plaque-artist">' + escapeHtml(art.studentName) + ' 작가' + (art.createdAt ? ' · ' + formatDate(art.createdAt) : '') + '</div>' +
-              '<div class="tag-row"><span class="tag">' + g.label + '</span><span class="tag">' + s.name + '</span><span class="tag gold">AI ' + (art.aiScore || 0) + '점</span></div>' +
+              '<div class="tag-row"><span class="tag">' + g.label + '</span><span class="tag">' + s.name + '</span></div>' +
             '</div>' +
           '</div>' +
           '<div class="card-meta-footer">' +
@@ -3269,7 +3269,6 @@ function setTeacherPin_(d) {
               '<div class="tag-row" style="justify-content:flex-start; margin-top:0; margin-bottom:6px;">' +
                 '<span class="tag">' + g.label + '</span>' +
                 '<span class="tag">' + s.name + '</span>' +
-                '<span class="tag gold">AI 분석 ' + (art.aiScore || 0) + '점</span>' +
                 (art.sample ? '<span class="tag crimson">예시 작품(샘플)</span>' : (art.remote ? '<span class="tag sage">☁️ 시트 작품</span>' : '')) +
               '</div>' +
               '<h2 class="serif" style="font-size:1.55rem;">' + escapeHtml(art.title) + '</h2>' +
@@ -3290,13 +3289,13 @@ function setTeacherPin_(d) {
                     return '<button type="button" class="hint-chip" data-cmt-hint="' + escapeAttr(h) + '">+ ' + escapeHtml(h) + '</button>';
                   }).join('') + '</div>' +
                   '<div class="comment-form-row">' +
-                    '<input id="comment-author" class="input-text" type="text" maxlength="' + AUTHOR_MAX + '" placeholder="작성자 (번호·닉네임, 실명 X)" style="max-width:200px;" />' +
+                    '<input id="comment-author" class="input-text" type="text" maxlength="' + AUTHOR_MAX + '" placeholder="작성자 이름 (예: 홍길동)" style="max-width:200px;" />' +
                   '</div>' +
                   '<div class="comment-input-wrap">' +
                     '<textarea id="comment-text" class="input-textarea" rows="2" maxlength="' + COMMENT_MAX + '" placeholder="이 작품을 보고 느낀 점을 따뜻하게 적어 주세요. (1~150자)"></textarea>' +
                     '<span class="char-count" id="comment-char">0/' + COMMENT_MAX + '</span>' +
                   '</div>' +
-                  '<div class="comment-actions"><span style="font-size:0.76rem; color:var(--muted);">실명 대신 번호나 닉네임을 써 주세요 · 10초에 한 번 등록</span>' +
+                  '<div class="comment-actions"><span style="font-size:0.76rem; color:var(--muted);">우리 반 친구들이 알아볼 수 있는 이름을 적어 주세요 · 10초에 한 번 등록</span>' +
                   '<button type="button" class="btn btn-primary btn-sm" id="btn-comment-save">감상평 등록</button></div>' +
                 '</div>') +
               '<div id="detail-comment-list" style="margin-top:10px;"></div>' +
@@ -3430,7 +3429,7 @@ function setTeacherPin_(d) {
         const textEl = document.getElementById('comment-text');
         const author = sanitizeNoComma(String(authorEl.value || '').trim()).slice(0, AUTHOR_MAX);
         const text = sanitizeNoComma(String(textEl.value || '').trim());
-        if (!author) { showToast('작성자(번호나 닉네임)를 적어 주세요. 실명은 쓰지 않아요.', 'error'); authorEl.focus(); return; }
+        if (!author) { showToast('작성자 이름을 적어 주세요.', 'error'); authorEl.focus(); return; }
         if (!text) { showToast('감상평 내용을 적어 주세요.', 'error'); textEl.focus(); return; }
         if (text.length > COMMENT_MAX) { showToast('감상평은 ' + COMMENT_MAX + '자까지 쓸 수 있어요.', 'error'); textEl.focus(); return; }
         if (checkSafety(author + ' ' + text).length > 0) { showToast('친구에게 상처가 되는 표현은 쓸 수 없어요. 따뜻한 말로 바꿔 주세요.', 'error'); return; }
@@ -3615,7 +3614,7 @@ function setTeacherPin_(d) {
               '<img src="' + escapeAttr(art.imageData || art.imageUrl) + '" style="max-width:100%; width:560px; height:auto; display:block;" />' +
             '</div>' +
             '<h1 style="font-family:Gowun Batang, serif; font-size:28px; margin-top:18px; color:#2b241d;">' + escapeHtml(art.title) + '</h1>' +
-            '<div style="font-size:16px; color:#5a4d41; margin-top:6px;">작가 ' + escapeHtml(art.studentName) + ' · ' + g.label + ' · ' + s.name + ' · AI 분석 ' + (art.aiScore || 0) + '점</div>' +
+            '<div style="font-size:16px; color:#5a4d41; margin-top:6px;">작가 ' + escapeHtml(art.studentName) + ' · ' + g.label + ' · ' + s.name + '</div>' +
             '<div style="margin-top:16px; padding:14px; background:#f7f2e7; border-radius:8px; font-size:14px; text-align:left; line-height:1.6;">' +
               '<strong>작품 설명</strong><br/>' + escapeHtml(art.prompt) +
               '<div style="margin-top:8px; color:#5a4d41;"><strong>도슨트 설명</strong><br/>' + escapeHtml(docent) + '</div>' +
@@ -3647,7 +3646,7 @@ function setTeacherPin_(d) {
             ctx.fillStyle = '#2b241d'; ctx.font = 'bold 46px Gowun Batang, serif';
             ctx.fillText(art.title, 500, 825);
             ctx.fillStyle = '#6c5e50'; ctx.font = '26px Gowun Dodum, sans-serif';
-            ctx.fillText(art.studentName + ' 작가 · ' + g.label + ' · ' + s.name + ' · AI ' + (art.aiScore || 0) + '점', 500, 875);
+            ctx.fillText(art.studentName + ' 작가 · ' + g.label + ' · ' + s.name, 500, 875);
             ctx.fillStyle = '#f2eadb'; ctx.fillRect(96, 920, 808, 200);
             ctx.fillStyle = '#2b241d'; ctx.font = '22px Gowun Dodum, sans-serif'; ctx.textAlign = 'left';
             wrapCanvasText(ctx, '작품 설명: ' + sanitizeNoComma(art.prompt), 124, 968, 752, 34);
@@ -3756,7 +3755,7 @@ function setTeacherPin_(d) {
           '<div style="display:flex; flex-direction:column; gap:10px; min-width:0;">' +
             '<div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">' +
               '<h3 class="serif" style="font-size:1.3rem;">' + escapeHtml(art.title) + '</h3>' +
-              '<div style="display:flex; gap:6px; flex-wrap:wrap;"><span class="tag gold">AI 분석 ' + (art.aiScore || 0) + '점</span>' + (art.remote ? '<span class="tag sage">☁️ 시트 출품</span>' : '') + (isRev ? '<span class="tag crimson">수정 요청됨</span>' : '') + '</div>' +
+              '<div style="display:flex; gap:6px; flex-wrap:wrap;">' + (art.remote ? '<span class="tag sage">☁️ 시트 출품</span>' : '') + (isRev ? '<span class="tag crimson">수정 요청됨</span>' : '') + '</div>' +
             '</div>' +
             '<div style="font-size:0.88rem; color:var(--muted);">작가 ' + escapeHtml(art.studentName) + ' · ' + g.label + ' · ' + s.name + ' · ' + formatDate(art.createdAt) + '</div>' +
             '<div class="feedback-bubble"><strong>학생 프롬프트:</strong> ' + escapeHtml(art.prompt) + '</div>' +
@@ -3822,7 +3821,7 @@ function setTeacherPin_(d) {
               '<h3 class="serif" style="font-size:1.3rem;">' + escapeHtml(art.title) + '</h3>' +
               '<div style="display:flex; gap:6px; flex-wrap:wrap;"><span class="tag sage">✨ 전시 중</span>' + (art.remote ? '<span class="tag">☁️ 시트</span>' : '') + '</div>' +
             '</div>' +
-            '<div style="font-size:0.88rem; color:var(--muted);">작가 ' + escapeHtml(art.studentName) + ' · ' + g.label + ' · ' + s.name + ' · AI ' + (art.aiScore || 0) + '점 · 💗 ' + (art.likes || 0) + ' · 💬 ' + comments.length + ' · ' + (art.sourceLabel ? escapeHtml(art.sourceLabel) : '') + '</div>' +
+            '<div style="font-size:0.88rem; color:var(--muted);">작가 ' + escapeHtml(art.studentName) + ' · ' + g.label + ' · ' + s.name + ' · 💗 ' + (art.likes || 0) + ' · 💬 ' + comments.length + ' · ' + (art.sourceLabel ? escapeHtml(art.sourceLabel) : '') + '</div>' +
             '<div style="font-size:0.88rem;">' + escapeHtml(art.prompt) + '</div>' +
             '<div style="display:flex; gap:8px; flex-wrap:wrap;">' +
               '<button type="button" class="btn btn-navy btn-sm" data-replace-image="' + escapeAttr(art.id) + '">🖼️ 그림 바꾸기 / 교체 업로드</button>' +
@@ -4263,7 +4262,7 @@ function setTeacherPin_(d) {
         const name = sanitizeNoComma(String(nameEl.value || '').trim());
         const title = sanitizeNoComma(String(titleEl.value || '').trim());
         const prompt = sanitizeNoComma(String(promptEl.value || '').trim());
-        if (!name) { showToast('작가명(번호나 닉네임)을 적어 주세요. 실명은 쓰지 않아요.', 'error'); nameEl.focus(); return; }
+        if (!name) { showToast('작가 이름을 적어 주세요.', 'error'); nameEl.focus(); return; }
         if (!title) { showToast('작품 제목을 적어 주세요.', 'error'); titleEl.focus(); return; }
         if (!prompt) { showToast('그림에 담을 상상 문장을 먼저 적어 주세요.', 'error'); promptEl.focus(); return; }
         if (!checkPromptSafetyUi()) { showToast('따뜻하고 안전한 표현으로 바꾼 뒤 제출해 주세요.', 'error'); return; }
@@ -4763,29 +4762,19 @@ function setTeacherPin_(d) {
       function renderAnalysisBox(analysis) {
         const area = document.getElementById('analysis-result-area');
         area.style.display = 'block';
-        const r = 28; const circ = 2 * Math.PI * r;
-        const offset = circ * (1 - analysis.total / 100);
         const geminiText = analysis.geminiPrompt || buildGeminiPrompt(document.getElementById('stu-prompt').value.trim(), selectedGenre, selectedStyle, selectedRatio);
         area.innerHTML =
           '<div class="analysis-card">' +
             '<div class="score-header">' +
               '<div>' +
-                '<div style="font-size:0.8rem; color:var(--gold); font-weight:700;">🤖 AI 미술 선생님 분석 결과</div>' +
-                '<h3 class="serif" style="font-size:1.25rem;">완성도 ' + analysis.total + '점 · ' + analysis.gradeLabel + '</h3>' +
-              '</div>' +
-              '<div class="score-ring">' +
-                '<svg viewBox="0 0 68 68">' +
-                  '<circle cx="34" cy="34" r="' + r + '" fill="none" stroke="#e6dcc8" stroke-width="7"></circle>' +
-                  '<circle cx="34" cy="34" r="' + r + '" fill="none" stroke="#b38938" stroke-width="7" stroke-linecap="round" stroke-dasharray="' + circ.toFixed(1) + '" stroke-dashoffset="' + offset.toFixed(1) + '"></circle>' +
-                '</svg>' +
-                '<span class="score-num">' + analysis.total + '</span>' +
+                '<div style="font-size:0.8rem; color:var(--gold); font-weight:700;">🤖 AI 미술 선생님의 칭찬과 팁</div>' +
+                '<h3 class="serif" style="font-size:1.25rem;">문장을 더 멋지게 다듬어 볼까요?</h3>' +
               '</div>' +
             '</div>' +
             '<div class="metric-list">' +
               analysis.metrics.map(function (m) {
-                const pct = Math.round((m.score / m.max) * 100);
-                return '<div><div class="metric-item-top"><span>' + m.name + '</span><strong>' + m.score + '/' + m.max + '</strong></div>' +
-                  '<div class="metric-track"><div class="metric-fill" style="width:' + pct + '%;"></div></div></div>';
+                const strong = (m.score / m.max) >= 0.6;
+                return '<div><div class="metric-item-top"><span>' + m.name + '</span><strong style="color:' + (strong ? 'var(--sage)' : 'var(--gold)') + ';">' + (strong ? '✓ 잘 담겼어요' : '＋ 보태 보세요') + '</strong></div></div>';
               }).join('') +
             '</div>' +
             '<div class="feedback-bubble"><strong>잘 쓴 점:</strong> ' + escapeHtml(analysis.praise) + '</div>' +
@@ -4883,7 +4872,7 @@ function setTeacherPin_(d) {
             '<div class="museum-frame ' + s.frameClass + '" style="--art-ratio:' + getAngleRatioCss(art.aspect) + '"><div class="museum-mat art-frame-wrap"><img src="' + escapeAttr(art.imageData || art.imageUrl) + '" data-clean="1" alt="' + escapeAttr(art.title) + '" /></div></div>' +
           '</div>' +
           '<div class="board-info">' +
-            '<div class="tag gold" style="margin-bottom:10px;">' + g.label + ' · ' + s.name + ' · AI ' + (art.aiScore || 0) + '점</div>' +
+            '<div class="tag gold" style="margin-bottom:10px;">' + g.label + ' · ' + s.name + '</div>' +
             '<h2 class="serif" style="font-size:2rem; color:#fff8ea; margin-bottom:8px;">' + escapeHtml(art.title) + '</h2>' +
             '<div style="font-size:1.1rem; color:#d8c498; margin-bottom:16px;">작가 ' + escapeHtml(art.studentName) + '</div>' +
             '<p style="font-size:1rem; color:#efe6d7; line-height:1.65;">' + escapeHtml(art.prompt) + '</p>' +
@@ -4912,11 +4901,11 @@ function setTeacherPin_(d) {
       }
 
       function exportCsv() {
-        const rows = [['상태', '작가', '제목', '장르', '화풍', 'AI점수', '공감', '감상평수', '프롬프트', '교사한마디', '날짜']];
+        const rows = [['상태', '작가', '제목', '장르', '화풍', '공감', '감상평수', '프롬프트', '교사한마디', '날짜']];
         artworks.forEach(function (a) {
           rows.push([
             a.status === 'published' ? '전시중' : (a.status === 'pending' ? '승인대기' : '수정요청'),
-            a.studentName, a.title, getGenreObj(a.genre).label, getStyleObj(a.style).name, a.aiScore || 0,
+            a.studentName, a.title, getGenreObj(a.genre).label, getStyleObj(a.style).name,
             a.likes || 0, getCommentsFor(a).length,
             sanitizeNoComma(a.prompt), sanitizeNoComma(a.teacherComment || ''), formatDate(a.createdAt)
           ]);
@@ -5060,7 +5049,7 @@ function setTeacherPin_(d) {
         const name = sanitizeNoComma(document.getElementById('stu-name').value.trim());
         const title = sanitizeNoComma(document.getElementById('stu-title').value.trim());
         const prompt = sanitizeNoComma(document.getElementById('stu-prompt').value.trim());
-        if (!name) { showToast('작가 이름(실명)을 입력해 주세요.', 'error'); return; }
+        if (!name) { showToast('작가 이름을 입력해 주세요.', 'error'); return; }
         if (!title) { showToast('작품 제목을 입력해 주세요.', 'error'); return; }
         if (!prompt) { showToast('그림 장면 설명을 적어 주세요.', 'error'); return; }
         if (!checkPromptSafetyUi()) { showToast('안전하지 않은 표현을 고친 뒤 출품해 주세요.', 'error'); return; }
